@@ -8,13 +8,19 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.List;
+import java.util.Optional;
 
 /**
  * apm/aaa/f5-mfa-configuration.
  *
- * <p>Kind <code>apm/aaa/f5-mfa-configuration</code>. Access: refer.
+ * <p>Kind <code>apm/aaa/f5-mfa-configuration</code>. Access: read.
  */
 public final class AaaF5MfaConfiguration extends TypedObject
         implements Named<AaaF5MfaConfiguration> {
@@ -22,7 +28,7 @@ public final class AaaF5MfaConfiguration extends TypedObject
     public static final String KIND = "apm/aaa/f5-mfa-configuration";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +39,141 @@ public final class AaaF5MfaConfiguration extends TypedObject
      */
     public AaaF5MfaConfiguration(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * f5-service-connector.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AaaF5ServiceConnector> f5ServiceConnector() {
+        return f5ServiceConnectorLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #f5ServiceConnector}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<AaaF5ServiceConnector>> f5ServiceConnectorLink() {
+        return readLink("f5-service-connector", AaaF5ServiceConnector.class);
+    }
+
+    /**
+     * max-mobile-devices-per-user. Default: <code>1</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<NumberOrWord> maxMobileDevicesPerUser() {
+        return readNumberOrWord("max-mobile-devices-per-user");
+    }
+
+    /**
+     * permitted-devices-types.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<PermittedDevicesTypes>> permittedDevicesTypes() {
+        return readList(
+                "permitted-devices-types", text -> word(text, PermittedDevicesTypes.values()));
+    }
+
+    /**
+     * registration-sms-template.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> registrationSmsTemplate() {
+        return readText("registration-sms-template");
+    }
+
+    /**
+     * require-biometric. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RequireBiometric> requireBiometric() {
+        return readWord("require-biometric", RequireBiometric.values());
+    }
+
+    /** The words of <code>permitted-devices-types</code>. */
+    public enum PermittedDevicesTypes implements Word {
+        /** <code>mobile</code>. */
+        MOBILE("mobile"),
+        /** <code>totp</code>. */
+        TOTP("totp"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        PermittedDevicesTypes(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>require-biometric</code>. */
+    public enum RequireBiometric implements Word {
+        /** <code>true</code>. */
+        TRUE("true"),
+        /** <code>false</code>. */
+        FALSE("false"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        RequireBiometric(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

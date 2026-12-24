@@ -8,9 +8,12 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -45,19 +48,32 @@ public final class VirtualAddress extends TypedObject implements Named<VirtualAd
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> address() {
-        return readText("address");
+    public Optional<Address> address() {
+        return readAddress("address");
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -67,8 +83,8 @@ public final class VirtualAddress extends TypedObject implements Named<VirtualAd
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> arp() {
-        return readText("arp");
+    public Optional<Boolean> arp() {
+        return readFlag("arp");
     }
 
     /**
@@ -78,8 +94,8 @@ public final class VirtualAddress extends TypedObject implements Named<VirtualAd
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> autoDelete() {
-        return readText("auto-delete");
+    public Optional<Boolean> autoDelete() {
+        return readFlag("auto-delete");
     }
 
     /**
@@ -111,8 +127,8 @@ public final class VirtualAddress extends TypedObject implements Named<VirtualAd
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> enabled() {
-        return readText("enabled");
+    public Optional<Boolean> enabled() {
+        return readFlag("enabled");
     }
 
     /**
@@ -133,8 +149,8 @@ public final class VirtualAddress extends TypedObject implements Named<VirtualAd
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> icmpEcho() {
-        return readText("icmp-echo");
+    public Optional<ValueOrText<IcmpEcho>> icmpEcho() {
+        return readOpenWord("icmp-echo", IcmpEcho.values());
     }
 
     /**
@@ -155,19 +171,30 @@ public final class VirtualAddress extends TypedObject implements Named<VirtualAd
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> mask() {
-        return readText("mask");
+    public Optional<Address> mask() {
+        return readAddress("mask");
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -177,8 +204,8 @@ public final class VirtualAddress extends TypedObject implements Named<VirtualAd
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> routeAdvertisement() {
-        return readText("route-advertisement");
+    public Optional<RouteAdvertisement> routeAdvertisement() {
+        return readWord("route-advertisement", RouteAdvertisement.values());
     }
 
     /**
@@ -188,8 +215,8 @@ public final class VirtualAddress extends TypedObject implements Named<VirtualAd
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> serverScope() {
-        return readText("server-scope");
+    public Optional<ServerScope> serverScope() {
+        return readWord("server-scope", ServerScope.values());
     }
 
     /**
@@ -199,8 +226,8 @@ public final class VirtualAddress extends TypedObject implements Named<VirtualAd
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> spanning() {
-        return readText("spanning");
+    public Optional<Boolean> spanning() {
+        return readFlag("spanning");
     }
 
     /**
@@ -234,5 +261,85 @@ public final class VirtualAddress extends TypedObject implements Named<VirtualAd
      */
     public OptionalLong unit() {
         return readInteger("unit");
+    }
+
+    /** The words of <code>icmp-echo</code>. */
+    public enum IcmpEcho implements Word {
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** <code>selective</code>. */
+        SELECTIVE("selective"),
+        /** <code>always</code>. */
+        ALWAYS("always"),
+        /** <code>any</code>. */
+        ANY("any"),
+        /** <code>all</code>. */
+        ALL("all"),
+        ;
+
+        private final String text;
+
+        IcmpEcho(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>route-advertisement</code>. */
+    public enum RouteAdvertisement implements Word {
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** <code>selective</code>. */
+        SELECTIVE("selective"),
+        /** <code>always</code>. */
+        ALWAYS("always"),
+        /** <code>any</code>. */
+        ANY("any"),
+        /** <code>all</code>. */
+        ALL("all"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        RouteAdvertisement(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>server-scope</code>. */
+    public enum ServerScope implements Word {
+        /** <code>all</code>. */
+        ALL("all"),
+        /** <code>any</code>. */
+        ANY("any"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ServerScope(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

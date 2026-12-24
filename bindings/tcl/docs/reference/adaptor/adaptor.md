@@ -9,24 +9,24 @@ through a transaction. The transaction gives a durable run and its outcome. The
 ```tcl
 package require bigip::binding 2.0
 
-proc password_of {authority account} {
-    # Give the password of the account, or cause an error if you do not have it.
-}
+proc password_of {authority account} {return $::env(BIGIP_PASSWORD)}
 
+# Connect to the device with iControl REST. The library asks for the password when it logs in.
 set https [::bigip::Connection https bigip.example:443 admin]
 set driver [::bigip::RestDriver new $https]
 set adaptor [::bigip::Adaptor open [dict create east-a $driver] \
-    -providers [dict create secrets [::bigip::EnvSecretResolver] credentials password_of]]
+    -providers [dict create credentials password_of]]
 try {
+    # Load the pool. This step reads the device.
     set device [$adaptor device east-a]
-    set pool [$device key ltm/pool /Common/checkout]
-    set view [$device load -keys [list $pool]]
-    puts [dict get $view objects $pool fields load-balancing-mode value]
+    set view [$device load -keys [list [$device ref ltm::Pool /Common/checkout]]]
+    set pool [$view get ltm::Pool /Common/checkout]
 
+    # Draft a change of one member. This step does not write to the device.
     set tx [$device transaction -request-id change-1]
-    $tx set $pool {members /Common/web1:80 ratio} 5
-    $tx load
-    puts [dict get [$tx preview] changes]
+    [[$tx edit $pool] part members /Common/web1:80] configure -ratio 5
+
+    # Commit the change. The device gets all of the transaction, or none of it.
     set outcome [$tx commit]
     puts "run [[$outcome run] id]: committed [$outcome committed]"
 } finally {
@@ -43,8 +43,11 @@ try {
 | `::bigip::TmshDriver new connection ?-tmui t? ?-asm c? ?-shell c?` | `read`, `writer` |
 | `::bigip::TmctlDriver new shell`, `::bigip::ArchiveDriver new connection ?-format f? ?-passphrase token?`, `::bigip::TmuiDriver new connection` | none |
 | `::bigip::Adaptor open drivers ?-providers p?` | `device authority`, `run id`, `recover` |
-| Device | `authority`, `key kind path`, `load`, `statistics view kind ?-timeout ms?`, `transaction ?-request-id id? ?-owner owner?`, `restore stored`, `adopt keys`, `claims keys`, `relinquish keys` |
-| Transaction | `set`, `clear`, `pending`, `add`, `delete`, `activation`, `converge`, `secret`, `stored`, `load`, `preview`, `check`, `accept_irreversible`, `forbid_irreversible`, `accept_ordered`, `qualify`, `submit`, `commit`, `prepare`, `set_hold_limit seconds`, `run`, `request_id` |
+| Device | `authority`, `ref class ?name?`, `load`, `statistics view class ?-timeout ms?`, `transaction ?-request-id id? ?-owner owner?`, `restore stored`, `adopt keys`, `claims keys`, `relinquish keys` |
+| View | `get class ?name?`, `find class ?name?`, `all class`, `objects`, `object ref`, `refused`, `differences`, `authority`, `to_dict` |
+| Object | a method for each field, `ref`, `kind`, `name`, `parent`, `view`, `names field`, `links field ?class?`, `used_by ?class?`, `field_state field`, `to_dict` |
+| Edit | `configure -field value ...`, `clear field ...`, `part field name`, `add field name ?-field value ...?`, `remove field name`, `fields`, `ref` |
+| Transaction | `edit object`, `create class name ?-field value ...?`, `set`, `clear`, `pending`, `add`, `delete`, `activation`, `converge`, `secret`, `stored`, `load`, `preview`, `check`, `accept_irreversible`, `forbid_irreversible`, `accept_ordered`, `qualify`, `submit`, `commit`, `prepare`, `set_hold_limit seconds`, `run`, `request_id` |
 | Prepared | `run`, `preview`, `commit ?-timeout ms?`, `stop` |
 | Run | `id`, `status`, `outcome ?-timeout ms?`, `stop` |
 | Outcome | `committed`, `attempt`, `run`, `accept_irreversible`, `forbid_irreversible`, `accept_ordered`, `revert ?-timeout ms?` |
@@ -76,18 +79,25 @@ try {
   authority and the account at each login, and returns the password or a `SecretValue`. An
   error of the command gives `bigip.credentials.failed`; a login without the command gives
   `bigip.credentials.none`.
-- **Key.** The list `{kind name}`, such as `{ltm/pool /Common/checkout}`.
-  `::bigip::part $pool ltm/pool/members /Common/web1:80` gives the key of a part, for
-  `$tx add` and `$tx delete`: the list `{kind name key}` with the key of its object.
-- **View.** A dictionary with `authority`, `objects`, `differences` and `native`. `objects`
-  maps each key to an observation: `key`, `source`, `presence`, `revision`, `fields`,
+- **Ref.** The list `{kind name}`, such as `{ltm/pool /Common/checkout}`. `$device ref` and the
+  method `ref` of an object give it. `::bigip::part $pool ltm/pool/members /Common/web1:80` gives
+  the ref of a part, for `$tx add` and `$tx delete`: the list `{kind name ref}` with the ref of its
+  object. Each command that takes a ref also takes an object.
+- **Load.** `$device load ?-kinds classes? ?-keys refs? ?-follow paths? ?-partial bool?
+  ?-whole bool? ?-timeout ms?` gives a view. `-kinds` reads all the objects of the classes, and
+  `-keys` reads the objects that you name. `-follow` also reads the objects at the end of the
+  links, such as `{default_pool.monitor rules}`. With `-partial 1`, a kind that the device refuses
+  does not stop the load: `$view refused` gives its error, and the use of that kind is an error.
+- **View.** An object that owns the objects of one load. It does not read the device again.
+  [Typed objects](../../index.md#read-and-change-typed-objects) shows how to use them. `to_dict`
+  gives the whole view as a dictionary with `authority`, `objects` and `differences`. `objects`
+  maps each ref to an observation: `key`, `source`, `presence`, `revision`, `fields`,
   `sources`, `differences` and `parts`. A field has its `state`, and a known field also has
-  its `type` and its `value`. `native` is the view of the library, for `adopt -expected`.
-  Its text is only a name: a view that you read back from text cannot be an expected view.
+  its `type` and its `value`. The method `to_dict` of an object gives its observation.
 - **Adoption.** `$device adopt keys -owner o -managed fields -actor a -approval x
   ?-expected view?` records an ownership claim of each object in the journal. It does not
   write to the device. All claims are written, or none. An object that changed after the
-  expected view gives `bigip.adopt.changed`, of the type `STALE`.
+  view of `-expected` gives `bigip.adopt.changed`, of the type `STALE`.
 - **Claim.** A dictionary with `authority`, `key`, `owner`, `managed`, `revision` if the
   source gave one, `digest`, `actor`, `approval` and `at`, in seconds since 1970.
   `$device claims keys` gives the claim of each key, or an empty value.
@@ -97,7 +107,7 @@ try {
   `$device relinquish keys -owner o -actor a -approval x` ends the claims and leaves the
   objects in place. A key without a claim gives `bigip.ownership.none`.
 - **Sources.** `sources` maps each field that another driver gave to that driver.
-  `::bigip::source_of $observation name` gives the driver of a field.
+  `::bigip::source_of [$pool to_dict] name` gives the driver of a field.
 - **Differences.** When two drivers give a field differently, the first driver in the
   order of the drivers wins. The `differences` of an observation map each such field to a
   dictionary from the other driver to its value. Each item of the `differences` of the view

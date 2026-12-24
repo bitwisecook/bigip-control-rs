@@ -44,8 +44,8 @@ public final class GlobalSettingsAnalytics extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> mode() {
-        return readText("mode");
+    public Optional<Boolean> mode() {
+        return readFlag("mode");
     }
 
     /**
@@ -55,7 +55,7 @@ public final class GlobalSettingsAnalytics extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> subscriberAware() {
-        return readText("subscriber-aware");
+    public Optional<Boolean> subscriberAware() {
+        return readFlag("subscriber-aware");
     }
 }

@@ -8,8 +8,10 @@ package io.github.bitwisecook.bigip.model.sys;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -40,12 +42,23 @@ public final class IcallHandlerTriggered extends TypedObject
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ApplicationService>> appServiceLink() {
+        return readLink("app-service", ApplicationService.class);
     }
 
     /**
@@ -62,12 +75,23 @@ public final class IcallHandlerTriggered extends TypedObject
     /**
      * script.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> script() {
-        return readText("script");
+    public Optional<IcallScript> script() {
+        return scriptLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #script}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<IcallScript>> scriptLink() {
+        return readLink("script", IcallScript.class);
     }
 
     /**
@@ -77,8 +101,8 @@ public final class IcallHandlerTriggered extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> status() {
-        return readText("status");
+    public Optional<Status> status() {
+        return readWord("status", Status.values());
     }
 
     /**
@@ -90,5 +114,26 @@ public final class IcallHandlerTriggered extends TypedObject
      */
     public Optional<String> subscriptions() {
         return readText("subscriptions");
+    }
+
+    /** The words of <code>status</code>. */
+    public enum Status implements Word {
+        /** <code>active</code>. */
+        ACTIVE("active"),
+        /** <code>inactive</code>. */
+        INACTIVE("inactive"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Status(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

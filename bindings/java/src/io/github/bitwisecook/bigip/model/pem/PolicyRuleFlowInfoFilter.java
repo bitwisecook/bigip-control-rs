@@ -8,8 +8,12 @@ package io.github.bitwisecook.bigip.model.pem;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.BigipObject;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.Network;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -41,12 +45,25 @@ public final class PolicyRuleFlowInfoFilter extends TypedObject
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -56,8 +73,8 @@ public final class PolicyRuleFlowInfoFilter extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dscpCode() {
-        return readText("dscp-code");
+    public OptionalLong dscpCode() {
+        return readInteger("dscp-code");
     }
 
     /**
@@ -67,8 +84,8 @@ public final class PolicyRuleFlowInfoFilter extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dstIpAddr() {
-        return readText("dst-ip-addr");
+    public Optional<Network> dstIpAddr() {
+        return readNetwork("dst-ip-addr");
     }
 
     /**
@@ -85,12 +102,23 @@ public final class PolicyRuleFlowInfoFilter extends TypedObject
     /**
      * from-vlan.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> fromVlan() {
-        return readText("from-vlan");
+    public Optional<BigipObject> fromVlan() {
+        return fromVlanLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #fromVlan}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<BigipObject>> fromVlanLink() {
+        return readLink("from-vlan", BigipObject.class);
     }
 
     /**
@@ -111,8 +139,8 @@ public final class PolicyRuleFlowInfoFilter extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> l2Endpoint() {
-        return readText("l2-endpoint");
+    public Optional<L2Endpoint> l2Endpoint() {
+        return readWord("l2-endpoint", L2Endpoint.values());
     }
 
     /**
@@ -122,8 +150,8 @@ public final class PolicyRuleFlowInfoFilter extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> operation() {
-        return readText("operation");
+    public Optional<Operation> operation() {
+        return readWord("operation", Operation.values());
     }
 
     /**
@@ -133,8 +161,8 @@ public final class PolicyRuleFlowInfoFilter extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> proto() {
-        return readText("proto");
+    public Optional<Proto> proto() {
+        return readWord("proto", Proto.values());
     }
 
     /**
@@ -144,8 +172,8 @@ public final class PolicyRuleFlowInfoFilter extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> srcIpAddr() {
-        return readText("src-ip-addr");
+    public Optional<Network> srcIpAddr() {
+        return readNetwork("src-ip-addr");
     }
 
     /**
@@ -157,5 +185,81 @@ public final class PolicyRuleFlowInfoFilter extends TypedObject
      */
     public OptionalLong srcPort() {
         return readInteger("src-port");
+    }
+
+    /**
+     * ecn-detection.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> ecnDetection() {
+        return readFlag("ecn-detection");
+    }
+
+    /** The words of <code>l2-endpoint</code>. */
+    public enum L2Endpoint implements Word {
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** <code>vlan</code>. */
+        VLAN("vlan"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        L2Endpoint(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>operation</code>. */
+    public enum Operation implements Word {
+        /** <code>match</code>. */
+        MATCH("match"),
+        /** <code>nomatch</code>. */
+        NOMATCH("nomatch"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Operation(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>proto</code>. */
+    public enum Proto implements Word {
+        /** <code>tcp</code>. */
+        TCP("tcp"),
+        /** <code>udp</code>. */
+        UDP("udp"),
+        /** <code>any</code>. */
+        ANY("any"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Proto(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

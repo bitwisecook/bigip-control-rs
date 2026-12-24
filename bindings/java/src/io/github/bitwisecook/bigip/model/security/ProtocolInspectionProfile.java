@@ -8,13 +8,20 @@ package io.github.bitwisecook.bigip.model.security;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * security/protocol-inspection/profile.
  *
- * <p>Kind <code>security/protocol-inspection/profile</code>. Access: refer.
+ * <p>Kind <code>security/protocol-inspection/profile</code>. Access: read.
  */
 public final class ProtocolInspectionProfile extends TypedObject
         implements Named<ProtocolInspectionProfile> {
@@ -22,7 +29,7 @@ public final class ProtocolInspectionProfile extends TypedObject
     public static final String KIND = "security/protocol-inspection/profile";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +40,272 @@ public final class ProtocolInspectionProfile extends TypedObject
      */
     public ProtocolInspectionProfile(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * auto-add-new-inspections.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<AutoAddNewInspections>> autoAddNewInspections() {
+        return readOpenWord("auto-add-new-inspections", AutoAddNewInspections.values());
+    }
+
+    /**
+     * auto-publish-suggestion.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<AutoPublishSuggestion>> autoPublishSuggestion() {
+        return readOpenWord("auto-publish-suggestion", AutoPublishSuggestion.values());
+    }
+
+    /**
+     * avr-stat-collect.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<AvrStatCollect>> avrStatCollect() {
+        return readOpenWord("avr-stat-collect", AvrStatCollect.values());
+    }
+
+    /**
+     * common-config.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProtocolInspectionCommonConfig> commonConfig() {
+        return commonConfigLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #commonConfig}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ProtocolInspectionCommonConfig>> commonConfigLink() {
+        return readLink("common-config", ProtocolInspectionCommonConfig.class);
+    }
+
+    /**
+     * common-config-merge-type.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> commonConfigMergeType() {
+        return readText("common-config-merge-type");
+    }
+
+    /**
+     * compliance-enable.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<ComplianceEnable>> complianceEnable() {
+        return readOpenWord("compliance-enable", ComplianceEnable.values());
+    }
+
+    /**
+     * defaults-from.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProtocolInspectionProfile> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ProtocolInspectionProfile>> defaultsFromLink() {
+        return readLink("defaults-from", ProtocolInspectionProfile.class);
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * services.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> services() {
+        return readList("services", text -> text);
+    }
+
+    /**
+     * signature-enable.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<SignatureEnable>> signatureEnable() {
+        return readOpenWord("signature-enable", SignatureEnable.values());
+    }
+
+    /**
+     * staging-period.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong stagingPeriod() {
+        return readInteger("staging-period");
+    }
+
+    /** The words of <code>auto-add-new-inspections</code>. */
+    public enum AutoAddNewInspections implements Word {
+        /** <code>true</code>. */
+        TRUE("true"),
+        /** <code>false</code>. */
+        FALSE("false"),
+        ;
+
+        private final String text;
+
+        AutoAddNewInspections(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>auto-publish-suggestion</code>. */
+    public enum AutoPublishSuggestion implements Word {
+        /** <code>true</code>. */
+        TRUE("true"),
+        /** <code>false</code>. */
+        FALSE("false"),
+        ;
+
+        private final String text;
+
+        AutoPublishSuggestion(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>avr-stat-collect</code>. */
+    public enum AvrStatCollect implements Word {
+        /** <code>true</code>. */
+        TRUE("true"),
+        /** <code>false</code>. */
+        FALSE("false"),
+        ;
+
+        private final String text;
+
+        AvrStatCollect(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>compliance-enable</code>. */
+    public enum ComplianceEnable implements Word {
+        /** <code>true</code>. */
+        TRUE("true"),
+        /** <code>false</code>. */
+        FALSE("false"),
+        ;
+
+        private final String text;
+
+        ComplianceEnable(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>signature-enable</code>. */
+    public enum SignatureEnable implements Word {
+        /** <code>true</code>. */
+        TRUE("true"),
+        /** <code>false</code>. */
+        FALSE("false"),
+        ;
+
+        private final String text;
+
+        SignatureEnable(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

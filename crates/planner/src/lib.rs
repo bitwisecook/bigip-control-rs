@@ -1401,6 +1401,12 @@ fn restorable(
                 "{name} looks like a name without its first slash, which a create cannot give back"
             ));
         }
+        // A read hides a secret in the text of a block.
+        if text.is_some_and(|text| text.contains("<clear>") || text.contains("<encrypted>")) {
+            return Err(format!(
+                "{name} has a secret that a create cannot give back"
+            ));
+        }
         if let Some(value) = text.and_then(|text| parts::block(&key.kind, name, text)) {
             fields.insert(name.clone(), value);
             continue;

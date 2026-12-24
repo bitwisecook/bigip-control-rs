@@ -154,6 +154,33 @@ for (const { object, field, owner } of certificate.usedBy) console.log(owner.nam
 - `usedBy.complete` is true if the load read every kind that can use the object. If it is
   false, there can be more users.
 
+### Read a database variable in its type
+
+A database variable is text on the device. The device also gives the range of each variable, so
+the library can give the value its own type:
+
+```js
+import { OutsideRange } from "bigip-control/model";
+import { Db } from "bigip-control/model/sys";
+
+// Load each database variable, and find one by its name.
+const variables = await device.load({ kind: "sys/db" });
+const variable = Db.find(variables, "ui.advisory.enabled");
+
+// The value is text. The typed value of this variable is true or false.
+console.log(variable?.value, variable?.typedValue, variable?.typedDefault);
+
+// The range tells which values the device permits.
+if (variable?.permits.type === "words") console.log(variable.permits.words);
+
+// The device can have a value that its range does not permit.
+if (variable?.typedValue instanceof OutsideRange) console.log(variable.typedValue.text);
+```
+
+A whole number is a `number`, or a `bigint` if a `number` cannot hold it exactly. An address is an
+`Endpoint` without a port. No value is `null`. A secret throws, and so does a source that has no
+ranges, such as an SCF.
+
 ### Change an object
 
 ```js

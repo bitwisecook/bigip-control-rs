@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -44,8 +45,8 @@ public final class Scriptd extends TypedObject implements Named<Scriptd> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> logLevel() {
-        return readText("log-level");
+    public Optional<LogLevel> logLevel() {
+        return readWord("log-level", LogLevel.values());
     }
 
     /**
@@ -57,5 +58,38 @@ public final class Scriptd extends TypedObject implements Named<Scriptd> {
      */
     public OptionalLong maxScriptRunTime() {
         return readInteger("max-script-run-time");
+    }
+
+    /** The words of <code>log-level</code>. */
+    public enum LogLevel implements Word {
+        /** <code>alert</code>. */
+        ALERT("alert"),
+        /** <code>crit</code>. */
+        CRIT("crit"),
+        /** <code>debug</code>. */
+        DEBUG("debug"),
+        /** <code>emerg</code>. */
+        EMERG("emerg"),
+        /** <code>err</code>. */
+        ERR("err"),
+        /** <code>info</code>. */
+        INFO("info"),
+        /** <code>notice</code>. */
+        NOTICE("notice"),
+        /** <code>warn</code>. */
+        WARN("warn"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        LogLevel(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

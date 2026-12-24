@@ -8,9 +8,14 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
+import io.github.bitwisecook.bigip.model.BigipObject;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.LinkOrWord;
 import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -41,12 +46,25 @@ public final class Nat extends TypedObject implements Named<Nat> {
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -67,8 +85,8 @@ public final class Nat extends TypedObject implements Named<Nat> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> autoLasthop() {
-        return readText("auto-lasthop");
+    public Optional<AutoLasthop> autoLasthop() {
+        return readWord("auto-lasthop", AutoLasthop.values());
     }
 
     /**
@@ -122,19 +140,30 @@ public final class Nat extends TypedObject implements Named<Nat> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> originatingAddress() {
-        return readText("originating-address");
+    public Optional<Address> originatingAddress() {
+        return readAddress("originating-address");
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -144,8 +173,9 @@ public final class Nat extends TypedObject implements Named<Nat> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> trafficGroup() {
-        return readText("traffic-group");
+    public Optional<LinkOrWord<io.github.bitwisecook.bigip.model.cm.TrafficGroup>> trafficGroup() {
+        return readLinkOrWord(
+                "traffic-group", io.github.bitwisecook.bigip.model.cm.TrafficGroup.class);
     }
 
     /**
@@ -155,8 +185,8 @@ public final class Nat extends TypedObject implements Named<Nat> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> translationAddress() {
-        return readText("translation-address");
+    public Optional<Address> translationAddress() {
+        return readAddress("translation-address");
     }
 
     /**
@@ -199,7 +229,30 @@ public final class Nat extends TypedObject implements Named<Nat> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Links<io.github.bitwisecook.bigip.model.net.TunnelsTunnel> vlans() {
-        return readLinks("vlans", null, io.github.bitwisecook.bigip.model.net.TunnelsTunnel.class);
+    public Links<BigipObject> vlans() {
+        return readLinks("vlans", null, BigipObject.class);
+    }
+
+    /** The words of <code>auto-lasthop</code>. */
+    public enum AutoLasthop implements Word {
+        /** <code>default</code>. */
+        DEFAULT("default"),
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        AutoLasthop(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -14,6 +14,7 @@ use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Map, Value};
 
 mod check;
+mod deployed;
 mod links;
 mod outline;
 mod plain;
@@ -21,6 +22,7 @@ pub(crate) mod typed;
 mod values;
 
 pub use check::{Finding, Level, Rule, property};
+pub use deployed::{Deployed, DeployedName, DeployedObject, DeployedProperty, Given, Unmapped};
 pub use links::{Link, Native, Target};
 pub use outline::Block;
 pub use typed::Invalid;
@@ -337,6 +339,17 @@ pub struct Shape {
     /// The native field has the value inside another text.
     #[serde(default)]
     pub packed: bool,
+    /// The text between the entries of a list, which is one text on the device.
+    #[serde(default)]
+    pub join: Option<String>,
+    /// The device has the number divided by this one, such as minutes for
+    /// seconds.
+    #[serde(default)]
+    pub divide: Option<u32>,
+    /// The device gets the text before this one, such as an address without its
+    /// prefix length.
+    #[serde(default)]
+    pub cut: Option<String>,
 
     /// Of a list or a map: the type of each entry. Of a choice: each type.
     #[serde(default)]

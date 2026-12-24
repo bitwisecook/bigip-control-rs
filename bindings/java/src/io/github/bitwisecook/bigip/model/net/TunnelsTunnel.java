@@ -8,10 +8,13 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
 import io.github.bitwisecook.bigip.model.BigipObject;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -42,12 +45,25 @@ public final class TunnelsTunnel extends TypedObject implements Named<TunnelsTun
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -57,8 +73,8 @@ public final class TunnelsTunnel extends TypedObject implements Named<TunnelsTun
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> autoLasthop() {
-        return readText("auto-lasthop");
+    public Optional<AutoLasthop> autoLasthop() {
+        return readWord("auto-lasthop", AutoLasthop.values());
     }
 
     /**
@@ -112,8 +128,8 @@ public final class TunnelsTunnel extends TypedObject implements Named<TunnelsTun
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> localAddress() {
-        return readText("local-address");
+    public Optional<Address> localAddress() {
+        return readAddress("local-address");
     }
 
     /**
@@ -123,8 +139,8 @@ public final class TunnelsTunnel extends TypedObject implements Named<TunnelsTun
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> mode() {
-        return readText("mode");
+    public Optional<Mode> mode() {
+        return readWord("mode", Mode.values());
     }
 
     /**
@@ -141,12 +157,23 @@ public final class TunnelsTunnel extends TypedObject implements Named<TunnelsTun
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -178,8 +205,8 @@ public final class TunnelsTunnel extends TypedObject implements Named<TunnelsTun
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> remoteAddress() {
-        return readText("remote-address");
+    public Optional<Address> remoteAddress() {
+        return readAddress("remote-address");
     }
 
     /**
@@ -189,8 +216,8 @@ public final class TunnelsTunnel extends TypedObject implements Named<TunnelsTun
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> secondaryAddress() {
-        return readText("secondary-address");
+    public Optional<Address> secondaryAddress() {
+        return readAddress("secondary-address");
     }
 
     /**
@@ -200,19 +227,30 @@ public final class TunnelsTunnel extends TypedObject implements Named<TunnelsTun
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tos() {
-        return readText("tos");
+    public Optional<NumberOrWord> tos() {
+        return readNumberOrWord("tos");
     }
 
     /**
      * traffic-group.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> trafficGroup() {
-        return readText("traffic-group");
+    public Optional<io.github.bitwisecook.bigip.model.cm.TrafficGroup> trafficGroup() {
+        return trafficGroupLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #trafficGroup}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.cm.TrafficGroup>> trafficGroupLink() {
+        return readLink("traffic-group", io.github.bitwisecook.bigip.model.cm.TrafficGroup.class);
     }
 
     /**
@@ -222,8 +260,8 @@ public final class TunnelsTunnel extends TypedObject implements Named<TunnelsTun
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> transparent() {
-        return readText("transparent");
+    public Optional<Boolean> transparent() {
+        return readFlag("transparent");
     }
 
     /**
@@ -233,7 +271,53 @@ public final class TunnelsTunnel extends TypedObject implements Named<TunnelsTun
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> usePmtu() {
-        return readText("use-pmtu");
+    public Optional<Boolean> usePmtu() {
+        return readFlag("use-pmtu");
+    }
+
+    /** The words of <code>auto-lasthop</code>. */
+    public enum AutoLasthop implements Word {
+        /** <code>default</code>. */
+        DEFAULT("default"),
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        AutoLasthop(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>mode</code>. */
+    public enum Mode implements Word {
+        /** <code>bidirectional</code>. */
+        BIDIRECTIONAL("bidirectional"),
+        /** <code>inbound</code>. */
+        INBOUND("inbound"),
+        /** <code>outbound</code>. */
+        OUTBOUND("outbound"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Mode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

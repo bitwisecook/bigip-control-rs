@@ -8,9 +8,12 @@ package io.github.bitwisecook.bigip.model.security;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -40,12 +43,25 @@ public final class IpIntelligencePolicy extends TypedObject implements Named<IpI
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -55,8 +71,8 @@ public final class IpIntelligencePolicy extends TypedObject implements Named<IpI
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultAction() {
-        return readText("default-action");
+    public Optional<DefaultAction> defaultAction() {
+        return readWord("default-action", DefaultAction.values());
     }
 
     /**
@@ -66,8 +82,8 @@ public final class IpIntelligencePolicy extends TypedObject implements Named<IpI
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultLogBlacklistHitOnly() {
-        return readText("default-log-blacklist-hit-only");
+    public Optional<ValueOrText<DefaultLogBlacklistHitOnly>> defaultLogBlacklistHitOnly() {
+        return readOpenWord("default-log-blacklist-hit-only", DefaultLogBlacklistHitOnly.values());
     }
 
     /**
@@ -77,8 +93,8 @@ public final class IpIntelligencePolicy extends TypedObject implements Named<IpI
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultLogBlacklistWhitelistHit() {
-        return readText("default-log-blacklist-whitelist-hit");
+    public Optional<Boolean> defaultLogBlacklistWhitelistHit() {
+        return readFlag("default-log-blacklist-whitelist-hit");
     }
 
     /**
@@ -95,12 +111,23 @@ public final class IpIntelligencePolicy extends TypedObject implements Named<IpI
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -112,5 +139,46 @@ public final class IpIntelligencePolicy extends TypedObject implements Named<IpI
      */
     public Links<IpIntelligenceFeedList> feedLists() {
         return readLinks("feed-lists", null, IpIntelligenceFeedList.class);
+    }
+
+    /** The words of <code>default-action</code>. */
+    public enum DefaultAction implements Word {
+        /** <code>accept</code>. */
+        ACCEPT("accept"),
+        /** <code>drop</code>. */
+        DROP("drop"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        DefaultAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>default-log-blacklist-hit-only</code>. */
+    public enum DefaultLogBlacklistHitOnly implements Word {
+        /** <code>no</code>. */
+        NO("no"),
+        /** <code>yes</code>. */
+        YES("yes"),
+        ;
+
+        private final String text;
+
+        DefaultLogBlacklistHitOnly(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

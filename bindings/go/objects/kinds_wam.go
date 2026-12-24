@@ -21,6 +21,25 @@ func (Wam) Kind() string { return KindWam }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o Wam) Ref() Ref[Wam] { return Ref[Wam]{o.NativeKey()} }
 
+// WamAdPolicyAdInsertionOrder is a word of the method AdInsertionOrder of [WamAdPolicy]. A device of a later version
+// can give another word.
+type WamAdPolicyAdInsertionOrder string
+
+// The words that the catalogue has.
+const (
+	WamAdPolicyAdInsertionOrderRandom     WamAdPolicyAdInsertionOrder = "random"
+	WamAdPolicyAdInsertionOrderSequential WamAdPolicyAdInsertionOrder = "sequential"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamAdPolicyAdInsertionOrder) Known() bool {
+	switch word {
+	case WamAdPolicyAdInsertionOrderRandom, WamAdPolicyAdInsertionOrderSequential:
+		return true
+	}
+	return false
+}
+
 // WamAdPolicy is an object of the kind wam/ad-policy.
 //
 // wam/ad-policy.
@@ -38,16 +57,134 @@ func (WamAdPolicy) Kind() string { return KindWamAdPolicy }
 func (o WamAdPolicy) Ref() Ref[WamAdPolicy] { return Ref[WamAdPolicy]{o.NativeKey()} }
 
 // AdInsertionOrder returns ad-insertion-order. ad-insertion-order. Default: sequential.
-func (o WamAdPolicy) AdInsertionOrder() (string, error) { return text(o.node, "ad-insertion-order") }
+func (o WamAdPolicy) AdInsertionOrder() (WamAdPolicyAdInsertionOrder, error) {
+	return word[WamAdPolicyAdInsertionOrder](o.node, "ad-insertion-order")
+}
 
-// AppService returns app-service. app-service.
-func (o WamAdPolicy) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [WamAdPolicy.AppService] with its state.
+func (o WamAdPolicy) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o WamAdPolicy) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Description returns description. description.
 func (o WamAdPolicy) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o WamAdPolicy) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [WamAdPolicy.TmPartition] with its state.
+func (o WamAdPolicy) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o WamAdPolicy) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// WamApplicationInfoHeader is a word of the method InfoHeader of [WamApplication]. A device of a later version
+// can give another word.
+type WamApplicationInfoHeader string
+
+// The words that the catalogue has.
+const (
+	WamApplicationInfoHeaderNone     WamApplicationInfoHeader = "none"
+	WamApplicationInfoHeaderStandard WamApplicationInfoHeader = "standard"
+	WamApplicationInfoHeaderDebug    WamApplicationInfoHeader = "debug"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamApplicationInfoHeader) Known() bool {
+	switch word {
+	case WamApplicationInfoHeaderNone, WamApplicationInfoHeaderStandard, WamApplicationInfoHeaderDebug:
+		return true
+	}
+	return false
+}
+
+// WamApplicationMultibox is a word of the method Multibox of [WamApplication]. A device of a later version
+// can give another word.
+type WamApplicationMultibox string
+
+// The words that the catalogue has.
+const (
+	WamApplicationMultiboxDisabled  WamApplicationMultibox = "disabled"
+	WamApplicationMultiboxFarm      WamApplicationMultibox = "farm"
+	WamApplicationMultiboxSymmetric WamApplicationMultibox = "symmetric"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamApplicationMultibox) Known() bool {
+	switch word {
+	case WamApplicationMultiboxDisabled, WamApplicationMultiboxFarm, WamApplicationMultiboxSymmetric:
+		return true
+	}
+	return false
+}
+
+// WamApplicationRoiReportCollectStatistics is a word of the method RoiReportCollectStatistics of [WamApplication]. A device of a later version
+// can give another word.
+type WamApplicationRoiReportCollectStatistics string
+
+// The words that the catalogue has.
+const (
+	WamApplicationRoiReportCollectStatisticsCachingBytesSaved      WamApplicationRoiReportCollectStatistics = "caching-bytes-saved"
+	WamApplicationRoiReportCollectStatisticsClientIbredLinks       WamApplicationRoiReportCollectStatistics = "client-ibred-links"
+	WamApplicationRoiReportCollectStatisticsCompressionBytesSaved  WamApplicationRoiReportCollectStatistics = "compression-bytes-saved"
+	WamApplicationRoiReportCollectStatisticsIccRefedLinks          WamApplicationRoiReportCollectStatistics = "icc-refed-links"
+	WamApplicationRoiReportCollectStatisticsInlinedLinks           WamApplicationRoiReportCollectStatistics = "inlined-links"
+	WamApplicationRoiReportCollectStatisticsCachingRequestsSaved   WamApplicationRoiReportCollectStatistics = "caching-requests-saved"
+	WamApplicationRoiReportCollectStatisticsClientIbredLinksRecd   WamApplicationRoiReportCollectStatistics = "client-ibred-links-recd"
+	WamApplicationRoiReportCollectStatisticsIccInlinedLinks        WamApplicationRoiReportCollectStatistics = "icc-inlined-links"
+	WamApplicationRoiReportCollectStatisticsImageOptBytesSaved     WamApplicationRoiReportCollectStatistics = "image-opt-bytes-saved"
+	WamApplicationRoiReportCollectStatisticsMinificationBytesSaved WamApplicationRoiReportCollectStatistics = "minification-bytes-saved"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamApplicationRoiReportCollectStatistics) Known() bool {
+	switch word {
+	case WamApplicationRoiReportCollectStatisticsCachingBytesSaved, WamApplicationRoiReportCollectStatisticsClientIbredLinks, WamApplicationRoiReportCollectStatisticsCompressionBytesSaved, WamApplicationRoiReportCollectStatisticsIccRefedLinks, WamApplicationRoiReportCollectStatisticsInlinedLinks, WamApplicationRoiReportCollectStatisticsCachingRequestsSaved, WamApplicationRoiReportCollectStatisticsClientIbredLinksRecd, WamApplicationRoiReportCollectStatisticsIccInlinedLinks, WamApplicationRoiReportCollectStatisticsImageOptBytesSaved, WamApplicationRoiReportCollectStatisticsMinificationBytesSaved:
+		return true
+	}
+	return false
+}
+
+// WamApplicationRoiReportFrequency is a word of the method RoiReportFrequency of [WamApplication]. A device of a later version
+// can give another word.
+type WamApplicationRoiReportFrequency string
+
+// The words that the catalogue has.
+const (
+	WamApplicationRoiReportFrequencyEveryMonth WamApplicationRoiReportFrequency = "every-month"
+	WamApplicationRoiReportFrequencyEveryWeek  WamApplicationRoiReportFrequency = "every-week"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamApplicationRoiReportFrequency) Known() bool {
+	switch word {
+	case WamApplicationRoiReportFrequencyEveryMonth, WamApplicationRoiReportFrequencyEveryWeek:
+		return true
+	}
+	return false
+}
+
+// WamApplicationSendMetadata is a word of the method SendMetadata of [WamApplication]. A device of a later version
+// can give another word.
+type WamApplicationSendMetadata string
+
+// The words that the catalogue has.
+const (
+	WamApplicationSendMetadataNever        WamApplicationSendMetadata = "never"
+	WamApplicationSendMetadataAlways       WamApplicationSendMetadata = "always"
+	WamApplicationSendMetadataUncompressed WamApplicationSendMetadata = "uncompressed"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamApplicationSendMetadata) Known() bool {
+	switch word {
+	case WamApplicationSendMetadataNever, WamApplicationSendMetadataAlways, WamApplicationSendMetadataUncompressed:
+		return true
+	}
+	return false
+}
 
 // WamApplication is an object of the kind wam/application.
 //
@@ -65,15 +202,20 @@ func (WamApplication) Kind() string { return KindWamApplication }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o WamApplication) Ref() Ref[WamApplication] { return Ref[WamApplication]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o WamApplication) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [WamApplication.AppService] with its state.
+func (o WamApplication) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o WamApplication) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Code returns code. code.
 func (o WamApplication) Code() (string, error) { return text(o.node, "code") }
 
 // CollectRoiStatistics returns collect-roi-statistics. collect-roi-statistics. Default: disabled.
-func (o WamApplication) CollectRoiStatistics() (string, error) {
-	return text(o.node, "collect-roi-statistics")
+func (o WamApplication) CollectRoiStatistics() (bool, error) {
+	return flag(o.node, "collect-roi-statistics")
 }
 
 // ContentExpirationTime returns content-expiration-time. content-expiration-time.
@@ -101,41 +243,53 @@ func (o WamApplication) IbrDefaultLifetime() (int64, error) {
 func (o WamApplication) IbrPrefix() (string, error) { return text(o.node, "ibr-prefix") }
 
 // InfoHeader returns info-header. info-header. Default: none.
-func (o WamApplication) InfoHeader() (string, error) { return text(o.node, "info-header") }
+func (o WamApplication) InfoHeader() (WamApplicationInfoHeader, error) {
+	return word[WamApplicationInfoHeader](o.node, "info-header")
+}
 
 // Multibox returns multibox. multibox. Default: disabled.
-func (o WamApplication) Multibox() (string, error) { return text(o.node, "multibox") }
+func (o WamApplication) Multibox() (WamApplicationMultibox, error) {
+	return word[WamApplicationMultibox](o.node, "multibox")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o WamApplication) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [WamApplication.TmPartition] with its state.
+func (o WamApplication) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o WamApplication) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // PerfMonitor returns perf-monitor. perf-monitor.
-func (o WamApplication) PerfMonitor() (string, error) { return text(o.node, "perf-monitor") }
+func (o WamApplication) PerfMonitor() (bool, error) { return flag(o.node, "perf-monitor") }
 
 // PerfMonitorDataRetentionPeriod returns perf-monitor-data-retention-period. perf-monitor-data-retention-period. Default: 30.
 func (o WamApplication) PerfMonitorDataRetentionPeriod() (int64, error) {
 	return integer(o.node, "perf-monitor-data-retention-period")
 }
 
-// Policy returns policy. policy.
-func (o WamApplication) Policy() (string, error) { return text(o.node, "policy") }
+// PolicyLink returns the link of [WamApplication.Policy] with its state.
+func (o WamApplication) PolicyLink() Link[WamPolicy] { return linkOf[WamPolicy](o.node, "policy") }
+
+// Policy follows the link policy. policy.
+func (o WamApplication) Policy() (WamPolicy, error) { return o.PolicyLink().Get() }
 
 // Predefined returns predefined. predefined. Default: no.
 func (o WamApplication) Predefined() (string, error) { return text(o.node, "predefined") }
 
 // RoiReportCollectStatistics returns roi-report-collect-statistics. roi-report-collect-statistics.
-func (o WamApplication) RoiReportCollectStatistics() (string, error) {
-	return text(o.node, "roi-report-collect-statistics")
+func (o WamApplication) RoiReportCollectStatistics() ([]WamApplicationRoiReportCollectStatistics, error) {
+	return list(o.node, "roi-report-collect-statistics", asWord[WamApplicationRoiReportCollectStatistics])
 }
 
 // RoiReportEmailAddresses returns roi-report-email-addresses. roi-report-email-addresses.
-func (o WamApplication) RoiReportEmailAddresses() (string, error) {
-	return text(o.node, "roi-report-email-addresses")
+func (o WamApplication) RoiReportEmailAddresses() ([]string, error) {
+	return list(o.node, "roi-report-email-addresses", asWord[string])
 }
 
 // RoiReportFrequency returns roi-report-frequency. roi-report-frequency. Default: every-month.
-func (o WamApplication) RoiReportFrequency() (string, error) {
-	return text(o.node, "roi-report-frequency")
+func (o WamApplication) RoiReportFrequency() (WamApplicationRoiReportFrequency, error) {
+	return word[WamApplicationRoiReportFrequency](o.node, "roi-report-frequency")
 }
 
 // RoiReportName returns roi-report-name. roi-report-name. Default: wam_roi_report.
@@ -146,19 +300,26 @@ func (o WamApplication) RoiReportNextTime() (string, error) {
 	return text(o.node, "roi-report-next-time")
 }
 
-// RoiReportSMTPConfig returns roi-report-smtp-config. roi-report-smtp-config.
-func (o WamApplication) RoiReportSMTPConfig() (string, error) {
-	return text(o.node, "roi-report-smtp-config")
+// RoiReportSMTPConfigLink returns the link of [WamApplication.RoiReportSMTPConfig] with its state.
+func (o WamApplication) RoiReportSMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "roi-report-smtp-config")
+}
+
+// RoiReportSMTPConfig follows the link roi-report-smtp-config. roi-report-smtp-config.
+func (o WamApplication) RoiReportSMTPConfig() (SysSMTPServer, error) {
+	return o.RoiReportSMTPConfigLink().Get()
 }
 
 // SendMetadata returns send-metadata. send-metadata. Default: always.
-func (o WamApplication) SendMetadata() (string, error) { return text(o.node, "send-metadata") }
+func (o WamApplication) SendMetadata() (WamApplicationSendMetadata, error) {
+	return word[WamApplicationSendMetadata](o.node, "send-metadata")
+}
 
 // WamDomainList is an object of the kind wam/domain/list.
 //
 // wam/domain/list.
 //
-// Kind wam/domain/list. Access: refer.
+// Kind wam/domain/list. Access: read.
 type WamDomainList struct{ node }
 
 // KindWamDomainList is the kind of [WamDomainList], for a load.
@@ -169,6 +330,39 @@ func (WamDomainList) Kind() string { return KindWamDomainList }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o WamDomainList) Ref() Ref[WamDomainList] { return Ref[WamDomainList]{o.NativeKey()} }
+
+// AppServiceLink returns the link of [WamDomainList.AppService] with its state.
+func (o WamDomainList) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o WamDomainList) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// Description returns description. description.
+func (o WamDomainList) Description() (string, error) { return text(o.node, "description") }
+
+// Domains returns domains. domains.
+func (o WamDomainList) Domains() ([]string, error) { return list(o.node, "domains", asWord[string]) }
+
+// WamObjectTypeCompression is a word of the method Compression of [WamObjectType]. A device of a later version
+// can give another word.
+type WamObjectTypeCompression string
+
+// The words that the catalogue has.
+const (
+	WamObjectTypeCompressionDisabled         WamObjectTypeCompression = "disabled"
+	WamObjectTypeCompressionPolicyControlled WamObjectTypeCompression = "policy-controlled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamObjectTypeCompression) Known() bool {
+	switch word {
+	case WamObjectTypeCompressionDisabled, WamObjectTypeCompressionPolicyControlled:
+		return true
+	}
+	return false
+}
 
 // WamObjectType is an object of the kind wam/object-type.
 //
@@ -186,14 +380,21 @@ func (WamObjectType) Kind() string { return KindWamObjectType }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o WamObjectType) Ref() Ref[WamObjectType] { return Ref[WamObjectType]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o WamObjectType) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [WamObjectType.AppService] with its state.
+func (o WamObjectType) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o WamObjectType) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Code returns code. code.
 func (o WamObjectType) Code() (string, error) { return text(o.node, "code") }
 
 // Compression returns compression. compression.
-func (o WamObjectType) Compression() (string, error) { return text(o.node, "compression") }
+func (o WamObjectType) Compression() (WamObjectTypeCompression, error) {
+	return word[WamObjectTypeCompression](o.node, "compression")
+}
 
 // Description returns description. description.
 func (o WamObjectType) Description() (string, error) { return text(o.node, "description") }
@@ -201,15 +402,20 @@ func (o WamObjectType) Description() (string, error) { return text(o.node, "desc
 // Group returns group. group.
 func (o WamObjectType) Group() (string, error) { return text(o.node, "group") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o WamObjectType) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [WamObjectType.TmPartition] with its state.
+func (o WamObjectType) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o WamObjectType) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Predefined returns predefined. predefined. Default: no.
 func (o WamObjectType) Predefined() (string, error) { return text(o.node, "predefined") }
 
 // SymmetricCompression returns symmetric-compression. symmetric-compression.
-func (o WamObjectType) SymmetricCompression() (string, error) {
-	return text(o.node, "symmetric-compression")
+func (o WamObjectType) SymmetricCompression() (bool, error) {
+	return flag(o.node, "symmetric-compression")
 }
 
 // WamPolicy is an object of the kind wam/policy.
@@ -228,14 +434,22 @@ func (WamPolicy) Kind() string { return KindWamPolicy }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o WamPolicy) Ref() Ref[WamPolicy] { return Ref[WamPolicy]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o WamPolicy) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [WamPolicy.AppService] with its state.
+func (o WamPolicy) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o WamPolicy) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Code returns code. code.
-func (o WamPolicy) Code() (string, error) { return text(o.node, "code") }
+func (o WamPolicy) Code() (int64, error) { return integer(o.node, "code") }
 
-// CopyFrom returns copy-from. copy-from.
-func (o WamPolicy) CopyFrom() (string, error) { return text(o.node, "copy-from") }
+// CopyFromLink returns the link of [WamPolicy.CopyFrom] with its state.
+func (o WamPolicy) CopyFromLink() Link[WamPolicy] { return linkOf[WamPolicy](o.node, "copy-from") }
+
+// CopyFrom follows the link copy-from. copy-from.
+func (o WamPolicy) CopyFrom() (WamPolicy, error) { return o.CopyFromLink().Get() }
 
 // Description returns description. description.
 func (o WamPolicy) Description() (string, error) { return text(o.node, "description") }
@@ -243,8 +457,13 @@ func (o WamPolicy) Description() (string, error) { return text(o.node, "descript
 // Hints returns hints. hints. Default: 0.
 func (o WamPolicy) Hints() (string, error) { return text(o.node, "hints") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o WamPolicy) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [WamPolicy.TmPartition] with its state.
+func (o WamPolicy) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o WamPolicy) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Predefined returns predefined. predefined. Default: no.
 func (o WamPolicy) Predefined() (string, error) { return text(o.node, "predefined") }
@@ -263,6 +482,720 @@ func (o WamPolicy) State() (string, error) { return text(o.node, "state") }
 
 // Nodes returns nodes. nodes.
 func (o WamPolicy) Nodes() (string, error) { return text(o.node, "nodes") }
+
+// WamPolicyNodesArgDirection is a word of the method ArgDirection of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesArgDirection string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesArgDirectionLeftToRight WamPolicyNodesArgDirection = "left-to-right"
+	WamPolicyNodesArgDirectionRightToLeft WamPolicyNodesArgDirection = "right-to-left"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesArgDirection) Known() bool {
+	switch word {
+	case WamPolicyNodesArgDirectionLeftToRight, WamPolicyNodesArgDirectionRightToLeft:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesAssemblyCompression is a word of the method AssemblyCompression of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesAssemblyCompression string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesAssemblyCompressionEnable  WamPolicyNodesAssemblyCompression = "enable"
+	WamPolicyNodesAssemblyCompressionDisable WamPolicyNodesAssemblyCompression = "disable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesAssemblyCompression) Known() bool {
+	switch word {
+	case WamPolicyNodesAssemblyCompressionEnable, WamPolicyNodesAssemblyCompressionDisable:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesAssemblyCompressionOws is a word of the method AssemblyCompressionOws of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesAssemblyCompressionOws string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesAssemblyCompressionOwsEnable  WamPolicyNodesAssemblyCompressionOws = "enable"
+	WamPolicyNodesAssemblyCompressionOwsDisable WamPolicyNodesAssemblyCompressionOws = "disable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesAssemblyCompressionOws) Known() bool {
+	switch word {
+	case WamPolicyNodesAssemblyCompressionOwsEnable, WamPolicyNodesAssemblyCompressionOwsDisable:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesAssemblyConcatenation is a word of the method AssemblyConcatenation of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesAssemblyConcatenation string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesAssemblyConcatenationEnable  WamPolicyNodesAssemblyConcatenation = "enable"
+	WamPolicyNodesAssemblyConcatenationDisable WamPolicyNodesAssemblyConcatenation = "disable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesAssemblyConcatenation) Known() bool {
+	switch word {
+	case WamPolicyNodesAssemblyConcatenationEnable, WamPolicyNodesAssemblyConcatenationDisable:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesAssemblyCSSInlining is a word of the method AssemblyCSSInlining of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesAssemblyCSSInlining string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesAssemblyCSSInliningEnable  WamPolicyNodesAssemblyCSSInlining = "enable"
+	WamPolicyNodesAssemblyCSSInliningDisable WamPolicyNodesAssemblyCSSInlining = "disable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesAssemblyCSSInlining) Known() bool {
+	switch word {
+	case WamPolicyNodesAssemblyCSSInliningEnable, WamPolicyNodesAssemblyCSSInliningDisable:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesAssemblyCSSReorder is a word of the method AssemblyCSSReorder of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesAssemblyCSSReorder string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesAssemblyCSSReorderEnable  WamPolicyNodesAssemblyCSSReorder = "enable"
+	WamPolicyNodesAssemblyCSSReorderDisable WamPolicyNodesAssemblyCSSReorder = "disable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesAssemblyCSSReorder) Known() bool {
+	switch word {
+	case WamPolicyNodesAssemblyCSSReorderEnable, WamPolicyNodesAssemblyCSSReorderDisable:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesAssemblyDNSPrefetch is a word of the method AssemblyDNSPrefetch of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesAssemblyDNSPrefetch string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesAssemblyDNSPrefetchEnable  WamPolicyNodesAssemblyDNSPrefetch = "enable"
+	WamPolicyNodesAssemblyDNSPrefetchDisable WamPolicyNodesAssemblyDNSPrefetch = "disable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesAssemblyDNSPrefetch) Known() bool {
+	switch word {
+	case WamPolicyNodesAssemblyDNSPrefetchEnable, WamPolicyNodesAssemblyDNSPrefetchDisable:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesAssemblyDNSPrefetchHTTPSAutomatic is a word of the method AssemblyDNSPrefetchHTTPSAutomatic of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesAssemblyDNSPrefetchHTTPSAutomatic string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesAssemblyDNSPrefetchHTTPSAutomaticEnable  WamPolicyNodesAssemblyDNSPrefetchHTTPSAutomatic = "enable"
+	WamPolicyNodesAssemblyDNSPrefetchHTTPSAutomaticDisable WamPolicyNodesAssemblyDNSPrefetchHTTPSAutomatic = "disable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesAssemblyDNSPrefetchHTTPSAutomatic) Known() bool {
+	switch word {
+	case WamPolicyNodesAssemblyDNSPrefetchHTTPSAutomaticEnable, WamPolicyNodesAssemblyDNSPrefetchHTTPSAutomaticDisable:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesAssemblyDNSPrefetchHTTPSEnable is a word of the method AssemblyDNSPrefetchHTTPSEnable of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesAssemblyDNSPrefetchHTTPSEnable string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesAssemblyDNSPrefetchHTTPSEnableEnable  WamPolicyNodesAssemblyDNSPrefetchHTTPSEnable = "enable"
+	WamPolicyNodesAssemblyDNSPrefetchHTTPSEnableDisable WamPolicyNodesAssemblyDNSPrefetchHTTPSEnable = "disable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesAssemblyDNSPrefetchHTTPSEnable) Known() bool {
+	switch word {
+	case WamPolicyNodesAssemblyDNSPrefetchHTTPSEnableEnable, WamPolicyNodesAssemblyDNSPrefetchHTTPSEnableDisable:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesAssemblyIbr is a word of the method AssemblyIbr of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesAssemblyIbr string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesAssemblyIbrEnable  WamPolicyNodesAssemblyIbr = "enable"
+	WamPolicyNodesAssemblyIbrDisable WamPolicyNodesAssemblyIbr = "disable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesAssemblyIbr) Known() bool {
+	switch word {
+	case WamPolicyNodesAssemblyIbrEnable, WamPolicyNodesAssemblyIbrDisable:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesAssemblyIccForce is a word of the method AssemblyIccForce of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesAssemblyIccForce string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesAssemblyIccForceEnable  WamPolicyNodesAssemblyIccForce = "enable"
+	WamPolicyNodesAssemblyIccForceDisable WamPolicyNodesAssemblyIccForce = "disable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesAssemblyIccForce) Known() bool {
+	switch word {
+	case WamPolicyNodesAssemblyIccForceEnable, WamPolicyNodesAssemblyIccForceDisable:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesAssemblyImageInlining is a word of the method AssemblyImageInlining of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesAssemblyImageInlining string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesAssemblyImageInliningEnable  WamPolicyNodesAssemblyImageInlining = "enable"
+	WamPolicyNodesAssemblyImageInliningDisable WamPolicyNodesAssemblyImageInlining = "disable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesAssemblyImageInlining) Known() bool {
+	switch word {
+	case WamPolicyNodesAssemblyImageInliningEnable, WamPolicyNodesAssemblyImageInliningDisable:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesAssemblyIntelligentClientCache is a word of the method AssemblyIntelligentClientCache of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesAssemblyIntelligentClientCache string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesAssemblyIntelligentClientCacheEnable  WamPolicyNodesAssemblyIntelligentClientCache = "enable"
+	WamPolicyNodesAssemblyIntelligentClientCacheDisable WamPolicyNodesAssemblyIntelligentClientCache = "disable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesAssemblyIntelligentClientCache) Known() bool {
+	switch word {
+	case WamPolicyNodesAssemblyIntelligentClientCacheEnable, WamPolicyNodesAssemblyIntelligentClientCacheDisable:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesAssemblyJsInlining is a word of the method AssemblyJsInlining of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesAssemblyJsInlining string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesAssemblyJsInliningEnable  WamPolicyNodesAssemblyJsInlining = "enable"
+	WamPolicyNodesAssemblyJsInliningDisable WamPolicyNodesAssemblyJsInlining = "disable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesAssemblyJsInlining) Known() bool {
+	switch word {
+	case WamPolicyNodesAssemblyJsInliningEnable, WamPolicyNodesAssemblyJsInliningDisable:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesAssemblyJsReorder is a word of the method AssemblyJsReorder of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesAssemblyJsReorder string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesAssemblyJsReorderEnable  WamPolicyNodesAssemblyJsReorder = "enable"
+	WamPolicyNodesAssemblyJsReorderDisable WamPolicyNodesAssemblyJsReorder = "disable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesAssemblyJsReorder) Known() bool {
+	switch word {
+	case WamPolicyNodesAssemblyJsReorderEnable, WamPolicyNodesAssemblyJsReorderDisable:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesAssemblyMinification is a word of the method AssemblyMinification of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesAssemblyMinification string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesAssemblyMinificationEnable  WamPolicyNodesAssemblyMinification = "enable"
+	WamPolicyNodesAssemblyMinificationDisable WamPolicyNodesAssemblyMinification = "disable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesAssemblyMinification) Known() bool {
+	switch word {
+	case WamPolicyNodesAssemblyMinificationEnable, WamPolicyNodesAssemblyMinificationDisable:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesAssemblyMulticonnect is a word of the method AssemblyMulticonnect of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesAssemblyMulticonnect string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesAssemblyMulticonnectEnable  WamPolicyNodesAssemblyMulticonnect = "enable"
+	WamPolicyNodesAssemblyMulticonnectDisable WamPolicyNodesAssemblyMulticonnect = "disable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesAssemblyMulticonnect) Known() bool {
+	switch word {
+	case WamPolicyNodesAssemblyMulticonnectEnable, WamPolicyNodesAssemblyMulticonnectDisable:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesAssemblyOnProxies is a word of the method AssemblyOnProxies of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesAssemblyOnProxies string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesAssemblyOnProxiesEnable  WamPolicyNodesAssemblyOnProxies = "enable"
+	WamPolicyNodesAssemblyOnProxiesDisable WamPolicyNodesAssemblyOnProxies = "disable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesAssemblyOnProxies) Known() bool {
+	switch word {
+	case WamPolicyNodesAssemblyOnProxiesEnable, WamPolicyNodesAssemblyOnProxiesDisable:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesAssemblyPdfLinearization is a word of the method AssemblyPdfLinearization of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesAssemblyPdfLinearization string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesAssemblyPdfLinearizationEnable  WamPolicyNodesAssemblyPdfLinearization = "enable"
+	WamPolicyNodesAssemblyPdfLinearizationDisable WamPolicyNodesAssemblyPdfLinearization = "disable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesAssemblyPdfLinearization) Known() bool {
+	switch word {
+	case WamPolicyNodesAssemblyPdfLinearizationEnable, WamPolicyNodesAssemblyPdfLinearizationDisable:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesCacheCompleteOnly is a word of the method CacheCompleteOnly of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesCacheCompleteOnly string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesCacheCompleteOnlyEnable  WamPolicyNodesCacheCompleteOnly = "enable"
+	WamPolicyNodesCacheCompleteOnlyDisable WamPolicyNodesCacheCompleteOnly = "disable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesCacheCompleteOnly) Known() bool {
+	switch word {
+	case WamPolicyNodesCacheCompleteOnlyEnable, WamPolicyNodesCacheCompleteOnlyDisable:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesCacheMode is a word of the method CacheMode of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesCacheMode string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesCacheModeMemoryAndDisk WamPolicyNodesCacheMode = "memory-and-disk"
+	WamPolicyNodesCacheModeMemoryOnly    WamPolicyNodesCacheMode = "memory-only"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesCacheMode) Known() bool {
+	switch word {
+	case WamPolicyNodesCacheModeMemoryAndDisk, WamPolicyNodesCacheModeMemoryOnly:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesCachePriority is a word of the method CachePriority of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesCachePriority string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesCachePriorityLow    WamPolicyNodesCachePriority = "low"
+	WamPolicyNodesCachePriorityMedium WamPolicyNodesCachePriority = "medium"
+	WamPolicyNodesCachePriorityHigh   WamPolicyNodesCachePriority = "high"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesCachePriority) Known() bool {
+	switch word {
+	case WamPolicyNodesCachePriorityLow, WamPolicyNodesCachePriorityMedium, WamPolicyNodesCachePriorityHigh:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesCoherency is a word of the method Coherency of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesCoherency string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesCoherencyBlade   WamPolicyNodesCoherency = "blade"
+	WamPolicyNodesCoherencyCluster WamPolicyNodesCoherency = "cluster"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesCoherency) Known() bool {
+	switch word {
+	case WamPolicyNodesCoherencyBlade, WamPolicyNodesCoherencyCluster:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesFactor is a word of the method Factor of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesFactor string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesFactorPreserve WamPolicyNodesFactor = "preserve"
+	WamPolicyNodesFactorN1x1     WamPolicyNodesFactor = "1x1"
+	WamPolicyNodesFactorN2x1     WamPolicyNodesFactor = "2x1"
+	WamPolicyNodesFactorN1x2     WamPolicyNodesFactor = "1x2"
+	WamPolicyNodesFactorN2x2     WamPolicyNodesFactor = "2x2"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesFactor) Known() bool {
+	switch word {
+	case WamPolicyNodesFactorPreserve, WamPolicyNodesFactorN1x1, WamPolicyNodesFactorN2x1, WamPolicyNodesFactorN1x2, WamPolicyNodesFactorN2x2:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesJpegStripExif is a word of the method JpegStripExif of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesJpegStripExif string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesJpegStripExifNo       WamPolicyNodesJpegStripExif = "no"
+	WamPolicyNodesJpegStripExifYes      WamPolicyNodesJpegStripExif = "yes"
+	WamPolicyNodesJpegStripExifIfSafe   WamPolicyNodesJpegStripExif = "if-safe"
+	WamPolicyNodesJpegStripExifMakeSafe WamPolicyNodesJpegStripExif = "make-safe"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesJpegStripExif) Known() bool {
+	switch word {
+	case WamPolicyNodesJpegStripExifNo, WamPolicyNodesJpegStripExifYes, WamPolicyNodesJpegStripExifIfSafe, WamPolicyNodesJpegStripExifMakeSafe:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesLifetimeHonorOwsValues is a word of the method LifetimeHonorOwsValues of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesLifetimeHonorOwsValues string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesLifetimeHonorOwsValuesAllValues       WamPolicyNodesLifetimeHonorOwsValues = "all-values"
+	WamPolicyNodesLifetimeHonorOwsValuesNoCache         WamPolicyNodesLifetimeHonorOwsValues = "no-cache"
+	WamPolicyNodesLifetimeHonorOwsValuesNoStore         WamPolicyNodesLifetimeHonorOwsValues = "no-store"
+	WamPolicyNodesLifetimeHonorOwsValuesNoTransform     WamPolicyNodesLifetimeHonorOwsValues = "no-transform"
+	WamPolicyNodesLifetimeHonorOwsValuesMaxAge          WamPolicyNodesLifetimeHonorOwsValues = "max-age"
+	WamPolicyNodesLifetimeHonorOwsValuesMustRevalidate  WamPolicyNodesLifetimeHonorOwsValues = "must-revalidate"
+	WamPolicyNodesLifetimeHonorOwsValuesPrivate         WamPolicyNodesLifetimeHonorOwsValues = "private"
+	WamPolicyNodesLifetimeHonorOwsValuesProxyRevalidate WamPolicyNodesLifetimeHonorOwsValues = "proxy-revalidate"
+	WamPolicyNodesLifetimeHonorOwsValuesSMaxage         WamPolicyNodesLifetimeHonorOwsValues = "s-maxage"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesLifetimeHonorOwsValues) Known() bool {
+	switch word {
+	case WamPolicyNodesLifetimeHonorOwsValuesAllValues, WamPolicyNodesLifetimeHonorOwsValuesNoCache, WamPolicyNodesLifetimeHonorOwsValuesNoStore, WamPolicyNodesLifetimeHonorOwsValuesNoTransform, WamPolicyNodesLifetimeHonorOwsValuesMaxAge, WamPolicyNodesLifetimeHonorOwsValuesMustRevalidate, WamPolicyNodesLifetimeHonorOwsValuesPrivate, WamPolicyNodesLifetimeHonorOwsValuesProxyRevalidate, WamPolicyNodesLifetimeHonorOwsValuesSMaxage:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesLifetimeHonorRequestValues is a word of the method LifetimeHonorRequestValues of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesLifetimeHonorRequestValues string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesLifetimeHonorRequestValuesAllValues   WamPolicyNodesLifetimeHonorRequestValues = "all-values"
+	WamPolicyNodesLifetimeHonorRequestValuesNoCache     WamPolicyNodesLifetimeHonorRequestValues = "no-cache"
+	WamPolicyNodesLifetimeHonorRequestValuesNoStore     WamPolicyNodesLifetimeHonorRequestValues = "no-store"
+	WamPolicyNodesLifetimeHonorRequestValuesNoTransform WamPolicyNodesLifetimeHonorRequestValues = "no-transform"
+	WamPolicyNodesLifetimeHonorRequestValuesMaxAge      WamPolicyNodesLifetimeHonorRequestValues = "max-age"
+	WamPolicyNodesLifetimeHonorRequestValuesMaxStale    WamPolicyNodesLifetimeHonorRequestValues = "max-stale"
+	WamPolicyNodesLifetimeHonorRequestValuesMinFresh    WamPolicyNodesLifetimeHonorRequestValues = "min-fresh"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesLifetimeHonorRequestValues) Known() bool {
+	switch word {
+	case WamPolicyNodesLifetimeHonorRequestValuesAllValues, WamPolicyNodesLifetimeHonorRequestValuesNoCache, WamPolicyNodesLifetimeHonorRequestValuesNoStore, WamPolicyNodesLifetimeHonorRequestValuesNoTransform, WamPolicyNodesLifetimeHonorRequestValuesMaxAge, WamPolicyNodesLifetimeHonorRequestValuesMaxStale, WamPolicyNodesLifetimeHonorRequestValuesMinFresh:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesLifetimePreserveResponseValues is a word of the method LifetimePreserveResponseValues of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesLifetimePreserveResponseValues string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesLifetimePreserveResponseValuesAllValues       WamPolicyNodesLifetimePreserveResponseValues = "all-values"
+	WamPolicyNodesLifetimePreserveResponseValuesNoCache         WamPolicyNodesLifetimePreserveResponseValues = "no-cache"
+	WamPolicyNodesLifetimePreserveResponseValuesNoStore         WamPolicyNodesLifetimePreserveResponseValues = "no-store"
+	WamPolicyNodesLifetimePreserveResponseValuesNoTransform     WamPolicyNodesLifetimePreserveResponseValues = "no-transform"
+	WamPolicyNodesLifetimePreserveResponseValuesMaxAge          WamPolicyNodesLifetimePreserveResponseValues = "max-age"
+	WamPolicyNodesLifetimePreserveResponseValuesMustRevalidate  WamPolicyNodesLifetimePreserveResponseValues = "must-revalidate"
+	WamPolicyNodesLifetimePreserveResponseValuesPrivate         WamPolicyNodesLifetimePreserveResponseValues = "private"
+	WamPolicyNodesLifetimePreserveResponseValuesProxyRevalidate WamPolicyNodesLifetimePreserveResponseValues = "proxy-revalidate"
+	WamPolicyNodesLifetimePreserveResponseValuesSMaxage         WamPolicyNodesLifetimePreserveResponseValues = "s-maxage"
+	WamPolicyNodesLifetimePreserveResponseValuesCustomExtension WamPolicyNodesLifetimePreserveResponseValues = "custom-extension"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesLifetimePreserveResponseValues) Known() bool {
+	switch word {
+	case WamPolicyNodesLifetimePreserveResponseValuesAllValues, WamPolicyNodesLifetimePreserveResponseValuesNoCache, WamPolicyNodesLifetimePreserveResponseValuesNoStore, WamPolicyNodesLifetimePreserveResponseValuesNoTransform, WamPolicyNodesLifetimePreserveResponseValuesMaxAge, WamPolicyNodesLifetimePreserveResponseValuesMustRevalidate, WamPolicyNodesLifetimePreserveResponseValuesPrivate, WamPolicyNodesLifetimePreserveResponseValuesProxyRevalidate, WamPolicyNodesLifetimePreserveResponseValuesSMaxage, WamPolicyNodesLifetimePreserveResponseValuesCustomExtension:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesNone is a word of the method None of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesNone string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesNoneProxy         WamPolicyNodesNone = "proxy"
+	WamPolicyNodesNoneProxyOverride WamPolicyNodesNone = "proxy-override"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesNone) Known() bool {
+	switch word {
+	case WamPolicyNodesNoneProxy, WamPolicyNodesNoneProxyOverride:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesOptimizeImage is a word of the method OptimizeImage of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesOptimizeImage string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesOptimizeImageNone   WamPolicyNodesOptimizeImage = "none"
+	WamPolicyNodesOptimizeImageToJpeg WamPolicyNodesOptimizeImage = "to-jpeg"
+	WamPolicyNodesOptimizeImageToGif  WamPolicyNodesOptimizeImage = "to-gif"
+	WamPolicyNodesOptimizeImageToPng  WamPolicyNodesOptimizeImage = "to-png"
+	WamPolicyNodesOptimizeImageToTiff WamPolicyNodesOptimizeImage = "to-tiff"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesOptimizeImage) Known() bool {
+	switch word {
+	case WamPolicyNodesOptimizeImageNone, WamPolicyNodesOptimizeImageToJpeg, WamPolicyNodesOptimizeImageToGif, WamPolicyNodesOptimizeImageToPng, WamPolicyNodesOptimizeImageToTiff:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesOptions is a word of the method Options of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesOptions string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesOptionsHidden   WamPolicyNodesOptions = "hidden"
+	WamPolicyNodesOptionsNodelete WamPolicyNodesOptions = "nodelete"
+	WamPolicyNodesOptionsNowrite  WamPolicyNodesOptions = "nowrite"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesOptions) Known() bool {
+	switch word {
+	case WamPolicyNodesOptionsHidden, WamPolicyNodesOptionsNodelete, WamPolicyNodesOptionsNowrite:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesRequestQueueing is a word of the method RequestQueueing of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesRequestQueueing string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesRequestQueueingEnable  WamPolicyNodesRequestQueueing = "enable"
+	WamPolicyNodesRequestQueueingDisable WamPolicyNodesRequestQueueing = "disable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesRequestQueueing) Known() bool {
+	switch word {
+	case WamPolicyNodesRequestQueueingEnable, WamPolicyNodesRequestQueueingDisable:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesVideoOptimizationFastStart is a word of the method VideoOptimizationFastStart of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesVideoOptimizationFastStart string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesVideoOptimizationFastStartEnable  WamPolicyNodesVideoOptimizationFastStart = "enable"
+	WamPolicyNodesVideoOptimizationFastStartDisable WamPolicyNodesVideoOptimizationFastStart = "disable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesVideoOptimizationFastStart) Known() bool {
+	switch word {
+	case WamPolicyNodesVideoOptimizationFastStartEnable, WamPolicyNodesVideoOptimizationFastStartDisable:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesVideoOptimizationInsertAd is a word of the method VideoOptimizationInsertAd of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesVideoOptimizationInsertAd string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesVideoOptimizationInsertAdEnable  WamPolicyNodesVideoOptimizationInsertAd = "enable"
+	WamPolicyNodesVideoOptimizationInsertAdDisable WamPolicyNodesVideoOptimizationInsertAd = "disable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesVideoOptimizationInsertAd) Known() bool {
+	switch word {
+	case WamPolicyNodesVideoOptimizationInsertAdEnable, WamPolicyNodesVideoOptimizationInsertAdDisable:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesVideoOptimizationPrerollAd is a word of the method VideoOptimizationPrerollAd of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesVideoOptimizationPrerollAd string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesVideoOptimizationPrerollAdEnable  WamPolicyNodesVideoOptimizationPrerollAd = "enable"
+	WamPolicyNodesVideoOptimizationPrerollAdDisable WamPolicyNodesVideoOptimizationPrerollAd = "disable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesVideoOptimizationPrerollAd) Known() bool {
+	switch word {
+	case WamPolicyNodesVideoOptimizationPrerollAdEnable, WamPolicyNodesVideoOptimizationPrerollAdDisable:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesViewstateCache is a word of the method ViewstateCache of [WamPolicyNodes]. A device of a later version
+// can give another word.
+type WamPolicyNodesViewstateCache string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesViewstateCacheYes WamPolicyNodesViewstateCache = "yes"
+	WamPolicyNodesViewstateCacheNo  WamPolicyNodesViewstateCache = "no"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesViewstateCache) Known() bool {
+	switch word {
+	case WamPolicyNodesViewstateCacheYes, WamPolicyNodesViewstateCacheNo:
+		return true
+	}
+	return false
+}
 
 // WamPolicyNodes is an object of the kind wam/policy/nodes.
 //
@@ -298,6 +1231,428 @@ func (o WamPolicyNodes) Substitutions() (string, error) { return text(o.node, "s
 // Variation returns variation. variation.
 func (o WamPolicyNodes) Variation() (string, error) { return text(o.node, "variation") }
 
+// AlwaysProxy returns always-proxy. always-proxy.
+func (o WamPolicyNodes) AlwaysProxy() (bool, error) { return flag(o.node, "always-proxy") }
+
+// AppServiceLink returns the link of [WamPolicyNodes.AppService] with its state.
+func (o WamPolicyNodes) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o WamPolicyNodes) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// ArgAlias returns arg-alias. arg-alias.
+func (o WamPolicyNodes) ArgAlias() (string, error) { return text(o.node, "arg-alias") }
+
+// ArgDirection returns arg-direction. arg-direction.
+func (o WamPolicyNodes) ArgDirection() (WamPolicyNodesArgDirection, error) {
+	return word[WamPolicyNodesArgDirection](o.node, "arg-direction")
+}
+
+// ArgName returns arg-name. arg-name.
+func (o WamPolicyNodes) ArgName() (string, error) { return text(o.node, "arg-name") }
+
+// ArgOrdinal returns arg-ordinal. arg-ordinal.
+func (o WamPolicyNodes) ArgOrdinal() (string, error) { return text(o.node, "arg-ordinal") }
+
+// AssemblyCompression returns assembly-compression. assembly-compression.
+func (o WamPolicyNodes) AssemblyCompression() (WamPolicyNodesAssemblyCompression, error) {
+	return word[WamPolicyNodesAssemblyCompression](o.node, "assembly-compression")
+}
+
+// AssemblyCompressionOws returns assembly-compression-ows. assembly-compression-ows.
+func (o WamPolicyNodes) AssemblyCompressionOws() (WamPolicyNodesAssemblyCompressionOws, error) {
+	return word[WamPolicyNodesAssemblyCompressionOws](o.node, "assembly-compression-ows")
+}
+
+// AssemblyConcatenation returns assembly-concatenation. assembly-concatenation.
+func (o WamPolicyNodes) AssemblyConcatenation() (WamPolicyNodesAssemblyConcatenation, error) {
+	return word[WamPolicyNodesAssemblyConcatenation](o.node, "assembly-concatenation")
+}
+
+// AssemblyConcatenationSets returns assembly-concatenation-sets. assembly-concatenation-sets.
+func (o WamPolicyNodes) AssemblyConcatenationSets() (string, error) {
+	return text(o.node, "assembly-concatenation-sets")
+}
+
+// AssemblyCSSInlining returns assembly-css-inlining. assembly-css-inlining.
+func (o WamPolicyNodes) AssemblyCSSInlining() (WamPolicyNodesAssemblyCSSInlining, error) {
+	return word[WamPolicyNodesAssemblyCSSInlining](o.node, "assembly-css-inlining")
+}
+
+// AssemblyCSSInliningURLs returns assembly-css-inlining-urls. assembly-css-inlining-urls.
+func (o WamPolicyNodes) AssemblyCSSInliningURLs() (string, error) {
+	return text(o.node, "assembly-css-inlining-urls")
+}
+
+// AssemblyCSSReorder returns assembly-css-reorder. assembly-css-reorder.
+func (o WamPolicyNodes) AssemblyCSSReorder() (WamPolicyNodesAssemblyCSSReorder, error) {
+	return word[WamPolicyNodesAssemblyCSSReorder](o.node, "assembly-css-reorder")
+}
+
+// AssemblyCSSReorderCacheSize returns assembly-css-reorder-cache-size. assembly-css-reorder-cache-size.
+func (o WamPolicyNodes) AssemblyCSSReorderCacheSize() (int64, error) {
+	return integer(o.node, "assembly-css-reorder-cache-size")
+}
+
+// AssemblyCSSReorderURLs returns assembly-css-reorder-urls. assembly-css-reorder-urls.
+func (o WamPolicyNodes) AssemblyCSSReorderURLs() (string, error) {
+	return text(o.node, "assembly-css-reorder-urls")
+}
+
+// AssemblyDNSPrefetch returns assembly-dns-prefetch. assembly-dns-prefetch.
+func (o WamPolicyNodes) AssemblyDNSPrefetch() (WamPolicyNodesAssemblyDNSPrefetch, error) {
+	return word[WamPolicyNodesAssemblyDNSPrefetch](o.node, "assembly-dns-prefetch")
+}
+
+// AssemblyDNSPrefetchDomainLists returns assembly-dns-prefetch-domain-lists. assembly-dns-prefetch-domain-lists.
+func (o WamPolicyNodes) AssemblyDNSPrefetchDomainLists() ([]string, error) {
+	return list(o.node, "assembly-dns-prefetch-domain-lists", asWord[string])
+}
+
+// AssemblyDNSPrefetchHTTPSAutomatic returns assembly-dns-prefetch-https-automatic. assembly-dns-prefetch-https-automatic.
+func (o WamPolicyNodes) AssemblyDNSPrefetchHTTPSAutomatic() (WamPolicyNodesAssemblyDNSPrefetchHTTPSAutomatic, error) {
+	return word[WamPolicyNodesAssemblyDNSPrefetchHTTPSAutomatic](o.node, "assembly-dns-prefetch-https-automatic")
+}
+
+// AssemblyDNSPrefetchHTTPSEnable returns assembly-dns-prefetch-https-enable. assembly-dns-prefetch-https-enable.
+func (o WamPolicyNodes) AssemblyDNSPrefetchHTTPSEnable() (WamPolicyNodesAssemblyDNSPrefetchHTTPSEnable, error) {
+	return word[WamPolicyNodesAssemblyDNSPrefetchHTTPSEnable](o.node, "assembly-dns-prefetch-https-enable")
+}
+
+// AssemblyIbr returns assembly-ibr. assembly-ibr.
+func (o WamPolicyNodes) AssemblyIbr() (WamPolicyNodesAssemblyIbr, error) {
+	return word[WamPolicyNodesAssemblyIbr](o.node, "assembly-ibr")
+}
+
+// AssemblyIccCSSInliningMaxSize returns assembly-icc-css-inlining-max-size. assembly-icc-css-inlining-max-size.
+func (o WamPolicyNodes) AssemblyIccCSSInliningMaxSize() (int64, error) {
+	return integer(o.node, "assembly-icc-css-inlining-max-size")
+}
+
+// AssemblyIccForce returns assembly-icc-force. assembly-icc-force.
+func (o WamPolicyNodes) AssemblyIccForce() (WamPolicyNodesAssemblyIccForce, error) {
+	return word[WamPolicyNodesAssemblyIccForce](o.node, "assembly-icc-force")
+}
+
+// AssemblyIccImageMaxSize returns assembly-icc-image-max-size. assembly-icc-image-max-size.
+func (o WamPolicyNodes) AssemblyIccImageMaxSize() (int64, error) {
+	return integer(o.node, "assembly-icc-image-max-size")
+}
+
+// AssemblyIccJsInliningMaxSize returns assembly-icc-js-inlining-max-size. assembly-icc-js-inlining-max-size.
+func (o WamPolicyNodes) AssemblyIccJsInliningMaxSize() (int64, error) {
+	return integer(o.node, "assembly-icc-js-inlining-max-size")
+}
+
+// AssemblyIccMaxNumURLs returns assembly-icc-max-num-urls. assembly-icc-max-num-urls.
+func (o WamPolicyNodes) AssemblyIccMaxNumURLs() (int64, error) {
+	return integer(o.node, "assembly-icc-max-num-urls")
+}
+
+// AssemblyIccMinClientExpiry returns assembly-icc-min-client-expiry. assembly-icc-min-client-expiry.
+func (o WamPolicyNodes) AssemblyIccMinClientExpiry() (int64, error) {
+	return integer(o.node, "assembly-icc-min-client-expiry")
+}
+
+// AssemblyImageInlining returns assembly-image-inlining. assembly-image-inlining.
+func (o WamPolicyNodes) AssemblyImageInlining() (WamPolicyNodesAssemblyImageInlining, error) {
+	return word[WamPolicyNodesAssemblyImageInlining](o.node, "assembly-image-inlining")
+}
+
+// AssemblyImageInliningMaxSize returns assembly-image-inlining-max-size. assembly-image-inlining-max-size.
+func (o WamPolicyNodes) AssemblyImageInliningMaxSize() (int64, error) {
+	return integer(o.node, "assembly-image-inlining-max-size")
+}
+
+// AssemblyImageInliningURLs returns assembly-image-inlining-urls. assembly-image-inlining-urls.
+func (o WamPolicyNodes) AssemblyImageInliningURLs() (string, error) {
+	return text(o.node, "assembly-image-inlining-urls")
+}
+
+// AssemblyIntelligentClientCache returns assembly-intelligent-client-cache. assembly-intelligent-client-cache.
+func (o WamPolicyNodes) AssemblyIntelligentClientCache() (WamPolicyNodesAssemblyIntelligentClientCache, error) {
+	return word[WamPolicyNodesAssemblyIntelligentClientCache](o.node, "assembly-intelligent-client-cache")
+}
+
+// AssemblyJsInlining returns assembly-js-inlining. assembly-js-inlining.
+func (o WamPolicyNodes) AssemblyJsInlining() (WamPolicyNodesAssemblyJsInlining, error) {
+	return word[WamPolicyNodesAssemblyJsInlining](o.node, "assembly-js-inlining")
+}
+
+// AssemblyJsInliningURLs returns assembly-js-inlining-urls. assembly-js-inlining-urls.
+func (o WamPolicyNodes) AssemblyJsInliningURLs() (string, error) {
+	return text(o.node, "assembly-js-inlining-urls")
+}
+
+// AssemblyJsReorder returns assembly-js-reorder. assembly-js-reorder.
+func (o WamPolicyNodes) AssemblyJsReorder() (WamPolicyNodesAssemblyJsReorder, error) {
+	return word[WamPolicyNodesAssemblyJsReorder](o.node, "assembly-js-reorder")
+}
+
+// AssemblyJsReorderCacheSize returns assembly-js-reorder-cache-size. assembly-js-reorder-cache-size.
+func (o WamPolicyNodes) AssemblyJsReorderCacheSize() (int64, error) {
+	return integer(o.node, "assembly-js-reorder-cache-size")
+}
+
+// AssemblyJsReorderURLs returns assembly-js-reorder-urls. assembly-js-reorder-urls.
+func (o WamPolicyNodes) AssemblyJsReorderURLs() (string, error) {
+	return text(o.node, "assembly-js-reorder-urls")
+}
+
+// AssemblyMinification returns assembly-minification. assembly-minification.
+func (o WamPolicyNodes) AssemblyMinification() (WamPolicyNodesAssemblyMinification, error) {
+	return word[WamPolicyNodesAssemblyMinification](o.node, "assembly-minification")
+}
+
+// AssemblyMulticonnect returns assembly-multiconnect. assembly-multiconnect.
+func (o WamPolicyNodes) AssemblyMulticonnect() (WamPolicyNodesAssemblyMulticonnect, error) {
+	return word[WamPolicyNodesAssemblyMulticonnect](o.node, "assembly-multiconnect")
+}
+
+// AssemblyOnProxies returns assembly-on-proxies. assembly-on-proxies.
+func (o WamPolicyNodes) AssemblyOnProxies() (WamPolicyNodesAssemblyOnProxies, error) {
+	return word[WamPolicyNodesAssemblyOnProxies](o.node, "assembly-on-proxies")
+}
+
+// AssemblyPdfLinearization returns assembly-pdf-linearization. assembly-pdf-linearization.
+func (o WamPolicyNodes) AssemblyPdfLinearization() (WamPolicyNodesAssemblyPdfLinearization, error) {
+	return word[WamPolicyNodesAssemblyPdfLinearization](o.node, "assembly-pdf-linearization")
+}
+
+// CacheCompleteOnly returns cache-complete-only. cache-complete-only.
+func (o WamPolicyNodes) CacheCompleteOnly() (WamPolicyNodesCacheCompleteOnly, error) {
+	return word[WamPolicyNodesCacheCompleteOnly](o.node, "cache-complete-only")
+}
+
+// CacheFirstHit returns cache-first-hit. cache-first-hit.
+func (o WamPolicyNodes) CacheFirstHit() (bool, error) { return flag(o.node, "cache-first-hit") }
+
+// CacheMode returns cache-mode. cache-mode.
+func (o WamPolicyNodes) CacheMode() (WamPolicyNodesCacheMode, error) {
+	return word[WamPolicyNodesCacheMode](o.node, "cache-mode")
+}
+
+// CachePriority returns cache-priority. cache-priority.
+func (o WamPolicyNodes) CachePriority() (WamPolicyNodesCachePriority, error) {
+	return word[WamPolicyNodesCachePriority](o.node, "cache-priority")
+}
+
+// CacheStandInPeriod returns cache-stand-in-period. cache-stand-in-period.
+func (o WamPolicyNodes) CacheStandInPeriod() (int64, error) {
+	return integer(o.node, "cache-stand-in-period")
+}
+
+// Code returns code. code.
+func (o WamPolicyNodes) Code() (int64, error) { return integer(o.node, "code") }
+
+// Coherency returns coherency. coherency.
+func (o WamPolicyNodes) Coherency() (WamPolicyNodesCoherency, error) {
+	return word[WamPolicyNodesCoherency](o.node, "coherency")
+}
+
+// DefaultsFromLink returns the link of [WamPolicyNodes.DefaultsFrom] with its state.
+func (o WamPolicyNodes) DefaultsFromLink() Link[WamPolicyNodes] {
+	return linkOf[WamPolicyNodes](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o WamPolicyNodes) DefaultsFrom() (WamPolicyNodes, error) { return o.DefaultsFromLink().Get() }
+
+// Description returns description. description.
+func (o WamPolicyNodes) Description() (string, error) { return text(o.node, "description") }
+
+// Factor returns factor. factor.
+func (o WamPolicyNodes) Factor() (WamPolicyNodesFactor, error) {
+	return word[WamPolicyNodesFactor](o.node, "factor")
+}
+
+// JpegProgressiveEncoding returns jpeg-progressive-encoding. jpeg-progressive-encoding.
+func (o WamPolicyNodes) JpegProgressiveEncoding() (bool, error) {
+	return flag(o.node, "jpeg-progressive-encoding")
+}
+
+// JpegQuality returns jpeg-quality. jpeg-quality.
+func (o WamPolicyNodes) JpegQuality() (int64, error) { return integer(o.node, "jpeg-quality") }
+
+// JpegQualityIsRelative returns jpeg-quality-is-relative. jpeg-quality-is-relative.
+func (o WamPolicyNodes) JpegQualityIsRelative() (bool, error) {
+	return flag(o.node, "jpeg-quality-is-relative")
+}
+
+// JpegStripExif returns jpeg-strip-exif. jpeg-strip-exif.
+func (o WamPolicyNodes) JpegStripExif() (WamPolicyNodesJpegStripExif, error) {
+	return word[WamPolicyNodesJpegStripExif](o.node, "jpeg-strip-exif")
+}
+
+// JpegStripKeepsCopyright returns jpeg-strip-keeps-copyright. jpeg-strip-keeps-copyright.
+func (o WamPolicyNodes) JpegStripKeepsCopyright() (bool, error) {
+	return flag(o.node, "jpeg-strip-keeps-copyright")
+}
+
+// JpegxrQuality returns jpegxr-quality. jpegxr-quality.
+func (o WamPolicyNodes) JpegxrQuality() (int64, error) { return integer(o.node, "jpegxr-quality") }
+
+// LifetimeCacheControlExtensions returns lifetime-cache-control-extensions. lifetime-cache-control-extensions.
+func (o WamPolicyNodes) LifetimeCacheControlExtensions() ([]string, error) {
+	return list(o.node, "lifetime-cache-control-extensions", asWord[string])
+}
+
+// LifetimeCacheMaxAge returns lifetime-cache-max-age. lifetime-cache-max-age.
+func (o WamPolicyNodes) LifetimeCacheMaxAge() (int64, error) {
+	return integer(o.node, "lifetime-cache-max-age")
+}
+
+// LifetimeHonorOws returns lifetime-honor-ows. lifetime-honor-ows.
+func (o WamPolicyNodes) LifetimeHonorOws() (bool, error) { return flag(o.node, "lifetime-honor-ows") }
+
+// LifetimeHonorOwsValues returns lifetime-honor-ows-values. lifetime-honor-ows-values.
+func (o WamPolicyNodes) LifetimeHonorOwsValues() ([]WamPolicyNodesLifetimeHonorOwsValues, error) {
+	return list(o.node, "lifetime-honor-ows-values", asWord[WamPolicyNodesLifetimeHonorOwsValues])
+}
+
+// LifetimeHonorRequest returns lifetime-honor-request. lifetime-honor-request.
+func (o WamPolicyNodes) LifetimeHonorRequest() (bool, error) {
+	return flag(o.node, "lifetime-honor-request")
+}
+
+// LifetimeHonorRequestValues returns lifetime-honor-request-values. lifetime-honor-request-values.
+func (o WamPolicyNodes) LifetimeHonorRequestValues() ([]WamPolicyNodesLifetimeHonorRequestValues, error) {
+	return list(o.node, "lifetime-honor-request-values", asWord[WamPolicyNodesLifetimeHonorRequestValues])
+}
+
+// LifetimeHTTPHeuristic returns lifetime-http-heuristic. lifetime-http-heuristic.
+func (o WamPolicyNodes) LifetimeHTTPHeuristic() (string, error) {
+	return text(o.node, "lifetime-http-heuristic")
+}
+
+// LifetimeInsertNoCache returns lifetime-insert-no-cache. lifetime-insert-no-cache.
+func (o WamPolicyNodes) LifetimeInsertNoCache() (bool, error) {
+	return flag(o.node, "lifetime-insert-no-cache")
+}
+
+// LifetimePreserveResponse returns lifetime-preserve-response. lifetime-preserve-response.
+func (o WamPolicyNodes) LifetimePreserveResponse() (bool, error) {
+	return flag(o.node, "lifetime-preserve-response")
+}
+
+// LifetimePreserveResponseValues returns lifetime-preserve-response-values. lifetime-preserve-response-values.
+func (o WamPolicyNodes) LifetimePreserveResponseValues() ([]WamPolicyNodesLifetimePreserveResponseValues, error) {
+	return list(o.node, "lifetime-preserve-response-values", asWord[WamPolicyNodesLifetimePreserveResponseValues])
+}
+
+// LifetimeResponseMaxAge returns lifetime-response-max-age. lifetime-response-max-age.
+func (o WamPolicyNodes) LifetimeResponseMaxAge() (int64, error) {
+	return integer(o.node, "lifetime-response-max-age")
+}
+
+// LifetimeResponseSMaxage returns lifetime-response-s-maxage. lifetime-response-s-maxage.
+func (o WamPolicyNodes) LifetimeResponseSMaxage() (int64, error) {
+	return integer(o.node, "lifetime-response-s-maxage")
+}
+
+// LifetimeStandInCodes returns lifetime-stand-in-codes. lifetime-stand-in-codes.
+func (o WamPolicyNodes) LifetimeStandInCodes() ([]string, error) {
+	return list(o.node, "lifetime-stand-in-codes", asWord[string])
+}
+
+// LifetimeUseHeuristic returns lifetime-use-heuristic. lifetime-use-heuristic.
+func (o WamPolicyNodes) LifetimeUseHeuristic() (bool, error) {
+	return flag(o.node, "lifetime-use-heuristic")
+}
+
+// None returns none. none.
+func (o WamPolicyNodes) None() (WamPolicyNodesNone, error) {
+	return word[WamPolicyNodesNone](o.node, "none")
+}
+
+// ObjectMaxSize returns object-max-size. object-max-size.
+func (o WamPolicyNodes) ObjectMaxSize() (Number, error) { return number(o.node, "object-max-size") }
+
+// ObjectMinSize returns object-min-size. object-min-size.
+func (o WamPolicyNodes) ObjectMinSize() (Number, error) { return number(o.node, "object-min-size") }
+
+// OptimizeForClient returns optimize-for-client. optimize-for-client.
+func (o WamPolicyNodes) OptimizeForClient() (bool, error) { return flag(o.node, "optimize-for-client") }
+
+// OptimizeImage returns optimize-image. optimize-image.
+func (o WamPolicyNodes) OptimizeImage() (WamPolicyNodesOptimizeImage, error) {
+	return word[WamPolicyNodesOptimizeImage](o.node, "optimize-image")
+}
+
+// Options returns options. options.
+func (o WamPolicyNodes) Options() ([]WamPolicyNodesOptions, error) {
+	return list(o.node, "options", asWord[WamPolicyNodesOptions])
+}
+
+// Order returns order. order.
+func (o WamPolicyNodes) Order() (int64, error) { return integer(o.node, "order") }
+
+// Png256Colors returns png-256-colors. png-256-colors.
+func (o WamPolicyNodes) Png256Colors() (bool, error) { return flag(o.node, "png-256-colors") }
+
+// RequestQueueing returns request-queueing. request-queueing.
+func (o WamPolicyNodes) RequestQueueing() (WamPolicyNodesRequestQueueing, error) {
+	return word[WamPolicyNodesRequestQueueing](o.node, "request-queueing")
+}
+
+// ResponseCodesCached returns response-codes-cached. response-codes-cached.
+func (o WamPolicyNodes) ResponseCodesCached() ([]string, error) {
+	return list(o.node, "response-codes-cached", asWord[string])
+}
+
+// ValueCaseSensitive returns value-case-sensitive. value-case-sensitive.
+func (o WamPolicyNodes) ValueCaseSensitive() (bool, error) {
+	return flag(o.node, "value-case-sensitive")
+}
+
+// VideoAccelerationAdPolicy returns video-acceleration-ad-policy. video-acceleration-ad-policy.
+func (o WamPolicyNodes) VideoAccelerationAdPolicy() (string, error) {
+	return text(o.node, "video-acceleration-ad-policy")
+}
+
+// VideoOptimizationAdFrequency returns video-optimization-ad-frequency. video-optimization-ad-frequency.
+func (o WamPolicyNodes) VideoOptimizationAdFrequency() (int64, error) {
+	return integer(o.node, "video-optimization-ad-frequency")
+}
+
+// VideoOptimizationFastStart returns video-optimization-fast-start. video-optimization-fast-start.
+func (o WamPolicyNodes) VideoOptimizationFastStart() (WamPolicyNodesVideoOptimizationFastStart, error) {
+	return word[WamPolicyNodesVideoOptimizationFastStart](o.node, "video-optimization-fast-start")
+}
+
+// VideoOptimizationInsertAd returns video-optimization-insert-ad. video-optimization-insert-ad.
+func (o WamPolicyNodes) VideoOptimizationInsertAd() (WamPolicyNodesVideoOptimizationInsertAd, error) {
+	return word[WamPolicyNodesVideoOptimizationInsertAd](o.node, "video-optimization-insert-ad")
+}
+
+// VideoOptimizationMaxBitrate returns video-optimization-max-bitrate. video-optimization-max-bitrate.
+func (o WamPolicyNodes) VideoOptimizationMaxBitrate() (int64, error) {
+	return integer(o.node, "video-optimization-max-bitrate")
+}
+
+// VideoOptimizationPrerollAd returns video-optimization-preroll-ad. video-optimization-preroll-ad.
+func (o WamPolicyNodes) VideoOptimizationPrerollAd() (WamPolicyNodesVideoOptimizationPrerollAd, error) {
+	return word[WamPolicyNodesVideoOptimizationPrerollAd](o.node, "video-optimization-preroll-ad")
+}
+
+// ViewstateCache returns viewstate-cache. viewstate-cache.
+func (o WamPolicyNodes) ViewstateCache() (WamPolicyNodesViewstateCache, error) {
+	return word[WamPolicyNodesViewstateCache](o.node, "viewstate-cache")
+}
+
+// ViewstateCacheSize returns viewstate-cache-size. viewstate-cache-size.
+func (o WamPolicyNodes) ViewstateCacheSize() (int64, error) {
+	return integer(o.node, "viewstate-cache-size")
+}
+
+// ViewstateTag returns viewstate-tag. viewstate-tag.
+func (o WamPolicyNodes) ViewstateTag() (string, error) { return text(o.node, "viewstate-tag") }
+
+// WebpQuality returns webp-quality. webp-quality.
+func (o WamPolicyNodes) WebpQuality() (int64, error) { return integer(o.node, "webp-quality") }
+
 // WamPolicyNodesInvalidations is an object of the kind wam/policy/nodes/invalidations.
 //
 // wam/policy/nodes/invalidations.
@@ -317,13 +1672,20 @@ func (o WamPolicyNodesInvalidations) Ref() Ref[WamPolicyNodesInvalidations] {
 }
 
 // Active returns active. active.
-func (o WamPolicyNodesInvalidations) Active() (string, error) { return text(o.node, "active") }
+func (o WamPolicyNodesInvalidations) Active() (bool, error) { return flag(o.node, "active") }
 
-// AppService returns app-service. app-service.
-func (o WamPolicyNodesInvalidations) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [WamPolicyNodesInvalidations.AppService] with its state.
+func (o WamPolicyNodesInvalidations) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o WamPolicyNodesInvalidations) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Broadcast returns broadcast. broadcast.
-func (o WamPolicyNodesInvalidations) Broadcast() (string, error) { return text(o.node, "broadcast") }
+func (o WamPolicyNodesInvalidations) Broadcast() (bool, error) { return flag(o.node, "broadcast") }
 
 // Description returns description. description.
 func (o WamPolicyNodesInvalidations) Description() (string, error) {
@@ -337,6 +1699,44 @@ func (o WamPolicyNodesInvalidations) CacheContent() (string, error) {
 
 // Request returns request. request.
 func (o WamPolicyNodesInvalidations) Request() (string, error) { return text(o.node, "request") }
+
+// WamPolicyNodesInvalidationsCacheContentArgDirection is a word of the method ArgDirection of [WamPolicyNodesInvalidationsCacheContent]. A device of a later version
+// can give another word.
+type WamPolicyNodesInvalidationsCacheContentArgDirection string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesInvalidationsCacheContentArgDirectionLeftToRight WamPolicyNodesInvalidationsCacheContentArgDirection = "left-to-right"
+	WamPolicyNodesInvalidationsCacheContentArgDirectionRightToLeft WamPolicyNodesInvalidationsCacheContentArgDirection = "right-to-left"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesInvalidationsCacheContentArgDirection) Known() bool {
+	switch word {
+	case WamPolicyNodesInvalidationsCacheContentArgDirectionLeftToRight, WamPolicyNodesInvalidationsCacheContentArgDirectionRightToLeft:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesInvalidationsCacheContentRequestDataDirection is a word of the method RequestDataDirection of [WamPolicyNodesInvalidationsCacheContent]. A device of a later version
+// can give another word.
+type WamPolicyNodesInvalidationsCacheContentRequestDataDirection string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesInvalidationsCacheContentRequestDataDirectionLeftToRight WamPolicyNodesInvalidationsCacheContentRequestDataDirection = "left-to-right"
+	WamPolicyNodesInvalidationsCacheContentRequestDataDirectionRightToLeft WamPolicyNodesInvalidationsCacheContentRequestDataDirection = "right-to-left"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesInvalidationsCacheContentRequestDataDirection) Known() bool {
+	switch word {
+	case WamPolicyNodesInvalidationsCacheContentRequestDataDirectionLeftToRight, WamPolicyNodesInvalidationsCacheContentRequestDataDirectionRightToLeft:
+		return true
+	}
+	return false
+}
 
 // WamPolicyNodesInvalidationsCacheContent is an object of the kind wam/policy/nodes/invalidations/cache-content.
 //
@@ -358,9 +1758,14 @@ func (o WamPolicyNodesInvalidationsCacheContent) Ref() Ref[WamPolicyNodesInvalid
 	return Ref[WamPolicyNodesInvalidationsCacheContent]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o WamPolicyNodesInvalidationsCacheContent) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [WamPolicyNodesInvalidationsCacheContent.AppService] with its state.
+func (o WamPolicyNodesInvalidationsCacheContent) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o WamPolicyNodesInvalidationsCacheContent) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // ArgAlias returns arg-alias. arg-alias.
@@ -369,8 +1774,8 @@ func (o WamPolicyNodesInvalidationsCacheContent) ArgAlias() (string, error) {
 }
 
 // ArgDirection returns arg-direction. arg-direction. Default: left-to-right.
-func (o WamPolicyNodesInvalidationsCacheContent) ArgDirection() (string, error) {
-	return text(o.node, "arg-direction")
+func (o WamPolicyNodesInvalidationsCacheContent) ArgDirection() (WamPolicyNodesInvalidationsCacheContentArgDirection, error) {
+	return word[WamPolicyNodesInvalidationsCacheContentArgDirection](o.node, "arg-direction")
 }
 
 // ArgName returns arg-name. arg-name.
@@ -394,8 +1799,8 @@ func (o WamPolicyNodesInvalidationsCacheContent) RequestDataAlias() (string, err
 }
 
 // RequestDataDirection returns request-data-direction. request-data-direction. Default: left-to-right.
-func (o WamPolicyNodesInvalidationsCacheContent) RequestDataDirection() (string, error) {
-	return text(o.node, "request-data-direction")
+func (o WamPolicyNodesInvalidationsCacheContent) RequestDataDirection() (WamPolicyNodesInvalidationsCacheContentRequestDataDirection, error) {
+	return word[WamPolicyNodesInvalidationsCacheContentRequestDataDirection](o.node, "request-data-direction")
 }
 
 // RequestDataName returns request-data-name. request-data-name.
@@ -414,8 +1819,8 @@ func (o WamPolicyNodesInvalidationsCacheContent) RequestDataType() (string, erro
 }
 
 // ValueCaseSensitive returns value-case-sensitive. value-case-sensitive. Default: no.
-func (o WamPolicyNodesInvalidationsCacheContent) ValueCaseSensitive() (string, error) {
-	return text(o.node, "value-case-sensitive")
+func (o WamPolicyNodesInvalidationsCacheContent) ValueCaseSensitive() (bool, error) {
+	return flag(o.node, "value-case-sensitive")
 }
 
 // WamPolicyNodesInvalidationsRequest is an object of the kind wam/policy/nodes/invalidations/request.
@@ -438,9 +1843,14 @@ func (o WamPolicyNodesInvalidationsRequest) Ref() Ref[WamPolicyNodesInvalidation
 	return Ref[WamPolicyNodesInvalidationsRequest]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o WamPolicyNodesInvalidationsRequest) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [WamPolicyNodesInvalidationsRequest.AppService] with its state.
+func (o WamPolicyNodesInvalidationsRequest) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o WamPolicyNodesInvalidationsRequest) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // ArgAlias returns arg-alias. arg-alias.
@@ -473,6 +1883,25 @@ func (o WamPolicyNodesInvalidationsRequest) ValueCaseSensitive() (string, error)
 	return text(o.node, "value-case-sensitive")
 }
 
+// WamPolicyNodesMatchingArgDirection is a word of the method ArgDirection of [WamPolicyNodesMatching]. A device of a later version
+// can give another word.
+type WamPolicyNodesMatchingArgDirection string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesMatchingArgDirectionLeftToRight WamPolicyNodesMatchingArgDirection = "left-to-right"
+	WamPolicyNodesMatchingArgDirectionRightToLeft WamPolicyNodesMatchingArgDirection = "right-to-left"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesMatchingArgDirection) Known() bool {
+	switch word {
+	case WamPolicyNodesMatchingArgDirectionLeftToRight, WamPolicyNodesMatchingArgDirectionRightToLeft:
+		return true
+	}
+	return false
+}
+
 // WamPolicyNodesMatching is an object of the kind wam/policy/nodes/matching.
 //
 // wam/policy/nodes/matching.
@@ -491,14 +1920,23 @@ func (o WamPolicyNodesMatching) Ref() Ref[WamPolicyNodesMatching] {
 	return Ref[WamPolicyNodesMatching]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o WamPolicyNodesMatching) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [WamPolicyNodesMatching.AppService] with its state.
+func (o WamPolicyNodesMatching) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o WamPolicyNodesMatching) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // ArgAlias returns arg-alias. arg-alias.
 func (o WamPolicyNodesMatching) ArgAlias() (string, error) { return text(o.node, "arg-alias") }
 
 // ArgDirection returns arg-direction. arg-direction. Default: left-to-right.
-func (o WamPolicyNodesMatching) ArgDirection() (string, error) { return text(o.node, "arg-direction") }
+func (o WamPolicyNodesMatching) ArgDirection() (WamPolicyNodesMatchingArgDirection, error) {
+	return word[WamPolicyNodesMatchingArgDirection](o.node, "arg-direction")
+}
 
 // ArgName returns arg-name. arg-name.
 func (o WamPolicyNodesMatching) ArgName() (string, error) { return text(o.node, "arg-name") }
@@ -510,8 +1948,8 @@ func (o WamPolicyNodesMatching) ArgOrdinal() (int64, error) { return integer(o.n
 func (o WamPolicyNodesMatching) Description() (string, error) { return text(o.node, "description") }
 
 // ValueCaseSensitive returns value-case-sensitive. value-case-sensitive. Default: no.
-func (o WamPolicyNodesMatching) ValueCaseSensitive() (string, error) {
-	return text(o.node, "value-case-sensitive")
+func (o WamPolicyNodesMatching) ValueCaseSensitive() (bool, error) {
+	return flag(o.node, "value-case-sensitive")
 }
 
 // WamPolicyNodesProxy is an object of the kind wam/policy/nodes/proxy.
@@ -532,8 +1970,15 @@ func (o WamPolicyNodesProxy) Ref() Ref[WamPolicyNodesProxy] {
 	return Ref[WamPolicyNodesProxy]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o WamPolicyNodesProxy) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [WamPolicyNodesProxy.AppService] with its state.
+func (o WamPolicyNodesProxy) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o WamPolicyNodesProxy) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // ArgAlias returns arg-alias. arg-alias.
 func (o WamPolicyNodesProxy) ArgAlias() (string, error) { return text(o.node, "arg-alias") }
@@ -573,8 +2018,15 @@ func (o WamPolicyNodesProxyOverride) Ref() Ref[WamPolicyNodesProxyOverride] {
 	return Ref[WamPolicyNodesProxyOverride]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o WamPolicyNodesProxyOverride) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [WamPolicyNodesProxyOverride.AppService] with its state.
+func (o WamPolicyNodesProxyOverride) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o WamPolicyNodesProxyOverride) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // ArgAlias returns arg-alias. arg-alias.
 func (o WamPolicyNodesProxyOverride) ArgAlias() (string, error) { return text(o.node, "arg-alias") }
@@ -602,6 +2054,105 @@ func (o WamPolicyNodesProxyOverride) ValueCaseSensitive() (string, error) {
 	return text(o.node, "value-case-sensitive")
 }
 
+// WamPolicyNodesSubstitutionsDstDirection is a word of the method DstDirection of [WamPolicyNodesSubstitutions]. A device of a later version
+// can give another word.
+type WamPolicyNodesSubstitutionsDstDirection string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesSubstitutionsDstDirectionLeftToRight WamPolicyNodesSubstitutionsDstDirection = "left-to-right"
+	WamPolicyNodesSubstitutionsDstDirectionRightToLeft WamPolicyNodesSubstitutionsDstDirection = "right-to-left"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesSubstitutionsDstDirection) Known() bool {
+	switch word {
+	case WamPolicyNodesSubstitutionsDstDirectionLeftToRight, WamPolicyNodesSubstitutionsDstDirectionRightToLeft:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesSubstitutionsDstType is a word of the method DstType of [WamPolicyNodesSubstitutions]. A device of a later version
+// can give another word.
+type WamPolicyNodesSubstitutionsDstType string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesSubstitutionsDstTypeQueryParam        WamPolicyNodesSubstitutionsDstType = "query-param"
+	WamPolicyNodesSubstitutionsDstTypeUnnamedQueryParam WamPolicyNodesSubstitutionsDstType = "unnamed-query-param"
+	WamPolicyNodesSubstitutionsDstTypePathSegment       WamPolicyNodesSubstitutionsDstType = "path-segment"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesSubstitutionsDstType) Known() bool {
+	switch word {
+	case WamPolicyNodesSubstitutionsDstTypeQueryParam, WamPolicyNodesSubstitutionsDstTypeUnnamedQueryParam, WamPolicyNodesSubstitutionsDstTypePathSegment:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesSubstitutionsSrcDirection is a word of the method SrcDirection of [WamPolicyNodesSubstitutions]. A device of a later version
+// can give another word.
+type WamPolicyNodesSubstitutionsSrcDirection string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesSubstitutionsSrcDirectionLeftToRight WamPolicyNodesSubstitutionsSrcDirection = "left-to-right"
+	WamPolicyNodesSubstitutionsSrcDirectionRightToLeft WamPolicyNodesSubstitutionsSrcDirection = "right-to-left"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesSubstitutionsSrcDirection) Known() bool {
+	switch word {
+	case WamPolicyNodesSubstitutionsSrcDirectionLeftToRight, WamPolicyNodesSubstitutionsSrcDirectionRightToLeft:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesSubstitutionsSrcType is a word of the method SrcType of [WamPolicyNodesSubstitutions]. A device of a later version
+// can give another word.
+type WamPolicyNodesSubstitutionsSrcType string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesSubstitutionsSrcTypeRandomizer        WamPolicyNodesSubstitutionsSrcType = "randomizer"
+	WamPolicyNodesSubstitutionsSrcTypeRequestURL        WamPolicyNodesSubstitutionsSrcType = "request-url"
+	WamPolicyNodesSubstitutionsSrcTypeQueryParam        WamPolicyNodesSubstitutionsSrcType = "query-param"
+	WamPolicyNodesSubstitutionsSrcTypeUnnamedQueryParam WamPolicyNodesSubstitutionsSrcType = "unnamed-query-param"
+	WamPolicyNodesSubstitutionsSrcTypePathSegment       WamPolicyNodesSubstitutionsSrcType = "path-segment"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesSubstitutionsSrcType) Known() bool {
+	switch word {
+	case WamPolicyNodesSubstitutionsSrcTypeRandomizer, WamPolicyNodesSubstitutionsSrcTypeRequestURL, WamPolicyNodesSubstitutionsSrcTypeQueryParam, WamPolicyNodesSubstitutionsSrcTypeUnnamedQueryParam, WamPolicyNodesSubstitutionsSrcTypePathSegment:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesSubstitutionsSrcURL is a word of the method SrcURL of [WamPolicyNodesSubstitutions]. A device of a later version
+// can give another word.
+type WamPolicyNodesSubstitutionsSrcURL string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesSubstitutionsSrcURLAbsolute WamPolicyNodesSubstitutionsSrcURL = "absolute"
+	WamPolicyNodesSubstitutionsSrcURLRelative WamPolicyNodesSubstitutionsSrcURL = "relative"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesSubstitutionsSrcURL) Known() bool {
+	switch word {
+	case WamPolicyNodesSubstitutionsSrcURLAbsolute, WamPolicyNodesSubstitutionsSrcURLRelative:
+		return true
+	}
+	return false
+}
+
 // WamPolicyNodesSubstitutions is an object of the kind wam/policy/nodes/substitutions.
 //
 // wam/policy/nodes/substitutions.
@@ -620,8 +2171,15 @@ func (o WamPolicyNodesSubstitutions) Ref() Ref[WamPolicyNodesSubstitutions] {
 	return Ref[WamPolicyNodesSubstitutions]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o WamPolicyNodesSubstitutions) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [WamPolicyNodesSubstitutions.AppService] with its state.
+func (o WamPolicyNodesSubstitutions) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o WamPolicyNodesSubstitutions) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o WamPolicyNodesSubstitutions) Description() (string, error) {
@@ -632,8 +2190,8 @@ func (o WamPolicyNodesSubstitutions) Description() (string, error) {
 func (o WamPolicyNodesSubstitutions) DstAlias() (string, error) { return text(o.node, "dst-alias") }
 
 // DstDirection returns dst-direction. dst-direction. Default: left-to-right.
-func (o WamPolicyNodesSubstitutions) DstDirection() (string, error) {
-	return text(o.node, "dst-direction")
+func (o WamPolicyNodesSubstitutions) DstDirection() (WamPolicyNodesSubstitutionsDstDirection, error) {
+	return word[WamPolicyNodesSubstitutionsDstDirection](o.node, "dst-direction")
 }
 
 // DstName returns dst-name. dst-name.
@@ -645,17 +2203,21 @@ func (o WamPolicyNodesSubstitutions) DstOrdinal() (int64, error) {
 }
 
 // DstType returns dst-type. dst-type.
-func (o WamPolicyNodesSubstitutions) DstType() (string, error) { return text(o.node, "dst-type") }
+func (o WamPolicyNodesSubstitutions) DstType() (WamPolicyNodesSubstitutionsDstType, error) {
+	return word[WamPolicyNodesSubstitutionsDstType](o.node, "dst-type")
+}
 
 // DstURLs returns dst-urls. dst-urls.
-func (o WamPolicyNodesSubstitutions) DstURLs() (string, error) { return text(o.node, "dst-urls") }
+func (o WamPolicyNodesSubstitutions) DstURLs() ([]string, error) {
+	return list(o.node, "dst-urls", asWord[string])
+}
 
 // SrcAlias returns src-alias. src-alias.
 func (o WamPolicyNodesSubstitutions) SrcAlias() (string, error) { return text(o.node, "src-alias") }
 
 // SrcDirection returns src-direction. src-direction. Default: left-to-right.
-func (o WamPolicyNodesSubstitutions) SrcDirection() (string, error) {
-	return text(o.node, "src-direction")
+func (o WamPolicyNodesSubstitutions) SrcDirection() (WamPolicyNodesSubstitutionsSrcDirection, error) {
+	return word[WamPolicyNodesSubstitutionsSrcDirection](o.node, "src-direction")
 }
 
 // SrcName returns src-name. src-name.
@@ -667,10 +2229,33 @@ func (o WamPolicyNodesSubstitutions) SrcOrdinal() (int64, error) {
 }
 
 // SrcType returns src-type. src-type.
-func (o WamPolicyNodesSubstitutions) SrcType() (string, error) { return text(o.node, "src-type") }
+func (o WamPolicyNodesSubstitutions) SrcType() (WamPolicyNodesSubstitutionsSrcType, error) {
+	return word[WamPolicyNodesSubstitutionsSrcType](o.node, "src-type")
+}
 
 // SrcURL returns src-url. src-url. Default: absolute.
-func (o WamPolicyNodesSubstitutions) SrcURL() (string, error) { return text(o.node, "src-url") }
+func (o WamPolicyNodesSubstitutions) SrcURL() (WamPolicyNodesSubstitutionsSrcURL, error) {
+	return word[WamPolicyNodesSubstitutionsSrcURL](o.node, "src-url")
+}
+
+// WamPolicyNodesVariationArgDirection is a word of the method ArgDirection of [WamPolicyNodesVariation]. A device of a later version
+// can give another word.
+type WamPolicyNodesVariationArgDirection string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesVariationArgDirectionLeftToRight WamPolicyNodesVariationArgDirection = "left-to-right"
+	WamPolicyNodesVariationArgDirectionRightToLeft WamPolicyNodesVariationArgDirection = "right-to-left"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesVariationArgDirection) Known() bool {
+	switch word {
+	case WamPolicyNodesVariationArgDirectionLeftToRight, WamPolicyNodesVariationArgDirectionRightToLeft:
+		return true
+	}
+	return false
+}
 
 // WamPolicyNodesVariation is an object of the kind wam/policy/nodes/variation.
 //
@@ -690,22 +2275,31 @@ func (o WamPolicyNodesVariation) Ref() Ref[WamPolicyNodesVariation] {
 	return Ref[WamPolicyNodesVariation]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o WamPolicyNodesVariation) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [WamPolicyNodesVariation.AppService] with its state.
+func (o WamPolicyNodesVariation) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o WamPolicyNodesVariation) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // ArgAlias returns arg-alias. arg-alias.
 func (o WamPolicyNodesVariation) ArgAlias() (string, error) { return text(o.node, "arg-alias") }
 
 // ArgAll returns arg-all. arg-all. Default: no.
-func (o WamPolicyNodesVariation) ArgAll() (string, error) { return text(o.node, "arg-all") }
+func (o WamPolicyNodesVariation) ArgAll() (bool, error) { return flag(o.node, "arg-all") }
 
 // ArgAmbiguousAsUnnamed returns arg-ambiguous-as-unnamed. arg-ambiguous-as-unnamed. Default: no.
-func (o WamPolicyNodesVariation) ArgAmbiguousAsUnnamed() (string, error) {
-	return text(o.node, "arg-ambiguous-as-unnamed")
+func (o WamPolicyNodesVariation) ArgAmbiguousAsUnnamed() (bool, error) {
+	return flag(o.node, "arg-ambiguous-as-unnamed")
 }
 
 // ArgDirection returns arg-direction. arg-direction. Default: left-to-right.
-func (o WamPolicyNodesVariation) ArgDirection() (string, error) { return text(o.node, "arg-direction") }
+func (o WamPolicyNodesVariation) ArgDirection() (WamPolicyNodesVariationArgDirection, error) {
+	return word[WamPolicyNodesVariationArgDirection](o.node, "arg-direction")
+}
 
 // ArgName returns arg-name. arg-name.
 func (o WamPolicyNodesVariation) ArgName() (string, error) { return text(o.node, "arg-name") }
@@ -717,8 +2311,27 @@ func (o WamPolicyNodesVariation) ArgOrdinal() (int64, error) { return integer(o.
 func (o WamPolicyNodesVariation) Description() (string, error) { return text(o.node, "description") }
 
 // ValueCaseSensitive returns value-case-sensitive. value-case-sensitive. Default: no.
-func (o WamPolicyNodesVariation) ValueCaseSensitive() (string, error) {
-	return text(o.node, "value-case-sensitive")
+func (o WamPolicyNodesVariation) ValueCaseSensitive() (bool, error) {
+	return flag(o.node, "value-case-sensitive")
+}
+
+// WamResourceConcatSetType is a word of the method Type of [WamResourceConcatSet]. A device of a later version
+// can give another word.
+type WamResourceConcatSetType string
+
+// The words that the catalogue has.
+const (
+	WamResourceConcatSetTypeCSS WamResourceConcatSetType = "css"
+	WamResourceConcatSetTypeJs  WamResourceConcatSetType = "js"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamResourceConcatSetType) Known() bool {
+	switch word {
+	case WamResourceConcatSetTypeCSS, WamResourceConcatSetTypeJs:
+		return true
+	}
+	return false
 }
 
 // WamResourceConcatSet is an object of the kind wam/resource/concat-set.
@@ -739,17 +2352,31 @@ func (o WamResourceConcatSet) Ref() Ref[WamResourceConcatSet] {
 	return Ref[WamResourceConcatSet]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o WamResourceConcatSet) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [WamResourceConcatSet.AppService] with its state.
+func (o WamResourceConcatSet) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o WamResourceConcatSet) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Members returns members. members.
 func (o WamResourceConcatSet) Members() (string, error) { return text(o.node, "members") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o WamResourceConcatSet) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [WamResourceConcatSet.TmPartition] with its state.
+func (o WamResourceConcatSet) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o WamResourceConcatSet) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Type returns type. type.
-func (o WamResourceConcatSet) Type() (string, error) { return text(o.node, "type") }
+func (o WamResourceConcatSet) Type() (WamResourceConcatSetType, error) {
+	return word[WamResourceConcatSetType](o.node, "type")
+}
 
 // URL returns url. url.
 func (o WamResourceConcatSet) URL() (string, error) { return text(o.node, "url") }
@@ -772,17 +2399,50 @@ func (o WamResourceDomainList) Ref() Ref[WamResourceDomainList] {
 	return Ref[WamResourceDomainList]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o WamResourceDomainList) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [WamResourceDomainList.AppService] with its state.
+func (o WamResourceDomainList) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o WamResourceDomainList) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o WamResourceDomainList) Description() (string, error) { return text(o.node, "description") }
 
 // Domains returns domains. domains.
-func (o WamResourceDomainList) Domains() (string, error) { return text(o.node, "domains") }
+func (o WamResourceDomainList) Domains() ([]string, error) {
+	return list(o.node, "domains", asWord[string])
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o WamResourceDomainList) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [WamResourceDomainList.TmPartition] with its state.
+func (o WamResourceDomainList) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o WamResourceDomainList) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// WamResourceURLType is a word of the method Type of [WamResourceURL]. A device of a later version
+// can give another word.
+type WamResourceURLType string
+
+// The words that the catalogue has.
+const (
+	WamResourceURLTypeCSS WamResourceURLType = "css"
+	WamResourceURLTypeJs  WamResourceURLType = "js"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamResourceURLType) Known() bool {
+	switch word {
+	case WamResourceURLTypeCSS, WamResourceURLTypeJs:
+		return true
+	}
+	return false
+}
 
 // WamResourceURL is an object of the kind wam/resource/url.
 //
@@ -800,14 +2460,26 @@ func (WamResourceURL) Kind() string { return KindWamResourceURL }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o WamResourceURL) Ref() Ref[WamResourceURL] { return Ref[WamResourceURL]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o WamResourceURL) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [WamResourceURL.AppService] with its state.
+func (o WamResourceURL) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o WamResourceURL) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// AppService follows the link app-service. app-service.
+func (o WamResourceURL) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// TmPartitionLink returns the link of [WamResourceURL.TmPartition] with its state.
+func (o WamResourceURL) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o WamResourceURL) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Type returns type. type.
-func (o WamResourceURL) Type() (string, error) { return text(o.node, "type") }
+func (o WamResourceURL) Type() (WamResourceURLType, error) {
+	return word[WamResourceURLType](o.node, "type")
+}
 
 // URL returns url. url.
 func (o WamResourceURL) URL() (string, error) { return text(o.node, "url") }
@@ -828,5 +2500,12 @@ func (WamRoiStatistics) Kind() string { return KindWamRoiStatistics }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o WamRoiStatistics) Ref() Ref[WamRoiStatistics] { return Ref[WamRoiStatistics]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o WamRoiStatistics) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [WamRoiStatistics.AppService] with its state.
+func (o WamRoiStatistics) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o WamRoiStatistics) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}

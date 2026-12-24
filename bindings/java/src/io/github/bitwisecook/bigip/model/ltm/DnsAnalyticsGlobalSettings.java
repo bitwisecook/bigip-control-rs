@@ -44,8 +44,8 @@ public final class DnsAnalyticsGlobalSettings extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> collectClientIp() {
-        return readText("collect-client-ip");
+    public Optional<Boolean> collectClientIp() {
+        return readFlag("collect-client-ip");
     }
 
     /**
@@ -55,7 +55,7 @@ public final class DnsAnalyticsGlobalSettings extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> collectQueryName() {
-        return readText("collect-query-name");
+    public Optional<Boolean> collectQueryName() {
+        return readFlag("collect-query-name");
     }
 }

@@ -8,20 +8,25 @@ package io.github.bitwisecook.bigip.model.analytics;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * analytics/asm-violation/report.
  *
- * <p>Kind <code>analytics/asm-violation/report</code>. Access: refer.
+ * <p>Kind <code>analytics/asm-violation/report</code>. Access: read.
  */
 public final class AsmViolationReport extends TypedObject implements Named<AsmViolationReport> {
     /** The kind. */
     public static final String KIND = "analytics/asm-violation/report";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -32,5 +37,173 @@ public final class AsmViolationReport extends TypedObject implements Named<AsmVi
      */
     public AsmViolationReport(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * device.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> device() {
+        return readText("device");
+    }
+
+    /**
+     * device-group.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> deviceGroup() {
+        return readText("device-group");
+    }
+
+    /**
+     * device-list.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> deviceList() {
+        return readText("device-list");
+    }
+
+    /**
+     * displayed-measure.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> displayedMeasure() {
+        return readText("displayed-measure");
+    }
+
+    /**
+     * drilldown.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> drilldown() {
+        return readList("drilldown", text -> text);
+    }
+
+    /**
+     * email-addresses.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> emailAddresses() {
+        return readList("email-addresses", text -> text);
+    }
+
+    /**
+     * file.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> file() {
+        return readText("file");
+    }
+
+    /**
+     * format.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> format() {
+        return readText("format");
+    }
+
+    /**
+     * limit. Default: <code>0</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong limit() {
+        return readInteger("limit");
+    }
+
+    /**
+     * measures.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> measures() {
+        return readList("measures", text -> text);
+    }
+
+    /**
+     * order-by.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> orderBy() {
+        return readList("order-by", text -> text);
+    }
+
+    /**
+     * range.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> range() {
+        return readText("range");
+    }
+
+    /**
+     * smtp-config-override.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.SmtpServer> smtpConfigOverride() {
+        return smtpConfigOverrideLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #smtpConfigOverride}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>>
+            smtpConfigOverrideLink() {
+        return readLink(
+                "smtp-config-override", io.github.bitwisecook.bigip.model.sys.SmtpServer.class);
+    }
+
+    /**
+     * view-by.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> viewBy() {
+        return readText("view-by");
     }
 }

@@ -179,4 +179,37 @@ public final class ConnectionObject extends TypedObject implements Named<Connect
     public Optional<String> type() {
         return readText("type");
     }
+
+    /**
+     * flow-accel-type.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> flowAccelType() {
+        return readText("flow-accel-type");
+    }
+
+    /**
+     * max-result-limit.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> maxResultLimit() {
+        return readText("max-result-limit");
+    }
+
+    /**
+     * virtual-server.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> virtualServer() {
+        return readText("virtual-server");
+    }
 }

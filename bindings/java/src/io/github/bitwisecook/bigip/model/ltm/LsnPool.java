@@ -8,10 +8,16 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.BigipObject;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.Network;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -41,12 +47,25 @@ public final class LsnPool extends TypedObject implements Named<LsnPool> {
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -100,8 +119,8 @@ public final class LsnPool extends TypedObject implements Named<LsnPool> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> hairpinMode() {
-        return readText("hairpin-mode");
+    public Optional<Boolean> hairpinMode() {
+        return readFlag("hairpin-mode");
     }
 
     /**
@@ -111,8 +130,8 @@ public final class LsnPool extends TypedObject implements Named<LsnPool> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> icmpEcho() {
-        return readText("icmp-echo");
+    public Optional<Boolean> icmpEcho() {
+        return readFlag("icmp-echo");
     }
 
     /**
@@ -122,30 +141,54 @@ public final class LsnPool extends TypedObject implements Named<LsnPool> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> inboundConnections() {
-        return readText("inbound-connections");
+    public Optional<InboundConnections> inboundConnections() {
+        return readWord("inbound-connections", InboundConnections.values());
     }
 
     /**
      * log-profile.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> logProfile() {
-        return readText("log-profile");
+    public Optional<LsnLogProfile> logProfile() {
+        return logProfileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #logProfile}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<LsnLogProfile>> logProfileLink() {
+        return readLink("log-profile", LsnLogProfile.class);
     }
 
     /**
      * log-publisher.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> logPublisher() {
-        return readText("log-publisher");
+    public Optional<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher> logPublisher() {
+        return logPublisherLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #logPublisher}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>>
+            logPublisherLink() {
+        return readLink(
+                "log-publisher", io.github.bitwisecook.bigip.model.sys.LogConfigPublisher.class);
     }
 
     /**
@@ -155,19 +198,30 @@ public final class LsnPool extends TypedObject implements Named<LsnPool> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> mode() {
-        return readText("mode");
+    public Optional<Mode> mode() {
+        return readWord("mode", Mode.values());
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -177,8 +231,8 @@ public final class LsnPool extends TypedObject implements Named<LsnPool> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> routeAdvertisement() {
-        return readText("route-advertisement");
+    public Optional<Boolean> routeAdvertisement() {
+        return readFlag("route-advertisement");
     }
 
     /**
@@ -188,8 +242,8 @@ public final class LsnPool extends TypedObject implements Named<LsnPool> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> translationPortRange() {
-        return readText("translation-port-range");
+    public OptionalLong translationPortRange() {
+        return readInteger("translation-port-range");
     }
 
     /**
@@ -210,10 +264,75 @@ public final class LsnPool extends TypedObject implements Named<LsnPool> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Links<io.github.bitwisecook.bigip.model.net.TunnelsTunnel> egressInterfaces() {
-        return readLinks(
-                "egress-interfaces",
-                null,
-                io.github.bitwisecook.bigip.model.net.TunnelsTunnel.class);
+    public Links<BigipObject> egressInterfaces() {
+        return readLinks("egress-interfaces", null, BigipObject.class);
+    }
+
+    /**
+     * backup-members.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<ValueOrText<Network>>> backupMembers() {
+        return readList("backup-members", text -> ValueOrText.parse(text, Network::parse));
+    }
+
+    /**
+     * members.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<ValueOrText<Network>>> members() {
+        return readList("members", text -> ValueOrText.parse(text, Network::parse));
+    }
+
+    /** The words of <code>inbound-connections</code>. */
+    public enum InboundConnections implements Word {
+        /** <code>automatic</code>. */
+        AUTOMATIC("automatic"),
+        /** <code>explicit</code>. */
+        EXPLICIT("explicit"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        InboundConnections(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>mode</code>. */
+    public enum Mode implements Word {
+        /** <code>deterministic</code>. */
+        DETERMINISTIC("deterministic"),
+        /** <code>napt</code>. */
+        NAPT("napt"),
+        /** <code>pba</code>. */
+        PBA("pba"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Mode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

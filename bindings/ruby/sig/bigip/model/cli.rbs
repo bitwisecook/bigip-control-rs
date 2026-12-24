@@ -22,8 +22,16 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> AdminPartitionsLinks
+
         # update-partition.
-        def update_partition: () -> String?
+        def update_partition: () -> (::BigIP::Model::Auth::Partition)?
+      end
+
+      # The state of each link of a <tt>cli/admin-partitions</tt>.
+      class AdminPartitionsLinks < ::BigIP::Model::ObjectLinks
+        def update_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # cli/alias/private.
@@ -33,6 +41,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> AliasPrivateLinks
+
         # tm-command.
         def tm_command: () -> String?
 
@@ -40,10 +51,22 @@ module BigIP
         def description: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # user.
         def user: () -> String?
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # command.
+        def command: () -> String?
+      end
+
+      # The state of each link of a <tt>cli/alias/private</tt>.
+      class AliasPrivateLinks < ::BigIP::Model::ObjectLinks
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # cli/alias/shared.
@@ -53,6 +76,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> AliasSharedLinks
+
         # tm-command.
         def tm_command: () -> String?
 
@@ -60,7 +86,19 @@ module BigIP
         def description: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # command.
+        def command: () -> String?
+      end
+
+      # The state of each link of a <tt>cli/alias/shared</tt>.
+      class AliasSharedLinks < ::BigIP::Model::ObjectLinks
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # cli/global-settings.
@@ -71,19 +109,20 @@ module BigIP
         ACCESS: String
 
         # audit.
-        def audit: () -> String?
+        def audit: () -> bool?
+        def audit?: () -> bool
 
         # description.
         def description: () -> String?
 
         # idle-timeout. Default: <tt>0</tt>.
-        def idle_timeout: () -> String?
+        def idle_timeout: () -> (Integer | :disabled | String)?
 
         # scf-backup-number.
         def scf_backup_number: () -> Integer?
 
         # service.
-        def service: () -> String?
+        def service: () -> (:number | :name | String)?
       end
 
       # cli/history.
@@ -101,20 +140,25 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PreferenceLinks
+
         # alias-path.
-        def alias_path: () -> String?
+        def alias_path: () -> ::BigIP::Model::Links[::BigIP::Model::Sys::Folder]
 
         # confirm-edit. Default: <tt>enabled</tt>.
-        def confirm_edit: () -> String?
+        def confirm_edit: () -> bool?
+        def confirm_edit?: () -> bool
 
         # display-threshold. Default: <tt>100</tt>.
         def display_threshold: () -> Integer?
 
         # editor. Default: <tt>vi</tt>.
-        def editor: () -> String?
+        def editor: () -> (:nano | :vi | String)?
 
-        # history-date-time.
-        def history_date_time: () -> String?
+        # history-date-time. Default: <tt>disabled</tt>.
+        def history_date_time: () -> bool?
+        def history_date_time?: () -> bool
 
         # history-file-size. Default: <tt>10000</tt>.
         def history_file_size: () -> Integer?
@@ -123,46 +167,61 @@ module BigIP
         def history_size: () -> Integer?
 
         # keymap. Default: <tt>default</tt>.
-        def keymap: () -> String?
+        def keymap: () -> (:default | :emacs | :vi | String)?
 
         # list-all-properties. Default: <tt>disabled</tt>.
-        def list_all_properties: () -> String?
+        def list_all_properties: () -> bool?
+        def list_all_properties?: () -> bool
 
         # pager. Default: <tt>enabled</tt>.
-        def pager: () -> String?
+        def pager: () -> bool?
+        def pager?: () -> bool
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # prompt.
         def prompt: () -> Array[String]?
 
         # show-aliases. Default: <tt>enabled</tt>.
-        def show_aliases: () -> String?
+        def show_aliases: () -> bool?
+        def show_aliases?: () -> bool
 
         # show-imported-versions. Default: <tt>disabled</tt>.
         def show_imported_versions: () -> String?
 
         # stat-units. Default: <tt>default</tt>.
-        def stat_units: () -> String?
+        def stat_units: () -> (:default | :exa | :gig | :kil | :meg | :peta | :raw | :tera | :yotta | :zetta | String)?
 
         # suppress-warnings. Default: <tt>none</tt>.
-        def suppress_warnings: () -> String?
+        def suppress_warnings: () -> Array[:all | :config_version | String]?
 
         # table-indent-width. Default: <tt>2</tt>.
         def table_indent_width: () -> Integer?
 
         # tcl-syntax-highlighting. Default: <tt>disabled</tt>.
-        def tcl_syntax_highlighting: () -> String?
+        def tcl_syntax_highlighting: () -> bool?
+        def tcl_syntax_highlighting?: () -> bool
 
         # user.
         def user: () -> String?
 
         # video. Default: <tt>enabled</tt>.
-        def video: () -> String?
+        def video: () -> bool?
+        def video?: () -> bool
 
         # warn. Default: <tt>bell</tt>.
-        def warn: () -> String?
+        def warn: () -> (:bell | :disabled | :visual_bell | String)?
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+      end
+
+      # The state of each link of a <tt>cli/preference</tt>.
+      class PreferenceLinks < ::BigIP::Model::ObjectLinks
+        def alias_path: () -> Array[::BigIP::Model::Link[::BigIP::Model::Sys::Folder]]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # tmsh script.
@@ -188,16 +247,25 @@ module BigIP
         def ignore_verification?: () -> bool
 
         # Signing status. Default: <tt>init</tt>. The device sets it.
-        def total_signing_status: () -> String?
+        def total_signing_status: () -> (:checksum | :init | :not_all_signed | :one_cert_signed | String)?
 
         # Result of the signature check. Default: <tt>none</tt>. The device sets it.
-        def verification_status: () -> String?
+        def verification_status: () -> (:checksum_verified | :none | :signature_verified | String)?
 
-        # app-service.
-        def app_service: () -> String?
+        # Application service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # Checksum of the script.
+        def script_checksum: () -> String?
+
+        # Signature of the script.
+        def script_signature: () -> String?
+
+        # Key that signed the script. The device sets it.
+        def signing_key: () -> (::BigIP::Model::Sys::FileSslKey)?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # proc.
         def proc: () -> String?
@@ -205,22 +273,15 @@ module BigIP
         # public-cert.
         def public_cert: () -> String?
 
-        # script-checksum.
-        def script_checksum: () -> String?
-
-        # script-signature.
-        def script_signature: () -> String?
-
         # signing-action. Default: <tt>none</tt>.
         def signing_action: () -> String?
-
-        # signing-key.
-        def signing_key: () -> (::BigIP::Model::Sys::FileSslKey)?
       end
 
       # The state of each link of a <tt>cli/script</tt>.
       class ScriptLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def signing_key: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslKey]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # The changes to one <tt>cli/script</tt> in a transaction. Assign a field to set it, and call its
@@ -243,13 +304,23 @@ module BigIP
         # Gives <tt>ignore-verification</tt> its default.
         def clear_ignore_verification: () -> self
 
-        # app-service.
-        def app_service=: ((String | ::BigIP::Model::later) value) -> void
+        # Application service.
+        def app_service=: ((::BigIP::Model::Sys::ApplicationService | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>app-service</tt> its default.
         def clear_app_service: () -> self
 
+        # Checksum of the script.
+        def script_checksum=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>script-checksum</tt> its default.
+        def clear_script_checksum: () -> self
+
+        # Signature of the script.
+        def script_signature=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>script-signature</tt> its default.
+        def clear_script_signature: () -> self
+
         # tm-partition.
-        def tm_partition=: ((String | ::BigIP::Model::later) value) -> void
+        def tm_partition=: ((::BigIP::Model::Auth::Partition | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>tm-partition</tt> its default.
         def clear_tm_partition: () -> self
 
@@ -263,25 +334,10 @@ module BigIP
         # Gives <tt>public-cert</tt> its default.
         def clear_public_cert: () -> self
 
-        # script-checksum.
-        def script_checksum=: ((String | ::BigIP::Model::later) value) -> void
-        # Gives <tt>script-checksum</tt> its default.
-        def clear_script_checksum: () -> self
-
-        # script-signature.
-        def script_signature=: ((String | ::BigIP::Model::later) value) -> void
-        # Gives <tt>script-signature</tt> its default.
-        def clear_script_signature: () -> self
-
         # signing-action. Default: <tt>none</tt>.
         def signing_action=: ((String | ::BigIP::Model::later) value) -> void
         # Gives <tt>signing-action</tt> its default.
         def clear_signing_action: () -> self
-
-        # signing-key.
-        def signing_key=: ((::BigIP::Model::Sys::FileSslKey | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
-        # Gives <tt>signing-key</tt> its default.
-        def clear_signing_key: () -> self
       end
 
       # cli/transaction.

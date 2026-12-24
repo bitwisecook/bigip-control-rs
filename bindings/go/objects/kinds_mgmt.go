@@ -25,7 +25,7 @@ func (o Mgmt) Ref() Ref[Mgmt] { return Ref[Mgmt]{o.NativeKey()} }
 //
 // mgmt/shared/settings/api-status/availability.
 //
-// Kind mgmt/shared/settings/api-status/availability. Access: refer.
+// Kind mgmt/shared/settings/api-status/availability. Access: read.
 type MgmtSharedSettingsAPIStatusAvailability struct{ node }
 
 // KindMgmtSharedSettingsAPIStatusAvailability is the kind of [MgmtSharedSettingsAPIStatusAvailability], for a load.
@@ -41,11 +41,26 @@ func (o MgmtSharedSettingsAPIStatusAvailability) Ref() Ref[MgmtSharedSettingsAPI
 	return Ref[MgmtSharedSettingsAPIStatusAvailability]{o.NativeKey()}
 }
 
+// Deprecatedapiallowed returns deprecatedapiallowed. deprecatedapiallowed.
+func (o MgmtSharedSettingsAPIStatusAvailability) Deprecatedapiallowed() (bool, error) {
+	return flag(o.node, "deprecatedapiallowed")
+}
+
+// Earlyaccessapiallowed returns earlyaccessapiallowed. earlyaccessapiallowed.
+func (o MgmtSharedSettingsAPIStatusAvailability) Earlyaccessapiallowed() (bool, error) {
+	return flag(o.node, "earlyaccessapiallowed")
+}
+
+// Testonlyapiallowed returns testonlyapiallowed. testonlyapiallowed.
+func (o MgmtSharedSettingsAPIStatusAvailability) Testonlyapiallowed() (bool, error) {
+	return flag(o.node, "testonlyapiallowed")
+}
+
 // MgmtSharedSettingsAPIStatusLogResource is an object of the kind mgmt/shared/settings/api-status/log/resource.
 //
 // mgmt/shared/settings/api-status/log/resource.
 //
-// Kind mgmt/shared/settings/api-status/log/resource. Access: refer.
+// Kind mgmt/shared/settings/api-status/log/resource. Access: read.
 type MgmtSharedSettingsAPIStatusLogResource struct{ node }
 
 // KindMgmtSharedSettingsAPIStatusLogResource is the kind of [MgmtSharedSettingsAPIStatusLogResource], for a load.
@@ -61,11 +76,26 @@ func (o MgmtSharedSettingsAPIStatusLogResource) Ref() Ref[MgmtSharedSettingsAPIS
 	return Ref[MgmtSharedSettingsAPIStatusLogResource]{o.NativeKey()}
 }
 
+// Deprecatedapiallowed returns deprecatedapiallowed. deprecatedapiallowed.
+func (o MgmtSharedSettingsAPIStatusLogResource) Deprecatedapiallowed() (bool, error) {
+	return flag(o.node, "deprecatedapiallowed")
+}
+
+// Earlyaccessapiallowed returns earlyaccessapiallowed. earlyaccessapiallowed.
+func (o MgmtSharedSettingsAPIStatusLogResource) Earlyaccessapiallowed() (bool, error) {
+	return flag(o.node, "earlyaccessapiallowed")
+}
+
+// Testonlyapiallowed returns testonlyapiallowed. testonlyapiallowed.
+func (o MgmtSharedSettingsAPIStatusLogResource) Testonlyapiallowed() (bool, error) {
+	return flag(o.node, "testonlyapiallowed")
+}
+
 // MgmtSharedSettingsAPIStatusLogResourceProperty is an object of the kind mgmt/shared/settings/api-status/log/resource-property.
 //
 // mgmt/shared/settings/api-status/log/resource-property.
 //
-// Kind mgmt/shared/settings/api-status/log/resource-property. Access: refer.
+// Kind mgmt/shared/settings/api-status/log/resource-property. Access: read.
 type MgmtSharedSettingsAPIStatusLogResourceProperty struct{ node }
 
 // KindMgmtSharedSettingsAPIStatusLogResourceProperty is the kind of [MgmtSharedSettingsAPIStatusLogResourceProperty], for a load.
@@ -79,4 +109,19 @@ func (MgmtSharedSettingsAPIStatusLogResourceProperty) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o MgmtSharedSettingsAPIStatusLogResourceProperty) Ref() Ref[MgmtSharedSettingsAPIStatusLogResourceProperty] {
 	return Ref[MgmtSharedSettingsAPIStatusLogResourceProperty]{o.NativeKey()}
+}
+
+// Deprecatedapiallowed returns deprecatedapiallowed. deprecatedapiallowed.
+func (o MgmtSharedSettingsAPIStatusLogResourceProperty) Deprecatedapiallowed() (bool, error) {
+	return flag(o.node, "deprecatedapiallowed")
+}
+
+// Earlyaccessapiallowed returns earlyaccessapiallowed. earlyaccessapiallowed.
+func (o MgmtSharedSettingsAPIStatusLogResourceProperty) Earlyaccessapiallowed() (bool, error) {
+	return flag(o.node, "earlyaccessapiallowed")
+}
+
+// Testonlyapiallowed returns testonlyapiallowed. testonlyapiallowed.
+func (o MgmtSharedSettingsAPIStatusLogResourceProperty) Testonlyapiallowed() (bool, error) {
+	return flag(o.node, "testonlyapiallowed")
 }

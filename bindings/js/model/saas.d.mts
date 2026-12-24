@@ -9,6 +9,7 @@
  */
 
 import * as $kinds from "./_kinds.mjs";
+import type * as $ltm from "./ltm.mjs";
 import type * as $sys from "./sys.mjs";
 
 /**
@@ -34,65 +35,133 @@ export class ApAiProfile extends $kinds.KindObject<
   static readonly KIND: "saas/ap-ai/profile";
   static readonly ACCESS: "read";
   /** account-protection. */
-  get accountProtection(): string | null;
+  get accountProtection(): boolean | null;
   /** add-connecting-ip. */
-  get addConnectingIp(): string | null;
+  get addConnectingIp(): boolean | null;
   /** ai-header-name. */
   get aiHeaderName(): string | null;
   /** ap-header-name. */
   get apHeaderName(): string | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** authentication-intelligence. */
-  get authenticationIntelligence(): string | null;
+  get authenticationIntelligence(): boolean | null;
   /** block-response-body. */
   get blockResponseBody(): string | null;
   /** block-response-code. */
-  get blockResponseCode(): number | null;
+  get blockResponseCode(): number | "none" | null;
   /** block-response-content-type. */
   get blockResponseContentType(): string | null;
   /** connecting-ip-header. */
   get connectingIpHeader(): string | null;
+  /** customer-id. */
+  get customerId(): string | null;
   /** decrypt-cookie. */
-  get decryptCookie(): string | null;
+  get decryptCookie(): boolean | null;
+  /** defaults-from. */
+  get defaultsFrom(): ApAiProfile | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** domain-pool. */
+  get domainPool(): $ltm.Pool | null;
+  /** The full path that `domainPool` gives, also if the load did not read the object. */
+  get domainPoolName(): string | null;
+  /**
+   * encryption-key.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get encryptionKey(): never;
   /** gui-advanced. */
   get guiAdvanced(): string | null;
   /** hostname. */
   get hostname(): string | null;
+  /** irules. */
+  get irules(): $kinds.Links<$ltm.Rule>;
+  /** ivs-ssl. */
+  get ivsSsl(): $ltm.ProfileServerSsl | null;
+  /** The full path that `ivsSsl` gives, also if the load did not read the object. */
+  get ivsSslName(): string | null;
+  /** js-inject-exclude-paths. */
+  get jsInjectExcludePaths(): readonly string[] | null;
   /** js-inject-exclude-paths-enable. */
-  get jsInjectExcludePathsEnable(): string | null;
+  get jsInjectExcludePathsEnable(): boolean | null;
+  /** js-inject-include-paths. */
+  get jsInjectIncludePaths(): readonly string[] | null;
   /** js-inject-include-paths-enable. */
-  get jsInjectIncludePathsEnable(): string | null;
+  get jsInjectIncludePathsEnable(): boolean | null;
   /** js-inject-location. */
-  get jsInjectLocation(): string | null;
+  get jsInjectLocation(): $kinds.Word<"body" | "head"> | null;
   /** js-inject-script-attribute. */
-  get jsInjectScriptAttribute(): string | null;
+  get jsInjectScriptAttribute():
+    | $kinds.Word<"async" | "async-defer" | "defer" | "sync">
+    | null;
+  /** js-path. */
+  get jsPath(): string | null;
   /** protected-endpoints. */
   get protectedEndpoints(): $kinds.Parts<ApAiProfileProtectedEndpoint>;
   /** proxy-destination. */
   get proxyDestination(): string | null;
+  /** proxy-pool. */
+  get proxyPool(): $ltm.Pool | null;
+  /** The full path that `proxyPool` gives, also if the load did not read the object. */
+  get proxyPoolName(): string | null;
+  /** proxy-username. */
+  get proxyUsername(): string | null;
   /** recommendation-cookie-name. */
   get recommendationCookieName(): string | null;
+  /** redirect-path. */
+  get redirectPath(): string | null;
   /** redirect-response-code. */
-  get redirectResponseCode(): number | null;
+  get redirectResponseCode(): number | "none" | null;
   /** telemetry-path. */
   get telemetryPath(): string | null;
   /** use-proxy-server. */
-  get useProxyServer(): string | null;
+  get useProxyServer(): boolean | null;
   /** use-sni. */
-  get useSni(): string | null;
+  get useSni(): boolean | null;
 }
 
 /**
  * saas/ap-ai/profile/protected-endpoints.
  *
- * Kind `saas/ap-ai/profile/protected-endpoints`. Access: refer.
+ * Kind `saas/ap-ai/profile/protected-endpoints`. Access: read.
  */
 export class ApAiProfileProtectedEndpoint extends $kinds.KindObject<
   "saas/ap-ai/profile/protected-endpoints"
 > {
   static readonly KIND: "saas/ap-ai/profile/protected-endpoints";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
   /** The object that has this part. */
   get parent(): ApAiProfile;
+  /** ai-endpoint. */
+  get aiEndpoint(): boolean | null;
+  /** ap-endpoint. */
+  get apEndpoint(): boolean | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** enforcement-mode. */
+  get enforcementMode(): $kinds.Word<"mitigate" | "monitor"> | null;
+  /** host. */
+  get host(): string | null;
+  /** max-cookie-age. */
+  get maxCookieAge(): number | "none" | null;
+  /** mitigate-malformed-cookie. */
+  get mitigateMalformedCookie(): boolean | null;
+  /** mitigate-max-cookie-age. */
+  get mitigateMaxCookieAge(): boolean | null;
+  /** mitigate-missing-cookie. */
+  get mitigateMissingCookie(): boolean | null;
+  /** mitigation-action. */
+  get mitigationAction(): $kinds.Word<"block" | "redirect"> | null;
+  /** path. */
+  get path(): string | null;
 }
 
 /**
@@ -106,37 +175,81 @@ export class AtiProfile extends $kinds.KindObject<
   static readonly KIND: "saas/ati/profile";
   static readonly ACCESS: "read";
   /** api-svc-add-connecting-ip. */
-  get apiSvcAddConnectingIp(): string | null;
+  get apiSvcAddConnectingIp(): boolean | null;
   /** api-svc-connecting-ip-header. */
   get apiSvcConnectingIpHeader(): string | null;
+  /** api-svc-domain-pool. */
+  get apiSvcDomainPool(): $ltm.Pool | null;
+  /** The full path that `apiSvcDomainPool` gives, also if the load did not read the object. */
+  get apiSvcDomainPoolName(): string | null;
   /** api-svc-hostname. */
   get apiSvcHostname(): string | null;
+  /** api-svc-ivs-ssl. */
+  get apiSvcIvsSsl(): $ltm.ProfileServerSsl | null;
+  /** The full path that `apiSvcIvsSsl` gives, also if the load did not read the object. */
+  get apiSvcIvsSslName(): string | null;
+  /** api-svc-js-path. */
+  get apiSvcJsPath(): string | null;
   /** api-svc-telemetry-path. */
   get apiSvcTelemetryPath(): string | null;
   /** api-svc-use-sni. */
-  get apiSvcUseSni(): string | null;
+  get apiSvcUseSni(): boolean | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** bas-domain-pool. */
+  get basDomainPool(): $ltm.Pool | null;
+  /** The full path that `basDomainPool` gives, also if the load did not read the object. */
+  get basDomainPoolName(): string | null;
   /** bas-enable. */
-  get basEnable(): string | null;
+  get basEnable(): boolean | null;
   /** bas-hostname. */
   get basHostname(): string | null;
+  /** bas-ivs-ssl. */
+  get basIvsSsl(): $ltm.ProfileServerSsl | null;
+  /** The full path that `basIvsSsl` gives, also if the load did not read the object. */
+  get basIvsSslName(): string | null;
   /** bas-proxy-destination. */
   get basProxyDestination(): string | null;
   /** bas-telemetry-path. */
   get basTelemetryPath(): string | null;
+  /** customer-id. */
+  get customerId(): string | null;
+  /** defaults-from. */
+  get defaultsFrom(): AtiProfile | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
+  /** description. */
+  get description(): string | null;
   /** gui-advanced. */
   get guiAdvanced(): string | null;
+  /** irules. */
+  get irules(): $kinds.Links<$ltm.Rule>;
+  /** js-inject-exclude-paths. */
+  get jsInjectExcludePaths(): readonly string[] | null;
   /** js-inject-exclude-paths-enable. */
-  get jsInjectExcludePathsEnable(): string | null;
+  get jsInjectExcludePathsEnable(): boolean | null;
+  /** js-inject-include-paths. */
+  get jsInjectIncludePaths(): readonly string[] | null;
   /** js-inject-include-paths-enable. */
-  get jsInjectIncludePathsEnable(): string | null;
+  get jsInjectIncludePathsEnable(): boolean | null;
   /** js-inject-location. */
-  get jsInjectLocation(): string | null;
+  get jsInjectLocation(): $kinds.Word<"body" | "head"> | null;
   /** js-inject-script-attribute. */
-  get jsInjectScriptAttribute(): string | null;
+  get jsInjectScriptAttribute():
+    | $kinds.Word<"async" | "async-defer" | "defer" | "sync">
+    | null;
   /** proxy-destination. */
   get proxyDestination(): string | null;
+  /** proxy-pool. */
+  get proxyPool(): $ltm.Pool | null;
+  /** The full path that `proxyPool` gives, also if the load did not read the object. */
+  get proxyPoolName(): string | null;
+  /** proxy-username. */
+  get proxyUsername(): string | null;
   /** use-proxy-server. */
-  get useProxyServer(): string | null;
+  get useProxyServer(): boolean | null;
 }
 
 /**
@@ -149,148 +262,321 @@ export class BdProfile extends $kinds.KindObject<
 > {
   static readonly KIND: "saas/bd/profile";
   static readonly ACCESS: "read";
+  /** allow-headers. */
+  get allowHeaders(): readonly string[] | null;
+  /** allow-ip-addresses. */
+  get allowIpAddresses(): readonly string[] | null;
+  /**
+   * api-auth-key.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get apiAuthKey(): never;
   /** api-hostname. */
   get apiHostname(): string | null;
+  /**
+   * api-key.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get apiKey(): never;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** application-id. */
+  get applicationId(): string | null;
   /** bigip-handles-js-injections. */
-  get bigipHandlesJsInjections(): string | null;
+  get bigipHandlesJsInjections(): boolean | null;
   /** block-response-body. */
   get blockResponseBody(): string | null;
   /** block-response-code. */
-  get blockResponseCode(): number | null;
+  get blockResponseCode(): number | "none" | null;
   /** block-response-content-type. */
   get blockResponseContentType(): string | null;
   /** block-responses. */
   get blockResponses(): $kinds.Parts<BdProfileBlockResponse>;
   /** cors-support. */
-  get corsSupport(): string | null;
+  get corsSupport(): boolean | null;
+  /** custom-client-ip. */
+  get customClientIp(): string | null;
+  /** dashboard-link. */
+  get dashboardLink(): string | null;
+  /** defaults-from. */
+  get defaultsFrom(): BdProfile | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** deployment-environment. */
-  get deploymentEnvironment(): string | null;
+  get deploymentEnvironment():
+    | $kinds.Word<"pre-production" | "production">
+    | null;
+  /** description. */
+  get description(): string | null;
   /** exclude-js-injection-from-specific-url. */
-  get excludeJsInjectionFromSpecificUrl(): string | null;
+  get excludeJsInjectionFromSpecificUrl(): boolean | null;
+  /** header-name. */
+  get headerName(): string | null;
+  /** header-value. */
+  get headerValue(): string | null;
   /** include-post-body. */
-  get includePostBody(): string | null;
+  get includePostBody(): boolean | null;
   /** inject-js-in-specific-url. */
-  get injectJsInSpecificUrl(): string | null;
+  get injectJsInSpecificUrl(): boolean | null;
   /** inject-telemetry-js-in-body-tag. */
-  get injectTelemetryJsInBodyTag(): string | null;
+  get injectTelemetryJsInBodyTag(): boolean | null;
+  /** irules. */
+  get irules(): $kinds.Links<$ltm.Rule>;
+  /** js-inject-exclude-paths. */
+  get jsInjectExcludePaths(): readonly string[] | null;
+  /** js-inject-include-paths. */
+  get jsInjectIncludePaths(): readonly string[] | null;
   /** js-mode. */
-  get jsMode(): string | null;
+  get jsMode():
+    | $kinds.Word<
+      | "async-no-caching"
+      | "async-with-caching"
+      | "async-and-caching-with-defer-XHR"
+      | "sync"
+    >
+    | null;
   /** location-for-shape-js-injection. */
-  get locationForShapeJsInjection(): string | null;
+  get locationForShapeJsInjection():
+    | $kinds.Word<"after-head" | "after-title" | "before-script">
+    | null;
   /** log-level. */
-  get logLevel(): string | null;
+  get logLevel():
+    | $kinds.Word<
+      | "alert"
+      | "crit"
+      | "debug"
+      | "default-value"
+      | "emerg"
+      | "err"
+      | "info"
+      | "notice"
+      | "warn"
+    >
+    | null;
   /** log-publisher. */
   get logPublisher(): $sys.LogConfigPublisher | null;
   /** The full path that `logPublisher` gives, also if the load did not read the object. */
   get logPublisherName(): string | null;
   /** mitigation-handler. */
-  get mitigationHandler(): string | null;
+  get mitigationHandler(): $kinds.Word<"bigip" | "shape-policy"> | null;
   /** mobile-api-hostname. */
   get mobileApiHostname(): string | null;
   /** mobile-applications-in-scope. */
-  get mobileApplicationsInScope(): string | null;
+  get mobileApplicationsInScope(): boolean | null;
   /** mobile-block-response-body. */
   get mobileBlockResponseBody(): string | null;
   /** mobile-block-response-code. */
-  get mobileBlockResponseCode(): number | null;
+  get mobileBlockResponseCode(): number | "none" | null;
   /** mobile-block-response-content-type. */
   get mobileBlockResponseContentType(): string | null;
+  /** mobile-identifier-body-keywords. */
+  get mobileIdentifierBodyKeywords(): readonly string[] | null;
+  /** mobile-identifier-request-headers. */
+  get mobileIdentifierRequestHeaders(): readonly string[] | null;
   /** mobile-include-post-body. */
-  get mobileIncludePostBody(): string | null;
+  get mobileIncludePostBody(): boolean | null;
   /** mobile-mitigation-handler. */
-  get mobileMitigationHandler(): string | null;
+  get mobileMitigationHandler(): $kinds.Word<"bigip" | "shape-policy"> | null;
   /** mobile-protected-endpoints. */
   get mobileProtectedEndpoints(): $kinds.Parts<
     BdProfileMobileProtectedEndpoint
   >;
+  /** mobile-proxy-shape-endpoint-url. */
+  get mobileProxyShapeEndpointUrl(): string | null;
   /** mobile-sdk-config-fetch-url-android. */
   get mobileSdkConfigFetchUrlAndroid(): string | null;
   /** mobile-sdk-config-fetch-url-ios. */
   get mobileSdkConfigFetchUrlIos(): string | null;
+  /** mobile-sdk-reload-header-name. */
+  get mobileSdkReloadHeaderName(): string | null;
+  /** mobile-shape-protection-pool. */
+  get mobileShapeProtectionPool(): $ltm.Pool | null;
+  /** The full path that `mobileShapeProtectionPool` gives, also if the load did not read the object. */
+  get mobileShapeProtectionPoolName(): string | null;
+  /** mobile-telemetry-header-prefix. */
+  get mobileTelemetryHeaderPrefix(): string | null;
+  /** pool-cookie-persistence. */
+  get poolCookiePersistence(): boolean | null;
   /** protected-endpoints. */
   get protectedEndpoints(): $kinds.Parts<BdProfileProtectedEndpoint>;
+  /** proxy-pool. */
+  get proxyPool(): $ltm.Pool | null;
+  /** The full path that `proxyPool` gives, also if the load did not read the object. */
+  get proxyPoolName(): string | null;
+  /** proxy-shape-endpoint-url. */
+  get proxyShapeEndpointUrl(): string | null;
+  /** proxy-username. */
+  get proxyUsername(): string | null;
+  /** redirect-path. */
+  get redirectPath(): string | null;
   /** redirect-response-code. */
-  get redirectResponseCode(): number | null;
+  get redirectResponseCode(): number | "none" | null;
   /** redirect-responses. */
   get redirectResponses(): $kinds.Parts<BdProfileRedirectResponse>;
   /** report-transaction-result. */
-  get reportTransactionResult(): string | null;
+  get reportTransactionResult(): boolean | null;
+  /** rewrite-xff-header-with-connecting-ip. */
+  get rewriteXffHeaderWithConnectingIp(): boolean | null;
   /** service-level. */
-  get serviceLevel(): string | null;
+  get serviceLevel(): $kinds.Word<"standard" | "enterprise"> | null;
   /** shape-api-response-timeout. */
-  get shapeApiResponseTimeout(): number | null;
+  get shapeApiResponseTimeout(): number | "none" | null;
+  /** shape-inference-header. */
+  get shapeInferenceHeader(): string | null;
   /** shape-js-url-or-path. */
   get shapeJsUrlOrPath(): string | null;
+  /** shape-protection-pool. */
+  get shapeProtectionPool(): $ltm.Pool | null;
+  /** The full path that `shapeProtectionPool` gives, also if the load did not read the object. */
+  get shapeProtectionPoolName(): string | null;
   /** source-of-client-ip-address. */
-  get sourceOfClientIpAddress(): string | null;
+  get sourceOfClientIpAddress():
+    | $kinds.Word<"connecting-ip" | "custom" | "x-forwarded-for">
+    | null;
+  /** ssl-profile. */
+  get sslProfile(): $ltm.ProfileServerSsl | null;
+  /** The full path that `sslProfile` gives, also if the load did not read the object. */
+  get sslProfileName(): string | null;
   /** telemetry-header-prefix. */
   get telemetryHeaderPrefix(): string | null;
   /** telemetry-request-body-size. */
-  get telemetryRequestBodySize(): number | null;
+  get telemetryRequestBodySize(): number | "none" | null;
+  /** tenant-id. */
+  get tenantId(): string | null;
   /** tls-fingerprint. */
-  get tlsFingerprint(): string | null;
+  get tlsFingerprint(): boolean | null;
   /** use-proxy. */
-  get useProxy(): string | null;
+  get useProxy(): boolean | null;
   /** use-sni. */
-  get useSni(): string | null;
+  get useSni(): boolean | null;
   /** web-applications-in-scope. */
-  get webApplicationsInScope(): string | null;
+  get webApplicationsInScope(): boolean | null;
 }
 
 /**
  * saas/bd/profile/block-responses.
  *
- * Kind `saas/bd/profile/block-responses`. Access: refer.
+ * Kind `saas/bd/profile/block-responses`. Access: read.
  */
 export class BdProfileBlockResponse extends $kinds.KindObject<
   "saas/bd/profile/block-responses"
 > {
   static readonly KIND: "saas/bd/profile/block-responses";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
   /** The object that has this part. */
   get parent(): BdProfile;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** block-response-body. */
+  get blockResponseBody(): string | null;
+  /** block-response-code. */
+  get blockResponseCode(): number | "none" | null;
+  /** block-response-content-type. */
+  get blockResponseContentType(): string | null;
 }
 
 /**
  * saas/bd/profile/mobile-protected-endpoints.
  *
- * Kind `saas/bd/profile/mobile-protected-endpoints`. Access: refer.
+ * Kind `saas/bd/profile/mobile-protected-endpoints`. Access: read.
  */
 export class BdProfileMobileProtectedEndpoint extends $kinds.KindObject<
   "saas/bd/profile/mobile-protected-endpoints"
 > {
   static readonly KIND: "saas/bd/profile/mobile-protected-endpoints";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
   /** The object that has this part. */
   get parent(): BdProfile;
+  /** any-method. */
+  get anyMethod(): boolean | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** block-response-name. */
+  get blockResponseName(): string | null;
+  /** check-mobile-request-identifier. */
+  get checkMobileRequestIdentifier():
+    | $kinds.Word<"body" | "header" | "skip">
+    | null;
+  /** endpoint. */
+  get endpoint(): string | null;
+  /** get. */
+  get get(): boolean | null;
+  /** host. */
+  get host(): string | null;
+  /** mitigation-action. */
+  get mitigationAction(): $kinds.Word<"block" | "continue"> | null;
+  /** post. */
+  get post(): boolean | null;
 }
 
 /**
  * saas/bd/profile/protected-endpoints.
  *
- * Kind `saas/bd/profile/protected-endpoints`. Access: refer.
+ * Kind `saas/bd/profile/protected-endpoints`. Access: read.
  */
 export class BdProfileProtectedEndpoint extends $kinds.KindObject<
   "saas/bd/profile/protected-endpoints"
 > {
   static readonly KIND: "saas/bd/profile/protected-endpoints";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
   /** The object that has this part. */
   get parent(): BdProfile;
+  /** any-method. */
+  get anyMethod(): boolean | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** block-response-name. */
+  get blockResponseName(): string | null;
+  /** endpoint. */
+  get endpoint(): string | null;
+  /** get-document. */
+  get getDocument(): boolean | null;
+  /** get-xhr-or-fetch. */
+  get getXhrOrFetch(): boolean | null;
+  /** host. */
+  get host(): string | null;
+  /** mitigation-action. */
+  get mitigationAction():
+    | $kinds.Word<"block" | "continue" | "drop" | "redirect">
+    | null;
+  /** post. */
+  get post(): boolean | null;
+  /** put. */
+  get put(): boolean | null;
+  /** redirect-response-name. */
+  get redirectResponseName(): string | null;
 }
 
 /**
  * saas/bd/profile/redirect-responses.
  *
- * Kind `saas/bd/profile/redirect-responses`. Access: refer.
+ * Kind `saas/bd/profile/redirect-responses`. Access: read.
  */
 export class BdProfileRedirectResponse extends $kinds.KindObject<
   "saas/bd/profile/redirect-responses"
 > {
   static readonly KIND: "saas/bd/profile/redirect-responses";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
   /** The object that has this part. */
   get parent(): BdProfile;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** redirect-path. */
+  get redirectPath(): string | null;
+  /** redirect-response-code. */
+  get redirectResponseCode(): number | "none" | null;
 }
 
 /**
@@ -304,31 +590,75 @@ export class CsdProfile extends $kinds.KindObject<
   static readonly KIND: "saas/csd/profile";
   static readonly ACCESS: "read";
   /** add-connecting-ip. */
-  get addConnectingIp(): string | null;
+  get addConnectingIp(): boolean | null;
+  /** api-domain-pool. */
+  get apiDomainPool(): $ltm.Pool | null;
+  /** The full path that `apiDomainPool` gives, also if the load did not read the object. */
+  get apiDomainPoolName(): string | null;
   /** api-hostname. */
   get apiHostname(): string | null;
+  /** api-ivs-ssl. */
+  get apiIvsSsl(): $ltm.ProfileServerSsl | null;
+  /** The full path that `apiIvsSsl` gives, also if the load did not read the object. */
+  get apiIvsSslName(): string | null;
+  /** api-js-path. */
+  get apiJsPath(): string | null;
   /** api-proxy-destination. */
   get apiProxyDestination(): string | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** connecting-ip-header. */
   get connectingIpHeader(): string | null;
+  /** customer-id. */
+  get customerId(): string | null;
+  /** defaults-from. */
+  get defaultsFrom(): CsdProfile | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
+  /** description. */
+  get description(): string | null;
   /** gui-advanced. */
   get guiAdvanced(): string | null;
+  /** irules. */
+  get irules(): $kinds.Links<$ltm.Rule>;
+  /** js-inject-exclude-paths. */
+  get jsInjectExcludePaths(): readonly string[] | null;
   /** js-inject-exclude-paths-enable. */
-  get jsInjectExcludePathsEnable(): string | null;
+  get jsInjectExcludePathsEnable(): boolean | null;
+  /** js-inject-include-paths. */
+  get jsInjectIncludePaths(): readonly string[] | null;
   /** js-inject-include-paths-enable. */
-  get jsInjectIncludePathsEnable(): string | null;
+  get jsInjectIncludePathsEnable(): boolean | null;
   /** js-inject-location. */
-  get jsInjectLocation(): string | null;
+  get jsInjectLocation(): $kinds.Word<"body" | "head"> | null;
   /** js-inject-script-attribute. */
-  get jsInjectScriptAttribute(): string | null;
+  get jsInjectScriptAttribute():
+    | $kinds.Word<"async" | "async-defer" | "defer" | "sync">
+    | null;
+  /** proxy-pool. */
+  get proxyPool(): $ltm.Pool | null;
+  /** The full path that `proxyPool` gives, also if the load did not read the object. */
+  get proxyPoolName(): string | null;
+  /** proxy-username. */
+  get proxyUsername(): string | null;
+  /** telemetry-domain-pool. */
+  get telemetryDomainPool(): $ltm.Pool | null;
+  /** The full path that `telemetryDomainPool` gives, also if the load did not read the object. */
+  get telemetryDomainPoolName(): string | null;
   /** telemetry-hostname. */
   get telemetryHostname(): string | null;
+  /** telemetry-ivs-ssl. */
+  get telemetryIvsSsl(): $ltm.ProfileServerSsl | null;
+  /** The full path that `telemetryIvsSsl` gives, also if the load did not read the object. */
+  get telemetryIvsSslName(): string | null;
   /** telemetry-path. */
   get telemetryPath(): string | null;
   /** telemetry-proxy-destination. */
   get telemetryProxyDestination(): string | null;
   /** use-proxy-server. */
-  get useProxyServer(): string | null;
+  get useProxyServer(): boolean | null;
   /** use-sni. */
-  get useSni(): string | null;
+  get useSni(): boolean | null;
 }

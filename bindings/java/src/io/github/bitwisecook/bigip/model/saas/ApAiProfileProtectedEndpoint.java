@@ -8,13 +8,18 @@ package io.github.bitwisecook.bigip.model.saas;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.Optional;
 
 /**
  * saas/ap-ai/profile/protected-endpoints.
  *
- * <p>Kind <code>saas/ap-ai/profile/protected-endpoints</code>. Access: refer.
+ * <p>Kind <code>saas/ap-ai/profile/protected-endpoints</code>. Access: read.
  */
 public final class ApAiProfileProtectedEndpoint extends TypedObject
         implements Named<ApAiProfileProtectedEndpoint> {
@@ -22,7 +27,7 @@ public final class ApAiProfileProtectedEndpoint extends TypedObject
     public static final String KIND = "saas/ap-ai/profile/protected-endpoints";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +38,181 @@ public final class ApAiProfileProtectedEndpoint extends TypedObject
      */
     public ApAiProfileProtectedEndpoint(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * ai-endpoint.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> aiEndpoint() {
+        return readFlag("ai-endpoint");
+    }
+
+    /**
+     * ap-endpoint.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> apEndpoint() {
+        return readFlag("ap-endpoint");
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * enforcement-mode.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<EnforcementMode> enforcementMode() {
+        return readWord("enforcement-mode", EnforcementMode.values());
+    }
+
+    /**
+     * host.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> host() {
+        return readText("host");
+    }
+
+    /**
+     * max-cookie-age.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<NumberOrWord> maxCookieAge() {
+        return readNumberOrWord("max-cookie-age");
+    }
+
+    /**
+     * mitigate-malformed-cookie.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> mitigateMalformedCookie() {
+        return readFlag("mitigate-malformed-cookie");
+    }
+
+    /**
+     * mitigate-max-cookie-age.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> mitigateMaxCookieAge() {
+        return readFlag("mitigate-max-cookie-age");
+    }
+
+    /**
+     * mitigate-missing-cookie.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> mitigateMissingCookie() {
+        return readFlag("mitigate-missing-cookie");
+    }
+
+    /**
+     * mitigation-action.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<MitigationAction> mitigationAction() {
+        return readWord("mitigation-action", MitigationAction.values());
+    }
+
+    /**
+     * path.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> path() {
+        return readText("path");
+    }
+
+    /** The words of <code>enforcement-mode</code>. */
+    public enum EnforcementMode implements Word {
+        /** <code>mitigate</code>. */
+        MITIGATE("mitigate"),
+        /** <code>monitor</code>. */
+        MONITOR("monitor"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        EnforcementMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>mitigation-action</code>. */
+    public enum MitigationAction implements Word {
+        /** <code>block</code>. */
+        BLOCK("block"),
+        /** <code>redirect</code>. */
+        REDIRECT("redirect"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        MitigationAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

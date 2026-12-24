@@ -77,9 +77,11 @@ pub mod codec;
 pub mod content;
 pub mod copy;
 pub mod cycle;
+pub mod document_view;
 pub mod field;
 pub mod files;
 mod full_names;
+mod hidden;
 pub mod leaf;
 pub mod lock;
 mod new_secrets;
@@ -903,6 +905,14 @@ fn seal(object: &mut Observation) {
     let variable = is_variable(&object.key.kind);
     let secret = object.fields.keys().filter(|name| is_secret(object, name));
     let secret: Vec<Box<str>> = secret.cloned().collect();
+    let kind = object.key.kind.path();
+    for (name, state) in &mut object.fields {
+        if let FieldState::Opaque(text) = state
+            && !secret.contains(name)
+        {
+            hidden::hide_text(&kind, text);
+        }
+    }
     for name in secret {
         let Some(state) = object.fields.get_mut(&name) else {
             continue;
@@ -1910,6 +1920,7 @@ fn assemble_with(
         .map(|native| native.input)
         .map(|mut input| {
             codec::rest::unfit_as_text(&mut input, schema());
+            hidden::hide(&mut input);
             input
         })
         .collect();

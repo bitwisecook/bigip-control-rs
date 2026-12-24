@@ -21,6 +21,46 @@ func (Saas) Kind() string { return KindSaas }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o Saas) Ref() Ref[Saas] { return Ref[Saas]{o.NativeKey()} }
 
+// SaasApAiProfileJsInjectLocation is a word of the method JsInjectLocation of [SaasApAiProfile]. A device of a later version
+// can give another word.
+type SaasApAiProfileJsInjectLocation string
+
+// The words that the catalogue has.
+const (
+	SaasApAiProfileJsInjectLocationBody SaasApAiProfileJsInjectLocation = "body"
+	SaasApAiProfileJsInjectLocationHead SaasApAiProfileJsInjectLocation = "head"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SaasApAiProfileJsInjectLocation) Known() bool {
+	switch word {
+	case SaasApAiProfileJsInjectLocationBody, SaasApAiProfileJsInjectLocationHead:
+		return true
+	}
+	return false
+}
+
+// SaasApAiProfileJsInjectScriptAttribute is a word of the method JsInjectScriptAttribute of [SaasApAiProfile]. A device of a later version
+// can give another word.
+type SaasApAiProfileJsInjectScriptAttribute string
+
+// The words that the catalogue has.
+const (
+	SaasApAiProfileJsInjectScriptAttributeAsync      SaasApAiProfileJsInjectScriptAttribute = "async"
+	SaasApAiProfileJsInjectScriptAttributeAsyncDefer SaasApAiProfileJsInjectScriptAttribute = "async-defer"
+	SaasApAiProfileJsInjectScriptAttributeDefer      SaasApAiProfileJsInjectScriptAttribute = "defer"
+	SaasApAiProfileJsInjectScriptAttributeSync       SaasApAiProfileJsInjectScriptAttribute = "sync"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SaasApAiProfileJsInjectScriptAttribute) Known() bool {
+	switch word {
+	case SaasApAiProfileJsInjectScriptAttributeAsync, SaasApAiProfileJsInjectScriptAttributeAsyncDefer, SaasApAiProfileJsInjectScriptAttributeDefer, SaasApAiProfileJsInjectScriptAttributeSync:
+		return true
+	}
+	return false
+}
+
 // SaasApAiProfile is an object of the kind saas/ap-ai/profile.
 //
 // saas/ap-ai/profile.
@@ -38,12 +78,10 @@ func (SaasApAiProfile) Kind() string { return KindSaasApAiProfile }
 func (o SaasApAiProfile) Ref() Ref[SaasApAiProfile] { return Ref[SaasApAiProfile]{o.NativeKey()} }
 
 // AccountProtection returns account-protection. account-protection.
-func (o SaasApAiProfile) AccountProtection() (string, error) {
-	return text(o.node, "account-protection")
-}
+func (o SaasApAiProfile) AccountProtection() (bool, error) { return flag(o.node, "account-protection") }
 
 // AddConnectingIP returns add-connecting-ip. add-connecting-ip.
-func (o SaasApAiProfile) AddConnectingIP() (string, error) { return text(o.node, "add-connecting-ip") }
+func (o SaasApAiProfile) AddConnectingIP() (bool, error) { return flag(o.node, "add-connecting-ip") }
 
 // AiHeaderName returns ai-header-name. ai-header-name.
 func (o SaasApAiProfile) AiHeaderName() (string, error) { return text(o.node, "ai-header-name") }
@@ -51,9 +89,17 @@ func (o SaasApAiProfile) AiHeaderName() (string, error) { return text(o.node, "a
 // ApHeaderName returns ap-header-name. ap-header-name.
 func (o SaasApAiProfile) ApHeaderName() (string, error) { return text(o.node, "ap-header-name") }
 
+// AppServiceLink returns the link of [SaasApAiProfile.AppService] with its state.
+func (o SaasApAiProfile) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SaasApAiProfile) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
 // AuthenticationIntelligence returns authentication-intelligence. authentication-intelligence.
-func (o SaasApAiProfile) AuthenticationIntelligence() (string, error) {
-	return text(o.node, "authentication-intelligence")
+func (o SaasApAiProfile) AuthenticationIntelligence() (bool, error) {
+	return flag(o.node, "authentication-intelligence")
 }
 
 // BlockResponseBody returns block-response-body. block-response-body.
@@ -62,8 +108,8 @@ func (o SaasApAiProfile) BlockResponseBody() (string, error) {
 }
 
 // BlockResponseCode returns block-response-code. block-response-code.
-func (o SaasApAiProfile) BlockResponseCode() (int64, error) {
-	return integer(o.node, "block-response-code")
+func (o SaasApAiProfile) BlockResponseCode() (Number, error) {
+	return number(o.node, "block-response-code")
 }
 
 // BlockResponseContentType returns block-response-content-type. block-response-content-type.
@@ -76,8 +122,33 @@ func (o SaasApAiProfile) ConnectingIPHeader() (string, error) {
 	return text(o.node, "connecting-ip-header")
 }
 
+// CustomerID returns customer-id. customer-id.
+func (o SaasApAiProfile) CustomerID() (string, error) { return text(o.node, "customer-id") }
+
 // DecryptCookie returns decrypt-cookie. decrypt-cookie.
-func (o SaasApAiProfile) DecryptCookie() (string, error) { return text(o.node, "decrypt-cookie") }
+func (o SaasApAiProfile) DecryptCookie() (bool, error) { return flag(o.node, "decrypt-cookie") }
+
+// DefaultsFromLink returns the link of [SaasApAiProfile.DefaultsFrom] with its state.
+func (o SaasApAiProfile) DefaultsFromLink() Link[SaasApAiProfile] {
+	return linkOf[SaasApAiProfile](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o SaasApAiProfile) DefaultsFrom() (SaasApAiProfile, error) { return o.DefaultsFromLink().Get() }
+
+// Description returns description. description.
+func (o SaasApAiProfile) Description() (string, error) { return text(o.node, "description") }
+
+// DomainPoolLink returns the link of [SaasApAiProfile.DomainPool] with its state.
+func (o SaasApAiProfile) DomainPoolLink() Link[LTMPool] {
+	return linkOf[LTMPool](o.node, "domain-pool")
+}
+
+// DomainPool follows the link domain-pool. domain-pool.
+func (o SaasApAiProfile) DomainPool() (LTMPool, error) { return o.DomainPoolLink().Get() }
+
+// EncryptionKey returns encryption-key. encryption-key.
+func (o SaasApAiProfile) EncryptionKey() (string, error) { return text(o.node, "encryption-key") }
 
 // GUIAdvanced returns gui-advanced. gui-advanced.
 func (o SaasApAiProfile) GUIAdvanced() (string, error) { return text(o.node, "gui-advanced") }
@@ -85,25 +156,49 @@ func (o SaasApAiProfile) GUIAdvanced() (string, error) { return text(o.node, "gu
 // Hostname returns hostname. hostname.
 func (o SaasApAiProfile) Hostname() (string, error) { return text(o.node, "hostname") }
 
+// Irules follows the links irules. irules.
+func (o SaasApAiProfile) Irules() Links[LTMRule] { return linksOf[LTMRule](o.node, "irules", "") }
+
+// IvsSSLLink returns the link of [SaasApAiProfile.IvsSSL] with its state.
+func (o SaasApAiProfile) IvsSSLLink() Link[LTMProfileServerSSL] {
+	return linkOf[LTMProfileServerSSL](o.node, "ivs-ssl")
+}
+
+// IvsSSL follows the link ivs-ssl. ivs-ssl.
+func (o SaasApAiProfile) IvsSSL() (LTMProfileServerSSL, error) { return o.IvsSSLLink().Get() }
+
+// JsInjectExcludePaths returns js-inject-exclude-paths. js-inject-exclude-paths.
+func (o SaasApAiProfile) JsInjectExcludePaths() ([]string, error) {
+	return list(o.node, "js-inject-exclude-paths", asWord[string])
+}
+
 // JsInjectExcludePathsEnable returns js-inject-exclude-paths-enable. js-inject-exclude-paths-enable.
-func (o SaasApAiProfile) JsInjectExcludePathsEnable() (string, error) {
-	return text(o.node, "js-inject-exclude-paths-enable")
+func (o SaasApAiProfile) JsInjectExcludePathsEnable() (bool, error) {
+	return flag(o.node, "js-inject-exclude-paths-enable")
+}
+
+// JsInjectIncludePaths returns js-inject-include-paths. js-inject-include-paths.
+func (o SaasApAiProfile) JsInjectIncludePaths() ([]string, error) {
+	return list(o.node, "js-inject-include-paths", asWord[string])
 }
 
 // JsInjectIncludePathsEnable returns js-inject-include-paths-enable. js-inject-include-paths-enable.
-func (o SaasApAiProfile) JsInjectIncludePathsEnable() (string, error) {
-	return text(o.node, "js-inject-include-paths-enable")
+func (o SaasApAiProfile) JsInjectIncludePathsEnable() (bool, error) {
+	return flag(o.node, "js-inject-include-paths-enable")
 }
 
 // JsInjectLocation returns js-inject-location. js-inject-location.
-func (o SaasApAiProfile) JsInjectLocation() (string, error) {
-	return text(o.node, "js-inject-location")
+func (o SaasApAiProfile) JsInjectLocation() (SaasApAiProfileJsInjectLocation, error) {
+	return word[SaasApAiProfileJsInjectLocation](o.node, "js-inject-location")
 }
 
 // JsInjectScriptAttribute returns js-inject-script-attribute. js-inject-script-attribute.
-func (o SaasApAiProfile) JsInjectScriptAttribute() (string, error) {
-	return text(o.node, "js-inject-script-attribute")
+func (o SaasApAiProfile) JsInjectScriptAttribute() (SaasApAiProfileJsInjectScriptAttribute, error) {
+	return word[SaasApAiProfileJsInjectScriptAttribute](o.node, "js-inject-script-attribute")
 }
+
+// JsPath returns js-path. js-path.
+func (o SaasApAiProfile) JsPath() (string, error) { return text(o.node, "js-path") }
 
 // ProtectedEndpoints returns the parts protected-endpoints. protected-endpoints.
 func (o SaasApAiProfile) ProtectedEndpoints() (Parts[SaasApAiProfileProtectedEndpoint], error) {
@@ -113,30 +208,80 @@ func (o SaasApAiProfile) ProtectedEndpoints() (Parts[SaasApAiProfileProtectedEnd
 // ProxyDestination returns proxy-destination. proxy-destination.
 func (o SaasApAiProfile) ProxyDestination() (string, error) { return text(o.node, "proxy-destination") }
 
+// ProxyPoolLink returns the link of [SaasApAiProfile.ProxyPool] with its state.
+func (o SaasApAiProfile) ProxyPoolLink() Link[LTMPool] { return linkOf[LTMPool](o.node, "proxy-pool") }
+
+// ProxyPool follows the link proxy-pool. proxy-pool.
+func (o SaasApAiProfile) ProxyPool() (LTMPool, error) { return o.ProxyPoolLink().Get() }
+
+// ProxyUsername returns proxy-username. proxy-username.
+func (o SaasApAiProfile) ProxyUsername() (string, error) { return text(o.node, "proxy-username") }
+
 // RecommendationCookieName returns recommendation-cookie-name. recommendation-cookie-name.
 func (o SaasApAiProfile) RecommendationCookieName() (string, error) {
 	return text(o.node, "recommendation-cookie-name")
 }
 
+// RedirectPath returns redirect-path. redirect-path.
+func (o SaasApAiProfile) RedirectPath() (string, error) { return text(o.node, "redirect-path") }
+
 // RedirectResponseCode returns redirect-response-code. redirect-response-code.
-func (o SaasApAiProfile) RedirectResponseCode() (int64, error) {
-	return integer(o.node, "redirect-response-code")
+func (o SaasApAiProfile) RedirectResponseCode() (Number, error) {
+	return number(o.node, "redirect-response-code")
 }
 
 // TelemetryPath returns telemetry-path. telemetry-path.
 func (o SaasApAiProfile) TelemetryPath() (string, error) { return text(o.node, "telemetry-path") }
 
 // UseProxyServer returns use-proxy-server. use-proxy-server.
-func (o SaasApAiProfile) UseProxyServer() (string, error) { return text(o.node, "use-proxy-server") }
+func (o SaasApAiProfile) UseProxyServer() (bool, error) { return flag(o.node, "use-proxy-server") }
 
 // UseSNI returns use-sni. use-sni.
-func (o SaasApAiProfile) UseSNI() (string, error) { return text(o.node, "use-sni") }
+func (o SaasApAiProfile) UseSNI() (bool, error) { return flag(o.node, "use-sni") }
+
+// SaasApAiProfileProtectedEndpointEnforcementMode is a word of the method EnforcementMode of [SaasApAiProfileProtectedEndpoint]. A device of a later version
+// can give another word.
+type SaasApAiProfileProtectedEndpointEnforcementMode string
+
+// The words that the catalogue has.
+const (
+	SaasApAiProfileProtectedEndpointEnforcementModeMitigate SaasApAiProfileProtectedEndpointEnforcementMode = "mitigate"
+	SaasApAiProfileProtectedEndpointEnforcementModeMonitor  SaasApAiProfileProtectedEndpointEnforcementMode = "monitor"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SaasApAiProfileProtectedEndpointEnforcementMode) Known() bool {
+	switch word {
+	case SaasApAiProfileProtectedEndpointEnforcementModeMitigate, SaasApAiProfileProtectedEndpointEnforcementModeMonitor:
+		return true
+	}
+	return false
+}
+
+// SaasApAiProfileProtectedEndpointMitigationAction is a word of the method MitigationAction of [SaasApAiProfileProtectedEndpoint]. A device of a later version
+// can give another word.
+type SaasApAiProfileProtectedEndpointMitigationAction string
+
+// The words that the catalogue has.
+const (
+	SaasApAiProfileProtectedEndpointMitigationActionBlock    SaasApAiProfileProtectedEndpointMitigationAction = "block"
+	SaasApAiProfileProtectedEndpointMitigationActionRedirect SaasApAiProfileProtectedEndpointMitigationAction = "redirect"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SaasApAiProfileProtectedEndpointMitigationAction) Known() bool {
+	switch word {
+	case SaasApAiProfileProtectedEndpointMitigationActionBlock, SaasApAiProfileProtectedEndpointMitigationActionRedirect:
+		return true
+	}
+	return false
+}
 
 // SaasApAiProfileProtectedEndpoint is an object of the kind saas/ap-ai/profile/protected-endpoints.
 //
 // saas/ap-ai/profile/protected-endpoints.
 //
-// Kind saas/ap-ai/profile/protected-endpoints. Access: refer.
+// Kind saas/ap-ai/profile/protected-endpoints. Access: read.
 type SaasApAiProfileProtectedEndpoint struct{ node }
 
 // KindSaasApAiProfileProtectedEndpoint is the kind of [SaasApAiProfileProtectedEndpoint], for a load.
@@ -148,6 +293,102 @@ func (SaasApAiProfileProtectedEndpoint) Kind() string { return KindSaasApAiProfi
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SaasApAiProfileProtectedEndpoint) Ref() Ref[SaasApAiProfileProtectedEndpoint] {
 	return Ref[SaasApAiProfileProtectedEndpoint]{o.NativeKey()}
+}
+
+// AiEndpoint returns ai-endpoint. ai-endpoint.
+func (o SaasApAiProfileProtectedEndpoint) AiEndpoint() (bool, error) {
+	return flag(o.node, "ai-endpoint")
+}
+
+// ApEndpoint returns ap-endpoint. ap-endpoint.
+func (o SaasApAiProfileProtectedEndpoint) ApEndpoint() (bool, error) {
+	return flag(o.node, "ap-endpoint")
+}
+
+// AppServiceLink returns the link of [SaasApAiProfileProtectedEndpoint.AppService] with its state.
+func (o SaasApAiProfileProtectedEndpoint) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SaasApAiProfileProtectedEndpoint) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// EnforcementMode returns enforcement-mode. enforcement-mode.
+func (o SaasApAiProfileProtectedEndpoint) EnforcementMode() (SaasApAiProfileProtectedEndpointEnforcementMode, error) {
+	return word[SaasApAiProfileProtectedEndpointEnforcementMode](o.node, "enforcement-mode")
+}
+
+// Host returns host. host.
+func (o SaasApAiProfileProtectedEndpoint) Host() (string, error) { return text(o.node, "host") }
+
+// MaxCookieAge returns max-cookie-age. max-cookie-age.
+func (o SaasApAiProfileProtectedEndpoint) MaxCookieAge() (Number, error) {
+	return number(o.node, "max-cookie-age")
+}
+
+// MitigateMalformedCookie returns mitigate-malformed-cookie. mitigate-malformed-cookie.
+func (o SaasApAiProfileProtectedEndpoint) MitigateMalformedCookie() (bool, error) {
+	return flag(o.node, "mitigate-malformed-cookie")
+}
+
+// MitigateMaxCookieAge returns mitigate-max-cookie-age. mitigate-max-cookie-age.
+func (o SaasApAiProfileProtectedEndpoint) MitigateMaxCookieAge() (bool, error) {
+	return flag(o.node, "mitigate-max-cookie-age")
+}
+
+// MitigateMissingCookie returns mitigate-missing-cookie. mitigate-missing-cookie.
+func (o SaasApAiProfileProtectedEndpoint) MitigateMissingCookie() (bool, error) {
+	return flag(o.node, "mitigate-missing-cookie")
+}
+
+// MitigationAction returns mitigation-action. mitigation-action.
+func (o SaasApAiProfileProtectedEndpoint) MitigationAction() (SaasApAiProfileProtectedEndpointMitigationAction, error) {
+	return word[SaasApAiProfileProtectedEndpointMitigationAction](o.node, "mitigation-action")
+}
+
+// Path returns path. path.
+func (o SaasApAiProfileProtectedEndpoint) Path() (string, error) { return text(o.node, "path") }
+
+// SaasAtiProfileJsInjectLocation is a word of the method JsInjectLocation of [SaasAtiProfile]. A device of a later version
+// can give another word.
+type SaasAtiProfileJsInjectLocation string
+
+// The words that the catalogue has.
+const (
+	SaasAtiProfileJsInjectLocationBody SaasAtiProfileJsInjectLocation = "body"
+	SaasAtiProfileJsInjectLocationHead SaasAtiProfileJsInjectLocation = "head"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SaasAtiProfileJsInjectLocation) Known() bool {
+	switch word {
+	case SaasAtiProfileJsInjectLocationBody, SaasAtiProfileJsInjectLocationHead:
+		return true
+	}
+	return false
+}
+
+// SaasAtiProfileJsInjectScriptAttribute is a word of the method JsInjectScriptAttribute of [SaasAtiProfile]. A device of a later version
+// can give another word.
+type SaasAtiProfileJsInjectScriptAttribute string
+
+// The words that the catalogue has.
+const (
+	SaasAtiProfileJsInjectScriptAttributeAsync      SaasAtiProfileJsInjectScriptAttribute = "async"
+	SaasAtiProfileJsInjectScriptAttributeAsyncDefer SaasAtiProfileJsInjectScriptAttribute = "async-defer"
+	SaasAtiProfileJsInjectScriptAttributeDefer      SaasAtiProfileJsInjectScriptAttribute = "defer"
+	SaasAtiProfileJsInjectScriptAttributeSync       SaasAtiProfileJsInjectScriptAttribute = "sync"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SaasAtiProfileJsInjectScriptAttribute) Known() bool {
+	switch word {
+	case SaasAtiProfileJsInjectScriptAttributeAsync, SaasAtiProfileJsInjectScriptAttributeAsyncDefer, SaasAtiProfileJsInjectScriptAttributeDefer, SaasAtiProfileJsInjectScriptAttributeSync:
+		return true
+	}
+	return false
 }
 
 // SaasAtiProfile is an object of the kind saas/ati/profile.
@@ -167,8 +408,8 @@ func (SaasAtiProfile) Kind() string { return KindSaasAtiProfile }
 func (o SaasAtiProfile) Ref() Ref[SaasAtiProfile] { return Ref[SaasAtiProfile]{o.NativeKey()} }
 
 // APISvcAddConnectingIP returns api-svc-add-connecting-ip. api-svc-add-connecting-ip.
-func (o SaasAtiProfile) APISvcAddConnectingIP() (string, error) {
-	return text(o.node, "api-svc-add-connecting-ip")
+func (o SaasAtiProfile) APISvcAddConnectingIP() (bool, error) {
+	return flag(o.node, "api-svc-add-connecting-ip")
 }
 
 // APISvcConnectingIPHeader returns api-svc-connecting-ip-header. api-svc-connecting-ip-header.
@@ -176,8 +417,29 @@ func (o SaasAtiProfile) APISvcConnectingIPHeader() (string, error) {
 	return text(o.node, "api-svc-connecting-ip-header")
 }
 
+// APISvcDomainPoolLink returns the link of [SaasAtiProfile.APISvcDomainPool] with its state.
+func (o SaasAtiProfile) APISvcDomainPoolLink() Link[LTMPool] {
+	return linkOf[LTMPool](o.node, "api-svc-domain-pool")
+}
+
+// APISvcDomainPool follows the link api-svc-domain-pool. api-svc-domain-pool.
+func (o SaasAtiProfile) APISvcDomainPool() (LTMPool, error) { return o.APISvcDomainPoolLink().Get() }
+
 // APISvcHostname returns api-svc-hostname. api-svc-hostname.
 func (o SaasAtiProfile) APISvcHostname() (string, error) { return text(o.node, "api-svc-hostname") }
+
+// APISvcIvsSSLLink returns the link of [SaasAtiProfile.APISvcIvsSSL] with its state.
+func (o SaasAtiProfile) APISvcIvsSSLLink() Link[LTMProfileServerSSL] {
+	return linkOf[LTMProfileServerSSL](o.node, "api-svc-ivs-ssl")
+}
+
+// APISvcIvsSSL follows the link api-svc-ivs-ssl. api-svc-ivs-ssl.
+func (o SaasAtiProfile) APISvcIvsSSL() (LTMProfileServerSSL, error) {
+	return o.APISvcIvsSSLLink().Get()
+}
+
+// APISvcJsPath returns api-svc-js-path. api-svc-js-path.
+func (o SaasAtiProfile) APISvcJsPath() (string, error) { return text(o.node, "api-svc-js-path") }
 
 // APISvcTelemetryPath returns api-svc-telemetry-path. api-svc-telemetry-path.
 func (o SaasAtiProfile) APISvcTelemetryPath() (string, error) {
@@ -185,13 +447,37 @@ func (o SaasAtiProfile) APISvcTelemetryPath() (string, error) {
 }
 
 // APISvcUseSNI returns api-svc-use-sni. api-svc-use-sni.
-func (o SaasAtiProfile) APISvcUseSNI() (string, error) { return text(o.node, "api-svc-use-sni") }
+func (o SaasAtiProfile) APISvcUseSNI() (bool, error) { return flag(o.node, "api-svc-use-sni") }
+
+// AppServiceLink returns the link of [SaasAtiProfile.AppService] with its state.
+func (o SaasAtiProfile) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SaasAtiProfile) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// BasDomainPoolLink returns the link of [SaasAtiProfile.BasDomainPool] with its state.
+func (o SaasAtiProfile) BasDomainPoolLink() Link[LTMPool] {
+	return linkOf[LTMPool](o.node, "bas-domain-pool")
+}
+
+// BasDomainPool follows the link bas-domain-pool. bas-domain-pool.
+func (o SaasAtiProfile) BasDomainPool() (LTMPool, error) { return o.BasDomainPoolLink().Get() }
 
 // BasEnable returns bas-enable. bas-enable.
-func (o SaasAtiProfile) BasEnable() (string, error) { return text(o.node, "bas-enable") }
+func (o SaasAtiProfile) BasEnable() (bool, error) { return flag(o.node, "bas-enable") }
 
 // BasHostname returns bas-hostname. bas-hostname.
 func (o SaasAtiProfile) BasHostname() (string, error) { return text(o.node, "bas-hostname") }
+
+// BasIvsSSLLink returns the link of [SaasAtiProfile.BasIvsSSL] with its state.
+func (o SaasAtiProfile) BasIvsSSLLink() Link[LTMProfileServerSSL] {
+	return linkOf[LTMProfileServerSSL](o.node, "bas-ivs-ssl")
+}
+
+// BasIvsSSL follows the link bas-ivs-ssl. bas-ivs-ssl.
+func (o SaasAtiProfile) BasIvsSSL() (LTMProfileServerSSL, error) { return o.BasIvsSSLLink().Get() }
 
 // BasProxyDestination returns bas-proxy-destination. bas-proxy-destination.
 func (o SaasAtiProfile) BasProxyDestination() (string, error) {
@@ -201,32 +487,233 @@ func (o SaasAtiProfile) BasProxyDestination() (string, error) {
 // BasTelemetryPath returns bas-telemetry-path. bas-telemetry-path.
 func (o SaasAtiProfile) BasTelemetryPath() (string, error) { return text(o.node, "bas-telemetry-path") }
 
+// CustomerID returns customer-id. customer-id.
+func (o SaasAtiProfile) CustomerID() (string, error) { return text(o.node, "customer-id") }
+
+// DefaultsFromLink returns the link of [SaasAtiProfile.DefaultsFrom] with its state.
+func (o SaasAtiProfile) DefaultsFromLink() Link[SaasAtiProfile] {
+	return linkOf[SaasAtiProfile](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o SaasAtiProfile) DefaultsFrom() (SaasAtiProfile, error) { return o.DefaultsFromLink().Get() }
+
+// Description returns description. description.
+func (o SaasAtiProfile) Description() (string, error) { return text(o.node, "description") }
+
 // GUIAdvanced returns gui-advanced. gui-advanced.
 func (o SaasAtiProfile) GUIAdvanced() (string, error) { return text(o.node, "gui-advanced") }
 
+// Irules follows the links irules. irules.
+func (o SaasAtiProfile) Irules() Links[LTMRule] { return linksOf[LTMRule](o.node, "irules", "") }
+
+// JsInjectExcludePaths returns js-inject-exclude-paths. js-inject-exclude-paths.
+func (o SaasAtiProfile) JsInjectExcludePaths() ([]string, error) {
+	return list(o.node, "js-inject-exclude-paths", asWord[string])
+}
+
 // JsInjectExcludePathsEnable returns js-inject-exclude-paths-enable. js-inject-exclude-paths-enable.
-func (o SaasAtiProfile) JsInjectExcludePathsEnable() (string, error) {
-	return text(o.node, "js-inject-exclude-paths-enable")
+func (o SaasAtiProfile) JsInjectExcludePathsEnable() (bool, error) {
+	return flag(o.node, "js-inject-exclude-paths-enable")
+}
+
+// JsInjectIncludePaths returns js-inject-include-paths. js-inject-include-paths.
+func (o SaasAtiProfile) JsInjectIncludePaths() ([]string, error) {
+	return list(o.node, "js-inject-include-paths", asWord[string])
 }
 
 // JsInjectIncludePathsEnable returns js-inject-include-paths-enable. js-inject-include-paths-enable.
-func (o SaasAtiProfile) JsInjectIncludePathsEnable() (string, error) {
-	return text(o.node, "js-inject-include-paths-enable")
+func (o SaasAtiProfile) JsInjectIncludePathsEnable() (bool, error) {
+	return flag(o.node, "js-inject-include-paths-enable")
 }
 
 // JsInjectLocation returns js-inject-location. js-inject-location.
-func (o SaasAtiProfile) JsInjectLocation() (string, error) { return text(o.node, "js-inject-location") }
+func (o SaasAtiProfile) JsInjectLocation() (SaasAtiProfileJsInjectLocation, error) {
+	return word[SaasAtiProfileJsInjectLocation](o.node, "js-inject-location")
+}
 
 // JsInjectScriptAttribute returns js-inject-script-attribute. js-inject-script-attribute.
-func (o SaasAtiProfile) JsInjectScriptAttribute() (string, error) {
-	return text(o.node, "js-inject-script-attribute")
+func (o SaasAtiProfile) JsInjectScriptAttribute() (SaasAtiProfileJsInjectScriptAttribute, error) {
+	return word[SaasAtiProfileJsInjectScriptAttribute](o.node, "js-inject-script-attribute")
 }
 
 // ProxyDestination returns proxy-destination. proxy-destination.
 func (o SaasAtiProfile) ProxyDestination() (string, error) { return text(o.node, "proxy-destination") }
 
+// ProxyPoolLink returns the link of [SaasAtiProfile.ProxyPool] with its state.
+func (o SaasAtiProfile) ProxyPoolLink() Link[LTMPool] { return linkOf[LTMPool](o.node, "proxy-pool") }
+
+// ProxyPool follows the link proxy-pool. proxy-pool.
+func (o SaasAtiProfile) ProxyPool() (LTMPool, error) { return o.ProxyPoolLink().Get() }
+
+// ProxyUsername returns proxy-username. proxy-username.
+func (o SaasAtiProfile) ProxyUsername() (string, error) { return text(o.node, "proxy-username") }
+
 // UseProxyServer returns use-proxy-server. use-proxy-server.
-func (o SaasAtiProfile) UseProxyServer() (string, error) { return text(o.node, "use-proxy-server") }
+func (o SaasAtiProfile) UseProxyServer() (bool, error) { return flag(o.node, "use-proxy-server") }
+
+// SaasBdProfileDeploymentEnvironment is a word of the method DeploymentEnvironment of [SaasBdProfile]. A device of a later version
+// can give another word.
+type SaasBdProfileDeploymentEnvironment string
+
+// The words that the catalogue has.
+const (
+	SaasBdProfileDeploymentEnvironmentPreProduction SaasBdProfileDeploymentEnvironment = "pre-production"
+	SaasBdProfileDeploymentEnvironmentProduction    SaasBdProfileDeploymentEnvironment = "production"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SaasBdProfileDeploymentEnvironment) Known() bool {
+	switch word {
+	case SaasBdProfileDeploymentEnvironmentPreProduction, SaasBdProfileDeploymentEnvironmentProduction:
+		return true
+	}
+	return false
+}
+
+// SaasBdProfileJsMode is a word of the method JsMode of [SaasBdProfile]. A device of a later version
+// can give another word.
+type SaasBdProfileJsMode string
+
+// The words that the catalogue has.
+const (
+	SaasBdProfileJsModeAsyncNoCaching              SaasBdProfileJsMode = "async-no-caching"
+	SaasBdProfileJsModeAsyncWithCaching            SaasBdProfileJsMode = "async-with-caching"
+	SaasBdProfileJsModeAsyncAndCachingWithDeferXhr SaasBdProfileJsMode = "async-and-caching-with-defer-XHR"
+	SaasBdProfileJsModeSync                        SaasBdProfileJsMode = "sync"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SaasBdProfileJsMode) Known() bool {
+	switch word {
+	case SaasBdProfileJsModeAsyncNoCaching, SaasBdProfileJsModeAsyncWithCaching, SaasBdProfileJsModeAsyncAndCachingWithDeferXhr, SaasBdProfileJsModeSync:
+		return true
+	}
+	return false
+}
+
+// SaasBdProfileLocationForShapeJsInjection is a word of the method LocationForShapeJsInjection of [SaasBdProfile]. A device of a later version
+// can give another word.
+type SaasBdProfileLocationForShapeJsInjection string
+
+// The words that the catalogue has.
+const (
+	SaasBdProfileLocationForShapeJsInjectionAfterHead    SaasBdProfileLocationForShapeJsInjection = "after-head"
+	SaasBdProfileLocationForShapeJsInjectionAfterTitle   SaasBdProfileLocationForShapeJsInjection = "after-title"
+	SaasBdProfileLocationForShapeJsInjectionBeforeScript SaasBdProfileLocationForShapeJsInjection = "before-script"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SaasBdProfileLocationForShapeJsInjection) Known() bool {
+	switch word {
+	case SaasBdProfileLocationForShapeJsInjectionAfterHead, SaasBdProfileLocationForShapeJsInjectionAfterTitle, SaasBdProfileLocationForShapeJsInjectionBeforeScript:
+		return true
+	}
+	return false
+}
+
+// SaasBdProfileLogLevel is a word of the method LogLevel of [SaasBdProfile]. A device of a later version
+// can give another word.
+type SaasBdProfileLogLevel string
+
+// The words that the catalogue has.
+const (
+	SaasBdProfileLogLevelAlert        SaasBdProfileLogLevel = "alert"
+	SaasBdProfileLogLevelCrit         SaasBdProfileLogLevel = "crit"
+	SaasBdProfileLogLevelDebug        SaasBdProfileLogLevel = "debug"
+	SaasBdProfileLogLevelDefaultValue SaasBdProfileLogLevel = "default-value"
+	SaasBdProfileLogLevelEmerg        SaasBdProfileLogLevel = "emerg"
+	SaasBdProfileLogLevelErr          SaasBdProfileLogLevel = "err"
+	SaasBdProfileLogLevelInfo         SaasBdProfileLogLevel = "info"
+	SaasBdProfileLogLevelNotice       SaasBdProfileLogLevel = "notice"
+	SaasBdProfileLogLevelWarn         SaasBdProfileLogLevel = "warn"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SaasBdProfileLogLevel) Known() bool {
+	switch word {
+	case SaasBdProfileLogLevelAlert, SaasBdProfileLogLevelCrit, SaasBdProfileLogLevelDebug, SaasBdProfileLogLevelDefaultValue, SaasBdProfileLogLevelEmerg, SaasBdProfileLogLevelErr, SaasBdProfileLogLevelInfo, SaasBdProfileLogLevelNotice, SaasBdProfileLogLevelWarn:
+		return true
+	}
+	return false
+}
+
+// SaasBdProfileMitigationHandler is a word of the method MitigationHandler of [SaasBdProfile]. A device of a later version
+// can give another word.
+type SaasBdProfileMitigationHandler string
+
+// The words that the catalogue has.
+const (
+	SaasBdProfileMitigationHandlerBigip       SaasBdProfileMitigationHandler = "bigip"
+	SaasBdProfileMitigationHandlerShapePolicy SaasBdProfileMitigationHandler = "shape-policy"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SaasBdProfileMitigationHandler) Known() bool {
+	switch word {
+	case SaasBdProfileMitigationHandlerBigip, SaasBdProfileMitigationHandlerShapePolicy:
+		return true
+	}
+	return false
+}
+
+// SaasBdProfileMobileMitigationHandler is a word of the method MobileMitigationHandler of [SaasBdProfile]. A device of a later version
+// can give another word.
+type SaasBdProfileMobileMitigationHandler string
+
+// The words that the catalogue has.
+const (
+	SaasBdProfileMobileMitigationHandlerBigip       SaasBdProfileMobileMitigationHandler = "bigip"
+	SaasBdProfileMobileMitigationHandlerShapePolicy SaasBdProfileMobileMitigationHandler = "shape-policy"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SaasBdProfileMobileMitigationHandler) Known() bool {
+	switch word {
+	case SaasBdProfileMobileMitigationHandlerBigip, SaasBdProfileMobileMitigationHandlerShapePolicy:
+		return true
+	}
+	return false
+}
+
+// SaasBdProfileServiceLevel is a word of the method ServiceLevel of [SaasBdProfile]. A device of a later version
+// can give another word.
+type SaasBdProfileServiceLevel string
+
+// The words that the catalogue has.
+const (
+	SaasBdProfileServiceLevelStandard   SaasBdProfileServiceLevel = "standard"
+	SaasBdProfileServiceLevelEnterprise SaasBdProfileServiceLevel = "enterprise"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SaasBdProfileServiceLevel) Known() bool {
+	switch word {
+	case SaasBdProfileServiceLevelStandard, SaasBdProfileServiceLevelEnterprise:
+		return true
+	}
+	return false
+}
+
+// SaasBdProfileSourceOfClientIPAddress is a word of the method SourceOfClientIPAddress of [SaasBdProfile]. A device of a later version
+// can give another word.
+type SaasBdProfileSourceOfClientIPAddress string
+
+// The words that the catalogue has.
+const (
+	SaasBdProfileSourceOfClientIPAddressConnectingIP  SaasBdProfileSourceOfClientIPAddress = "connecting-ip"
+	SaasBdProfileSourceOfClientIPAddressCustom        SaasBdProfileSourceOfClientIPAddress = "custom"
+	SaasBdProfileSourceOfClientIPAddressXForwardedFor SaasBdProfileSourceOfClientIPAddress = "x-forwarded-for"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SaasBdProfileSourceOfClientIPAddress) Known() bool {
+	switch word {
+	case SaasBdProfileSourceOfClientIPAddressConnectingIP, SaasBdProfileSourceOfClientIPAddressCustom, SaasBdProfileSourceOfClientIPAddressXForwardedFor:
+		return true
+	}
+	return false
+}
 
 // SaasBdProfile is an object of the kind saas/bd/profile.
 //
@@ -244,12 +731,39 @@ func (SaasBdProfile) Kind() string { return KindSaasBdProfile }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SaasBdProfile) Ref() Ref[SaasBdProfile] { return Ref[SaasBdProfile]{o.NativeKey()} }
 
+// AllowHeaders returns allow-headers. allow-headers.
+func (o SaasBdProfile) AllowHeaders() ([]string, error) {
+	return list(o.node, "allow-headers", asWord[string])
+}
+
+// AllowIPAddresses returns allow-ip-addresses. allow-ip-addresses.
+func (o SaasBdProfile) AllowIPAddresses() ([]string, error) {
+	return list(o.node, "allow-ip-addresses", asWord[string])
+}
+
+// APIAuthKey returns api-auth-key. api-auth-key.
+func (o SaasBdProfile) APIAuthKey() (string, error) { return text(o.node, "api-auth-key") }
+
 // APIHostname returns api-hostname. api-hostname.
 func (o SaasBdProfile) APIHostname() (string, error) { return text(o.node, "api-hostname") }
 
+// APIKey returns api-key. api-key.
+func (o SaasBdProfile) APIKey() (string, error) { return text(o.node, "api-key") }
+
+// AppServiceLink returns the link of [SaasBdProfile.AppService] with its state.
+func (o SaasBdProfile) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SaasBdProfile) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// ApplicationID returns application-id. application-id.
+func (o SaasBdProfile) ApplicationID() (string, error) { return text(o.node, "application-id") }
+
 // BigipHandlesJsInjections returns bigip-handles-js-injections. bigip-handles-js-injections.
-func (o SaasBdProfile) BigipHandlesJsInjections() (string, error) {
-	return text(o.node, "bigip-handles-js-injections")
+func (o SaasBdProfile) BigipHandlesJsInjections() (bool, error) {
+	return flag(o.node, "bigip-handles-js-injections")
 }
 
 // BlockResponseBody returns block-response-body. block-response-body.
@@ -258,8 +772,8 @@ func (o SaasBdProfile) BlockResponseBody() (string, error) {
 }
 
 // BlockResponseCode returns block-response-code. block-response-code.
-func (o SaasBdProfile) BlockResponseCode() (int64, error) {
-	return integer(o.node, "block-response-code")
+func (o SaasBdProfile) BlockResponseCode() (Number, error) {
+	return number(o.node, "block-response-code")
 }
 
 // BlockResponseContentType returns block-response-content-type. block-response-content-type.
@@ -273,41 +787,81 @@ func (o SaasBdProfile) BlockResponses() (Parts[SaasBdProfileBlockResponse], erro
 }
 
 // CorsSupport returns cors-support. cors-support.
-func (o SaasBdProfile) CorsSupport() (string, error) { return text(o.node, "cors-support") }
+func (o SaasBdProfile) CorsSupport() (bool, error) { return flag(o.node, "cors-support") }
+
+// CustomClientIP returns custom-client-ip. custom-client-ip.
+func (o SaasBdProfile) CustomClientIP() (string, error) { return text(o.node, "custom-client-ip") }
+
+// DashboardLink returns dashboard-link. dashboard-link.
+func (o SaasBdProfile) DashboardLink() (string, error) { return text(o.node, "dashboard-link") }
+
+// DefaultsFromLink returns the link of [SaasBdProfile.DefaultsFrom] with its state.
+func (o SaasBdProfile) DefaultsFromLink() Link[SaasBdProfile] {
+	return linkOf[SaasBdProfile](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o SaasBdProfile) DefaultsFrom() (SaasBdProfile, error) { return o.DefaultsFromLink().Get() }
 
 // DeploymentEnvironment returns deployment-environment. deployment-environment.
-func (o SaasBdProfile) DeploymentEnvironment() (string, error) {
-	return text(o.node, "deployment-environment")
+func (o SaasBdProfile) DeploymentEnvironment() (SaasBdProfileDeploymentEnvironment, error) {
+	return word[SaasBdProfileDeploymentEnvironment](o.node, "deployment-environment")
 }
+
+// Description returns description. description.
+func (o SaasBdProfile) Description() (string, error) { return text(o.node, "description") }
 
 // ExcludeJsInjectionFromSpecificURL returns exclude-js-injection-from-specific-url. exclude-js-injection-from-specific-url.
-func (o SaasBdProfile) ExcludeJsInjectionFromSpecificURL() (string, error) {
-	return text(o.node, "exclude-js-injection-from-specific-url")
+func (o SaasBdProfile) ExcludeJsInjectionFromSpecificURL() (bool, error) {
+	return flag(o.node, "exclude-js-injection-from-specific-url")
 }
 
+// HeaderName returns header-name. header-name.
+func (o SaasBdProfile) HeaderName() (string, error) { return text(o.node, "header-name") }
+
+// HeaderValue returns header-value. header-value.
+func (o SaasBdProfile) HeaderValue() (string, error) { return text(o.node, "header-value") }
+
 // IncludePostBody returns include-post-body. include-post-body.
-func (o SaasBdProfile) IncludePostBody() (string, error) { return text(o.node, "include-post-body") }
+func (o SaasBdProfile) IncludePostBody() (bool, error) { return flag(o.node, "include-post-body") }
 
 // InjectJsInSpecificURL returns inject-js-in-specific-url. inject-js-in-specific-url.
-func (o SaasBdProfile) InjectJsInSpecificURL() (string, error) {
-	return text(o.node, "inject-js-in-specific-url")
+func (o SaasBdProfile) InjectJsInSpecificURL() (bool, error) {
+	return flag(o.node, "inject-js-in-specific-url")
 }
 
 // InjectTelemetryJsInBodyTag returns inject-telemetry-js-in-body-tag. inject-telemetry-js-in-body-tag.
-func (o SaasBdProfile) InjectTelemetryJsInBodyTag() (string, error) {
-	return text(o.node, "inject-telemetry-js-in-body-tag")
+func (o SaasBdProfile) InjectTelemetryJsInBodyTag() (bool, error) {
+	return flag(o.node, "inject-telemetry-js-in-body-tag")
+}
+
+// Irules follows the links irules. irules.
+func (o SaasBdProfile) Irules() Links[LTMRule] { return linksOf[LTMRule](o.node, "irules", "") }
+
+// JsInjectExcludePaths returns js-inject-exclude-paths. js-inject-exclude-paths.
+func (o SaasBdProfile) JsInjectExcludePaths() ([]string, error) {
+	return list(o.node, "js-inject-exclude-paths", asWord[string])
+}
+
+// JsInjectIncludePaths returns js-inject-include-paths. js-inject-include-paths.
+func (o SaasBdProfile) JsInjectIncludePaths() ([]string, error) {
+	return list(o.node, "js-inject-include-paths", asWord[string])
 }
 
 // JsMode returns js-mode. js-mode.
-func (o SaasBdProfile) JsMode() (string, error) { return text(o.node, "js-mode") }
+func (o SaasBdProfile) JsMode() (SaasBdProfileJsMode, error) {
+	return word[SaasBdProfileJsMode](o.node, "js-mode")
+}
 
 // LocationForShapeJsInjection returns location-for-shape-js-injection. location-for-shape-js-injection.
-func (o SaasBdProfile) LocationForShapeJsInjection() (string, error) {
-	return text(o.node, "location-for-shape-js-injection")
+func (o SaasBdProfile) LocationForShapeJsInjection() (SaasBdProfileLocationForShapeJsInjection, error) {
+	return word[SaasBdProfileLocationForShapeJsInjection](o.node, "location-for-shape-js-injection")
 }
 
 // LogLevel returns log-level. log-level.
-func (o SaasBdProfile) LogLevel() (string, error) { return text(o.node, "log-level") }
+func (o SaasBdProfile) LogLevel() (SaasBdProfileLogLevel, error) {
+	return word[SaasBdProfileLogLevel](o.node, "log-level")
+}
 
 // LogPublisherLink returns the link of [SaasBdProfile.LogPublisher] with its state.
 func (o SaasBdProfile) LogPublisherLink() Link[SysLogConfigPublisher] {
@@ -320,7 +874,9 @@ func (o SaasBdProfile) LogPublisher() (SysLogConfigPublisher, error) {
 }
 
 // MitigationHandler returns mitigation-handler. mitigation-handler.
-func (o SaasBdProfile) MitigationHandler() (string, error) { return text(o.node, "mitigation-handler") }
+func (o SaasBdProfile) MitigationHandler() (SaasBdProfileMitigationHandler, error) {
+	return word[SaasBdProfileMitigationHandler](o.node, "mitigation-handler")
+}
 
 // MobileAPIHostname returns mobile-api-hostname. mobile-api-hostname.
 func (o SaasBdProfile) MobileAPIHostname() (string, error) {
@@ -328,8 +884,8 @@ func (o SaasBdProfile) MobileAPIHostname() (string, error) {
 }
 
 // MobileApplicationsInScope returns mobile-applications-in-scope. mobile-applications-in-scope.
-func (o SaasBdProfile) MobileApplicationsInScope() (string, error) {
-	return text(o.node, "mobile-applications-in-scope")
+func (o SaasBdProfile) MobileApplicationsInScope() (bool, error) {
+	return flag(o.node, "mobile-applications-in-scope")
 }
 
 // MobileBlockResponseBody returns mobile-block-response-body. mobile-block-response-body.
@@ -338,8 +894,8 @@ func (o SaasBdProfile) MobileBlockResponseBody() (string, error) {
 }
 
 // MobileBlockResponseCode returns mobile-block-response-code. mobile-block-response-code.
-func (o SaasBdProfile) MobileBlockResponseCode() (int64, error) {
-	return integer(o.node, "mobile-block-response-code")
+func (o SaasBdProfile) MobileBlockResponseCode() (Number, error) {
+	return number(o.node, "mobile-block-response-code")
 }
 
 // MobileBlockResponseContentType returns mobile-block-response-content-type. mobile-block-response-content-type.
@@ -347,19 +903,34 @@ func (o SaasBdProfile) MobileBlockResponseContentType() (string, error) {
 	return text(o.node, "mobile-block-response-content-type")
 }
 
+// MobileIdentifierBodyKeywords returns mobile-identifier-body-keywords. mobile-identifier-body-keywords.
+func (o SaasBdProfile) MobileIdentifierBodyKeywords() ([]string, error) {
+	return list(o.node, "mobile-identifier-body-keywords", asWord[string])
+}
+
+// MobileIdentifierRequestHeaders returns mobile-identifier-request-headers. mobile-identifier-request-headers.
+func (o SaasBdProfile) MobileIdentifierRequestHeaders() ([]string, error) {
+	return list(o.node, "mobile-identifier-request-headers", asWord[string])
+}
+
 // MobileIncludePostBody returns mobile-include-post-body. mobile-include-post-body.
-func (o SaasBdProfile) MobileIncludePostBody() (string, error) {
-	return text(o.node, "mobile-include-post-body")
+func (o SaasBdProfile) MobileIncludePostBody() (bool, error) {
+	return flag(o.node, "mobile-include-post-body")
 }
 
 // MobileMitigationHandler returns mobile-mitigation-handler. mobile-mitigation-handler.
-func (o SaasBdProfile) MobileMitigationHandler() (string, error) {
-	return text(o.node, "mobile-mitigation-handler")
+func (o SaasBdProfile) MobileMitigationHandler() (SaasBdProfileMobileMitigationHandler, error) {
+	return word[SaasBdProfileMobileMitigationHandler](o.node, "mobile-mitigation-handler")
 }
 
 // MobileProtectedEndpoints returns the parts mobile-protected-endpoints. mobile-protected-endpoints.
 func (o SaasBdProfile) MobileProtectedEndpoints() (Parts[SaasBdProfileMobileProtectedEndpoint], error) {
 	return partsOf[SaasBdProfileMobileProtectedEndpoint](o.node, "mobile-protected-endpoints")
+}
+
+// MobileProxyShapeEndpointURL returns mobile-proxy-shape-endpoint-url. mobile-proxy-shape-endpoint-url.
+func (o SaasBdProfile) MobileProxyShapeEndpointURL() (string, error) {
+	return text(o.node, "mobile-proxy-shape-endpoint-url")
 }
 
 // MobileSdkConfigFetchURLAndroid returns mobile-sdk-config-fetch-url-android. mobile-sdk-config-fetch-url-android.
@@ -372,14 +943,56 @@ func (o SaasBdProfile) MobileSdkConfigFetchURLIos() (string, error) {
 	return text(o.node, "mobile-sdk-config-fetch-url-ios")
 }
 
+// MobileSdkReloadHeaderName returns mobile-sdk-reload-header-name. mobile-sdk-reload-header-name.
+func (o SaasBdProfile) MobileSdkReloadHeaderName() (string, error) {
+	return text(o.node, "mobile-sdk-reload-header-name")
+}
+
+// MobileShapeProtectionPoolLink returns the link of [SaasBdProfile.MobileShapeProtectionPool] with its state.
+func (o SaasBdProfile) MobileShapeProtectionPoolLink() Link[LTMPool] {
+	return linkOf[LTMPool](o.node, "mobile-shape-protection-pool")
+}
+
+// MobileShapeProtectionPool follows the link mobile-shape-protection-pool. mobile-shape-protection-pool.
+func (o SaasBdProfile) MobileShapeProtectionPool() (LTMPool, error) {
+	return o.MobileShapeProtectionPoolLink().Get()
+}
+
+// MobileTelemetryHeaderPrefix returns mobile-telemetry-header-prefix. mobile-telemetry-header-prefix.
+func (o SaasBdProfile) MobileTelemetryHeaderPrefix() (string, error) {
+	return text(o.node, "mobile-telemetry-header-prefix")
+}
+
+// PoolCookiePersistence returns pool-cookie-persistence. pool-cookie-persistence.
+func (o SaasBdProfile) PoolCookiePersistence() (bool, error) {
+	return flag(o.node, "pool-cookie-persistence")
+}
+
 // ProtectedEndpoints returns the parts protected-endpoints. protected-endpoints.
 func (o SaasBdProfile) ProtectedEndpoints() (Parts[SaasBdProfileProtectedEndpoint], error) {
 	return partsOf[SaasBdProfileProtectedEndpoint](o.node, "protected-endpoints")
 }
 
+// ProxyPoolLink returns the link of [SaasBdProfile.ProxyPool] with its state.
+func (o SaasBdProfile) ProxyPoolLink() Link[LTMPool] { return linkOf[LTMPool](o.node, "proxy-pool") }
+
+// ProxyPool follows the link proxy-pool. proxy-pool.
+func (o SaasBdProfile) ProxyPool() (LTMPool, error) { return o.ProxyPoolLink().Get() }
+
+// ProxyShapeEndpointURL returns proxy-shape-endpoint-url. proxy-shape-endpoint-url.
+func (o SaasBdProfile) ProxyShapeEndpointURL() (string, error) {
+	return text(o.node, "proxy-shape-endpoint-url")
+}
+
+// ProxyUsername returns proxy-username. proxy-username.
+func (o SaasBdProfile) ProxyUsername() (string, error) { return text(o.node, "proxy-username") }
+
+// RedirectPath returns redirect-path. redirect-path.
+func (o SaasBdProfile) RedirectPath() (string, error) { return text(o.node, "redirect-path") }
+
 // RedirectResponseCode returns redirect-response-code. redirect-response-code.
-func (o SaasBdProfile) RedirectResponseCode() (int64, error) {
-	return integer(o.node, "redirect-response-code")
+func (o SaasBdProfile) RedirectResponseCode() (Number, error) {
+	return number(o.node, "redirect-response-code")
 }
 
 // RedirectResponses returns the parts redirect-responses. redirect-responses.
@@ -388,16 +1001,28 @@ func (o SaasBdProfile) RedirectResponses() (Parts[SaasBdProfileRedirectResponse]
 }
 
 // ReportTransactionResult returns report-transaction-result. report-transaction-result.
-func (o SaasBdProfile) ReportTransactionResult() (string, error) {
-	return text(o.node, "report-transaction-result")
+func (o SaasBdProfile) ReportTransactionResult() (bool, error) {
+	return flag(o.node, "report-transaction-result")
+}
+
+// RewriteXFFHeaderWithConnectingIP returns rewrite-xff-header-with-connecting-ip. rewrite-xff-header-with-connecting-ip.
+func (o SaasBdProfile) RewriteXFFHeaderWithConnectingIP() (bool, error) {
+	return flag(o.node, "rewrite-xff-header-with-connecting-ip")
 }
 
 // ServiceLevel returns service-level. service-level.
-func (o SaasBdProfile) ServiceLevel() (string, error) { return text(o.node, "service-level") }
+func (o SaasBdProfile) ServiceLevel() (SaasBdProfileServiceLevel, error) {
+	return word[SaasBdProfileServiceLevel](o.node, "service-level")
+}
 
 // ShapeAPIResponseTimeout returns shape-api-response-timeout. shape-api-response-timeout.
-func (o SaasBdProfile) ShapeAPIResponseTimeout() (int64, error) {
-	return integer(o.node, "shape-api-response-timeout")
+func (o SaasBdProfile) ShapeAPIResponseTimeout() (Number, error) {
+	return number(o.node, "shape-api-response-timeout")
+}
+
+// ShapeInferenceHeader returns shape-inference-header. shape-inference-header.
+func (o SaasBdProfile) ShapeInferenceHeader() (string, error) {
+	return text(o.node, "shape-inference-header")
 }
 
 // ShapeJsURLOrPath returns shape-js-url-or-path. shape-js-url-or-path.
@@ -405,10 +1030,28 @@ func (o SaasBdProfile) ShapeJsURLOrPath() (string, error) {
 	return text(o.node, "shape-js-url-or-path")
 }
 
-// SourceOfClientIPAddress returns source-of-client-ip-address. source-of-client-ip-address.
-func (o SaasBdProfile) SourceOfClientIPAddress() (string, error) {
-	return text(o.node, "source-of-client-ip-address")
+// ShapeProtectionPoolLink returns the link of [SaasBdProfile.ShapeProtectionPool] with its state.
+func (o SaasBdProfile) ShapeProtectionPoolLink() Link[LTMPool] {
+	return linkOf[LTMPool](o.node, "shape-protection-pool")
 }
+
+// ShapeProtectionPool follows the link shape-protection-pool. shape-protection-pool.
+func (o SaasBdProfile) ShapeProtectionPool() (LTMPool, error) {
+	return o.ShapeProtectionPoolLink().Get()
+}
+
+// SourceOfClientIPAddress returns source-of-client-ip-address. source-of-client-ip-address.
+func (o SaasBdProfile) SourceOfClientIPAddress() (SaasBdProfileSourceOfClientIPAddress, error) {
+	return word[SaasBdProfileSourceOfClientIPAddress](o.node, "source-of-client-ip-address")
+}
+
+// SSLProfileLink returns the link of [SaasBdProfile.SSLProfile] with its state.
+func (o SaasBdProfile) SSLProfileLink() Link[LTMProfileServerSSL] {
+	return linkOf[LTMProfileServerSSL](o.node, "ssl-profile")
+}
+
+// SSLProfile follows the link ssl-profile. ssl-profile.
+func (o SaasBdProfile) SSLProfile() (LTMProfileServerSSL, error) { return o.SSLProfileLink().Get() }
 
 // TelemetryHeaderPrefix returns telemetry-header-prefix. telemetry-header-prefix.
 func (o SaasBdProfile) TelemetryHeaderPrefix() (string, error) {
@@ -416,29 +1059,32 @@ func (o SaasBdProfile) TelemetryHeaderPrefix() (string, error) {
 }
 
 // TelemetryRequestBodySize returns telemetry-request-body-size. telemetry-request-body-size.
-func (o SaasBdProfile) TelemetryRequestBodySize() (int64, error) {
-	return integer(o.node, "telemetry-request-body-size")
+func (o SaasBdProfile) TelemetryRequestBodySize() (Number, error) {
+	return number(o.node, "telemetry-request-body-size")
 }
 
+// TenantID returns tenant-id. tenant-id.
+func (o SaasBdProfile) TenantID() (string, error) { return text(o.node, "tenant-id") }
+
 // TLSFingerprint returns tls-fingerprint. tls-fingerprint.
-func (o SaasBdProfile) TLSFingerprint() (string, error) { return text(o.node, "tls-fingerprint") }
+func (o SaasBdProfile) TLSFingerprint() (bool, error) { return flag(o.node, "tls-fingerprint") }
 
 // UseProxy returns use-proxy. use-proxy.
-func (o SaasBdProfile) UseProxy() (string, error) { return text(o.node, "use-proxy") }
+func (o SaasBdProfile) UseProxy() (bool, error) { return flag(o.node, "use-proxy") }
 
 // UseSNI returns use-sni. use-sni.
-func (o SaasBdProfile) UseSNI() (string, error) { return text(o.node, "use-sni") }
+func (o SaasBdProfile) UseSNI() (bool, error) { return flag(o.node, "use-sni") }
 
 // WebApplicationsInScope returns web-applications-in-scope. web-applications-in-scope.
-func (o SaasBdProfile) WebApplicationsInScope() (string, error) {
-	return text(o.node, "web-applications-in-scope")
+func (o SaasBdProfile) WebApplicationsInScope() (bool, error) {
+	return flag(o.node, "web-applications-in-scope")
 }
 
 // SaasBdProfileBlockResponse is an object of the kind saas/bd/profile/block-responses.
 //
 // saas/bd/profile/block-responses.
 //
-// Kind saas/bd/profile/block-responses. Access: refer.
+// Kind saas/bd/profile/block-responses. Access: read.
 type SaasBdProfileBlockResponse struct{ node }
 
 // KindSaasBdProfileBlockResponse is the kind of [SaasBdProfileBlockResponse], for a load.
@@ -452,11 +1098,75 @@ func (o SaasBdProfileBlockResponse) Ref() Ref[SaasBdProfileBlockResponse] {
 	return Ref[SaasBdProfileBlockResponse]{o.NativeKey()}
 }
 
+// AppServiceLink returns the link of [SaasBdProfileBlockResponse.AppService] with its state.
+func (o SaasBdProfileBlockResponse) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SaasBdProfileBlockResponse) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// BlockResponseBody returns block-response-body. block-response-body.
+func (o SaasBdProfileBlockResponse) BlockResponseBody() (string, error) {
+	return text(o.node, "block-response-body")
+}
+
+// BlockResponseCode returns block-response-code. block-response-code.
+func (o SaasBdProfileBlockResponse) BlockResponseCode() (Number, error) {
+	return number(o.node, "block-response-code")
+}
+
+// BlockResponseContentType returns block-response-content-type. block-response-content-type.
+func (o SaasBdProfileBlockResponse) BlockResponseContentType() (string, error) {
+	return text(o.node, "block-response-content-type")
+}
+
+// SaasBdProfileMobileProtectedEndpointCheckMobileRequestIdentifier is a word of the method CheckMobileRequestIdentifier of [SaasBdProfileMobileProtectedEndpoint]. A device of a later version
+// can give another word.
+type SaasBdProfileMobileProtectedEndpointCheckMobileRequestIdentifier string
+
+// The words that the catalogue has.
+const (
+	SaasBdProfileMobileProtectedEndpointCheckMobileRequestIdentifierBody   SaasBdProfileMobileProtectedEndpointCheckMobileRequestIdentifier = "body"
+	SaasBdProfileMobileProtectedEndpointCheckMobileRequestIdentifierHeader SaasBdProfileMobileProtectedEndpointCheckMobileRequestIdentifier = "header"
+	SaasBdProfileMobileProtectedEndpointCheckMobileRequestIdentifierSkip   SaasBdProfileMobileProtectedEndpointCheckMobileRequestIdentifier = "skip"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SaasBdProfileMobileProtectedEndpointCheckMobileRequestIdentifier) Known() bool {
+	switch word {
+	case SaasBdProfileMobileProtectedEndpointCheckMobileRequestIdentifierBody, SaasBdProfileMobileProtectedEndpointCheckMobileRequestIdentifierHeader, SaasBdProfileMobileProtectedEndpointCheckMobileRequestIdentifierSkip:
+		return true
+	}
+	return false
+}
+
+// SaasBdProfileMobileProtectedEndpointMitigationAction is a word of the method MitigationAction of [SaasBdProfileMobileProtectedEndpoint]. A device of a later version
+// can give another word.
+type SaasBdProfileMobileProtectedEndpointMitigationAction string
+
+// The words that the catalogue has.
+const (
+	SaasBdProfileMobileProtectedEndpointMitigationActionBlock    SaasBdProfileMobileProtectedEndpointMitigationAction = "block"
+	SaasBdProfileMobileProtectedEndpointMitigationActionContinue SaasBdProfileMobileProtectedEndpointMitigationAction = "continue"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SaasBdProfileMobileProtectedEndpointMitigationAction) Known() bool {
+	switch word {
+	case SaasBdProfileMobileProtectedEndpointMitigationActionBlock, SaasBdProfileMobileProtectedEndpointMitigationActionContinue:
+		return true
+	}
+	return false
+}
+
 // SaasBdProfileMobileProtectedEndpoint is an object of the kind saas/bd/profile/mobile-protected-endpoints.
 //
 // saas/bd/profile/mobile-protected-endpoints.
 //
-// Kind saas/bd/profile/mobile-protected-endpoints. Access: refer.
+// Kind saas/bd/profile/mobile-protected-endpoints. Access: read.
 type SaasBdProfileMobileProtectedEndpoint struct{ node }
 
 // KindSaasBdProfileMobileProtectedEndpoint is the kind of [SaasBdProfileMobileProtectedEndpoint], for a load.
@@ -472,11 +1182,76 @@ func (o SaasBdProfileMobileProtectedEndpoint) Ref() Ref[SaasBdProfileMobileProte
 	return Ref[SaasBdProfileMobileProtectedEndpoint]{o.NativeKey()}
 }
 
+// AnyMethod returns any-method. any-method.
+func (o SaasBdProfileMobileProtectedEndpoint) AnyMethod() (bool, error) {
+	return flag(o.node, "any-method")
+}
+
+// AppServiceLink returns the link of [SaasBdProfileMobileProtectedEndpoint.AppService] with its state.
+func (o SaasBdProfileMobileProtectedEndpoint) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SaasBdProfileMobileProtectedEndpoint) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// BlockResponseName returns block-response-name. block-response-name.
+func (o SaasBdProfileMobileProtectedEndpoint) BlockResponseName() (string, error) {
+	return text(o.node, "block-response-name")
+}
+
+// CheckMobileRequestIdentifier returns check-mobile-request-identifier. check-mobile-request-identifier.
+func (o SaasBdProfileMobileProtectedEndpoint) CheckMobileRequestIdentifier() (SaasBdProfileMobileProtectedEndpointCheckMobileRequestIdentifier, error) {
+	return word[SaasBdProfileMobileProtectedEndpointCheckMobileRequestIdentifier](o.node, "check-mobile-request-identifier")
+}
+
+// Endpoint returns endpoint. endpoint.
+func (o SaasBdProfileMobileProtectedEndpoint) Endpoint() (string, error) {
+	return text(o.node, "endpoint")
+}
+
+// Get returns get. get.
+func (o SaasBdProfileMobileProtectedEndpoint) Get() (bool, error) { return flag(o.node, "get") }
+
+// Host returns host. host.
+func (o SaasBdProfileMobileProtectedEndpoint) Host() (string, error) { return text(o.node, "host") }
+
+// MitigationAction returns mitigation-action. mitigation-action.
+func (o SaasBdProfileMobileProtectedEndpoint) MitigationAction() (SaasBdProfileMobileProtectedEndpointMitigationAction, error) {
+	return word[SaasBdProfileMobileProtectedEndpointMitigationAction](o.node, "mitigation-action")
+}
+
+// Post returns post. post.
+func (o SaasBdProfileMobileProtectedEndpoint) Post() (bool, error) { return flag(o.node, "post") }
+
+// SaasBdProfileProtectedEndpointMitigationAction is a word of the method MitigationAction of [SaasBdProfileProtectedEndpoint]. A device of a later version
+// can give another word.
+type SaasBdProfileProtectedEndpointMitigationAction string
+
+// The words that the catalogue has.
+const (
+	SaasBdProfileProtectedEndpointMitigationActionBlock    SaasBdProfileProtectedEndpointMitigationAction = "block"
+	SaasBdProfileProtectedEndpointMitigationActionContinue SaasBdProfileProtectedEndpointMitigationAction = "continue"
+	SaasBdProfileProtectedEndpointMitigationActionDrop     SaasBdProfileProtectedEndpointMitigationAction = "drop"
+	SaasBdProfileProtectedEndpointMitigationActionRedirect SaasBdProfileProtectedEndpointMitigationAction = "redirect"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SaasBdProfileProtectedEndpointMitigationAction) Known() bool {
+	switch word {
+	case SaasBdProfileProtectedEndpointMitigationActionBlock, SaasBdProfileProtectedEndpointMitigationActionContinue, SaasBdProfileProtectedEndpointMitigationActionDrop, SaasBdProfileProtectedEndpointMitigationActionRedirect:
+		return true
+	}
+	return false
+}
+
 // SaasBdProfileProtectedEndpoint is an object of the kind saas/bd/profile/protected-endpoints.
 //
 // saas/bd/profile/protected-endpoints.
 //
-// Kind saas/bd/profile/protected-endpoints. Access: refer.
+// Kind saas/bd/profile/protected-endpoints. Access: read.
 type SaasBdProfileProtectedEndpoint struct{ node }
 
 // KindSaasBdProfileProtectedEndpoint is the kind of [SaasBdProfileProtectedEndpoint], for a load.
@@ -490,11 +1265,61 @@ func (o SaasBdProfileProtectedEndpoint) Ref() Ref[SaasBdProfileProtectedEndpoint
 	return Ref[SaasBdProfileProtectedEndpoint]{o.NativeKey()}
 }
 
+// AnyMethod returns any-method. any-method.
+func (o SaasBdProfileProtectedEndpoint) AnyMethod() (bool, error) { return flag(o.node, "any-method") }
+
+// AppServiceLink returns the link of [SaasBdProfileProtectedEndpoint.AppService] with its state.
+func (o SaasBdProfileProtectedEndpoint) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SaasBdProfileProtectedEndpoint) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// BlockResponseName returns block-response-name. block-response-name.
+func (o SaasBdProfileProtectedEndpoint) BlockResponseName() (string, error) {
+	return text(o.node, "block-response-name")
+}
+
+// Endpoint returns endpoint. endpoint.
+func (o SaasBdProfileProtectedEndpoint) Endpoint() (string, error) { return text(o.node, "endpoint") }
+
+// GetDocument returns get-document. get-document.
+func (o SaasBdProfileProtectedEndpoint) GetDocument() (bool, error) {
+	return flag(o.node, "get-document")
+}
+
+// GetXhrOrFetch returns get-xhr-or-fetch. get-xhr-or-fetch.
+func (o SaasBdProfileProtectedEndpoint) GetXhrOrFetch() (bool, error) {
+	return flag(o.node, "get-xhr-or-fetch")
+}
+
+// Host returns host. host.
+func (o SaasBdProfileProtectedEndpoint) Host() (string, error) { return text(o.node, "host") }
+
+// MitigationAction returns mitigation-action. mitigation-action.
+func (o SaasBdProfileProtectedEndpoint) MitigationAction() (SaasBdProfileProtectedEndpointMitigationAction, error) {
+	return word[SaasBdProfileProtectedEndpointMitigationAction](o.node, "mitigation-action")
+}
+
+// Post returns post. post.
+func (o SaasBdProfileProtectedEndpoint) Post() (bool, error) { return flag(o.node, "post") }
+
+// Put returns put. put.
+func (o SaasBdProfileProtectedEndpoint) Put() (bool, error) { return flag(o.node, "put") }
+
+// RedirectResponseName returns redirect-response-name. redirect-response-name.
+func (o SaasBdProfileProtectedEndpoint) RedirectResponseName() (string, error) {
+	return text(o.node, "redirect-response-name")
+}
+
 // SaasBdProfileRedirectResponse is an object of the kind saas/bd/profile/redirect-responses.
 //
 // saas/bd/profile/redirect-responses.
 //
-// Kind saas/bd/profile/redirect-responses. Access: refer.
+// Kind saas/bd/profile/redirect-responses. Access: read.
 type SaasBdProfileRedirectResponse struct{ node }
 
 // KindSaasBdProfileRedirectResponse is the kind of [SaasBdProfileRedirectResponse], for a load.
@@ -506,6 +1331,66 @@ func (SaasBdProfileRedirectResponse) Kind() string { return KindSaasBdProfileRed
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SaasBdProfileRedirectResponse) Ref() Ref[SaasBdProfileRedirectResponse] {
 	return Ref[SaasBdProfileRedirectResponse]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SaasBdProfileRedirectResponse.AppService] with its state.
+func (o SaasBdProfileRedirectResponse) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SaasBdProfileRedirectResponse) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// RedirectPath returns redirect-path. redirect-path.
+func (o SaasBdProfileRedirectResponse) RedirectPath() (string, error) {
+	return text(o.node, "redirect-path")
+}
+
+// RedirectResponseCode returns redirect-response-code. redirect-response-code.
+func (o SaasBdProfileRedirectResponse) RedirectResponseCode() (Number, error) {
+	return number(o.node, "redirect-response-code")
+}
+
+// SaasCsdProfileJsInjectLocation is a word of the method JsInjectLocation of [SaasCsdProfile]. A device of a later version
+// can give another word.
+type SaasCsdProfileJsInjectLocation string
+
+// The words that the catalogue has.
+const (
+	SaasCsdProfileJsInjectLocationBody SaasCsdProfileJsInjectLocation = "body"
+	SaasCsdProfileJsInjectLocationHead SaasCsdProfileJsInjectLocation = "head"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SaasCsdProfileJsInjectLocation) Known() bool {
+	switch word {
+	case SaasCsdProfileJsInjectLocationBody, SaasCsdProfileJsInjectLocationHead:
+		return true
+	}
+	return false
+}
+
+// SaasCsdProfileJsInjectScriptAttribute is a word of the method JsInjectScriptAttribute of [SaasCsdProfile]. A device of a later version
+// can give another word.
+type SaasCsdProfileJsInjectScriptAttribute string
+
+// The words that the catalogue has.
+const (
+	SaasCsdProfileJsInjectScriptAttributeAsync      SaasCsdProfileJsInjectScriptAttribute = "async"
+	SaasCsdProfileJsInjectScriptAttributeAsyncDefer SaasCsdProfileJsInjectScriptAttribute = "async-defer"
+	SaasCsdProfileJsInjectScriptAttributeDefer      SaasCsdProfileJsInjectScriptAttribute = "defer"
+	SaasCsdProfileJsInjectScriptAttributeSync       SaasCsdProfileJsInjectScriptAttribute = "sync"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SaasCsdProfileJsInjectScriptAttribute) Known() bool {
+	switch word {
+	case SaasCsdProfileJsInjectScriptAttributeAsync, SaasCsdProfileJsInjectScriptAttributeAsyncDefer, SaasCsdProfileJsInjectScriptAttributeDefer, SaasCsdProfileJsInjectScriptAttributeSync:
+		return true
+	}
+	return false
 }
 
 // SaasCsdProfile is an object of the kind saas/csd/profile.
@@ -525,45 +1410,130 @@ func (SaasCsdProfile) Kind() string { return KindSaasCsdProfile }
 func (o SaasCsdProfile) Ref() Ref[SaasCsdProfile] { return Ref[SaasCsdProfile]{o.NativeKey()} }
 
 // AddConnectingIP returns add-connecting-ip. add-connecting-ip.
-func (o SaasCsdProfile) AddConnectingIP() (string, error) { return text(o.node, "add-connecting-ip") }
+func (o SaasCsdProfile) AddConnectingIP() (bool, error) { return flag(o.node, "add-connecting-ip") }
+
+// APIDomainPoolLink returns the link of [SaasCsdProfile.APIDomainPool] with its state.
+func (o SaasCsdProfile) APIDomainPoolLink() Link[LTMPool] {
+	return linkOf[LTMPool](o.node, "api-domain-pool")
+}
+
+// APIDomainPool follows the link api-domain-pool. api-domain-pool.
+func (o SaasCsdProfile) APIDomainPool() (LTMPool, error) { return o.APIDomainPoolLink().Get() }
 
 // APIHostname returns api-hostname. api-hostname.
 func (o SaasCsdProfile) APIHostname() (string, error) { return text(o.node, "api-hostname") }
+
+// APIIvsSSLLink returns the link of [SaasCsdProfile.APIIvsSSL] with its state.
+func (o SaasCsdProfile) APIIvsSSLLink() Link[LTMProfileServerSSL] {
+	return linkOf[LTMProfileServerSSL](o.node, "api-ivs-ssl")
+}
+
+// APIIvsSSL follows the link api-ivs-ssl. api-ivs-ssl.
+func (o SaasCsdProfile) APIIvsSSL() (LTMProfileServerSSL, error) { return o.APIIvsSSLLink().Get() }
+
+// APIJsPath returns api-js-path. api-js-path.
+func (o SaasCsdProfile) APIJsPath() (string, error) { return text(o.node, "api-js-path") }
 
 // APIProxyDestination returns api-proxy-destination. api-proxy-destination.
 func (o SaasCsdProfile) APIProxyDestination() (string, error) {
 	return text(o.node, "api-proxy-destination")
 }
 
+// AppServiceLink returns the link of [SaasCsdProfile.AppService] with its state.
+func (o SaasCsdProfile) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SaasCsdProfile) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
 // ConnectingIPHeader returns connecting-ip-header. connecting-ip-header.
 func (o SaasCsdProfile) ConnectingIPHeader() (string, error) {
 	return text(o.node, "connecting-ip-header")
 }
 
+// CustomerID returns customer-id. customer-id.
+func (o SaasCsdProfile) CustomerID() (string, error) { return text(o.node, "customer-id") }
+
+// DefaultsFromLink returns the link of [SaasCsdProfile.DefaultsFrom] with its state.
+func (o SaasCsdProfile) DefaultsFromLink() Link[SaasCsdProfile] {
+	return linkOf[SaasCsdProfile](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o SaasCsdProfile) DefaultsFrom() (SaasCsdProfile, error) { return o.DefaultsFromLink().Get() }
+
+// Description returns description. description.
+func (o SaasCsdProfile) Description() (string, error) { return text(o.node, "description") }
+
 // GUIAdvanced returns gui-advanced. gui-advanced.
 func (o SaasCsdProfile) GUIAdvanced() (string, error) { return text(o.node, "gui-advanced") }
 
+// Irules follows the links irules. irules.
+func (o SaasCsdProfile) Irules() Links[LTMRule] { return linksOf[LTMRule](o.node, "irules", "") }
+
+// JsInjectExcludePaths returns js-inject-exclude-paths. js-inject-exclude-paths.
+func (o SaasCsdProfile) JsInjectExcludePaths() ([]string, error) {
+	return list(o.node, "js-inject-exclude-paths", asWord[string])
+}
+
 // JsInjectExcludePathsEnable returns js-inject-exclude-paths-enable. js-inject-exclude-paths-enable.
-func (o SaasCsdProfile) JsInjectExcludePathsEnable() (string, error) {
-	return text(o.node, "js-inject-exclude-paths-enable")
+func (o SaasCsdProfile) JsInjectExcludePathsEnable() (bool, error) {
+	return flag(o.node, "js-inject-exclude-paths-enable")
+}
+
+// JsInjectIncludePaths returns js-inject-include-paths. js-inject-include-paths.
+func (o SaasCsdProfile) JsInjectIncludePaths() ([]string, error) {
+	return list(o.node, "js-inject-include-paths", asWord[string])
 }
 
 // JsInjectIncludePathsEnable returns js-inject-include-paths-enable. js-inject-include-paths-enable.
-func (o SaasCsdProfile) JsInjectIncludePathsEnable() (string, error) {
-	return text(o.node, "js-inject-include-paths-enable")
+func (o SaasCsdProfile) JsInjectIncludePathsEnable() (bool, error) {
+	return flag(o.node, "js-inject-include-paths-enable")
 }
 
 // JsInjectLocation returns js-inject-location. js-inject-location.
-func (o SaasCsdProfile) JsInjectLocation() (string, error) { return text(o.node, "js-inject-location") }
+func (o SaasCsdProfile) JsInjectLocation() (SaasCsdProfileJsInjectLocation, error) {
+	return word[SaasCsdProfileJsInjectLocation](o.node, "js-inject-location")
+}
 
 // JsInjectScriptAttribute returns js-inject-script-attribute. js-inject-script-attribute.
-func (o SaasCsdProfile) JsInjectScriptAttribute() (string, error) {
-	return text(o.node, "js-inject-script-attribute")
+func (o SaasCsdProfile) JsInjectScriptAttribute() (SaasCsdProfileJsInjectScriptAttribute, error) {
+	return word[SaasCsdProfileJsInjectScriptAttribute](o.node, "js-inject-script-attribute")
+}
+
+// ProxyPoolLink returns the link of [SaasCsdProfile.ProxyPool] with its state.
+func (o SaasCsdProfile) ProxyPoolLink() Link[LTMPool] { return linkOf[LTMPool](o.node, "proxy-pool") }
+
+// ProxyPool follows the link proxy-pool. proxy-pool.
+func (o SaasCsdProfile) ProxyPool() (LTMPool, error) { return o.ProxyPoolLink().Get() }
+
+// ProxyUsername returns proxy-username. proxy-username.
+func (o SaasCsdProfile) ProxyUsername() (string, error) { return text(o.node, "proxy-username") }
+
+// TelemetryDomainPoolLink returns the link of [SaasCsdProfile.TelemetryDomainPool] with its state.
+func (o SaasCsdProfile) TelemetryDomainPoolLink() Link[LTMPool] {
+	return linkOf[LTMPool](o.node, "telemetry-domain-pool")
+}
+
+// TelemetryDomainPool follows the link telemetry-domain-pool. telemetry-domain-pool.
+func (o SaasCsdProfile) TelemetryDomainPool() (LTMPool, error) {
+	return o.TelemetryDomainPoolLink().Get()
 }
 
 // TelemetryHostname returns telemetry-hostname. telemetry-hostname.
 func (o SaasCsdProfile) TelemetryHostname() (string, error) {
 	return text(o.node, "telemetry-hostname")
+}
+
+// TelemetryIvsSSLLink returns the link of [SaasCsdProfile.TelemetryIvsSSL] with its state.
+func (o SaasCsdProfile) TelemetryIvsSSLLink() Link[LTMProfileServerSSL] {
+	return linkOf[LTMProfileServerSSL](o.node, "telemetry-ivs-ssl")
+}
+
+// TelemetryIvsSSL follows the link telemetry-ivs-ssl. telemetry-ivs-ssl.
+func (o SaasCsdProfile) TelemetryIvsSSL() (LTMProfileServerSSL, error) {
+	return o.TelemetryIvsSSLLink().Get()
 }
 
 // TelemetryPath returns telemetry-path. telemetry-path.
@@ -575,7 +1545,7 @@ func (o SaasCsdProfile) TelemetryProxyDestination() (string, error) {
 }
 
 // UseProxyServer returns use-proxy-server. use-proxy-server.
-func (o SaasCsdProfile) UseProxyServer() (string, error) { return text(o.node, "use-proxy-server") }
+func (o SaasCsdProfile) UseProxyServer() (bool, error) { return flag(o.node, "use-proxy-server") }
 
 // UseSNI returns use-sni. use-sni.
-func (o SaasCsdProfile) UseSNI() (string, error) { return text(o.node, "use-sni") }
+func (o SaasCsdProfile) UseSNI() (bool, error) { return flag(o.node, "use-sni") }

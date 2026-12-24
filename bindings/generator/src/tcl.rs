@@ -1,14 +1,14 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! The data files of the Tcl model: `catalogue.tcl` lists each module and its
-//! commands, and `catalogue-<module>.tcl` has the kinds of one module. The
-//! handwritten `model/kinds.tcl` reads the list at load, and builds the
-//! ensembles of a module under `::bigip::model::<module>` on first use.
+//! The data files of the Tcl model: `catalogue.tcl` lists each module with its
+//! classes and their kinds, and `catalogue-<module>.tcl` has the fields of one
+//! module. The handwritten `model/kinds.tcl` reads the list at load, and builds
+//! a class under `::bigip::model::<module>` on first use.
 
 use std::{fmt::Write as _, path::PathBuf};
 
-use bigip_control_generator::{Access, Form, Interface, Kind, Language, Module};
+use bigip_control_generator::{Field, Interface, Item, Language, Module, Shape};
 
 use crate::{Files, c::part};
 
@@ -23,7 +23,7 @@ pub(crate) fn files(interface: &Interface) -> Files {
     let mut files = Files::new();
     let mut index = String::from(HEADER);
     index.push_str(
-        "# Each module of the catalogue, and the commands of its kinds. model/kinds.tcl reads it.\n\n\
+        "# Each module of the catalogue, and its classes with their kinds. model/kinds.tcl reads it.\n\n\
          namespace eval ::bigip::model {\n",
     );
     let _ = writeln!(index, "    variable catalogue {}", word(&interface.digest));
@@ -34,84 +34,113 @@ pub(crate) fn files(interface: &Interface) -> Files {
             PathBuf::from(format!("catalogue-{name}.tcl")),
             module_file(interface, module),
         );
-        let mut commands = Vec::new();
+        let _ = writeln!(index, "        {} {{", word(&name));
         for kind in &module.kinds {
-            commands.push(kind.class(TCL));
-            if kind.access == Access::Manage {
-                commands.push(format!("{}Edit", kind.class(TCL)));
-            }
+            let class = kind.class(TCL);
+            let _ = writeln!(index, "            {class} {}", word(&kind.id));
         }
-        let _ = writeln!(index, "        {} {{{}}}", word(&name), commands.join(" "));
+        index.push_str("        }\n");
     }
     index.push_str("    }\n}\n");
     files.insert(PathBuf::from("catalogue.tcl"), index);
     files
 }
 
-/// A Tcl word for a name of the catalogue, which has no space, brace or quote.
-fn word(text: &str) -> String {
-    assert!(
-        !text.is_empty()
-            && text
-                .chars()
-                .all(|c| c.is_ascii_alphanumeric() || "-_/.:%@+=,".contains(c)),
-        "a name of the catalogue needs quotes in Tcl: {text:?}"
-    );
-    text.to_owned()
+/// True if a text is a Tcl word without quotes.
+fn plain(text: &str) -> bool {
+    !text.is_empty()
+        && text
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || "-_/.:%@+=,".contains(c))
 }
 
-/// The full name of the command of a kind.
-fn command(kind: &Kind, suffix: &str) -> String {
-    format!(
-        "::bigip::model::{}::{}{suffix}",
-        bigip_control_generator::module_name(TCL, &kind.module),
-        kind.class(TCL)
-    )
+/// A Tcl word for a name of the catalogue, which has no space, brace or quote.
+fn word(text: &str) -> &str {
+    assert!(
+        plain(text),
+        "a name of the catalogue needs quotes in Tcl: {text:?}"
+    );
+    text
+}
+
+/// A Tcl list of words, as one item of a list in braces.
+fn list<'a>(words: impl IntoIterator<Item = &'a str>) -> String {
+    let words: Vec<_> = words
+        .into_iter()
+        .map(|word| {
+            assert!(
+                !word.contains(['{', '}', '\\']),
+                "a word of the catalogue has a brace: {word:?}"
+            );
+            if plain(word) {
+                word.to_owned()
+            } else {
+                format!("{{{word}}}")
+            }
+        })
+        .collect();
+    match &*words {
+        [one] if plain(one) => one.clone(),
+        _ => format!("{{{}}}", words.join(" ")),
+    }
+}
+
+/// The name of a shape in `model/kinds.tcl`.
+const fn shape(field: &Field, shape: Shape) -> &'static str {
+    match shape {
+        Shape::List(Item::Text) => "texts",
+        Shape::List(Item::Integer) => "integers",
+        Shape::List(Item::Address) => "addresses",
+        Shape::List(Item::Network) => "networks",
+        _ if field.secret => "secret",
+        shape => shape.as_str(),
+    }
 }
 
 fn module_file(interface: &Interface, module: &Module) -> String {
     let mut out = String::from(HEADER);
     let _ = write!(
         out,
-        "# The kinds of the module {}. ::bigip::model::load sources it on first use. Each field is\n\
-         # its name, and {{id form editable clear part part-edit}}.\n\n\
-         ::bigip::model::_build {} {{\n",
+        "# The classes of the module {}. Each has the access and the fields of its kind. A field is its\n\
+         # name, and {{id shape editable kinds words closed through}}.\n\n\
+         ::bigip::model::_module {} {{\n",
         module.name,
         word(&module.name(TCL))
     );
     for kind in &module.kinds {
         let _ = writeln!(
             out,
-            "    {} {{\n        kind {} access {}\n        fields {{",
+            "    {} {{{} {{",
             word(&kind.class(TCL)),
-            word(&kind.id),
             kind.access.as_str()
         );
         for field in &kind.fields {
-            let (part, part_edit) = if field.form == Form::Parts {
+            let form = field.shape();
+            let mut to: Vec<&str> = field.to.iter().map(|kind| &**kind).collect();
+            let mut through = "{}";
+            if matches!(form, Shape::Parts | Shape::Attachments) {
                 let Some(part) = part(interface, field) else {
                     continue;
                 };
-                let edit = if part.access == Access::Manage {
-                    command(part, "Edit")
-                } else {
-                    "{}".to_owned()
-                };
-                (command(part, ""), edit)
-            } else {
-                ("{}".to_owned(), "{}".to_owned())
+                to = vec![&part.id];
+                through = field.through.as_deref().unwrap_or(through);
+            }
+            let words = match form {
+                Shape::Switch(on, off) => list([on, off]),
+                _ => list(field.words.known.iter().map(|word| &**word)),
             };
             let _ = writeln!(
                 out,
-                "            {} {{{} {} {} {} {part} {part_edit}}}",
+                "        {} {{{} {} {} {} {words} {} {through}}}",
                 word(&field.name(TCL)),
                 word(&field.id),
-                field.form.as_str(),
+                shape(field, form),
                 u8::from(field.editable()),
-                word(&field.clear_name(TCL))
+                list(to),
+                u8::from(field.words.closed),
             );
         }
-        out.push_str("        }\n    }\n");
+        out.push_str("    }}\n");
     }
     out.push_str("}\n");
     out

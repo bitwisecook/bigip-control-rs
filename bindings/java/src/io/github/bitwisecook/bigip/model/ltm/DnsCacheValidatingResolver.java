@@ -8,9 +8,14 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -56,19 +61,32 @@ public final class DnsCacheValidatingResolver extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> answerDefaultZones() {
-        return readText("answer-default-zones");
+    public Optional<Boolean> answerDefaultZones() {
+        return readFlag("answer-default-zones");
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -78,8 +96,8 @@ public final class DnsCacheValidatingResolver extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dlvAnchors() {
-        return readText("dlv-anchors");
+    public Optional<List<String>> dlvAnchors() {
+        return readList("dlv-anchors", text -> text);
     }
 
     /**
@@ -100,8 +118,8 @@ public final class DnsCacheValidatingResolver extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ignoreCd() {
-        return readText("ignore-cd");
+    public Optional<Boolean> ignoreCd() {
+        return readFlag("ignore-cd");
     }
 
     /**
@@ -122,8 +140,8 @@ public final class DnsCacheValidatingResolver extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> localZones() {
-        return readText("local-zones");
+    public Optional<List<String>> localZones() {
+        return readList("local-zones", text -> text);
     }
 
     /**
@@ -184,12 +202,23 @@ public final class DnsCacheValidatingResolver extends TypedObject
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -199,8 +228,8 @@ public final class DnsCacheValidatingResolver extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> prefetchKey() {
-        return readText("prefetch-key");
+    public Optional<Boolean> prefetchKey() {
+        return readFlag("prefetch-key");
     }
 
     /**
@@ -210,8 +239,8 @@ public final class DnsCacheValidatingResolver extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> randomizeQueryNameCase() {
-        return readText("randomize-query-name-case");
+    public Optional<Boolean> randomizeQueryNameCase() {
+        return readFlag("randomize-query-name-case");
     }
 
     /**
@@ -221,19 +250,30 @@ public final class DnsCacheValidatingResolver extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> rootHints() {
-        return readText("root-hints");
+    public Optional<List<ValueOrText<Address>>> rootHints() {
+        return readList("root-hints", text -> ValueOrText.parse(text, Address::parse));
     }
 
     /**
      * route-domain.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> routeDomain() {
-        return readText("route-domain");
+    public Optional<io.github.bitwisecook.bigip.model.net.RouteDomain> routeDomain() {
+        return routeDomainLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #routeDomain}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.net.RouteDomain>> routeDomainLink() {
+        return readLink("route-domain", io.github.bitwisecook.bigip.model.net.RouteDomain.class);
     }
 
     /**
@@ -254,8 +294,8 @@ public final class DnsCacheValidatingResolver extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> rrsetRotate() {
-        return readText("rrset-rotate");
+    public Optional<ValueOrText<RrsetRotate>> rrsetRotate() {
+        return readOpenWord("rrset-rotate", RrsetRotate.values());
     }
 
     /**
@@ -265,8 +305,8 @@ public final class DnsCacheValidatingResolver extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> trustAnchors() {
-        return readText("trust-anchors");
+    public Optional<List<String>> trustAnchors() {
+        return readList("trust-anchors", text -> text);
     }
 
     /**
@@ -298,8 +338,8 @@ public final class DnsCacheValidatingResolver extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> useIpv4() {
-        return readText("use-ipv4");
+    public Optional<Boolean> useIpv4() {
+        return readFlag("use-ipv4");
     }
 
     /**
@@ -309,8 +349,8 @@ public final class DnsCacheValidatingResolver extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> useIpv6() {
-        return readText("use-ipv6");
+    public Optional<Boolean> useIpv6() {
+        return readFlag("use-ipv6");
     }
 
     /**
@@ -320,8 +360,8 @@ public final class DnsCacheValidatingResolver extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> useTcp() {
-        return readText("use-tcp");
+    public Optional<Boolean> useTcp() {
+        return readFlag("use-tcp");
     }
 
     /**
@@ -331,7 +371,93 @@ public final class DnsCacheValidatingResolver extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> useUdp() {
-        return readText("use-udp");
+    public Optional<Boolean> useUdp() {
+        return readFlag("use-udp");
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * nameserver-min-rtt. Default: <code>50</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong nameserverMinRtt() {
+        return readInteger("nameserver-min-rtt");
+    }
+
+    /**
+     * nameserver-ttl. Default: <code>900</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong nameserverTtl() {
+        return readInteger("nameserver-ttl");
+    }
+
+    /**
+     * outbound-msg-retry. Default: <code>5</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong outboundMsgRetry() {
+        return readInteger("outbound-msg-retry");
+    }
+
+    /**
+     * prefetch. Default: <code>no</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> prefetch() {
+        return readFlag("prefetch");
+    }
+
+    /**
+     * qname-minimisation. Default: <code>no</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> qnameMinimisation() {
+        return readText("qname-minimisation");
+    }
+
+    /** The words of <code>rrset-rotate</code>. */
+    public enum RrsetRotate implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>query-id</code>. */
+        QUERY_ID("query-id"),
+        ;
+
+        private final String text;
+
+        RrsetRotate(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

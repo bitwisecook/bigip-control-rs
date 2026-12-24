@@ -8,8 +8,12 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -44,19 +48,32 @@ public final class MonitorDiameter extends TypedObject implements Named<MonitorD
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> acctApplicationId() {
-        return readText("acct-application-id");
+    public Optional<NumberOrWord> acctApplicationId() {
+        return readNumberOrWord("acct-application-id");
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -66,19 +83,30 @@ public final class MonitorDiameter extends TypedObject implements Named<MonitorD
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> authApplicationId() {
-        return readText("auth-application-id");
+    public Optional<NumberOrWord> authApplicationId() {
+        return readNumberOrWord("auth-application-id");
     }
 
     /**
      * defaults-from.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultsFrom() {
-        return readText("defaults-from");
+    public Optional<MonitorDiameter> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<MonitorDiameter>> defaultsFromLink() {
+        return readLink("defaults-from", MonitorDiameter.class);
     }
 
     /**
@@ -110,8 +138,8 @@ public final class MonitorDiameter extends TypedObject implements Named<MonitorD
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> hostIpAddress() {
-        return readText("host-ip-address");
+    public Optional<Address> hostIpAddress() {
+        return readAddress("host-ip-address");
     }
 
     /**
@@ -132,8 +160,8 @@ public final class MonitorDiameter extends TypedObject implements Named<MonitorD
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> manualResume() {
-        return readText("manual-resume");
+    public Optional<Boolean> manualResume() {
+        return readFlag("manual-resume");
     }
 
     /**
@@ -143,8 +171,8 @@ public final class MonitorDiameter extends TypedObject implements Named<MonitorD
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> originHost() {
-        return readText("origin-host");
+    public Optional<Address> originHost() {
+        return readAddress("origin-host");
     }
 
     /**
@@ -161,12 +189,23 @@ public final class MonitorDiameter extends TypedObject implements Named<MonitorD
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -220,8 +259,8 @@ public final class MonitorDiameter extends TypedObject implements Named<MonitorD
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> vendorId() {
-        return readText("vendor-id");
+    public OptionalLong vendorId() {
+        return readInteger("vendor-id");
     }
 
     /**
@@ -231,8 +270,8 @@ public final class MonitorDiameter extends TypedObject implements Named<MonitorD
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> vendorSpecificAcctApplicationId() {
-        return readText("vendor-specific-acct-application-id");
+    public Optional<NumberOrWord> vendorSpecificAcctApplicationId() {
+        return readNumberOrWord("vendor-specific-acct-application-id");
     }
 
     /**
@@ -242,8 +281,8 @@ public final class MonitorDiameter extends TypedObject implements Named<MonitorD
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> vendorSpecificAuthApplicationId() {
-        return readText("vendor-specific-auth-application-id");
+    public Optional<NumberOrWord> vendorSpecificAuthApplicationId() {
+        return readNumberOrWord("vendor-specific-auth-application-id");
     }
 
     /**
@@ -253,8 +292,8 @@ public final class MonitorDiameter extends TypedObject implements Named<MonitorD
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> vendorSpecificVendorId() {
-        return readText("vendor-specific-vendor-id");
+    public Optional<NumberOrWord> vendorSpecificVendorId() {
+        return readNumberOrWord("vendor-specific-vendor-id");
     }
 
     /**
@@ -264,7 +303,41 @@ public final class MonitorDiameter extends TypedObject implements Named<MonitorD
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> mode() {
-        return readText("mode");
+    public Optional<Mode> mode() {
+        return readWord("mode", Mode.values());
+    }
+
+    /**
+     * snat-pool.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> snatPool() {
+        return readText("snat-pool");
+    }
+
+    /** The words of <code>mode</code>. */
+    public enum Mode implements Word {
+        /** <code>tcp</code>. */
+        TCP("tcp"),
+        /** <code>mr-tcp</code>. */
+        MR_TCP("mr-tcp"),
+        /** <code>mr-sctp</code>. */
+        MR_SCTP("mr-sctp"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Mode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

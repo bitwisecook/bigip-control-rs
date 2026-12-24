@@ -10,6 +10,8 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -43,8 +45,8 @@ public final class SnmpUsers extends TypedObject implements Named<SnmpUsers> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> accessValue() {
-        return readText("access");
+    public Optional<AccessValue> accessValue() {
+        return readWord("access", AccessValue.values());
     }
 
     /**
@@ -76,8 +78,8 @@ public final class SnmpUsers extends TypedObject implements Named<SnmpUsers> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> authProtocol() {
-        return readText("auth-protocol");
+    public Optional<ValueOrText<AuthProtocol>> authProtocol() {
+        return readOpenWord("auth-protocol", AuthProtocol.values());
     }
 
     /**
@@ -131,8 +133,8 @@ public final class SnmpUsers extends TypedObject implements Named<SnmpUsers> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> privacyProtocol() {
-        return readText("privacy-protocol");
+    public Optional<ValueOrText<PrivacyProtocol>> privacyProtocol() {
+        return readOpenWord("privacy-protocol", PrivacyProtocol.values());
     }
 
     /**
@@ -142,8 +144,8 @@ public final class SnmpUsers extends TypedObject implements Named<SnmpUsers> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> securityLevel() {
-        return readText("security-level");
+    public Optional<SecurityLevel> securityLevel() {
+        return readWord("security-level", SecurityLevel.values());
     }
 
     /**
@@ -155,5 +157,93 @@ public final class SnmpUsers extends TypedObject implements Named<SnmpUsers> {
      */
     public Optional<String> username() {
         return readText("username");
+    }
+
+    /** The words of <code>access</code>. */
+    public enum AccessValue implements Word {
+        /** <code>ro</code>. */
+        RO("ro"),
+        /** <code>rw</code>. */
+        RW("rw"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        AccessValue(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>auth-protocol</code>. */
+    public enum AuthProtocol implements Word {
+        /** <code>md5</code>. */
+        MD5("md5"),
+        /** <code>sha</code>. */
+        SHA("sha"),
+        /** <code>none</code>. */
+        NONE("none"),
+        ;
+
+        private final String text;
+
+        AuthProtocol(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>privacy-protocol</code>. */
+    public enum PrivacyProtocol implements Word {
+        /** <code>aes</code>. */
+        AES("aes"),
+        /** <code>des</code>. */
+        DES("des"),
+        /** <code>none</code>. */
+        NONE("none"),
+        ;
+
+        private final String text;
+
+        PrivacyProtocol(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>security-level</code>. */
+    public enum SecurityLevel implements Word {
+        /** <code>auth-no-privacy</code>. */
+        AUTH_NO_PRIVACY("auth-no-privacy"),
+        /** <code>auth-privacy</code>. */
+        AUTH_PRIVACY("auth-privacy"),
+        /** <code>no-auth-no-privacy</code>. */
+        NO_AUTH_NO_PRIVACY("no-auth-no-privacy"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        SecurityLevel(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

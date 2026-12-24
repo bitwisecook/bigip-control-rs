@@ -36,7 +36,6 @@ pub extern "C" fn bigip_device_authority(device: Option<&DeviceHandle>) -> *cons
 /// What a load reads, and the limit of its wait.
 #[repr(C)]
 pub struct LoadOptions {
-    kind: *const c_char,
     keys: *const Option<&'static KeyHandle>,
     key_count: usize,
     follow: *const *const c_char,
@@ -63,7 +62,7 @@ impl LoadOptions {
                 texts_in(self.kinds, self.kind_count)?,
             )
         };
-        let mut read = Read {
+        let read = Read {
             names: keys
                 .iter()
                 .map(|k| {
@@ -76,11 +75,6 @@ impl LoadOptions {
             whole: self.whole,
             partial: self.partial,
         };
-        if !self.kind.is_null() {
-            // SAFETY: a non-null kind is readable.
-            let kind = unsafe { text_in(self.kind, "kind") }?;
-            read.kinds.insert(Kind::new(kind));
-        }
         if read.kinds.is_empty() && read.names.is_empty() {
             return Err(invalid("give a kind or keys"));
         }

@@ -8,20 +8,25 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.List;
+import java.util.Optional;
 
 /**
  * net/routing/debug.
  *
- * <p>Kind <code>net/routing/debug</code>. Access: refer.
+ * <p>Kind <code>net/routing/debug</code>. Access: read.
  */
 public final class RoutingDebug extends TypedObject implements Named<RoutingDebug> {
     /** The kind. */
     public static final String KIND = "net/routing/debug";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -32,5 +37,193 @@ public final class RoutingDebug extends TypedObject implements Named<RoutingDebu
      */
     public RoutingDebug(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * bfd.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<Bfd>> bfd() {
+        return readList("bfd", text -> word(text, Bfd.values()));
+    }
+
+    /**
+     * bgp.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<Bgp>> bgp() {
+        return readList("bgp", text -> word(text, Bgp.values()));
+    }
+
+    /**
+     * nsm.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<Nsm>> nsm() {
+        return readList("nsm", text -> word(text, Nsm.values()));
+    }
+
+    /**
+     * route-domain.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RouteDomain> routeDomain() {
+        return routeDomainLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #routeDomain}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<RouteDomain>> routeDomainLink() {
+        return readLink("route-domain", RouteDomain.class);
+    }
+
+    /** The words of <code>bfd</code>. */
+    public enum Bfd implements Word {
+        /** <code>event</code>. */
+        EVENT("event"),
+        /** <code>ipc-error</code>. */
+        IPC_ERROR("ipc-error"),
+        /** <code>ipc-event</code>. */
+        IPC_EVENT("ipc-event"),
+        /** <code>nsm</code>. */
+        NSM("nsm"),
+        /** <code>packet</code>. */
+        PACKET("packet"),
+        /** <code>session</code>. */
+        SESSION("session"),
+        /** <code>all</code>. */
+        ALL("all"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Bfd(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>bgp</code>. */
+    public enum Bgp implements Word {
+        /** <code>bfd</code>. */
+        BFD("bfd"),
+        /** <code>dampening</code>. */
+        DAMPENING("dampening"),
+        /** <code>events</code>. */
+        EVENTS("events"),
+        /** <code>filters</code>. */
+        FILTERS("filters"),
+        /** <code>fsm</code>. */
+        FSM("fsm"),
+        /** <code>keepalives</code>. */
+        KEEPALIVES("keepalives"),
+        /** <code>nht</code>. */
+        NHT("nht"),
+        /** <code>nsm</code>. */
+        NSM("nsm"),
+        /** <code>updates-in</code>. */
+        UPDATES_IN("updates-in"),
+        /** <code>updates-out</code>. */
+        UPDATES_OUT("updates-out"),
+        /** <code>updates</code>. */
+        UPDATES("updates"),
+        /** <code>all</code>. */
+        ALL("all"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Bgp(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>nsm</code>. */
+    public enum Nsm implements Word {
+        /** <code>events</code>. */
+        EVENTS("events"),
+        /** <code>packet</code>. */
+        PACKET("packet"),
+        /** <code>packet-send</code>. */
+        PACKET_SEND("packet-send"),
+        /** <code>packet-recv</code>. */
+        PACKET_RECV("packet-recv"),
+        /** <code>packet-detail</code>. */
+        PACKET_DETAIL("packet-detail"),
+        /** <code>kernel</code>. */
+        KERNEL("kernel"),
+        /** <code>ha</code>. */
+        HA("ha"),
+        /** <code>ha-all</code>. */
+        HA_ALL("ha-all"),
+        /** <code>bfd</code>. */
+        BFD("bfd"),
+        /** <code>all</code>. */
+        ALL("all"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Nsm(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

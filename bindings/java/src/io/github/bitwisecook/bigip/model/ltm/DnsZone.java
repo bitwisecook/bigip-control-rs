@@ -8,10 +8,15 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -40,12 +45,25 @@ public final class DnsZone extends TypedObject implements Named<DnsZone> {
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -55,8 +73,9 @@ public final class DnsZone extends TypedObject implements Named<DnsZone> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dnsExpressAllowNotify() {
-        return readText("dns-express-allow-notify");
+    public Optional<List<ValueOrText<Address>>> dnsExpressAllowNotify() {
+        return readList(
+                "dns-express-allow-notify", text -> ValueOrText.parse(text, Address::parse));
     }
 
     /**
@@ -66,8 +85,8 @@ public final class DnsZone extends TypedObject implements Named<DnsZone> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dnsExpressEnabled() {
-        return readText("dns-express-enabled");
+    public Optional<Boolean> dnsExpressEnabled() {
+        return readFlag("dns-express-enabled");
     }
 
     /**
@@ -77,8 +96,8 @@ public final class DnsZone extends TypedObject implements Named<DnsZone> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dnsExpressNotifyAction() {
-        return readText("dns-express-notify-action");
+    public Optional<DnsExpressNotifyAction> dnsExpressNotifyAction() {
+        return readWord("dns-express-notify-action", DnsExpressNotifyAction.values());
     }
 
     /**
@@ -88,30 +107,53 @@ public final class DnsZone extends TypedObject implements Named<DnsZone> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dnsExpressNotifyTsigVerify() {
-        return readText("dns-express-notify-tsig-verify");
+    public Optional<Boolean> dnsExpressNotifyTsigVerify() {
+        return readFlag("dns-express-notify-tsig-verify");
     }
 
     /**
      * dns-express-server.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dnsExpressServer() {
-        return readText("dns-express-server");
+    public Optional<DnsNameserver> dnsExpressServer() {
+        return dnsExpressServerLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #dnsExpressServer}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<DnsNameserver>> dnsExpressServerLink() {
+        return readLink("dns-express-server", DnsNameserver.class);
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -121,19 +163,30 @@ public final class DnsZone extends TypedObject implements Named<DnsZone> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> responsePolicy() {
-        return readText("response-policy");
+    public Optional<Boolean> responsePolicy() {
+        return readFlag("response-policy");
     }
 
     /**
      * server-tsig-key.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> serverTsigKey() {
-        return readText("server-tsig-key");
+    public Optional<DnsTsigKey> serverTsigKey() {
+        return serverTsigKeyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #serverTsigKey}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<DnsTsigKey>> serverTsigKeyLink() {
+        return readLink("server-tsig-key", DnsTsigKey.class);
     }
 
     /**
@@ -145,5 +198,39 @@ public final class DnsZone extends TypedObject implements Named<DnsZone> {
      */
     public Links<DnsNameserver> transferClients() {
         return readLinks("transfer-clients", null, DnsNameserver.class);
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /** The words of <code>dns-express-notify-action</code>. */
+    public enum DnsExpressNotifyAction implements Word {
+        /** <code>consume</code>. */
+        CONSUME("consume"),
+        /** <code>bypass</code>. */
+        BYPASS("bypass"),
+        /** <code>repeat</code>. */
+        REPEAT("repeat"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        DnsExpressNotifyAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

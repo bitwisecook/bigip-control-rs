@@ -8,8 +8,12 @@ package io.github.bitwisecook.bigip.model.sys;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.LinkOrWord;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -39,12 +43,23 @@ public final class Folder extends TypedObject implements Named<Folder> {
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ApplicationService>> appServiceLink() {
+        return readLink("app-service", ApplicationService.class);
     }
 
     /**
@@ -61,12 +76,23 @@ public final class Folder extends TypedObject implements Named<Folder> {
     /**
      * device-group. Default: <code>default</code>.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> deviceGroup() {
-        return readText("device-group");
+    public Optional<io.github.bitwisecook.bigip.model.cm.DeviceGroup> deviceGroup() {
+        return deviceGroupLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #deviceGroup}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>> deviceGroupLink() {
+        return readLink("device-group", io.github.bitwisecook.bigip.model.cm.DeviceGroup.class);
     }
 
     /**
@@ -87,8 +113,8 @@ public final class Folder extends TypedObject implements Named<Folder> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> inheritedDevicegroup() {
-        return readText("inherited-devicegroup");
+    public Optional<ValueOrText<InheritedDevicegroup>> inheritedDevicegroup() {
+        return readOpenWord("inherited-devicegroup", InheritedDevicegroup.values());
     }
 
     /**
@@ -98,8 +124,8 @@ public final class Folder extends TypedObject implements Named<Folder> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> inheritedTrafficGroup() {
-        return readText("inherited-traffic-group");
+    public Optional<ValueOrText<InheritedTrafficGroup>> inheritedTrafficGroup() {
+        return readOpenWord("inherited-traffic-group", InheritedTrafficGroup.values());
     }
 
     /**
@@ -109,8 +135,8 @@ public final class Folder extends TypedObject implements Named<Folder> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> noRefCheck() {
-        return readText("no-ref-check");
+    public Optional<Boolean> noRefCheck() {
+        return readFlag("no-ref-check");
     }
 
     /**
@@ -120,7 +146,48 @@ public final class Folder extends TypedObject implements Named<Folder> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> trafficGroup() {
-        return readText("traffic-group");
+    public Optional<LinkOrWord<io.github.bitwisecook.bigip.model.cm.TrafficGroup>> trafficGroup() {
+        return readLinkOrWord(
+                "traffic-group", io.github.bitwisecook.bigip.model.cm.TrafficGroup.class);
+    }
+
+    /** The words of <code>inherited-devicegroup</code>. */
+    public enum InheritedDevicegroup implements Word {
+        /** <code>false</code>. */
+        FALSE("false"),
+        /** <code>true</code>. */
+        TRUE("true"),
+        ;
+
+        private final String text;
+
+        InheritedDevicegroup(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>inherited-traffic-group</code>. */
+    public enum InheritedTrafficGroup implements Word {
+        /** <code>false</code>. */
+        FALSE("false"),
+        /** <code>true</code>. */
+        TRUE("true"),
+        ;
+
+        private final String text;
+
+        InheritedTrafficGroup(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

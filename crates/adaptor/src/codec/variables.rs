@@ -9,6 +9,8 @@ use bigip_driver_archive::{ConfigSet, Scope};
 use bigip_object::Input;
 use bigip_planner::variables::{KIND, VALUE};
 
+use crate::variable::Description;
+
 /// The fields that only a file gives.
 pub(crate) const FROM_FILE: [&str; 2] = ["description", "realm"];
 
@@ -52,6 +54,19 @@ pub(crate) fn from_archive(set: &ConfigSet) -> Vec<Input> {
         input
     };
     entries(&active).into_iter().map(input).collect()
+}
+
+/// The description and the realm of each variable of a file of the defaults.
+pub(crate) fn descriptions(text: &str) -> BTreeMap<String, Description> {
+    let describe = |entry: Entry<'_>| {
+        let realm = entry.settings.get("realm");
+        let description = Description {
+            realm: realm.map(|realm| realm.to_lowercase()),
+            text: Some(entry.comment).filter(|text| !text.is_empty()),
+        };
+        (entry.name, description)
+    };
+    entries(text).into_iter().map(describe).collect()
 }
 
 /// One variable of a file.

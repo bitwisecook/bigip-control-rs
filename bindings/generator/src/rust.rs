@@ -78,7 +78,7 @@ fn index_file(interface: &Interface) -> String {
          //! `bigip.view.not-recognised`.\n\n",
     );
     out.push_str(
-        "#[doc(hidden)]\npub mod dynamic;\nmod link;\nmod network;\nmod runtime;\n#[cfg(feature = \"model-sys\")]\nmod tls;\n\n",
+        "#[doc(hidden)]\npub mod dynamic;\nmod link;\nmod network;\nmod runtime;\n#[cfg(feature = \"model-sys\")]\nmod tls;\n#[cfg(feature = \"model-sys\")]\nmod variables;\n\n",
     );
     out.push_str("pub use bigip_object::{Address, Endpoint};\n");
     out.push_str("pub use link::{Any, Links, MonitorRule, OrKeyword, Target, User};\npub use network::Network;\n");
@@ -408,12 +408,14 @@ fn read_type(out: &mut String, interface: &Interface, module: &Module, kind: &Ki
             read.result, read.call
         );
         if field.form == Form::Link {
+            // A keyword of Rust has a `_` at its end, such as `virtual_`.
+            let stem = name.trim_end_matches('_');
             let _ = writeln!(
                 out,
                 "\n    /// The full path of the target of [`{name}`](Self::{name}), also when the load did\n    \
                  /// not read it.\n    ///\n    /// # Errors\n    \
                  /// The source does not give it, or the load did not read this object.\n    \
-                 pub fn {name}_name(&self) -> Result<Option<Cow<'v, str>>, Error> {{\n        \
+                 pub fn {stem}_name(&self) -> Result<Option<Cow<'v, str>>, Error> {{\n        \
                  self.0.text(\"{}\")\n    }}",
                 field.id
             );
@@ -447,11 +449,12 @@ fn words_of(out: &mut String, name: &str, kind: &Kind, field: &Field) {
         field.label, kind.id
     );
     for word in &field.words.known {
-        let _ = writeln!(
-            out,
-            "        {} = \"{word}\",",
-            names_of(&format!("_/{word}"))
-        );
+        // `Other` is the variant for a word that the library does not know.
+        let variant = match names_of(&format!("_/{word}")) {
+            name if name == "Other" => "OtherWord".into(),
+            name => name,
+        };
+        let _ = writeln!(out, "        {variant} = \"{word}\",");
     }
     out.push_str("    }\n}\n");
 }

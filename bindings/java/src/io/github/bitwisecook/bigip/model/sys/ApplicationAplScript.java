@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -77,19 +79,30 @@ public final class ApplicationAplScript extends TypedObject implements Named<App
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ignoreVerification() {
-        return readText("ignore-verification");
+    public Optional<Boolean> ignoreVerification() {
+        return readFlag("ignore-verification");
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -154,8 +167,8 @@ public final class ApplicationAplScript extends TypedObject implements Named<App
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> totalSigningStatus() {
-        return readText("total-signing-status");
+    public Optional<ValueOrText<TotalSigningStatus>> totalSigningStatus() {
+        return readOpenWord("total-signing-status", TotalSigningStatus.values());
     }
 
     /**
@@ -165,8 +178,8 @@ public final class ApplicationAplScript extends TypedObject implements Named<App
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> verificationStatus() {
-        return readText("verification-status");
+    public Optional<ValueOrText<VerificationStatus>> verificationStatus() {
+        return readOpenWord("verification-status", VerificationStatus.values());
     }
 
     /**
@@ -178,5 +191,45 @@ public final class ApplicationAplScript extends TypedObject implements Named<App
      */
     public Optional<String> apiAnonymous() {
         return readText("api-anonymous");
+    }
+
+    /** The words of <code>total-signing-status</code>. */
+    public enum TotalSigningStatus implements Word {
+        /** <code>init</code>. */
+        INIT("init"),
+        /** <code>one-cert-signed</code>. */
+        ONE_CERT_SIGNED("one-cert-signed"),
+        ;
+
+        private final String text;
+
+        TotalSigningStatus(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>verification-status</code>. */
+    public enum VerificationStatus implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>signature-verified</code>. */
+        SIGNATURE_VERIFIED("signature-verified"),
+        ;
+
+        private final String text;
+
+        VerificationStatus(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

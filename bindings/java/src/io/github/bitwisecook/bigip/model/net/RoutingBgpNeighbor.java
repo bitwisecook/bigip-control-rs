@@ -8,20 +8,24 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * net/routing/bgp/neighbor.
  *
- * <p>Kind <code>net/routing/bgp/neighbor</code>. Access: refer.
+ * <p>Kind <code>net/routing/bgp/neighbor</code>. Access: read.
  */
 public final class RoutingBgpNeighbor extends TypedObject implements Named<RoutingBgpNeighbor> {
     /** The kind. */
     public static final String KIND = "net/routing/bgp/neighbor";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -32,5 +36,247 @@ public final class RoutingBgpNeighbor extends TypedObject implements Named<Routi
      */
     public RoutingBgpNeighbor(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * advertisement-interval.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong advertisementInterval() {
+        return readInteger("advertisement-interval");
+    }
+
+    /**
+     * allow-infinite-hold-time.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> allowInfiniteHoldTime() {
+        return readFlag("allow-infinite-hold-time");
+    }
+
+    /**
+     * as-origination-interval.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong asOriginationInterval() {
+        return readInteger("as-origination-interval");
+    }
+
+    /**
+     * collide-established.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> collideEstablished() {
+        return readFlag("collide-established");
+    }
+
+    /**
+     * connect-timer.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong connectTimer() {
+        return readInteger("connect-timer");
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * ebgp-multihop.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong ebgpMultihop() {
+        return readInteger("ebgp-multihop");
+    }
+
+    /**
+     * enabled.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> enabled() {
+        return readFlag("enabled");
+    }
+
+    /**
+     * enforce-multihop.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> enforceMultihop() {
+        return readFlag("enforce-multihop");
+    }
+
+    /**
+     * fall-over.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> fallOver() {
+        return readText("fall-over");
+    }
+
+    /**
+     * hold-time.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong holdTime() {
+        return readInteger("hold-time");
+    }
+
+    /**
+     * keep-alive.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong keepAlive() {
+        return readInteger("keep-alive");
+    }
+
+    /**
+     * local-as.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong localAs() {
+        return readInteger("local-as");
+    }
+
+    /**
+     * passive.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> passive() {
+        return readFlag("passive");
+    }
+
+    /**
+     * peer-group.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> peerGroup() {
+        return readText("peer-group");
+    }
+
+    /**
+     * port.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong port() {
+        return readInteger("port");
+    }
+
+    /**
+     * remote-as.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong remoteAs() {
+        return readInteger("remote-as");
+    }
+
+    /**
+     * restart-time.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong restartTime() {
+        return readInteger("restart-time");
+    }
+
+    /**
+     * update-source.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> updateSource() {
+        return readText("update-source");
+    }
+
+    /**
+     * version.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong version() {
+        return readInteger("version");
+    }
+
+    /**
+     * vlan.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Vlan> vlan() {
+        return vlanLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #vlan}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<Vlan>> vlanLink() {
+        return readLink("vlan", Vlan.class);
     }
 }

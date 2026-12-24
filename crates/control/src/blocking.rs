@@ -668,6 +668,20 @@ impl Device {
         Ok(self.adaptor.appliance(&self.authority)?.files(call)?)
     }
 
+    /// Reads the descriptions of the database variables from the device, by the
+    /// name of the variable in lower case. It transfers a file of about 430 KiB,
+    /// so keep the result. The values and their ranges need no such read.
+    ///
+    /// # Errors
+    /// The connection has no file carrier, or its account is not an administrator
+    /// who can use the device shell.
+    pub fn variable_descriptions(
+        &self,
+        call: &Call,
+    ) -> Result<BTreeMap<String, crate::variable::Description>, Error> {
+        Ok(self.files(call)?.variable_descriptions(call)?)
+    }
+
     /// Makes an artefact and reads back its size and digest. A UCS requires
     /// explicit approval to save the running configuration of all partitions.
     /// `true` permits only this save. A [`Permit`] can also permit a UCS or an
@@ -984,6 +998,72 @@ impl Device {
     ) -> Result<crate::baseline::onboarding::Preview, Error> {
         let appliance = self.adaptor.appliance(&self.authority)?;
         Ok(appliance.onboarding()?.preview(call, desired)?)
+    }
+
+    /// Reads the objects that a DO document names, and gives the value of now
+    /// and after for each native field that the document sets.
+    ///
+    /// The result has no secret. A property in `unmapped` of the view, such as
+    /// one of a licence, has no native field that the library knows. DO also
+    /// changes objects and fields that the document does not name, so use
+    /// [`Self::onboarding_preview`] too.
+    ///
+    /// # Errors
+    /// An invalid document or the problem of the driver. A kind that the device
+    /// refuses to read is not an error: its fields are not clear.
+    pub fn onboarding_changes(
+        &self,
+        call: &Call,
+        desired: &Json,
+    ) -> Result<crate::baseline::onboarding::DocumentChanges, Error> {
+        use bigip_adaptor::document_view as documents;
+
+        bigip_adaptor::baseline::onboarding::check_document(desired)?;
+        let schema = bigip_application::document::Schema::onboarding();
+        let authority = &*self.authority;
+        let mut found = documents::document_view(schema, authority, desired, None)?;
+        if found.needs_device() {
+            let devices = self.load_fresh(call, Read::kind("cm/device"))?;
+            let is_own = |one: &bigip_object::Object<'_>| {
+                one.value("self-device") == Some(&Value::from("true"))
+            };
+            let own = devices.objects().find(is_own);
+            if let Some(name) = own.and_then(bigip_object::Object::name) {
+                found = documents::document_view(schema, authority, desired, Some(name))?;
+            }
+        }
+        let device = self.load_known(call, found.read())?;
+        Ok(found.compared(&device))
+    }
+
+    /// Loads some keys, without those of each kind that the device refuses to
+    /// read, such as a kind of a module that it does not have.
+    fn load_known(&self, call: &Call, mut read: Read) -> Result<View, Error> {
+        let refusal = |error: &Error| {
+            matches!(
+                error.problem().class,
+                Class::Invalid | Class::Unsupported | Class::Denied | Class::Refused
+            )
+        };
+        let error = match self.load_fresh(call, read.clone()) {
+            Err(error) if refusal(&error) => error,
+            answer => return answer,
+        };
+        let mut kinds: BTreeMap<_, Vec<_>> = BTreeMap::new();
+        for key in read.names.drain(..) {
+            kinds.entry(key.kind.clone()).or_default().push(key);
+        }
+        for keys in kinds.into_values() {
+            match self.load_fresh(call, Read::keys(keys.clone())) {
+                Ok(_) => read.names.extend(keys),
+                Err(error) if refusal(&error) => {}
+                Err(error) => return Err(error),
+            }
+        }
+        if read.names.is_empty() {
+            return Err(error);
+        }
+        self.load_fresh(call, read)
     }
 
     /// Creates a journalled device transaction for a DO deployment.

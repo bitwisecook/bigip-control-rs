@@ -8,8 +8,10 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -44,8 +46,8 @@ public final class MonitorHttp2 extends TypedObject implements Named<MonitorHttp
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> adaptive() {
-        return readText("adaptive");
+    public Optional<Boolean> adaptive() {
+        return readFlag("adaptive");
     }
 
     /**
@@ -55,8 +57,8 @@ public final class MonitorHttp2 extends TypedObject implements Named<MonitorHttp
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> adaptiveDivergenceType() {
-        return readText("adaptive-divergence-type");
+    public Optional<AdaptiveDivergenceType> adaptiveDivergenceType() {
+        return readWord("adaptive-divergence-type", AdaptiveDivergenceType.values());
     }
 
     /**
@@ -93,14 +95,60 @@ public final class MonitorHttp2 extends TypedObject implements Named<MonitorHttp
     }
 
     /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
      * defaults-from.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<MonitorHttp2> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<MonitorHttp2>> defaultsFromLink() {
+        return readLink("defaults-from", MonitorHttp2.class);
+    }
+
+    /**
+     * description.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultsFrom() {
-        return readText("defaults-from");
+    public Optional<String> description() {
+        return readText("description");
     }
 
     /**
@@ -143,8 +191,8 @@ public final class MonitorHttp2 extends TypedObject implements Named<MonitorHttp
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> manualResume() {
-        return readText("manual-resume");
+    public Optional<Boolean> manualResume() {
+        return readFlag("manual-resume");
     }
 
     /**
@@ -159,14 +207,25 @@ public final class MonitorHttp2 extends TypedObject implements Named<MonitorHttp
     }
 
     /**
+     * recv-disable.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> recvDisable() {
+        return readText("recv-disable");
+    }
+
+    /**
      * reverse.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> reverse() {
-        return readText("reverse");
+    public Optional<Boolean> reverse() {
+        return readFlag("reverse");
     }
 
     /**
@@ -178,6 +237,39 @@ public final class MonitorHttp2 extends TypedObject implements Named<MonitorHttp
      */
     public Optional<String> send() {
         return readText("send");
+    }
+
+    /**
+     * snat-pool.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> snatPool() {
+        return readText("snat-pool");
+    }
+
+    /**
+     * ssl-profile.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileServerSsl> sslProfile() {
+        return sslProfileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #sslProfile}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ProfileServerSsl>> sslProfileLink() {
+        return readLink("ssl-profile", ProfileServerSsl.class);
     }
 
     /**
@@ -209,8 +301,8 @@ public final class MonitorHttp2 extends TypedObject implements Named<MonitorHttp
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> transparent() {
-        return readText("transparent");
+    public Optional<Boolean> transparent() {
+        return readFlag("transparent");
     }
 
     /**
@@ -222,5 +314,37 @@ public final class MonitorHttp2 extends TypedObject implements Named<MonitorHttp
      */
     public OptionalLong upInterval() {
         return readInteger("up-interval");
+    }
+
+    /**
+     * username.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> username() {
+        return readText("username");
+    }
+
+    /** The words of <code>adaptive-divergence-type</code>. */
+    public enum AdaptiveDivergenceType implements Word {
+        /** <code>relative</code>. */
+        RELATIVE("relative"),
+        /** <code>absolute</code>. */
+        ABSOLUTE("absolute"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        AdaptiveDivergenceType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

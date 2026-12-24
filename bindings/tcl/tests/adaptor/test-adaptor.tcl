@@ -85,7 +85,7 @@ proc ::adaptor_test::a_deleted_interpreter_frees_its_handles {} {
             set adaptor [::bigip::Adaptor open [dict create east-a [::bigip::RestDriver new $connection]]]
             set device [$adaptor device east-a]
             set tx [$device transaction]
-            $tx set [$device key ltm/pool /P/checkout] {members /P/web1:8443 ratio} 3
+            $tx set [$device ref ltm/pool /P/checkout] {members /P/web1:8443 ratio} 3
             $tx commit
         }
     } finally {

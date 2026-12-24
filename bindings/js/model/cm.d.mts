@@ -9,6 +9,8 @@
  */
 
 import * as $kinds from "./_kinds.mjs";
+import type * as $auth from "./auth.mjs";
+import type * as $sys from "./sys.mjs";
 
 /**
  * cm.
@@ -71,7 +73,9 @@ export class Cert extends $kinds.KindObject<
   static readonly KIND: "cm/cert";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cache-path. */
   get cachePath(): string | null;
   /** certificate-key-size. */
@@ -93,7 +97,7 @@ export class Cert extends $kinds.KindObject<
   /** fingerprint. */
   get fingerprint(): string | null;
   /** is-bundle. Default: `false`. */
-  get isBundle(): string | null;
+  get isBundle(): $kinds.Word<"false"> | null;
   /** is-dynamic. Default: `false`. */
   get isDynamic(): string | null;
   /** issuer. */
@@ -105,7 +109,9 @@ export class Cert extends $kinds.KindObject<
   /** mode. Default: `0`. */
   get mode(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** revision. Default: `0`. */
   get revision(): number | null;
   /** serial-number. */
@@ -151,7 +157,9 @@ export class DeviceObject extends $kinds.KindObject<
   /** active-modules. */
   get activeModules(): readonly string[] | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** base-mac. */
   get baseMac(): string | null;
   /** build. */
@@ -163,7 +171,7 @@ export class DeviceObject extends $kinds.KindObject<
   /** chassis-id. */
   get chassisId(): string | null;
   /** chassis-type. Default: `individual`. */
-  get chassisType(): string | null;
+  get chassisType(): $kinds.Word<"individual" | "viprion"> | null;
   /** comment. */
   get comment(): string | null;
   /** configsync-ip. */
@@ -175,7 +183,7 @@ export class DeviceObject extends $kinds.KindObject<
   /** edition. */
   get edition(): string | null;
   /** failover-state. Default: `unknown`. */
-  get failoverState(): string | null;
+  get failoverState(): $kinds.Word<"active" | "standby" | "unknown"> | null;
   /** ha-capacity. Default: `0`. */
   get haCapacity(): number | null;
   /** hostname. */
@@ -195,23 +203,25 @@ export class DeviceObject extends $kinds.KindObject<
   /** mirror-ip. */
   get mirrorIp(): string | null;
   /** mirror-secondary-ip. */
-  get mirrorSecondaryIp(): string | null;
+  get mirrorSecondaryIp(): $kinds.Word<"any6"> | null;
   /** multicast-interface. */
   get multicastInterface(): string | null;
   /** multicast-ip. */
-  get multicastIp(): string | null;
+  get multicastIp(): $kinds.Word<"any6"> | null;
   /** multicast-port. */
   get multicastPort(): number | null;
   /** optional-modules. */
   get optionalModules(): readonly string[] | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** platform-id. */
   get platformId(): string | null;
   /** product. */
   get product(): string | null;
   /** self-device. Default: `false`. */
-  get selfDevice(): string | null;
+  get selfDevice(): $kinds.Word<"true" | "false"> | null;
   /** time-limited-modules. */
   get timeLimitedModules(): readonly string[] | null;
   /** time-zone. */
@@ -222,8 +232,8 @@ export class DeviceObject extends $kinds.KindObject<
   get version(): string | null;
   /** alternate-ip. */
   get alternateIp(): string | null;
-  /** mgmt-unicast-mode. */
-  get mgmtUnicastMode(): string | null;
+  /** mgmt-unicast-mode. Default: `both`. */
+  get mgmtUnicastMode(): $kinds.Word<"both" | "ipv4" | "ipv6"> | null;
 }
 
 /**
@@ -237,27 +247,31 @@ export class DeviceGroup extends $kinds.KindObject<
   static readonly KIND: "cm/device-group";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** asm-sync. Default: `disabled`. */
-  get asmSync(): string | null;
+  get asmSync(): boolean | null;
   /** auto-sync. Default: `disabled`. */
-  get autoSync(): string | null;
+  get autoSync(): boolean | null;
   /** description. */
   get description(): string | null;
   /** full-load-on-sync. Default: `false`. */
-  get fullLoadOnSync(): string | null;
+  get fullLoadOnSync(): boolean | null;
   /** hidden. Default: `false`. */
   get hidden(): string | null;
   /** incremental-config-sync-size-max. Default: `1024`. */
   get incrementalConfigSyncSizeMax(): number | null;
   /** network-failover. Default: `enabled`. */
-  get networkFailover(): string | null;
+  get networkFailover(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** save-on-auto-sync. Default: `false`. */
-  get saveOnAutoSync(): string | null;
+  get saveOnAutoSync(): boolean | null;
   /** type. Default: `sync-only`. */
-  get type(): string | null;
+  get type(): $kinds.Word<"sync-only" | "sync-failover"> | null;
   /** devices. */
   get devices(): string | null;
 }
@@ -299,7 +313,9 @@ export class KeyObject extends $kinds.KindObject<
   static readonly KIND: "cm/key";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cache-path. */
   get cachePath(): string | null;
   /** certificate-text. */
@@ -315,17 +331,21 @@ export class KeyObject extends $kinds.KindObject<
   /** key-size. */
   get keySize(): number | null;
   /** key-type. Default: `rsa-private`. */
-  get keyType(): string | null;
+  get keyType(): $kinds.Word<"rsa-private" | "dsa-private"> | null;
   /** last-update-time. */
   get lastUpdateTime(): string | null;
   /** mode. Default: `0`. */
   get mode(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** revision. Default: `0`. */
   get revision(): number | null;
   /** security-type. Default: `normal`. */
-  get securityType(): string | null;
+  get securityType():
+    | $kinds.Word<"normal" | "fips" | "password" | "nethsm">
+    | null;
   /** size. */
   get size(): number | null;
   /** source-path. */
@@ -401,9 +421,13 @@ export class TrafficGroup extends $kinds.KindObject<
   static readonly KIND: "cm/traffic-group";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** auto-failback-enabled. */
-  get autoFailbackEnabled(): string | null;
+  get autoFailbackEnabled():
+    | $kinds.Word<"enabled" | "disabled" | "false">
+    | null;
   /** auto-failback-time. Default: `60`. */
   get autoFailbackTime(): number | null;
   /** default-device. */
@@ -411,17 +435,21 @@ export class TrafficGroup extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** failover-method. Default: `ha-order`. */
-  get failoverMethod(): string | null;
+  get failoverMethod(): $kinds.Word<"ha-score" | "ha-order"> | null;
   /** ha-group. */
-  get haGroup(): string | null;
+  get haGroup(): $sys.HaGroup | null;
+  /** The full path that `haGroup` gives, also if the load did not read the object. */
+  get haGroupName(): string | null;
   /** ha-load-factor. Default: `1`. */
   get haLoadFactor(): number | null;
   /** is-floating. Default: `true`. */
-  get isFloating(): string | null;
+  get isFloating(): $kinds.Word<"false" | "true"> | null;
   /** mac. */
   get mac(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** unit-id. */
   get unitId(): number | null;
   /** ha-order. */
@@ -439,7 +467,9 @@ export class TrustDomain extends $kinds.KindObject<
   static readonly KIND: "cm/trust-domain";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** ca-cert. */
   get caCert(): Cert | null;
   /** The full path that `caCert` gives, also if the load did not read the object. */
@@ -449,7 +479,7 @@ export class TrustDomain extends $kinds.KindObject<
   /** The full path that `caCertBundle` gives, also if the load did not read the object. */
   get caCertBundleName(): string | null;
   /** ca-devices. */
-  get caDevices(): string | null;
+  get caDevices(): $kinds.Links<DeviceObject>;
   /** ca-key. */
   get caKey(): KeyObject | null;
   /** The full path that `caKey` gives, also if the load did not read the object. */
@@ -463,9 +493,11 @@ export class TrustDomain extends $kinds.KindObject<
   /** tm-name. */
   get tmName(): string | null;
   /** non-ca-devices. */
-  get nonCaDevices(): string | null;
+  get nonCaDevices(): $kinds.Links<DeviceObject>;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /**
    * password.
    *
@@ -481,13 +513,15 @@ export class TrustDomain extends $kinds.KindObject<
   /** signature. */
   get signature(): string | null;
   /** status. Default: `not-set`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"initialized" | "not-set"> | null;
   /** trust-group. */
   get trustGroup(): DeviceGroup | null;
   /** The full path that `trustGroup` gives, also if the load did not read the object. */
   get trustGroupName(): string | null;
   /** username. */
   get username(): string | null;
+  /** delete. */
+  get delete(): readonly string[] | null;
 }
 
 /**

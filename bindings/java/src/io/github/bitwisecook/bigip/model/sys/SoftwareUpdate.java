@@ -10,6 +10,8 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -44,8 +46,8 @@ public final class SoftwareUpdate extends TypedObject implements Named<SoftwareU
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> autoCheck() {
-        return readText("auto-check");
+    public Optional<ValueOrText<AutoCheck>> autoCheck() {
+        return readOpenWord("auto-check", AutoCheck.values());
     }
 
     /**
@@ -55,8 +57,8 @@ public final class SoftwareUpdate extends TypedObject implements Named<SoftwareU
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> autoPhonehome() {
-        return readText("auto-phonehome");
+    public Optional<ValueOrText<AutoPhonehome>> autoPhonehome() {
+        return readOpenWord("auto-phonehome", AutoPhonehome.values());
     }
 
     /**
@@ -90,5 +92,45 @@ public final class SoftwareUpdate extends TypedObject implements Named<SoftwareU
      */
     public Optional<String> frequency() {
         return readText("frequency");
+    }
+
+    /** The words of <code>auto-check</code>. */
+    public enum AutoCheck implements Word {
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        ;
+
+        private final String text;
+
+        AutoCheck(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>auto-phonehome</code>. */
+    public enum AutoPhonehome implements Word {
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        ;
+
+        private final String text;
+
+        AutoPhonehome(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

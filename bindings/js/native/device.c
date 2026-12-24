@@ -46,7 +46,9 @@ static napi_value device_load(napi_env env, napi_callback_info info) {
     if (self == NULL) return NULL;
     self->call = wait_call_retain(call);
     self->load.call = call_of(self->call);
-    self->load.kind = optional_text(env, args[3], &self->texts, &ok);
+    self->kind = optional_text(env, args[3], &self->texts, &ok);
+    self->load.kinds = &self->kind;
+    self->load.kind_count = self->kind != NULL;
     if (!ok || napi_is_array(env, args[4], &array) != napi_ok || !array ||
         napi_get_array_length(env, args[4], &length) != napi_ok ||
         (self->keys = keep(&self->texts, calloc(length ? length : 1, sizeof *self->keys))) == NULL) {

@@ -43,7 +43,7 @@ public class ListsTest {
             assert peer.arrayAcctApplicationId().orElseThrow().equals(List.of(NumberOrWord.of(3), NumberOrWord.of(4)));
             var allow = view.all(Sshd.class).getFirst().allow().orElseThrow();
             assert allow.equals(List.of(ValueOrText.of(Network.parse("10.0.0.0/8")),
-                ValueOrText.of(Network.parse("192.0.2.5/32")), ValueOrText.text("ALL"))) : allow;
+                ValueOrText.of(Network.parse("192.0.2.5")), ValueOrText.text("ALL"))) : allow;
 
             new ProfileHttp2Edit(tx, Ref.to(ProfileHttp2.class, "/Common/modes"))
                 .setActivationModes(List.of(ValueOrText.of(ActivationModes.NPN), ValueOrText.text("h3")));

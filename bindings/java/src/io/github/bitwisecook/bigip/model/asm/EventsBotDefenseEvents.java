@@ -11,10 +11,14 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalLong;
+
 /**
  * asm/events/bot-defense-events.
  *
- * <p>Kind <code>asm/events/bot-defense-events</code>. Access: refer.
+ * <p>Kind <code>asm/events/bot-defense-events</code>. Access: read.
  */
 public final class EventsBotDefenseEvents extends TypedObject
         implements Named<EventsBotDefenseEvents> {
@@ -22,7 +26,7 @@ public final class EventsBotDefenseEvents extends TypedObject
     public static final String KIND = "asm/events/bot-defense-events";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +37,731 @@ public final class EventsBotDefenseEvents extends TypedObject
      */
     public EventsBotDefenseEvents(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * actual-mitigation-action.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> actualMitigationAction() {
+        return readText("actual-mitigation-action");
+    }
+
+    /**
+     * actual-mitigation-action-reason.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> actualMitigationActionReason() {
+        return readText("actual-mitigation-action-reason");
+    }
+
+    /**
+     * actual-verification-action-reason.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> actualVerificationActionReason() {
+        return readText("actual-verification-action-reason");
+    }
+
+    /**
+     * additional-signatures.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> additionalSignatures() {
+        return readText("additional-signatures");
+    }
+
+    /**
+     * anomaly.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> anomaly() {
+        return readList("anomaly", text -> text);
+    }
+
+    /**
+     * anomaly-categories.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> anomalyCategories() {
+        return readList("anomaly-categories", text -> text);
+    }
+
+    /**
+     * bot-name.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> botName() {
+        return readText("bot-name");
+    }
+
+    /**
+     * bot-signature.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> botSignature() {
+        return readText("bot-signature");
+    }
+
+    /**
+     * bot-signature-category.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> botSignatureCategory() {
+        return readText("bot-signature-category");
+    }
+
+    /**
+     * browser-actual-verification-action.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> browserActualVerificationAction() {
+        return readText("browser-actual-verification-action");
+    }
+
+    /**
+     * browser-configured-verification-action.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> browserConfiguredVerificationAction() {
+        return readText("browser-configured-verification-action");
+    }
+
+    /**
+     * browser-verification-status.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> browserVerificationStatus() {
+        return readText("browser-verification-status");
+    }
+
+    /**
+     * captcha-status.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> captchaStatus() {
+        return readText("captcha-status");
+    }
+
+    /**
+     * challenge-failure-reason.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> challengeFailureReason() {
+        return readText("challenge-failure-reason");
+    }
+
+    /**
+     * classification.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> classification() {
+        return readText("classification");
+    }
+
+    /**
+     * client-ip.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> clientIp() {
+        return readText("client-ip");
+    }
+
+    /**
+     * configured-mitigation-action.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> configuredMitigationAction() {
+        return readText("configured-mitigation-action");
+    }
+
+    /**
+     * configured-mitigation-action-reason.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> configuredMitigationActionReason() {
+        return readText("configured-mitigation-action-reason");
+    }
+
+    /**
+     * country-code.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> countryCode() {
+        return readText("country-code");
+    }
+
+    /**
+     * destination-ip.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> destinationIp() {
+        return readText("destination-ip");
+    }
+
+    /**
+     * destination-port. Default: <code>0</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong destinationPort() {
+        return readInteger("destination-port");
+    }
+
+    /**
+     * device-id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> deviceId() {
+        return readText("device-id");
+    }
+
+    /**
+     * device-id-action.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> deviceIdAction() {
+        return readText("device-id-action");
+    }
+
+    /**
+     * device-id-status.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> deviceIdStatus() {
+        return readText("device-id-status");
+    }
+
+    /**
+     * enforced-by.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> enforcedBy() {
+        return readText("enforced-by");
+    }
+
+    /**
+     * headless-browser-js-signatures.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> headlessBrowserJsSignatures() {
+        return readText("headless-browser-js-signatures");
+    }
+
+    /**
+     * host-name.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> hostName() {
+        return readText("host-name");
+    }
+
+    /**
+     * http-method.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> httpMethod() {
+        return readText("http-method");
+    }
+
+    /**
+     * http-protocol-info.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> httpProtocolInfo() {
+        return readText("http-protocol-info");
+    }
+
+    /**
+     * http-request.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> httpRequest() {
+        return readText("http-request");
+    }
+
+    /**
+     * id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> id() {
+        return readText("id");
+    }
+
+    /**
+     * is-human-behaviour. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> isHumanBehaviour() {
+        return readFlag("is-human-behaviour");
+    }
+
+    /**
+     * is-mobile-app. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> isMobileApp() {
+        return readFlag("is-mobile-app");
+    }
+
+    /**
+     * is-mobile-device-debugger-enabled. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> isMobileDeviceDebuggerEnabled() {
+        return readFlag("is-mobile-device-debugger-enabled");
+    }
+
+    /**
+     * is-visible. Default: <code>true</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> isVisible() {
+        return readFlag("is-visible");
+    }
+
+    /**
+     * is-visible-enums.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> isVisibleEnums() {
+        return readList("is-visible-enums", text -> text);
+    }
+
+    /**
+     * microservice-matched-wildcard-host.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> microserviceMatchedWildcardHost() {
+        return readText("microservice-matched-wildcard-host");
+    }
+
+    /**
+     * microservice-matched-wildcard-url.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> microserviceMatchedWildcardUrl() {
+        return readText("microservice-matched-wildcard-url");
+    }
+
+    /**
+     * microservice-name.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> microserviceName() {
+        return readText("microservice-name");
+    }
+
+    /**
+     * microservice-type.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> microserviceType() {
+        return readText("microservice-type");
+    }
+
+    /**
+     * mobile-app-display-name.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> mobileAppDisplayName() {
+        return readText("mobile-app-display-name");
+    }
+
+    /**
+     * mobile-app-emulation-mode.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> mobileAppEmulationMode() {
+        return readText("mobile-app-emulation-mode");
+    }
+
+    /**
+     * mobile-app-jailbroken-rooted.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> mobileAppJailbrokenRooted() {
+        return readText("mobile-app-jailbroken-rooted");
+    }
+
+    /**
+     * mobile-app-version.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> mobileAppVersion() {
+        return readText("mobile-app-version");
+    }
+
+    /**
+     * mobile-device-debugger-mode.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> mobileDeviceDebuggerMode() {
+        return readText("mobile-device-debugger-mode");
+    }
+
+    /**
+     * mobile-device-debugger-mode-enums.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> mobileDeviceDebuggerModeEnums() {
+        return readList("mobile-device-debugger-mode-enums", text -> text);
+    }
+
+    /**
+     * mobile-human-behavior-mode.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> mobileHumanBehaviorMode() {
+        return readText("mobile-human-behavior-mode");
+    }
+
+    /**
+     * mobile-human-behavior-mode-enums.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> mobileHumanBehaviorModeEnums() {
+        return readList("mobile-human-behavior-mode-enums", text -> text);
+    }
+
+    /**
+     * mobile-imei.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> mobileImei() {
+        return readText("mobile-imei");
+    }
+
+    /**
+     * mobile-os-id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> mobileOsId() {
+        return readText("mobile-os-id");
+    }
+
+    /**
+     * previous-initiated-action.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> previousInitiatedAction() {
+        return readText("previous-initiated-action");
+    }
+
+    /**
+     * previous-initiated-action-status.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> previousInitiatedActionStatus() {
+        return readText("previous-initiated-action-status");
+    }
+
+    /**
+     * previous-request-datetime.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> previousRequestDatetime() {
+        return readText("previous-request-datetime");
+    }
+
+    /**
+     * previous-support-id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> previousSupportId() {
+        return readText("previous-support-id");
+    }
+
+    /**
+     * primary-anomaly-category.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> primaryAnomalyCategory() {
+        return readText("primary-anomaly-category");
+    }
+
+    /**
+     * profile-name.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> profileName() {
+        return readText("profile-name");
+    }
+
+    /**
+     * reason.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> reason() {
+        return readText("reason");
+    }
+
+    /**
+     * request-datetime.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> requestDatetime() {
+        return readText("request-datetime");
+    }
+
+    /**
+     * request-status.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> requestStatus() {
+        return readText("request-status");
+    }
+
+    /**
+     * request-uri.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> requestUri() {
+        return readText("request-uri");
+    }
+
+    /**
+     * schema. Default: <code>http</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> schema() {
+        return readText("schema");
+    }
+
+    /**
+     * session-id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> sessionId() {
+        return readText("session-id");
+    }
+
+    /**
+     * slot. Default: <code>0</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong slot() {
+        return readInteger("slot");
+    }
+
+    /**
+     * source-port. Default: <code>0</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong sourcePort() {
+        return readInteger("source-port");
+    }
+
+    /**
+     * support-id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> supportId() {
+        return readText("support-id");
+    }
+
+    /**
+     * virtual-server-name.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> virtualServerName() {
+        return readText("virtual-server-name");
     }
 }

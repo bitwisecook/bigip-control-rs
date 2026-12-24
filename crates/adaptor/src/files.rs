@@ -27,6 +27,8 @@ use sha2::{Digest as _, Sha256};
 
 use crate::access::Access;
 use crate::cache::{Changes, Ongoing};
+use crate::codec::variables::descriptions;
+use crate::variable::Description;
 
 pub mod artefact;
 mod export;
@@ -835,6 +837,29 @@ impl Transfer {
         let command = format!("tmsh -q -c {}", quote(&export::list(variable)));
         let reply = shell.read(call, &ShellRequest::new(command))?.finished()?;
         Ok(export::shell_value(&reply))
+    }
+
+    /// The descriptions of the database variables, from the file of the defaults
+    /// of the device. No other source of a running device has them.
+    ///
+    /// # Errors
+    /// `denied` without a device shell, which only an administrator has; a
+    /// problem of the carrier.
+    pub fn variable_descriptions(
+        &self,
+        call: &Call,
+    ) -> Result<BTreeMap<String, Description>, FileError> {
+        const LIMIT: u64 = 8 * 1024 * 1024;
+        let file = DeviceFile {
+            area: Area::new("defaults"),
+            name: FileName::new("BigDB.dat")?,
+            path: "/defaults/BigDB.dat".into(),
+        };
+        if self.shell().is_none() {
+            return Err(no_carrier(&file, "read"));
+        }
+        let bytes = self.fetch(call, Carrier::Shell, &file, LIMIT)?;
+        Ok(descriptions(&String::from_utf8_lossy(&bytes)))
     }
 
     /// The first bytes of a file. Empty if no carrier can read only them.

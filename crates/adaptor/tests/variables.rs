@@ -219,6 +219,11 @@ fn no_view_has_the_value_of_a_secret() {
         let state = find(&view, "lab.password").field("value");
         assert_eq!(state, FieldState::Opaque(bigip_adaptor::CLEAR.into()));
         assert!(!format!("{view:?}").contains(SECRET));
+        let object = view
+            .objects()
+            .find(|object| object.name() == Some("lab.password"))
+            .unwrap();
+        assert!(!format!("{:?}", object.value("value")).contains(SECRET));
     }
 }
 

@@ -8,8 +8,10 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -40,27 +42,40 @@ public final class ProfileConnector extends TypedObject implements Named<Profile
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
     }
 
     /**
-     * connect-on-data.
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * connect-on-data. Default: <code>disabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> connectOnData() {
-        return readText("connect-on-data");
+    public Optional<Boolean> connectOnData() {
+        return readFlag("connect-on-data");
     }
 
     /**
-     * connection-timeout.
+     * connection-timeout. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -73,22 +88,57 @@ public final class ProfileConnector extends TypedObject implements Named<Profile
     /**
      * entry-virtual-server.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> entryVirtualServer() {
-        return readText("entry-virtual-server");
+    public Optional<Virtual> entryVirtualServer() {
+        return entryVirtualServerLink().map(Link::get);
     }
 
     /**
-     * service-down-action.
+     * The link of {@link #entryVirtualServer}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<Virtual>> entryVirtualServerLink() {
+        return readLink("entry-virtual-server", Virtual.class);
+    }
+
+    /**
+     * service-down-action. Default: <code>ignore</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> serviceDownAction() {
-        return readText("service-down-action");
+    public Optional<ServiceDownAction> serviceDownAction() {
+        return readWord("service-down-action", ServiceDownAction.values());
+    }
+
+    /** The words of <code>service-down-action</code>. */
+    public enum ServiceDownAction implements Word {
+        /** <code>ignore</code>. */
+        IGNORE("ignore"),
+        /** <code>reset</code>. */
+        RESET("reset"),
+        /** <code>drop</code>. */
+        DROP("drop"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ServiceDownAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

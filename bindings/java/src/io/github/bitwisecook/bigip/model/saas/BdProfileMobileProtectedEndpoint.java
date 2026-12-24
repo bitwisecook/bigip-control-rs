@@ -8,13 +8,17 @@ package io.github.bitwisecook.bigip.model.saas;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.Optional;
 
 /**
  * saas/bd/profile/mobile-protected-endpoints.
  *
- * <p>Kind <code>saas/bd/profile/mobile-protected-endpoints</code>. Access: refer.
+ * <p>Kind <code>saas/bd/profile/mobile-protected-endpoints</code>. Access: read.
  */
 public final class BdProfileMobileProtectedEndpoint extends TypedObject
         implements Named<BdProfileMobileProtectedEndpoint> {
@@ -22,7 +26,7 @@ public final class BdProfileMobileProtectedEndpoint extends TypedObject
     public static final String KIND = "saas/bd/profile/mobile-protected-endpoints";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +37,161 @@ public final class BdProfileMobileProtectedEndpoint extends TypedObject
      */
     public BdProfileMobileProtectedEndpoint(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * any-method.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> anyMethod() {
+        return readFlag("any-method");
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * block-response-name.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> blockResponseName() {
+        return readText("block-response-name");
+    }
+
+    /**
+     * check-mobile-request-identifier.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<CheckMobileRequestIdentifier> checkMobileRequestIdentifier() {
+        return readWord("check-mobile-request-identifier", CheckMobileRequestIdentifier.values());
+    }
+
+    /**
+     * endpoint.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> endpoint() {
+        return readText("endpoint");
+    }
+
+    /**
+     * get.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> get() {
+        return readFlag("get");
+    }
+
+    /**
+     * host.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> host() {
+        return readText("host");
+    }
+
+    /**
+     * mitigation-action.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<MitigationAction> mitigationAction() {
+        return readWord("mitigation-action", MitigationAction.values());
+    }
+
+    /**
+     * post.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> post() {
+        return readFlag("post");
+    }
+
+    /** The words of <code>check-mobile-request-identifier</code>. */
+    public enum CheckMobileRequestIdentifier implements Word {
+        /** <code>body</code>. */
+        BODY("body"),
+        /** <code>header</code>. */
+        HEADER("header"),
+        /** <code>skip</code>. */
+        SKIP("skip"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        CheckMobileRequestIdentifier(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>mitigation-action</code>. */
+    public enum MitigationAction implements Word {
+        /** <code>block</code>. */
+        BLOCK("block"),
+        /** <code>continue</code>. */
+        CONTINUE("continue"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        MitigationAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -45,19 +45,32 @@ public final class DnsResolver extends TypedObject implements Named<DnsResolver>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> answerDefaultZones() {
-        return readText("answer-default-zones");
+    public Optional<Boolean> answerDefaultZones() {
+        return readFlag("answer-default-zones");
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -96,12 +109,23 @@ public final class DnsResolver extends TypedObject implements Named<DnsResolver>
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -111,8 +135,8 @@ public final class DnsResolver extends TypedObject implements Named<DnsResolver>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> randomizeQueryNameCase() {
-        return readText("randomize-query-name-case");
+    public Optional<Boolean> randomizeQueryNameCase() {
+        return readFlag("randomize-query-name-case");
     }
 
     /**
@@ -155,8 +179,8 @@ public final class DnsResolver extends TypedObject implements Named<DnsResolver>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> useIpv4() {
-        return readText("use-ipv4");
+    public Optional<Boolean> useIpv4() {
+        return readFlag("use-ipv4");
     }
 
     /**
@@ -166,8 +190,8 @@ public final class DnsResolver extends TypedObject implements Named<DnsResolver>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> useIpv6() {
-        return readText("use-ipv6");
+    public Optional<Boolean> useIpv6() {
+        return readFlag("use-ipv6");
     }
 
     /**
@@ -177,8 +201,8 @@ public final class DnsResolver extends TypedObject implements Named<DnsResolver>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> useTcp() {
-        return readText("use-tcp");
+    public Optional<Boolean> useTcp() {
+        return readFlag("use-tcp");
     }
 
     /**
@@ -188,12 +212,34 @@ public final class DnsResolver extends TypedObject implements Named<DnsResolver>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> useUdp() {
-        return readText("use-udp");
+    public Optional<Boolean> useUdp() {
+        return readFlag("use-udp");
     }
 
     /**
-     * nameserver-min-rtt.
+     * create.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> create() {
+        return readText("create");
+    }
+
+    /**
+     * modify.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> modify() {
+        return readText("modify");
+    }
+
+    /**
+     * nameserver-min-rtt. Default: <code>50</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -204,7 +250,7 @@ public final class DnsResolver extends TypedObject implements Named<DnsResolver>
     }
 
     /**
-     * nameserver-ttl.
+     * nameserver-ttl. Unit: seconds. Default: <code>900</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -215,7 +261,7 @@ public final class DnsResolver extends TypedObject implements Named<DnsResolver>
     }
 
     /**
-     * outbound-msg-retry.
+     * outbound-msg-retry. Default: <code>5</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -226,7 +272,7 @@ public final class DnsResolver extends TypedObject implements Named<DnsResolver>
     }
 
     /**
-     * prefetch.
+     * prefetch. Default: <code>no</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -237,7 +283,7 @@ public final class DnsResolver extends TypedObject implements Named<DnsResolver>
     }
 
     /**
-     * qname-minimisation.
+     * qname-minimisation. Default: <code>no</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

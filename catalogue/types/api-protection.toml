@@ -61,7 +61,7 @@ facts = { name = "blackWhiteLists" }
 part = "model"
 record = "field"
 id = "api-protection/profile/apiprotection#create-security-policy"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", closed = true, keywords = ["true", "false"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -121,7 +121,7 @@ facts = { name = "description" }
 part = "model"
 record = "field"
 id = "api-protection/profile/apiprotection#dns-mode"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", closed = true, keywords = ["ipv4-only", "ipv6-only", "ipv6-prefer"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -276,6 +276,18 @@ facts = { name = "usePool" }
 [[record]]
 part = "model"
 record = "field"
+id = "api-protection/profile/apiprotection/black-white-lists#type"
+facts = { form = "text", keywords = ["blacklist", "whitelist"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/profile/apiprotection/black-white-lists#type"
+facts = { name = "type" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "api-protection/profile/apiprotection/paths#active"
 facts = { form = "text", keywords = ["true", "false"], closed = true, unstated = "unread" }
 
@@ -385,7 +397,7 @@ facts = { name = "description" }
 part = "model"
 record = "field"
 id = "api-protection/rate-limiting-config#enable-quota"
-facts = { form = "text", default = "true" }
+facts = { form = "text", closed = true, keywords = ["true", "false"], default = "true" }
 
 [[record]]
 part = "rest"
@@ -397,7 +409,7 @@ facts = { name = "enableQuota" }
 part = "model"
 record = "field"
 id = "api-protection/rate-limiting-config#enable-spike-limit"
-facts = { form = "text", default = "true" }
+facts = { form = "text", closed = true, keywords = ["true", "false"], default = "true" }
 
 [[record]]
 part = "rest"

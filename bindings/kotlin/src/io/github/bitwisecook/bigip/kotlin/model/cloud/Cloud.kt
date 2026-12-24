@@ -9,3 +9,71 @@
  */
 
 package io.github.bitwisecook.bigip.kotlin.model.cloud
+
+import io.github.bitwisecook.bigip.kotlin.model.orNull
+import io.github.bitwisecook.bigip.model.Address
+import io.github.bitwisecook.bigip.model.Link
+import io.github.bitwisecook.bigip.model.Links
+import io.github.bitwisecook.bigip.model.cloud.LtmPoolMembers
+import io.github.bitwisecook.bigip.model.cloud.LtmPools
+import io.github.bitwisecook.bigip.model.cloud.LtmVirtualServers
+
+/** auth-partition. */
+val LtmPools.authPartition: io.github.bitwisecook.bigip.model.auth.Partition?
+    get() = authPartition().orElse(null)
+
+/** The link of [authPartition], with the name of its target. It does not follow the link. */
+val LtmPools.authPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = authPartitionLink().orElse(null)
+
+/** description. */
+val LtmPools.description: String?
+    get() = description().orElse(null)
+
+/** last-update-micros. */
+val LtmPools.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** object-id. */
+val LtmPools.objectId: Long?
+    get() = objectId().orNull()
+
+/** pool-member-references. */
+val LtmPools.poolMemberReferences: Links<LtmPoolMembers>
+    get() = poolMemberReferences()
+
+/** address. */
+val LtmVirtualServers.address: Address?
+    get() = address().orElse(null)
+
+/** auth-partition. */
+val LtmVirtualServers.authPartition: io.github.bitwisecook.bigip.model.auth.Partition?
+    get() = authPartition().orElse(null)
+
+/** The link of [authPartition], with the name of its target. It does not follow the link. */
+val LtmVirtualServers.authPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = authPartitionLink().orElse(null)
+
+/** description. */
+val LtmVirtualServers.description: String?
+    get() = description().orElse(null)
+
+/** last-update-micros. */
+val LtmVirtualServers.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** object-id. */
+val LtmVirtualServers.objectId: Long?
+    get() = objectId().orNull()
+
+/** pool-reference. */
+val LtmVirtualServers.poolReference: LtmPools?
+    get() = poolReference().orElse(null)
+
+/** The link of [poolReference], with the name of its target. It does not follow the link. */
+val LtmVirtualServers.poolReferenceLink: Link<LtmPools>?
+    get() = poolReferenceLink().orElse(null)
+
+/** port. */
+val LtmVirtualServers.port: Long?
+    get() = port().orNull()

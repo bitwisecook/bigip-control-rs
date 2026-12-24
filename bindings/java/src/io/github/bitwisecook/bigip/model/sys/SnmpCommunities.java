@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -43,8 +44,8 @@ public final class SnmpCommunities extends TypedObject implements Named<SnmpComm
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> accessValue() {
-        return readText("access");
+    public Optional<AccessValue> accessValue() {
+        return readWord("access", AccessValue.values());
     }
 
     /**
@@ -76,8 +77,8 @@ public final class SnmpCommunities extends TypedObject implements Named<SnmpComm
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ipv6() {
-        return readText("ipv6");
+    public Optional<Boolean> ipv6() {
+        return readFlag("ipv6");
     }
 
     /**
@@ -100,5 +101,26 @@ public final class SnmpCommunities extends TypedObject implements Named<SnmpComm
      */
     public Optional<String> source() {
         return readText("source");
+    }
+
+    /** The words of <code>access</code>. */
+    public enum AccessValue implements Word {
+        /** <code>ro</code>. */
+        RO("ro"),
+        /** <code>rw</code>. */
+        RW("rw"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        AccessValue(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

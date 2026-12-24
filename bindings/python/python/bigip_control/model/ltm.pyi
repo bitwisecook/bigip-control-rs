@@ -12,7 +12,9 @@ from bigip_control.model import addresses
 from bigip_control.model import apm as _apm
 from bigip_control.model import auth as _auth
 from bigip_control.model import cm as _cm
+from bigip_control.model import ilx as _ilx
 from bigip_control.model import net as _net
+from bigip_control.model import pem as _pem
 from bigip_control.model import security as _security
 from bigip_control.model import sys as _sys
 from bigip_control.model._kinds import (
@@ -33,6 +35,19 @@ class Ltm(Object):
     Kind ``ltm``. Access: refer.
     """
 
+class AlgLogProfileLinks(ObjectLinks):
+    """The state of each link of a ``ltm/alg-log-profile``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[AlgLogProfile]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class AlgLogProfile(Object):
     """ltm/alg-log-profile.
 
@@ -40,19 +55,32 @@ class AlgLogProfile(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> AlgLogProfileLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def csv_format(self) -> str | None:
+    def csv_format(self) -> bool | None:
         """csv-format. Default: ``disabled``."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> AlgLogProfile | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class AuthCrldpServerLinks(ObjectLinks):
+    """The state of each link of a ``ltm/auth/crldp-server``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class AuthCrldpServer(Object):
@@ -62,7 +90,10 @@ class AuthCrldpServer(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> AuthCrldpServerLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def base_dn(self) -> str | None:
@@ -71,17 +102,27 @@ class AuthCrldpServer(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def host(self) -> str | None:
+    def host(self) -> addresses.Address | None:
         """host."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def port(self) -> int | None:
         """port. Default: ``389``."""
     @property
-    def reverse_dn(self) -> str | None:
+    def reverse_dn(self) -> bool | None:
         """reverse-dn. Default: ``disabled``."""
+
+class AuthKerberosDelegationLinks(ObjectLinks):
+    """The state of each link of a ``ltm/auth/kerberos-delegation``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class AuthKerberosDelegation(Object):
     """ltm/auth/kerberos-delegation.
@@ -90,26 +131,61 @@ class AuthKerberosDelegation(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> AuthKerberosDelegationLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def client_principal(self) -> str | None:
         """client-principal."""
     @property
-    def debug_logging(self) -> str | None:
+    def debug_logging(self) -> bool | None:
         """debug-logging. Default: ``disabled``."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def protocol_transition(self) -> str | None:
+    def protocol_transition(self) -> bool | None:
         """protocol-transition. Default: ``disabled``."""
     @property
     def server_principal(self) -> str | None:
         """server-principal."""
+
+class AuthLdapScope(Word):
+    """The words of ``AuthLdap.scope``."""
+
+    BASE = "base"
+    ONE = "one"
+    SUB = "sub"
+
+class AuthLdapSsl(Word):
+    """The words of ``AuthLdap.ssl``."""
+
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+
+class AuthLdapLinks(ObjectLinks):
+    """The state of each link of a ``ltm/auth/ldap``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def ssl_ca_cert_file(self) -> Link[_sys.FileSslCert]:
+        """ssl-ca-cert-file."""
+    @property
+    def ssl_client_cert(self) -> Link[_sys.FileSslCert]:
+        """ssl-client-cert."""
+    @property
+    def ssl_client_key(self) -> Link[_sys.FileSslKey]:
+        """ssl-client-key."""
 
 class AuthLdap(Object):
     """ltm/auth/ldap.
@@ -118,7 +194,10 @@ class AuthLdap(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> AuthLdapLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def bind_dn(self) -> str | None:
@@ -130,13 +209,13 @@ class AuthLdap(Object):
     def bind_timeout(self) -> int | None:
         """bind-timeout. Default: ``30``."""
     @property
-    def check_host_attr(self) -> str | None:
+    def check_host_attr(self) -> bool | None:
         """check-host-attr. Default: ``disabled``."""
     @property
     def check_roles_group(self) -> str | None:
         """check-roles-group. Default: ``disabled``."""
     @property
-    def debug(self) -> str | None:
+    def debug(self) -> bool | None:
         """debug. Default: ``disabled``."""
     @property
     def description(self) -> str | None:
@@ -154,22 +233,22 @@ class AuthLdap(Object):
     def idle_timeout(self) -> int | None:
         """idle-timeout. Default: ``3600``."""
     @property
-    def ignore_auth_info_unavail(self) -> str | None:
+    def ignore_auth_info_unavail(self) -> bool | None:
         """ignore-auth-info-unavail. Default: ``no``."""
     @property
-    def ignore_unknown_user(self) -> str | None:
+    def ignore_unknown_user(self) -> bool | None:
         """ignore-unknown-user. Default: ``disabled``."""
     @property
     def login_attribute(self) -> str | None:
         """login-attribute."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def port(self) -> int | None:
         """port. Default: ``389``."""
     @property
-    def scope(self) -> str | None:
+    def scope(self) -> AuthLdapScope | None:
         """scope. Default: ``sub``."""
     @property
     def search_base_dn(self) -> str | None:
@@ -178,25 +257,25 @@ class AuthLdap(Object):
     def search_timeout(self) -> int | None:
         """search-timeout. Default: ``30``."""
     @property
-    def servers(self) -> str | None:
+    def servers(self) -> tuple[addresses.Address | str, ...] | None:
         """servers."""
     @property
-    def ssl(self) -> str | None:
+    def ssl(self) -> AuthLdapSsl | None:
         """ssl. Default: ``disabled``."""
     @property
-    def ssl_ca_cert_file(self) -> str | None:
+    def ssl_ca_cert_file(self) -> _sys.FileSslCert | None:
         """ssl-ca-cert-file."""
     @property
-    def ssl_check_peer(self) -> str | None:
+    def ssl_check_peer(self) -> bool | None:
         """ssl-check-peer. Default: ``disabled``."""
     @property
     def ssl_ciphers(self) -> str | None:
         """ssl-ciphers."""
     @property
-    def ssl_client_cert(self) -> str | None:
+    def ssl_client_cert(self) -> _sys.FileSslCert | None:
         """ssl-client-cert."""
     @property
-    def ssl_client_key(self) -> str | None:
+    def ssl_client_key(self) -> _sys.FileSslKey | None:
         """ssl-client-key."""
     @property
     def user_template(self) -> str | None:
@@ -205,8 +284,48 @@ class AuthLdap(Object):
     def version(self) -> int | None:
         """version. Default: ``3``."""
     @property
-    def warnings(self) -> str | None:
+    def warnings(self) -> bool | None:
         """warnings. Default: ``enabled``."""
+    @property
+    def group_member_attr(self) -> str | None:
+        """group-member-attr."""
+    @property
+    def include(self) -> str | None:
+        """include."""
+    @property
+    def referrals(self) -> str | None:
+        """referrals. Default: ``yes``."""
+
+class AuthOcspResponderCertIdDigest(Word):
+    """The words of ``AuthOcspResponder.cert_id_digest``."""
+
+    MD5 = "md5"
+    SHA1 = "sha1"
+
+class AuthOcspResponderSignDigest(Word):
+    """The words of ``AuthOcspResponder.sign_digest``."""
+
+    MD5 = "md5"
+    SHA1 = "sha1"
+
+class AuthOcspResponderLinks(ObjectLinks):
+    """The state of each link of a ``ltm/auth/ocsp-responder``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def ca_file(self) -> Link[_sys.FileSslCert]:
+        """ca-file."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def sign_key(self) -> Link[_sys.FileSslKey]:
+        """sign-key."""
+    @property
+    def signer(self) -> Link[_sys.FileSslCert]:
+        """signer."""
 
 class AuthOcspResponder(Object):
     """ltm/auth/ocsp-responder.
@@ -215,49 +334,52 @@ class AuthOcspResponder(Object):
     """
 
     @property
-    def allow_certs(self) -> str | None:
+    def links(self) -> AuthOcspResponderLinks:
+        """Each link of the object with its state."""
+    @property
+    def allow_certs(self) -> bool | None:
         """allow-certs. Default: ``enabled``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def ca_file(self) -> str | None:
+    def ca_file(self) -> _sys.FileSslCert | None:
         """ca-file."""
     @property
     def ca_path(self) -> str | None:
         """ca-path."""
     @property
-    def cert_id_digest(self) -> str | None:
+    def cert_id_digest(self) -> AuthOcspResponderCertIdDigest | None:
         """cert-id-digest. Default: ``sha1``."""
     @property
-    def chain(self) -> str | None:
+    def chain(self) -> bool | None:
         """chain. Default: ``enabled``."""
     @property
-    def check_certs(self) -> str | None:
+    def check_certs(self) -> bool | None:
         """check-certs. Default: ``enabled``."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def explicit(self) -> str | None:
+    def explicit(self) -> bool | None:
         """explicit. Default: ``enabled``."""
     @property
-    def ignore_aia(self) -> str | None:
+    def ignore_aia(self) -> bool | None:
         """ignore-aia. Default: ``disabled``."""
     @property
-    def intern(self) -> str | None:
+    def intern(self) -> bool | None:
         """intern. Default: ``enabled``."""
     @property
-    def nonce(self) -> str | None:
+    def nonce(self) -> bool | None:
         """nonce. Default: ``enabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def sign_digest(self) -> str | None:
+    def sign_digest(self) -> AuthOcspResponderSignDigest | None:
         """sign-digest. Default: ``sha1``."""
     @property
-    def sign_key(self) -> str | None:
+    def sign_key(self) -> _sys.FileSslKey | None:
         """sign-key."""
     @property
     def sign_key_pass_phrase(self) -> str | None:
@@ -266,13 +388,13 @@ class AuthOcspResponder(Object):
     def sign_other(self) -> str | None:
         """sign-other."""
     @property
-    def signer(self) -> str | None:
+    def signer(self) -> _sys.FileSslCert | None:
         """signer."""
     @property
     def status_age(self) -> int | None:
         """status-age. Default: ``0``."""
     @property
-    def trust_other(self) -> str | None:
+    def trust_other(self) -> bool | None:
         """trust-other. Default: ``disabled``."""
     @property
     def url(self) -> str | None:
@@ -284,21 +406,33 @@ class AuthOcspResponder(Object):
     def validity_period(self) -> int | None:
         """validity-period. Default: ``300``."""
     @property
-    def verify(self) -> str | None:
+    def verify(self) -> bool | None:
         """verify. Default: ``enabled``."""
     @property
-    def verify_cert(self) -> str | None:
+    def verify_cert(self) -> bool | None:
         """verify-cert. Default: ``enabled``."""
     @property
     def verify_other(self) -> str | None:
         """verify-other."""
     @property
-    def verify_sig(self) -> str | None:
+    def verify_sig(self) -> bool | None:
         """verify-sig. Default: ``enabled``."""
 
 class AuthProfileLinks(ObjectLinks):
     """The state of each link of a ``ltm/auth/profile``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def configuration(self) -> Link[Object]:
+        """configuration."""
+    @property
+    def defaults_from(self) -> Link[AuthProfile]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
     @property
     def rule(self) -> Link[Rule]:
         """rule."""
@@ -313,10 +447,10 @@ class AuthProfile(Object):
     def links(self) -> AuthProfileLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def configuration(self) -> str | None:
+    def configuration(self) -> Object | None:
         """configuration."""
     @property
     def cookie_key(self) -> str | None:
@@ -328,13 +462,13 @@ class AuthProfile(Object):
     def credential_source(self) -> str | None:
         """credential-source. Default: ``http-basic-auth``."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> AuthProfile | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def enabled(self) -> str | None:
+    def enabled(self) -> bool | None:
         """enabled. Default: ``yes``."""
     @property
     def file_name(self) -> str | None:
@@ -343,7 +477,7 @@ class AuthProfile(Object):
     def idle_timeout(self) -> int | None:
         """idle-timeout. Default: ``300``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def rule(self) -> Rule | None:
@@ -352,11 +486,33 @@ class AuthProfile(Object):
     def type(self) -> str | None:
         """type."""
 
+class AuthRadiusServiceType(Word):
+    """The words of ``AuthRadius.service_type``."""
+
+    DEFAULT = "default"
+    LOGIN = "login"
+    FRAMED = "framed"
+    CALLBACK_LOGIN = "callback-login"
+    CALLBACK_FRAMED = "callback-framed"
+    OUTBOUND = "outbound"
+    ADMINISTRATIVE = "administrative"
+    NAS_PROMPT = "nas-prompt"
+    AUTHENTICATE_ONLY = "authenticate-only"
+    CALLBACK_NAS_PROMPT = "callback-nas-prompt"
+    CALL_CHECK = "call-check"
+    CALLBACK_ADMINISTRATIVE = "callback-administrative"
+
 class AuthRadiusLinks(ObjectLinks):
     """The state of each link of a ``ltm/auth/radius``."""
 
     @property
-    def servers(self) -> tuple[Link[_auth.RadiusServer], ...]:
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def servers(self) -> tuple[Link[AuthRadiusServer], ...]:
         """servers."""
 
 class AuthRadius(Object):
@@ -369,32 +525,42 @@ class AuthRadius(Object):
     def links(self) -> AuthRadiusLinks:
         """Each link of the object with its state."""
     @property
-    def accounting_bug(self) -> str | None:
+    def accounting_bug(self) -> bool | None:
         """accounting-bug. Default: ``disabled``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def client_id(self) -> str | None:
         """client-id."""
     @property
-    def debug(self) -> str | None:
+    def debug(self) -> bool | None:
         """debug. Default: ``disabled``."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def retries(self) -> int | None:
         """retries. Default: ``3``."""
     @property
-    def service_type(self) -> str | None:
+    def service_type(self) -> AuthRadiusServiceType | None:
         """service-type. Default: ``authenticate-only``."""
     @property
-    def servers(self) -> Links[_auth.RadiusServer]:
+    def servers(self) -> Links[AuthRadiusServer]:
         """servers."""
+
+class AuthRadiusServerLinks(ObjectLinks):
+    """The state of each link of a ``ltm/auth/radius-server``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class AuthRadiusServer(Object):
     """ltm/auth/radius-server.
@@ -403,13 +569,16 @@ class AuthRadiusServer(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> AuthRadiusServerLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def port(self) -> int | None:
@@ -424,6 +593,23 @@ class AuthRadiusServer(Object):
     def timeout(self) -> int | None:
         """timeout. Default: ``3``."""
 
+class AuthSslCcLdapSearchType(Word):
+    """The words of ``AuthSslCcLdap.search_type``."""
+
+    CERT = "cert"
+    CERTMAP = "certmap"
+    USER = "user"
+
+class AuthSslCcLdapLinks(ObjectLinks):
+    """The state of each link of a ``ltm/auth/ssl-cc-ldap``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class AuthSslCcLdap(Object):
     """ltm/auth/ssl-cc-ldap.
 
@@ -431,13 +617,16 @@ class AuthSslCcLdap(Object):
     """
 
     @property
+    def links(self) -> AuthSslCcLdapLinks:
+        """Each link of the object with its state."""
+    @property
     def admin_dn(self) -> str | None:
         """admin-dn."""
     @property
     def admin_password(self) -> str | None:
         """admin-password."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def cache_size(self) -> int | None:
@@ -452,7 +641,7 @@ class AuthSslCcLdap(Object):
     def certmap_key(self) -> str | None:
         """certmap-key."""
     @property
-    def certmap_user_serial(self) -> str | None:
+    def certmap_user_serial(self) -> bool | None:
         """certmap-user-serial. Default: ``no``."""
     @property
     def description(self) -> str | None:
@@ -467,19 +656,19 @@ class AuthSslCcLdap(Object):
     def group_member_key(self) -> str | None:
         """group-member-key."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def role_key(self) -> str | None:
         """role-key."""
     @property
-    def search_type(self) -> str | None:
+    def search_type(self) -> AuthSslCcLdapSearchType | None:
         """search-type. Default: ``user``."""
     @property
-    def secure(self) -> str | None:
+    def secure(self) -> bool | None:
         """secure. Default: ``no``."""
     @property
-    def servers(self) -> str | None:
+    def servers(self) -> tuple[addresses.Address | str, ...] | None:
         """servers."""
     @property
     def user_base(self) -> str | None:
@@ -491,15 +680,21 @@ class AuthSslCcLdap(Object):
     def user_key(self) -> str | None:
         """user-key."""
     @property
-    def valid_groups(self) -> str | None:
+    def valid_groups(self) -> tuple[str, ...] | None:
         """valid-groups."""
     @property
-    def valid_roles(self) -> str | None:
+    def valid_roles(self) -> tuple[str, ...] | None:
         """valid-roles."""
 
 class AuthSslCrldpLinks(ObjectLinks):
     """The state of each link of a ``ltm/auth/ssl-crldp``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
     @property
     def servers(self) -> tuple[Link[AuthCrldpServer], ...]:
         """servers."""
@@ -514,7 +709,7 @@ class AuthSslCrldp(Object):
     def links(self) -> AuthSslCrldpLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def cache_timeout(self) -> int | None:
@@ -526,13 +721,13 @@ class AuthSslCrldp(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def update_interval(self) -> int | None:
         """update-interval. Default: ``0``."""
     @property
-    def use_issuer(self) -> str | None:
+    def use_issuer(self) -> bool | None:
         """use-issuer. Default: ``disabled``."""
     @property
     def servers(self) -> Links[AuthCrldpServer]:
@@ -541,6 +736,12 @@ class AuthSslCrldp(Object):
 class AuthSslOcspLinks(ObjectLinks):
     """The state of each link of a ``ltm/auth/ssl-ocsp``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
     @property
     def responders(self) -> tuple[Link[AuthOcspResponder], ...]:
         """responders."""
@@ -555,17 +756,39 @@ class AuthSslOcsp(Object):
     def links(self) -> AuthSslOcspLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def responders(self) -> Links[AuthOcspResponder]:
         """responders."""
+
+class AuthTacacsAccounting(Word):
+    """The words of ``AuthTacacs.accounting``."""
+
+    SEND_TO_ALL_SERVERS = "send-to-all-servers"
+    SEND_TO_FIRST_SERVER = "send-to-first-server"
+
+class AuthTacacsAuthentication(Word):
+    """The words of ``AuthTacacs.authentication``."""
+
+    USE_ALL_SERVERS = "use-all-servers"
+    USE_FIRST_SERVER = "use-first-server"
+
+class AuthTacacsLinks(ObjectLinks):
+    """The state of each link of a ``ltm/auth/tacacs``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class AuthTacacs(Object):
     """ltm/auth/tacacs.
@@ -574,25 +797,28 @@ class AuthTacacs(Object):
     """
 
     @property
-    def accounting(self) -> str | None:
+    def links(self) -> AuthTacacsLinks:
+        """Each link of the object with its state."""
+    @property
+    def accounting(self) -> AuthTacacsAccounting | None:
         """accounting. Default: ``send-to-first-server``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def authentication(self) -> str | None:
+    def authentication(self) -> AuthTacacsAuthentication | None:
         """authentication. Default: ``use-first-server``."""
     @property
-    def debug(self) -> str | None:
+    def debug(self) -> bool | None:
         """debug. Default: ``disabled``."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def encryption(self) -> str | None:
+    def encryption(self) -> bool | None:
         """encryption. Default: ``enabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def protocol(self) -> str | None:
@@ -601,7 +827,7 @@ class AuthTacacs(Object):
     def secret(self) -> str | None:
         """secret."""
     @property
-    def servers(self) -> str | None:
+    def servers(self) -> tuple[str, ...] | None:
         """servers."""
     @property
     def service(self) -> str | None:
@@ -631,6 +857,12 @@ class CipherGroupLinks(ObjectLinks):
     @property
     def exclude(self) -> tuple[Link[CipherRule], ...]:
         """Exclude."""
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class CipherGroup(Object):
     """Cipher group.
@@ -657,10 +889,10 @@ class CipherGroup(Object):
     def exclude(self) -> Links[CipherRule]:
         """Exclude."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     def _edit(self) -> CipherGroupEdit: ...
 
@@ -685,11 +917,7 @@ class CipherGroupEdit(Edit):
     def ordering(self) -> CipherGroupOrdering | None:
         """Order of the ciphers. Default: ``default``."""
     @ordering.setter
-    def ordering(
-        self,
-        value: CipherGroupOrdering
-        | Literal["default", "fips", "hardware", "speed", "strength"],
-    ) -> None: ...
+    def ordering(self, value: CipherGroupOrdering | str) -> None: ...
     def clear_ordering(self) -> None: ...
     @property
     def require(self) -> list[str] | None:
@@ -707,14 +935,28 @@ class CipherGroupEdit(Edit):
     def app_service(self) -> str | None:
         """app-service."""
     @app_service.setter
-    def app_service(self, value: str) -> None: ...
+    def app_service(
+        self, value: _sys.ApplicationService | Key[_sys.ApplicationService] | str
+    ) -> None: ...
     def clear_app_service(self) -> None: ...
     @property
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @tm_partition.setter
-    def tm_partition(self, value: str) -> None: ...
+    def tm_partition(
+        self, value: _auth.Partition | Key[_auth.Partition] | str
+    ) -> None: ...
     def clear_tm_partition(self) -> None: ...
+
+class CipherRuleLinks(ObjectLinks):
+    """The state of each link of a ``ltm/cipher/rule``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class CipherRule(Object):
     """Cipher rule.
@@ -722,6 +964,9 @@ class CipherRule(Object):
     Kind ``ltm/cipher/rule``. Access: manage.
     """
 
+    @property
+    def links(self) -> CipherRuleLinks:
+        """Each link of the object with its state."""
     @property
     def cipher(self) -> str | None:
         """Cipher suites."""
@@ -732,11 +977,14 @@ class CipherRule(Object):
     def dh_groups(self) -> str | None:
         """Key exchange groups. Default: ``DEFAULT``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+    @property
+    def signature_algorithms(self) -> str | None:
+        """signature-algorithms."""
     def _edit(self) -> CipherRuleEdit: ...
 
 class CipherRuleEdit(Edit):
@@ -766,21 +1014,37 @@ class CipherRuleEdit(Edit):
     def app_service(self) -> str | None:
         """app-service."""
     @app_service.setter
-    def app_service(self, value: str) -> None: ...
+    def app_service(
+        self, value: _sys.ApplicationService | Key[_sys.ApplicationService] | str
+    ) -> None: ...
     def clear_app_service(self) -> None: ...
     @property
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @tm_partition.setter
-    def tm_partition(self, value: str) -> None: ...
+    def tm_partition(
+        self, value: _auth.Partition | Key[_auth.Partition] | str
+    ) -> None: ...
     def clear_tm_partition(self) -> None: ...
+    @property
+    def signature_algorithms(self) -> str | None:
+        """signature-algorithms."""
+    @signature_algorithms.setter
+    def signature_algorithms(self, value: str) -> None: ...
+    def clear_signature_algorithms(self) -> None: ...
 
 class ClassificationApplicationLinks(ObjectLinks):
     """The state of each link of a ``ltm/classification/application``."""
 
     @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
     def category(self) -> Link[ClassificationCategory]:
         """category."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ClassificationApplication(Object):
     """ltm/classification/application.
@@ -792,7 +1056,7 @@ class ClassificationApplication(Object):
     def links(self) -> ClassificationApplicationLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def application_id(self) -> int | None:
@@ -807,7 +1071,7 @@ class ClassificationApplication(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def predefined(self) -> str | None:
@@ -819,17 +1083,53 @@ class ClassificationApplication(Object):
     def status(self) -> str | None:
         """status. Default: ``enabled``."""
 
+class ClassificationAutoUpdateSettingsAutoUpdateInterval(Word):
+    """The words of ``ClassificationAutoUpdateSettings.auto_update_interval``."""
+
+    DAILY = "daily"
+    MONTHLY = "monthly"
+    WEEKLY = "weekly"
+
 class ClassificationAutoUpdateSettings(Object):
     """ltm/classification/auto-update/settings.
 
-    Kind ``ltm/classification/auto-update/settings``. Access: refer.
+    Kind ``ltm/classification/auto-update/settings``. Access: read.
     """
+
+    @property
+    def auto_update_interval(
+        self,
+    ) -> ClassificationAutoUpdateSettingsAutoUpdateInterval | None:
+        """auto-update-interval. Default: ``weekly``."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled. Default: ``no``."""
 
 class ClassificationAutoUpdateStatus(Object):
     """ltm/classification/auto-update/status.
 
-    Kind ``ltm/classification/auto-update/status``. Access: refer.
+    Kind ``ltm/classification/auto-update/status``. Access: read.
     """
+
+    @property
+    def last_updated_time(self) -> str | None:
+        """last-updated-time. The device sets it."""
+    @property
+    def message(self) -> str | None:
+        """message. The device sets it."""
+    @property
+    def progress_status(self) -> str | None:
+        """progress-status. The device sets it."""
+
+class ClassificationCategoryLinks(ObjectLinks):
+    """The state of each link of a ``ltm/classification/category``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ClassificationCategory(Object):
     """ltm/classification/category.
@@ -838,7 +1138,10 @@ class ClassificationCategory(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ClassificationCategoryLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def category_id(self) -> int | None:
@@ -850,15 +1153,51 @@ class ClassificationCategory(Object):
     def irule_event(self) -> str | None:
         """irule-event. Default: ``disabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def state(self) -> str | None:
         """state. Default: ``enabled``."""
 
+class ClassificationCeAllowReclassification(Word):
+    """The words of ``ClassificationCe.allow_reclassification``."""
+
+    ON = "on"
+    OFF = "off"
+
+class ClassificationCeAnalyzeDns(Word):
+    """The words of ``ClassificationCe.analyze_dns``."""
+
+    ON = "on"
+    OFF = "off"
+
+class ClassificationCeAnalyzeSslServerside(Word):
+    """The words of ``ClassificationCe.analyze_ssl_serverside``."""
+
+    ON = "on"
+    OFF = "off"
+
+class ClassificationCeCacheResults(Word):
+    """The words of ``ClassificationCe.cache_results``."""
+
+    ON = "on"
+    OFF = "off"
+
+class ClassificationCeFlowBundling(Word):
+    """The words of ``ClassificationCe.flow_bundling``."""
+
+    ON = "on"
+    OFF = "off"
+
 class ClassificationCeLinks(ObjectLinks):
     """The state of each link of a ``ltm/classification/ce``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
     @property
     def policies(self) -> tuple[Link[Policy], ...]:
         """policies."""
@@ -873,32 +1212,46 @@ class ClassificationCe(Object):
     def links(self) -> ClassificationCeLinks:
         """Each link of the object with its state."""
     @property
-    def allow_reclassification(self) -> str | None:
+    def allow_reclassification(self) -> ClassificationCeAllowReclassification | None:
         """allow-reclassification. Default: ``on``."""
     @property
-    def analyze_dns(self) -> str | None:
+    def analyze_dns(self) -> ClassificationCeAnalyzeDns | None:
         """analyze-dns. Default: ``off``."""
     @property
-    def analyze_ssl_serverside(self) -> str | None:
+    def analyze_ssl_serverside(self) -> ClassificationCeAnalyzeSslServerside | None:
         """analyze-ssl-serverside. Default: ``off``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def cache_results(self) -> str | None:
+    def cache_results(self) -> ClassificationCeCacheResults | None:
         """cache-results. Default: ``on``."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def flow_bundling(self) -> str | None:
+    def flow_bundling(self) -> ClassificationCeFlowBundling | None:
         """flow-bundling. Default: ``on``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def policies(self) -> Links[Policy]:
         """policies."""
+
+class ClassificationSignatureDefinitionProgressStatus(Word):
+    """The words of ``ClassificationSignatureDefinition.progress_status``."""
+
+    NONE = "none"
+    SUCCESS = "success"
+    FAILURE = "failure"
+
+class ClassificationSignatureDefinitionLinks(ObjectLinks):
+    """The state of each link of a ``ltm/classification/signature-definition``."""
+
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ClassificationSignatureDefinition(Object):
     """ltm/classification/signature-definition.
@@ -906,6 +1259,9 @@ class ClassificationSignatureDefinition(Object):
     Kind ``ltm/classification/signature-definition``. Access: read.
     """
 
+    @property
+    def links(self) -> ClassificationSignatureDefinitionLinks:
+        """Each link of the object with its state."""
     @property
     def last_attempt_automatic_mode(self) -> str | None:
         """last-attempt-automatic-mode."""
@@ -928,11 +1284,25 @@ class ClassificationSignatureDefinition(Object):
     def message(self) -> str | None:
         """message."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def progress_status(self) -> str | None:
+    def progress_status(self) -> ClassificationSignatureDefinitionProgressStatus | None:
         """progress-status. Default: ``none``."""
+
+class ClassificationSignatureUpdateScheduleAutoUpdateInterval(Word):
+    """The words of ``ClassificationSignatureUpdateSchedule.auto_update_interval``."""
+
+    DAILY = "daily"
+    WEEKLY = "weekly"
+    MONTHLY = "monthly"
+
+class ClassificationSignatureUpdateScheduleLinks(ObjectLinks):
+    """The state of each link of a ``ltm/classification/signature-update-schedule``."""
+
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ClassificationSignatureUpdateSchedule(Object):
     """ltm/classification/signature-update-schedule.
@@ -941,16 +1311,28 @@ class ClassificationSignatureUpdateSchedule(Object):
     """
 
     @property
+    def links(self) -> ClassificationSignatureUpdateScheduleLinks:
+        """Each link of the object with its state."""
+    @property
     def auto_update_disabled(self) -> bool | None:
         """auto-update-disabled. Default: ``false``."""
     @property
     def auto_update_enabled(self) -> bool | None:
         """auto-update-enabled. Default: ``false``."""
     @property
-    def auto_update_interval(self) -> str | None:
+    def auto_update_interval(
+        self,
+    ) -> ClassificationSignatureUpdateScheduleAutoUpdateInterval | None:
         """auto-update-interval. Default: ``weekly``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class ClassificationSignatureVersionLinks(ObjectLinks):
+    """The state of each link of a ``ltm/classification/signature-version``."""
+
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class ClassificationSignatureVersion(Object):
@@ -959,6 +1341,9 @@ class ClassificationSignatureVersion(Object):
     Kind ``ltm/classification/signature-version``. Access: read.
     """
 
+    @property
+    def links(self) -> ClassificationSignatureVersionLinks:
+        """Each link of the object with its state."""
     @property
     def cec_filename(self) -> str | None:
         """cec-filename."""
@@ -978,7 +1363,7 @@ class ClassificationSignatureVersion(Object):
     def im_version(self) -> str | None:
         """im-version."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def qm_protocols_filename(self) -> str | None:
@@ -1034,6 +1419,12 @@ class ClassificationUrlCatPolicyLinks(ObjectLinks):
     """The state of each link of a ``ltm/classification/url-cat-policy``."""
 
     @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
     def feed_lists(self) -> tuple[Link[ClassificationUrldbFeedList], ...]:
         """feed-lists."""
 
@@ -1047,17 +1438,27 @@ class ClassificationUrlCatPolicy(Object):
     def links(self) -> ClassificationUrlCatPolicyLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def feed_lists(self) -> Links[ClassificationUrldbFeedList]:
         """feed-lists."""
+
+class ClassificationUrlCategoryLinks(ObjectLinks):
+    """The state of each link of a ``ltm/classification/url-category``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ClassificationUrlCategory(Object):
     """ltm/classification/url-category.
@@ -1066,20 +1467,36 @@ class ClassificationUrlCategory(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ClassificationUrlCategoryLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def irule_event(self) -> str | None:
+    def irule_event(self) -> bool | None:
         """irule-event. Default: ``disabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def urlcat_id(self) -> int | None:
         """urlcat-id."""
+    @property
+    def url_category_id(self) -> int | None:
+        """url-category-id."""
+
+class ClassificationUrldbFeedListLinks(ObjectLinks):
+    """The state of each link of a ``ltm/classification/urldb-feed-list``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ClassificationUrldbFeedList(Object):
     """ltm/classification/urldb-feed-list.
@@ -1088,7 +1505,10 @@ class ClassificationUrldbFeedList(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ClassificationUrldbFeedListLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def default_url_category(self) -> str | None:
@@ -1103,13 +1523,13 @@ class ClassificationUrldbFeedList(Object):
     def enabled(self) -> bool | None:
         """enabled. Default: ``false``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def password(self) -> str | None:
         """password."""
     @property
-    def poll_interval(self) -> str | None:
+    def poll_interval(self) -> int | None:
         """poll-interval. Default: ``0``."""
     @property
     def upload_type(self) -> str | None:
@@ -1121,6 +1541,19 @@ class ClassificationUrldbFeedList(Object):
     def user(self) -> str | None:
         """user."""
 
+class ClassificationUrldbFileLinks(ObjectLinks):
+    """The state of each link of a ``ltm/classification/urldb-file``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def ca_file(self) -> Link[_sys.FileSslCert]:
+        """ca-file."""
+
 class ClassificationUrldbFile(Object):
     """ltm/classification/urldb-file.
 
@@ -1128,7 +1561,10 @@ class ClassificationUrldbFile(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ClassificationUrldbFileLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def cache_path(self) -> str | None:
@@ -1152,7 +1588,7 @@ class ClassificationUrldbFile(Object):
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def revision(self) -> int | None:
@@ -1169,6 +1605,22 @@ class ClassificationUrldbFile(Object):
     @property
     def updated_by(self) -> str | None:
         """updated-by."""
+    @property
+    def ca_file(self) -> _sys.FileSslCert | None:
+        """ca-file."""
+    @property
+    def certificate_verification(self) -> bool | None:
+        """certificate-verification."""
+
+class ClientsslProxyCachedCertsLinks(ObjectLinks):
+    """The state of each link of a ``ltm/clientssl-proxy/cached-certs``."""
+
+    @property
+    def clientssl_profile(self) -> Link[ProfileClientSsl]:
+        """clientssl-profile."""
+    @property
+    def virtual(self) -> Link[Virtual]:
+        """virtual."""
 
 class ClientsslProxyCachedCerts(Object):
     """ltm/clientssl-proxy/cached-certs.
@@ -1177,10 +1629,23 @@ class ClientsslProxyCachedCerts(Object):
     """
 
     @property
-    def clientssl_profile(self) -> str | None:
+    def links(self) -> ClientsslProxyCachedCertsLinks:
+        """Each link of the object with its state."""
+    @property
+    def clientssl_profile(self) -> ProfileClientSsl | None:
         """clientssl-profile."""
     @property
-    def virtual(self) -> str | None:
+    def virtual(self) -> Virtual | None:
+        """virtual."""
+
+class ClientsslOcspStaplingResponsesLinks(ObjectLinks):
+    """The state of each link of a ``ltm/clientssl/ocsp-stapling-responses``."""
+
+    @property
+    def clientssl_profile(self) -> Link[ProfileClientSsl]:
+        """clientssl-profile."""
+    @property
+    def virtual(self) -> Link[Virtual]:
         """virtual."""
 
 class ClientsslOcspStaplingResponses(Object):
@@ -1190,11 +1655,21 @@ class ClientsslOcspStaplingResponses(Object):
     """
 
     @property
-    def clientssl_profile(self) -> str | None:
+    def links(self) -> ClientsslOcspStaplingResponsesLinks:
+        """Each link of the object with its state."""
+    @property
+    def clientssl_profile(self) -> ProfileClientSsl | None:
         """clientssl-profile."""
     @property
-    def virtual(self) -> str | None:
+    def virtual(self) -> Virtual | None:
         """virtual."""
+
+class DataGroupExternalType(Word):
+    """The words of ``DataGroupExternal.type``."""
+
+    INTEGER = "integer"
+    IP = "ip"
+    STRING = "string"
 
 class DataGroupExternalLinks(ObjectLinks):
     """The state of each link of a ``ltm/data-group/external``."""
@@ -1202,6 +1677,12 @@ class DataGroupExternalLinks(ObjectLinks):
     @property
     def external_file_name(self) -> Link[_sys.FileDataGroup]:
         """File. Only a replacement of the object changes it."""
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class DataGroupExternal(Object):
     """ltm/data-group/external.
@@ -1216,16 +1697,16 @@ class DataGroupExternal(Object):
     def external_file_name(self) -> _sys.FileDataGroup | None:
         """File. Only a replacement of the object changes it."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def type(self) -> str | None:
+    def type(self) -> DataGroupExternalType | None:
         """type."""
     def _edit(self) -> DataGroupExternalEdit: ...
 
@@ -1246,7 +1727,9 @@ class DataGroupExternalEdit(Edit):
     def app_service(self) -> str | None:
         """app-service."""
     @app_service.setter
-    def app_service(self, value: str) -> None: ...
+    def app_service(
+        self, value: _sys.ApplicationService | Key[_sys.ApplicationService] | str
+    ) -> None: ...
     def clear_app_service(self) -> None: ...
     @property
     def description(self) -> str | None:
@@ -1258,14 +1741,28 @@ class DataGroupExternalEdit(Edit):
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @tm_partition.setter
-    def tm_partition(self, value: str) -> None: ...
+    def tm_partition(
+        self, value: _auth.Partition | Key[_auth.Partition] | str
+    ) -> None: ...
     def clear_tm_partition(self) -> None: ...
     @property
-    def type(self) -> str | None:
+    def type(self) -> DataGroupExternalType | None:
         """type."""
     @type.setter
-    def type(self, value: str) -> None: ...
+    def type(
+        self, value: DataGroupExternalType | Literal["integer", "ip", "string"]
+    ) -> None: ...
     def clear_type(self) -> None: ...
+
+class DataGroupInternalLinks(ObjectLinks):
+    """The state of each link of a ``ltm/data-group/internal``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class DataGroupInternal(Object):
     """ltm/data-group/internal.
@@ -1274,13 +1771,16 @@ class DataGroupInternal(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> DataGroupInternalLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def type(self) -> str | None:
@@ -1316,10 +1816,10 @@ class DnsAnalyticsGlobalSettings(Object):
     """
 
     @property
-    def collect_client_ip(self) -> str | None:
+    def collect_client_ip(self) -> bool | None:
         """collect-client-ip. Default: ``enabled``."""
     @property
-    def collect_query_name(self) -> str | None:
+    def collect_query_name(self) -> bool | None:
         """collect-query-name. Default: ``enabled``."""
 
 class DnsCacheGlobalSettings(Object):
@@ -1338,26 +1838,35 @@ class DnsCacheGlobalSettings(Object):
     def resolver_edns_buffer_size(self) -> int | None:
         """resolver-edns-buffer-size. Default: ``4096``."""
     @property
-    def serve_expired(self) -> str | None:
-        """serve-expired."""
+    def serve_expired(self) -> bool | None:
+        """serve-expired. Default: ``no``."""
     @property
     def serve_expired_client_timeout(self) -> int | None:
-        """serve-expired-client-timeout."""
+        """serve-expired-client-timeout. Default: ``1800``."""
     @property
     def serve_expired_reply_ttl(self) -> int | None:
-        """serve-expired-reply-ttl."""
+        """serve-expired-reply-ttl. Default: ``30``."""
     @property
     def serve_expired_ttl(self) -> int | None:
-        """serve-expired-ttl."""
+        """serve-expired-ttl. Default: ``86400``."""
     @property
-    def serve_expired_ttl_reset(self) -> str | None:
-        """serve-expired-ttl-reset."""
+    def serve_expired_ttl_reset(self) -> bool | None:
+        """serve-expired-ttl-reset. Default: ``no``."""
 
 class DnsCacheRecordsAll(Object):
     """ltm/dns/cache/records/all.
 
     Kind ``ltm/dns/cache/records/all``. Access: refer.
     """
+
+class DnsCacheRecordsKeyLinks(ObjectLinks):
+    """The state of each link of a ``ltm/dns/cache/records/key``."""
+
+    @property
+    def cache(
+        self,
+    ) -> Link[DnsCacheResolver | DnsCacheTransparent | DnsCacheValidatingResolver]:
+        """cache."""
 
 class DnsCacheRecordsKey(Object):
     """ltm/dns/cache/records/key.
@@ -1366,7 +1875,12 @@ class DnsCacheRecordsKey(Object):
     """
 
     @property
-    def cache(self) -> str | None:
+    def links(self) -> DnsCacheRecordsKeyLinks:
+        """Each link of the object with its state."""
+    @property
+    def cache(
+        self,
+    ) -> DnsCacheResolver | DnsCacheTransparent | DnsCacheValidatingResolver | None:
         """cache."""
     @property
     def owner(self) -> str | None:
@@ -1378,6 +1892,15 @@ class DnsCacheRecordsKey(Object):
     def tmm(self) -> int | None:
         """tmm. Default: ``-1``. The device sets it."""
 
+class DnsCacheRecordsMsgLinks(ObjectLinks):
+    """The state of each link of a ``ltm/dns/cache/records/msg``."""
+
+    @property
+    def cache(
+        self,
+    ) -> Link[DnsCacheResolver | DnsCacheTransparent | DnsCacheValidatingResolver]:
+        """cache."""
+
 class DnsCacheRecordsMsg(Object):
     """ltm/dns/cache/records/msg.
 
@@ -1385,7 +1908,12 @@ class DnsCacheRecordsMsg(Object):
     """
 
     @property
-    def cache(self) -> str | None:
+    def links(self) -> DnsCacheRecordsMsgLinks:
+        """Each link of the object with its state."""
+    @property
+    def cache(
+        self,
+    ) -> DnsCacheResolver | DnsCacheTransparent | DnsCacheValidatingResolver | None:
         """cache."""
     @property
     def qname(self) -> str | None:
@@ -1400,6 +1928,15 @@ class DnsCacheRecordsMsg(Object):
     def tmm(self) -> int | None:
         """tmm. Default: ``-1``. The device sets it."""
 
+class DnsCacheRecordsNameserverLinks(ObjectLinks):
+    """The state of each link of a ``ltm/dns/cache/records/nameserver``."""
+
+    @property
+    def cache(
+        self,
+    ) -> Link[DnsCacheResolver | DnsCacheTransparent | DnsCacheValidatingResolver]:
+        """cache."""
+
 class DnsCacheRecordsNameserver(Object):
     """ltm/dns/cache/records/nameserver.
 
@@ -1407,10 +1944,15 @@ class DnsCacheRecordsNameserver(Object):
     """
 
     @property
-    def address(self) -> str | None:
+    def links(self) -> DnsCacheRecordsNameserverLinks:
+        """Each link of the object with its state."""
+    @property
+    def address(self) -> addresses.Address | None:
         """address."""
     @property
-    def cache(self) -> str | None:
+    def cache(
+        self,
+    ) -> DnsCacheResolver | DnsCacheTransparent | DnsCacheValidatingResolver | None:
         """cache."""
     @property
     def has_edns(self) -> str | None:
@@ -1434,6 +1976,15 @@ class DnsCacheRecordsNameserver(Object):
     def zone_name(self) -> str | None:
         """zone-name."""
 
+class DnsCacheRecordsRrsetLinks(ObjectLinks):
+    """The state of each link of a ``ltm/dns/cache/records/rrset``."""
+
+    @property
+    def cache(
+        self,
+    ) -> Link[DnsCacheResolver | DnsCacheTransparent | DnsCacheValidatingResolver]:
+        """cache."""
+
 class DnsCacheRecordsRrset(Object):
     """ltm/dns/cache/records/rrset.
 
@@ -1441,7 +1992,12 @@ class DnsCacheRecordsRrset(Object):
     """
 
     @property
-    def cache(self) -> str | None:
+    def links(self) -> DnsCacheRecordsRrsetLinks:
+        """Each link of the object with its state."""
+    @property
+    def cache(
+        self,
+    ) -> DnsCacheResolver | DnsCacheTransparent | DnsCacheValidatingResolver | None:
         """cache."""
     @property
     def tm_class(self) -> str | None:
@@ -1462,6 +2018,25 @@ class DnsCacheRecordsRrset(Object):
     def type(self) -> str | None:
         """type."""
 
+class DnsCacheResolverRrsetRotate(Word):
+    """The words of ``DnsCacheResolver.rrset_rotate``."""
+
+    NONE = "none"
+    QUERY_ID = "query-id"
+
+class DnsCacheResolverLinks(ObjectLinks):
+    """The state of each link of a ``ltm/dns/cache/resolver``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def route_domain(self) -> Link[_net.RouteDomain]:
+        """route-domain."""
+
 class DnsCacheResolver(Object):
     """ltm/dns/cache/resolver.
 
@@ -1469,13 +2044,16 @@ class DnsCacheResolver(Object):
     """
 
     @property
+    def links(self) -> DnsCacheResolverLinks:
+        """Each link of the object with its state."""
+    @property
     def allowed_query_time(self) -> int | None:
         """allowed-query-time. Default: ``200``."""
     @property
-    def answer_default_zones(self) -> str | None:
+    def answer_default_zones(self) -> bool | None:
         """answer-default-zones. Default: ``no``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -1484,7 +2062,7 @@ class DnsCacheResolver(Object):
     def idx(self) -> int | None:
         """idx. Default: ``0``."""
     @property
-    def local_zones(self) -> str | None:
+    def local_zones(self) -> tuple[str, ...] | None:
         """local-zones."""
     @property
     def max_concurrent_queries(self) -> int | None:
@@ -1502,22 +2080,22 @@ class DnsCacheResolver(Object):
     def nameserver_cache_count(self) -> int | None:
         """nameserver-cache-count. Default: ``16536``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def randomize_query_name_case(self) -> str | None:
+    def randomize_query_name_case(self) -> bool | None:
         """randomize-query-name-case. Default: ``yes``."""
     @property
-    def root_hints(self) -> str | None:
+    def root_hints(self) -> tuple[addresses.Address | str, ...] | None:
         """root-hints."""
     @property
-    def route_domain(self) -> str | None:
+    def route_domain(self) -> _net.RouteDomain | None:
         """route-domain."""
     @property
     def rrset_cache_size(self) -> int | None:
         """rrset-cache-size. Default: ``10485760``."""
     @property
-    def rrset_rotate(self) -> str | None:
+    def rrset_rotate(self) -> DnsCacheResolverRrsetRotate | None:
         """rrset-rotate. Default: ``none``."""
     @property
     def type(self) -> str | None:
@@ -1526,17 +2104,48 @@ class DnsCacheResolver(Object):
     def unwanted_query_reply_threshold(self) -> int | None:
         """unwanted-query-reply-threshold. Default: ``0``."""
     @property
-    def use_ipv4(self) -> str | None:
+    def use_ipv4(self) -> bool | None:
         """use-ipv4. Default: ``yes``."""
     @property
-    def use_ipv6(self) -> str | None:
+    def use_ipv6(self) -> bool | None:
         """use-ipv6. Default: ``yes``."""
     @property
-    def use_tcp(self) -> str | None:
+    def use_tcp(self) -> bool | None:
         """use-tcp. Default: ``yes``."""
     @property
-    def use_udp(self) -> str | None:
+    def use_udp(self) -> bool | None:
         """use-udp. Default: ``yes``."""
+    @property
+    def nameserver_min_rtt(self) -> int | None:
+        """nameserver-min-rtt. Default: ``50``."""
+    @property
+    def nameserver_ttl(self) -> int | None:
+        """nameserver-ttl. Default: ``900``."""
+    @property
+    def outbound_msg_retry(self) -> int | None:
+        """outbound-msg-retry. Default: ``5``."""
+    @property
+    def prefetch(self) -> bool | None:
+        """prefetch. Default: ``no``."""
+    @property
+    def qname_minimisation(self) -> str | None:
+        """qname-minimisation. Default: ``no``."""
+
+class DnsCacheTransparentRrsetRotate(Word):
+    """The words of ``DnsCacheTransparent.rrset_rotate``."""
+
+    NONE = "none"
+    QUERY_ID = "query-id"
+
+class DnsCacheTransparentLinks(ObjectLinks):
+    """The state of each link of a ``ltm/dns/cache/transparent``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class DnsCacheTransparent(Object):
     """ltm/dns/cache/transparent.
@@ -1545,32 +2154,57 @@ class DnsCacheTransparent(Object):
     """
 
     @property
-    def answer_default_zones(self) -> str | None:
+    def links(self) -> DnsCacheTransparentLinks:
+        """Each link of the object with its state."""
+    @property
+    def answer_default_zones(self) -> bool | None:
         """answer-default-zones. Default: ``no``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def idx(self) -> int | None:
         """idx. Default: ``0``."""
     @property
-    def local_zones(self) -> str | None:
+    def local_zones(self) -> tuple[str, ...] | None:
         """local-zones."""
     @property
     def msg_cache_size(self) -> int | None:
         """msg-cache-size. Default: ``1048576``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def rrset_cache_size(self) -> int | None:
         """rrset-cache-size. Default: ``10485760``."""
     @property
-    def rrset_rotate(self) -> str | None:
+    def rrset_rotate(self) -> DnsCacheTransparentRrsetRotate | None:
         """rrset-rotate. Default: ``none``."""
     @property
     def type(self) -> str | None:
         """type. Default: ``cache-resolver``."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class DnsCacheValidatingResolverRrsetRotate(Word):
+    """The words of ``DnsCacheValidatingResolver.rrset_rotate``."""
+
+    NONE = "none"
+    QUERY_ID = "query-id"
+
+class DnsCacheValidatingResolverLinks(ObjectLinks):
+    """The state of each link of a ``ltm/dns/cache/validating-resolver``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def route_domain(self) -> Link[_net.RouteDomain]:
+        """route-domain."""
 
 class DnsCacheValidatingResolver(Object):
     """ltm/dns/cache/validating-resolver.
@@ -1579,28 +2213,31 @@ class DnsCacheValidatingResolver(Object):
     """
 
     @property
+    def links(self) -> DnsCacheValidatingResolverLinks:
+        """Each link of the object with its state."""
+    @property
     def allowed_query_time(self) -> int | None:
         """allowed-query-time. Default: ``200``."""
     @property
-    def answer_default_zones(self) -> str | None:
+    def answer_default_zones(self) -> bool | None:
         """answer-default-zones. Default: ``no``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def dlv_anchors(self) -> str | None:
+    def dlv_anchors(self) -> tuple[str, ...] | None:
         """dlv-anchors."""
     @property
     def idx(self) -> int | None:
         """idx. Default: ``0``."""
     @property
-    def ignore_cd(self) -> str | None:
+    def ignore_cd(self) -> bool | None:
         """ignore-cd. Default: ``no``."""
     @property
     def key_cache_size(self) -> int | None:
         """key-cache-size. Default: ``1048576``."""
     @property
-    def local_zones(self) -> str | None:
+    def local_zones(self) -> tuple[str, ...] | None:
         """local-zones."""
     @property
     def max_concurrent_queries(self) -> int | None:
@@ -1618,28 +2255,28 @@ class DnsCacheValidatingResolver(Object):
     def nameserver_cache_count(self) -> int | None:
         """nameserver-cache-count. Default: ``16536``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def prefetch_key(self) -> str | None:
+    def prefetch_key(self) -> bool | None:
         """prefetch-key. Default: ``yes``."""
     @property
-    def randomize_query_name_case(self) -> str | None:
+    def randomize_query_name_case(self) -> bool | None:
         """randomize-query-name-case. Default: ``yes``."""
     @property
-    def root_hints(self) -> str | None:
+    def root_hints(self) -> tuple[addresses.Address | str, ...] | None:
         """root-hints."""
     @property
-    def route_domain(self) -> str | None:
+    def route_domain(self) -> _net.RouteDomain | None:
         """route-domain."""
     @property
     def rrset_cache_size(self) -> int | None:
         """rrset-cache-size. Default: ``10485760``."""
     @property
-    def rrset_rotate(self) -> str | None:
+    def rrset_rotate(self) -> DnsCacheValidatingResolverRrsetRotate | None:
         """rrset-rotate. Default: ``none``."""
     @property
-    def trust_anchors(self) -> str | None:
+    def trust_anchors(self) -> tuple[str, ...] | None:
         """trust-anchors."""
     @property
     def type(self) -> str | None:
@@ -1648,23 +2285,76 @@ class DnsCacheValidatingResolver(Object):
     def unwanted_query_reply_threshold(self) -> int | None:
         """unwanted-query-reply-threshold. Default: ``0``."""
     @property
-    def use_ipv4(self) -> str | None:
+    def use_ipv4(self) -> bool | None:
         """use-ipv4. Default: ``yes``."""
     @property
-    def use_ipv6(self) -> str | None:
+    def use_ipv6(self) -> bool | None:
         """use-ipv6. Default: ``yes``."""
     @property
-    def use_tcp(self) -> str | None:
+    def use_tcp(self) -> bool | None:
         """use-tcp. Default: ``yes``."""
     @property
-    def use_udp(self) -> str | None:
+    def use_udp(self) -> bool | None:
         """use-udp. Default: ``yes``."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def nameserver_min_rtt(self) -> int | None:
+        """nameserver-min-rtt. Default: ``50``."""
+    @property
+    def nameserver_ttl(self) -> int | None:
+        """nameserver-ttl. Default: ``900``."""
+    @property
+    def outbound_msg_retry(self) -> int | None:
+        """outbound-msg-retry. Default: ``5``."""
+    @property
+    def prefetch(self) -> bool | None:
+        """prefetch. Default: ``no``."""
+    @property
+    def qname_minimisation(self) -> str | None:
+        """qname-minimisation. Default: ``no``."""
 
 class DnsDnsExpressDb(Object):
     """ltm/dns/dns-express-db.
 
     Kind ``ltm/dns/dns-express-db``. Access: refer.
     """
+
+class DnsDnssecKeyAlgorithm(Word):
+    """The words of ``DnsDnssecKey.algorithm``."""
+
+    RSASHA1 = "rsasha1"
+    RSASHA256 = "rsasha256"
+    RSASHA512 = "rsasha512"
+    ECDSAP256SHA256 = "ecdsap256sha256"
+    ECDSAP384SHA384 = "ecdsap384sha384"
+
+class DnsDnssecKeyKeyType(Word):
+    """The words of ``DnsDnssecKey.key_type``."""
+
+    KSK = "ksk"
+    ZSK = "zsk"
+
+class DnsDnssecKeyUseFips(Word):
+    """The words of ``DnsDnssecKey.use_fips``."""
+
+    EXTERNAL = "external"
+    INTERNAL = "internal"
+    NONE = "none"
+
+class DnsDnssecKeyLinks(ObjectLinks):
+    """The state of each link of a ``ltm/dns/dnssec/key``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def certificate_file(self) -> Link[_sys.FileSslCert]:
+        """certificate-file."""
+    @property
+    def key_file(self) -> Link[_sys.FileSslKey]:
+        """key-file."""
 
 class DnsDnssecKey(Object):
     """ltm/dns/dnssec/key.
@@ -1673,16 +2363,19 @@ class DnsDnssecKey(Object):
     """
 
     @property
-    def algorithm(self) -> str | None:
+    def links(self) -> DnsDnssecKeyLinks:
+        """Each link of the object with its state."""
+    @property
+    def algorithm(self) -> DnsDnssecKeyAlgorithm | None:
         """algorithm. Default: ``rsasha1``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def bit_width(self) -> int | None:
         """bit-width. Default: ``1024``."""
     @property
-    def certificate_file(self) -> str | None:
+    def certificate_file(self) -> _sys.FileSslCert | None:
         """certificate-file."""
     @property
     def description(self) -> str | None:
@@ -1694,36 +2387,53 @@ class DnsDnssecKey(Object):
     def enabled(self) -> bool | None:
         """enabled. Default: ``true``."""
     @property
-    def expiration_period(self) -> str | None:
+    def expiration_period(self) -> int | None:
         """expiration-period. Default: ``0``."""
     @property
-    def key_file(self) -> str | None:
+    def key_file(self) -> _sys.FileSslKey | None:
         """key-file."""
     @property
-    def key_type(self) -> str | None:
+    def key_type(self) -> DnsDnssecKeyKeyType | None:
         """key-type. Default: ``zsk``."""
     @property
-    def rollover_period(self) -> str | None:
+    def rollover_period(self) -> int | None:
         """rollover-period. Default: ``0``."""
     @property
-    def signature_pub_period(self) -> str | None:
+    def signature_pub_period(self) -> int | None:
         """signature-pub-period. Default: ``403200``."""
     @property
-    def signature_valid_period(self) -> str | None:
+    def signature_valid_period(self) -> int | None:
         """signature-valid-period. Default: ``604800``."""
     @property
     def ttl(self) -> int | None:
         """ttl. Default: ``86400``."""
     @property
-    def use_fips(self) -> str | None:
+    def use_fips(self) -> DnsDnssecKeyUseFips | None:
         """use-fips. Default: ``none``."""
     @property
     def tm_generation(self) -> str | None:
         """tm-generation."""
 
+class DnsDnssecZoneDsAlgorithm(Word):
+    """The words of ``DnsDnssecZone.ds_algorithm``."""
+
+    SHA1 = "sha1"
+    SHA256 = "sha256"
+    SHA384 = "sha384"
+
+class DnsDnssecZoneDsAlgorithms(Word):
+    """The words of ``DnsDnssecZone.ds_algorithms``."""
+
+    SHA1 = "sha1"
+    SHA256 = "sha256"
+    SHA384 = "sha384"
+
 class DnsDnssecZoneLinks(ObjectLinks):
     """The state of each link of a ``ltm/dns/dnssec/zone``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
     @property
     def keys(self) -> tuple[Link[DnsDnssecKey], ...]:
         """keys."""
@@ -1738,7 +2448,7 @@ class DnsDnssecZone(Object):
     def links(self) -> DnsDnssecZoneLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -1747,13 +2457,13 @@ class DnsDnssecZone(Object):
     def disabled(self) -> bool | None:
         """disabled. Default: ``true``."""
     @property
-    def ds_algorithm(self) -> str | None:
+    def ds_algorithm(self) -> DnsDnssecZoneDsAlgorithm | None:
         """ds-algorithm. Default: ``sha1``."""
     @property
     def enabled(self) -> bool | None:
         """enabled. Default: ``true``."""
     @property
-    def indicate_authenticated(self) -> str | None:
+    def indicate_authenticated(self) -> bool | None:
         """indicate-authenticated. Default: ``disabled``."""
     @property
     def nsec3_algorithm(self) -> str | None:
@@ -1773,24 +2483,117 @@ class DnsDnssecZone(Object):
     @property
     def keys(self) -> Links[DnsDnssecKey]:
         """keys."""
+    @property
+    def ds_algorithms(self) -> tuple[DnsDnssecZoneDsAlgorithms, ...] | None:
+        """ds-algorithms."""
+    @property
+    def external_delegations(self) -> Mapping[str, DnsDnssecZoneExternalDelegation]:
+        """external-delegations."""
+    @property
+    def nsec3_salt(self) -> str | None:
+        """nsec3-salt. Default: ``enabled``."""
+    @property
+    def publish_cds_cdnskey(self) -> bool | None:
+        """publish-cds-cdnskey. Default: ``disabled``."""
+    @property
+    def secure_delegations(self) -> tuple[str, ...] | None:
+        """secure-delegations."""
 
 class DnsDnssecZoneExternalDelegation(Object):
     """ltm/dns/dnssec/zone/external-delegations.
 
-    Kind ``ltm/dns/dnssec/zone/external-delegations``. Access: refer.
+    Kind ``ltm/dns/dnssec/zone/external-delegations``. Access: read.
     """
+
+    @property
+    def ds_records(self) -> tuple[str, ...] | None:
+        """ds-records."""
+    @property
+    def secure(self) -> bool | None:
+        """secure."""
+
+class DnsHpkeKeyLinks(ObjectLinks):
+    """The state of each link of a ``ltm/dns/hpke/key``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def profile(self) -> Link[DnsHpkeProfile]:
+        """profile."""
 
 class DnsHpkeKey(Object):
     """ltm/dns/hpke/key.
 
-    Kind ``ltm/dns/hpke/key``. Access: refer.
+    Kind ``ltm/dns/hpke/key``. Access: read.
     """
+
+    @property
+    def links(self) -> DnsHpkeKeyLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def profile(self) -> DnsHpkeProfile | None:
+        """profile."""
+
+class DnsHpkeProfileLinks(ObjectLinks):
+    """The state of each link of a ``ltm/dns/hpke/profile``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class DnsHpkeProfile(Object):
     """ltm/dns/hpke/profile.
 
-    Kind ``ltm/dns/hpke/profile``. Access: refer.
+    Kind ``ltm/dns/hpke/profile``. Access: read.
     """
+
+    @property
+    def links(self) -> DnsHpkeProfileLinks:
+        """Each link of the object with its state."""
+    @property
+    def aead(self) -> str | None:
+        """aead. Default: ``aes128gcm``."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def expiration_period(self) -> int | None:
+        """expiration-period. Default: ``0``."""
+    @property
+    def kdf(self) -> str | None:
+        """kdf. Default: ``hkdfsha256``."""
+    @property
+    def kem(self) -> str | None:
+        """kem. Default: ``x25519``."""
+    @property
+    def rollover_period(self) -> int | None:
+        """rollover-period. Default: ``0``."""
+
+class DnsNameserverLinks(ObjectLinks):
+    """The state of each link of a ``ltm/dns/nameserver``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def route_domain(self) -> Link[_net.RouteDomain]:
+        """route-domain."""
+    @property
+    def tsig_key(self) -> Link[DnsTsigKey]:
+        """tsig-key."""
 
 class DnsNameserver(Object):
     """ltm/dns/nameserver.
@@ -1799,23 +2602,46 @@ class DnsNameserver(Object):
     """
 
     @property
-    def address(self) -> str | None:
+    def links(self) -> DnsNameserverLinks:
+        """Each link of the object with its state."""
+    @property
+    def address(self) -> addresses.Address | None:
         """address. Default: ``127.0.0.1``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def port(self) -> int | None:
         """port. Default: ``53``."""
     @property
-    def route_domain(self) -> str | None:
+    def route_domain(self) -> _net.RouteDomain | None:
         """route-domain."""
     @property
-    def tsig_key(self) -> str | None:
+    def tsig_key(self) -> DnsTsigKey | None:
         """tsig-key."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class DnsTsigKeyAlgorithm(Word):
+    """The words of ``DnsTsigKey.algorithm``."""
+
+    HMACMD5 = "hmacmd5"
+    HMACSHA1 = "hmacsha1"
+    HMACSHA256 = "hmacsha256"
+
+class DnsTsigKeyLinks(ObjectLinks):
+    """The state of each link of a ``ltm/dns/tsig-key``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class DnsTsigKey(Object):
     """ltm/dns/tsig-key.
@@ -1824,21 +2650,46 @@ class DnsTsigKey(Object):
     """
 
     @property
-    def algorithm(self) -> str | None:
+    def links(self) -> DnsTsigKeyLinks:
+        """Each link of the object with its state."""
+    @property
+    def algorithm(self) -> DnsTsigKeyAlgorithm | None:
         """algorithm. Default: ``hmacmd5``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def secret(self) -> str | None:
         """secret."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class DnsZoneDnsExpressNotifyAction(Word):
+    """The words of ``DnsZone.dns_express_notify_action``."""
+
+    CONSUME = "consume"
+    BYPASS = "bypass"
+    REPEAT = "repeat"
 
 class DnsZoneLinks(ObjectLinks):
     """The state of each link of a ``ltm/dns/zone``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def dns_express_server(self) -> Link[DnsNameserver]:
+        """dns-express-server."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def server_tsig_key(self) -> Link[DnsTsigKey]:
+        """server-tsig-key."""
     @property
     def transfer_clients(self) -> tuple[Link[DnsNameserver], ...]:
         """transfer-clients."""
@@ -1853,35 +2704,48 @@ class DnsZone(Object):
     def links(self) -> DnsZoneLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def dns_express_allow_notify(self) -> str | None:
+    def dns_express_allow_notify(self) -> tuple[addresses.Address | str, ...] | None:
         """dns-express-allow-notify."""
     @property
-    def dns_express_enabled(self) -> str | None:
+    def dns_express_enabled(self) -> bool | None:
         """dns-express-enabled. Default: ``yes``."""
     @property
-    def dns_express_notify_action(self) -> str | None:
+    def dns_express_notify_action(self) -> DnsZoneDnsExpressNotifyAction | None:
         """dns-express-notify-action. Default: ``consume``."""
     @property
-    def dns_express_notify_tsig_verify(self) -> str | None:
+    def dns_express_notify_tsig_verify(self) -> bool | None:
         """dns-express-notify-tsig-verify. Default: ``yes``."""
     @property
-    def dns_express_server(self) -> str | None:
+    def dns_express_server(self) -> DnsNameserver | None:
         """dns-express-server."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def response_policy(self) -> str | None:
+    def response_policy(self) -> bool | None:
         """response-policy. Default: ``no``."""
     @property
-    def server_tsig_key(self) -> str | None:
+    def server_tsig_key(self) -> DnsTsigKey | None:
         """server-tsig-key."""
     @property
     def transfer_clients(self) -> Links[DnsNameserver]:
         """transfer-clients."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class EvictionPolicyLinks(ObjectLinks):
+    """The state of each link of a ``ltm/eviction-policy``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class EvictionPolicy(Object):
     """ltm/eviction-policy.
@@ -1890,7 +2754,10 @@ class EvictionPolicy(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> EvictionPolicyLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -1902,7 +2769,7 @@ class EvictionPolicy(Object):
     def low_water(self) -> int | None:
         """low-water. Default: ``85``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
 
 class GlobalSettingsConnectionLinks(ObjectLinks):
@@ -1928,26 +2795,33 @@ class GlobalSettingsConnection(Object):
     def adaptive_reaper_lowater(self) -> int | None:
         """adaptive-reaper-lowater."""
     @property
-    def auto_last_hop(self) -> str | None:
+    def auto_last_hop(self) -> bool | None:
         """auto-last-hop."""
     @property
-    def default_vs_syn_challenge_threshold(self) -> str | None:
+    def default_vs_syn_challenge_threshold(self) -> int | str | None:
         """default-vs-syn-challenge-threshold."""
     @property
     def global_flow_eviction_policy(self) -> EvictionPolicy | None:
         """global-flow-eviction-policy."""
     @property
-    def global_syn_challenge_threshold(self) -> str | None:
+    def global_syn_challenge_threshold(self) -> int | str | None:
         """global-syn-challenge-threshold."""
     @property
     def syncookies_threshold(self) -> int | None:
         """syncookies-threshold."""
     @property
-    def vlan_keyed_conn(self) -> str | None:
+    def vlan_keyed_conn(self) -> bool | None:
         """vlan-keyed-conn."""
     @property
-    def vlan_syn_cookie(self) -> str | None:
+    def vlan_syn_cookie(self) -> bool | None:
         """vlan-syn-cookie."""
+
+class GlobalSettingsGeneralShareSingleMac(Word):
+    """The words of ``GlobalSettingsGeneral.share_single_mac``."""
+
+    UNIQUE = "unique"
+    GLOBAL = "global"
+    VMW_COMPAT = "vmw-compat"
 
 class GlobalSettingsGeneral(Object):
     """ltm/global-settings/general.
@@ -1962,23 +2836,27 @@ class GlobalSettingsGeneral(Object):
     def l2_cache_timeout(self) -> int | None:
         """l2-cache-timeout."""
     @property
-    def maintenance_mode(self) -> str | None:
+    def maintenance_mode(self) -> bool | None:
         """maintenance-mode."""
     @property
-    def share_single_mac(self) -> str | None:
+    def share_single_mac(self) -> GlobalSettingsGeneralShareSingleMac | None:
         """share-single-mac."""
     @property
-    def snat_packet_forward(self) -> str | None:
+    def snat_packet_forward(self) -> bool | None:
         """snat-packet-forward."""
     @property
-    def mgmt_auto_last_hop(self) -> str | None:
-        """mgmt-auto-last-hop."""
+    def mgmt_auto_last_hop(self) -> bool | None:
+        """mgmt-auto-last-hop. Default: ``enabled``."""
 
 class GlobalSettingsRule(Object):
     """ltm/global-settings/rule.
 
-    Kind ``ltm/global-settings/rule``. Access: refer.
+    Kind ``ltm/global-settings/rule``. Access: read.
     """
+
+    @property
+    def rule_aborted_log_ratio(self) -> int | None:
+        """rule-aborted-log-ratio. Default: ``1``."""
 
 class GlobalSettingsTrafficControl(Object):
     """ltm/global-settings/traffic-control.
@@ -1987,16 +2865,16 @@ class GlobalSettingsTrafficControl(Object):
     """
 
     @property
-    def accept_ip_options(self) -> str | None:
+    def accept_ip_options(self) -> bool | None:
         """accept-ip-options."""
     @property
-    def accept_ip_source_route(self) -> str | None:
+    def accept_ip_source_route(self) -> bool | None:
         """accept-ip-source-route."""
     @property
-    def allow_ip_source_route(self) -> str | None:
+    def allow_ip_source_route(self) -> bool | None:
         """allow-ip-source-route."""
     @property
-    def continue_matching(self) -> str | None:
+    def continue_matching(self) -> bool | None:
         """continue-matching."""
     @property
     def max_icmp_rate(self) -> int | None:
@@ -2011,7 +2889,7 @@ class GlobalSettingsTrafficControl(Object):
     def min_path_mtu(self) -> int | None:
         """min-path-mtu."""
     @property
-    def path_mtu_discovery(self) -> str | None:
+    def path_mtu_discovery(self) -> bool | None:
         """path-mtu-discovery."""
     @property
     def port_find_linear(self) -> int | None:
@@ -2026,11 +2904,21 @@ class GlobalSettingsTrafficControl(Object):
     def port_find_threshold_trigger(self) -> int | None:
         """port-find-threshold-trigger."""
     @property
-    def port_find_threshold_warning(self) -> str | None:
+    def port_find_threshold_warning(self) -> bool | None:
         """port-find-threshold-warning."""
     @property
-    def reject_unmatched(self) -> str | None:
+    def reject_unmatched(self) -> bool | None:
         """reject-unmatched."""
+
+class HtmlRuleCommentRaiseEventLinks(ObjectLinks):
+    """The state of each link of a ``ltm/html-rule/comment-raise-event``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class HtmlRuleCommentRaiseEvent(Object):
     """ltm/html-rule/comment-raise-event.
@@ -2039,13 +2927,26 @@ class HtmlRuleCommentRaiseEvent(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> HtmlRuleCommentRaiseEventLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class HtmlRuleCommentRemoveLinks(ObjectLinks):
+    """The state of each link of a ``ltm/html-rule/comment-remove``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class HtmlRuleCommentRemove(Object):
@@ -2055,13 +2956,26 @@ class HtmlRuleCommentRemove(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> HtmlRuleCommentRemoveLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class HtmlRuleTagAppendHtmlLinks(ObjectLinks):
+    """The state of each link of a ``ltm/html-rule/tag-append-html``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class HtmlRuleTagAppendHtml(Object):
@@ -2071,13 +2985,26 @@ class HtmlRuleTagAppendHtml(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> HtmlRuleTagAppendHtmlLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class HtmlRuleTagPrependHtmlLinks(ObjectLinks):
+    """The state of each link of a ``ltm/html-rule/tag-prepend-html``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class HtmlRuleTagPrependHtml(Object):
@@ -2087,13 +3014,26 @@ class HtmlRuleTagPrependHtml(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> HtmlRuleTagPrependHtmlLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class HtmlRuleTagRaiseEventLinks(ObjectLinks):
+    """The state of each link of a ``ltm/html-rule/tag-raise-event``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class HtmlRuleTagRaiseEvent(Object):
@@ -2103,13 +3043,26 @@ class HtmlRuleTagRaiseEvent(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> HtmlRuleTagRaiseEventLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class HtmlRuleTagRemoveLinks(ObjectLinks):
+    """The state of each link of a ``ltm/html-rule/tag-remove``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class HtmlRuleTagRemove(Object):
@@ -2119,13 +3072,26 @@ class HtmlRuleTagRemove(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> HtmlRuleTagRemoveLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class HtmlRuleTagRemoveAttributeLinks(ObjectLinks):
+    """The state of each link of a ``ltm/html-rule/tag-remove-attribute``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class HtmlRuleTagRemoveAttribute(Object):
@@ -2135,13 +3101,29 @@ class HtmlRuleTagRemoveAttribute(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> HtmlRuleTagRemoveAttributeLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class IfileLinks(ObjectLinks):
+    """The state of each link of a ``ltm/ifile``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def file_name(self) -> Link[_sys.FileIfile]:
+        """file-name."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class Ifile(Object):
@@ -2151,16 +3133,19 @@ class Ifile(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> IfileLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def file_name(self) -> str | None:
+    def file_name(self) -> _sys.FileIfile | None:
         """file-name."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
 
 class IruleCmd(Object):
@@ -2187,6 +3172,19 @@ class IruleNs(Object):
     Kind ``ltm/irule/ns``. Access: refer.
     """
 
+class LsnLogProfileLinks(ObjectLinks):
+    """The state of each link of a ``ltm/lsn-log-profile``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[LsnLogProfile]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class LsnLogProfile(Object):
     """ltm/lsn-log-profile.
 
@@ -2194,26 +3192,60 @@ class LsnLogProfile(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> LsnLogProfileLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def csv_format(self) -> str | None:
+    def csv_format(self) -> bool | None:
         """csv-format. Default: ``disabled``."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> LsnLogProfile | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+    @property
+    def subscriber_id(self) -> bool | None:
+        """subscriber-id."""
+
+class LsnPoolInboundConnections(Word):
+    """The words of ``LsnPool.inbound_connections``."""
+
+    AUTOMATIC = "automatic"
+    EXPLICIT = "explicit"
+    DISABLED = "disabled"
+
+class LsnPoolMode(Word):
+    """The words of ``LsnPool.mode``."""
+
+    DETERMINISTIC = "deterministic"
+    NAPT = "napt"
+    PBA = "pba"
 
 class LsnPoolLinks(ObjectLinks):
     """The state of each link of a ``ltm/lsn-pool``."""
 
     @property
-    def egress_interfaces(self) -> tuple[Link[_net.TunnelsTunnel], ...]:
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def log_profile(self) -> Link[LsnLogProfile]:
+        """log-profile."""
+    @property
+    def log_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """log-publisher."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def egress_interfaces(
+        self,
+    ) -> tuple[Link[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup], ...]:
         """egress-interfaces."""
 
 class LsnPool(Object):
@@ -2226,7 +3258,7 @@ class LsnPool(Object):
     def links(self) -> LsnPoolLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def client_connection_limit(self) -> int | None:
@@ -2241,44 +3273,108 @@ class LsnPool(Object):
     def egress_interfaces_enabled(self) -> bool | None:
         """egress-interfaces-enabled. Default: ``false``."""
     @property
-    def hairpin_mode(self) -> str | None:
+    def hairpin_mode(self) -> bool | None:
         """hairpin-mode. Default: ``disabled``."""
     @property
-    def icmp_echo(self) -> str | None:
+    def icmp_echo(self) -> bool | None:
         """icmp-echo. Default: ``disabled``."""
     @property
-    def inbound_connections(self) -> str | None:
+    def inbound_connections(self) -> LsnPoolInboundConnections | None:
         """inbound-connections. Default: ``disabled``."""
     @property
-    def log_profile(self) -> str | None:
+    def log_profile(self) -> LsnLogProfile | None:
         """log-profile."""
     @property
-    def log_publisher(self) -> str | None:
+    def log_publisher(self) -> _sys.LogConfigPublisher | None:
         """log-publisher."""
     @property
-    def mode(self) -> str | None:
+    def mode(self) -> LsnPoolMode | None:
         """mode. Default: ``napt``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def route_advertisement(self) -> str | None:
+    def route_advertisement(self) -> bool | None:
         """route-advertisement. Default: ``disabled``."""
     @property
-    def translation_port_range(self) -> str | None:
+    def translation_port_range(self) -> int | None:
         """translation-port-range."""
     @property
     def undefined(self) -> str | None:
         """undefined."""
     @property
-    def egress_interfaces(self) -> Links[_net.TunnelsTunnel]:
+    def egress_interfaces(
+        self,
+    ) -> Links[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup]:
         """egress-interfaces."""
+    @property
+    def backup_members(self) -> tuple[addresses.Network | str, ...] | None:
+        """backup-members."""
+    @property
+    def members(self) -> tuple[addresses.Network | str, ...] | None:
+        """members."""
+
+class MessageRoutingDiameterPeerConnectionMode(Word):
+    """The words of ``MessageRoutingDiameterPeer.connection_mode``."""
+
+    PER_PEER = "per-peer"
+    PER_BLADE = "per-blade"
+    PER_TMM = "per-tmm"
+    PER_CLIENT = "per-client"
+    PER_CLIENT_PER_BLADE = "per-client-per-blade"
+    PER_CLIENT_PER_TMM = "per-client-per-tmm"
+    PER_PEER_ALTERNATE_TMM = "per-peer-alternate-tmm"
+    PER_CLIENT_ALTERNATE_TMM = "per-client-alternate-tmm"
+
+class MessageRoutingDiameterPeerLinks(ObjectLinks):
+    """The state of each link of a ``ltm/message-routing/diameter/peer``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def pool(self) -> Link[Pool]:
+        """pool."""
+    @property
+    def transport_config(self) -> Link[MessageRoutingDiameterTransportConfig]:
+        """transport-config."""
 
 class MessageRoutingDiameterPeer(Object):
     """ltm/message-routing/diameter/peer.
 
-    Kind ``ltm/message-routing/diameter/peer``. Access: refer.
+    Kind ``ltm/message-routing/diameter/peer``. Access: read.
     """
+
+    @property
+    def links(self) -> MessageRoutingDiameterPeerLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def auto_initialization(self) -> bool | None:
+        """auto-initialization. Default: ``disabled``."""
+    @property
+    def auto_initialization_interval(self) -> int | None:
+        """auto-initialization-interval. Default: ``5000``."""
+    @property
+    def connection_mode(self) -> MessageRoutingDiameterPeerConnectionMode | None:
+        """connection-mode. Default: ``per-peer``."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def number_connections(self) -> int | None:
+        """number-connections. Default: ``1``."""
+    @property
+    def pool(self) -> Pool | None:
+        """pool."""
+    @property
+    def ratio(self) -> int | None:
+        """ratio. Default: ``1``."""
+    @property
+    def transport_config(self) -> MessageRoutingDiameterTransportConfig | None:
+        """transport-config."""
 
 class MessageRoutingDiameterPmbrStatsRouter(Object):
     """ltm/message-routing/diameter/pmbr-stats/router.
@@ -2296,6 +3392,15 @@ class MessageRoutingDiameterProfileRouterLinks(ObjectLinks):
     """The state of each link of a ``ltm/message-routing/diameter/profile/router``."""
 
     @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MessageRoutingDiameterProfileRouter]:
+        """defaults-from."""
+    @property
+    def routes(self) -> tuple[Link[MessageRoutingDiameterRoute], ...]:
+        """routes."""
+    @property
     def traffic_group(self) -> Link[_cm.TrafficGroup]:
         """traffic-group."""
 
@@ -2309,16 +3414,31 @@ class MessageRoutingDiameterProfileRouter(Object):
     def links(self) -> MessageRoutingDiameterProfileRouterLinks:
         """Each link of the object with its state."""
     @property
-    def associate_clientside_to_poolmember(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def associate_clientside_to_poolmember(self) -> bool | None:
         """associate-clientside-to-poolmember."""
     @property
-    def ignore_peer_port(self) -> str | None:
+    def defaults_from(self) -> MessageRoutingDiameterProfileRouter | None:
+        """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def dictionary_name(self) -> str | None:
+        """dictionary-name."""
+    @property
+    def ha_message_sweeper_interval(self) -> int | None:
+        """ha-message-sweeper-interval."""
+    @property
+    def ignore_peer_port(self) -> bool | None:
         """ignore-peer-port."""
     @property
     def inherited_traffic_group(self) -> str | None:
         """inherited-traffic-group."""
     @property
-    def irule_scope_message(self) -> str | None:
+    def irule_scope_message(self) -> bool | None:
         """irule-scope-message."""
     @property
     def max_pending_bytes(self) -> int | None:
@@ -2333,14 +3453,23 @@ class MessageRoutingDiameterProfileRouter(Object):
     def mirror(self) -> str | None:
         """mirror."""
     @property
+    def mirrored(self) -> bool | None:
+        """mirrored."""
+    @property
     def mirrored_message_sweeper_interval(self) -> int | None:
         """mirrored-message-sweeper-interval."""
     @property
     def pending_request_sweeper_interval(self) -> int | None:
         """pending-request-sweeper-interval."""
     @property
-    def per_peer_stats(self) -> str | None:
+    def per_peer_stats(self) -> bool | None:
         """per-peer-stats."""
+    @property
+    def routes(self) -> Links[MessageRoutingDiameterRoute]:
+        """routes."""
+    @property
+    def supported_applications(self) -> tuple[str, ...] | None:
+        """supported-applications."""
     @property
     def traffic_group(self) -> _cm.TrafficGroup | None:
         """traffic-group."""
@@ -2348,8 +3477,48 @@ class MessageRoutingDiameterProfileRouter(Object):
     def transaction_timeout(self) -> int | None:
         """transaction-timeout."""
     @property
-    def use_local_connection(self) -> str | None:
+    def use_local_connection(self) -> bool | None:
         """use-local-connection."""
+
+class MessageRoutingDiameterProfileSessionDisconnectPeerAction(Word):
+    """The words of ``MessageRoutingDiameterProfileSession.disconnect_peer_action``."""
+
+    DISABLE = "disable"
+    FORCE_OFFLINE = "force-offline"
+    NONE = "none"
+
+class MessageRoutingDiameterProfileSessionHostIpAddress(Word):
+    """The words of ``MessageRoutingDiameterProfileSession.host_ip_address``."""
+
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+    ANY6 = "any6"
+
+class MessageRoutingDiameterProfileSessionPersistType(Word):
+    """The words of ``MessageRoutingDiameterProfileSession.persist_type``."""
+
+    AVP = "avp"
+    CUSTOM = "custom"
+    NONE = "none"
+
+class MessageRoutingDiameterProfileSessionRetransmissionAction(Word):
+    """The words of ``MessageRoutingDiameterProfileSession.retransmission_action``."""
+
+    DISABLED = "disabled"
+    BUSY = "busy"
+    UNABLE = "unable"
+    RETRANSMIT = "retransmit"
+    RETRANSMIT_ALTERNATE = "retransmit-alternate"
+
+class MessageRoutingDiameterProfileSessionLinks(ObjectLinks):
+    """The state of each link of a ``ltm/message-routing/diameter/profile/session``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MessageRoutingDiameterProfileSession]:
+        """defaults-from."""
 
 class MessageRoutingDiameterProfileSession(Object):
     """ltm/message-routing/diameter/profile/session.
@@ -2358,8 +3527,14 @@ class MessageRoutingDiameterProfileSession(Object):
     """
 
     @property
+    def links(self) -> MessageRoutingDiameterProfileSessionLinks:
+        """Each link of the object with its state."""
+    @property
     def acct_application_id(self) -> int | None:
         """acct-application-id."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
     @property
     def array_acct_application_id(self) -> tuple[int | str, ...] | None:
         """array-acct-application-id."""
@@ -2373,16 +3548,30 @@ class MessageRoutingDiameterProfileSession(Object):
     def auth_application_id(self) -> int | None:
         """auth-application-id."""
     @property
-    def discard_unroutable(self) -> str | None:
+    def defaults_from(self) -> MessageRoutingDiameterProfileSession | None:
+        """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def dest_host_rewrite(self) -> str | None:
+        """dest-host-rewrite."""
+    @property
+    def dest_realm_rewrite(self) -> str | None:
+        """dest-realm-rewrite."""
+    @property
+    def discard_unroutable(self) -> bool | None:
         """discard-unroutable."""
     @property
-    def disconnect_peer_action(self) -> str | None:
+    def disconnect_peer_action(
+        self,
+    ) -> MessageRoutingDiameterProfileSessionDisconnectPeerAction | None:
         """disconnect-peer-action."""
     @property
-    def dynamic_route_insertion(self) -> str | None:
+    def dynamic_route_insertion(self) -> bool | None:
         """dynamic-route-insertion."""
     @property
-    def dynamic_route_lookup(self) -> str | None:
+    def dynamic_route_lookup(self) -> bool | None:
         """dynamic-route-lookup."""
     @property
     def dynamic_route_timeout(self) -> int | None:
@@ -2400,7 +3589,9 @@ class MessageRoutingDiameterProfileSession(Object):
     def handshake_timeout(self) -> int | None:
         """handshake-timeout."""
     @property
-    def host_ip_address(self) -> str | None:
+    def host_ip_address(
+        self,
+    ) -> MessageRoutingDiameterProfileSessionHostIpAddress | None:
         """host-ip-address."""
     @property
     def ingress_critical_message_rate_limit(self) -> int | None:
@@ -2409,7 +3600,7 @@ class MessageRoutingDiameterProfileSession(Object):
     def ingress_major_message_rate_limit(self) -> int | None:
         """ingress-major-message-rate-limit."""
     @property
-    def loop_detection(self) -> str | None:
+    def loop_detection(self) -> bool | None:
         """loop-detection."""
     @property
     def max_message_size(self) -> int | None:
@@ -2420,6 +3611,18 @@ class MessageRoutingDiameterProfileSession(Object):
     @property
     def max_watchdog_failures(self) -> int | None:
         """max-watchdog-failures."""
+    @property
+    def origin_host(self) -> str | None:
+        """origin-host."""
+    @property
+    def origin_host_rewrite(self) -> str | None:
+        """origin-host-rewrite."""
+    @property
+    def origin_realm(self) -> str | None:
+        """origin-realm."""
+    @property
+    def origin_realm_rewrite(self) -> str | None:
+        """origin-realm-rewrite."""
     @property
     def peer_delay_critical_limit(self) -> int | None:
         """peer-delay-critical-limit."""
@@ -2436,16 +3639,21 @@ class MessageRoutingDiameterProfileSession(Object):
     def persist_timeout(self) -> int | None:
         """persist-timeout."""
     @property
-    def persist_type(self) -> str | None:
+    def persist_type(self) -> MessageRoutingDiameterProfileSessionPersistType | None:
         """persist-type."""
     @property
-    def reset_on_timeout(self) -> str | None:
+    def product_name(self) -> str | None:
+        """product-name."""
+    @property
+    def reset_on_timeout(self) -> bool | None:
         """reset-on-timeout."""
     @property
-    def respond_unroutable(self) -> str | None:
+    def respond_unroutable(self) -> bool | None:
         """respond-unroutable."""
     @property
-    def retransmission_action(self) -> str | None:
+    def retransmission_action(
+        self,
+    ) -> MessageRoutingDiameterProfileSessionRetransmissionAction | None:
         """retransmission-action."""
     @property
     def retransmission_queue_limit_high(self) -> int | None:
@@ -2463,7 +3671,7 @@ class MessageRoutingDiameterProfileSession(Object):
     def retransmission_timeout(self) -> int | None:
         """retransmission-timeout."""
     @property
-    def route_unconfigured_peers(self) -> str | None:
+    def route_unconfigured_peers(self) -> bool | None:
         """route-unconfigured-peers."""
     @property
     def vendor_id(self) -> int | None:
@@ -2481,29 +3689,183 @@ class MessageRoutingDiameterProfileSession(Object):
     def watchdog_timeout(self) -> int | None:
         """watchdog-timeout."""
 
+class MessageRoutingDiameterRoutePeerSelectionMode(Word):
+    """The words of ``MessageRoutingDiameterRoute.peer_selection_mode``."""
+
+    RATIO = "ratio"
+    SEQUENTIAL = "sequential"
+
+class MessageRoutingDiameterRouteLinks(ObjectLinks):
+    """The state of each link of a ``ltm/message-routing/diameter/route``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def peers(self) -> tuple[Link[MessageRoutingDiameterPeer], ...]:
+        """peers."""
+    @property
+    def virtual_server(self) -> Link[Virtual]:
+        """virtual-server."""
+
 class MessageRoutingDiameterRoute(Object):
     """ltm/message-routing/diameter/route.
 
-    Kind ``ltm/message-routing/diameter/route``. Access: refer.
+    Kind ``ltm/message-routing/diameter/route``. Access: read.
     """
+
+    @property
+    def links(self) -> MessageRoutingDiameterRouteLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def application_id(self) -> int | None:
+        """application-id. Default: ``0``."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def destination_realm(self) -> str | None:
+        """destination-realm."""
+    @property
+    def origin_realm(self) -> str | None:
+        """origin-realm."""
+    @property
+    def peer_selection_mode(
+        self,
+    ) -> MessageRoutingDiameterRoutePeerSelectionMode | None:
+        """peer-selection-mode. Default: ``sequential``."""
+    @property
+    def peers(self) -> Links[MessageRoutingDiameterPeer]:
+        """peers."""
+    @property
+    def virtual_server(self) -> Virtual | None:
+        """virtual-server."""
+
+class MessageRoutingDiameterTransportConfigSourcePortMode(Word):
+    """The words of ``MessageRoutingDiameterTransportConfig.source_port_mode``."""
+
+    CHANGE = "change"
+    PRESERVE = "preserve"
+    PRESERVE_STRICT = "preserve-strict"
+
+class MessageRoutingDiameterTransportConfigLinks(ObjectLinks):
+    """The state of each link of a ``ltm/message-routing/diameter/transport-config``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class MessageRoutingDiameterTransportConfig(Object):
     """ltm/message-routing/diameter/transport-config.
 
-    Kind ``ltm/message-routing/diameter/transport-config``. Access: refer.
+    Kind ``ltm/message-routing/diameter/transport-config``. Access: read.
     """
+
+    @property
+    def links(self) -> MessageRoutingDiameterTransportConfigLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def profiles(self) -> Mapping[str, MessageRoutingDiameterTransportConfigProfile]:
+        """profiles."""
+    @property
+    def rules(self) -> tuple[str, ...] | None:
+        """rules."""
+    @property
+    def source_port(self) -> int | None:
+        """source-port. Default: ``0``."""
+    @property
+    def source_port_mode(
+        self,
+    ) -> MessageRoutingDiameterTransportConfigSourcePortMode | None:
+        """source-port-mode. Default: ``change``."""
+
+class MessageRoutingDiameterTransportConfigProfileContext(Word):
+    """The words of ``MessageRoutingDiameterTransportConfigProfile.context``."""
+
+    ALL = "all"
+    CLIENTSIDE = "clientside"
+    SERVERSIDE = "serverside"
 
 class MessageRoutingDiameterTransportConfigProfile(Object):
     """ltm/message-routing/diameter/transport-config/profiles.
 
-    Kind ``ltm/message-routing/diameter/transport-config/profiles``. Access: refer.
+    Kind ``ltm/message-routing/diameter/transport-config/profiles``. Access: read.
     """
+
+    @property
+    def context(self) -> MessageRoutingDiameterTransportConfigProfileContext | None:
+        """context."""
+
+class MessageRoutingGenericPeerConnectionMode(Word):
+    """The words of ``MessageRoutingGenericPeer.connection_mode``."""
+
+    PER_PEER = "per-peer"
+    PER_BLADE = "per-blade"
+    PER_TMM = "per-tmm"
+    PER_CLIENT = "per-client"
+    PER_CLIENT_PER_BLADE = "per-client-per-blade"
+    PER_CLIENT_PER_TMM = "per-client-per-tmm"
+    PER_PEER_ALTERNATE_TMM = "per-peer-alternate-tmm"
+    PER_CLIENT_ALTERNATE_TMM = "per-client-alternate-tmm"
+
+class MessageRoutingGenericPeerLinks(ObjectLinks):
+    """The state of each link of a ``ltm/message-routing/generic/peer``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def pool(self) -> Link[Pool]:
+        """pool."""
+    @property
+    def transport_config(self) -> Link[MessageRoutingGenericTransportConfig]:
+        """transport-config."""
 
 class MessageRoutingGenericPeer(Object):
     """ltm/message-routing/generic/peer.
 
-    Kind ``ltm/message-routing/generic/peer``. Access: refer.
+    Kind ``ltm/message-routing/generic/peer``. Access: read.
     """
+
+    @property
+    def links(self) -> MessageRoutingGenericPeerLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def auto_initialization(self) -> bool | None:
+        """auto-initialization. Default: ``disabled``."""
+    @property
+    def auto_initialization_interval(self) -> int | None:
+        """auto-initialization-interval. Default: ``5000``."""
+    @property
+    def connection_mode(self) -> MessageRoutingGenericPeerConnectionMode | None:
+        """connection-mode. Default: ``per-peer``."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def number_connections(self) -> int | None:
+        """number-connections. Default: ``1``."""
+    @property
+    def pool(self) -> Pool | None:
+        """pool."""
+    @property
+    def ratio(self) -> int | None:
+        """ratio. Default: ``1``."""
+    @property
+    def transport_config(self) -> MessageRoutingGenericTransportConfig | None:
+        """transport-config."""
 
 class MessageRoutingGenericPmbrStatsProtocol(Object):
     """ltm/message-routing/generic/pmbr-stats/protocol.
@@ -2517,6 +3879,16 @@ class MessageRoutingGenericPmbrStatsRouter(Object):
     Kind ``ltm/message-routing/generic/pmbr-stats/router``. Access: refer.
     """
 
+class MessageRoutingGenericProtocolLinks(ObjectLinks):
+    """The state of each link of a ``ltm/message-routing/generic/protocol``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MessageRoutingGenericProtocol]:
+        """defaults-from."""
+
 class MessageRoutingGenericProtocol(Object):
     """ltm/message-routing/generic/protocol.
 
@@ -2524,10 +3896,22 @@ class MessageRoutingGenericProtocol(Object):
     """
 
     @property
+    def links(self) -> MessageRoutingGenericProtocolLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
     def cur_pending_req_sweeper_interval(self) -> int | None:
         """cur-pending-req-sweeper-interval."""
     @property
-    def disable_parser(self) -> str | None:
+    def defaults_from(self) -> MessageRoutingGenericProtocol | None:
+        """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def disable_parser(self) -> bool | None:
         """disable-parser."""
     @property
     def max_egress_buffer(self) -> int | None:
@@ -2536,21 +3920,71 @@ class MessageRoutingGenericProtocol(Object):
     def max_message_size(self) -> int | None:
         """max-message-size."""
     @property
-    def no_response(self) -> str | None:
+    def message_terminator(self) -> str | None:
+        """message-terminator."""
+    @property
+    def no_response(self) -> bool | None:
         """no-response."""
     @property
     def transaction_timeout(self) -> int | None:
         """transaction-timeout."""
 
+class MessageRoutingGenericRoutePeerSelectionMode(Word):
+    """The words of ``MessageRoutingGenericRoute.peer_selection_mode``."""
+
+    SEQUENTIAL = "sequential"
+    RATIO = "ratio"
+
+class MessageRoutingGenericRouteLinks(ObjectLinks):
+    """The state of each link of a ``ltm/message-routing/generic/route``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def peers(self) -> tuple[Link[MessageRoutingGenericPeer], ...]:
+        """peers."""
+
 class MessageRoutingGenericRoute(Object):
     """ltm/message-routing/generic/route.
 
-    Kind ``ltm/message-routing/generic/route``. Access: refer.
+    Kind ``ltm/message-routing/generic/route``. Access: read.
     """
+
+    @property
+    def links(self) -> MessageRoutingGenericRouteLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def destination_address(self) -> str | None:
+        """destination-address."""
+    @property
+    def peer_selection_mode(self) -> MessageRoutingGenericRoutePeerSelectionMode | None:
+        """peer-selection-mode. Default: ``sequential``."""
+    @property
+    def peers(self) -> Links[MessageRoutingGenericPeer]:
+        """peers."""
+    @property
+    def source_address(self) -> str | None:
+        """source-address."""
 
 class MessageRoutingGenericRouterLinks(ObjectLinks):
     """The state of each link of a ``ltm/message-routing/generic/router``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MessageRoutingGenericRouter]:
+        """defaults-from."""
+    @property
+    def routes(self) -> tuple[Link[MessageRoutingGenericRoute], ...]:
+        """routes."""
     @property
     def traffic_group(self) -> Link[_cm.TrafficGroup]:
         """traffic-group."""
@@ -2565,13 +3999,25 @@ class MessageRoutingGenericRouter(Object):
     def links(self) -> MessageRoutingGenericRouterLinks:
         """Each link of the object with its state."""
     @property
-    def ignore_client_port(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def defaults_from(self) -> MessageRoutingGenericRouter | None:
+        """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def ha_message_sweeper_interval(self) -> int | None:
+        """ha-message-sweeper-interval."""
+    @property
+    def ignore_client_port(self) -> bool | None:
         """ignore-client-port."""
     @property
     def inherited_traffic_group(self) -> str | None:
         """inherited-traffic-group."""
     @property
-    def irule_scope_message(self) -> str | None:
+    def irule_scope_message(self) -> bool | None:
         """irule-scope-message."""
     @property
     def max_payload_pending_bytes(self) -> int | None:
@@ -2589,35 +4035,119 @@ class MessageRoutingGenericRouter(Object):
     def mirror(self) -> str | None:
         """mirror."""
     @property
+    def mirrored(self) -> bool | None:
+        """mirrored."""
+    @property
     def mirrored_message_sweeper_interval(self) -> int | None:
         """mirrored-message-sweeper-interval."""
     @property
-    def per_peer_stats(self) -> str | None:
+    def per_peer_stats(self) -> bool | None:
         """per-peer-stats."""
+    @property
+    def routes(self) -> Links[MessageRoutingGenericRoute]:
+        """routes."""
     @property
     def traffic_group(self) -> _cm.TrafficGroup | None:
         """traffic-group."""
     @property
-    def use_local_connection(self) -> str | None:
+    def use_local_connection(self) -> bool | None:
         """use-local-connection."""
+
+class MessageRoutingGenericTransportConfigSourcePortMode(Word):
+    """The words of ``MessageRoutingGenericTransportConfig.source_port_mode``."""
+
+    CHANGE = "change"
+    PRESERVE = "preserve"
+    PRESERVE_STRICT = "preserve-strict"
+
+class MessageRoutingGenericTransportConfigLinks(ObjectLinks):
+    """The state of each link of a ``ltm/message-routing/generic/transport-config``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class MessageRoutingGenericTransportConfig(Object):
     """ltm/message-routing/generic/transport-config.
 
-    Kind ``ltm/message-routing/generic/transport-config``. Access: refer.
+    Kind ``ltm/message-routing/generic/transport-config``. Access: read.
     """
+
+    @property
+    def links(self) -> MessageRoutingGenericTransportConfigLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def profiles(self) -> Mapping[str, MessageRoutingGenericTransportConfigProfile]:
+        """profiles."""
+    @property
+    def rules(self) -> tuple[str, ...] | None:
+        """rules."""
+    @property
+    def source_port(self) -> int | None:
+        """source-port. Default: ``0``."""
+    @property
+    def source_port_mode(
+        self,
+    ) -> MessageRoutingGenericTransportConfigSourcePortMode | None:
+        """source-port-mode. Default: ``change``."""
+
+class MessageRoutingGenericTransportConfigProfileContext(Word):
+    """The words of ``MessageRoutingGenericTransportConfigProfile.context``."""
+
+    ALL = "all"
+    CLIENTSIDE = "clientside"
+    SERVERSIDE = "serverside"
 
 class MessageRoutingGenericTransportConfigProfile(Object):
     """ltm/message-routing/generic/transport-config/profiles.
 
-    Kind ``ltm/message-routing/generic/transport-config/profiles``. Access: refer.
+    Kind ``ltm/message-routing/generic/transport-config/profiles``. Access: read.
     """
+
+    @property
+    def context(self) -> MessageRoutingGenericTransportConfigProfileContext | None:
+        """context."""
+
+class MessageRoutingMqttPeerLinks(ObjectLinks):
+    """The state of each link of a ``ltm/message-routing/mqtt/peer``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def pool(self) -> Link[Pool]:
+        """pool."""
+    @property
+    def transport_config(self) -> Link[MessageRoutingMqttTransportConfig]:
+        """transport-config."""
 
 class MessageRoutingMqttPeer(Object):
     """ltm/message-routing/mqtt/peer.
 
-    Kind ``ltm/message-routing/mqtt/peer``. Access: refer.
+    Kind ``ltm/message-routing/mqtt/peer``. Access: read.
     """
+
+    @property
+    def links(self) -> MessageRoutingMqttPeerLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def pool(self) -> Pool | None:
+        """pool."""
+    @property
+    def transport_config(self) -> MessageRoutingMqttTransportConfig | None:
+        """transport-config."""
 
 class MessageRoutingMqttPmbrStatsRouter(Object):
     """ltm/message-routing/mqtt/pmbr-stats/router.
@@ -2635,6 +4165,15 @@ class MessageRoutingMqttProfileRouterLinks(ObjectLinks):
     """The state of each link of a ``ltm/message-routing/mqtt/profile/router``."""
 
     @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MessageRoutingMqttProfileRouter]:
+        """defaults-from."""
+    @property
+    def route(self) -> tuple[Link[MessageRoutingMqttRoute], ...]:
+        """route."""
+    @property
     def traffic_group(self) -> Link[_cm.TrafficGroup]:
         """traffic-group."""
 
@@ -2647,6 +4186,15 @@ class MessageRoutingMqttProfileRouter(Object):
     @property
     def links(self) -> MessageRoutingMqttProfileRouterLinks:
         """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def defaults_from(self) -> MessageRoutingMqttProfileRouter | None:
+        """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
     @property
     def inherited_traffic_group(self) -> str | None:
         """inherited-traffic-group."""
@@ -2663,14 +4211,27 @@ class MessageRoutingMqttProfileRouter(Object):
     def max_retries(self) -> int | None:
         """max-retries."""
     @property
-    def per_peer_stats(self) -> str | None:
+    def per_peer_stats(self) -> bool | None:
         """per-peer-stats."""
+    @property
+    def route(self) -> Links[MessageRoutingMqttRoute]:
+        """route."""
     @property
     def traffic_group(self) -> _cm.TrafficGroup | None:
         """traffic-group."""
     @property
-    def use_local_connection(self) -> str | None:
+    def use_local_connection(self) -> bool | None:
         """use-local-connection."""
+
+class MessageRoutingMqttProfileSessionLinks(ObjectLinks):
+    """The state of each link of a ``ltm/message-routing/mqtt/profile/session``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MessageRoutingMqttProfileSession]:
+        """defaults-from."""
 
 class MessageRoutingMqttProfileSession(Object):
     """ltm/message-routing/mqtt/profile/session.
@@ -2679,8 +4240,23 @@ class MessageRoutingMqttProfileSession(Object):
     """
 
     @property
+    def links(self) -> MessageRoutingMqttProfileSessionLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
     def client_will_handling_mode(self) -> str | None:
         """client-will-handling-mode."""
+    @property
+    def clientid_prefix(self) -> str | None:
+        """clientid-prefix."""
+    @property
+    def defaults_from(self) -> MessageRoutingMqttProfileSession | None:
+        """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
     @property
     def keepalive_int(self) -> int | None:
         """keepalive-int."""
@@ -2688,32 +4264,169 @@ class MessageRoutingMqttProfileSession(Object):
     def peered_session_mode(self) -> str | None:
         """peered-session-mode."""
     @property
+    def proxy_topic_prefix(self) -> str | None:
+        """proxy-topic-prefix."""
+    @property
     def server_will_handling_mode(self) -> str | None:
         """server-will-handling-mode."""
+
+class MessageRoutingMqttRouteLinks(ObjectLinks):
+    """The state of each link of a ``ltm/message-routing/mqtt/route``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def peer(self) -> Link[MessageRoutingMqttPeer]:
+        """peer."""
+    @property
+    def virtual_server(self) -> Link[Virtual]:
+        """virtual-server."""
 
 class MessageRoutingMqttRoute(Object):
     """ltm/message-routing/mqtt/route.
 
-    Kind ``ltm/message-routing/mqtt/route``. Access: refer.
+    Kind ``ltm/message-routing/mqtt/route``. Access: read.
     """
+
+    @property
+    def links(self) -> MessageRoutingMqttRouteLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def peer(self) -> MessageRoutingMqttPeer | None:
+        """peer."""
+    @property
+    def virtual_server(self) -> Virtual | None:
+        """virtual-server."""
+
+class MessageRoutingMqttTransportConfigSourcePortMode(Word):
+    """The words of ``MessageRoutingMqttTransportConfig.source_port_mode``."""
+
+    CHANGE = "change"
+    PRESERVE = "preserve"
+    PRESERVE_STRICT = "preserve-strict"
+
+class MessageRoutingMqttTransportConfigLinks(ObjectLinks):
+    """The state of each link of a ``ltm/message-routing/mqtt/transport-config``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class MessageRoutingMqttTransportConfig(Object):
     """ltm/message-routing/mqtt/transport-config.
 
-    Kind ``ltm/message-routing/mqtt/transport-config``. Access: refer.
+    Kind ``ltm/message-routing/mqtt/transport-config``. Access: read.
     """
+
+    @property
+    def links(self) -> MessageRoutingMqttTransportConfigLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def profiles(self) -> Mapping[str, MessageRoutingMqttTransportConfigProfile]:
+        """profiles."""
+    @property
+    def rules(self) -> tuple[str, ...] | None:
+        """rules."""
+    @property
+    def source_port(self) -> int | None:
+        """source-port. Default: ``0``."""
+    @property
+    def source_port_mode(
+        self,
+    ) -> MessageRoutingMqttTransportConfigSourcePortMode | None:
+        """source-port-mode. Default: ``change``."""
+
+class MessageRoutingMqttTransportConfigProfileContext(Word):
+    """The words of ``MessageRoutingMqttTransportConfigProfile.context``."""
+
+    ALL = "all"
+    CLIENTSIDE = "clientside"
+    SERVERSIDE = "serverside"
 
 class MessageRoutingMqttTransportConfigProfile(Object):
     """ltm/message-routing/mqtt/transport-config/profiles.
 
-    Kind ``ltm/message-routing/mqtt/transport-config/profiles``. Access: refer.
+    Kind ``ltm/message-routing/mqtt/transport-config/profiles``. Access: read.
     """
+
+    @property
+    def context(self) -> MessageRoutingMqttTransportConfigProfileContext | None:
+        """context."""
+
+class MessageRoutingSipPeerConnectionMode(Word):
+    """The words of ``MessageRoutingSipPeer.connection_mode``."""
+
+    PER_PEER = "per-peer"
+    PER_BLADE = "per-blade"
+    PER_TMM = "per-tmm"
+    PER_CLIENT = "per-client"
+    PER_CLIENT_PER_BLADE = "per-client-per-blade"
+    PER_CLIENT_PER_TMM = "per-client-per-tmm"
+    PER_PEER_ALTERNATE_TMM = "per-peer-alternate-tmm"
+    PER_CLIENT_ALTERNATE_TMM = "per-client-alternate-tmm"
+
+class MessageRoutingSipPeerLinks(ObjectLinks):
+    """The state of each link of a ``ltm/message-routing/sip/peer``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def pool(self) -> Link[Pool]:
+        """pool."""
+    @property
+    def transport_config(self) -> Link[MessageRoutingSipTransportConfig]:
+        """transport-config."""
 
 class MessageRoutingSipPeer(Object):
     """ltm/message-routing/sip/peer.
 
-    Kind ``ltm/message-routing/sip/peer``. Access: refer.
+    Kind ``ltm/message-routing/sip/peer``. Access: read.
     """
+
+    @property
+    def links(self) -> MessageRoutingSipPeerLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def auto_initialization(self) -> bool | None:
+        """auto-initialization. Default: ``disabled``."""
+    @property
+    def auto_initialization_interval(self) -> int | None:
+        """auto-initialization-interval. Default: ``5000``."""
+    @property
+    def connection_mode(self) -> MessageRoutingSipPeerConnectionMode | None:
+        """connection-mode. Default: ``per-peer``."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def number_connections(self) -> int | None:
+        """number-connections. Default: ``1``."""
+    @property
+    def pool(self) -> Pool | None:
+        """pool."""
+    @property
+    def ratio(self) -> int | None:
+        """ratio. Default: ``1``."""
+    @property
+    def transport_config(self) -> MessageRoutingSipTransportConfig | None:
+        """transport-config."""
 
 class MessageRoutingSipPmbrStatsRouter(Object):
     """ltm/message-routing/sip/pmbr-stats/router.
@@ -2727,12 +4440,30 @@ class MessageRoutingSipPmbrStatsSession(Object):
     Kind ``ltm/message-routing/sip/pmbr-stats/session``. Access: refer.
     """
 
+class MessageRoutingSipProfileRouterOperationMode(Word):
+    """The words of ``MessageRoutingSipProfileRouter.operation_mode``."""
+
+    LOAD_BALANCING = "load-balancing"
+    APPLICATION_LEVEL_GATEWAY = "application-level-gateway"
+
 class MessageRoutingSipProfileRouterLinks(ObjectLinks):
     """The state of each link of a ``ltm/message-routing/sip/profile/router``."""
 
     @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
     def defaults_from(self) -> Link[MessageRoutingSipProfileRouter]:
         """defaults-from."""
+    @property
+    def log_profile(self) -> Link[AlgLogProfile]:
+        """log-profile."""
+    @property
+    def log_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """log-publisher."""
+    @property
+    def routes(self) -> tuple[Link[MessageRoutingSipRoute], ...]:
+        """routes."""
     @property
     def traffic_group(self) -> Link[_cm.TrafficGroup]:
         """traffic-group."""
@@ -2747,17 +4478,29 @@ class MessageRoutingSipProfileRouter(Object):
     def links(self) -> MessageRoutingSipProfileRouterLinks:
         """Each link of the object with its state."""
     @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
     def concurrent_sessions_per_subscriber(self) -> int | None:
         """concurrent-sessions-per-subscriber."""
     @property
     def defaults_from(self) -> MessageRoutingSipProfileRouter | None:
         """defaults-from."""
     @property
+    def description(self) -> str | None:
+        """description."""
+    @property
     def dialog_establishment_timeout(self) -> int | None:
         """dialog-establishment-timeout."""
     @property
-    def inherited_traffic_group(self) -> str | None:
+    def inherited_traffic_group(self) -> bool | None:
         """inherited-traffic-group."""
+    @property
+    def log_profile(self) -> AlgLogProfile | None:
+        """log-profile."""
+    @property
+    def log_publisher(self) -> _sys.LogConfigPublisher | None:
+        """log-publisher."""
     @property
     def max_global_registrations(self) -> int | None:
         """max-global-registrations."""
@@ -2774,7 +4517,7 @@ class MessageRoutingSipProfileRouter(Object):
     def max_retries(self) -> int | None:
         """max-retries."""
     @property
-    def mirror(self) -> str | None:
+    def mirror(self) -> bool | None:
         """mirror."""
     @property
     def mirrored_message_sweeper_interval(self) -> int | None:
@@ -2786,24 +4529,54 @@ class MessageRoutingSipProfileRouter(Object):
     def nonregister_subscriber_listener(self) -> str | None:
         """nonregister-subscriber-listener."""
     @property
-    def operation_mode(self) -> str | None:
+    def nonregistered_subscriber_callout(self) -> bool | None:
+        """nonregistered-subscriber-callout."""
+    @property
+    def nonregistered_subscriber_listener(self) -> bool | None:
+        """nonregistered-subscriber-listener."""
+    @property
+    def operation_mode(self) -> MessageRoutingSipProfileRouterOperationMode | None:
         """operation-mode."""
     @property
-    def per_peer_stats(self) -> str | None:
+    def per_peer_stats(self) -> bool | None:
         """per-peer-stats."""
     @property
     def registration_timeout(self) -> int | None:
         """registration-timeout."""
     @property
+    def routes(self) -> Links[MessageRoutingSipRoute]:
+        """routes."""
+    @property
     def traffic_group(self) -> _cm.TrafficGroup | None:
         """traffic-group."""
     @property
-    def use_local_connection(self) -> str | None:
+    def use_local_connection(self) -> bool | None:
         """use-local-connection."""
+
+class MessageRoutingSipProfileSessionHonorRouteMode(Word):
+    """The words of ``MessageRoutingSipProfileSession.honor_route_mode``."""
+
+    LOOSE = "loose"
+    STRICT = "strict"
+
+class MessageRoutingSipProfileSessionLoopDetectionMode(Word):
+    """The words of ``MessageRoutingSipProfileSession.loop_detection_mode``."""
+
+    LOOSE = "Loose"
+    STRICT = "Strict"
+
+class MessageRoutingSipProfileSessionRecordRouteMode(Word):
+    """The words of ``MessageRoutingSipProfileSession.record_route_mode``."""
+
+    SINGLE = "single"
+    DOUBLE = "double"
 
 class MessageRoutingSipProfileSessionLinks(ObjectLinks):
     """The state of each link of a ``ltm/message-routing/sip/profile/session``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
     @property
     def defaults_from(self) -> Link[MessageRoutingSipProfileSession]:
         """defaults-from."""
@@ -2818,46 +4591,57 @@ class MessageRoutingSipProfileSession(Object):
     def links(self) -> MessageRoutingSipProfileSessionLinks:
         """Each link of the object with its state."""
     @property
-    def allow_unknown_methods(self) -> str | None:
+    def allow_unknown_methods(self) -> bool | None:
         """allow-unknown-methods."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def custom_via(self) -> str | None:
+        """custom-via."""
     @property
     def defaults_from(self) -> MessageRoutingSipProfileSession | None:
         """defaults-from."""
     @property
-    def do_not_connect_back(self) -> str | None:
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def do_not_connect_back(self) -> bool | None:
         """do-not-connect-back."""
     @property
-    def enable_sip_firewall(self) -> str | None:
+    def enable_sip_firewall(self) -> bool | None:
         """enable-sip-firewall."""
     @property
-    def generate_response_on_failure(self) -> str | None:
+    def generate_response_on_failure(self) -> bool | None:
         """generate-response-on-failure."""
     @property
-    def honor_route_header(self) -> str | None:
+    def honor_route_header(self) -> bool | None:
         """honor-route-header."""
     @property
-    def honor_route_mode(self) -> str | None:
+    def honor_route_mode(self) -> MessageRoutingSipProfileSessionHonorRouteMode | None:
         """honor-route-mode."""
     @property
-    def honor_via(self) -> str | None:
+    def honor_via(self) -> bool | None:
         """honor-via."""
     @property
-    def insert_record_route_header(self) -> str | None:
+    def insert_record_route_header(self) -> bool | None:
         """insert-record-route-header."""
     @property
-    def insert_via_header(self) -> str | None:
+    def insert_via_header(self) -> bool | None:
         """insert-via-header."""
     @property
-    def loop_detection(self) -> str | None:
+    def loop_detection(self) -> bool | None:
         """loop-detection."""
     @property
-    def loop_detection_mode(self) -> str | None:
+    def loop_detection_mode(
+        self,
+    ) -> MessageRoutingSipProfileSessionLoopDetectionMode | None:
         """loop-detection-mode."""
     @property
-    def maintenance_mode(self) -> str | None:
+    def maintenance_mode(self) -> bool | None:
         """maintenance-mode."""
     @property
-    def max_forwards_check(self) -> str | None:
+    def max_forwards_check(self) -> bool | None:
         """max-forwards-check."""
     @property
     def max_msg_header_count(self) -> int | None:
@@ -2869,32 +4653,144 @@ class MessageRoutingSipProfileSession(Object):
     def max_msg_size(self) -> int | None:
         """max-msg-size."""
     @property
-    def passthru_mode(self) -> str | None:
+    def passthru_mode(self) -> bool | None:
         """passthru-mode."""
     @property
-    def record_route_mode(self) -> str | None:
+    def record_route_mode(
+        self,
+    ) -> MessageRoutingSipProfileSessionRecordRouteMode | None:
         """record-route-mode."""
     @property
     def service_port(self) -> int | None:
         """service-port."""
 
+class MessageRoutingSipRoutePeerSelectionMode(Word):
+    """The words of ``MessageRoutingSipRoute.peer_selection_mode``."""
+
+    RATIO = "ratio"
+    SEQUENTIAL = "sequential"
+
+class MessageRoutingSipRouteLinks(ObjectLinks):
+    """The state of each link of a ``ltm/message-routing/sip/route``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def peers(self) -> tuple[Link[MessageRoutingSipPeer], ...]:
+        """peers."""
+    @property
+    def virtual_server(self) -> Link[Virtual]:
+        """virtual-server."""
+
 class MessageRoutingSipRoute(Object):
     """ltm/message-routing/sip/route.
 
-    Kind ``ltm/message-routing/sip/route``. Access: refer.
+    Kind ``ltm/message-routing/sip/route``. Access: read.
     """
+
+    @property
+    def links(self) -> MessageRoutingSipRouteLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def from_uri(self) -> str | None:
+        """from-uri."""
+    @property
+    def peer_selection_mode(self) -> MessageRoutingSipRoutePeerSelectionMode | None:
+        """peer-selection-mode. Default: ``sequential``."""
+    @property
+    def peers(self) -> Links[MessageRoutingSipPeer]:
+        """peers."""
+    @property
+    def request_uri(self) -> str | None:
+        """request-uri."""
+    @property
+    def to_uri(self) -> str | None:
+        """to-uri."""
+    @property
+    def virtual_server(self) -> Virtual | None:
+        """virtual-server."""
+
+class MessageRoutingSipTransportConfigSourcePortMode(Word):
+    """The words of ``MessageRoutingSipTransportConfig.source_port_mode``."""
+
+    CHANGE = "change"
+    PRESERVE = "preserve"
+    PRESERVE_STRICT = "preserve-strict"
+
+class MessageRoutingSipTransportConfigLinks(ObjectLinks):
+    """The state of each link of a ``ltm/message-routing/sip/transport-config``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class MessageRoutingSipTransportConfig(Object):
     """ltm/message-routing/sip/transport-config.
 
-    Kind ``ltm/message-routing/sip/transport-config``. Access: refer.
+    Kind ``ltm/message-routing/sip/transport-config``. Access: read.
     """
+
+    @property
+    def links(self) -> MessageRoutingSipTransportConfigLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def profiles(self) -> Mapping[str, MessageRoutingSipTransportConfigProfile]:
+        """profiles."""
+    @property
+    def rules(self) -> tuple[str, ...] | None:
+        """rules."""
+    @property
+    def source_port(self) -> int | None:
+        """source-port. Default: ``0``."""
+    @property
+    def source_port_mode(self) -> MessageRoutingSipTransportConfigSourcePortMode | None:
+        """source-port-mode. Default: ``change``."""
+
+class MessageRoutingSipTransportConfigProfileContext(Word):
+    """The words of ``MessageRoutingSipTransportConfigProfile.context``."""
+
+    ALL = "all"
+    CLIENTSIDE = "clientside"
+    SERVERSIDE = "serverside"
 
 class MessageRoutingSipTransportConfigProfile(Object):
     """ltm/message-routing/sip/transport-config/profiles.
 
-    Kind ``ltm/message-routing/sip/transport-config/profiles``. Access: refer.
+    Kind ``ltm/message-routing/sip/transport-config/profiles``. Access: read.
     """
+
+    @property
+    def context(self) -> MessageRoutingSipTransportConfigProfileContext | None:
+        """context."""
+
+class MonitorArpAdaptiveDivergenceType(Word):
+    """The words of ``MonitorArp.adaptive_divergence_type``."""
+
+    RELATIVE = "relative"
+    ABSOLUTE = "absolute"
+
+class MonitorArpLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/arp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorArp]:
+        """defaults-from."""
 
 class MonitorArp(Object):
     """ltm/monitor/arp.
@@ -2903,10 +4799,13 @@ class MonitorArp(Object):
     """
 
     @property
-    def adaptive(self) -> str | None:
+    def links(self) -> MonitorArpLinks:
+        """Each link of the object with its state."""
+    @property
+    def adaptive(self) -> bool | None:
         """adaptive."""
     @property
-    def adaptive_divergence_type(self) -> str | None:
+    def adaptive_divergence_type(self) -> MonitorArpAdaptiveDivergenceType | None:
         """adaptive-divergence-type."""
     @property
     def adaptive_divergence_value(self) -> int | None:
@@ -2918,44 +4817,10 @@ class MonitorArp(Object):
     def adaptive_sampling_timespan(self) -> int | None:
         """adaptive-sampling-timespan."""
     @property
-    def destination(self) -> str | None:
-        """destination."""
-    @property
-    def interval(self) -> int | None:
-        """interval."""
-    @property
-    def manual_resume(self) -> str | None:
-        """manual-resume."""
-    @property
-    def time_until_up(self) -> int | None:
-        """time-until-up."""
-    @property
-    def timeout(self) -> int | None:
-        """timeout."""
-    @property
-    def transparent(self) -> str | None:
-        """transparent."""
-    @property
-    def up_interval(self) -> int | None:
-        """up-interval."""
-
-class MonitorDiameter(Object):
-    """ltm/monitor/diameter.
-
-    Kind ``ltm/monitor/diameter``. Access: read.
-    """
-
-    @property
-    def acct_application_id(self) -> str | None:
-        """acct-application-id."""
-    @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def auth_application_id(self) -> str | None:
-        """auth-application-id."""
-    @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorArp | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -2964,22 +4829,88 @@ class MonitorDiameter(Object):
     def destination(self) -> str | None:
         """destination."""
     @property
-    def host_ip_address(self) -> str | None:
+    def interval(self) -> int | None:
+        """interval."""
+    @property
+    def manual_resume(self) -> bool | None:
+        """manual-resume."""
+    @property
+    def time_until_up(self) -> int | None:
+        """time-until-up."""
+    @property
+    def timeout(self) -> int | None:
+        """timeout."""
+    @property
+    def transparent(self) -> bool | None:
+        """transparent."""
+    @property
+    def up_interval(self) -> int | None:
+        """up-interval."""
+
+class MonitorDiameterMode(Word):
+    """The words of ``MonitorDiameter.mode``."""
+
+    TCP = "tcp"
+    MR_TCP = "mr-tcp"
+    MR_SCTP = "mr-sctp"
+
+class MonitorDiameterLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/diameter``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorDiameter]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
+class MonitorDiameter(Object):
+    """ltm/monitor/diameter.
+
+    Kind ``ltm/monitor/diameter``. Access: read.
+    """
+
+    @property
+    def links(self) -> MonitorDiameterLinks:
+        """Each link of the object with its state."""
+    @property
+    def acct_application_id(self) -> int | str | None:
+        """acct-application-id."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def auth_application_id(self) -> int | str | None:
+        """auth-application-id."""
+    @property
+    def defaults_from(self) -> MonitorDiameter | None:
+        """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def destination(self) -> str | None:
+        """destination."""
+    @property
+    def host_ip_address(self) -> addresses.Address | None:
         """host-ip-address."""
     @property
     def interval(self) -> int | None:
         """interval."""
     @property
-    def manual_resume(self) -> str | None:
+    def manual_resume(self) -> bool | None:
         """manual-resume."""
     @property
-    def origin_host(self) -> str | None:
+    def origin_host(self) -> addresses.Address | None:
         """origin-host."""
     @property
     def origin_realm(self) -> str | None:
         """origin-realm."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def product_name(self) -> str | None:
@@ -2994,20 +4925,61 @@ class MonitorDiameter(Object):
     def up_interval(self) -> int | None:
         """up-interval."""
     @property
-    def vendor_id(self) -> str | None:
+    def vendor_id(self) -> int | None:
         """vendor-id."""
     @property
-    def vendor_specific_acct_application_id(self) -> str | None:
+    def vendor_specific_acct_application_id(self) -> int | str | None:
         """vendor-specific-acct-application-id."""
     @property
-    def vendor_specific_auth_application_id(self) -> str | None:
+    def vendor_specific_auth_application_id(self) -> int | str | None:
         """vendor-specific-auth-application-id."""
     @property
-    def vendor_specific_vendor_id(self) -> str | None:
+    def vendor_specific_vendor_id(self) -> int | str | None:
         """vendor-specific-vendor-id."""
     @property
-    def mode(self) -> str | None:
+    def mode(self) -> MonitorDiameterMode | None:
         """mode."""
+    @property
+    def snat_pool(self) -> str | None:
+        """snat-pool."""
+
+class MonitorDnsAcceptRcode(Word):
+    """The words of ``MonitorDns.accept_rcode``."""
+
+    NO_ERROR = "no-error"
+    ANYTHING = "anything"
+
+class MonitorDnsAdaptiveDivergenceType(Word):
+    """The words of ``MonitorDns.adaptive_divergence_type``."""
+
+    RELATIVE = "relative"
+    ABSOLUTE = "absolute"
+
+class MonitorDnsAnswerContains(Word):
+    """The words of ``MonitorDns.answer_contains``."""
+
+    QUERY_TYPE = "query-type"
+    ANY_TYPE = "any-type"
+    ANYTHING = "anything"
+
+class MonitorDnsQtype(Word):
+    """The words of ``MonitorDns.qtype``."""
+
+    A = "a"
+    AAAA = "aaaa"
+
+class MonitorDnsLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/dns``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorDns]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class MonitorDns(Object):
     """ltm/monitor/dns.
@@ -3016,13 +4988,16 @@ class MonitorDns(Object):
     """
 
     @property
-    def accept_rcode(self) -> str | None:
+    def links(self) -> MonitorDnsLinks:
+        """Each link of the object with its state."""
+    @property
+    def accept_rcode(self) -> MonitorDnsAcceptRcode | None:
         """accept-rcode."""
     @property
-    def adaptive(self) -> str | None:
+    def adaptive(self) -> bool | None:
         """adaptive. Default: ``disabled``."""
     @property
-    def adaptive_divergence_type(self) -> str | None:
+    def adaptive_divergence_type(self) -> MonitorDnsAdaptiveDivergenceType | None:
         """adaptive-divergence-type. Default: ``relative``."""
     @property
     def adaptive_divergence_value(self) -> int | None:
@@ -3034,13 +5009,13 @@ class MonitorDns(Object):
     def adaptive_sampling_timespan(self) -> int | None:
         """adaptive-sampling-timespan."""
     @property
-    def answer_contains(self) -> str | None:
+    def answer_contains(self) -> MonitorDnsAnswerContains | None:
         """answer-contains."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorDns | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -3052,22 +5027,22 @@ class MonitorDns(Object):
     def interval(self) -> int | None:
         """interval."""
     @property
-    def manual_resume(self) -> str | None:
+    def manual_resume(self) -> bool | None:
         """manual-resume."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def qname(self) -> str | None:
         """qname."""
     @property
-    def qtype(self) -> str | None:
+    def qtype(self) -> MonitorDnsQtype | None:
         """qtype."""
     @property
     def recv(self) -> str | None:
         """recv."""
     @property
-    def reverse(self) -> str | None:
+    def reverse(self) -> bool | None:
         """reverse."""
     @property
     def time_until_up(self) -> int | None:
@@ -3076,11 +5051,27 @@ class MonitorDns(Object):
     def timeout(self) -> int | None:
         """timeout."""
     @property
-    def transparent(self) -> str | None:
+    def transparent(self) -> bool | None:
         """transparent."""
     @property
     def up_interval(self) -> int | None:
         """up-interval."""
+
+class MonitorExternalLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/external``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorExternal]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def run(self) -> Link[_sys.FileExternalMonitor]:
+        """run."""
 
 class MonitorExternal(Object):
     """ltm/monitor/external.
@@ -3089,13 +5080,16 @@ class MonitorExternal(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> MonitorExternalLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def args(self) -> str | None:
         """args."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorExternal | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -3107,13 +5101,13 @@ class MonitorExternal(Object):
     def interval(self) -> int | None:
         """interval."""
     @property
-    def manual_resume(self) -> str | None:
+    def manual_resume(self) -> bool | None:
         """manual-resume."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def run(self) -> str | None:
+    def run(self) -> _sys.FileExternalMonitor | None:
         """run."""
     @property
     def time_until_up(self) -> int | None:
@@ -3125,8 +5119,21 @@ class MonitorExternal(Object):
     def up_interval(self) -> int | None:
         """up-interval."""
     @property
-    def user_defined(self) -> str | None:
+    def user_defined(self) -> tuple[str, ...] | None:
         """user-defined."""
+
+class MonitorFirepassLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/firepass``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorFirepass]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class MonitorFirepass(Object):
     """ltm/monitor/firepass.
@@ -3135,7 +5142,10 @@ class MonitorFirepass(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> MonitorFirepassLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def cipherlist(self) -> str | None:
@@ -3144,7 +5154,7 @@ class MonitorFirepass(Object):
     def concurrency_limit(self) -> int | None:
         """concurrency-limit."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorFirepass | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -3159,7 +5169,7 @@ class MonitorFirepass(Object):
     def max_load_average(self) -> int | None:
         """max-load-average."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def password(self) -> str | None:
@@ -3177,12 +5187,28 @@ class MonitorFirepass(Object):
     def username(self) -> str | None:
         """username."""
 
+class MonitorFtpLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/ftp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorFtp]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class MonitorFtp(Object):
     """ltm/monitor/ftp.
 
     Kind ``ltm/monitor/ftp``. Access: read.
     """
 
+    @property
+    def links(self) -> MonitorFtpLinks:
+        """Each link of the object with its state."""
     @property
     def adaptive(self) -> str | None:
         """adaptive. Default: ``disabled``."""
@@ -3199,13 +5225,13 @@ class MonitorFtp(Object):
     def adaptive_sampling_timespan(self) -> int | None:
         """adaptive-sampling-timespan."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def debug(self) -> str | None:
+    def debug(self) -> bool | None:
         """debug."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorFtp | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -3220,13 +5246,13 @@ class MonitorFtp(Object):
     def interval(self) -> int | None:
         """interval."""
     @property
-    def manual_resume(self) -> str | None:
+    def manual_resume(self) -> bool | None:
         """manual-resume."""
     @property
     def mode(self) -> str | None:
         """mode."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def password(self) -> str | None:
@@ -3244,6 +5270,25 @@ class MonitorFtp(Object):
     def username(self) -> str | None:
         """username."""
 
+class MonitorGatewayIcmpAdaptiveDivergenceType(Word):
+    """The words of ``MonitorGatewayIcmp.adaptive_divergence_type``."""
+
+    RELATIVE = "relative"
+    ABSOLUTE = "absolute"
+
+class MonitorGatewayIcmpLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/gateway-icmp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorGatewayIcmp]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class MonitorGatewayIcmp(Object):
     """ltm/monitor/gateway-icmp.
 
@@ -3251,10 +5296,15 @@ class MonitorGatewayIcmp(Object):
     """
 
     @property
-    def adaptive(self) -> str | None:
+    def links(self) -> MonitorGatewayIcmpLinks:
+        """Each link of the object with its state."""
+    @property
+    def adaptive(self) -> bool | None:
         """adaptive. Default: ``disabled``."""
     @property
-    def adaptive_divergence_type(self) -> str | None:
+    def adaptive_divergence_type(
+        self,
+    ) -> MonitorGatewayIcmpAdaptiveDivergenceType | None:
         """adaptive-divergence-type. Default: ``relative``."""
     @property
     def adaptive_divergence_value(self) -> int | None:
@@ -3266,10 +5316,10 @@ class MonitorGatewayIcmp(Object):
     def adaptive_sampling_timespan(self) -> int | None:
         """adaptive-sampling-timespan."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorGatewayIcmp | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -3281,10 +5331,10 @@ class MonitorGatewayIcmp(Object):
     def interval(self) -> int | None:
         """interval."""
     @property
-    def manual_resume(self) -> str | None:
+    def manual_resume(self) -> bool | None:
         """manual-resume."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def time_until_up(self) -> int | None:
@@ -3293,11 +5343,33 @@ class MonitorGatewayIcmp(Object):
     def timeout(self) -> int | None:
         """timeout."""
     @property
-    def transparent(self) -> str | None:
+    def transparent(self) -> bool | None:
         """transparent."""
     @property
     def up_interval(self) -> int | None:
         """up-interval."""
+    @property
+    def snat_pool(self) -> str | None:
+        """snat-pool."""
+
+class MonitorHttpAdaptiveDivergenceType(Word):
+    """The words of ``MonitorHttp.adaptive_divergence_type``."""
+
+    RELATIVE = "relative"
+    ABSOLUTE = "absolute"
+
+class MonitorHttpLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/http``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorHttp]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class MonitorHttp(Object):
     """ltm/monitor/http.
@@ -3306,10 +5378,13 @@ class MonitorHttp(Object):
     """
 
     @property
-    def adaptive(self) -> str | None:
+    def links(self) -> MonitorHttpLinks:
+        """Each link of the object with its state."""
+    @property
+    def adaptive(self) -> bool | None:
         """adaptive. Default: ``disabled``."""
     @property
-    def adaptive_divergence_type(self) -> str | None:
+    def adaptive_divergence_type(self) -> MonitorHttpAdaptiveDivergenceType | None:
         """adaptive-divergence-type. Default: ``relative``."""
     @property
     def adaptive_divergence_value(self) -> int | None:
@@ -3321,10 +5396,10 @@ class MonitorHttp(Object):
     def adaptive_sampling_timespan(self) -> int | None:
         """adaptive-sampling-timespan."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorHttp | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -3339,10 +5414,10 @@ class MonitorHttp(Object):
     def ip_dscp(self) -> int | None:
         """ip-dscp. Default: ``0``."""
     @property
-    def manual_resume(self) -> str | None:
+    def manual_resume(self) -> bool | None:
         """manual-resume."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def password(self) -> str | None:
@@ -3354,7 +5429,7 @@ class MonitorHttp(Object):
     def recv_disable(self) -> str | None:
         """recv-disable."""
     @property
-    def reverse(self) -> str | None:
+    def reverse(self) -> bool | None:
         """reverse."""
     @property
     def send(self) -> str | None:
@@ -3366,7 +5441,7 @@ class MonitorHttp(Object):
     def timeout(self) -> int | None:
         """timeout."""
     @property
-    def transparent(self) -> str | None:
+    def transparent(self) -> bool | None:
         """transparent."""
     @property
     def up_interval(self) -> int | None:
@@ -3374,6 +5449,31 @@ class MonitorHttp(Object):
     @property
     def username(self) -> str | None:
         """username."""
+    @property
+    def ip_tos(self) -> int | None:
+        """ip-tos."""
+    @property
+    def snat_pool(self) -> str | None:
+        """snat-pool."""
+
+class MonitorHttp2AdaptiveDivergenceType(Word):
+    """The words of ``MonitorHttp2.adaptive_divergence_type``."""
+
+    RELATIVE = "relative"
+    ABSOLUTE = "absolute"
+
+class MonitorHttp2Links(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/http2``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorHttp2]:
+        """defaults-from."""
+    @property
+    def ssl_profile(self) -> Link[ProfileServerSsl]:
+        """ssl-profile."""
 
 class MonitorHttp2(Object):
     """ltm/monitor/http2.
@@ -3382,10 +5482,13 @@ class MonitorHttp2(Object):
     """
 
     @property
-    def adaptive(self) -> str | None:
+    def links(self) -> MonitorHttp2Links:
+        """Each link of the object with its state."""
+    @property
+    def adaptive(self) -> bool | None:
         """adaptive."""
     @property
-    def adaptive_divergence_type(self) -> str | None:
+    def adaptive_divergence_type(self) -> MonitorHttp2AdaptiveDivergenceType | None:
         """adaptive-divergence-type."""
     @property
     def adaptive_divergence_value(self) -> int | None:
@@ -3397,8 +5500,14 @@ class MonitorHttp2(Object):
     def adaptive_sampling_timespan(self) -> int | None:
         """adaptive-sampling-timespan."""
     @property
-    def defaults_from(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def defaults_from(self) -> MonitorHttp2 | None:
         """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
     @property
     def destination(self) -> str | None:
         """destination."""
@@ -3409,17 +5518,26 @@ class MonitorHttp2(Object):
     def ip_dscp(self) -> int | None:
         """ip-dscp."""
     @property
-    def manual_resume(self) -> str | None:
+    def manual_resume(self) -> bool | None:
         """manual-resume."""
     @property
     def recv(self) -> str | None:
         """recv."""
     @property
-    def reverse(self) -> str | None:
+    def recv_disable(self) -> str | None:
+        """recv-disable."""
+    @property
+    def reverse(self) -> bool | None:
         """reverse."""
     @property
     def send(self) -> str | None:
         """send."""
+    @property
+    def snat_pool(self) -> str | None:
+        """snat-pool."""
+    @property
+    def ssl_profile(self) -> ProfileServerSsl | None:
+        """ssl-profile."""
     @property
     def time_until_up(self) -> int | None:
         """time-until-up."""
@@ -3427,11 +5545,42 @@ class MonitorHttp2(Object):
     def timeout(self) -> int | None:
         """timeout."""
     @property
-    def transparent(self) -> str | None:
+    def transparent(self) -> bool | None:
         """transparent."""
     @property
     def up_interval(self) -> int | None:
         """up-interval."""
+    @property
+    def username(self) -> str | None:
+        """username."""
+
+class MonitorHttpsAdaptiveDivergenceType(Word):
+    """The words of ``MonitorHttps.adaptive_divergence_type``."""
+
+    RELATIVE = "relative"
+    ABSOLUTE = "absolute"
+
+class MonitorHttpsLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/https``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def cert(self) -> Link[_sys.FileSslCert]:
+        """cert."""
+    @property
+    def defaults_from(self) -> Link[MonitorHttps]:
+        """defaults-from."""
+    @property
+    def key(self) -> Link[_sys.FileSslKey]:
+        """key."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def ssl_profile(self) -> Link[ProfileServerSsl]:
+        """ssl-profile."""
 
 class MonitorHttps(Object):
     """ltm/monitor/https.
@@ -3440,10 +5589,13 @@ class MonitorHttps(Object):
     """
 
     @property
-    def adaptive(self) -> str | None:
+    def links(self) -> MonitorHttpsLinks:
+        """Each link of the object with its state."""
+    @property
+    def adaptive(self) -> bool | None:
         """adaptive. Default: ``disabled``."""
     @property
-    def adaptive_divergence_type(self) -> str | None:
+    def adaptive_divergence_type(self) -> MonitorHttpsAdaptiveDivergenceType | None:
         """adaptive-divergence-type. Default: ``relative``."""
     @property
     def adaptive_divergence_value(self) -> int | None:
@@ -3455,19 +5607,19 @@ class MonitorHttps(Object):
     def adaptive_sampling_timespan(self) -> int | None:
         """adaptive-sampling-timespan."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def cert(self) -> str | None:
+    def cert(self) -> _sys.FileSslCert | None:
         """cert."""
     @property
     def cipherlist(self) -> str | None:
         """cipherlist."""
     @property
-    def compatibility(self) -> str | None:
+    def compatibility(self) -> bool | None:
         """compatibility."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorHttps | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -3482,13 +5634,13 @@ class MonitorHttps(Object):
     def ip_dscp(self) -> int | None:
         """ip-dscp. Default: ``0``."""
     @property
-    def key(self) -> str | None:
+    def key(self) -> _sys.FileSslKey | None:
         """key."""
     @property
-    def manual_resume(self) -> str | None:
+    def manual_resume(self) -> bool | None:
         """manual-resume."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def password(self) -> str | None:
@@ -3500,7 +5652,7 @@ class MonitorHttps(Object):
     def recv_disable(self) -> str | None:
         """recv-disable."""
     @property
-    def reverse(self) -> str | None:
+    def reverse(self) -> bool | None:
         """reverse."""
     @property
     def send(self) -> str | None:
@@ -3512,7 +5664,7 @@ class MonitorHttps(Object):
     def timeout(self) -> int | None:
         """timeout."""
     @property
-    def transparent(self) -> str | None:
+    def transparent(self) -> bool | None:
         """transparent."""
     @property
     def up_interval(self) -> int | None:
@@ -3520,6 +5672,31 @@ class MonitorHttps(Object):
     @property
     def username(self) -> str | None:
         """username."""
+    @property
+    def snat_pool(self) -> str | None:
+        """snat-pool."""
+    @property
+    def ssl_profile(self) -> ProfileServerSsl | None:
+        """ssl-profile."""
+
+class MonitorIcmpAdaptiveDivergenceType(Word):
+    """The words of ``MonitorIcmp.adaptive_divergence_type``."""
+
+    RELATIVE = "relative"
+    ABSOLUTE = "absolute"
+
+class MonitorIcmpLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/icmp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorIcmp]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class MonitorIcmp(Object):
     """ltm/monitor/icmp.
@@ -3528,10 +5705,13 @@ class MonitorIcmp(Object):
     """
 
     @property
-    def adaptive(self) -> str | None:
+    def links(self) -> MonitorIcmpLinks:
+        """Each link of the object with its state."""
+    @property
+    def adaptive(self) -> bool | None:
         """adaptive. Default: ``disabled``."""
     @property
-    def adaptive_divergence_type(self) -> str | None:
+    def adaptive_divergence_type(self) -> MonitorIcmpAdaptiveDivergenceType | None:
         """adaptive-divergence-type. Default: ``relative``."""
     @property
     def adaptive_divergence_value(self) -> int | None:
@@ -3543,10 +5723,10 @@ class MonitorIcmp(Object):
     def adaptive_sampling_timespan(self) -> int | None:
         """adaptive-sampling-timespan."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorIcmp | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -3558,10 +5738,10 @@ class MonitorIcmp(Object):
     def interval(self) -> int | None:
         """interval."""
     @property
-    def manual_resume(self) -> str | None:
+    def manual_resume(self) -> bool | None:
         """manual-resume."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def time_until_up(self) -> int | None:
@@ -3570,11 +5750,24 @@ class MonitorIcmp(Object):
     def timeout(self) -> int | None:
         """timeout."""
     @property
-    def transparent(self) -> str | None:
+    def transparent(self) -> bool | None:
         """transparent."""
     @property
     def up_interval(self) -> int | None:
         """up-interval."""
+
+class MonitorImapLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/imap``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorImap]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class MonitorImap(Object):
     """ltm/monitor/imap.
@@ -3583,13 +5776,16 @@ class MonitorImap(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> MonitorImapLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def debug(self) -> str | None:
+    def debug(self) -> bool | None:
         """debug."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorImap | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -3604,10 +5800,10 @@ class MonitorImap(Object):
     def interval(self) -> int | None:
         """interval."""
     @property
-    def manual_resume(self) -> str | None:
+    def manual_resume(self) -> bool | None:
         """manual-resume."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def password(self) -> str | None:
@@ -3625,6 +5821,19 @@ class MonitorImap(Object):
     def username(self) -> str | None:
         """username."""
 
+class MonitorInbandLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/inband``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorInband]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class MonitorInband(Object):
     """ltm/monitor/inband.
 
@@ -3632,10 +5841,13 @@ class MonitorInband(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> MonitorInbandLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorInband | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -3650,7 +5862,7 @@ class MonitorInband(Object):
     def failures(self) -> int | None:
         """failures."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def response_time(self) -> int | None:
@@ -3659,6 +5871,26 @@ class MonitorInband(Object):
     def retry_time(self) -> int | None:
         """retry-time."""
 
+class MonitorLdapSecurity(Word):
+    """The words of ``MonitorLdap.security``."""
+
+    NONE = "none"
+    SSL = "ssl"
+    TLS = "tls"
+
+class MonitorLdapLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/ldap``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorLdap]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class MonitorLdap(Object):
     """ltm/monitor/ldap.
 
@@ -3666,19 +5898,22 @@ class MonitorLdap(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> MonitorLdapLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def base(self) -> str | None:
         """base."""
     @property
-    def chase_referrals(self) -> str | None:
+    def chase_referrals(self) -> bool | None:
         """chase-referrals."""
     @property
-    def debug(self) -> str | None:
+    def debug(self) -> bool | None:
         """debug."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorLdap | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -3693,19 +5928,19 @@ class MonitorLdap(Object):
     def interval(self) -> int | None:
         """interval."""
     @property
-    def mandatory_attributes(self) -> str | None:
+    def mandatory_attributes(self) -> bool | None:
         """mandatory-attributes."""
     @property
-    def manual_resume(self) -> str | None:
+    def manual_resume(self) -> bool | None:
         """manual-resume."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def password(self) -> str | None:
         """password."""
     @property
-    def security(self) -> str | None:
+    def security(self) -> MonitorLdapSecurity | None:
         """security."""
     @property
     def time_until_up(self) -> int | None:
@@ -3720,6 +5955,22 @@ class MonitorLdap(Object):
     def username(self) -> str | None:
         """username."""
 
+class MonitorModuleScoreLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/module-score``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorModuleScore]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def pool(self) -> Link[Pool]:
+        """pool."""
+
 class MonitorModuleScore(Object):
     """ltm/monitor/module-score.
 
@@ -3727,13 +5978,16 @@ class MonitorModuleScore(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> MonitorModuleScoreLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def debug(self) -> str | None:
+    def debug(self) -> bool | None:
         """debug."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorModuleScore | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -3745,16 +5999,16 @@ class MonitorModuleScore(Object):
     def interval(self) -> int | None:
         """interval."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def pool(self) -> str | None:
+    def pool(self) -> Pool | None:
         """pool."""
     @property
     def snmp_community(self) -> str | None:
         """snmp-community."""
     @property
-    def snmp_ip_address(self) -> str | None:
+    def snmp_ip_address(self) -> addresses.Address | None:
         """snmp-ip-address."""
     @property
     def snmp_port(self) -> int | None:
@@ -3772,6 +6026,16 @@ class MonitorModuleScore(Object):
     def up_interval(self) -> int | None:
         """up-interval."""
 
+class MonitorMqttLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/mqtt``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorMqtt]:
+        """defaults-from."""
+
 class MonitorMqtt(Object):
     """ltm/monitor/mqtt.
 
@@ -3779,8 +6043,23 @@ class MonitorMqtt(Object):
     """
 
     @property
+    def links(self) -> MonitorMqttLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def clientid(self) -> str | None:
+        """clientid."""
+    @property
     def debug(self) -> str | None:
         """debug."""
+    @property
+    def defaults_from(self) -> MonitorMqtt | None:
+        """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
     @property
     def destination(self) -> str | None:
         """destination."""
@@ -3788,11 +6067,14 @@ class MonitorMqtt(Object):
     def interval(self) -> int | None:
         """interval."""
     @property
-    def manual_resume(self) -> str | None:
+    def manual_resume(self) -> bool | None:
         """manual-resume."""
     @property
     def mqtt_version(self) -> str | None:
         """mqtt-version."""
+    @property
+    def snat_pool(self) -> str | None:
+        """snat-pool."""
     @property
     def time_until_up(self) -> int | None:
         """time-until-up."""
@@ -3802,6 +6084,22 @@ class MonitorMqtt(Object):
     @property
     def up_interval(self) -> int | None:
         """up-interval."""
+    @property
+    def username(self) -> str | None:
+        """username."""
+
+class MonitorMssqlLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/mssql``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorMssql]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class MonitorMssql(Object):
     """ltm/monitor/mssql.
@@ -3810,19 +6108,22 @@ class MonitorMssql(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> MonitorMssqlLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def count(self) -> str | None:
+    def count(self) -> int | None:
         """count."""
     @property
     def database(self) -> str | None:
         """database."""
     @property
-    def debug(self) -> str | None:
+    def debug(self) -> bool | None:
         """debug."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorMssql | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -3834,10 +6135,10 @@ class MonitorMssql(Object):
     def interval(self) -> int | None:
         """interval."""
     @property
-    def manual_resume(self) -> str | None:
+    def manual_resume(self) -> bool | None:
         """manual-resume."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def password(self) -> str | None:
@@ -3866,6 +6167,19 @@ class MonitorMssql(Object):
     @property
     def username(self) -> str | None:
         """username."""
+
+class MonitorMysqlLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/mysql``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorMysql]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class MonitorMysql(Object):
     """ltm/monitor/mysql.
@@ -3874,19 +6188,22 @@ class MonitorMysql(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> MonitorMysqlLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def count(self) -> str | None:
+    def count(self) -> int | None:
         """count."""
     @property
     def database(self) -> str | None:
         """database."""
     @property
-    def debug(self) -> str | None:
+    def debug(self) -> bool | None:
         """debug."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorMysql | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -3898,10 +6215,10 @@ class MonitorMysql(Object):
     def interval(self) -> int | None:
         """interval."""
     @property
-    def manual_resume(self) -> str | None:
+    def manual_resume(self) -> bool | None:
         """manual-resume."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def password(self) -> str | None:
@@ -3931,6 +6248,19 @@ class MonitorMysql(Object):
     def username(self) -> str | None:
         """username."""
 
+class MonitorNntpLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/nntp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorNntp]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class MonitorNntp(Object):
     """ltm/monitor/nntp.
 
@@ -3938,13 +6268,16 @@ class MonitorNntp(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> MonitorNntpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def debug(self) -> str | None:
+    def debug(self) -> bool | None:
         """debug."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorNntp | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -3956,13 +6289,13 @@ class MonitorNntp(Object):
     def interval(self) -> int | None:
         """interval."""
     @property
-    def manual_resume(self) -> str | None:
+    def manual_resume(self) -> bool | None:
         """manual-resume."""
     @property
     def newsgroup(self) -> str | None:
         """newsgroup."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def password(self) -> str | None:
@@ -3980,6 +6313,19 @@ class MonitorNntp(Object):
     def username(self) -> str | None:
         """username."""
 
+class MonitorNoneLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/none``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorNone]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class MonitorNone(Object):
     """ltm/monitor/none.
 
@@ -3987,10 +6333,13 @@ class MonitorNone(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> MonitorNoneLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorNone | None:
         """defaults-from."""
     @property
     def destination(self) -> str | None:
@@ -4002,7 +6351,7 @@ class MonitorNone(Object):
     def interval(self) -> int | None:
         """interval."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def probe_timeout(self) -> int | None:
@@ -4017,6 +6366,19 @@ class MonitorNone(Object):
     def up_interval(self) -> int | None:
         """up-interval."""
 
+class MonitorOracleLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/oracle``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorOracle]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class MonitorOracle(Object):
     """ltm/monitor/oracle.
 
@@ -4024,19 +6386,22 @@ class MonitorOracle(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> MonitorOracleLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def count(self) -> str | None:
+    def count(self) -> int | None:
         """count."""
     @property
     def database(self) -> str | None:
         """database."""
     @property
-    def debug(self) -> str | None:
+    def debug(self) -> bool | None:
         """debug."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorOracle | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -4048,10 +6413,10 @@ class MonitorOracle(Object):
     def interval(self) -> int | None:
         """interval."""
     @property
-    def manual_resume(self) -> str | None:
+    def manual_resume(self) -> bool | None:
         """manual-resume."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def password(self) -> str | None:
@@ -4080,6 +6445,19 @@ class MonitorOracle(Object):
     @property
     def username(self) -> str | None:
         """username."""
+
+class MonitorPop3Links(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/pop3``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorPop3]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class MonitorPop3(Object):
     """ltm/monitor/pop3.
@@ -4088,13 +6466,16 @@ class MonitorPop3(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> MonitorPop3Links:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def debug(self) -> str | None:
+    def debug(self) -> bool | None:
         """debug."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorPop3 | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -4106,10 +6487,10 @@ class MonitorPop3(Object):
     def interval(self) -> int | None:
         """interval."""
     @property
-    def manual_resume(self) -> str | None:
+    def manual_resume(self) -> bool | None:
         """manual-resume."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def password(self) -> str | None:
@@ -4127,6 +6508,19 @@ class MonitorPop3(Object):
     def username(self) -> str | None:
         """username."""
 
+class MonitorPostgresqlLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/postgresql``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorPostgresql]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class MonitorPostgresql(Object):
     """ltm/monitor/postgresql.
 
@@ -4134,19 +6528,22 @@ class MonitorPostgresql(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> MonitorPostgresqlLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def count(self) -> str | None:
+    def count(self) -> int | None:
         """count."""
     @property
     def database(self) -> str | None:
         """database."""
     @property
-    def debug(self) -> str | None:
+    def debug(self) -> bool | None:
         """debug."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorPostgresql | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -4158,10 +6555,10 @@ class MonitorPostgresql(Object):
     def interval(self) -> int | None:
         """interval."""
     @property
-    def manual_resume(self) -> str | None:
+    def manual_resume(self) -> bool | None:
         """manual-resume."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def password(self) -> str | None:
@@ -4191,6 +6588,19 @@ class MonitorPostgresql(Object):
     def username(self) -> str | None:
         """username."""
 
+class MonitorRadiusLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/radius``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorRadius]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class MonitorRadius(Object):
     """ltm/monitor/radius.
 
@@ -4198,13 +6608,16 @@ class MonitorRadius(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> MonitorRadiusLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def debug(self) -> str | None:
+    def debug(self) -> bool | None:
         """debug."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorRadius | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -4216,13 +6629,13 @@ class MonitorRadius(Object):
     def interval(self) -> int | None:
         """interval."""
     @property
-    def manual_resume(self) -> str | None:
+    def manual_resume(self) -> bool | None:
         """manual-resume."""
     @property
-    def nas_ip_address(self) -> str | None:
+    def nas_ip_address(self) -> addresses.Address | None:
         """nas-ip-address."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def password(self) -> str | None:
@@ -4243,6 +6656,19 @@ class MonitorRadius(Object):
     def username(self) -> str | None:
         """username."""
 
+class MonitorRadiusAccountingLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/radius-accounting``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorRadiusAccounting]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class MonitorRadiusAccounting(Object):
     """ltm/monitor/radius-accounting.
 
@@ -4250,13 +6676,16 @@ class MonitorRadiusAccounting(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> MonitorRadiusAccountingLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def debug(self) -> str | None:
+    def debug(self) -> bool | None:
         """debug."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorRadiusAccounting | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -4268,13 +6697,13 @@ class MonitorRadiusAccounting(Object):
     def interval(self) -> int | None:
         """interval."""
     @property
-    def manual_resume(self) -> str | None:
+    def manual_resume(self) -> bool | None:
         """manual-resume."""
     @property
-    def nas_ip_address(self) -> str | None:
+    def nas_ip_address(self) -> addresses.Address | None:
         """nas-ip-address."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def secret(self) -> str | None:
@@ -4292,6 +6721,19 @@ class MonitorRadiusAccounting(Object):
     def username(self) -> str | None:
         """username."""
 
+class MonitorRealServerLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/real-server``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorRealServer]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class MonitorRealServer(Object):
     """ltm/monitor/real-server.
 
@@ -4299,16 +6741,19 @@ class MonitorRealServer(Object):
     """
 
     @property
+    def links(self) -> MonitorRealServerLinks:
+        """Each link of the object with its state."""
+    @property
     def agent(self) -> str | None:
         """agent."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def tm_command(self) -> str | None:
         """tm-command."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorRealServer | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -4326,7 +6771,7 @@ class MonitorRealServer(Object):
     def metrics(self) -> str | None:
         """metrics."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def time_until_up(self) -> int | None:
@@ -4335,6 +6780,25 @@ class MonitorRealServer(Object):
     def timeout(self) -> int | None:
         """timeout."""
 
+class MonitorRpcMode(Word):
+    """The words of ``MonitorRpc.mode``."""
+
+    TCP = "tcp"
+    UDP = "udp"
+
+class MonitorRpcLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/rpc``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorRpc]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class MonitorRpc(Object):
     """ltm/monitor/rpc.
 
@@ -4342,13 +6806,16 @@ class MonitorRpc(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> MonitorRpcLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def debug(self) -> str | None:
+    def debug(self) -> bool | None:
         """debug."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorRpc | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -4360,16 +6827,16 @@ class MonitorRpc(Object):
     def interval(self) -> int | None:
         """interval."""
     @property
-    def manual_resume(self) -> str | None:
+    def manual_resume(self) -> bool | None:
         """manual-resume."""
     @property
-    def mode(self) -> str | None:
+    def mode(self) -> MonitorRpcMode | None:
         """mode."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def program_number(self) -> str | None:
+    def program_number(self) -> int | str | None:
         """program-number."""
     @property
     def time_until_up(self) -> int | None:
@@ -4381,8 +6848,33 @@ class MonitorRpc(Object):
     def up_interval(self) -> int | None:
         """up-interval."""
     @property
-    def version_number(self) -> str | None:
+    def version_number(self) -> int | str | None:
         """version-number."""
+
+class MonitorSaspMode(Word):
+    """The words of ``MonitorSasp.mode``."""
+
+    PULL = "pull"
+    PUSH = "push"
+
+class MonitorSaspProtocol(Word):
+    """The words of ``MonitorSasp.protocol``."""
+
+    TCP = "tcp"
+    UDP = "udp"
+
+class MonitorSaspLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/sasp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorSasp]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class MonitorSasp(Object):
     """ltm/monitor/sasp.
@@ -4391,10 +6883,13 @@ class MonitorSasp(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> MonitorSaspLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorSasp | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -4403,25 +6898,25 @@ class MonitorSasp(Object):
     def destination(self) -> str | None:
         """destination."""
     @property
-    def interval(self) -> str | None:
+    def interval(self) -> int | str | None:
         """interval."""
     @property
-    def mode(self) -> str | None:
+    def mode(self) -> MonitorSaspMode | None:
         """mode. Default: ``push``."""
     @property
     def mon_interval(self) -> int | None:
         """mon-interval."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def primary_address(self) -> str | None:
+    def primary_address(self) -> addresses.Address | None:
         """primary-address."""
     @property
-    def protocol(self) -> str | None:
+    def protocol(self) -> MonitorSaspProtocol | None:
         """protocol."""
     @property
-    def secondary_address(self) -> str | None:
+    def secondary_address(self) -> addresses.Address | None:
         """secondary-address."""
     @property
     def service(self) -> str | None:
@@ -4433,6 +6928,19 @@ class MonitorSasp(Object):
     def timeout(self) -> int | None:
         """timeout."""
 
+class MonitorScriptedLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/scripted``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorScripted]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class MonitorScripted(Object):
     """ltm/monitor/scripted.
 
@@ -4440,13 +6948,16 @@ class MonitorScripted(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> MonitorScriptedLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def debug(self) -> str | None:
+    def debug(self) -> bool | None:
         """debug."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorScripted | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -4461,10 +6972,10 @@ class MonitorScripted(Object):
     def interval(self) -> int | None:
         """interval."""
     @property
-    def manual_resume(self) -> str | None:
+    def manual_resume(self) -> bool | None:
         """manual-resume."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def time_until_up(self) -> int | None:
@@ -4476,6 +6987,52 @@ class MonitorScripted(Object):
     def up_interval(self) -> int | None:
         """up-interval."""
 
+class MonitorSipFilter(Word):
+    """The words of ``MonitorSip.filter``."""
+
+    ANY = "any"
+    NONE = "none"
+    STATUS = "status"
+
+class MonitorSipFilterNeg(Word):
+    """The words of ``MonitorSip.filter_neg``."""
+
+    ANY = "any"
+    NONE = "none"
+    STATUS = "status"
+
+class MonitorSipMode(Word):
+    """The words of ``MonitorSip.mode``."""
+
+    SIPS = "sips"
+    TCP = "tcp"
+    TLS = "tls"
+    UDP = "udp"
+    MR_TLS = "mr-tls"
+    MR_SIPS = "mr-sips"
+    MR_TCP = "mr-tcp"
+    MR_UDP = "mr-udp"
+    MR_SCTP = "mr-sctp"
+
+class MonitorSipLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/sip``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def cert(self) -> Link[_sys.FileSslCert]:
+        """cert."""
+    @property
+    def defaults_from(self) -> Link[MonitorSip]:
+        """defaults-from."""
+    @property
+    def key(self) -> Link[_sys.FileSslKey]:
+        """key."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class MonitorSip(Object):
     """ltm/monitor/sip.
 
@@ -4483,22 +7040,25 @@ class MonitorSip(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> MonitorSipLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def cert(self) -> str | None:
+    def cert(self) -> _sys.FileSslCert | None:
         """cert."""
     @property
     def cipherlist(self) -> str | None:
         """cipherlist."""
     @property
-    def compatibility(self) -> str | None:
+    def compatibility(self) -> bool | None:
         """compatibility."""
     @property
-    def debug(self) -> str | None:
+    def debug(self) -> bool | None:
         """debug."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorSip | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -4507,10 +7067,10 @@ class MonitorSip(Object):
     def destination(self) -> str | None:
         """destination."""
     @property
-    def filter(self) -> str | None:
+    def filter(self) -> MonitorSipFilter | None:
         """filter."""
     @property
-    def filter_neg(self) -> str | None:
+    def filter_neg(self) -> MonitorSipFilterNeg | None:
         """filter-neg."""
     @property
     def headers(self) -> str | None:
@@ -4519,16 +7079,16 @@ class MonitorSip(Object):
     def interval(self) -> int | None:
         """interval."""
     @property
-    def key(self) -> str | None:
+    def key(self) -> _sys.FileSslKey | None:
         """key."""
     @property
-    def manual_resume(self) -> str | None:
+    def manual_resume(self) -> bool | None:
         """manual-resume."""
     @property
-    def mode(self) -> str | None:
+    def mode(self) -> MonitorSipMode | None:
         """mode."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def request(self) -> str | None:
@@ -4542,6 +7102,25 @@ class MonitorSip(Object):
     @property
     def up_interval(self) -> int | None:
         """up-interval."""
+    @property
+    def snat_pool(self) -> str | None:
+        """snat-pool."""
+    @property
+    def username(self) -> str | None:
+        """username."""
+
+class MonitorSmbLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/smb``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorSmb]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class MonitorSmb(Object):
     """ltm/monitor/smb.
@@ -4550,13 +7129,16 @@ class MonitorSmb(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> MonitorSmbLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def debug(self) -> str | None:
+    def debug(self) -> bool | None:
         """debug."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorSmb | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -4571,10 +7153,10 @@ class MonitorSmb(Object):
     def interval(self) -> int | None:
         """interval."""
     @property
-    def manual_resume(self) -> str | None:
+    def manual_resume(self) -> bool | None:
         """manual-resume."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def password(self) -> str | None:
@@ -4598,6 +7180,19 @@ class MonitorSmb(Object):
     def username(self) -> str | None:
         """username."""
 
+class MonitorSmtpLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/smtp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorSmtp]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class MonitorSmtp(Object):
     """ltm/monitor/smtp.
 
@@ -4605,13 +7200,16 @@ class MonitorSmtp(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> MonitorSmtpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def debug(self) -> str | None:
+    def debug(self) -> bool | None:
         """debug."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorSmtp | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -4626,10 +7224,10 @@ class MonitorSmtp(Object):
     def interval(self) -> int | None:
         """interval."""
     @property
-    def manual_resume(self) -> str | None:
+    def manual_resume(self) -> bool | None:
         """manual-resume."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def time_until_up(self) -> int | None:
@@ -4641,6 +7239,27 @@ class MonitorSmtp(Object):
     def up_interval(self) -> int | None:
         """up-interval."""
 
+class MonitorSnmpDcaAgentType(Word):
+    """The words of ``MonitorSnmpDca.agent_type``."""
+
+    GENERIC = "generic"
+    OTHER = "other"
+    WIN2000 = "win2000"
+    UCD = "UCD"
+
+class MonitorSnmpDcaLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/snmp-dca``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorSnmpDca]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class MonitorSnmpDca(Object):
     """ltm/monitor/snmp-dca.
 
@@ -4648,10 +7267,13 @@ class MonitorSnmpDca(Object):
     """
 
     @property
-    def agent_type(self) -> str | None:
+    def links(self) -> MonitorSnmpDcaLinks:
+        """Each link of the object with its state."""
+    @property
+    def agent_type(self) -> MonitorSnmpDcaAgentType | None:
         """agent-type."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def community(self) -> str | None:
@@ -4660,10 +7282,10 @@ class MonitorSnmpDca(Object):
     def cpu_coefficient(self) -> str | None:
         """cpu-coefficient."""
     @property
-    def cpu_threshold(self) -> str | None:
+    def cpu_threshold(self) -> int | str | None:
         """cpu-threshold."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorSnmpDca | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -4675,7 +7297,7 @@ class MonitorSnmpDca(Object):
     def disk_coefficient(self) -> str | None:
         """disk-coefficient."""
     @property
-    def disk_threshold(self) -> str | None:
+    def disk_threshold(self) -> int | str | None:
         """disk-threshold."""
     @property
     def interval(self) -> int | None:
@@ -4684,10 +7306,10 @@ class MonitorSnmpDca(Object):
     def memory_coefficient(self) -> str | None:
         """memory-coefficient."""
     @property
-    def memory_threshold(self) -> str | None:
+    def memory_threshold(self) -> int | str | None:
         """memory-threshold."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def time_until_up(self) -> int | None:
@@ -4696,11 +7318,24 @@ class MonitorSnmpDca(Object):
     def timeout(self) -> int | None:
         """timeout."""
     @property
-    def user_defined(self) -> str | None:
+    def user_defined(self) -> tuple[str, ...] | None:
         """user-defined."""
     @property
-    def version(self) -> str | None:
+    def version(self) -> int | str | None:
         """version."""
+
+class MonitorSnmpDcaBaseLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/snmp-dca-base``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorSnmpDcaBase]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class MonitorSnmpDcaBase(Object):
     """ltm/monitor/snmp-dca-base.
@@ -4709,13 +7344,16 @@ class MonitorSnmpDcaBase(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> MonitorSnmpDcaBaseLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def community(self) -> str | None:
         """community."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorSnmpDcaBase | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -4727,7 +7365,7 @@ class MonitorSnmpDcaBase(Object):
     def interval(self) -> int | None:
         """interval."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def time_until_up(self) -> int | None:
@@ -4736,11 +7374,48 @@ class MonitorSnmpDcaBase(Object):
     def timeout(self) -> int | None:
         """timeout."""
     @property
-    def user_defined(self) -> str | None:
+    def user_defined(self) -> tuple[str, ...] | None:
         """user-defined."""
     @property
-    def version(self) -> str | None:
+    def version(self) -> int | str | None:
         """version."""
+    @property
+    def cpu_coefficient(self) -> int | str | None:
+        """cpu-coefficient."""
+
+class MonitorSoapParameterType(Word):
+    """The words of ``MonitorSoap.parameter_type``."""
+
+    BOOL = "bool"
+    LONG = "long"
+
+class MonitorSoapProtocol(Word):
+    """The words of ``MonitorSoap.protocol``."""
+
+    HTTP = "http"
+    HTTPS = "https"
+
+class MonitorSoapReturnType(Word):
+    """The words of ``MonitorSoap.return_type``."""
+
+    BOOL = "bool"
+    CHAR = "char"
+    DOUBLE = "double"
+    LONG = "long"
+    SHORT = "short"
+
+class MonitorSoapLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/soap``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorSoap]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class MonitorSoap(Object):
     """ltm/monitor/soap.
@@ -4749,13 +7424,16 @@ class MonitorSoap(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> MonitorSoapLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def debug(self) -> str | None:
+    def debug(self) -> bool | None:
         """debug."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorSoap | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -4764,13 +7442,13 @@ class MonitorSoap(Object):
     def destination(self) -> str | None:
         """destination."""
     @property
-    def expect_fault(self) -> str | None:
+    def expect_fault(self) -> bool | None:
         """expect-fault."""
     @property
     def interval(self) -> int | None:
         """interval."""
     @property
-    def manual_resume(self) -> str | None:
+    def manual_resume(self) -> bool | None:
         """manual-resume."""
     @property
     def method(self) -> str | None:
@@ -4782,22 +7460,22 @@ class MonitorSoap(Object):
     def parameter_name(self) -> str | None:
         """parameter-name."""
     @property
-    def parameter_type(self) -> str | None:
+    def parameter_type(self) -> MonitorSoapParameterType | None:
         """parameter-type."""
     @property
     def parameter_value(self) -> str | None:
         """parameter-value."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def password(self) -> str | None:
         """password."""
     @property
-    def protocol(self) -> str | None:
+    def protocol(self) -> MonitorSoapProtocol | None:
         """protocol."""
     @property
-    def return_type(self) -> str | None:
+    def return_type(self) -> MonitorSoapReturnType | None:
         """return-type."""
     @property
     def return_value(self) -> str | None:
@@ -4821,6 +7499,25 @@ class MonitorSoap(Object):
     def username(self) -> str | None:
         """username."""
 
+class MonitorTcpAdaptiveDivergenceType(Word):
+    """The words of ``MonitorTcp.adaptive_divergence_type``."""
+
+    RELATIVE = "relative"
+    ABSOLUTE = "absolute"
+
+class MonitorTcpLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/tcp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorTcp]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class MonitorTcp(Object):
     """ltm/monitor/tcp.
 
@@ -4828,10 +7525,13 @@ class MonitorTcp(Object):
     """
 
     @property
-    def adaptive(self) -> str | None:
+    def links(self) -> MonitorTcpLinks:
+        """Each link of the object with its state."""
+    @property
+    def adaptive(self) -> bool | None:
         """adaptive. Default: ``disabled``."""
     @property
-    def adaptive_divergence_type(self) -> str | None:
+    def adaptive_divergence_type(self) -> MonitorTcpAdaptiveDivergenceType | None:
         """adaptive-divergence-type. Default: ``relative``."""
     @property
     def adaptive_divergence_value(self) -> int | None:
@@ -4843,10 +7543,10 @@ class MonitorTcp(Object):
     def adaptive_sampling_timespan(self) -> int | None:
         """adaptive-sampling-timespan."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorTcp | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -4861,10 +7561,10 @@ class MonitorTcp(Object):
     def ip_dscp(self) -> int | None:
         """ip-dscp. Default: ``0``."""
     @property
-    def manual_resume(self) -> str | None:
+    def manual_resume(self) -> bool | None:
         """manual-resume."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def recv(self) -> str | None:
@@ -4873,7 +7573,7 @@ class MonitorTcp(Object):
     def recv_disable(self) -> str | None:
         """recv-disable."""
     @property
-    def reverse(self) -> str | None:
+    def reverse(self) -> bool | None:
         """reverse."""
     @property
     def send(self) -> str | None:
@@ -4885,11 +7585,33 @@ class MonitorTcp(Object):
     def timeout(self) -> int | None:
         """timeout."""
     @property
-    def transparent(self) -> str | None:
+    def transparent(self) -> bool | None:
         """transparent."""
     @property
     def up_interval(self) -> int | None:
         """up-interval."""
+    @property
+    def snat_pool(self) -> str | None:
+        """snat-pool."""
+
+class MonitorTcpEchoAdaptiveDivergenceType(Word):
+    """The words of ``MonitorTcpEcho.adaptive_divergence_type``."""
+
+    RELATIVE = "relative"
+    ABSOLUTE = "absolute"
+
+class MonitorTcpEchoLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/tcp-echo``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorTcpEcho]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class MonitorTcpEcho(Object):
     """ltm/monitor/tcp-echo.
@@ -4898,10 +7620,13 @@ class MonitorTcpEcho(Object):
     """
 
     @property
-    def adaptive(self) -> str | None:
+    def links(self) -> MonitorTcpEchoLinks:
+        """Each link of the object with its state."""
+    @property
+    def adaptive(self) -> bool | None:
         """adaptive. Default: ``disabled``."""
     @property
-    def adaptive_divergence_type(self) -> str | None:
+    def adaptive_divergence_type(self) -> MonitorTcpEchoAdaptiveDivergenceType | None:
         """adaptive-divergence-type. Default: ``relative``."""
     @property
     def adaptive_divergence_value(self) -> int | None:
@@ -4913,10 +7638,10 @@ class MonitorTcpEcho(Object):
     def adaptive_sampling_timespan(self) -> int | None:
         """adaptive-sampling-timespan."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorTcpEcho | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -4928,10 +7653,10 @@ class MonitorTcpEcho(Object):
     def interval(self) -> int | None:
         """interval."""
     @property
-    def manual_resume(self) -> str | None:
+    def manual_resume(self) -> bool | None:
         """manual-resume."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def time_until_up(self) -> int | None:
@@ -4940,11 +7665,27 @@ class MonitorTcpEcho(Object):
     def timeout(self) -> int | None:
         """timeout."""
     @property
-    def transparent(self) -> str | None:
+    def transparent(self) -> bool | None:
         """transparent."""
     @property
     def up_interval(self) -> int | None:
         """up-interval."""
+    @property
+    def snat_pool(self) -> str | None:
+        """snat-pool."""
+
+class MonitorTcpHalfOpenLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/tcp-half-open``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorTcpHalfOpen]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class MonitorTcpHalfOpen(Object):
     """ltm/monitor/tcp-half-open.
@@ -4953,10 +7694,13 @@ class MonitorTcpHalfOpen(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> MonitorTcpHalfOpenLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorTcpHalfOpen | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -4968,10 +7712,10 @@ class MonitorTcpHalfOpen(Object):
     def interval(self) -> int | None:
         """interval."""
     @property
-    def manual_resume(self) -> str | None:
+    def manual_resume(self) -> bool | None:
         """manual-resume."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def time_until_up(self) -> int | None:
@@ -4980,11 +7724,33 @@ class MonitorTcpHalfOpen(Object):
     def timeout(self) -> int | None:
         """timeout."""
     @property
-    def transparent(self) -> str | None:
+    def transparent(self) -> bool | None:
         """transparent."""
     @property
     def up_interval(self) -> int | None:
         """up-interval."""
+    @property
+    def snat_pool(self) -> str | None:
+        """snat-pool."""
+
+class MonitorUdpAdaptiveDivergenceType(Word):
+    """The words of ``MonitorUdp.adaptive_divergence_type``."""
+
+    RELATIVE = "relative"
+    ABSOLUTE = "absolute"
+
+class MonitorUdpLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/udp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorUdp]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class MonitorUdp(Object):
     """ltm/monitor/udp.
@@ -4993,10 +7759,13 @@ class MonitorUdp(Object):
     """
 
     @property
-    def adaptive(self) -> str | None:
+    def links(self) -> MonitorUdpLinks:
+        """Each link of the object with its state."""
+    @property
+    def adaptive(self) -> bool | None:
         """adaptive. Default: ``disabled``."""
     @property
-    def adaptive_divergence_type(self) -> str | None:
+    def adaptive_divergence_type(self) -> MonitorUdpAdaptiveDivergenceType | None:
         """adaptive-divergence-type. Default: ``relative``."""
     @property
     def adaptive_divergence_value(self) -> int | None:
@@ -5008,13 +7777,13 @@ class MonitorUdp(Object):
     def adaptive_sampling_timespan(self) -> int | None:
         """adaptive-sampling-timespan."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def debug(self) -> str | None:
+    def debug(self) -> bool | None:
         """debug."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorUdp | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -5026,10 +7795,10 @@ class MonitorUdp(Object):
     def interval(self) -> int | None:
         """interval."""
     @property
-    def manual_resume(self) -> str | None:
+    def manual_resume(self) -> bool | None:
         """manual-resume."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def recv(self) -> str | None:
@@ -5038,7 +7807,7 @@ class MonitorUdp(Object):
     def recv_disable(self) -> str | None:
         """recv-disable."""
     @property
-    def reverse(self) -> str | None:
+    def reverse(self) -> bool | None:
         """reverse."""
     @property
     def send(self) -> str | None:
@@ -5050,11 +7819,27 @@ class MonitorUdp(Object):
     def timeout(self) -> int | None:
         """timeout."""
     @property
-    def transparent(self) -> str | None:
+    def transparent(self) -> bool | None:
         """transparent."""
     @property
     def up_interval(self) -> int | None:
         """up-interval."""
+
+class MonitorVirtualLocationLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/virtual-location``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorVirtualLocation]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def pool(self) -> Link[Pool]:
+        """pool."""
 
 class MonitorVirtualLocation(Object):
     """ltm/monitor/virtual-location.
@@ -5063,13 +7848,16 @@ class MonitorVirtualLocation(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> MonitorVirtualLocationLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def debug(self) -> str | None:
+    def debug(self) -> bool | None:
         """debug."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorVirtualLocation | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -5081,10 +7869,10 @@ class MonitorVirtualLocation(Object):
     def interval(self) -> int | None:
         """interval."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def pool(self) -> str | None:
+    def pool(self) -> Pool | None:
         """pool."""
     @property
     def time_until_up(self) -> int | None:
@@ -5096,6 +7884,19 @@ class MonitorVirtualLocation(Object):
     def up_interval(self) -> int | None:
         """up-interval."""
 
+class MonitorWapLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/wap``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorWap]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class MonitorWap(Object):
     """ltm/monitor/wap.
 
@@ -5103,22 +7904,25 @@ class MonitorWap(Object):
     """
 
     @property
+    def links(self) -> MonitorWapLinks:
+        """Each link of the object with its state."""
+    @property
     def accounting_node(self) -> str | None:
         """accounting-node."""
     @property
-    def accounting_port(self) -> str | None:
+    def accounting_port(self) -> int | str | None:
         """accounting-port."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def call_id(self) -> str | None:
         """call-id."""
     @property
-    def debug(self) -> str | None:
+    def debug(self) -> bool | None:
         """debug."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorWap | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -5127,16 +7931,16 @@ class MonitorWap(Object):
     def destination(self) -> str | None:
         """destination."""
     @property
-    def framed_address(self) -> str | None:
+    def framed_address(self) -> addresses.Address | None:
         """framed-address."""
     @property
     def interval(self) -> int | None:
         """interval."""
     @property
-    def manual_resume(self) -> str | None:
+    def manual_resume(self) -> bool | None:
         """manual-resume."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def recv(self) -> str | None:
@@ -5163,6 +7967,19 @@ class MonitorWap(Object):
     def up_interval(self) -> int | None:
         """up-interval."""
 
+class MonitorWmiLinks(ObjectLinks):
+    """The state of each link of a ``ltm/monitor/wmi``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[MonitorWmi]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class MonitorWmi(Object):
     """ltm/monitor/wmi.
 
@@ -5170,16 +7987,19 @@ class MonitorWmi(Object):
     """
 
     @property
+    def links(self) -> MonitorWmiLinks:
+        """Each link of the object with its state."""
+    @property
     def agent(self) -> str | None:
         """agent."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def tm_command(self) -> str | None:
         """tm-command."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> MonitorWmi | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -5197,7 +8017,7 @@ class MonitorWmi(Object):
     def metrics(self) -> str | None:
         """metrics."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def password(self) -> str | None:
@@ -5217,12 +8037,33 @@ class MonitorWmi(Object):
     @property
     def username(self) -> str | None:
         """username."""
+    @property
+    def command(self) -> str | None:
+        """command."""
+
+class NatAutoLasthop(Word):
+    """The words of ``Nat.auto_lasthop``."""
+
+    DEFAULT = "default"
+    ENABLED = "enabled"
+    DISABLED = "disabled"
 
 class NatLinks(ObjectLinks):
     """The state of each link of a ``ltm/nat``."""
 
     @property
-    def vlans(self) -> tuple[Link[_net.TunnelsTunnel], ...]:
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def traffic_group(self) -> Link[_cm.TrafficGroup]:
+        """traffic-group."""
+    @property
+    def vlans(
+        self,
+    ) -> tuple[Link[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup], ...]:
         """vlans."""
 
 class Nat(Object):
@@ -5235,13 +8076,13 @@ class Nat(Object):
     def links(self) -> NatLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def arp(self) -> str | None:
         """arp. Default: ``enabled``."""
     @property
-    def auto_lasthop(self) -> str | None:
+    def auto_lasthop(self) -> NatAutoLasthop | None:
         """auto-lasthop. Default: ``default``."""
     @property
     def description(self) -> str | None:
@@ -5256,16 +8097,16 @@ class Nat(Object):
     def inherited_traffic_group(self) -> str | None:
         """inherited-traffic-group."""
     @property
-    def originating_address(self) -> str | None:
+    def originating_address(self) -> addresses.Address | None:
         """originating-address."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def traffic_group(self) -> str | None:
+    def traffic_group(self) -> _cm.TrafficGroup | str | None:
         """traffic-group."""
     @property
-    def translation_address(self) -> str | None:
+    def translation_address(self) -> addresses.Address | None:
         """translation-address."""
     @property
     def unit(self) -> int | None:
@@ -5277,14 +8118,36 @@ class Nat(Object):
     def vlans_enabled(self) -> bool | None:
         """vlans-enabled."""
     @property
-    def vlans(self) -> Links[_net.TunnelsTunnel]:
+    def vlans(self) -> Links[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup]:
         """vlans."""
 
 class NatStats(Object):
     """ltm/nat-stats.
 
-    Kind ``ltm/nat-stats``. Access: refer.
+    Kind ``ltm/nat-stats``. Access: read.
     """
+
+    @property
+    def roll_up_level(self) -> str | None:
+        """roll-up-level."""
+    @property
+    def stat(self) -> str | None:
+        """stat."""
+    @property
+    def tm_name(self) -> str | None:
+        """tm-name."""
+
+class NodeSession(Word):
+    """The words of ``Node.session``."""
+
+    USER_ENABLED = "user-enabled"
+    USER_DISABLED = "user-disabled"
+
+class NodeState(Word):
+    """The words of ``Node.state``."""
+
+    USER_DOWN = "user-down"
+    USER_UP = "user-up"
 
 class NodeFqdnAddressFamily(Word):
     """The words of ``Node.fqdn_address_family``."""
@@ -5293,12 +8156,25 @@ class NodeFqdnAddressFamily(Word):
     IPV6 = "ipv6"
     ALL = "all"
 
+class NodeLinks(ObjectLinks):
+    """The state of each link of a ``ltm/node``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class Node(Object):
     """Node.
 
     Kind ``ltm/node``. Access: manage.
     """
 
+    @property
+    def links(self) -> NodeLinks:
+        """Each link of the object with its state."""
     @property
     def address(self) -> addresses.Address | None:
         """Address. Only a replacement of the object changes it."""
@@ -5327,19 +8203,19 @@ class Node(Object):
     def logging(self) -> bool | None:
         """Log of monitor actions. Default: ``disabled``."""
     @property
-    def session(self) -> str | None:
+    def session(self) -> NodeSession | None:
         """Session. Default: ``user-enabled``."""
     @property
-    def state(self) -> str | None:
+    def state(self) -> NodeState | None:
         """State. The device sets it."""
     @property
     def ephemeral(self) -> str | None:
         """Made from a domain name. Default: ``false``. The device sets it."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def fqdn(self) -> str | None:
@@ -5418,22 +8294,26 @@ class NodeEdit(Edit):
     def logging(self, value: bool) -> None: ...
     def clear_logging(self) -> None: ...
     @property
-    def session(self) -> str | None:
+    def session(self) -> NodeSession | None:
         """Session. Default: ``user-enabled``."""
     @session.setter
-    def session(self, value: str) -> None: ...
+    def session(self, value: NodeSession | str) -> None: ...
     def clear_session(self) -> None: ...
     @property
     def app_service(self) -> str | None:
         """app-service."""
     @app_service.setter
-    def app_service(self, value: str) -> None: ...
+    def app_service(
+        self, value: _sys.ApplicationService | Key[_sys.ApplicationService] | str
+    ) -> None: ...
     def clear_app_service(self) -> None: ...
     @property
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @tm_partition.setter
-    def tm_partition(self, value: str) -> None: ...
+    def tm_partition(
+        self, value: _auth.Partition | Key[_auth.Partition] | str
+    ) -> None: ...
     def clear_tm_partition(self) -> None: ...
     @property
     def fqdn(self) -> str | None:
@@ -5468,6 +8348,34 @@ class NodeEdit(Edit):
     def fqdn_interval(self, value: str) -> None: ...
     def clear_fqdn_interval(self) -> None: ...
 
+class PersistenceCookieCookieEncryption(Word):
+    """The words of ``PersistenceCookie.cookie_encryption``."""
+
+    REQUIRED = "required"
+    PREFERRED = "preferred"
+    DISABLED = "disabled"
+
+class PersistenceCookieMethod(Word):
+    """The words of ``PersistenceCookie.method``."""
+
+    HASH = "hash"
+    INSERT = "insert"
+    PASSIVE = "passive"
+    REWRITE = "rewrite"
+
+class PersistenceCookieLinks(ObjectLinks):
+    """The state of each link of a ``ltm/persistence/cookie``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[PersistenceCookie]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class PersistenceCookie(Object):
     """ltm/persistence/cookie.
 
@@ -5475,13 +8383,16 @@ class PersistenceCookie(Object):
     """
 
     @property
-    def always_send(self) -> str | None:
+    def links(self) -> PersistenceCookieLinks:
+        """Each link of the object with its state."""
+    @property
+    def always_send(self) -> bool | None:
         """always-send. Default: ``disabled``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def cookie_encryption(self) -> str | None:
+    def cookie_encryption(self) -> PersistenceCookieCookieEncryption | None:
         """cookie-encryption. Default: ``disabled``."""
     @property
     def cookie_encryption_passphrase(self) -> str | None:
@@ -5490,7 +8401,7 @@ class PersistenceCookie(Object):
     def cookie_name(self) -> str | None:
         """cookie-name."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> PersistenceCookie | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -5505,41 +8416,60 @@ class PersistenceCookie(Object):
     def hash_offset(self) -> int | None:
         """hash-offset. Default: ``0``."""
     @property
-    def httponly(self) -> str | None:
+    def httponly(self) -> bool | None:
         """httponly. Default: ``enabled``."""
     @property
-    def match_across_pools(self) -> str | None:
+    def match_across_pools(self) -> bool | None:
         """match-across-pools. Default: ``disabled``."""
     @property
-    def match_across_services(self) -> str | None:
+    def match_across_services(self) -> bool | None:
         """match-across-services. Default: ``disabled``."""
     @property
-    def match_across_virtuals(self) -> str | None:
+    def match_across_virtuals(self) -> bool | None:
         """match-across-virtuals. Default: ``disabled``."""
     @property
-    def method(self) -> str | None:
+    def method(self) -> PersistenceCookieMethod | None:
         """method."""
     @property
-    def mirror(self) -> str | None:
+    def mirror(self) -> bool | None:
         """mirror. Default: ``disabled``."""
     @property
     def mode(self) -> str | None:
         """mode."""
     @property
-    def override_connection_limit(self) -> str | None:
+    def override_connection_limit(self) -> bool | None:
         """override-connection-limit. Default: ``disabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def secure(self) -> str | None:
+    def secure(self) -> bool | None:
         """secure. Default: ``enabled``."""
     @property
-    def timeout(self) -> str | None:
+    def timeout(self) -> int | str | None:
         """timeout. Default: ``180``."""
     @property
-    def encrypt_cookie_poolname(self) -> str | None:
+    def encrypt_cookie_poolname(self) -> bool | None:
         """encrypt-cookie-poolname."""
+
+class PersistenceDestAddrHashAlgorithm(Word):
+    """The words of ``PersistenceDestAddr.hash_algorithm``."""
+
+    CARP = "carp"
+    DEFAULT = "default"
+
+class PersistenceDestAddrLinks(ObjectLinks):
+    """The state of each link of a ``ltm/persistence/dest-addr``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[PersistenceDestAddr]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PersistenceDestAddr(Object):
     """ltm/persistence/dest-addr.
@@ -5548,44 +8478,60 @@ class PersistenceDestAddr(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PersistenceDestAddrLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> PersistenceDestAddr | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def hash_algorithm(self) -> str | None:
+    def hash_algorithm(self) -> PersistenceDestAddrHashAlgorithm | None:
         """hash-algorithm. Default: ``default``."""
     @property
-    def mask(self) -> str | None:
+    def mask(self) -> addresses.Address | None:
         """mask."""
     @property
-    def match_across_pools(self) -> str | None:
+    def match_across_pools(self) -> bool | None:
         """match-across-pools. Default: ``disabled``."""
     @property
-    def match_across_services(self) -> str | None:
+    def match_across_services(self) -> bool | None:
         """match-across-services. Default: ``disabled``."""
     @property
-    def match_across_virtuals(self) -> str | None:
+    def match_across_virtuals(self) -> bool | None:
         """match-across-virtuals. Default: ``disabled``."""
     @property
-    def mirror(self) -> str | None:
+    def mirror(self) -> bool | None:
         """mirror. Default: ``disabled``."""
     @property
     def mode(self) -> str | None:
         """mode."""
     @property
-    def override_connection_limit(self) -> str | None:
+    def override_connection_limit(self) -> bool | None:
         """override-connection-limit. Default: ``disabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def timeout(self) -> str | None:
+    def timeout(self) -> int | None:
         """timeout. Default: ``180``."""
+
+class PersistenceGlobalSettingsDestAddrLimitMode(Word):
+    """The words of ``PersistenceGlobalSettings.dest_addr_limit_mode``."""
+
+    TIMEOUT = "timeout"
+    MAXCOUNT = "maxcount"
+
+class PersistenceGlobalSettingsLinks(ObjectLinks):
+    """The state of each link of a ``ltm/persistence/global-settings``."""
+
+    @property
+    def proxy_group(self) -> Link[DataGroupInternal]:
+        """proxy-group."""
 
 class PersistenceGlobalSettings(Object):
     """ltm/persistence/global-settings.
@@ -5594,17 +8540,42 @@ class PersistenceGlobalSettings(Object):
     """
 
     @property
+    def links(self) -> PersistenceGlobalSettingsLinks:
+        """Each link of the object with its state."""
+    @property
     def description(self) -> str | None:
         """description."""
     @property
-    def dest_addr_limit_mode(self) -> str | None:
+    def dest_addr_limit_mode(self) -> PersistenceGlobalSettingsDestAddrLimitMode | None:
         """dest-addr-limit-mode."""
     @property
     def dest_addr_max(self) -> int | None:
         """dest-addr-max."""
     @property
-    def proxy_group(self) -> str | None:
+    def proxy_group(self) -> DataGroupInternal | None:
         """proxy-group."""
+
+class PersistenceHashHashAlgorithm(Word):
+    """The words of ``PersistenceHash.hash_algorithm``."""
+
+    CARP = "carp"
+    DEFAULT = "default"
+
+class PersistenceHashLinks(ObjectLinks):
+    """The state of each link of a ``ltm/persistence/hash``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[PersistenceHash]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def rule(self) -> Link[Rule]:
+        """rule."""
 
 class PersistenceHash(Object):
     """ltm/persistence/hash.
@@ -5613,16 +8584,19 @@ class PersistenceHash(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PersistenceHashLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> PersistenceHash | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def hash_algorithm(self) -> str | None:
+    def hash_algorithm(self) -> PersistenceHashHashAlgorithm | None:
         """hash-algorithm. Default: ``default``."""
     @property
     def hash_buffer_limit(self) -> int | None:
@@ -5640,32 +8614,45 @@ class PersistenceHash(Object):
     def hash_start_pattern(self) -> str | None:
         """hash-start-pattern."""
     @property
-    def match_across_pools(self) -> str | None:
+    def match_across_pools(self) -> bool | None:
         """match-across-pools. Default: ``disabled``."""
     @property
-    def match_across_services(self) -> str | None:
+    def match_across_services(self) -> bool | None:
         """match-across-services. Default: ``disabled``."""
     @property
-    def match_across_virtuals(self) -> str | None:
+    def match_across_virtuals(self) -> bool | None:
         """match-across-virtuals. Default: ``disabled``."""
     @property
-    def mirror(self) -> str | None:
+    def mirror(self) -> bool | None:
         """mirror. Default: ``disabled``."""
     @property
     def mode(self) -> str | None:
         """mode."""
     @property
-    def override_connection_limit(self) -> str | None:
+    def override_connection_limit(self) -> bool | None:
         """override-connection-limit. Default: ``disabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def rule(self) -> str | None:
+    def rule(self) -> Rule | None:
         """rule."""
     @property
-    def timeout(self) -> str | None:
+    def timeout(self) -> int | None:
         """timeout. Default: ``180``."""
+
+class PersistenceHostLinks(ObjectLinks):
+    """The state of each link of a ``ltm/persistence/host``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[PersistenceHost]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PersistenceHost(Object):
     """ltm/persistence/host.
@@ -5674,38 +8661,51 @@ class PersistenceHost(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PersistenceHostLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> PersistenceHost | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def match_across_pools(self) -> str | None:
+    def match_across_pools(self) -> bool | None:
         """match-across-pools. Default: ``disabled``."""
     @property
-    def match_across_services(self) -> str | None:
+    def match_across_services(self) -> bool | None:
         """match-across-services. Default: ``disabled``."""
     @property
-    def match_across_virtuals(self) -> str | None:
+    def match_across_virtuals(self) -> bool | None:
         """match-across-virtuals. Default: ``disabled``."""
     @property
-    def mirror(self) -> str | None:
+    def mirror(self) -> bool | None:
         """mirror. Default: ``disabled``."""
     @property
     def mode(self) -> str | None:
         """mode."""
     @property
-    def override_connection_limit(self) -> str | None:
+    def override_connection_limit(self) -> bool | None:
         """override-connection-limit. Default: ``disabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def timeout(self) -> str | None:
+    def timeout(self) -> int | None:
         """timeout. Default: ``180``."""
+
+class PersistenceMcpLinks(ObjectLinks):
+    """The state of each link of a ``ltm/persistence/mcp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[PersistenceMcp]:
+        """defaults-from."""
 
 class PersistenceMcp(Object):
     """ltm/persistence/mcp.
@@ -5714,17 +8714,33 @@ class PersistenceMcp(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PersistenceMcpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> PersistenceMcp | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def override_connection_limit(self) -> str | None:
+    def override_connection_limit(self) -> bool | None:
         """override-connection-limit."""
+
+class PersistenceMsrdpLinks(ObjectLinks):
+    """The state of each link of a ``ltm/persistence/msrdp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[PersistenceMsrdp]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PersistenceMsrdp(Object):
     """ltm/persistence/msrdp.
@@ -5733,41 +8749,54 @@ class PersistenceMsrdp(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PersistenceMsrdpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> PersistenceMsrdp | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def has_session_dir(self) -> str | None:
+    def has_session_dir(self) -> bool | None:
         """has-session-dir. Default: ``yes``."""
     @property
-    def match_across_pools(self) -> str | None:
+    def match_across_pools(self) -> bool | None:
         """match-across-pools. Default: ``disabled``."""
     @property
-    def match_across_services(self) -> str | None:
+    def match_across_services(self) -> bool | None:
         """match-across-services. Default: ``disabled``."""
     @property
-    def match_across_virtuals(self) -> str | None:
+    def match_across_virtuals(self) -> bool | None:
         """match-across-virtuals. Default: ``disabled``."""
     @property
-    def mirror(self) -> str | None:
+    def mirror(self) -> bool | None:
         """mirror. Default: ``disabled``."""
     @property
     def mode(self) -> str | None:
         """mode."""
     @property
-    def override_connection_limit(self) -> str | None:
+    def override_connection_limit(self) -> bool | None:
         """override-connection-limit. Default: ``disabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def timeout(self) -> str | None:
+    def timeout(self) -> int | None:
         """timeout. Default: ``180``."""
+
+class PersistencePersistRecordsLinks(ObjectLinks):
+    """The state of each link of a ``ltm/persistence/persist-records``."""
+
+    @property
+    def pool(self) -> Link[Pool]:
+        """pool."""
+    @property
+    def virtual(self) -> Link[Virtual]:
+        """virtual."""
 
 class PersistencePersistRecords(Object):
     """ltm/persistence/persist-records.
@@ -5776,7 +8805,10 @@ class PersistencePersistRecords(Object):
     """
 
     @property
-    def client_addr(self) -> str | None:
+    def links(self) -> PersistencePersistRecordsLinks:
+        """Each link of the object with its state."""
+    @property
+    def client_addr(self) -> addresses.Address | None:
         """client-addr."""
     @property
     def key(self) -> str | None:
@@ -5785,17 +8817,40 @@ class PersistencePersistRecords(Object):
     def mode(self) -> str | None:
         """mode."""
     @property
-    def node_addr(self) -> str | None:
+    def node_addr(self) -> addresses.Address | None:
         """node-addr."""
     @property
     def node_port(self) -> int | None:
         """node-port."""
     @property
-    def pool(self) -> str | None:
+    def pool(self) -> Pool | None:
         """pool."""
     @property
-    def virtual(self) -> str | None:
+    def virtual(self) -> Virtual | None:
         """virtual."""
+
+class PersistenceSipSipInfo(Word):
+    """The words of ``PersistenceSip.sip_info``."""
+
+    CALL_ID = "Call-ID"
+    FROM = "From"
+    NONE = "none"
+    SIP_ETAG = "SIP-ETag"
+    SUBJECT = "Subject"
+    TO = "To"
+
+class PersistenceSipLinks(ObjectLinks):
+    """The state of each link of a ``ltm/persistence/sip``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[PersistenceSip]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PersistenceSip(Object):
     """ltm/persistence/sip.
@@ -5804,41 +8859,66 @@ class PersistenceSip(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PersistenceSipLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> PersistenceSip | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def match_across_pools(self) -> str | None:
+    def match_across_pools(self) -> bool | None:
         """match-across-pools. Default: ``disabled``."""
     @property
-    def match_across_services(self) -> str | None:
+    def match_across_services(self) -> bool | None:
         """match-across-services. Default: ``disabled``."""
     @property
-    def match_across_virtuals(self) -> str | None:
+    def match_across_virtuals(self) -> bool | None:
         """match-across-virtuals. Default: ``disabled``."""
     @property
-    def mirror(self) -> str | None:
+    def mirror(self) -> bool | None:
         """mirror. Default: ``disabled``."""
     @property
     def mode(self) -> str | None:
         """mode."""
     @property
-    def override_connection_limit(self) -> str | None:
+    def override_connection_limit(self) -> bool | None:
         """override-connection-limit. Default: ``disabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def sip_info(self) -> str | None:
+    def sip_info(self) -> PersistenceSipSipInfo | None:
         """sip-info."""
     @property
-    def timeout(self) -> str | None:
+    def timeout(self) -> int | None:
         """timeout. Default: ``180``."""
+
+class PersistenceSourceAddrHashAlgorithm(Word):
+    """The words of ``PersistenceSourceAddr.hash_algorithm``."""
+
+    CARP = "carp"
+    DEFAULT = "default"
+
+class PersistenceSourceAddrLinks(ObjectLinks):
+    """The state of each link of a ``ltm/persistence/source-addr``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[PersistenceSourceAddr]:
+        """defaults-from."""
+    @property
+    def map_proxy_class(self) -> Link[DataGroupExternal | DataGroupInternal]:
+        """map-proxy-class."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PersistenceSourceAddr(Object):
     """ltm/persistence/source-addr.
@@ -5847,53 +8927,69 @@ class PersistenceSourceAddr(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PersistenceSourceAddrLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> PersistenceSourceAddr | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def hash_algorithm(self) -> str | None:
+    def hash_algorithm(self) -> PersistenceSourceAddrHashAlgorithm | None:
         """hash-algorithm. Default: ``default``."""
     @property
-    def map_proxies(self) -> str | None:
+    def map_proxies(self) -> bool | None:
         """map-proxies. Default: ``enabled``."""
     @property
-    def map_proxy_address(self) -> str | None:
+    def map_proxy_address(self) -> addresses.Address | None:
         """map-proxy-address."""
     @property
-    def map_proxy_class(self) -> str | None:
+    def map_proxy_class(self) -> DataGroupExternal | DataGroupInternal | None:
         """map-proxy-class."""
     @property
-    def mask(self) -> str | None:
+    def mask(self) -> addresses.Address | None:
         """mask."""
     @property
-    def match_across_pools(self) -> str | None:
+    def match_across_pools(self) -> bool | None:
         """match-across-pools. Default: ``disabled``."""
     @property
-    def match_across_services(self) -> str | None:
+    def match_across_services(self) -> bool | None:
         """match-across-services. Default: ``disabled``."""
     @property
-    def match_across_virtuals(self) -> str | None:
+    def match_across_virtuals(self) -> bool | None:
         """match-across-virtuals. Default: ``disabled``."""
     @property
-    def mirror(self) -> str | None:
+    def mirror(self) -> bool | None:
         """mirror. Default: ``disabled``."""
     @property
     def mode(self) -> str | None:
         """mode."""
     @property
-    def override_connection_limit(self) -> str | None:
+    def override_connection_limit(self) -> bool | None:
         """override-connection-limit. Default: ``disabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def timeout(self) -> str | None:
+    def timeout(self) -> int | None:
         """timeout. Default: ``180``."""
+
+class PersistenceSslLinks(ObjectLinks):
+    """The state of each link of a ``ltm/persistence/ssl``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[PersistenceSsl]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PersistenceSsl(Object):
     """ltm/persistence/ssl.
@@ -5902,38 +8998,65 @@ class PersistenceSsl(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PersistenceSslLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> PersistenceSsl | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def match_across_pools(self) -> str | None:
+    def match_across_pools(self) -> bool | None:
         """match-across-pools. Default: ``disabled``."""
     @property
-    def match_across_services(self) -> str | None:
+    def match_across_services(self) -> bool | None:
         """match-across-services. Default: ``disabled``."""
     @property
-    def match_across_virtuals(self) -> str | None:
+    def match_across_virtuals(self) -> bool | None:
         """match-across-virtuals. Default: ``disabled``."""
     @property
-    def mirror(self) -> str | None:
+    def mirror(self) -> bool | None:
         """mirror. Default: ``disabled``."""
     @property
     def mode(self) -> str | None:
         """mode."""
     @property
-    def override_connection_limit(self) -> str | None:
+    def override_connection_limit(self) -> bool | None:
         """override-connection-limit. Default: ``disabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def timeout(self) -> str | None:
+    def timeout(self) -> int | None:
         """timeout. Default: ``180``."""
+
+class PersistenceUniversalMethod(Word):
+    """The words of ``PersistenceUniversal.method``."""
+
+    HASH = "hash"
+    INSERT = "insert"
+    PASSIVE = "passive"
+    REWRITE = "rewrite"
+
+class PersistenceUniversalLinks(ObjectLinks):
+    """The state of each link of a ``ltm/persistence/universal``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[PersistenceUniversal]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def rule(self) -> Link[Rule]:
+        """rule."""
 
 class PersistenceUniversal(Object):
     """ltm/persistence/universal.
@@ -5942,45 +9065,66 @@ class PersistenceUniversal(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PersistenceUniversalLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> PersistenceUniversal | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def match_across_pools(self) -> str | None:
+    def match_across_pools(self) -> bool | None:
         """match-across-pools. Default: ``disabled``."""
     @property
-    def match_across_services(self) -> str | None:
+    def match_across_services(self) -> bool | None:
         """match-across-services. Default: ``disabled``."""
     @property
-    def match_across_virtuals(self) -> str | None:
+    def match_across_virtuals(self) -> bool | None:
         """match-across-virtuals. Default: ``disabled``."""
     @property
-    def mirror(self) -> str | None:
+    def mirror(self) -> bool | None:
         """mirror. Default: ``disabled``."""
     @property
     def mode(self) -> str | None:
         """mode."""
     @property
-    def override_connection_limit(self) -> str | None:
+    def override_connection_limit(self) -> bool | None:
         """override-connection-limit. Default: ``disabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def rule(self) -> str | None:
+    def rule(self) -> Rule | None:
         """rule."""
     @property
-    def timeout(self) -> str | None:
+    def timeout(self) -> int | None:
         """timeout. Default: ``180``."""
+    @property
+    def method(self) -> PersistenceUniversalMethod | None:
+        """method."""
 
 class PolicyLinks(ObjectLinks):
     """The state of each link of a ``ltm/policy``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def copy_from(self) -> Link[Policy]:
+        """copy-from."""
+    @property
+    def draft_copy(self) -> Link[Policy]:
+        """draft-copy."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def published_copy(self) -> Link[Policy]:
+        """published-copy."""
     @property
     def strategy(self) -> Link[PolicyStrategy]:
         """strategy."""
@@ -5995,13 +9139,13 @@ class Policy(Object):
     def links(self) -> PolicyLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def controls(self) -> tuple[str, ...] | None:
         """controls."""
     @property
-    def copy_from(self) -> str | None:
+    def copy_from(self) -> Policy | None:
         """copy-from."""
     @property
     def create_draft(self) -> bool | None:
@@ -6010,7 +9154,7 @@ class Policy(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def draft_copy(self) -> str | None:
+    def draft_copy(self) -> Policy | None:
         """draft-copy."""
     @property
     def hints(self) -> str | None:
@@ -6022,10 +9166,10 @@ class Policy(Object):
     def legacy(self) -> bool | None:
         """legacy."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def published_copy(self) -> str | None:
+    def published_copy(self) -> Policy | None:
         """published-copy."""
     @property
     def requires(self) -> tuple[str, ...] | None:
@@ -6040,6 +9184,16 @@ class Policy(Object):
     def rules(self) -> Mapping[str, PolicyRule]:
         """rules."""
 
+class PolicyStrategyLinks(ObjectLinks):
+    """The state of each link of a ``ltm/policy-strategy``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class PolicyStrategy(Object):
     """ltm/policy-strategy.
 
@@ -6047,10 +9201,13 @@ class PolicyStrategy(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyStrategyLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def strategy(self) -> str | None:
@@ -6059,6 +9216,13 @@ class PolicyStrategy(Object):
     def operands(self) -> str | None:
         """operands."""
 
+class PolicyStrategyOperandLinks(ObjectLinks):
+    """The state of each link of a ``ltm/policy-strategy/operands``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class PolicyStrategyOperand(Object):
     """ltm/policy-strategy/operands.
 
@@ -6066,13 +9230,16 @@ class PolicyStrategyOperand(Object):
     """
 
     @property
+    def links(self) -> PolicyStrategyOperandLinks:
+        """Each link of the object with its state."""
+    @property
     def all(self) -> bool | None:
         """all. Default: ``all``."""
     @property
     def alpn(self) -> bool | None:
         """alpn. Default: ``all``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def application(self) -> bool | None:
@@ -6288,6 +9455,13 @@ class PolicyStrategyOperand(Object):
     def websocket(self) -> bool | None:
         """websocket."""
 
+class PolicyRuleLinks(ObjectLinks):
+    """The state of each link of a ``ltm/policy/rules``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class PolicyRule(Object):
     """ltm/policy/rules.
 
@@ -6295,7 +9469,10 @@ class PolicyRule(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyRuleLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -6310,6 +9487,37 @@ class PolicyRule(Object):
     def conditions(self) -> str | None:
         """conditions."""
 
+class PolicyRuleActionLinks(ObjectLinks):
+    """The state of each link of a ``ltm/policy/rules/actions``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def clone_pool(self) -> Link[Pool]:
+        """clone-pool."""
+    @property
+    def ifile(self) -> Link[Ifile]:
+        """ifile."""
+    @property
+    def internal_virtual(self) -> Link[Virtual]:
+        """internal-virtual."""
+    @property
+    def pool(self) -> Link[Pool]:
+        """pool."""
+    @property
+    def rateclass(self) -> Link[_net.RateShapingClass]:
+        """rateclass."""
+    @property
+    def snatpool(self) -> Link[Snatpool]:
+        """snatpool."""
+    @property
+    def virtual(self) -> Link[Virtual]:
+        """virtual."""
+    @property
+    def vlan(self) -> Link[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup]:
+        """vlan."""
+
 class PolicyRuleAction(Object):
     """ltm/policy/rules/actions.
 
@@ -6317,7 +9525,10 @@ class PolicyRuleAction(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyRuleActionLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def application(self) -> str | None:
@@ -6350,7 +9561,7 @@ class PolicyRuleAction(Object):
     def classify(self) -> bool | None:
         """classify."""
     @property
-    def clone_pool(self) -> str | None:
+    def clone_pool(self) -> Pool | None:
         """clone-pool."""
     @property
     def code(self) -> int | None:
@@ -6449,13 +9660,13 @@ class PolicyRuleAction(Object):
     def http_uri(self) -> bool | None:
         """http-uri."""
     @property
-    def ifile(self) -> str | None:
+    def ifile(self) -> Ifile | None:
         """ifile."""
     @property
     def insert(self) -> bool | None:
         """insert."""
     @property
-    def internal_virtual(self) -> str | None:
+    def internal_virtual(self) -> Virtual | None:
         """internal-virtual."""
     @property
     def ip_address(self) -> str | None:
@@ -6515,7 +9726,7 @@ class PolicyRuleAction(Object):
     def policy(self) -> str | None:
         """policy."""
     @property
-    def pool(self) -> str | None:
+    def pool(self) -> Pool | None:
         """pool."""
     @property
     def port(self) -> int | None:
@@ -6533,7 +9744,7 @@ class PolicyRuleAction(Object):
     def query_string(self) -> str | None:
         """query-string."""
     @property
-    def rateclass(self) -> str | None:
+    def rateclass(self) -> _net.RateShapingClass | None:
         """rateclass."""
     @property
     def redirect(self) -> bool | None:
@@ -6581,7 +9792,7 @@ class PolicyRuleAction(Object):
     def snat(self) -> str | None:
         """snat."""
     @property
-    def snatpool(self) -> str | None:
+    def snatpool(self) -> Snatpool | None:
         """snatpool."""
     @property
     def source_address(self) -> bool | None:
@@ -6623,10 +9834,10 @@ class PolicyRuleAction(Object):
     def value(self) -> str | None:
         """value."""
     @property
-    def virtual(self) -> str | None:
+    def virtual(self) -> Virtual | None:
         """virtual."""
     @property
-    def vlan(self) -> str | None:
+    def vlan(self) -> _net.TunnelsTunnel | _net.Vlan | _net.VlanGroup | None:
         """vlan."""
     @property
     def vlan_id(self) -> int | None:
@@ -6647,12 +9858,25 @@ class PolicyRuleAction(Object):
     def ws_response(self) -> bool | None:
         """ws-response. Default: ``request``."""
 
+class PolicyRuleConditionLinks(ObjectLinks):
+    """The state of each link of a ``ltm/policy/rules/conditions``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def datagroup(self) -> Link[DataGroupExternal | DataGroupInternal]:
+        """datagroup."""
+
 class PolicyRuleCondition(Object):
     """ltm/policy/rules/conditions.
 
     Kind ``ltm/policy/rules/conditions``. Access: read.
     """
 
+    @property
+    def links(self) -> PolicyRuleConditionLinks:
+        """Each link of the object with its state."""
     @property
     def address(self) -> bool | None:
         """address. Default: ``all``."""
@@ -6663,7 +9887,7 @@ class PolicyRuleCondition(Object):
     def alpn(self) -> bool | None:
         """alpn. Default: ``all``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def application(self) -> bool | None:
@@ -6729,7 +9953,7 @@ class PolicyRuleCondition(Object):
     def cpu_usage(self) -> bool | None:
         """cpu-usage."""
     @property
-    def datagroup(self) -> str | None:
+    def datagroup(self) -> DataGroupExternal | DataGroupInternal | None:
         """datagroup."""
     @property
     def device_make(self) -> bool | None:
@@ -6975,6 +10199,29 @@ class PolicyRuleCondition(Object):
     def ws_response(self) -> bool | None:
         """ws-response. Default: ``request``."""
 
+class PoolLoadBalancingMode(Word):
+    """The words of ``Pool.load_balancing_mode``."""
+
+    DYNAMIC_RATIO_MEMBER = "dynamic-ratio-member"
+    DYNAMIC_RATIO_NODE = "dynamic-ratio-node"
+    FASTEST_APP_RESPONSE = "fastest-app-response"
+    FASTEST_NODE = "fastest-node"
+    LEAST_CONNECTIONS_MEMBER = "least-connections-member"
+    LEAST_CONNECTIONS_NODE = "least-connections-node"
+    LEAST_SESSIONS = "least-sessions"
+    OBSERVED_MEMBER = "observed-member"
+    OBSERVED_NODE = "observed-node"
+    PREDICTIVE_MEMBER = "predictive-member"
+    PREDICTIVE_NODE = "predictive-node"
+    RATIO_LEAST_CONNECTIONS_MEMBER = "ratio-least-connections-member"
+    RATIO_LEAST_CONNECTIONS_NODE = "ratio-least-connections-node"
+    RATIO_MEMBER = "ratio-member"
+    RATIO_NODE = "ratio-node"
+    RATIO_SESSION = "ratio-session"
+    ROUND_ROBIN = "round-robin"
+    WEIGHTED_LEAST_CONNECTIONS_MEMBER = "weighted-least-connections-member"
+    WEIGHTED_LEAST_CONNECTIONS_NODE = "weighted-least-connections-node"
+
 class PoolMinUpMembersAction(Word):
     """The words of ``Pool.min_up_members_action``."""
 
@@ -6997,7 +10244,13 @@ class PoolLinks(ObjectLinks):
     def gateway_failsafe_device(self) -> Link[_cm.DeviceObject]:
         """Gateway failsafe device."""
     @property
-    def profiles(self) -> tuple[Link[_net.TunnelsGre], ...]:
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def profiles(self) -> tuple[Link[Object], ...]:
         """profiles."""
 
 class Pool(Object):
@@ -7016,7 +10269,7 @@ class Pool(Object):
     def description(self) -> str | None:
         """Description."""
     @property
-    def load_balancing_mode(self) -> str | None:
+    def load_balancing_mode(self) -> PoolLoadBalancingMode | None:
         """Load balancing method. Default: ``round-robin``."""
     @property
     def min_active_members(self) -> int | None:
@@ -7079,16 +10332,16 @@ class Pool(Object):
     def slow_ramp_time(self) -> int | None:
         """Slow ramp time. Default: ``10``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def traffic_acceleration_status(self) -> str | None:
         """traffic-acceleration-status. Default: ``none``."""
     @property
-    def profiles(self) -> Links[_net.TunnelsGre]:
+    def profiles(self) -> Links[Object]:
         """profiles."""
     def _edit(self) -> PoolEdit: ...
 
@@ -7110,10 +10363,10 @@ class PoolEdit(Edit):
     def description(self, value: str) -> None: ...
     def clear_description(self) -> None: ...
     @property
-    def load_balancing_mode(self) -> str | None:
+    def load_balancing_mode(self) -> PoolLoadBalancingMode | None:
         """Load balancing method. Default: ``round-robin``."""
     @load_balancing_mode.setter
-    def load_balancing_mode(self, value: str) -> None: ...
+    def load_balancing_mode(self, value: PoolLoadBalancingMode | str) -> None: ...
     def clear_load_balancing_mode(self) -> None: ...
     @property
     def min_active_members(self) -> int | None:
@@ -7244,13 +10497,17 @@ class PoolEdit(Edit):
     def app_service(self) -> str | None:
         """app-service."""
     @app_service.setter
-    def app_service(self, value: str) -> None: ...
+    def app_service(
+        self, value: _sys.ApplicationService | Key[_sys.ApplicationService] | str
+    ) -> None: ...
     def clear_app_service(self) -> None: ...
     @property
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @tm_partition.setter
-    def tm_partition(self, value: str) -> None: ...
+    def tm_partition(
+        self, value: _auth.Partition | Key[_auth.Partition] | str
+    ) -> None: ...
     def clear_tm_partition(self) -> None: ...
     @property
     def traffic_acceleration_status(self) -> str | None:
@@ -7262,10 +10519,22 @@ class PoolEdit(Edit):
     def profiles(self) -> list[str] | None:
         """profiles."""
     @profiles.setter
-    def profiles(
-        self, value: Iterable[_net.TunnelsGre | Key[_net.TunnelsGre] | str]
-    ) -> None: ...
+    def profiles(self, value: Iterable[Object | Key[Object] | str]) -> None: ...
     def clear_profiles(self) -> None: ...
+
+class PoolMemberSession(Word):
+    """The words of ``PoolMember.session``."""
+
+    USER_ENABLED = "user-enabled"
+    USER_DISABLED = "user-disabled"
+    MONITOR_ENABLED = "monitor-enabled"
+
+class PoolMemberState(Word):
+    """The words of ``PoolMember.state``."""
+
+    USER_UP = "user-up"
+    USER_DOWN = "user-down"
+    DOWN = "down"
 
 class PoolMemberLinks(ObjectLinks):
     """The state of each link of a ``ltm/pool/members``."""
@@ -7274,7 +10543,10 @@ class PoolMemberLinks(ObjectLinks):
     def node(self) -> Link[Node]:
         """Node."""
     @property
-    def profiles(self) -> tuple[Link[_net.TunnelsGre], ...]:
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def profiles(self) -> tuple[Link[Object], ...]:
         """profiles."""
 
 class PoolMember(Object):
@@ -7311,10 +10583,10 @@ class PoolMember(Object):
     def monitor(self) -> MonitorRule | None:
         """Health monitors. Default: ``default``."""
     @property
-    def session(self) -> str | None:
+    def session(self) -> PoolMemberSession | None:
         """Session. Default: ``user-enabled``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def dynamic_ratio(self) -> int | None:
@@ -7323,19 +10595,19 @@ class PoolMember(Object):
     def ephemeral(self) -> str | None:
         """ephemeral. Default: ``false``. The device sets it."""
     @property
-    def inherit_profile(self) -> str | None:
+    def inherit_profile(self) -> bool | None:
         """inherit-profile. Default: ``enabled``."""
     @property
-    def logging(self) -> str | None:
+    def logging(self) -> bool | None:
         """logging. Default: ``disabled``."""
     @property
-    def state(self) -> str | None:
+    def state(self) -> PoolMemberState | None:
         """state."""
     @property
     def traffic_acceleration_status(self) -> str | None:
         """traffic-acceleration-status. Default: ``none``."""
     @property
-    def profiles(self) -> Links[_net.TunnelsGre]:
+    def profiles(self) -> Links[Object]:
         """profiles."""
     @property
     def fqdn(self) -> str | None:
@@ -7399,16 +10671,18 @@ class PoolMemberEdit(Edit):
     def monitor(self, value: MonitorRule | Object | Key[Object] | str) -> None: ...
     def clear_monitor(self) -> None: ...
     @property
-    def session(self) -> str | None:
+    def session(self) -> PoolMemberSession | None:
         """Session. Default: ``user-enabled``."""
     @session.setter
-    def session(self, value: str) -> None: ...
+    def session(self, value: PoolMemberSession | str) -> None: ...
     def clear_session(self) -> None: ...
     @property
     def app_service(self) -> str | None:
         """app-service."""
     @app_service.setter
-    def app_service(self, value: str) -> None: ...
+    def app_service(
+        self, value: _sys.ApplicationService | Key[_sys.ApplicationService] | str
+    ) -> None: ...
     def clear_app_service(self) -> None: ...
     @property
     def dynamic_ratio(self) -> int | None:
@@ -7417,22 +10691,22 @@ class PoolMemberEdit(Edit):
     def dynamic_ratio(self, value: int) -> None: ...
     def clear_dynamic_ratio(self) -> None: ...
     @property
-    def inherit_profile(self) -> str | None:
+    def inherit_profile(self) -> bool | None:
         """inherit-profile. Default: ``enabled``."""
     @inherit_profile.setter
-    def inherit_profile(self, value: str) -> None: ...
+    def inherit_profile(self, value: bool) -> None: ...
     def clear_inherit_profile(self) -> None: ...
     @property
-    def logging(self) -> str | None:
+    def logging(self) -> bool | None:
         """logging. Default: ``disabled``."""
     @logging.setter
-    def logging(self, value: str) -> None: ...
+    def logging(self, value: bool) -> None: ...
     def clear_logging(self) -> None: ...
     @property
-    def state(self) -> str | None:
+    def state(self) -> PoolMemberState | None:
         """state."""
     @state.setter
-    def state(self, value: str) -> None: ...
+    def state(self, value: PoolMemberState | str) -> None: ...
     def clear_state(self) -> None: ...
     @property
     def traffic_acceleration_status(self) -> str | None:
@@ -7444,9 +10718,7 @@ class PoolMemberEdit(Edit):
     def profiles(self) -> list[str] | None:
         """profiles."""
     @profiles.setter
-    def profiles(
-        self, value: Iterable[_net.TunnelsGre | Key[_net.TunnelsGre] | str]
-    ) -> None: ...
+    def profiles(self, value: Iterable[Object | Key[Object] | str]) -> None: ...
     def clear_profiles(self) -> None: ...
     @property
     def fqdn(self) -> str | None:
@@ -7461,6 +10733,16 @@ class PoolMemberEdit(Edit):
     def fqdn_autopopulate(self, value: bool) -> None: ...
     def clear_fqdn_autopopulate(self) -> None: ...
 
+class ProfileAimcpLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/aimcp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileAimcp]:
+        """defaults-from."""
+
 class ProfileAimcp(Object):
     """ltm/profile/aimcp.
 
@@ -7468,14 +10750,43 @@ class ProfileAimcp(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileAimcpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileAimcp | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
+
+class ProfileAnalyticsSessionCookieSecurity(Word):
+    """The words of ``ProfileAnalytics.session_cookie_security``."""
+
+    ALWAYS_SECURE = "always-secure"
+    SSL_ONLY = "ssl-only"
+    NEVER_SECURE = "never-secure"
+
+class ProfileAnalyticsLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/analytics``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileAnalytics]:
+        """defaults-from."""
+    @property
+    def external_logging_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """external-logging-publisher."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
 
 class ProfileAnalytics(Object):
     """ltm/profile/analytics.
@@ -7484,103 +10795,106 @@ class ProfileAnalytics(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileAnalyticsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def captured_traffic_external_logging(self) -> str | None:
+    def captured_traffic_external_logging(self) -> bool | None:
         """captured-traffic-external-logging."""
     @property
-    def captured_traffic_internal_logging(self) -> str | None:
+    def captured_traffic_internal_logging(self) -> bool | None:
         """captured-traffic-internal-logging."""
     @property
-    def collect_geo(self) -> str | None:
+    def collect_geo(self) -> bool | None:
         """collect-geo."""
     @property
-    def collect_http_throughput(self) -> str | None:
+    def collect_http_throughput(self) -> bool | None:
         """collect-http-throughput."""
     @property
-    def collect_http_timing_metrics(self) -> str | None:
+    def collect_http_timing_metrics(self) -> bool | None:
         """collect-http-timing-metrics. Default: ``disabled``."""
     @property
-    def collect_ip(self) -> str | None:
+    def collect_ip(self) -> bool | None:
         """collect-ip."""
     @property
-    def collect_max_tps_and_throughput(self) -> str | None:
+    def collect_max_tps_and_throughput(self) -> bool | None:
         """collect-max-tps-and-throughput."""
     @property
-    def collect_methods(self) -> str | None:
+    def collect_methods(self) -> bool | None:
         """collect-methods."""
     @property
-    def collect_page_load_time(self) -> str | None:
+    def collect_page_load_time(self) -> bool | None:
         """collect-page-load-time."""
     @property
-    def collect_response_codes(self) -> str | None:
+    def collect_response_codes(self) -> bool | None:
         """collect-response-codes."""
     @property
-    def collect_server_latency(self) -> str | None:
+    def collect_server_latency(self) -> bool | None:
         """collect-server-latency."""
     @property
-    def collect_subnets(self) -> str | None:
+    def collect_subnets(self) -> bool | None:
         """collect-subnets."""
     @property
-    def collect_url(self) -> str | None:
+    def collect_url(self) -> bool | None:
         """collect-url."""
     @property
-    def collect_user_agent(self) -> str | None:
+    def collect_user_agent(self) -> bool | None:
         """collect-user-agent."""
     @property
-    def collect_user_sessions(self) -> str | None:
+    def collect_user_sessions(self) -> bool | None:
         """collect-user-sessions."""
     @property
-    def collected_stats_external_logging(self) -> str | None:
+    def collected_stats_external_logging(self) -> bool | None:
         """collected-stats-external-logging."""
     @property
-    def collected_stats_internal_logging(self) -> str | None:
+    def collected_stats_internal_logging(self) -> bool | None:
         """collected-stats-internal-logging."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileAnalytics | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def external_logging_publisher(self) -> str | None:
+    def external_logging_publisher(self) -> _sys.LogConfigPublisher | None:
         """external-logging-publisher."""
     @property
-    def notification_by_email(self) -> str | None:
+    def notification_by_email(self) -> bool | None:
         """notification-by-email."""
     @property
-    def notification_by_snmp(self) -> str | None:
+    def notification_by_snmp(self) -> bool | None:
         """notification-by-snmp."""
     @property
-    def notification_by_syslog(self) -> str | None:
+    def notification_by_syslog(self) -> bool | None:
         """notification-by-syslog."""
     @property
     def notification_email_addresses(self) -> str | None:
         """notification-email-addresses."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def publish_irule_statistics(self) -> str | None:
+    def publish_irule_statistics(self) -> bool | None:
         """publish-irule-statistics. Default: ``disabled``."""
     @property
-    def sampling(self) -> str | None:
+    def sampling(self) -> bool | None:
         """sampling. Default: ``enabled``."""
     @property
     def sampling_ratio(self) -> int | None:
         """sampling-ratio. Default: ``2``."""
     @property
-    def session_cookie_security(self) -> str | None:
+    def session_cookie_security(self) -> ProfileAnalyticsSessionCookieSecurity | None:
         """session-cookie-security. Default: ``ssl-only``."""
     @property
     def session_timeout(self) -> int | None:
         """session-timeout. Default: ``1800``."""
     @property
-    def session_timeout_minutes(self) -> str | None:
+    def session_timeout_minutes(self) -> int | None:
         """session-timeout-minutes. Default: ``30``."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
     def alerts(self) -> str | None:
@@ -7589,17 +10903,205 @@ class ProfileAnalytics(Object):
     def traffic_capture(self) -> str | None:
         """traffic-capture."""
 
+class ProfileAnalyticsAlertGranularity(Word):
+    """The words of ``ProfileAnalyticsAlert.granularity``."""
+
+    APPLICATION = "application"
+    POOL_MEMBER = "pool-member"
+    VIRTUAL_SERVER = "virtual-server"
+
+class ProfileAnalyticsAlertMetric(Word):
+    """The words of ``ProfileAnalyticsAlert.metric``."""
+
+    AVERAGE_PAGE_LOAD_TIME = "average-page-load-time"
+    AVERAGE_REQUEST_THROUGHPUT = "average-request-throughput"
+    AVERAGE_RESPONSE_THROUGHPUT = "average-response-throughput"
+    AVERAGE_SERVER_LATENCY = "average-server-latency"
+    AVERAGE_TPS = "average-tps"
+    MAX_PAGE_LOAD_TIME = "max-page-load-time"
+    MAX_REQUEST_THROUGHPUT = "max-request-throughput"
+    MAX_SERVER_LATENCY = "max-server-latency"
+    MAX_RESPONSE_THROUGHPUT = "max-response-throughput"
+    MAX_TPS = "max-tps"
+
+class ProfileAnalyticsAlertThresholdRelation(Word):
+    """The words of ``ProfileAnalyticsAlert.threshold_relation``."""
+
+    ABOVE = "above"
+    BELOW = "below"
+
+class ProfileAnalyticsAlertLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/analytics/alerts``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class ProfileAnalyticsAlert(Object):
     """ltm/profile/analytics/alerts.
 
-    Kind ``ltm/profile/analytics/alerts``. Access: refer.
+    Kind ``ltm/profile/analytics/alerts``. Access: read.
     """
+
+    @property
+    def links(self) -> ProfileAnalyticsAlertLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def granularity(self) -> ProfileAnalyticsAlertGranularity | None:
+        """granularity."""
+    @property
+    def metric(self) -> ProfileAnalyticsAlertMetric | None:
+        """metric."""
+    @property
+    def sample_period(self) -> int | None:
+        """sample-period."""
+    @property
+    def threshold(self) -> int | None:
+        """threshold."""
+    @property
+    def threshold_relation(self) -> ProfileAnalyticsAlertThresholdRelation | None:
+        """threshold-relation."""
+
+class ProfileAnalyticsTrafficCaptureCapturedProtocols(Word):
+    """The words of ``ProfileAnalyticsTrafficCapture.captured_protocols``."""
+
+    ALL = "all"
+    HTTP = "http"
+    HTTPS = "https"
+
+class ProfileAnalyticsTrafficCaptureDosActivity(Word):
+    """The words of ``ProfileAnalyticsTrafficCapture.dos_activity``."""
+
+    ANY = "any"
+    MITIGATED_BY_DOSL7 = "mitigated-by-dosl7"
+
+class ProfileAnalyticsTrafficCaptureRequestCapturedParts(Word):
+    """The words of ``ProfileAnalyticsTrafficCapture.request_captured_parts``."""
+
+    ALL = "all"
+    BODY = "body"
+    HEADERS = "headers"
+    NONE = "none"
+
+class ProfileAnalyticsTrafficCaptureRequestContentFilterSearchPart(Word):
+    """The words of ``ProfileAnalyticsTrafficCapture.request_content_filter_search_part``."""
+
+    ALL = "all"
+    BODY = "body"
+    HEADERS = "headers"
+    NONE = "none"
+    URI = "uri"
+
+class ProfileAnalyticsTrafficCaptureResponseCapturedParts(Word):
+    """The words of ``ProfileAnalyticsTrafficCapture.response_captured_parts``."""
+
+    ALL = "all"
+    BODY = "body"
+    HEADERS = "headers"
+    NONE = "none"
+
+class ProfileAnalyticsTrafficCaptureResponseContentFilterSearchPart(Word):
+    """The words of ``ProfileAnalyticsTrafficCapture.response_content_filter_search_part``."""
+
+    ALL = "all"
+    BODY = "body"
+    HEADERS = "headers"
+    NONE = "none"
+
+class ProfileAnalyticsTrafficCaptureUrlFilterType(Word):
+    """The words of ``ProfileAnalyticsTrafficCapture.url_filter_type``."""
+
+    ALL = "all"
+    BLACK_LIST = "black-list"
+    WHITE_LIST = "white-list"
+
+class ProfileAnalyticsTrafficCaptureLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/analytics/traffic-capture``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class ProfileAnalyticsTrafficCapture(Object):
     """ltm/profile/analytics/traffic-capture.
 
-    Kind ``ltm/profile/analytics/traffic-capture``. Access: refer.
+    Kind ``ltm/profile/analytics/traffic-capture``. Access: read.
     """
+
+    @property
+    def links(self) -> ProfileAnalyticsTrafficCaptureLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def captured_protocols(
+        self,
+    ) -> ProfileAnalyticsTrafficCaptureCapturedProtocols | None:
+        """captured-protocols."""
+    @property
+    def client_ips(self) -> tuple[str, ...] | None:
+        """client-ips."""
+    @property
+    def dos_activity(self) -> ProfileAnalyticsTrafficCaptureDosActivity | None:
+        """dos-activity."""
+    @property
+    def node_addresses(self) -> tuple[str, ...] | None:
+        """node-addresses."""
+    @property
+    def request_captured_parts(
+        self,
+    ) -> ProfileAnalyticsTrafficCaptureRequestCapturedParts | None:
+        """request-captured-parts."""
+    @property
+    def request_content_filter_search_part(
+        self,
+    ) -> ProfileAnalyticsTrafficCaptureRequestContentFilterSearchPart | None:
+        """request-content-filter-search-part."""
+    @property
+    def request_content_filter_search_string(self) -> str | None:
+        """request-content-filter-search-string."""
+    @property
+    def response_captured_parts(
+        self,
+    ) -> ProfileAnalyticsTrafficCaptureResponseCapturedParts | None:
+        """response-captured-parts."""
+    @property
+    def response_content_filter_search_part(
+        self,
+    ) -> ProfileAnalyticsTrafficCaptureResponseContentFilterSearchPart | None:
+        """response-content-filter-search-part."""
+    @property
+    def response_content_filter_search_string(self) -> str | None:
+        """response-content-filter-search-string."""
+    @property
+    def url_filter_type(self) -> ProfileAnalyticsTrafficCaptureUrlFilterType | None:
+        """url-filter-type."""
+    @property
+    def virtual_servers(self) -> tuple[str, ...] | None:
+        """virtual-servers."""
+
+class ProfileCertificateAuthorityLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/certificate-authority``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def ca_file(self) -> Link[_sys.FileSslCert]:
+        """ca-file."""
+    @property
+    def crl_file(self) -> Link[_sys.FileSslCrl]:
+        """crl-file."""
+    @property
+    def defaults_from(self) -> Link[ProfileCertificateAuthority]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileCertificateAuthority(Object):
     """ltm/profile/certificate-authority.
@@ -7608,19 +11110,22 @@ class ProfileCertificateAuthority(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileCertificateAuthorityLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def authenticate_depth(self) -> int | None:
         """authenticate-depth."""
     @property
-    def ca_file(self) -> str | None:
+    def ca_file(self) -> _sys.FileSslCert | None:
         """ca-file."""
     @property
-    def crl_file(self) -> str | None:
+    def crl_file(self) -> _sys.FileSslCrl | None:
         """crl-file."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileCertificateAuthority | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -7629,21 +11134,51 @@ class ProfileCertificateAuthority(Object):
     def location_specific(self) -> str | None:
         """location-specific. Default: ``false``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def update_crl(self) -> str | None:
         """update-crl."""
 
+class ProfileClassificationAppDetection(Word):
+    """The words of ``ProfileClassification.app_detection``."""
+
+    ON = "on"
+    OFF = "off"
+
+class ProfileClassificationIruleEvent(Word):
+    """The words of ``ProfileClassification.irule_event``."""
+
+    ON = "on"
+    OFF = "off"
+
+class ProfileClassificationUrlcat(Word):
+    """The words of ``ProfileClassification.urlcat``."""
+
+    ON = "on"
+    OFF = "off"
+
 class ProfileClassificationLinks(ObjectLinks):
     """The state of each link of a ``ltm/profile/classification``."""
 
     @property
+    def avr_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """avr-publisher."""
+    @property
     def defaults_from(self) -> Link[ProfileClassification]:
         """defaults-from."""
     @property
+    def log_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """log-publisher."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
     def preset(self) -> Link[ClassificationCe]:
         """preset. Default: ``/Common/ce``."""
+    @property
+    def smtp_server(self) -> Link[_sys.SmtpServer]:
+        """smtp-server."""
 
 class ProfileClassification(Object):
     """ltm/profile/classification.
@@ -7655,10 +11190,10 @@ class ProfileClassification(Object):
     def links(self) -> ProfileClassificationLinks:
         """Each link of the object with its state."""
     @property
-    def app_detection(self) -> str | None:
+    def app_detection(self) -> ProfileClassificationAppDetection | None:
         """app-detection. Default: ``on``."""
     @property
-    def avr_publisher(self) -> str | None:
+    def avr_publisher(self) -> _sys.LogConfigPublisher | None:
         """avr-publisher."""
     @property
     def avr_stat_collect(self) -> str | None:
@@ -7670,26 +11205,46 @@ class ProfileClassification(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def irule_event(self) -> str | None:
+    def irule_event(self) -> ProfileClassificationIruleEvent | None:
         """irule-event. Default: ``on``."""
     @property
-    def log_publisher(self) -> str | None:
+    def log_publisher(self) -> _sys.LogConfigPublisher | None:
         """log-publisher."""
     @property
     def log_unclassified_domain(self) -> str | None:
         """log-unclassified-domain. Default: ``off``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def preset(self) -> ClassificationCe | None:
         """preset. Default: ``/Common/ce``."""
     @property
-    def smtp_server(self) -> str | None:
+    def smtp_server(self) -> _sys.SmtpServer | None:
         """smtp-server."""
     @property
-    def urlcat(self) -> str | None:
+    def urlcat(self) -> ProfileClassificationUrlcat | None:
         """urlcat. Default: ``off``."""
+
+class ProfileClientLdapActivationMode(Word):
+    """The words of ``ProfileClientLdap.activation_mode``."""
+
+    NONE = "none"
+    ALLOW = "allow"
+    REQUIRE = "require"
+
+class ProfileClientLdapLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/client-ldap``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileClientLdap]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileClientLdap(Object):
     """ltm/profile/client-ldap.
@@ -7698,19 +11253,22 @@ class ProfileClientLdap(Object):
     """
 
     @property
-    def activation_mode(self) -> str | None:
+    def links(self) -> ProfileClientLdapLinks:
+        """Each link of the object with its state."""
+    @property
+    def activation_mode(self) -> ProfileClientLdapActivationMode | None:
         """activation-mode. Default: ``none``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileClientLdap | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
 
 class ProfileClientSslAuthenticate(Word):
@@ -7719,15 +11277,77 @@ class ProfileClientSslAuthenticate(Word):
     ALWAYS = "always"
     ONCE = "once"
 
+class ProfileClientSslC3dDropUnknownOcspStatus(Word):
+    """The words of ``ProfileClientSsl.c3d_drop_unknown_ocsp_status``."""
+
+    DROP = "drop"
+    IGNORE = "ignore"
+
+class ProfileClientSslData0rtt(Word):
+    """The words of ``ProfileClientSsl.data_0rtt``."""
+
+    DISABLED = "disabled"
+    ENABLED_WITH_ANTI_REPLAY = "enabled-with-anti-replay"
+    ENABLED_NO_ANTI_REPLAY = "enabled-no-anti-replay"
+
 class ProfileClientSslForwardProxyBypassDefaultAction(Word):
     """The words of ``ProfileClientSsl.forward_proxy_bypass_default_action``."""
 
     BYPASS = "bypass"
     INTERCEPT = "intercept"
 
+class ProfileClientSslLogSslC3dEvents(Word):
+    """The words of ``ProfileClientSsl.log_ssl_c3d_events``."""
+
+    EMERG = "emerg"
+    ALERT = "alert"
+    CRIT = "crit"
+    ERR = "err"
+    WARN = "warn"
+    NOTICE = "notice"
+    INFO = "info"
+    DEBUG = "debug"
+
+class ProfileClientSslLogSslClientAuthenticationEvents(Word):
+    """The words of ``ProfileClientSsl.log_ssl_client_authentication_events``."""
+
+    EMERG = "emerg"
+    ALERT = "alert"
+    CRIT = "crit"
+    ERR = "err"
+    WARN = "warn"
+    NOTICE = "notice"
+    INFO = "info"
+    DEBUG = "debug"
+
+class ProfileClientSslLogSslForwardProxyEvents(Word):
+    """The words of ``ProfileClientSsl.log_ssl_forward_proxy_events``."""
+
+    EMERG = "emerg"
+    ALERT = "alert"
+    CRIT = "crit"
+    ERR = "err"
+    WARN = "warn"
+    NOTICE = "notice"
+    INFO = "info"
+    DEBUG = "debug"
+
+class ProfileClientSslLogSslHandshakeEvents(Word):
+    """The words of ``ProfileClientSsl.log_ssl_handshake_events``."""
+
+    EMERG = "emerg"
+    ALERT = "alert"
+    CRIT = "crit"
+    ERR = "err"
+    WARN = "warn"
+    NOTICE = "notice"
+    INFO = "info"
+    DEBUG = "debug"
+
 class ProfileClientSslPeerCertMode(Word):
     """The words of ``ProfileClientSsl.peer_cert_mode``."""
 
+    AUTO = "auto"
     IGNORE = "ignore"
     REQUEST = "request"
     REQUIRE = "require"
@@ -7738,6 +11358,14 @@ class ProfileClientSslSecureRenegotiation(Word):
     REQUEST = "request"
     REQUIRE = "require"
     REQUIRE_STRICT = "require-strict"
+
+class ProfileClientSslSslSignHash(Word):
+    """The words of ``ProfileClientSsl.ssl_sign_hash``."""
+
+    ANY = "any"
+    SHA1 = "sha1"
+    SHA256 = "sha256"
+    SHA384 = "sha384"
 
 class ProfileClientSslLinks(ObjectLinks):
     """The state of each link of a ``ltm/profile/client-ssl``."""
@@ -7766,6 +11394,45 @@ class ProfileClientSslLinks(ObjectLinks):
     @property
     def log_publisher(self) -> Link[_sys.LogConfigPublisher]:
         """Log publisher."""
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def crl_file(self) -> Link[_sys.FileSslCrl]:
+        """crl-file."""
+    @property
+    def destination_ip_blacklist(self) -> Link[DataGroupExternal | DataGroupInternal]:
+        """destination-ip-blacklist."""
+    @property
+    def destination_ip_whitelist(self) -> Link[DataGroupExternal | DataGroupInternal]:
+        """destination-ip-whitelist."""
+    @property
+    def hostname_blacklist(self) -> Link[DataGroupExternal | DataGroupInternal]:
+        """hostname-blacklist."""
+    @property
+    def hostname_whitelist(self) -> Link[DataGroupExternal | DataGroupInternal]:
+        """hostname-whitelist."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def proxy_ca_cert(self) -> Link[_sys.FileSslCert]:
+        """proxy-ca-cert."""
+    @property
+    def proxy_ca_key(self) -> Link[_sys.FileSslKey]:
+        """proxy-ca-key."""
+    @property
+    def source_ip_blacklist(self) -> Link[DataGroupExternal | DataGroupInternal]:
+        """source-ip-blacklist."""
+    @property
+    def source_ip_whitelist(self) -> Link[DataGroupExternal | DataGroupInternal]:
+        """source-ip-whitelist."""
+    @property
+    def c3d_client_fallback_cert(self) -> Link[_sys.FileSslCert]:
+        """c3d-client-fallback-cert."""
+    @property
+    def c3d_ocsp(self) -> Link[_sys.CryptoCertValidatorOcsp]:
+        """c3d-ocsp."""
 
 class ProfileClientSsl(Object):
     """Client SSL profile.
@@ -7819,7 +11486,9 @@ class ProfileClientSsl(Object):
     def bypass_on_handshake_alert(self) -> bool | None:
         """Bypass on a handshake alert. Default: ``disabled``."""
     @property
-    def c3d_drop_unknown_ocsp_status(self) -> str | None:
+    def c3d_drop_unknown_ocsp_status(
+        self,
+    ) -> ProfileClientSslC3dDropUnknownOcspStatus | None:
         """Unknown OCSP status of a delegated certificate."""
     @property
     def ca_file(self) -> _sys.FileSslCert | None:
@@ -7840,7 +11509,7 @@ class ProfileClientSsl(Object):
     def client_cert_ca(self) -> _sys.FileSslCert | None:
         """Advertised certificate authorities."""
     @property
-    def data_0rtt(self) -> str | None:
+    def data_0rtt(self) -> ProfileClientSslData0rtt | None:
         """TLS 1.3 early data."""
     @property
     def forward_proxy_bypass_default_action(
@@ -7863,16 +11532,20 @@ class ProfileClientSsl(Object):
     def log_publisher(self) -> _sys.LogConfigPublisher | None:
         """Log publisher."""
     @property
-    def log_ssl_c3d_events(self) -> str | None:
+    def log_ssl_c3d_events(self) -> ProfileClientSslLogSslC3dEvents | None:
         """Log level of delegation events."""
     @property
-    def log_ssl_client_authentication_events(self) -> str | None:
+    def log_ssl_client_authentication_events(
+        self,
+    ) -> ProfileClientSslLogSslClientAuthenticationEvents | None:
         """Log level of client authentication events."""
     @property
-    def log_ssl_forward_proxy_events(self) -> str | None:
+    def log_ssl_forward_proxy_events(
+        self,
+    ) -> ProfileClientSslLogSslForwardProxyEvents | None:
         """Log level of forward proxy events."""
     @property
-    def log_ssl_handshake_events(self) -> str | None:
+    def log_ssl_handshake_events(self) -> ProfileClientSslLogSslHandshakeEvents | None:
         """Log level of handshake events."""
     @property
     def max_active_handshakes(self) -> str | None:
@@ -7947,7 +11620,7 @@ class ProfileClientSsl(Object):
     def sni_require(self) -> bool | None:
         """SNI is required. Default: ``false``."""
     @property
-    def ssl_c3d(self) -> str | None:
+    def ssl_c3d(self) -> bool | None:
         """Client certificate constrained delegation."""
     @property
     def ssl_forward_proxy(self) -> bool | None:
@@ -7956,10 +11629,10 @@ class ProfileClientSsl(Object):
     def ssl_forward_proxy_bypass(self) -> bool | None:
         """Forward proxy bypass. Default: ``disabled``."""
     @property
-    def ssl_forward_proxy_verified_handshake(self) -> str | None:
+    def ssl_forward_proxy_verified_handshake(self) -> bool | None:
         """Verified handshake of the forward proxy."""
     @property
-    def ssl_sign_hash(self) -> str | None:
+    def ssl_sign_hash(self) -> ProfileClientSslSslSignHash | None:
         """Signature hash. Default: ``any``."""
     @property
     def strict_resume(self) -> bool | None:
@@ -7974,50 +11647,56 @@ class ProfileClientSsl(Object):
     def hello_extension_includes(self) -> tuple[str, ...] | None:
         """Extensions of the hello message."""
     @property
-    def alert_timeout(self) -> str | None:
+    def alert_timeout(self) -> int | str | None:
         """alert-timeout."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def crl_file(self) -> str | None:
+    def crl_file(self) -> _sys.FileSslCrl | None:
         """crl-file."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def destination_ip_blacklist(self) -> str | None:
+    def destination_ip_blacklist(self) -> DataGroupExternal | DataGroupInternal | None:
         """destination-ip-blacklist."""
     @property
-    def destination_ip_whitelist(self) -> str | None:
+    def destination_ip_whitelist(self) -> DataGroupExternal | DataGroupInternal | None:
         """destination-ip-whitelist."""
     @property
-    def hostname_blacklist(self) -> str | None:
+    def hostname_blacklist(self) -> DataGroupExternal | DataGroupInternal | None:
         """hostname-blacklist."""
     @property
-    def hostname_whitelist(self) -> str | None:
+    def hostname_whitelist(self) -> DataGroupExternal | DataGroupInternal | None:
         """hostname-whitelist."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def passphrase(self) -> str | None:
         """passphrase."""
     @property
-    def proxy_ca_cert(self) -> str | None:
+    def proxy_ca_cert(self) -> _sys.FileSslCert | None:
         """proxy-ca-cert."""
     @property
-    def proxy_ca_key(self) -> str | None:
+    def proxy_ca_key(self) -> _sys.FileSslKey | None:
         """proxy-ca-key."""
     @property
     def proxy_ca_passphrase(self) -> str | None:
         """proxy-ca-passphrase."""
     @property
-    def source_ip_blacklist(self) -> str | None:
+    def source_ip_blacklist(self) -> DataGroupExternal | DataGroupInternal | None:
         """source-ip-blacklist."""
     @property
-    def source_ip_whitelist(self) -> str | None:
+    def source_ip_whitelist(self) -> DataGroupExternal | DataGroupInternal | None:
         """source-ip-whitelist."""
+    @property
+    def c3d_client_fallback_cert(self) -> _sys.FileSslCert | None:
+        """c3d-client-fallback-cert."""
+    @property
+    def c3d_ocsp(self) -> _sys.CryptoCertValidatorOcsp | None:
+        """c3d-ocsp."""
     @property
     def cert_key_chain(self) -> Mapping[str, ProfileClientSslCertKeyChain]:
         """cert-key-chain."""
@@ -8117,10 +11796,14 @@ class ProfileClientSslEdit(Edit):
     def bypass_on_handshake_alert(self, value: bool) -> None: ...
     def clear_bypass_on_handshake_alert(self) -> None: ...
     @property
-    def c3d_drop_unknown_ocsp_status(self) -> str | None:
+    def c3d_drop_unknown_ocsp_status(
+        self,
+    ) -> ProfileClientSslC3dDropUnknownOcspStatus | None:
         """Unknown OCSP status of a delegated certificate."""
     @c3d_drop_unknown_ocsp_status.setter
-    def c3d_drop_unknown_ocsp_status(self, value: str) -> None: ...
+    def c3d_drop_unknown_ocsp_status(
+        self, value: ProfileClientSslC3dDropUnknownOcspStatus | str
+    ) -> None: ...
     def clear_c3d_drop_unknown_ocsp_status(self) -> None: ...
     @property
     def ca_file(self) -> str | None:
@@ -8163,10 +11846,14 @@ class ProfileClientSslEdit(Edit):
     ) -> None: ...
     def clear_client_cert_ca(self) -> None: ...
     @property
-    def data_0rtt(self) -> str | None:
+    def data_0rtt(self) -> ProfileClientSslData0rtt | None:
         """TLS 1.3 early data."""
     @data_0rtt.setter
-    def data_0rtt(self, value: str) -> None: ...
+    def data_0rtt(
+        self,
+        value: ProfileClientSslData0rtt
+        | Literal["disabled", "enabled-with-anti-replay", "enabled-no-anti-replay"],
+    ) -> None: ...
     def clear_data_0rtt(self) -> None: ...
     @property
     def forward_proxy_bypass_default_action(
@@ -8201,28 +11888,40 @@ class ProfileClientSslEdit(Edit):
     ) -> None: ...
     def clear_log_publisher(self) -> None: ...
     @property
-    def log_ssl_c3d_events(self) -> str | None:
+    def log_ssl_c3d_events(self) -> ProfileClientSslLogSslC3dEvents | None:
         """Log level of delegation events."""
     @log_ssl_c3d_events.setter
-    def log_ssl_c3d_events(self, value: str) -> None: ...
+    def log_ssl_c3d_events(
+        self, value: ProfileClientSslLogSslC3dEvents | str
+    ) -> None: ...
     def clear_log_ssl_c3d_events(self) -> None: ...
     @property
-    def log_ssl_client_authentication_events(self) -> str | None:
+    def log_ssl_client_authentication_events(
+        self,
+    ) -> ProfileClientSslLogSslClientAuthenticationEvents | None:
         """Log level of client authentication events."""
     @log_ssl_client_authentication_events.setter
-    def log_ssl_client_authentication_events(self, value: str) -> None: ...
+    def log_ssl_client_authentication_events(
+        self, value: ProfileClientSslLogSslClientAuthenticationEvents | str
+    ) -> None: ...
     def clear_log_ssl_client_authentication_events(self) -> None: ...
     @property
-    def log_ssl_forward_proxy_events(self) -> str | None:
+    def log_ssl_forward_proxy_events(
+        self,
+    ) -> ProfileClientSslLogSslForwardProxyEvents | None:
         """Log level of forward proxy events."""
     @log_ssl_forward_proxy_events.setter
-    def log_ssl_forward_proxy_events(self, value: str) -> None: ...
+    def log_ssl_forward_proxy_events(
+        self, value: ProfileClientSslLogSslForwardProxyEvents | str
+    ) -> None: ...
     def clear_log_ssl_forward_proxy_events(self) -> None: ...
     @property
-    def log_ssl_handshake_events(self) -> str | None:
+    def log_ssl_handshake_events(self) -> ProfileClientSslLogSslHandshakeEvents | None:
         """Log level of handshake events."""
     @log_ssl_handshake_events.setter
-    def log_ssl_handshake_events(self, value: str) -> None: ...
+    def log_ssl_handshake_events(
+        self, value: ProfileClientSslLogSslHandshakeEvents | str
+    ) -> None: ...
     def clear_log_ssl_handshake_events(self) -> None: ...
     @property
     def max_active_handshakes(self) -> str | None:
@@ -8278,7 +11977,8 @@ class ProfileClientSslEdit(Edit):
     @peer_cert_mode.setter
     def peer_cert_mode(
         self,
-        value: ProfileClientSslPeerCertMode | Literal["ignore", "request", "require"],
+        value: ProfileClientSslPeerCertMode
+        | Literal["auto", "ignore", "request", "require"],
     ) -> None: ...
     def clear_peer_cert_mode(self) -> None: ...
     @property
@@ -8376,10 +12076,10 @@ class ProfileClientSslEdit(Edit):
     def sni_require(self, value: bool) -> None: ...
     def clear_sni_require(self) -> None: ...
     @property
-    def ssl_c3d(self) -> str | None:
+    def ssl_c3d(self) -> bool | None:
         """Client certificate constrained delegation."""
     @ssl_c3d.setter
-    def ssl_c3d(self, value: str) -> None: ...
+    def ssl_c3d(self, value: bool) -> None: ...
     def clear_ssl_c3d(self) -> None: ...
     @property
     def ssl_forward_proxy(self) -> bool | None:
@@ -8394,16 +12094,19 @@ class ProfileClientSslEdit(Edit):
     def ssl_forward_proxy_bypass(self, value: bool) -> None: ...
     def clear_ssl_forward_proxy_bypass(self) -> None: ...
     @property
-    def ssl_forward_proxy_verified_handshake(self) -> str | None:
+    def ssl_forward_proxy_verified_handshake(self) -> bool | None:
         """Verified handshake of the forward proxy."""
     @ssl_forward_proxy_verified_handshake.setter
-    def ssl_forward_proxy_verified_handshake(self, value: str) -> None: ...
+    def ssl_forward_proxy_verified_handshake(self, value: bool) -> None: ...
     def clear_ssl_forward_proxy_verified_handshake(self) -> None: ...
     @property
-    def ssl_sign_hash(self) -> str | None:
+    def ssl_sign_hash(self) -> ProfileClientSslSslSignHash | None:
         """Signature hash. Default: ``any``."""
     @ssl_sign_hash.setter
-    def ssl_sign_hash(self, value: str) -> None: ...
+    def ssl_sign_hash(
+        self,
+        value: ProfileClientSslSslSignHash | Literal["any", "sha1", "sha256", "sha384"],
+    ) -> None: ...
     def clear_ssl_sign_hash(self) -> None: ...
     @property
     def strict_resume(self) -> bool | None:
@@ -8430,22 +12133,24 @@ class ProfileClientSslEdit(Edit):
     def hello_extension_includes(self, value: Iterable[str]) -> None: ...
     def clear_hello_extension_includes(self) -> None: ...
     @property
-    def alert_timeout(self) -> str | None:
+    def alert_timeout(self) -> int | str | None:
         """alert-timeout."""
     @alert_timeout.setter
-    def alert_timeout(self, value: str) -> None: ...
+    def alert_timeout(self, value: int | str) -> None: ...
     def clear_alert_timeout(self) -> None: ...
     @property
     def app_service(self) -> str | None:
         """app-service."""
     @app_service.setter
-    def app_service(self, value: str) -> None: ...
+    def app_service(
+        self, value: _sys.ApplicationService | Key[_sys.ApplicationService] | str
+    ) -> None: ...
     def clear_app_service(self) -> None: ...
     @property
     def crl_file(self) -> str | None:
         """crl-file."""
     @crl_file.setter
-    def crl_file(self, value: str) -> None: ...
+    def crl_file(self, value: _sys.FileSslCrl | Key[_sys.FileSslCrl] | str) -> None: ...
     def clear_crl_file(self) -> None: ...
     @property
     def description(self) -> str | None:
@@ -8457,31 +12162,57 @@ class ProfileClientSslEdit(Edit):
     def destination_ip_blacklist(self) -> str | None:
         """destination-ip-blacklist."""
     @destination_ip_blacklist.setter
-    def destination_ip_blacklist(self, value: str) -> None: ...
+    def destination_ip_blacklist(
+        self,
+        value: DataGroupExternal
+        | DataGroupInternal
+        | Key[DataGroupExternal | DataGroupInternal]
+        | str,
+    ) -> None: ...
     def clear_destination_ip_blacklist(self) -> None: ...
     @property
     def destination_ip_whitelist(self) -> str | None:
         """destination-ip-whitelist."""
     @destination_ip_whitelist.setter
-    def destination_ip_whitelist(self, value: str) -> None: ...
+    def destination_ip_whitelist(
+        self,
+        value: DataGroupExternal
+        | DataGroupInternal
+        | Key[DataGroupExternal | DataGroupInternal]
+        | str,
+    ) -> None: ...
     def clear_destination_ip_whitelist(self) -> None: ...
     @property
     def hostname_blacklist(self) -> str | None:
         """hostname-blacklist."""
     @hostname_blacklist.setter
-    def hostname_blacklist(self, value: str) -> None: ...
+    def hostname_blacklist(
+        self,
+        value: DataGroupExternal
+        | DataGroupInternal
+        | Key[DataGroupExternal | DataGroupInternal]
+        | str,
+    ) -> None: ...
     def clear_hostname_blacklist(self) -> None: ...
     @property
     def hostname_whitelist(self) -> str | None:
         """hostname-whitelist."""
     @hostname_whitelist.setter
-    def hostname_whitelist(self, value: str) -> None: ...
+    def hostname_whitelist(
+        self,
+        value: DataGroupExternal
+        | DataGroupInternal
+        | Key[DataGroupExternal | DataGroupInternal]
+        | str,
+    ) -> None: ...
     def clear_hostname_whitelist(self) -> None: ...
     @property
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @tm_partition.setter
-    def tm_partition(self, value: str) -> None: ...
+    def tm_partition(
+        self, value: _auth.Partition | Key[_auth.Partition] | str
+    ) -> None: ...
     def clear_tm_partition(self) -> None: ...
     @property
     def passphrase(self) -> str | None:
@@ -8493,13 +12224,17 @@ class ProfileClientSslEdit(Edit):
     def proxy_ca_cert(self) -> str | None:
         """proxy-ca-cert."""
     @proxy_ca_cert.setter
-    def proxy_ca_cert(self, value: str) -> None: ...
+    def proxy_ca_cert(
+        self, value: _sys.FileSslCert | Key[_sys.FileSslCert] | str
+    ) -> None: ...
     def clear_proxy_ca_cert(self) -> None: ...
     @property
     def proxy_ca_key(self) -> str | None:
         """proxy-ca-key."""
     @proxy_ca_key.setter
-    def proxy_ca_key(self, value: str) -> None: ...
+    def proxy_ca_key(
+        self, value: _sys.FileSslKey | Key[_sys.FileSslKey] | str
+    ) -> None: ...
     def clear_proxy_ca_key(self) -> None: ...
     @property
     def proxy_ca_passphrase(self) -> str | None:
@@ -8511,14 +12246,43 @@ class ProfileClientSslEdit(Edit):
     def source_ip_blacklist(self) -> str | None:
         """source-ip-blacklist."""
     @source_ip_blacklist.setter
-    def source_ip_blacklist(self, value: str) -> None: ...
+    def source_ip_blacklist(
+        self,
+        value: DataGroupExternal
+        | DataGroupInternal
+        | Key[DataGroupExternal | DataGroupInternal]
+        | str,
+    ) -> None: ...
     def clear_source_ip_blacklist(self) -> None: ...
     @property
     def source_ip_whitelist(self) -> str | None:
         """source-ip-whitelist."""
     @source_ip_whitelist.setter
-    def source_ip_whitelist(self, value: str) -> None: ...
+    def source_ip_whitelist(
+        self,
+        value: DataGroupExternal
+        | DataGroupInternal
+        | Key[DataGroupExternal | DataGroupInternal]
+        | str,
+    ) -> None: ...
     def clear_source_ip_whitelist(self) -> None: ...
+    @property
+    def c3d_client_fallback_cert(self) -> str | None:
+        """c3d-client-fallback-cert."""
+    @c3d_client_fallback_cert.setter
+    def c3d_client_fallback_cert(
+        self, value: _sys.FileSslCert | Key[_sys.FileSslCert] | str
+    ) -> None: ...
+    def clear_c3d_client_fallback_cert(self) -> None: ...
+    @property
+    def c3d_ocsp(self) -> str | None:
+        """c3d-ocsp."""
+    @c3d_ocsp.setter
+    def c3d_ocsp(
+        self,
+        value: _sys.CryptoCertValidatorOcsp | Key[_sys.CryptoCertValidatorOcsp] | str,
+    ) -> None: ...
+    def clear_c3d_ocsp(self) -> None: ...
     @property
     def cert_key_chain(self) -> PartsEdit[ProfileClientSslCertKeyChainEdit]:
         """cert-key-chain."""
@@ -8598,6 +12362,23 @@ class ProfileClientSslCertKeyChainEdit(Edit):
     def usage(self, value: str) -> None: ...
     def clear_usage(self) -> None: ...
 
+class ProfileConnectorServiceDownAction(Word):
+    """The words of ``ProfileConnector.service_down_action``."""
+
+    IGNORE = "ignore"
+    RESET = "reset"
+    DROP = "drop"
+
+class ProfileConnectorLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/connector``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def entry_virtual_server(self) -> Link[Virtual]:
+        """entry-virtual-server."""
+
 class ProfileConnector(Object):
     """ltm/profile/connector.
 
@@ -8605,27 +12386,50 @@ class ProfileConnector(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileConnectorLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def connect_on_data(self) -> str | None:
-        """connect-on-data."""
+    def connect_on_data(self) -> bool | None:
+        """connect-on-data. Default: ``disabled``."""
     @property
     def connection_timeout(self) -> int | None:
-        """connection-timeout."""
+        """connection-timeout. Default: ``0``."""
     @property
-    def entry_virtual_server(self) -> str | None:
+    def entry_virtual_server(self) -> Virtual | None:
         """entry-virtual-server."""
     @property
-    def service_down_action(self) -> str | None:
-        """service-down-action."""
+    def service_down_action(self) -> ProfileConnectorServiceDownAction | None:
+        """service-down-action. Default: ``ignore``."""
+
+class ProfileDhcpv4Mode(Word):
+    """The words of ``ProfileDhcpv4.mode``."""
+
+    RELAY = "relay"
+    FORWARDING = "forwarding"
+
+class ProfileDhcpv4TtlDecValue(Word):
+    """The words of ``ProfileDhcpv4.ttl_dec_value``."""
+
+    BY_0 = "by-0"
+    BY_1 = "by-1"
+    BY_2 = "by-2"
+    BY_4 = "by-4"
 
 class ProfileDhcpv4Links(ObjectLinks):
     """The state of each link of a ``ltm/profile/dhcpv4``."""
 
     @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
     def defaults_from(self) -> Link[ProfileDhcpv4]:
         """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileDhcpv4(Object):
     """ltm/profile/dhcpv4.
@@ -8637,7 +12441,7 @@ class ProfileDhcpv4(Object):
     def links(self) -> ProfileDhcpv4Links:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def default_lease_time(self) -> int | None:
@@ -8649,22 +12453,22 @@ class ProfileDhcpv4(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def idle_timeout(self) -> str | None:
+    def idle_timeout(self) -> int | str | None:
         """idle-timeout. Default: ``60``."""
     @property
     def max_hops(self) -> int | None:
         """max-hops. Default: ``4``."""
     @property
-    def mode(self) -> str | None:
+    def mode(self) -> ProfileDhcpv4Mode | None:
         """mode. Default: ``relay``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def transaction_timeout(self) -> int | None:
         """transaction-timeout. Default: ``45``."""
     @property
-    def ttl_dec_value(self) -> str | None:
+    def ttl_dec_value(self) -> ProfileDhcpv4TtlDecValue | None:
         """ttl-dec-value. Default: ``by-1``."""
     @property
     def ttl_value(self) -> int | None:
@@ -8673,15 +12477,27 @@ class ProfileDhcpv4(Object):
     def lease_query_max_retry(self) -> int | None:
         """lease-query-max-retry."""
     @property
-    def lease_query_only(self) -> str | None:
+    def lease_query_only(self) -> bool | None:
         """lease-query-only."""
+
+class ProfileDhcpv6Mode(Word):
+    """The words of ``ProfileDhcpv6.mode``."""
+
+    RELAY = "relay"
+    FORWARDING = "forwarding"
 
 class ProfileDhcpv6Links(ObjectLinks):
     """The state of each link of a ``ltm/profile/dhcpv6``."""
 
     @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
     def defaults_from(self) -> Link[ProfileDhcpv6]:
         """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileDhcpv6(Object):
     """ltm/profile/dhcpv6.
@@ -8693,7 +12509,7 @@ class ProfileDhcpv6(Object):
     def links(self) -> ProfileDhcpv6Links:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def default_lease_time(self) -> int | None:
@@ -8705,13 +12521,13 @@ class ProfileDhcpv6(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def idle_timeout(self) -> str | None:
+    def idle_timeout(self) -> int | str | None:
         """idle-timeout. Default: ``60``."""
     @property
-    def mode(self) -> str | None:
+    def mode(self) -> ProfileDhcpv6Mode | None:
         """mode. Default: ``relay``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def transaction_timeout(self) -> int | None:
@@ -8720,8 +12536,21 @@ class ProfileDhcpv6(Object):
     def lease_query_max_retry(self) -> int | None:
         """lease-query-max-retry."""
     @property
-    def lease_query_only(self) -> str | None:
+    def lease_query_only(self) -> bool | None:
         """lease-query-only."""
+
+class ProfileDiameterLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/diameter``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileDiameter]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileDiameter(Object):
     """ltm/profile/diameter.
@@ -8730,13 +12559,16 @@ class ProfileDiameter(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileDiameterLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def connection_prime(self) -> str | None:
+    def connection_prime(self) -> bool | None:
         """connection-prime. Default: ``disabled``."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileDiameter | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -8748,7 +12580,7 @@ class ProfileDiameter(Object):
     def handshake_timeout(self) -> int | None:
         """handshake-timeout. Default: ``10``."""
     @property
-    def host_ip_rewrite(self) -> str | None:
+    def host_ip_rewrite(self) -> bool | None:
         """host-ip-rewrite. Default: ``enabled``."""
     @property
     def max_retransmit_attempts(self) -> int | None:
@@ -8772,13 +12604,13 @@ class ProfileDiameter(Object):
     def parent_avp(self) -> str | None:
         """parent-avp."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def persist_avp(self) -> str | None:
         """persist-avp."""
     @property
-    def reset_on_timeout(self) -> str | None:
+    def reset_on_timeout(self) -> bool | None:
         """reset-on-timeout. Default: ``enabled``."""
     @property
     def retransmit_timeout(self) -> int | None:
@@ -8786,6 +12618,68 @@ class ProfileDiameter(Object):
     @property
     def watchdog_timeout(self) -> int | None:
         """watchdog-timeout. Default: ``0``."""
+    @property
+    def overwrite_destination_host(self) -> bool | None:
+        """overwrite-destination-host."""
+
+class ProfileDnsDns64(Word):
+    """The words of ``ProfileDns.dns64``."""
+
+    DISABLED = "disabled"
+    SECONDARY = "secondary"
+    IMMEDIATE = "immediate"
+    V4_ONLY = "v4-only"
+
+class ProfileDnsDns64AdditionalSectionRewrite(Word):
+    """The words of ``ProfileDns.dns64_additional_section_rewrite``."""
+
+    DISABLED = "disabled"
+    V6_ONLY = "v6-only"
+    V4_ONLY = "v4-only"
+    ANY = "any"
+
+class ProfileDnsRapidResponseLastAction(Word):
+    """The words of ``ProfileDns.rapid_response_last_action``."""
+
+    ALLOW = "allow"
+    DROP = "drop"
+    NOERROR = "noerror"
+    NXDOMAIN = "nxdomain"
+    REFUSE = "refuse"
+    TRUNCATE = "truncate"
+
+class ProfileDnsUnhandledQueryAction(Word):
+    """The words of ``ProfileDns.unhandled_query_action``."""
+
+    ALLOW = "allow"
+    DROP = "drop"
+    HINT = "hint"
+    NOERROR = "noerror"
+    REJECT = "reject"
+
+class ProfileDnsLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/dns``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def cache(
+        self,
+    ) -> Link[DnsCacheResolver | DnsCacheTransparent | DnsCacheValidatingResolver]:
+        """cache."""
+    @property
+    def defaults_from(self) -> Link[ProfileDns]:
+        """defaults-from."""
+    @property
+    def dns_security(self) -> Link[_security.DnsProfile]:
+        """dns-security."""
+    @property
+    def log_profile(self) -> Link[ProfileDnsLogging]:
+        """log-profile."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileDns(Object):
     """ltm/profile/dns.
@@ -8794,86 +12688,106 @@ class ProfileDns(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileDnsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def avr_dnsstat_sample_rate(self) -> int | None:
         """avr-dnsstat-sample-rate. Default: ``0``."""
     @property
-    def cache(self) -> str | None:
+    def cache(
+        self,
+    ) -> DnsCacheResolver | DnsCacheTransparent | DnsCacheValidatingResolver | None:
         """cache."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileDns | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def dns_security(self) -> str | None:
+    def dns_security(self) -> _security.DnsProfile | None:
         """dns-security."""
     @property
-    def dns64(self) -> str | None:
+    def dns64(self) -> ProfileDnsDns64 | None:
         """dns64. Default: ``disabled``."""
     @property
-    def dns64_additional_section_rewrite(self) -> str | None:
+    def dns64_additional_section_rewrite(
+        self,
+    ) -> ProfileDnsDns64AdditionalSectionRewrite | None:
         """dns64-additional-section-rewrite. Default: ``disabled``."""
     @property
-    def dns64_prefix(self) -> str | None:
+    def dns64_prefix(self) -> addresses.Network | None:
         """dns64-prefix."""
     @property
-    def enable_cache(self) -> str | None:
+    def enable_cache(self) -> bool | None:
         """enable-cache. Default: ``no``."""
     @property
-    def enable_dns_express(self) -> str | None:
+    def enable_dns_express(self) -> bool | None:
         """enable-dns-express. Default: ``yes``."""
     @property
-    def enable_dns_firewall(self) -> str | None:
+    def enable_dns_firewall(self) -> bool | None:
         """enable-dns-firewall. Default: ``no``."""
     @property
-    def enable_dnssec(self) -> str | None:
+    def enable_dnssec(self) -> bool | None:
         """enable-dnssec. Default: ``yes``."""
     @property
-    def enable_gtm(self) -> str | None:
+    def enable_gtm(self) -> bool | None:
         """enable-gtm. Default: ``yes``."""
     @property
-    def enable_hardware_query_validation(self) -> str | None:
+    def enable_hardware_query_validation(self) -> bool | None:
         """enable-hardware-query-validation. Default: ``no``."""
     @property
-    def enable_hardware_response_cache(self) -> str | None:
+    def enable_hardware_response_cache(self) -> bool | None:
         """enable-hardware-response-cache. Default: ``no``."""
     @property
-    def enable_logging(self) -> str | None:
+    def enable_logging(self) -> bool | None:
         """enable-logging. Default: ``no``."""
     @property
-    def enable_rapid_response(self) -> str | None:
+    def enable_rapid_response(self) -> bool | None:
         """enable-rapid-response. Default: ``no``."""
     @property
-    def log_profile(self) -> str | None:
+    def log_profile(self) -> ProfileDnsLogging | None:
         """log-profile."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def process_rd(self) -> str | None:
+    def process_rd(self) -> bool | None:
         """process-rd. Default: ``yes``."""
     @property
-    def process_xfr(self) -> str | None:
+    def process_xfr(self) -> bool | None:
         """process-xfr. Default: ``no``."""
     @property
-    def rapid_response_last_action(self) -> str | None:
+    def rapid_response_last_action(self) -> ProfileDnsRapidResponseLastAction | None:
         """rapid-response-last-action. Default: ``drop``."""
     @property
-    def unhandled_query_action(self) -> str | None:
+    def unhandled_query_action(self) -> ProfileDnsUnhandledQueryAction | None:
         """unhandled-query-action. Default: ``allow``."""
     @property
-    def use_local_bind(self) -> str | None:
+    def use_local_bind(self) -> bool | None:
         """use-local-bind. Default: ``yes``."""
     @property
-    def edns0_client_subnet_insert(self) -> str | None:
+    def edns0_client_subnet_insert(self) -> bool | None:
         """edns0-client-subnet-insert."""
     @property
-    def enable_odoh(self) -> str | None:
+    def enable_odoh(self) -> bool | None:
         """enable-odoh."""
+
+class ProfileDnsLoggingLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/dns-logging``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def log_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """log-publisher."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileDnsLogging(Object):
     """ltm/profile/dns-logging.
@@ -8882,38 +12796,51 @@ class ProfileDnsLogging(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileDnsLoggingLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def enable_query_logging(self) -> str | None:
+    def enable_query_logging(self) -> bool | None:
         """enable-query-logging. Default: ``yes``."""
     @property
-    def enable_response_logging(self) -> str | None:
+    def enable_response_logging(self) -> bool | None:
         """enable-response-logging. Default: ``no``."""
     @property
-    def include_complete_answer(self) -> str | None:
+    def include_complete_answer(self) -> bool | None:
         """include-complete-answer. Default: ``yes``."""
     @property
-    def include_query_id(self) -> str | None:
+    def include_query_id(self) -> bool | None:
         """include-query-id. Default: ``no``."""
     @property
-    def include_source(self) -> str | None:
+    def include_source(self) -> bool | None:
         """include-source. Default: ``yes``."""
     @property
-    def include_timestamp(self) -> str | None:
+    def include_timestamp(self) -> bool | None:
         """include-timestamp. Default: ``yes``."""
     @property
-    def include_view(self) -> str | None:
+    def include_view(self) -> bool | None:
         """include-view. Default: ``yes``."""
     @property
-    def log_publisher(self) -> str | None:
+    def log_publisher(self) -> _sys.LogConfigPublisher | None:
         """log-publisher."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+
+class ProfileDohProxyLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/doh-proxy``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileDohProxy]:
+        """defaults-from."""
 
 class ProfileDohProxy(Object):
     """ltm/profile/doh-proxy.
@@ -8922,14 +12849,27 @@ class ProfileDohProxy(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileDohProxyLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileDohProxy | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
+
+class ProfileDohServerLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/doh-server``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileDohServer]:
+        """defaults-from."""
 
 class ProfileDohServer(Object):
     """ltm/profile/doh-server.
@@ -8938,14 +12878,36 @@ class ProfileDohServer(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileDohServerLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileDohServer | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
+
+class ProfileFasthttpUncleanShutdown(Word):
+    """The words of ``ProfileFasthttp.unclean_shutdown``."""
+
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+
+class ProfileFasthttpLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/fasthttp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileFasthttp]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileFasthttp(Object):
     """ltm/profile/fasthttp.
@@ -8954,7 +12916,10 @@ class ProfileFasthttp(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileFasthttpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def client_close_timeout(self) -> int | None:
@@ -8972,37 +12937,37 @@ class ProfileFasthttp(Object):
     def connpool_min_size(self) -> int | None:
         """connpool-min-size. Default: ``4``."""
     @property
-    def connpool_replenish(self) -> str | None:
+    def connpool_replenish(self) -> bool | None:
         """connpool-replenish. Default: ``enabled``."""
     @property
     def connpool_step(self) -> int | None:
         """connpool-step. Default: ``4``."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileFasthttp | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def force_http_10_response(self) -> str | None:
+    def force_http_10_response(self) -> bool | None:
         """force-http-10-response. Default: ``disabled``."""
     @property
-    def hardware_syn_cookie(self) -> str | None:
+    def hardware_syn_cookie(self) -> bool | None:
         """hardware-syn-cookie. Default: ``disabled``."""
     @property
     def header_insert(self) -> str | None:
         """header-insert."""
     @property
-    def http_11_close_workarounds(self) -> str | None:
+    def http_11_close_workarounds(self) -> bool | None:
         """http-11-close-workarounds. Default: ``disabled``."""
     @property
     def idle_timeout(self) -> int | None:
         """idle-timeout. Default: ``300``."""
     @property
-    def insert_xforwarded_for(self) -> str | None:
+    def insert_xforwarded_for(self) -> bool | None:
         """insert-xforwarded-for. Default: ``disabled``."""
     @property
-    def layer_7(self) -> str | None:
+    def layer_7(self) -> bool | None:
         """layer-7. Default: ``enabled``."""
     @property
     def max_header_size(self) -> int | None:
@@ -9014,33 +12979,140 @@ class ProfileFasthttp(Object):
     def mss_override(self) -> int | None:
         """mss-override. Default: ``0``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def receive_window_size(self) -> int | None:
         """receive-window-size."""
     @property
-    def reset_on_timeout(self) -> str | None:
+    def reset_on_timeout(self) -> bool | None:
         """reset-on-timeout. Default: ``enabled``."""
     @property
     def server_close_timeout(self) -> int | None:
         """server-close-timeout. Default: ``5``."""
     @property
-    def server_sack(self) -> str | None:
+    def server_sack(self) -> bool | None:
         """server-sack. Default: ``disabled``."""
     @property
-    def server_timestamp(self) -> str | None:
+    def server_timestamp(self) -> bool | None:
         """server-timestamp. Default: ``disabled``."""
     @property
-    def unclean_shutdown(self) -> str | None:
+    def unclean_shutdown(self) -> ProfileFasthttpUncleanShutdown | None:
         """unclean-shutdown. Default: ``disabled``."""
+
+class ProfileFastl4IpDfMode(Word):
+    """The words of ``ProfileFastl4.ip_df_mode``."""
+
+    PRESERVE = "preserve"
+    SET = "set"
+    CLEAR = "clear"
+
+class ProfileFastl4IpTtlMode(Word):
+    """The words of ``ProfileFastl4.ip_ttl_mode``."""
+
+    PROXY = "proxy"
+    PRESERVE = "preserve"
+    DECREMENT = "decrement"
+    SET = "set"
+
+class ProfileFastl4PvaAcceleration(Word):
+    """The words of ``ProfileFastl4.pva_acceleration``."""
+
+    FULL = "full"
+    NONE = "none"
+    PARTIAL = "partial"
+    DEDICATED = "dedicated"
+
+class ProfileFastl4PvaOffloadState(Word):
+    """The words of ``ProfileFastl4.pva_offload_state``."""
+
+    EMBRYONIC = "embryonic"
+    ESTABLISH = "establish"
+
+class ProfileFastl4TcpGenerateIsn(Word):
+    """The words of ``ProfileFastl4.tcp_generate_isn``."""
+
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+
+class ProfileFastl4TcpTimestampMode(Word):
+    """The words of ``ProfileFastl4.tcp_timestamp_mode``."""
+
+    PRESERVE = "preserve"
+    REWRITE = "rewrite"
+    STRIP = "strip"
+
+class ProfileFastl4TcpWscaleMode(Word):
+    """The words of ``ProfileFastl4.tcp_wscale_mode``."""
+
+    PRESERVE = "preserve"
+    REWRITE = "rewrite"
+    STRIP = "strip"
+
+class ProfileFastl4TimeoutRecovery(Word):
+    """The words of ``ProfileFastl4.timeout_recovery``."""
+
+    DISCONNECT = "disconnect"
+    FALLBACK = "fallback"
+
+class ProfileFastl4OtherPvaOffloadDirection(Word):
+    """The words of ``ProfileFastl4.other_pva_offload_direction``."""
+
+    BIDIRECTIONAL = "bidirectional"
+    CLIENT_TO_SERVER_ONLY = "client-to-server-only"
+    SERVER_TO_CLIENT_ONLY = "server-to-client-only"
+
+class ProfileFastl4OtherPvaWhentoOffload(Word):
+    """The words of ``ProfileFastl4.other_pva_whento_offload``."""
+
+    AFTER_PACKETS_PER_DIRECTION = "after-packets-per-direction"
+    AFTER_PACKETS_BOTH_DIRECTION = "after-packets-both-direction"
+
+class ProfileFastl4PvaOffloadDynamicPriority(Word):
+    """The words of ``ProfileFastl4.pva_offload_dynamic_priority``."""
+
+    ENABLE = "enable"
+    DISABLE = "disable"
+
+class ProfileFastl4PvaOffloadInitialPriority(Word):
+    """The words of ``ProfileFastl4.pva_offload_initial_priority``."""
+
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+
+class ProfileFastl4SynCookieDsrFlowResetBy(Word):
+    """The words of ``ProfileFastl4.syn_cookie_dsr_flow_reset_by``."""
+
+    BIGIP = "bigip"
+    CLIENT = "client"
+    NONE = "none"
+
+class ProfileFastl4TcpPvaOffloadDirection(Word):
+    """The words of ``ProfileFastl4.tcp_pva_offload_direction``."""
+
+    BIDIRECTIONAL = "bidirectional"
+    CLIENT_TO_SERVER_ONLY = "client-to-server-only"
+    SERVER_TO_CLIENT_ONLY = "server-to-client-only"
+
+class ProfileFastl4TcpPvaWhentoOffload(Word):
+    """The words of ``ProfileFastl4.tcp_pva_whento_offload``."""
+
+    EMBRYONIC = "embryonic"
+    ESTABLISH = "establish"
 
 class ProfileFastl4Links(ObjectLinks):
     """The state of each link of a ``ltm/profile/fastl4``."""
 
     @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
     def defaults_from(self) -> Link[ProfileFastl4]:
         """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileFastl4(Object):
     """ltm/profile/fastl4.
@@ -9052,7 +13124,7 @@ class ProfileFastl4(Object):
     def links(self) -> ProfileFastl4Links:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def client_timeout(self) -> int | None:
@@ -9064,25 +13136,25 @@ class ProfileFastl4(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def explicit_flow_migration(self) -> str | None:
+    def explicit_flow_migration(self) -> bool | None:
         """explicit-flow-migration. Default: ``disabled``."""
     @property
-    def hardware_syn_cookie(self) -> str | None:
+    def hardware_syn_cookie(self) -> bool | None:
         """hardware-syn-cookie. Default: ``disabled``."""
     @property
-    def idle_timeout(self) -> str | None:
+    def idle_timeout(self) -> int | str | None:
         """idle-timeout. Default: ``300``."""
     @property
-    def ip_df_mode(self) -> str | None:
+    def ip_df_mode(self) -> ProfileFastl4IpDfMode | None:
         """ip-df-mode. Default: ``preserve``."""
     @property
-    def ip_tos_to_client(self) -> str | None:
+    def ip_tos_to_client(self) -> int | str | None:
         """ip-tos-to-client. Default: ``65535``."""
     @property
-    def ip_tos_to_server(self) -> str | None:
+    def ip_tos_to_server(self) -> int | str | None:
         """ip-tos-to-server. Default: ``65535``."""
     @property
-    def ip_ttl_mode(self) -> str | None:
+    def ip_ttl_mode(self) -> ProfileFastl4IpTtlMode | None:
         """ip-ttl-mode. Default: ``decrement``."""
     @property
     def ip_ttl_v4(self) -> int | None:
@@ -9091,37 +13163,37 @@ class ProfileFastl4(Object):
     def ip_ttl_v6(self) -> int | None:
         """ip-ttl-v6. Default: ``64``."""
     @property
-    def keep_alive_interval(self) -> str | None:
+    def keep_alive_interval(self) -> int | str | None:
         """keep-alive-interval. Default: ``0``."""
     @property
-    def late_binding(self) -> str | None:
+    def late_binding(self) -> bool | None:
         """late-binding. Default: ``disabled``."""
     @property
-    def link_qos_to_client(self) -> str | None:
+    def link_qos_to_client(self) -> int | str | None:
         """link-qos-to-client. Default: ``65535``."""
     @property
-    def link_qos_to_server(self) -> str | None:
+    def link_qos_to_server(self) -> int | str | None:
         """link-qos-to-server. Default: ``65535``."""
     @property
-    def loose_close(self) -> str | None:
+    def loose_close(self) -> bool | None:
         """loose-close. Default: ``disabled``."""
     @property
-    def loose_initialization(self) -> str | None:
+    def loose_initialization(self) -> bool | None:
         """loose-initialization. Default: ``disabled``."""
     @property
     def mss_override(self) -> int | None:
         """mss-override. Default: ``0``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def priority_to_client(self) -> str | None:
+    def priority_to_client(self) -> int | str | None:
         """priority-to-client. Default: ``65535``."""
     @property
-    def priority_to_server(self) -> str | None:
+    def priority_to_server(self) -> int | str | None:
         """priority-to-server. Default: ``65535``."""
     @property
-    def pva_acceleration(self) -> str | None:
+    def pva_acceleration(self) -> ProfileFastl4PvaAcceleration | None:
         """pva-acceleration. Default: ``full``."""
     @property
     def pva_dynamic_client_packets(self) -> int | None:
@@ -9130,103 +13202,117 @@ class ProfileFastl4(Object):
     def pva_dynamic_server_packets(self) -> int | None:
         """pva-dynamic-server-packets. Default: ``0``."""
     @property
-    def pva_flow_aging(self) -> str | None:
+    def pva_flow_aging(self) -> bool | None:
         """pva-flow-aging. Default: ``enabled``."""
     @property
-    def pva_flow_evict(self) -> str | None:
+    def pva_flow_evict(self) -> bool | None:
         """pva-flow-evict. Default: ``enabled``."""
     @property
-    def pva_offload_dynamic(self) -> str | None:
+    def pva_offload_dynamic(self) -> bool | None:
         """pva-offload-dynamic. Default: ``enabled``."""
     @property
-    def pva_offload_state(self) -> str | None:
+    def pva_offload_state(self) -> ProfileFastl4PvaOffloadState | None:
         """pva-offload-state. Default: ``embryonic``."""
     @property
-    def reassemble_fragments(self) -> str | None:
+    def reassemble_fragments(self) -> bool | None:
         """reassemble-fragments. Default: ``enabled``."""
     @property
     def receive_window_size(self) -> int | None:
         """receive-window-size."""
     @property
-    def reset_on_timeout(self) -> str | None:
+    def reset_on_timeout(self) -> bool | None:
         """reset-on-timeout."""
     @property
-    def rtt_from_client(self) -> str | None:
+    def rtt_from_client(self) -> bool | None:
         """rtt-from-client. Default: ``disabled``."""
     @property
-    def rtt_from_server(self) -> str | None:
+    def rtt_from_server(self) -> bool | None:
         """rtt-from-server. Default: ``disabled``."""
     @property
-    def server_sack(self) -> str | None:
+    def server_sack(self) -> bool | None:
         """server-sack. Default: ``disabled``."""
     @property
-    def server_timestamp(self) -> str | None:
+    def server_timestamp(self) -> bool | None:
         """server-timestamp. Default: ``disabled``."""
     @property
-    def software_syn_cookie(self) -> str | None:
+    def software_syn_cookie(self) -> bool | None:
         """software-syn-cookie. Default: ``disabled``."""
     @property
-    def syn_cookie_enable(self) -> str | None:
+    def syn_cookie_enable(self) -> bool | None:
         """syn-cookie-enable. Default: ``enabled``."""
     @property
-    def syn_cookie_whitelist(self) -> str | None:
+    def syn_cookie_whitelist(self) -> bool | None:
         """syn-cookie-whitelist. Default: ``disabled``."""
     @property
-    def tcp_close_timeout(self) -> str | None:
+    def tcp_close_timeout(self) -> int | str | None:
         """tcp-close-timeout. Default: ``5``."""
     @property
-    def tcp_generate_isn(self) -> str | None:
+    def tcp_generate_isn(self) -> ProfileFastl4TcpGenerateIsn | None:
         """tcp-generate-isn."""
     @property
-    def tcp_handshake_timeout(self) -> str | None:
+    def tcp_handshake_timeout(self) -> int | str | None:
         """tcp-handshake-timeout. Default: ``5``."""
     @property
-    def tcp_strip_sack(self) -> str | None:
+    def tcp_strip_sack(self) -> bool | None:
         """tcp-strip-sack."""
     @property
     def tcp_time_wait_timeout(self) -> int | None:
         """tcp-time-wait-timeout. Default: ``0``."""
     @property
-    def tcp_timestamp_mode(self) -> str | None:
+    def tcp_timestamp_mode(self) -> ProfileFastl4TcpTimestampMode | None:
         """tcp-timestamp-mode. Default: ``preserve``."""
     @property
-    def tcp_wscale_mode(self) -> str | None:
+    def tcp_wscale_mode(self) -> ProfileFastl4TcpWscaleMode | None:
         """tcp-wscale-mode. Default: ``preserve``."""
     @property
-    def timeout_recovery(self) -> str | None:
+    def timeout_recovery(self) -> ProfileFastl4TimeoutRecovery | None:
         """timeout-recovery. Default: ``disconnect``."""
+    @property
+    def ip_ttl_value(self) -> int | None:
+        """ip-ttl-value."""
     @property
     def other_pva_clientpkts_threshold(self) -> int | None:
         """other-pva-clientpkts-threshold."""
     @property
-    def other_pva_offload_direction(self) -> str | None:
+    def other_pva_offload_direction(
+        self,
+    ) -> ProfileFastl4OtherPvaOffloadDirection | None:
         """other-pva-offload-direction."""
     @property
     def other_pva_serverpkts_threshold(self) -> int | None:
         """other-pva-serverpkts-threshold."""
     @property
-    def other_pva_whento_offload(self) -> str | None:
+    def other_pva_whento_offload(self) -> ProfileFastl4OtherPvaWhentoOffload | None:
         """other-pva-whento-offload."""
     @property
-    def pva_offload_dynamic_priority(self) -> str | None:
+    def pva_offload_dynamic_priority(
+        self,
+    ) -> ProfileFastl4PvaOffloadDynamicPriority | None:
         """pva-offload-dynamic-priority."""
     @property
-    def pva_offload_initial_priority(self) -> str | None:
+    def pva_offload_initial_priority(
+        self,
+    ) -> ProfileFastl4PvaOffloadInitialPriority | None:
         """pva-offload-initial-priority."""
     @property
-    def reset_on_client_fin(self) -> str | None:
+    def reset_on_client_fin(self) -> bool | None:
         """reset-on-client-fin."""
     @property
-    def syn_cookie_dsr_flow_reset_by(self) -> str | None:
+    def syn_cookie_dsr_flow_reset_by(
+        self,
+    ) -> ProfileFastl4SynCookieDsrFlowResetBy | None:
         """syn-cookie-dsr-flow-reset-by."""
     @property
     def syn_cookie_mss(self) -> int | None:
         """syn-cookie-mss."""
     @property
-    def tcp_pva_offload_direction(self) -> str | None:
+    def tcp_generate_is(self) -> bool | None:
+        """tcp-generate-is."""
+    @property
+    def tcp_pva_offload_direction(self) -> ProfileFastl4TcpPvaOffloadDirection | None:
         """tcp-pva-offload-direction."""
     @property
-    def tcp_pva_whento_offload(self) -> str | None:
+    def tcp_pva_whento_offload(self) -> ProfileFastl4TcpPvaWhentoOffload | None:
         """tcp-pva-whento-offload."""
     def _edit(self) -> ProfileFastl4Edit: ...
 
@@ -9239,7 +13325,9 @@ class ProfileFastl4Edit(Edit):
     def app_service(self) -> str | None:
         """app-service."""
     @app_service.setter
-    def app_service(self, value: str) -> None: ...
+    def app_service(
+        self, value: _sys.ApplicationService | Key[_sys.ApplicationService] | str
+    ) -> None: ...
     def clear_app_service(self) -> None: ...
     @property
     def client_timeout(self) -> int | None:
@@ -9262,46 +13350,50 @@ class ProfileFastl4Edit(Edit):
     def description(self, value: str) -> None: ...
     def clear_description(self) -> None: ...
     @property
-    def explicit_flow_migration(self) -> str | None:
+    def explicit_flow_migration(self) -> bool | None:
         """explicit-flow-migration. Default: ``disabled``."""
     @explicit_flow_migration.setter
-    def explicit_flow_migration(self, value: str) -> None: ...
+    def explicit_flow_migration(self, value: bool) -> None: ...
     def clear_explicit_flow_migration(self) -> None: ...
     @property
-    def hardware_syn_cookie(self) -> str | None:
+    def hardware_syn_cookie(self) -> bool | None:
         """hardware-syn-cookie. Default: ``disabled``."""
     @hardware_syn_cookie.setter
-    def hardware_syn_cookie(self, value: str) -> None: ...
+    def hardware_syn_cookie(self, value: bool) -> None: ...
     def clear_hardware_syn_cookie(self) -> None: ...
     @property
-    def idle_timeout(self) -> str | None:
+    def idle_timeout(self) -> int | str | None:
         """idle-timeout. Default: ``300``."""
     @idle_timeout.setter
-    def idle_timeout(self, value: str) -> None: ...
+    def idle_timeout(self, value: int | str) -> None: ...
     def clear_idle_timeout(self) -> None: ...
     @property
-    def ip_df_mode(self) -> str | None:
+    def ip_df_mode(self) -> ProfileFastl4IpDfMode | None:
         """ip-df-mode. Default: ``preserve``."""
     @ip_df_mode.setter
-    def ip_df_mode(self, value: str) -> None: ...
+    def ip_df_mode(self, value: ProfileFastl4IpDfMode | str) -> None: ...
     def clear_ip_df_mode(self) -> None: ...
     @property
-    def ip_tos_to_client(self) -> str | None:
+    def ip_tos_to_client(self) -> int | str | None:
         """ip-tos-to-client. Default: ``65535``."""
     @ip_tos_to_client.setter
-    def ip_tos_to_client(self, value: str) -> None: ...
+    def ip_tos_to_client(self, value: int | str) -> None: ...
     def clear_ip_tos_to_client(self) -> None: ...
     @property
-    def ip_tos_to_server(self) -> str | None:
+    def ip_tos_to_server(self) -> int | str | None:
         """ip-tos-to-server. Default: ``65535``."""
     @ip_tos_to_server.setter
-    def ip_tos_to_server(self, value: str) -> None: ...
+    def ip_tos_to_server(self, value: int | str) -> None: ...
     def clear_ip_tos_to_server(self) -> None: ...
     @property
-    def ip_ttl_mode(self) -> str | None:
+    def ip_ttl_mode(self) -> ProfileFastl4IpTtlMode | None:
         """ip-ttl-mode. Default: ``decrement``."""
     @ip_ttl_mode.setter
-    def ip_ttl_mode(self, value: str) -> None: ...
+    def ip_ttl_mode(
+        self,
+        value: ProfileFastl4IpTtlMode
+        | Literal["proxy", "preserve", "decrement", "set"],
+    ) -> None: ...
     def clear_ip_ttl_mode(self) -> None: ...
     @property
     def ip_ttl_v4(self) -> int | None:
@@ -9316,40 +13408,40 @@ class ProfileFastl4Edit(Edit):
     def ip_ttl_v6(self, value: int) -> None: ...
     def clear_ip_ttl_v6(self) -> None: ...
     @property
-    def keep_alive_interval(self) -> str | None:
+    def keep_alive_interval(self) -> int | str | None:
         """keep-alive-interval. Default: ``0``."""
     @keep_alive_interval.setter
-    def keep_alive_interval(self, value: str) -> None: ...
+    def keep_alive_interval(self, value: int | str) -> None: ...
     def clear_keep_alive_interval(self) -> None: ...
     @property
-    def late_binding(self) -> str | None:
+    def late_binding(self) -> bool | None:
         """late-binding. Default: ``disabled``."""
     @late_binding.setter
-    def late_binding(self, value: str) -> None: ...
+    def late_binding(self, value: bool) -> None: ...
     def clear_late_binding(self) -> None: ...
     @property
-    def link_qos_to_client(self) -> str | None:
+    def link_qos_to_client(self) -> int | str | None:
         """link-qos-to-client. Default: ``65535``."""
     @link_qos_to_client.setter
-    def link_qos_to_client(self, value: str) -> None: ...
+    def link_qos_to_client(self, value: int | str) -> None: ...
     def clear_link_qos_to_client(self) -> None: ...
     @property
-    def link_qos_to_server(self) -> str | None:
+    def link_qos_to_server(self) -> int | str | None:
         """link-qos-to-server. Default: ``65535``."""
     @link_qos_to_server.setter
-    def link_qos_to_server(self, value: str) -> None: ...
+    def link_qos_to_server(self, value: int | str) -> None: ...
     def clear_link_qos_to_server(self) -> None: ...
     @property
-    def loose_close(self) -> str | None:
+    def loose_close(self) -> bool | None:
         """loose-close. Default: ``disabled``."""
     @loose_close.setter
-    def loose_close(self, value: str) -> None: ...
+    def loose_close(self, value: bool) -> None: ...
     def clear_loose_close(self) -> None: ...
     @property
-    def loose_initialization(self) -> str | None:
+    def loose_initialization(self) -> bool | None:
         """loose-initialization. Default: ``disabled``."""
     @loose_initialization.setter
-    def loose_initialization(self, value: str) -> None: ...
+    def loose_initialization(self, value: bool) -> None: ...
     def clear_loose_initialization(self) -> None: ...
     @property
     def mss_override(self) -> int | None:
@@ -9361,25 +13453,31 @@ class ProfileFastl4Edit(Edit):
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @tm_partition.setter
-    def tm_partition(self, value: str) -> None: ...
+    def tm_partition(
+        self, value: _auth.Partition | Key[_auth.Partition] | str
+    ) -> None: ...
     def clear_tm_partition(self) -> None: ...
     @property
-    def priority_to_client(self) -> str | None:
+    def priority_to_client(self) -> int | str | None:
         """priority-to-client. Default: ``65535``."""
     @priority_to_client.setter
-    def priority_to_client(self, value: str) -> None: ...
+    def priority_to_client(self, value: int | str) -> None: ...
     def clear_priority_to_client(self) -> None: ...
     @property
-    def priority_to_server(self) -> str | None:
+    def priority_to_server(self) -> int | str | None:
         """priority-to-server. Default: ``65535``."""
     @priority_to_server.setter
-    def priority_to_server(self, value: str) -> None: ...
+    def priority_to_server(self, value: int | str) -> None: ...
     def clear_priority_to_server(self) -> None: ...
     @property
-    def pva_acceleration(self) -> str | None:
+    def pva_acceleration(self) -> ProfileFastl4PvaAcceleration | None:
         """pva-acceleration. Default: ``full``."""
     @pva_acceleration.setter
-    def pva_acceleration(self, value: str) -> None: ...
+    def pva_acceleration(
+        self,
+        value: ProfileFastl4PvaAcceleration
+        | Literal["full", "none", "partial", "dedicated"],
+    ) -> None: ...
     def clear_pva_acceleration(self) -> None: ...
     @property
     def pva_dynamic_client_packets(self) -> int | None:
@@ -9394,34 +13492,36 @@ class ProfileFastl4Edit(Edit):
     def pva_dynamic_server_packets(self, value: int) -> None: ...
     def clear_pva_dynamic_server_packets(self) -> None: ...
     @property
-    def pva_flow_aging(self) -> str | None:
+    def pva_flow_aging(self) -> bool | None:
         """pva-flow-aging. Default: ``enabled``."""
     @pva_flow_aging.setter
-    def pva_flow_aging(self, value: str) -> None: ...
+    def pva_flow_aging(self, value: bool) -> None: ...
     def clear_pva_flow_aging(self) -> None: ...
     @property
-    def pva_flow_evict(self) -> str | None:
+    def pva_flow_evict(self) -> bool | None:
         """pva-flow-evict. Default: ``enabled``."""
     @pva_flow_evict.setter
-    def pva_flow_evict(self, value: str) -> None: ...
+    def pva_flow_evict(self, value: bool) -> None: ...
     def clear_pva_flow_evict(self) -> None: ...
     @property
-    def pva_offload_dynamic(self) -> str | None:
+    def pva_offload_dynamic(self) -> bool | None:
         """pva-offload-dynamic. Default: ``enabled``."""
     @pva_offload_dynamic.setter
-    def pva_offload_dynamic(self, value: str) -> None: ...
+    def pva_offload_dynamic(self, value: bool) -> None: ...
     def clear_pva_offload_dynamic(self) -> None: ...
     @property
-    def pva_offload_state(self) -> str | None:
+    def pva_offload_state(self) -> ProfileFastl4PvaOffloadState | None:
         """pva-offload-state. Default: ``embryonic``."""
     @pva_offload_state.setter
-    def pva_offload_state(self, value: str) -> None: ...
+    def pva_offload_state(
+        self, value: ProfileFastl4PvaOffloadState | Literal["embryonic", "establish"]
+    ) -> None: ...
     def clear_pva_offload_state(self) -> None: ...
     @property
-    def reassemble_fragments(self) -> str | None:
+    def reassemble_fragments(self) -> bool | None:
         """reassemble-fragments. Default: ``enabled``."""
     @reassemble_fragments.setter
-    def reassemble_fragments(self, value: str) -> None: ...
+    def reassemble_fragments(self, value: bool) -> None: ...
     def clear_reassemble_fragments(self) -> None: ...
     @property
     def receive_window_size(self) -> int | None:
@@ -9430,76 +13530,76 @@ class ProfileFastl4Edit(Edit):
     def receive_window_size(self, value: int) -> None: ...
     def clear_receive_window_size(self) -> None: ...
     @property
-    def reset_on_timeout(self) -> str | None:
+    def reset_on_timeout(self) -> bool | None:
         """reset-on-timeout."""
     @reset_on_timeout.setter
-    def reset_on_timeout(self, value: str) -> None: ...
+    def reset_on_timeout(self, value: bool) -> None: ...
     def clear_reset_on_timeout(self) -> None: ...
     @property
-    def rtt_from_client(self) -> str | None:
+    def rtt_from_client(self) -> bool | None:
         """rtt-from-client. Default: ``disabled``."""
     @rtt_from_client.setter
-    def rtt_from_client(self, value: str) -> None: ...
+    def rtt_from_client(self, value: bool) -> None: ...
     def clear_rtt_from_client(self) -> None: ...
     @property
-    def rtt_from_server(self) -> str | None:
+    def rtt_from_server(self) -> bool | None:
         """rtt-from-server. Default: ``disabled``."""
     @rtt_from_server.setter
-    def rtt_from_server(self, value: str) -> None: ...
+    def rtt_from_server(self, value: bool) -> None: ...
     def clear_rtt_from_server(self) -> None: ...
     @property
-    def server_sack(self) -> str | None:
+    def server_sack(self) -> bool | None:
         """server-sack. Default: ``disabled``."""
     @server_sack.setter
-    def server_sack(self, value: str) -> None: ...
+    def server_sack(self, value: bool) -> None: ...
     def clear_server_sack(self) -> None: ...
     @property
-    def server_timestamp(self) -> str | None:
+    def server_timestamp(self) -> bool | None:
         """server-timestamp. Default: ``disabled``."""
     @server_timestamp.setter
-    def server_timestamp(self, value: str) -> None: ...
+    def server_timestamp(self, value: bool) -> None: ...
     def clear_server_timestamp(self) -> None: ...
     @property
-    def software_syn_cookie(self) -> str | None:
+    def software_syn_cookie(self) -> bool | None:
         """software-syn-cookie. Default: ``disabled``."""
     @software_syn_cookie.setter
-    def software_syn_cookie(self, value: str) -> None: ...
+    def software_syn_cookie(self, value: bool) -> None: ...
     def clear_software_syn_cookie(self) -> None: ...
     @property
-    def syn_cookie_enable(self) -> str | None:
+    def syn_cookie_enable(self) -> bool | None:
         """syn-cookie-enable. Default: ``enabled``."""
     @syn_cookie_enable.setter
-    def syn_cookie_enable(self, value: str) -> None: ...
+    def syn_cookie_enable(self, value: bool) -> None: ...
     def clear_syn_cookie_enable(self) -> None: ...
     @property
-    def syn_cookie_whitelist(self) -> str | None:
+    def syn_cookie_whitelist(self) -> bool | None:
         """syn-cookie-whitelist. Default: ``disabled``."""
     @syn_cookie_whitelist.setter
-    def syn_cookie_whitelist(self, value: str) -> None: ...
+    def syn_cookie_whitelist(self, value: bool) -> None: ...
     def clear_syn_cookie_whitelist(self) -> None: ...
     @property
-    def tcp_close_timeout(self) -> str | None:
+    def tcp_close_timeout(self) -> int | str | None:
         """tcp-close-timeout. Default: ``5``."""
     @tcp_close_timeout.setter
-    def tcp_close_timeout(self, value: str) -> None: ...
+    def tcp_close_timeout(self, value: int | str) -> None: ...
     def clear_tcp_close_timeout(self) -> None: ...
     @property
-    def tcp_generate_isn(self) -> str | None:
+    def tcp_generate_isn(self) -> ProfileFastl4TcpGenerateIsn | None:
         """tcp-generate-isn."""
     @tcp_generate_isn.setter
-    def tcp_generate_isn(self, value: str) -> None: ...
+    def tcp_generate_isn(self, value: ProfileFastl4TcpGenerateIsn | str) -> None: ...
     def clear_tcp_generate_isn(self) -> None: ...
     @property
-    def tcp_handshake_timeout(self) -> str | None:
+    def tcp_handshake_timeout(self) -> int | str | None:
         """tcp-handshake-timeout. Default: ``5``."""
     @tcp_handshake_timeout.setter
-    def tcp_handshake_timeout(self, value: str) -> None: ...
+    def tcp_handshake_timeout(self, value: int | str) -> None: ...
     def clear_tcp_handshake_timeout(self) -> None: ...
     @property
-    def tcp_strip_sack(self) -> str | None:
+    def tcp_strip_sack(self) -> bool | None:
         """tcp-strip-sack."""
     @tcp_strip_sack.setter
-    def tcp_strip_sack(self, value: str) -> None: ...
+    def tcp_strip_sack(self, value: bool) -> None: ...
     def clear_tcp_strip_sack(self) -> None: ...
     @property
     def tcp_time_wait_timeout(self) -> int | None:
@@ -9508,23 +13608,37 @@ class ProfileFastl4Edit(Edit):
     def tcp_time_wait_timeout(self, value: int) -> None: ...
     def clear_tcp_time_wait_timeout(self) -> None: ...
     @property
-    def tcp_timestamp_mode(self) -> str | None:
+    def tcp_timestamp_mode(self) -> ProfileFastl4TcpTimestampMode | None:
         """tcp-timestamp-mode. Default: ``preserve``."""
     @tcp_timestamp_mode.setter
-    def tcp_timestamp_mode(self, value: str) -> None: ...
+    def tcp_timestamp_mode(
+        self,
+        value: ProfileFastl4TcpTimestampMode | Literal["preserve", "rewrite", "strip"],
+    ) -> None: ...
     def clear_tcp_timestamp_mode(self) -> None: ...
     @property
-    def tcp_wscale_mode(self) -> str | None:
+    def tcp_wscale_mode(self) -> ProfileFastl4TcpWscaleMode | None:
         """tcp-wscale-mode. Default: ``preserve``."""
     @tcp_wscale_mode.setter
-    def tcp_wscale_mode(self, value: str) -> None: ...
+    def tcp_wscale_mode(
+        self,
+        value: ProfileFastl4TcpWscaleMode | Literal["preserve", "rewrite", "strip"],
+    ) -> None: ...
     def clear_tcp_wscale_mode(self) -> None: ...
     @property
-    def timeout_recovery(self) -> str | None:
+    def timeout_recovery(self) -> ProfileFastl4TimeoutRecovery | None:
         """timeout-recovery. Default: ``disconnect``."""
     @timeout_recovery.setter
-    def timeout_recovery(self, value: str) -> None: ...
+    def timeout_recovery(
+        self, value: ProfileFastl4TimeoutRecovery | Literal["disconnect", "fallback"]
+    ) -> None: ...
     def clear_timeout_recovery(self) -> None: ...
+    @property
+    def ip_ttl_value(self) -> int | None:
+        """ip-ttl-value."""
+    @ip_ttl_value.setter
+    def ip_ttl_value(self, value: int) -> None: ...
+    def clear_ip_ttl_value(self) -> None: ...
     @property
     def other_pva_clientpkts_threshold(self) -> int | None:
         """other-pva-clientpkts-threshold."""
@@ -9532,10 +13646,16 @@ class ProfileFastl4Edit(Edit):
     def other_pva_clientpkts_threshold(self, value: int) -> None: ...
     def clear_other_pva_clientpkts_threshold(self) -> None: ...
     @property
-    def other_pva_offload_direction(self) -> str | None:
+    def other_pva_offload_direction(
+        self,
+    ) -> ProfileFastl4OtherPvaOffloadDirection | None:
         """other-pva-offload-direction."""
     @other_pva_offload_direction.setter
-    def other_pva_offload_direction(self, value: str) -> None: ...
+    def other_pva_offload_direction(
+        self,
+        value: ProfileFastl4OtherPvaOffloadDirection
+        | Literal["bidirectional", "client-to-server-only", "server-to-client-only"],
+    ) -> None: ...
     def clear_other_pva_offload_direction(self) -> None: ...
     @property
     def other_pva_serverpkts_threshold(self) -> int | None:
@@ -9544,34 +13664,52 @@ class ProfileFastl4Edit(Edit):
     def other_pva_serverpkts_threshold(self, value: int) -> None: ...
     def clear_other_pva_serverpkts_threshold(self) -> None: ...
     @property
-    def other_pva_whento_offload(self) -> str | None:
+    def other_pva_whento_offload(self) -> ProfileFastl4OtherPvaWhentoOffload | None:
         """other-pva-whento-offload."""
     @other_pva_whento_offload.setter
-    def other_pva_whento_offload(self, value: str) -> None: ...
+    def other_pva_whento_offload(
+        self,
+        value: ProfileFastl4OtherPvaWhentoOffload
+        | Literal["after-packets-per-direction", "after-packets-both-direction"],
+    ) -> None: ...
     def clear_other_pva_whento_offload(self) -> None: ...
     @property
-    def pva_offload_dynamic_priority(self) -> str | None:
+    def pva_offload_dynamic_priority(
+        self,
+    ) -> ProfileFastl4PvaOffloadDynamicPriority | None:
         """pva-offload-dynamic-priority."""
     @pva_offload_dynamic_priority.setter
-    def pva_offload_dynamic_priority(self, value: str) -> None: ...
+    def pva_offload_dynamic_priority(
+        self, value: ProfileFastl4PvaOffloadDynamicPriority | str
+    ) -> None: ...
     def clear_pva_offload_dynamic_priority(self) -> None: ...
     @property
-    def pva_offload_initial_priority(self) -> str | None:
+    def pva_offload_initial_priority(
+        self,
+    ) -> ProfileFastl4PvaOffloadInitialPriority | None:
         """pva-offload-initial-priority."""
     @pva_offload_initial_priority.setter
-    def pva_offload_initial_priority(self, value: str) -> None: ...
+    def pva_offload_initial_priority(
+        self, value: ProfileFastl4PvaOffloadInitialPriority | str
+    ) -> None: ...
     def clear_pva_offload_initial_priority(self) -> None: ...
     @property
-    def reset_on_client_fin(self) -> str | None:
+    def reset_on_client_fin(self) -> bool | None:
         """reset-on-client-fin."""
     @reset_on_client_fin.setter
-    def reset_on_client_fin(self, value: str) -> None: ...
+    def reset_on_client_fin(self, value: bool) -> None: ...
     def clear_reset_on_client_fin(self) -> None: ...
     @property
-    def syn_cookie_dsr_flow_reset_by(self) -> str | None:
+    def syn_cookie_dsr_flow_reset_by(
+        self,
+    ) -> ProfileFastl4SynCookieDsrFlowResetBy | None:
         """syn-cookie-dsr-flow-reset-by."""
     @syn_cookie_dsr_flow_reset_by.setter
-    def syn_cookie_dsr_flow_reset_by(self, value: str) -> None: ...
+    def syn_cookie_dsr_flow_reset_by(
+        self,
+        value: ProfileFastl4SynCookieDsrFlowResetBy
+        | Literal["bigip", "client", "none"],
+    ) -> None: ...
     def clear_syn_cookie_dsr_flow_reset_by(self) -> None: ...
     @property
     def syn_cookie_mss(self) -> int | None:
@@ -9580,17 +13718,49 @@ class ProfileFastl4Edit(Edit):
     def syn_cookie_mss(self, value: int) -> None: ...
     def clear_syn_cookie_mss(self) -> None: ...
     @property
-    def tcp_pva_offload_direction(self) -> str | None:
+    def tcp_generate_is(self) -> bool | None:
+        """tcp-generate-is."""
+    @tcp_generate_is.setter
+    def tcp_generate_is(self, value: bool) -> None: ...
+    def clear_tcp_generate_is(self) -> None: ...
+    @property
+    def tcp_pva_offload_direction(self) -> ProfileFastl4TcpPvaOffloadDirection | None:
         """tcp-pva-offload-direction."""
     @tcp_pva_offload_direction.setter
-    def tcp_pva_offload_direction(self, value: str) -> None: ...
+    def tcp_pva_offload_direction(
+        self,
+        value: ProfileFastl4TcpPvaOffloadDirection
+        | Literal["bidirectional", "client-to-server-only", "server-to-client-only"],
+    ) -> None: ...
     def clear_tcp_pva_offload_direction(self) -> None: ...
     @property
-    def tcp_pva_whento_offload(self) -> str | None:
+    def tcp_pva_whento_offload(self) -> ProfileFastl4TcpPvaWhentoOffload | None:
         """tcp-pva-whento-offload."""
     @tcp_pva_whento_offload.setter
-    def tcp_pva_whento_offload(self, value: str) -> None: ...
+    def tcp_pva_whento_offload(
+        self,
+        value: ProfileFastl4TcpPvaWhentoOffload | Literal["embryonic", "establish"],
+    ) -> None: ...
     def clear_tcp_pva_whento_offload(self) -> None: ...
+
+class ProfileFixLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/fix``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileFix]:
+        """defaults-from."""
+    @property
+    def message_log_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """message-log-publisher."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def report_log_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """report-log-publisher."""
 
 class ProfileFix(Object):
     """ltm/profile/fix.
@@ -9599,10 +13769,13 @@ class ProfileFix(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileFixLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileFix | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -9611,22 +13784,22 @@ class ProfileFix(Object):
     def error_action(self) -> str | None:
         """error-action. Default: ``dont-forward``."""
     @property
-    def full_logon_parsing(self) -> str | None:
+    def full_logon_parsing(self) -> bool | None:
         """full-logon-parsing. Default: ``true``."""
     @property
-    def message_log_publisher(self) -> str | None:
+    def message_log_publisher(self) -> _sys.LogConfigPublisher | None:
         """message-log-publisher."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def quick_parsing(self) -> str | None:
+    def quick_parsing(self) -> bool | None:
         """quick-parsing. Default: ``false``."""
     @property
-    def report_log_publisher(self) -> str | None:
+    def report_log_publisher(self) -> _sys.LogConfigPublisher | None:
         """report-log-publisher."""
     @property
-    def response_parsing(self) -> str | None:
+    def response_parsing(self) -> bool | None:
         """response-parsing. Default: ``false``."""
     @property
     def sender_tag_class(self) -> tuple[str, ...] | None:
@@ -9635,6 +13808,32 @@ class ProfileFix(Object):
     def statistics_sample_interval(self) -> int | None:
         """statistics-sample-interval. Default: ``20``."""
 
+class ProfileFtpFtpsMode(Word):
+    """The words of ``ProfileFtp.ftps_mode``."""
+
+    DISALLOW = "disallow"
+    ALLOW = "allow"
+    REQUIRE = "require"
+
+class ProfileFtpLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/ftp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileFtp]:
+        """defaults-from."""
+    @property
+    def log_profile(self) -> Link[AlgLogProfile]:
+        """log-profile."""
+    @property
+    def log_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """log-publisher."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class ProfileFtp(Object):
     """ltm/profile/ftp.
 
@@ -9642,50 +13841,63 @@ class ProfileFtp(Object):
     """
 
     @property
-    def allow_ftps(self) -> str | None:
+    def links(self) -> ProfileFtpLinks:
+        """Each link of the object with its state."""
+    @property
+    def allow_ftps(self) -> bool | None:
         """allow-ftps. Default: ``disabled``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileFtp | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def inherit_parent_profile(self) -> str | None:
+    def inherit_parent_profile(self) -> bool | None:
         """inherit-parent-profile. Default: ``disabled``."""
     @property
     def inherit_vlan_list(self) -> str | None:
         """inherit-vlan-list. Default: ``disabled``."""
     @property
-    def log_profile(self) -> str | None:
+    def log_profile(self) -> AlgLogProfile | None:
         """log-profile."""
     @property
-    def log_publisher(self) -> str | None:
+    def log_publisher(self) -> _sys.LogConfigPublisher | None:
         """log-publisher."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def port(self) -> int | None:
         """port. Default: ``20``."""
     @property
-    def security(self) -> str | None:
+    def security(self) -> bool | None:
         """security."""
     @property
-    def translate_extended(self) -> str | None:
+    def translate_extended(self) -> bool | None:
         """translate-extended. Default: ``enabled``."""
     @property
-    def allow_active_mode(self) -> str | None:
+    def allow_active_mode(self) -> bool | None:
         """allow-active-mode."""
     @property
-    def enforce_tls_session_reuse(self) -> str | None:
+    def enforce_tls_session_reuse(self) -> bool | None:
         """enforce-tls-session-reuse."""
     @property
-    def ftps_mode(self) -> str | None:
+    def ftps_mode(self) -> ProfileFtpFtpsMode | None:
         """ftps-mode."""
+
+class ProfileGeoredundancyLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/georedundancy``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileGeoredundancy]:
+        """defaults-from."""
 
 class ProfileGeoredundancy(Object):
     """ltm/profile/georedundancy.
@@ -9694,10 +13906,13 @@ class ProfileGeoredundancy(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileGeoredundancyLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileGeoredundancy | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -9733,6 +13948,19 @@ class ProfileGeoredundancy(Object):
     def write_broker_list(self) -> str | None:
         """write-broker-list."""
 
+class ProfileGtpLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/gtp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileGtp]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class ProfileGtp(Object):
     """ltm/profile/gtp.
 
@@ -9740,10 +13968,13 @@ class ProfileGtp(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileGtpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileGtp | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -9752,14 +13983,23 @@ class ProfileGtp(Object):
     def ingress_max(self) -> int | None:
         """ingress-max. Default: ``0``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
 
 class ProfileHtmlLinks(ObjectLinks):
     """The state of each link of a ``ltm/profile/html``."""
 
     @property
-    def rules(self) -> tuple[Link[HtmlRuleCommentRaiseEvent], ...]:
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileHtml]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def rules(self) -> tuple[Link[Object], ...]:
         """rules."""
 
 class ProfileHtml(Object):
@@ -9772,26 +14012,68 @@ class ProfileHtml(Object):
     def links(self) -> ProfileHtmlLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def content_detection(self) -> str | None:
+    def content_detection(self) -> bool | None:
         """content-detection. Default: ``disabled``."""
     @property
     def content_selection(self) -> tuple[str, ...] | None:
         """content-selection."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileHtml | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def rules(self) -> Links[HtmlRuleCommentRaiseEvent]:
+    def rules(self) -> Links[Object]:
         """rules."""
+
+class ProfileHttpProxyType(Word):
+    """The words of ``ProfileHttp.proxy_type``."""
+
+    REVERSE = "reverse"
+    EXPLICIT = "explicit"
+    TRANSPARENT = "transparent"
+
+class ProfileHttpRedirectRewrite(Word):
+    """The words of ``ProfileHttp.redirect_rewrite``."""
+
+    ALL = "all"
+    MATCHING = "matching"
+    NODES = "nodes"
+    NONE = "none"
+
+class ProfileHttpViaRequest(Word):
+    """The words of ``ProfileHttp.via_request``."""
+
+    APPEND = "append"
+    PRESERVE = "preserve"
+    REMOVE = "remove"
+
+class ProfileHttpViaResponse(Word):
+    """The words of ``ProfileHttp.via_response``."""
+
+    APPEND = "append"
+    PRESERVE = "preserve"
+    REMOVE = "remove"
+
+class ProfileHttpLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/http``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileHttp]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileHttp(Object):
     """ltm/profile/http.
@@ -9800,16 +14082,19 @@ class ProfileHttp(Object):
     """
 
     @property
-    def accept_xff(self) -> str | None:
+    def links(self) -> ProfileHttpLinks:
+        """Each link of the object with its state."""
+    @property
+    def accept_xff(self) -> bool | None:
         """accept-xff. Default: ``disabled``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def basic_auth_realm(self) -> str | None:
         """basic-auth-realm."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileHttp | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -9833,7 +14118,7 @@ class ProfileHttp(Object):
     def header_insert(self) -> str | None:
         """header-insert."""
     @property
-    def insert_xforwarded_for(self) -> str | None:
+    def insert_xforwarded_for(self) -> bool | None:
         """insert-xforwarded-for. Default: ``disabled``."""
     @property
     def lws_separator(self) -> str | None:
@@ -9842,16 +14127,16 @@ class ProfileHttp(Object):
     def lws_width(self) -> int | None:
         """lws-width. Default: ``80``."""
     @property
-    def oneconnect_transformations(self) -> str | None:
+    def oneconnect_transformations(self) -> bool | None:
         """oneconnect-transformations."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def proxy_type(self) -> str | None:
+    def proxy_type(self) -> ProfileHttpProxyType | None:
         """proxy-type. Default: ``reverse``."""
     @property
-    def redirect_rewrite(self) -> str | None:
+    def redirect_rewrite(self) -> ProfileHttpRedirectRewrite | None:
         """redirect-rewrite. Default: ``none``."""
     @property
     def request_chunking(self) -> str | None:
@@ -9869,10 +14154,10 @@ class ProfileHttp(Object):
     def via_host_name(self) -> str | None:
         """via-host-name."""
     @property
-    def via_request(self) -> str | None:
+    def via_request(self) -> ProfileHttpViaRequest | None:
         """via-request. Default: ``preserve``."""
     @property
-    def via_response(self) -> str | None:
+    def via_response(self) -> ProfileHttpViaResponse | None:
         """via-response. Default: ``preserve``."""
     @property
     def xff_alternative_names(self) -> tuple[str, ...] | None:
@@ -9888,16 +14173,18 @@ class ProfileHttpEdit(Edit):
     """
 
     @property
-    def accept_xff(self) -> str | None:
+    def accept_xff(self) -> bool | None:
         """accept-xff. Default: ``disabled``."""
     @accept_xff.setter
-    def accept_xff(self, value: str) -> None: ...
+    def accept_xff(self, value: bool) -> None: ...
     def clear_accept_xff(self) -> None: ...
     @property
     def app_service(self) -> str | None:
         """app-service."""
     @app_service.setter
-    def app_service(self, value: str) -> None: ...
+    def app_service(
+        self, value: _sys.ApplicationService | Key[_sys.ApplicationService] | str
+    ) -> None: ...
     def clear_app_service(self) -> None: ...
     @property
     def basic_auth_realm(self) -> str | None:
@@ -9909,7 +14196,7 @@ class ProfileHttpEdit(Edit):
     def defaults_from(self) -> str | None:
         """defaults-from."""
     @defaults_from.setter
-    def defaults_from(self, value: str) -> None: ...
+    def defaults_from(self, value: ProfileHttp | Key[ProfileHttp] | str) -> None: ...
     def clear_defaults_from(self) -> None: ...
     @property
     def description(self) -> str | None:
@@ -9954,10 +14241,10 @@ class ProfileHttpEdit(Edit):
     def header_insert(self, value: str) -> None: ...
     def clear_header_insert(self) -> None: ...
     @property
-    def insert_xforwarded_for(self) -> str | None:
+    def insert_xforwarded_for(self) -> bool | None:
         """insert-xforwarded-for. Default: ``disabled``."""
     @insert_xforwarded_for.setter
-    def insert_xforwarded_for(self, value: str) -> None: ...
+    def insert_xforwarded_for(self, value: bool) -> None: ...
     def clear_insert_xforwarded_for(self) -> None: ...
     @property
     def lws_separator(self) -> str | None:
@@ -9972,28 +14259,36 @@ class ProfileHttpEdit(Edit):
     def lws_width(self, value: int) -> None: ...
     def clear_lws_width(self) -> None: ...
     @property
-    def oneconnect_transformations(self) -> str | None:
+    def oneconnect_transformations(self) -> bool | None:
         """oneconnect-transformations."""
     @oneconnect_transformations.setter
-    def oneconnect_transformations(self, value: str) -> None: ...
+    def oneconnect_transformations(self, value: bool) -> None: ...
     def clear_oneconnect_transformations(self) -> None: ...
     @property
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @tm_partition.setter
-    def tm_partition(self, value: str) -> None: ...
+    def tm_partition(
+        self, value: _auth.Partition | Key[_auth.Partition] | str
+    ) -> None: ...
     def clear_tm_partition(self) -> None: ...
     @property
-    def proxy_type(self) -> str | None:
+    def proxy_type(self) -> ProfileHttpProxyType | None:
         """proxy-type. Default: ``reverse``."""
     @proxy_type.setter
-    def proxy_type(self, value: str) -> None: ...
+    def proxy_type(
+        self,
+        value: ProfileHttpProxyType | Literal["reverse", "explicit", "transparent"],
+    ) -> None: ...
     def clear_proxy_type(self) -> None: ...
     @property
-    def redirect_rewrite(self) -> str | None:
+    def redirect_rewrite(self) -> ProfileHttpRedirectRewrite | None:
         """redirect-rewrite. Default: ``none``."""
     @redirect_rewrite.setter
-    def redirect_rewrite(self, value: str) -> None: ...
+    def redirect_rewrite(
+        self,
+        value: ProfileHttpRedirectRewrite | Literal["all", "matching", "nodes", "none"],
+    ) -> None: ...
     def clear_redirect_rewrite(self) -> None: ...
     @property
     def request_chunking(self) -> str | None:
@@ -10026,16 +14321,20 @@ class ProfileHttpEdit(Edit):
     def via_host_name(self, value: str) -> None: ...
     def clear_via_host_name(self) -> None: ...
     @property
-    def via_request(self) -> str | None:
+    def via_request(self) -> ProfileHttpViaRequest | None:
         """via-request. Default: ``preserve``."""
     @via_request.setter
-    def via_request(self, value: str) -> None: ...
+    def via_request(
+        self, value: ProfileHttpViaRequest | Literal["append", "preserve", "remove"]
+    ) -> None: ...
     def clear_via_request(self) -> None: ...
     @property
-    def via_response(self) -> str | None:
+    def via_response(self) -> ProfileHttpViaResponse | None:
         """via-response. Default: ``preserve``."""
     @via_response.setter
-    def via_response(self, value: str) -> None: ...
+    def via_response(
+        self, value: ProfileHttpViaResponse | Literal["append", "preserve", "remove"]
+    ) -> None: ...
     def clear_via_response(self) -> None: ...
     @property
     def xff_alternative_names(self) -> tuple[str, ...] | None:
@@ -10050,12 +14349,24 @@ class ProfileHttpEdit(Edit):
     def oneconnect_status_reuse(self, value: str) -> None: ...
     def clear_oneconnect_status_reuse(self) -> None: ...
 
+class ProfileHttpCompressionMethodPrefer(Word):
+    """The words of ``ProfileHttpCompression.method_prefer``."""
+
+    DEFLATE = "deflate"
+    GZIP = "gzip"
+
 class ProfileHttpCompressionLinks(ObjectLinks):
     """The state of each link of a ``ltm/profile/http-compression``."""
 
     @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
     def defaults_from(self) -> Link[ProfileHttpCompression]:
         """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileHttpCompression(Object):
     """ltm/profile/http-compression.
@@ -10067,13 +14378,13 @@ class ProfileHttpCompression(Object):
     def links(self) -> ProfileHttpCompressionLinks:
         """Each link of the object with its state."""
     @property
-    def allow_http_10(self) -> str | None:
+    def allow_http_10(self) -> bool | None:
         """allow-http-10."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def browser_workarounds(self) -> str | None:
+    def browser_workarounds(self) -> bool | None:
         """browser-workarounds."""
     @property
     def buffer_size(self) -> int | None:
@@ -10085,7 +14396,7 @@ class ProfileHttpCompression(Object):
     def content_type_include(self) -> tuple[str, ...] | None:
         """content-type-include."""
     @property
-    def cpu_saver(self) -> str | None:
+    def cpu_saver(self) -> bool | None:
         """cpu-saver."""
     @property
     def cpu_saver_high(self) -> int | None:
@@ -10109,19 +14420,19 @@ class ProfileHttpCompression(Object):
     def gzip_window_size(self) -> int | None:
         """gzip-window-size."""
     @property
-    def keep_accept_encoding(self) -> str | None:
+    def keep_accept_encoding(self) -> bool | None:
         """keep-accept-encoding."""
     @property
-    def method_prefer(self) -> str | None:
+    def method_prefer(self) -> ProfileHttpCompressionMethodPrefer | None:
         """method-prefer. Default: ``deflate``."""
     @property
     def min_size(self) -> int | None:
         """min-size."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def selective(self) -> str | None:
+    def selective(self) -> bool | None:
         """selective."""
     @property
     def uri_exclude(self) -> tuple[str, ...] | None:
@@ -10130,7 +14441,7 @@ class ProfileHttpCompression(Object):
     def uri_include(self) -> tuple[str, ...] | None:
         """uri-include."""
     @property
-    def vary_header(self) -> str | None:
+    def vary_header(self) -> bool | None:
         """vary-header."""
     def _edit(self) -> ProfileHttpCompressionEdit: ...
 
@@ -10140,22 +14451,24 @@ class ProfileHttpCompressionEdit(Edit):
     """
 
     @property
-    def allow_http_10(self) -> str | None:
+    def allow_http_10(self) -> bool | None:
         """allow-http-10."""
     @allow_http_10.setter
-    def allow_http_10(self, value: str) -> None: ...
+    def allow_http_10(self, value: bool) -> None: ...
     def clear_allow_http_10(self) -> None: ...
     @property
     def app_service(self) -> str | None:
         """app-service."""
     @app_service.setter
-    def app_service(self, value: str) -> None: ...
+    def app_service(
+        self, value: _sys.ApplicationService | Key[_sys.ApplicationService] | str
+    ) -> None: ...
     def clear_app_service(self) -> None: ...
     @property
-    def browser_workarounds(self) -> str | None:
+    def browser_workarounds(self) -> bool | None:
         """browser-workarounds."""
     @browser_workarounds.setter
-    def browser_workarounds(self, value: str) -> None: ...
+    def browser_workarounds(self, value: bool) -> None: ...
     def clear_browser_workarounds(self) -> None: ...
     @property
     def buffer_size(self) -> int | None:
@@ -10176,10 +14489,10 @@ class ProfileHttpCompressionEdit(Edit):
     def content_type_include(self, value: Iterable[str]) -> None: ...
     def clear_content_type_include(self) -> None: ...
     @property
-    def cpu_saver(self) -> str | None:
+    def cpu_saver(self) -> bool | None:
         """cpu-saver."""
     @cpu_saver.setter
-    def cpu_saver(self, value: str) -> None: ...
+    def cpu_saver(self, value: bool) -> None: ...
     def clear_cpu_saver(self) -> None: ...
     @property
     def cpu_saver_high(self) -> int | None:
@@ -10226,16 +14539,18 @@ class ProfileHttpCompressionEdit(Edit):
     def gzip_window_size(self, value: int) -> None: ...
     def clear_gzip_window_size(self) -> None: ...
     @property
-    def keep_accept_encoding(self) -> str | None:
+    def keep_accept_encoding(self) -> bool | None:
         """keep-accept-encoding."""
     @keep_accept_encoding.setter
-    def keep_accept_encoding(self, value: str) -> None: ...
+    def keep_accept_encoding(self, value: bool) -> None: ...
     def clear_keep_accept_encoding(self) -> None: ...
     @property
-    def method_prefer(self) -> str | None:
+    def method_prefer(self) -> ProfileHttpCompressionMethodPrefer | None:
         """method-prefer. Default: ``deflate``."""
     @method_prefer.setter
-    def method_prefer(self, value: str) -> None: ...
+    def method_prefer(
+        self, value: ProfileHttpCompressionMethodPrefer | Literal["deflate", "gzip"]
+    ) -> None: ...
     def clear_method_prefer(self) -> None: ...
     @property
     def min_size(self) -> int | None:
@@ -10247,13 +14562,15 @@ class ProfileHttpCompressionEdit(Edit):
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @tm_partition.setter
-    def tm_partition(self, value: str) -> None: ...
+    def tm_partition(
+        self, value: _auth.Partition | Key[_auth.Partition] | str
+    ) -> None: ...
     def clear_tm_partition(self) -> None: ...
     @property
-    def selective(self) -> str | None:
+    def selective(self) -> bool | None:
         """selective."""
     @selective.setter
-    def selective(self, value: str) -> None: ...
+    def selective(self, value: bool) -> None: ...
     def clear_selective(self) -> None: ...
     @property
     def uri_exclude(self) -> tuple[str, ...] | None:
@@ -10268,11 +14585,24 @@ class ProfileHttpCompressionEdit(Edit):
     def uri_include(self, value: Iterable[str]) -> None: ...
     def clear_uri_include(self) -> None: ...
     @property
-    def vary_header(self) -> str | None:
+    def vary_header(self) -> bool | None:
         """vary-header."""
     @vary_header.setter
-    def vary_header(self, value: str) -> None: ...
+    def vary_header(self, value: bool) -> None: ...
     def clear_vary_header(self) -> None: ...
+
+class ProfileHttpProxyConnectLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/http-proxy-connect``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileHttpProxyConnect]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileHttpProxyConnect(Object):
     """ltm/profile/http-proxy-connect.
@@ -10281,19 +14611,22 @@ class ProfileHttpProxyConnect(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileHttpProxyConnectLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def default_state(self) -> str | None:
         """default-state. Default: ``enabled``."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileHttpProxyConnect | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
 
 class ProfileHttp2ActivationModes(Word):
@@ -10303,6 +14636,19 @@ class ProfileHttp2ActivationModes(Word):
     NPN = "npn"
     ALWAYS = "always"
 
+class ProfileHttp2Links(ObjectLinks):
+    """The state of each link of a ``ltm/profile/http2``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileHttp2]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class ProfileHttp2(Object):
     """ltm/profile/http2.
 
@@ -10310,10 +14656,13 @@ class ProfileHttp2(Object):
     """
 
     @property
+    def links(self) -> ProfileHttp2Links:
+        """Each link of the object with its state."""
+    @property
     def activation_modes(self) -> tuple[ProfileHttp2ActivationModes, ...] | None:
         """activation-modes. Default: ``alpn npn``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def concurrent_streams_per_connection(self) -> int | None:
@@ -10322,13 +14671,13 @@ class ProfileHttp2(Object):
     def connection_idle_timeout(self) -> int | None:
         """connection-idle-timeout. Default: ``300``."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileHttp2 | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def enforce_tls_requirements(self) -> str | None:
+    def enforce_tls_requirements(self) -> bool | None:
         """enforce-tls-requirements. Default: ``enabled``."""
     @property
     def frame_size(self) -> int | None:
@@ -10337,13 +14686,13 @@ class ProfileHttp2(Object):
     def header_table_size(self) -> int | None:
         """header-table-size. Default: ``4096``."""
     @property
-    def insert_header(self) -> str | None:
+    def insert_header(self) -> bool | None:
         """insert-header. Default: ``disabled``."""
     @property
     def insert_header_name(self) -> str | None:
         """insert-header-name. Default: ``X-HTTP2-Enabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def receive_window(self) -> int | None:
@@ -10371,7 +14720,9 @@ class ProfileHttp2Edit(Edit):
     def app_service(self) -> str | None:
         """app-service."""
     @app_service.setter
-    def app_service(self, value: str) -> None: ...
+    def app_service(
+        self, value: _sys.ApplicationService | Key[_sys.ApplicationService] | str
+    ) -> None: ...
     def clear_app_service(self) -> None: ...
     @property
     def concurrent_streams_per_connection(self) -> int | None:
@@ -10389,7 +14740,7 @@ class ProfileHttp2Edit(Edit):
     def defaults_from(self) -> str | None:
         """defaults-from."""
     @defaults_from.setter
-    def defaults_from(self, value: str) -> None: ...
+    def defaults_from(self, value: ProfileHttp2 | Key[ProfileHttp2] | str) -> None: ...
     def clear_defaults_from(self) -> None: ...
     @property
     def description(self) -> str | None:
@@ -10398,10 +14749,10 @@ class ProfileHttp2Edit(Edit):
     def description(self, value: str) -> None: ...
     def clear_description(self) -> None: ...
     @property
-    def enforce_tls_requirements(self) -> str | None:
+    def enforce_tls_requirements(self) -> bool | None:
         """enforce-tls-requirements. Default: ``enabled``."""
     @enforce_tls_requirements.setter
-    def enforce_tls_requirements(self, value: str) -> None: ...
+    def enforce_tls_requirements(self, value: bool) -> None: ...
     def clear_enforce_tls_requirements(self) -> None: ...
     @property
     def frame_size(self) -> int | None:
@@ -10416,10 +14767,10 @@ class ProfileHttp2Edit(Edit):
     def header_table_size(self, value: int) -> None: ...
     def clear_header_table_size(self) -> None: ...
     @property
-    def insert_header(self) -> str | None:
+    def insert_header(self) -> bool | None:
         """insert-header. Default: ``disabled``."""
     @insert_header.setter
-    def insert_header(self, value: str) -> None: ...
+    def insert_header(self, value: bool) -> None: ...
     def clear_insert_header(self) -> None: ...
     @property
     def insert_header_name(self) -> str | None:
@@ -10431,7 +14782,9 @@ class ProfileHttp2Edit(Edit):
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @tm_partition.setter
-    def tm_partition(self, value: str) -> None: ...
+    def tm_partition(
+        self, value: _auth.Partition | Key[_auth.Partition] | str
+    ) -> None: ...
     def clear_tm_partition(self) -> None: ...
     @property
     def receive_window(self) -> int | None:
@@ -10452,6 +14805,16 @@ class ProfileHttp2Edit(Edit):
     def include_content_length(self, value: str) -> None: ...
     def clear_include_content_length(self) -> None: ...
 
+class ProfileHttp3Links(ObjectLinks):
+    """The state of each link of a ``ltm/profile/http3``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileHttp3]:
+        """defaults-from."""
+
 class ProfileHttp3(Object):
     """ltm/profile/http3.
 
@@ -10459,10 +14822,13 @@ class ProfileHttp3(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileHttp3Links:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileHttp3 | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -10471,6 +14837,16 @@ class ProfileHttp3(Object):
     def header_table_size(self) -> int | None:
         """header-table-size."""
 
+class ProfileHttprouterLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/httprouter``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileHttprouter]:
+        """defaults-from."""
+
 class ProfileHttprouter(Object):
     """ltm/profile/httprouter.
 
@@ -10478,14 +14854,30 @@ class ProfileHttprouter(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileHttprouterLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileHttprouter | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
+
+class ProfileIcapLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/icap``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileIcap]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileIcap(Object):
     """ltm/profile/icap.
@@ -10494,10 +14886,13 @@ class ProfileIcap(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileIcapLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileIcap | None:
         """defaults-from."""
     @property
     def header_from(self) -> str | None:
@@ -10506,7 +14901,7 @@ class ProfileIcap(Object):
     def host(self) -> str | None:
         """host."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def preview_length(self) -> int | None:
@@ -10520,12 +14915,66 @@ class ProfileIcap(Object):
     @property
     def user_agent(self) -> str | None:
         """user-agent."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class ProfileIiopLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/iiop``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileIiop]:
+        """defaults-from."""
 
 class ProfileIiop(Object):
     """ltm/profile/iiop.
 
-    Kind ``ltm/profile/iiop``. Access: refer.
+    Kind ``ltm/profile/iiop``. Access: read.
     """
+
+    @property
+    def links(self) -> ProfileIiopLinks:
+        """Each link of the object with its state."""
+    @property
+    def abort_on_timeout(self) -> bool | None:
+        """abort-on-timeout."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def defaults_from(self) -> ProfileIiop | None:
+        """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def persist_object_key(self) -> bool | None:
+        """persist-object-key."""
+    @property
+    def persist_request_id(self) -> bool | None:
+        """persist-request-id."""
+    @property
+    def timeout(self) -> int | None:
+        """timeout."""
+
+class ProfileIlxLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/ilx``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileIlx]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def plugin(self) -> Link[_ilx.Plugin]:
+        """plugin."""
 
 class ProfileIlx(Object):
     """ltm/profile/ilx.
@@ -10534,10 +14983,13 @@ class ProfileIlx(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileIlxLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileIlx | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -10546,11 +14998,28 @@ class ProfileIlx(Object):
     def mpi_channel(self) -> str | None:
         """mpi-channel."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def plugin(self) -> str | None:
+    def plugin(self) -> _ilx.Plugin | None:
         """plugin."""
+
+class ProfileImapActivationMode(Word):
+    """The words of ``ProfileImap.activation_mode``."""
+
+    NONE = "none"
+    ALLOW = "allow"
+    REQUIRE = "require"
+
+class ProfileImapLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/imap``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileImap]:
+        """defaults-from."""
 
 class ProfileImap(Object):
     """ltm/profile/imap.
@@ -10559,17 +15028,33 @@ class ProfileImap(Object):
     """
 
     @property
-    def activation_mode(self) -> str | None:
+    def links(self) -> ProfileImapLinks:
+        """Each link of the object with its state."""
+    @property
+    def activation_mode(self) -> ProfileImapActivationMode | None:
         """activation-mode."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileImap | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
+
+class ProfileIpotherLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/ipother``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileIpother]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileIpother(Object):
     """ltm/profile/ipother.
@@ -10578,19 +15063,22 @@ class ProfileIpother(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileIpotherLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileIpother | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def idle_timeout(self) -> str | None:
+    def idle_timeout(self) -> int | str | None:
         """idle-timeout. Default: ``60``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def ip_ttl_mode(self) -> str | None:
@@ -10602,6 +15090,25 @@ class ProfileIpother(Object):
     def ip_ttl_v6(self) -> int | None:
         """ip-ttl-v6."""
 
+class ProfileIpsecalgLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/ipsecalg``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileIpsecalg]:
+        """defaults-from."""
+    @property
+    def log_profile(self) -> Link[AlgLogProfile]:
+        """log-profile."""
+    @property
+    def log_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """log-publisher."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class ProfileIpsecalg(Object):
     """ltm/profile/ipsecalg.
 
@@ -10609,32 +15116,45 @@ class ProfileIpsecalg(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileIpsecalgLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileIpsecalg | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def idle_timeout(self) -> str | None:
+    def idle_timeout(self) -> int | None:
         """idle-timeout. Default: ``3600``."""
     @property
     def initial_connection_timeout(self) -> int | None:
         """initial-connection-timeout. Default: ``3``."""
     @property
-    def log_profile(self) -> str | None:
+    def log_profile(self) -> AlgLogProfile | None:
         """log-profile."""
     @property
-    def log_publisher(self) -> str | None:
+    def log_publisher(self) -> _sys.LogConfigPublisher | None:
         """log-publisher."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def pending_ike_connection_limit(self) -> int | None:
         """pending-ike-connection-limit. Default: ``5``."""
+
+class ProfileJsonLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/json``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileJson]:
+        """defaults-from."""
 
 class ProfileJson(Object):
     """ltm/profile/json.
@@ -10643,10 +15163,13 @@ class ProfileJson(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileJsonLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileJson | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -10661,6 +15184,19 @@ class ProfileJson(Object):
     def maximum_non_json_bytes(self) -> int | None:
         """maximum-non-json-bytes."""
 
+class ProfileMapTLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/map-t``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileMapT]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class ProfileMapT(Object):
     """ltm/profile/map-t.
 
@@ -10668,16 +15204,19 @@ class ProfileMapT(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileMapTLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def br_pfx_ignore(self) -> str | None:
         """br-pfx-ignore. Default: ``disabled``."""
     @property
-    def br_prefix(self) -> str | None:
+    def br_prefix(self) -> addresses.Network | None:
         """br-prefix."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileMapT | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -10689,13 +15228,13 @@ class ProfileMapT(Object):
     def ea_bits_length(self) -> int | None:
         """ea-bits-length. Default: ``32``."""
     @property
-    def ip4_prefix(self) -> str | None:
+    def ip4_prefix(self) -> addresses.Network | None:
         """ip4-prefix."""
     @property
-    def ip6_prefix(self) -> str | None:
+    def ip6_prefix(self) -> addresses.Network | None:
         """ip6-prefix."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def port_offset(self) -> int | None:
@@ -10704,6 +15243,16 @@ class ProfileMapT(Object):
     def psid(self) -> int | None:
         """psid. Default: ``0``."""
 
+class ProfileMblbLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/mblb``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileMblb]:
+        """defaults-from."""
+
 class ProfileMblb(Object):
     """ltm/profile/mblb.
 
@@ -10711,10 +15260,13 @@ class ProfileMblb(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileMblbLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileMblb | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -10732,16 +15284,16 @@ class ProfileMblb(Object):
     def ingress_low(self) -> int | None:
         """ingress-low."""
     @property
-    def isolate_abort(self) -> str | None:
+    def isolate_abort(self) -> bool | None:
         """isolate-abort."""
     @property
-    def isolate_client(self) -> str | None:
+    def isolate_client(self) -> bool | None:
         """isolate-client."""
     @property
-    def isolate_expire(self) -> str | None:
+    def isolate_expire(self) -> bool | None:
         """isolate-expire."""
     @property
-    def isolate_server(self) -> str | None:
+    def isolate_server(self) -> bool | None:
         """isolate-server."""
     @property
     def min_conn(self) -> int | None:
@@ -10753,6 +15305,19 @@ class ProfileMblb(Object):
     def tag_ttl(self) -> int | None:
         """tag-ttl."""
 
+class ProfileMqttLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/mqtt``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileMqtt]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class ProfileMqtt(Object):
     """ltm/profile/mqtt.
 
@@ -10760,17 +15325,30 @@ class ProfileMqtt(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileMqttLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileMqtt | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+
+class ProfileMrRatelimitLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/mr-ratelimit``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileMrRatelimit]:
+        """defaults-from."""
 
 class ProfileMrRatelimit(Object):
     """ltm/profile/mr-ratelimit.
@@ -10779,10 +15357,13 @@ class ProfileMrRatelimit(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileMrRatelimitLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileMrRatelimit | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -10800,23 +15381,171 @@ class ProfileMrRatelimit(Object):
     def ingress_msg_rate_threshold_per_conn(self) -> int | None:
         """ingress-msg-rate-threshold-per-conn."""
 
+class ProfileMrRatelimitActionPriority1(Word):
+    """The words of ``ProfileMrRatelimitAction.priority_1``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionPriority2(Word):
+    """The words of ``ProfileMrRatelimitAction.priority_2``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionPriority3(Word):
+    """The words of ``ProfileMrRatelimitAction.priority_3``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionPriority4(Word):
+    """The words of ``ProfileMrRatelimitAction.priority_4``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/mr-ratelimit-action``."""
+
+    @property
+    def defaults_from(self) -> Link[ProfileMrRatelimitAction]:
+        """defaults-from."""
+
 class ProfileMrRatelimitAction(Object):
     """ltm/profile/mr-ratelimit-action.
 
-    Kind ``ltm/profile/mr-ratelimit-action``. Access: refer.
+    Kind ``ltm/profile/mr-ratelimit-action``. Access: read.
     """
+
+    @property
+    def links(self) -> ProfileMrRatelimitActionLinks:
+        """Each link of the object with its state."""
+    @property
+    def defaults_from(self) -> ProfileMrRatelimitAction | None:
+        """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def priority_1(self) -> ProfileMrRatelimitActionPriority1 | None:
+        """priority-1."""
+    @property
+    def priority_2(self) -> ProfileMrRatelimitActionPriority2 | None:
+        """priority-2."""
+    @property
+    def priority_3(self) -> ProfileMrRatelimitActionPriority3 | None:
+        """priority-3."""
+    @property
+    def priority_4(self) -> ProfileMrRatelimitActionPriority4 | None:
+        """priority-4."""
+
+class ProfileMssqlLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/mssql``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileMssql]:
+        """defaults-from."""
+    @property
+    def read_pool(self) -> Link[Pool]:
+        """read-pool."""
+    @property
+    def write_pool(self) -> Link[Pool]:
+        """write-pool."""
 
 class ProfileMssql(Object):
     """ltm/profile/mssql.
 
-    Kind ``ltm/profile/mssql``. Access: refer.
+    Kind ``ltm/profile/mssql``. Access: read.
     """
+
+    @property
+    def links(self) -> ProfileMssqlLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def defaults_from(self) -> ProfileMssql | None:
+        """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def read_pool(self) -> Pool | None:
+        """read-pool."""
+    @property
+    def read_write_split_by_command(self) -> bool | None:
+        """read-write-split-by-command."""
+    @property
+    def read_write_split_by_user(self) -> bool | None:
+        """read-write-split-by-user."""
+    @property
+    def user_can_write_by_default(self) -> bool | None:
+        """user-can-write-by-default."""
+    @property
+    def user_list(self) -> tuple[str, ...] | None:
+        """user-list."""
+    @property
+    def write_persist_timer(self) -> str | None:
+        """write-persist-timer."""
+    @property
+    def write_pool(self) -> Pool | None:
+        """write-pool."""
 
 class ProfileNatStats(Object):
     """ltm/profile/nat-stats.
 
     Kind ``ltm/profile/nat-stats``. Access: refer.
     """
+
+class ProfileNetflowLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/netflow``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileNetflow]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileNetflow(Object):
     """ltm/profile/netflow.
@@ -10825,10 +15554,13 @@ class ProfileNetflow(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileNetflowLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileNetflow | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -10837,11 +15569,21 @@ class ProfileNetflow(Object):
     def netflow_version(self) -> str | None:
         """netflow-version. Default: ``version-5``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def sampling_rate(self) -> int | None:
         """sampling-rate."""
+
+class ProfileNtlmLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/ntlm``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileNtlm]:
+        """defaults-from."""
 
 class ProfileNtlm(Object):
     """ltm/profile/ntlm.
@@ -10850,10 +15592,13 @@ class ProfileNtlm(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileNtlmLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileNtlm | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -10868,26 +15613,36 @@ class ProfileNtlm(Object):
     def insert_cookie_passphrase(self) -> str | None:
         """insert-cookie-passphrase."""
     @property
-    def key_by_cookie(self) -> str | None:
+    def key_by_cookie(self) -> bool | None:
         """key-by-cookie."""
     @property
     def key_by_cookie_name(self) -> str | None:
         """key-by-cookie-name."""
     @property
-    def key_by_domain(self) -> str | None:
+    def key_by_domain(self) -> bool | None:
         """key-by-domain."""
     @property
-    def key_by_ip_address(self) -> str | None:
+    def key_by_ip_address(self) -> bool | None:
         """key-by-ip-address."""
     @property
-    def key_by_target(self) -> str | None:
+    def key_by_target(self) -> bool | None:
         """key-by-target."""
     @property
-    def key_by_user(self) -> str | None:
+    def key_by_user(self) -> bool | None:
         """key-by-user."""
     @property
-    def key_by_workstation(self) -> str | None:
+    def key_by_workstation(self) -> bool | None:
         """key-by-workstation."""
+
+class ProfileOcspLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/ocsp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileOcsp]:
+        """defaults-from."""
 
 class ProfileOcsp(Object):
     """ltm/profile/ocsp.
@@ -10896,17 +15651,48 @@ class ProfileOcsp(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileOcspLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileOcsp | None:
         """defaults-from."""
     @property
     def max_age(self) -> int | None:
         """max-age."""
     @property
-    def nonce(self) -> str | None:
+    def nonce(self) -> bool | None:
         """nonce."""
+
+class ProfileOcspStaplingParamsLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/ocsp-stapling-params``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def dns_resolver(self) -> Link[_net.DnsResolver]:
+        """dns-resolver."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def proxy_server_pool(self) -> Link[Pool]:
+        """proxy-server-pool."""
+    @property
+    def signer_cert(self) -> Link[_sys.FileSslCert]:
+        """signer-cert."""
+    @property
+    def signer_key(self) -> Link[_sys.FileSslKey]:
+        """signer-key."""
+    @property
+    def trusted_ca(self) -> Link[_sys.FileSslCert]:
+        """trusted-ca."""
+    @property
+    def trusted_responders(self) -> Link[_sys.FileSslCert]:
+        """trusted-responders."""
 
 class ProfileOcspStaplingParams(Object):
     """ltm/profile/ocsp-stapling-params.
@@ -10915,7 +15701,10 @@ class ProfileOcspStaplingParams(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileOcspStaplingParamsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def cache_error_timeout(self) -> int | None:
@@ -10930,13 +15719,13 @@ class ProfileOcspStaplingParams(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def dns_resolver(self) -> str | None:
+    def dns_resolver(self) -> _net.DnsResolver | None:
         """dns-resolver."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def proxy_server_pool(self) -> str | None:
+    def proxy_server_pool(self) -> Pool | None:
         """proxy-server-pool."""
     @property
     def responder_url(self) -> str | None:
@@ -10945,10 +15734,10 @@ class ProfileOcspStaplingParams(Object):
     def sign_hash(self) -> str | None:
         """sign-hash. Default: ``sha256``."""
     @property
-    def signer_cert(self) -> str | None:
+    def signer_cert(self) -> _sys.FileSslCert | None:
         """signer-cert."""
     @property
-    def signer_key(self) -> str | None:
+    def signer_key(self) -> _sys.FileSslKey | None:
         """signer-key."""
     @property
     def signer_key_passphrase(self) -> str | None:
@@ -10963,14 +15752,34 @@ class ProfileOcspStaplingParams(Object):
     def timeout(self) -> int | None:
         """timeout. Default: ``8``."""
     @property
-    def trusted_ca(self) -> str | None:
+    def trusted_ca(self) -> _sys.FileSslCert | None:
         """trusted-ca."""
     @property
-    def trusted_responders(self) -> str | None:
+    def trusted_responders(self) -> _sys.FileSslCert | None:
         """trusted-responders."""
     @property
     def use_proxy_server(self) -> str | None:
         """use-proxy-server. Default: ``disabled``."""
+
+class ProfileOneConnectLimitType(Word):
+    """The words of ``ProfileOneConnect.limit_type``."""
+
+    NONE = "none"
+    IDLE = "idle"
+    STRICT = "strict"
+
+class ProfileOneConnectLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/one-connect``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileOneConnect]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileOneConnect(Object):
     """ltm/profile/one-connect.
@@ -10979,10 +15788,13 @@ class ProfileOneConnect(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileOneConnectLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileOneConnect | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -10991,7 +15803,7 @@ class ProfileOneConnect(Object):
     def idle_timeout_override(self) -> str | None:
         """idle-timeout-override. Default: ``0``."""
     @property
-    def limit_type(self) -> str | None:
+    def limit_type(self) -> ProfileOneConnectLimitType | None:
         """limit-type. Default: ``none``."""
     @property
     def max_age(self) -> int | None:
@@ -11003,13 +15815,13 @@ class ProfileOneConnect(Object):
     def max_size(self) -> int | None:
         """max-size. Default: ``-1``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def share_pools(self) -> str | None:
+    def share_pools(self) -> bool | None:
         """share-pools. Default: ``disabled``."""
     @property
-    def source_mask(self) -> str | None:
+    def source_mask(self) -> addresses.Address | None:
         """source-mask."""
     def _edit(self) -> ProfileOneConnectEdit: ...
 
@@ -11022,13 +15834,17 @@ class ProfileOneConnectEdit(Edit):
     def app_service(self) -> str | None:
         """app-service."""
     @app_service.setter
-    def app_service(self, value: str) -> None: ...
+    def app_service(
+        self, value: _sys.ApplicationService | Key[_sys.ApplicationService] | str
+    ) -> None: ...
     def clear_app_service(self) -> None: ...
     @property
     def defaults_from(self) -> str | None:
         """defaults-from."""
     @defaults_from.setter
-    def defaults_from(self, value: str) -> None: ...
+    def defaults_from(
+        self, value: ProfileOneConnect | Key[ProfileOneConnect] | str
+    ) -> None: ...
     def clear_defaults_from(self) -> None: ...
     @property
     def description(self) -> str | None:
@@ -11043,10 +15859,12 @@ class ProfileOneConnectEdit(Edit):
     def idle_timeout_override(self, value: str) -> None: ...
     def clear_idle_timeout_override(self) -> None: ...
     @property
-    def limit_type(self) -> str | None:
+    def limit_type(self) -> ProfileOneConnectLimitType | None:
         """limit-type. Default: ``none``."""
     @limit_type.setter
-    def limit_type(self, value: str) -> None: ...
+    def limit_type(
+        self, value: ProfileOneConnectLimitType | Literal["none", "idle", "strict"]
+    ) -> None: ...
     def clear_limit_type(self) -> None: ...
     @property
     def max_age(self) -> int | None:
@@ -11070,20 +15888,38 @@ class ProfileOneConnectEdit(Edit):
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @tm_partition.setter
-    def tm_partition(self, value: str) -> None: ...
+    def tm_partition(
+        self, value: _auth.Partition | Key[_auth.Partition] | str
+    ) -> None: ...
     def clear_tm_partition(self) -> None: ...
     @property
-    def share_pools(self) -> str | None:
+    def share_pools(self) -> bool | None:
         """share-pools. Default: ``disabled``."""
     @share_pools.setter
-    def share_pools(self, value: str) -> None: ...
+    def share_pools(self, value: bool) -> None: ...
     def clear_share_pools(self) -> None: ...
     @property
-    def source_mask(self) -> str | None:
+    def source_mask(self) -> addresses.Address | None:
         """source-mask."""
     @source_mask.setter
-    def source_mask(self, value: str) -> None: ...
+    def source_mask(self, value: addresses.Address | str) -> None: ...
     def clear_source_mask(self) -> None: ...
+
+class ProfilePcpLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/pcp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfilePcp]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def rule(self) -> Link[Rule]:
+        """rule."""
 
 class ProfilePcp(Object):
     """ltm/profile/pcp.
@@ -11092,16 +15928,19 @@ class ProfilePcp(Object):
     """
 
     @property
-    def announce_after_failover(self) -> str | None:
+    def links(self) -> ProfilePcpLinks:
+        """Each link of the object with its state."""
+    @property
+    def announce_after_failover(self) -> bool | None:
         """announce-after-failover. Default: ``disabled``."""
     @property
     def announce_multicast(self) -> int | None:
         """announce-multicast. Default: ``10``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfilePcp | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -11128,20 +15967,40 @@ class ProfilePcp(Object):
     def multicast_port(self) -> int | None:
         """multicast-port. Default: ``5350``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def peer_oper_allowed(self) -> str | None:
         """peer-oper-allowed. Default: ``disabled``."""
     @property
-    def rule(self) -> str | None:
+    def rule(self) -> Rule | None:
         """rule."""
     @property
-    def third_party_option(self) -> str | None:
+    def third_party_option(self) -> bool | None:
         """third-party-option. Default: ``disabled``."""
     @property
     def undefined(self) -> str | None:
         """undefined."""
+    @property
+    def third_party_allowed_subnets(self) -> tuple[addresses.Network | str, ...] | None:
+        """third-party-allowed-subnets."""
+
+class ProfilePop3ActivationMode(Word):
+    """The words of ``ProfilePop3.activation_mode``."""
+
+    NONE = "none"
+    ALLOW = "allow"
+    REQUIRE = "require"
+
+class ProfilePop3Links(ObjectLinks):
+    """The state of each link of a ``ltm/profile/pop3``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfilePop3]:
+        """defaults-from."""
 
 class ProfilePop3(Object):
     """ltm/profile/pop3.
@@ -11150,17 +16009,36 @@ class ProfilePop3(Object):
     """
 
     @property
-    def activation_mode(self) -> str | None:
+    def links(self) -> ProfilePop3Links:
+        """Each link of the object with its state."""
+    @property
+    def activation_mode(self) -> ProfilePop3ActivationMode | None:
         """activation-mode."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfilePop3 | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
+
+class ProfilePptpLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/pptp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfilePptp]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def publisher_name(self) -> Link[_sys.LogConfigPublisher]:
+        """publisher-name."""
 
 class ProfilePptp(Object):
     """ltm/profile/pptp.
@@ -11169,26 +16047,42 @@ class ProfilePptp(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfilePptpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def csv_format(self) -> str | None:
+    def csv_format(self) -> bool | None:
         """csv-format. Default: ``disabled``."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfilePptp | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def include_destination_ip(self) -> str | None:
+    def include_destination_ip(self) -> bool | None:
         """include-destination-ip. Default: ``disabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def publisher_name(self) -> str | None:
+    def publisher_name(self) -> _sys.LogConfigPublisher | None:
         """publisher-name."""
+
+class ProfileQoeLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/qoe``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileQoe]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileQoe(Object):
     """ltm/profile/qoe.
@@ -11197,20 +16091,33 @@ class ProfileQoe(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileQoeLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileQoe | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def video(self) -> str | None:
+    def video(self) -> bool | None:
         """video."""
+
+class ProfileQuicLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/quic``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileQuic]:
+        """defaults-from."""
 
 class ProfileQuic(Object):
     """ltm/profile/quic.
@@ -11219,19 +16126,22 @@ class ProfileQuic(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileQuicLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def bidi_concurrent_streams_per_connection(self) -> int | None:
         """bidi-concurrent-streams-per-connection."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileQuic | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def spin_bit(self) -> str | None:
+    def spin_bit(self) -> bool | None:
         """spin-bit."""
     @property
     def uni_concurrent_streams_per_connection(self) -> int | None:
@@ -11241,8 +16151,17 @@ class ProfileRadiusLinks(ObjectLinks):
     """The state of each link of a ``ltm/profile/radius``."""
 
     @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
     def defaults_from(self) -> Link[ProfileRadius]:
         """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def pem_protocol_profile_radius(self) -> Link[_pem.ProtocolProfileRadius]:
+        """pem-protocol-profile-radius."""
 
 class ProfileRadius(Object):
     """ltm/profile/radius.
@@ -11254,7 +16173,7 @@ class ProfileRadius(Object):
     def links(self) -> ProfileRadiusLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def clients(self) -> tuple[addresses.Network | str, ...] | None:
@@ -11266,16 +16185,16 @@ class ProfileRadius(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def pem_protocol_profile_radius(self) -> str | None:
+    def pem_protocol_profile_radius(self) -> _pem.ProtocolProfileRadius | None:
         """pem-protocol-profile-radius."""
     @property
     def persist_avp(self) -> str | None:
         """persist-avp."""
     @property
-    def subscriber_discovery(self) -> str | None:
+    def subscriber_discovery(self) -> bool | None:
         """subscriber-discovery. Default: ``disabled``."""
 
 class ProfileRamcache(Object):
@@ -11297,6 +16216,29 @@ class ProfileRamcache(Object):
     def uri(self) -> str | None:
         """uri."""
 
+class ProfileRequestAdaptServiceDownAction(Word):
+    """The words of ``ProfileRequestAdapt.service_down_action``."""
+
+    IGNORE = "ignore"
+    RESET = "reset"
+    DROP = "drop"
+
+class ProfileRequestAdaptLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/request-adapt``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileRequestAdapt]:
+        """defaults-from."""
+    @property
+    def internal_virtual(self) -> Link[Virtual]:
+        """internal-virtual."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class ProfileRequestAdapt(Object):
     """ltm/profile/request-adapt.
 
@@ -11304,32 +16246,60 @@ class ProfileRequestAdapt(Object):
     """
 
     @property
-    def allow_http_10(self) -> str | None:
+    def links(self) -> ProfileRequestAdaptLinks:
+        """Each link of the object with its state."""
+    @property
+    def allow_http_10(self) -> bool | None:
         """allow-http-10. Default: ``no``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileRequestAdapt | None:
         """defaults-from."""
     @property
-    def enabled(self) -> str | None:
+    def enabled(self) -> bool | None:
         """enabled. Default: ``yes``."""
     @property
-    def internal_virtual(self) -> str | None:
+    def internal_virtual(self) -> Virtual | None:
         """internal-virtual."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def preview_size(self) -> int | None:
         """preview-size. Default: ``1024``."""
     @property
-    def service_down_action(self) -> str | None:
+    def service_down_action(self) -> ProfileRequestAdaptServiceDownAction | None:
         """service-down-action. Default: ``ignore``."""
     @property
     def timeout(self) -> int | None:
         """timeout. Default: ``0``."""
+
+class ProfileRequestLogLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/request-log``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileRequestLog]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def request_log_error_pool(self) -> Link[Pool]:
+        """request-log-error-pool."""
+    @property
+    def request_log_pool(self) -> Link[Pool]:
+        """request-log-pool."""
+    @property
+    def response_log_error_pool(self) -> Link[Pool]:
+        """response-log-error-pool."""
+    @property
+    def response_log_pool(self) -> Link[Pool]:
+        """response-log-pool."""
 
 class ProfileRequestLog(Object):
     """ltm/profile/request-log.
@@ -11338,10 +16308,13 @@ class ProfileRequestLog(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileRequestLogLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileRequestLog | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -11356,7 +16329,7 @@ class ProfileRequestLog(Object):
     def log_response_logging_errors(self) -> str | None:
         """log-response-logging-errors. Default: ``disabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def proxy_close_on_error(self) -> str | None:
@@ -11368,7 +16341,7 @@ class ProfileRequestLog(Object):
     def proxy_response(self) -> str | None:
         """proxy-response."""
     @property
-    def request_log_error_pool(self) -> str | None:
+    def request_log_error_pool(self) -> Pool | None:
         """request-log-error-pool."""
     @property
     def request_log_error_protocol(self) -> str | None:
@@ -11377,7 +16350,7 @@ class ProfileRequestLog(Object):
     def request_log_error_template(self) -> str | None:
         """request-log-error-template."""
     @property
-    def request_log_pool(self) -> str | None:
+    def request_log_pool(self) -> Pool | None:
         """request-log-pool."""
     @property
     def request_log_protocol(self) -> str | None:
@@ -11386,10 +16359,10 @@ class ProfileRequestLog(Object):
     def request_log_template(self) -> str | None:
         """request-log-template."""
     @property
-    def request_logging(self) -> str | None:
+    def request_logging(self) -> bool | None:
         """request-logging. Default: ``enabled``."""
     @property
-    def response_log_error_pool(self) -> str | None:
+    def response_log_error_pool(self) -> Pool | None:
         """response-log-error-pool."""
     @property
     def response_log_error_protocol(self) -> str | None:
@@ -11398,7 +16371,7 @@ class ProfileRequestLog(Object):
     def response_log_error_template(self) -> str | None:
         """response-log-error-template."""
     @property
-    def response_log_pool(self) -> str | None:
+    def response_log_pool(self) -> Pool | None:
         """response-log-pool."""
     @property
     def response_log_protocol(self) -> str | None:
@@ -11407,8 +16380,34 @@ class ProfileRequestLog(Object):
     def response_log_template(self) -> str | None:
         """response-log-template."""
     @property
-    def response_logging(self) -> str | None:
+    def response_logging(self) -> bool | None:
         """response-logging. Default: ``enabled``."""
+    @property
+    def log_response_logging_error(self) -> bool | None:
+        """log-response-logging-error."""
+
+class ProfileResponseAdaptServiceDownAction(Word):
+    """The words of ``ProfileResponseAdapt.service_down_action``."""
+
+    IGNORE = "ignore"
+    RESET = "reset"
+    DROP = "drop"
+
+class ProfileResponseAdaptLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/response-adapt``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileResponseAdapt]:
+        """defaults-from."""
+    @property
+    def internal_virtual(self) -> Link[Virtual]:
+        """internal-virtual."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileResponseAdapt(Object):
     """ltm/profile/response-adapt.
@@ -11417,36 +16416,56 @@ class ProfileResponseAdapt(Object):
     """
 
     @property
-    def allow_http_10(self) -> str | None:
+    def links(self) -> ProfileResponseAdaptLinks:
+        """Each link of the object with its state."""
+    @property
+    def allow_http_10(self) -> bool | None:
         """allow-http-10. Default: ``no``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileResponseAdapt | None:
         """defaults-from."""
     @property
-    def enabled(self) -> str | None:
+    def enabled(self) -> bool | None:
         """enabled. Default: ``yes``."""
     @property
-    def internal_virtual(self) -> str | None:
+    def internal_virtual(self) -> Virtual | None:
         """internal-virtual."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def preview_size(self) -> int | None:
         """preview-size. Default: ``1024``."""
     @property
-    def service_down_action(self) -> str | None:
+    def service_down_action(self) -> ProfileResponseAdaptServiceDownAction | None:
         """service-down-action. Default: ``ignore``."""
     @property
     def timeout(self) -> int | None:
         """timeout. Default: ``0``."""
 
+class ProfileRewriteClientCachingType(Word):
+    """The words of ``ProfileRewrite.client_caching_type``."""
+
+    CACHE_ALL = "cache-all"
+    CACHE_CSS_JS = "cache-css-js"
+    CACHE_IMG_CSS_JS = "cache-img-css-js"
+    NO_CACHE = "no-cache"
+
+class ProfileRewriteRewriteMode(Word):
+    """The words of ``ProfileRewrite.rewrite_mode``."""
+
+    PORTAL = "portal"
+    URI_TRANSLATION = "uri-translation"
+
 class ProfileRewriteLinks(ObjectLinks):
     """The state of each link of a ``ltm/profile/rewrite``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
     @property
     def defaults_from(self) -> Link[ProfileRewrite]:
         """defaults-from."""
@@ -11454,11 +16473,17 @@ class ProfileRewriteLinks(ObjectLinks):
     def java_ca_file(self) -> Link[_sys.FileSslCert]:
         """java-ca-file."""
     @property
+    def java_crl(self) -> Link[_sys.FileSslCrl]:
+        """java-crl."""
+    @property
     def java_sign_key(self) -> Link[_sys.FileSslKey]:
         """java-sign-key."""
     @property
     def java_signer(self) -> Link[_sys.FileSslCert]:
         """java-signer."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileRewrite(Object):
     """ltm/profile/rewrite.
@@ -11470,13 +16495,13 @@ class ProfileRewrite(Object):
     def links(self) -> ProfileRewriteLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def bypass_list(self) -> tuple[str, ...] | None:
         """bypass-list."""
     @property
-    def client_caching_type(self) -> str | None:
+    def client_caching_type(self) -> ProfileRewriteClientCachingType | None:
         """client-caching-type. Default: ``cache-css-js``."""
     @property
     def defaults_from(self) -> ProfileRewrite | None:
@@ -11485,7 +16510,7 @@ class ProfileRewrite(Object):
     def java_ca_file(self) -> _sys.FileSslCert | None:
         """java-ca-file."""
     @property
-    def java_crl(self) -> str | None:
+    def java_crl(self) -> _sys.FileSslCrl | None:
         """java-crl."""
     @property
     def java_sign_key(self) -> _sys.FileSslKey | None:
@@ -11500,29 +16525,66 @@ class ProfileRewrite(Object):
     def java_signer(self) -> _sys.FileSslCert | None:
         """java-signer."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``false``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def rewrite_list(self) -> tuple[str, ...] | None:
         """rewrite-list."""
     @property
-    def rewrite_mode(self) -> str | None:
+    def rewrite_mode(self) -> ProfileRewriteRewriteMode | None:
         """rewrite-mode. Default: ``portal``."""
     @property
-    def split_tunneling(self) -> str | None:
+    def split_tunneling(self) -> bool | None:
         """split-tunneling. Default: ``false``."""
     @property
     def uri_rules(self) -> str | None:
         """uri-rules."""
 
+class ProfileRewriteUriRuleType(Word):
+    """The words of ``ProfileRewriteUriRule.type``."""
+
+    BOTH = "both"
+    REQUEST = "request"
+    RESPONSE = "response"
+
 class ProfileRewriteUriRule(Object):
     """ltm/profile/rewrite/uri-rules.
 
-    Kind ``ltm/profile/rewrite/uri-rules``. Access: refer.
+    Kind ``ltm/profile/rewrite/uri-rules``. Access: read.
     """
+
+    @property
+    def type(self) -> ProfileRewriteUriRuleType | None:
+        """type."""
+
+class ProfileRtspProxy(Word):
+    """The words of ``ProfileRtsp.proxy``."""
+
+    EXTERNAL = "external"
+    INTERNAL = "internal"
+    NONE = "none"
+
+class ProfileRtspLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/rtsp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileRtsp]:
+        """defaults-from."""
+    @property
+    def log_profile(self) -> Link[AlgLogProfile]:
+        """log-profile."""
+    @property
+    def log_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """log-publisher."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileRtsp(Object):
     """ltm/profile/rtsp.
@@ -11531,25 +16593,28 @@ class ProfileRtsp(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileRtspLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def check_source(self) -> str | None:
+    def check_source(self) -> bool | None:
         """check-source. Default: ``enabled``."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileRtsp | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def idle_timeout(self) -> str | None:
+    def idle_timeout(self) -> int | None:
         """idle-timeout. Default: ``300``."""
     @property
-    def log_profile(self) -> str | None:
+    def log_profile(self) -> AlgLogProfile | None:
         """log-profile."""
     @property
-    def log_publisher(self) -> str | None:
+    def log_publisher(self) -> _sys.LogConfigPublisher | None:
         """log-publisher."""
     @property
     def max_header_size(self) -> int | None:
@@ -11558,19 +16623,19 @@ class ProfileRtsp(Object):
     def max_queued_data(self) -> int | None:
         """max-queued-data. Default: ``32768``."""
     @property
-    def multicast_redirect(self) -> str | None:
+    def multicast_redirect(self) -> bool | None:
         """multicast-redirect. Default: ``disabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def proxy(self) -> str | None:
+    def proxy(self) -> ProfileRtspProxy | None:
         """proxy. Default: ``none``."""
     @property
     def proxy_header(self) -> str | None:
         """proxy-header."""
     @property
-    def real_http_persistence(self) -> str | None:
+    def real_http_persistence(self) -> bool | None:
         """real-http-persistence. Default: ``enabled``."""
     @property
     def rtcp_port(self) -> int | None:
@@ -11579,15 +16644,24 @@ class ProfileRtsp(Object):
     def rtp_port(self) -> int | None:
         """rtp-port. Default: ``0``."""
     @property
-    def session_reconnect(self) -> str | None:
+    def session_reconnect(self) -> bool | None:
         """session-reconnect. Default: ``disabled``."""
     @property
-    def unicast_redirect(self) -> str | None:
+    def unicast_redirect(self) -> bool | None:
         """unicast-redirect. Default: ``disabled``."""
 
 class ProfileSctpLinks(ObjectLinks):
     """The state of each link of a ``ltm/profile/sctp``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileSctp]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
     @property
     def alternate_addresses(self) -> tuple[Link[VirtualAddress], ...]:
         """alternate-addresses."""
@@ -11602,7 +16676,7 @@ class ProfileSctp(Object):
     def links(self) -> ProfileSctpLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def client_side_multihoming(self) -> str | None:
@@ -11611,7 +16685,7 @@ class ProfileSctp(Object):
     def cookie_expiration(self) -> int | None:
         """cookie-expiration. Default: ``60``."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileSctp | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -11632,10 +16706,10 @@ class ProfileSctp(Object):
     def init_max_retries(self) -> int | None:
         """init-max-retries. Default: ``8``."""
     @property
-    def ip_tos(self) -> str | None:
+    def ip_tos(self) -> int | None:
         """ip-tos. Default: ``0``."""
     @property
-    def link_qos(self) -> str | None:
+    def link_qos(self) -> int | None:
         """link-qos. Default: ``0``."""
     @property
     def max_burst(self) -> int | None:
@@ -11650,7 +16724,7 @@ class ProfileSctp(Object):
     def out_streams(self) -> int | None:
         """out-streams. Default: ``2``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def proxy_buffer_high(self) -> int | None:
@@ -11662,13 +16736,13 @@ class ProfileSctp(Object):
     def receive_chunks(self) -> int | None:
         """receive-chunks. Default: ``256``."""
     @property
-    def receive_ordered(self) -> str | None:
+    def receive_ordered(self) -> bool | None:
         """receive-ordered."""
     @property
     def receive_window_size(self) -> int | None:
         """receive-window-size."""
     @property
-    def reset_on_timeout(self) -> str | None:
+    def reset_on_timeout(self) -> bool | None:
         """reset-on-timeout."""
     @property
     def secret(self) -> str | None:
@@ -11680,13 +16754,13 @@ class ProfileSctp(Object):
     def send_max_retries(self) -> int | None:
         """send-max-retries. Default: ``10``."""
     @property
-    def send_partial(self) -> str | None:
+    def send_partial(self) -> bool | None:
         """send-partial."""
     @property
     def server_side_multihoming(self) -> str | None:
         """server-side-multihoming. Default: ``disabled``."""
     @property
-    def tcp_shutdown(self) -> str | None:
+    def tcp_shutdown(self) -> bool | None:
         """tcp-shutdown."""
     @property
     def transmit_chunks(self) -> int | None:
@@ -11707,6 +16781,33 @@ class ProfileSctp(Object):
     def sack_timeout(self) -> int | None:
         """sack-timeout."""
 
+class ProfileServerLdapActivationMode(Word):
+    """The words of ``ProfileServerLdap.activation_mode``."""
+
+    NONE = "none"
+    ALLOW = "allow"
+    REQUIRE = "require"
+
+class ProfileServerLdapSsActivationMode(Word):
+    """The words of ``ProfileServerLdap.ss_activation_mode``."""
+
+    NONE = "none"
+    ALLOW = "allow"
+    REQUIRE = "require"
+
+class ProfileServerLdapLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/server-ldap``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileServerLdap]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class ProfileServerLdap(Object):
     """ltm/profile/server-ldap.
 
@@ -11714,20 +16815,26 @@ class ProfileServerLdap(Object):
     """
 
     @property
-    def activation_mode(self) -> str | None:
+    def links(self) -> ProfileServerLdapLinks:
+        """Each link of the object with its state."""
+    @property
+    def activation_mode(self) -> ProfileServerLdapActivationMode | None:
         """activation-mode. Default: ``none``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileServerLdap | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+    @property
+    def ss_activation_mode(self) -> ProfileServerLdapSsActivationMode | None:
+        """ss-activation-mode."""
 
 class ProfileServerSslAuthenticate(Word):
     """The words of ``ProfileServerSsl.authenticate``."""
@@ -11755,6 +16862,21 @@ class ProfileServerSslUntrustedCertResponseControl(Word):
     IGNORE = "ignore"
     MASK = "mask"
 
+class ProfileServerSslSecureRenegotiation(Word):
+    """The words of ``ProfileServerSsl.secure_renegotiation``."""
+
+    REQUEST = "request"
+    REQUIRE = "require"
+    REQUIRE_STRICT = "require-strict"
+
+class ProfileServerSslSslSignHash(Word):
+    """The words of ``ProfileServerSsl.ssl_sign_hash``."""
+
+    ANY = "any"
+    SHA1 = "sha1"
+    SHA256 = "sha256"
+    SHA384 = "sha384"
+
 class ProfileServerSslLinks(ObjectLinks):
     """The state of each link of a ``ltm/profile/server-ssl``."""
 
@@ -11776,6 +16898,18 @@ class ProfileServerSslLinks(ObjectLinks):
     @property
     def ca_file(self) -> Link[_sys.FileSslCert]:
         """Trusted certificate authorities."""
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def crl_file(self) -> Link[_sys.FileSslCrl]:
+        """crl-file."""
+    @property
+    def ocsp(self) -> Link[_sys.CryptoCertValidatorOcsp]:
+        """ocsp."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileServerSsl(Object):
     """Server SSL profile.
@@ -11842,19 +16976,19 @@ class ProfileServerSsl(Object):
     def c3d_cert_extension_custom_oids(self) -> tuple[str, ...] | None:
         """Custom extensions of a delegated certificate."""
     @property
-    def alert_timeout(self) -> str | None:
+    def alert_timeout(self) -> int | str | None:
         """alert-timeout."""
     @property
-    def allow_expired_crl(self) -> str | None:
+    def allow_expired_crl(self) -> bool | None:
         """allow-expired-crl."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def bypass_on_client_cert_fail(self) -> str | None:
+    def bypass_on_client_cert_fail(self) -> bool | None:
         """bypass-on-client-cert-fail. Default: ``disabled``."""
     @property
-    def bypass_on_handshake_alert(self) -> str | None:
+    def bypass_on_handshake_alert(self) -> bool | None:
         """bypass-on-handshake-alert. Default: ``disabled``."""
     @property
     def cache_size(self) -> int | None:
@@ -11863,82 +16997,82 @@ class ProfileServerSsl(Object):
     def cache_timeout(self) -> int | None:
         """cache-timeout."""
     @property
-    def crl_file(self) -> str | None:
+    def crl_file(self) -> _sys.FileSslCrl | None:
         """crl-file."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def generic_alert(self) -> str | None:
+    def generic_alert(self) -> bool | None:
         """generic-alert. Default: ``enabled``."""
     @property
-    def handshake_timeout(self) -> str | None:
+    def handshake_timeout(self) -> int | str | None:
         """handshake-timeout."""
     @property
-    def max_active_handshakes(self) -> str | None:
+    def max_active_handshakes(self) -> int | str | None:
         """max-active-handshakes. Default: ``0``."""
     @property
-    def mod_ssl_methods(self) -> str | None:
+    def mod_ssl_methods(self) -> bool | None:
         """mod-ssl-methods."""
     @property
-    def mode(self) -> str | None:
+    def mode(self) -> bool | None:
         """mode. Default: ``disabled``."""
     @property
-    def ocsp(self) -> str | None:
+    def ocsp(self) -> _sys.CryptoCertValidatorOcsp | None:
         """ocsp."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def passphrase(self) -> str | None:
         """passphrase."""
     @property
-    def proxy_ssl(self) -> str | None:
+    def proxy_ssl(self) -> bool | None:
         """proxy-ssl. Default: ``disabled``."""
     @property
-    def proxy_ssl_passthrough(self) -> str | None:
+    def proxy_ssl_passthrough(self) -> bool | None:
         """proxy-ssl-passthrough. Default: ``disabled``."""
     @property
-    def renegotiate_period(self) -> str | None:
+    def renegotiate_period(self) -> int | str | None:
         """renegotiate-period."""
     @property
-    def renegotiate_size(self) -> str | None:
+    def renegotiate_size(self) -> int | str | None:
         """renegotiate-size."""
     @property
-    def renegotiation(self) -> str | None:
+    def renegotiation(self) -> bool | None:
         """renegotiation."""
     @property
-    def retain_certificate(self) -> str | None:
+    def retain_certificate(self) -> bool | None:
         """retain-certificate. Default: ``true``."""
     @property
-    def secure_renegotiation(self) -> str | None:
+    def secure_renegotiation(self) -> ProfileServerSslSecureRenegotiation | None:
         """secure-renegotiation. Default: ``request``."""
     @property
-    def session_mirroring(self) -> str | None:
+    def session_mirroring(self) -> bool | None:
         """session-mirroring. Default: ``disabled``."""
     @property
-    def session_ticket(self) -> str | None:
+    def session_ticket(self) -> bool | None:
         """session-ticket."""
     @property
-    def sni_default(self) -> str | None:
+    def sni_default(self) -> bool | None:
         """sni-default. Default: ``false``."""
     @property
-    def sni_require(self) -> str | None:
+    def sni_require(self) -> bool | None:
         """sni-require. Default: ``false``."""
     @property
-    def ssl_forward_proxy(self) -> str | None:
+    def ssl_forward_proxy(self) -> bool | None:
         """ssl-forward-proxy. Default: ``disabled``."""
     @property
-    def ssl_forward_proxy_bypass(self) -> str | None:
+    def ssl_forward_proxy_bypass(self) -> bool | None:
         """ssl-forward-proxy-bypass. Default: ``disabled``."""
     @property
-    def ssl_sign_hash(self) -> str | None:
+    def ssl_sign_hash(self) -> ProfileServerSslSslSignHash | None:
         """ssl-sign-hash. Default: ``any``."""
     @property
-    def strict_resume(self) -> str | None:
+    def strict_resume(self) -> bool | None:
         """strict-resume."""
     @property
-    def unclean_shutdown(self) -> str | None:
+    def unclean_shutdown(self) -> bool | None:
         """unclean-shutdown."""
     def _edit(self) -> ProfileServerSslEdit: ...
 
@@ -12062,34 +17196,36 @@ class ProfileServerSslEdit(Edit):
     def c3d_cert_extension_custom_oids(self, value: Iterable[str]) -> None: ...
     def clear_c3d_cert_extension_custom_oids(self) -> None: ...
     @property
-    def alert_timeout(self) -> str | None:
+    def alert_timeout(self) -> int | str | None:
         """alert-timeout."""
     @alert_timeout.setter
-    def alert_timeout(self, value: str) -> None: ...
+    def alert_timeout(self, value: int | str) -> None: ...
     def clear_alert_timeout(self) -> None: ...
     @property
-    def allow_expired_crl(self) -> str | None:
+    def allow_expired_crl(self) -> bool | None:
         """allow-expired-crl."""
     @allow_expired_crl.setter
-    def allow_expired_crl(self, value: str) -> None: ...
+    def allow_expired_crl(self, value: bool) -> None: ...
     def clear_allow_expired_crl(self) -> None: ...
     @property
     def app_service(self) -> str | None:
         """app-service."""
     @app_service.setter
-    def app_service(self, value: str) -> None: ...
+    def app_service(
+        self, value: _sys.ApplicationService | Key[_sys.ApplicationService] | str
+    ) -> None: ...
     def clear_app_service(self) -> None: ...
     @property
-    def bypass_on_client_cert_fail(self) -> str | None:
+    def bypass_on_client_cert_fail(self) -> bool | None:
         """bypass-on-client-cert-fail. Default: ``disabled``."""
     @bypass_on_client_cert_fail.setter
-    def bypass_on_client_cert_fail(self, value: str) -> None: ...
+    def bypass_on_client_cert_fail(self, value: bool) -> None: ...
     def clear_bypass_on_client_cert_fail(self) -> None: ...
     @property
-    def bypass_on_handshake_alert(self) -> str | None:
+    def bypass_on_handshake_alert(self) -> bool | None:
         """bypass-on-handshake-alert. Default: ``disabled``."""
     @bypass_on_handshake_alert.setter
-    def bypass_on_handshake_alert(self, value: str) -> None: ...
+    def bypass_on_handshake_alert(self, value: bool) -> None: ...
     def clear_bypass_on_handshake_alert(self) -> None: ...
     @property
     def cache_size(self) -> int | None:
@@ -12107,7 +17243,7 @@ class ProfileServerSslEdit(Edit):
     def crl_file(self) -> str | None:
         """crl-file."""
     @crl_file.setter
-    def crl_file(self, value: str) -> None: ...
+    def crl_file(self, value: _sys.FileSslCrl | Key[_sys.FileSslCrl] | str) -> None: ...
     def clear_crl_file(self) -> None: ...
     @property
     def description(self) -> str | None:
@@ -12116,46 +17252,51 @@ class ProfileServerSslEdit(Edit):
     def description(self, value: str) -> None: ...
     def clear_description(self) -> None: ...
     @property
-    def generic_alert(self) -> str | None:
+    def generic_alert(self) -> bool | None:
         """generic-alert. Default: ``enabled``."""
     @generic_alert.setter
-    def generic_alert(self, value: str) -> None: ...
+    def generic_alert(self, value: bool) -> None: ...
     def clear_generic_alert(self) -> None: ...
     @property
-    def handshake_timeout(self) -> str | None:
+    def handshake_timeout(self) -> int | str | None:
         """handshake-timeout."""
     @handshake_timeout.setter
-    def handshake_timeout(self, value: str) -> None: ...
+    def handshake_timeout(self, value: int | str) -> None: ...
     def clear_handshake_timeout(self) -> None: ...
     @property
-    def max_active_handshakes(self) -> str | None:
+    def max_active_handshakes(self) -> int | str | None:
         """max-active-handshakes. Default: ``0``."""
     @max_active_handshakes.setter
-    def max_active_handshakes(self, value: str) -> None: ...
+    def max_active_handshakes(self, value: int | str) -> None: ...
     def clear_max_active_handshakes(self) -> None: ...
     @property
-    def mod_ssl_methods(self) -> str | None:
+    def mod_ssl_methods(self) -> bool | None:
         """mod-ssl-methods."""
     @mod_ssl_methods.setter
-    def mod_ssl_methods(self, value: str) -> None: ...
+    def mod_ssl_methods(self, value: bool) -> None: ...
     def clear_mod_ssl_methods(self) -> None: ...
     @property
-    def mode(self) -> str | None:
+    def mode(self) -> bool | None:
         """mode. Default: ``disabled``."""
     @mode.setter
-    def mode(self, value: str) -> None: ...
+    def mode(self, value: bool) -> None: ...
     def clear_mode(self) -> None: ...
     @property
     def ocsp(self) -> str | None:
         """ocsp."""
     @ocsp.setter
-    def ocsp(self, value: str) -> None: ...
+    def ocsp(
+        self,
+        value: _sys.CryptoCertValidatorOcsp | Key[_sys.CryptoCertValidatorOcsp] | str,
+    ) -> None: ...
     def clear_ocsp(self) -> None: ...
     @property
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @tm_partition.setter
-    def tm_partition(self, value: str) -> None: ...
+    def tm_partition(
+        self, value: _auth.Partition | Key[_auth.Partition] | str
+    ) -> None: ...
     def clear_tm_partition(self) -> None: ...
     @property
     def passphrase(self) -> str | None:
@@ -12164,101 +17305,115 @@ class ProfileServerSslEdit(Edit):
     def passphrase(self, value: str) -> None: ...
     def clear_passphrase(self) -> None: ...
     @property
-    def proxy_ssl(self) -> str | None:
+    def proxy_ssl(self) -> bool | None:
         """proxy-ssl. Default: ``disabled``."""
     @proxy_ssl.setter
-    def proxy_ssl(self, value: str) -> None: ...
+    def proxy_ssl(self, value: bool) -> None: ...
     def clear_proxy_ssl(self) -> None: ...
     @property
-    def proxy_ssl_passthrough(self) -> str | None:
+    def proxy_ssl_passthrough(self) -> bool | None:
         """proxy-ssl-passthrough. Default: ``disabled``."""
     @proxy_ssl_passthrough.setter
-    def proxy_ssl_passthrough(self, value: str) -> None: ...
+    def proxy_ssl_passthrough(self, value: bool) -> None: ...
     def clear_proxy_ssl_passthrough(self) -> None: ...
     @property
-    def renegotiate_period(self) -> str | None:
+    def renegotiate_period(self) -> int | str | None:
         """renegotiate-period."""
     @renegotiate_period.setter
-    def renegotiate_period(self, value: str) -> None: ...
+    def renegotiate_period(self, value: int | str) -> None: ...
     def clear_renegotiate_period(self) -> None: ...
     @property
-    def renegotiate_size(self) -> str | None:
+    def renegotiate_size(self) -> int | str | None:
         """renegotiate-size."""
     @renegotiate_size.setter
-    def renegotiate_size(self, value: str) -> None: ...
+    def renegotiate_size(self, value: int | str) -> None: ...
     def clear_renegotiate_size(self) -> None: ...
     @property
-    def renegotiation(self) -> str | None:
+    def renegotiation(self) -> bool | None:
         """renegotiation."""
     @renegotiation.setter
-    def renegotiation(self, value: str) -> None: ...
+    def renegotiation(self, value: bool) -> None: ...
     def clear_renegotiation(self) -> None: ...
     @property
-    def retain_certificate(self) -> str | None:
+    def retain_certificate(self) -> bool | None:
         """retain-certificate. Default: ``true``."""
     @retain_certificate.setter
-    def retain_certificate(self, value: str) -> None: ...
+    def retain_certificate(self, value: bool) -> None: ...
     def clear_retain_certificate(self) -> None: ...
     @property
-    def secure_renegotiation(self) -> str | None:
+    def secure_renegotiation(self) -> ProfileServerSslSecureRenegotiation | None:
         """secure-renegotiation. Default: ``request``."""
     @secure_renegotiation.setter
-    def secure_renegotiation(self, value: str) -> None: ...
+    def secure_renegotiation(
+        self,
+        value: ProfileServerSslSecureRenegotiation
+        | Literal["request", "require", "require-strict"],
+    ) -> None: ...
     def clear_secure_renegotiation(self) -> None: ...
     @property
-    def session_mirroring(self) -> str | None:
+    def session_mirroring(self) -> bool | None:
         """session-mirroring. Default: ``disabled``."""
     @session_mirroring.setter
-    def session_mirroring(self, value: str) -> None: ...
+    def session_mirroring(self, value: bool) -> None: ...
     def clear_session_mirroring(self) -> None: ...
     @property
-    def session_ticket(self) -> str | None:
+    def session_ticket(self) -> bool | None:
         """session-ticket."""
     @session_ticket.setter
-    def session_ticket(self, value: str) -> None: ...
+    def session_ticket(self, value: bool) -> None: ...
     def clear_session_ticket(self) -> None: ...
     @property
-    def sni_default(self) -> str | None:
+    def sni_default(self) -> bool | None:
         """sni-default. Default: ``false``."""
     @sni_default.setter
-    def sni_default(self, value: str) -> None: ...
+    def sni_default(self, value: bool) -> None: ...
     def clear_sni_default(self) -> None: ...
     @property
-    def sni_require(self) -> str | None:
+    def sni_require(self) -> bool | None:
         """sni-require. Default: ``false``."""
     @sni_require.setter
-    def sni_require(self, value: str) -> None: ...
+    def sni_require(self, value: bool) -> None: ...
     def clear_sni_require(self) -> None: ...
     @property
-    def ssl_forward_proxy(self) -> str | None:
+    def ssl_forward_proxy(self) -> bool | None:
         """ssl-forward-proxy. Default: ``disabled``."""
     @ssl_forward_proxy.setter
-    def ssl_forward_proxy(self, value: str) -> None: ...
+    def ssl_forward_proxy(self, value: bool) -> None: ...
     def clear_ssl_forward_proxy(self) -> None: ...
     @property
-    def ssl_forward_proxy_bypass(self) -> str | None:
+    def ssl_forward_proxy_bypass(self) -> bool | None:
         """ssl-forward-proxy-bypass. Default: ``disabled``."""
     @ssl_forward_proxy_bypass.setter
-    def ssl_forward_proxy_bypass(self, value: str) -> None: ...
+    def ssl_forward_proxy_bypass(self, value: bool) -> None: ...
     def clear_ssl_forward_proxy_bypass(self) -> None: ...
     @property
-    def ssl_sign_hash(self) -> str | None:
+    def ssl_sign_hash(self) -> ProfileServerSslSslSignHash | None:
         """ssl-sign-hash. Default: ``any``."""
     @ssl_sign_hash.setter
-    def ssl_sign_hash(self, value: str) -> None: ...
+    def ssl_sign_hash(
+        self,
+        value: ProfileServerSslSslSignHash | Literal["any", "sha1", "sha256", "sha384"],
+    ) -> None: ...
     def clear_ssl_sign_hash(self) -> None: ...
     @property
-    def strict_resume(self) -> str | None:
+    def strict_resume(self) -> bool | None:
         """strict-resume."""
     @strict_resume.setter
-    def strict_resume(self, value: str) -> None: ...
+    def strict_resume(self, value: bool) -> None: ...
     def clear_strict_resume(self) -> None: ...
     @property
-    def unclean_shutdown(self) -> str | None:
+    def unclean_shutdown(self) -> bool | None:
         """unclean-shutdown."""
     @unclean_shutdown.setter
-    def unclean_shutdown(self, value: str) -> None: ...
+    def unclean_shutdown(self, value: bool) -> None: ...
     def clear_unclean_shutdown(self) -> None: ...
+
+class ProfileServiceLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/service``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class ProfileService(Object):
     """ltm/profile/service.
@@ -12267,11 +17422,40 @@ class ProfileService(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileServiceLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def type(self) -> str | None:
-        """type."""
+        """type. Default: ``inline``."""
+
+class ProfileSipRtpProxyStyle(Word):
+    """The words of ``ProfileSip.rtp_proxy_style``."""
+
+    SYMMETRIC = "symmetric"
+    RESTRICTED_BY_IP_ADDRESS = "restricted-by-ip-address"
+    ANY_LOCATION = "any-location"
+
+class ProfileSipLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/sip``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileSip]:
+        """defaults-from."""
+    @property
+    def log_profile(self) -> Link[AlgLogProfile]:
+        """log-profile."""
+    @property
+    def log_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """log-publisher."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileSip(Object):
     """ltm/profile/sip.
@@ -12280,40 +17464,43 @@ class ProfileSip(Object):
     """
 
     @property
-    def alg_enable(self) -> str | None:
+    def links(self) -> ProfileSipLinks:
+        """Each link of the object with its state."""
+    @property
+    def alg_enable(self) -> bool | None:
         """alg-enable. Default: ``disabled``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def community(self) -> str | None:
         """community."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileSip | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def dialog_aware(self) -> str | None:
+    def dialog_aware(self) -> bool | None:
         """dialog-aware. Default: ``disabled``."""
     @property
     def dialog_establishment_timeout(self) -> int | None:
         """dialog-establishment-timeout. Default: ``10``."""
     @property
-    def enable_sip_firewall(self) -> str | None:
+    def enable_sip_firewall(self) -> bool | None:
         """enable-sip-firewall. Default: ``no``."""
     @property
-    def insert_record_route_header(self) -> str | None:
+    def insert_record_route_header(self) -> bool | None:
         """insert-record-route-header. Default: ``disabled``."""
     @property
-    def insert_via_header(self) -> str | None:
+    def insert_via_header(self) -> bool | None:
         """insert-via-header. Default: ``disabled``."""
     @property
-    def log_profile(self) -> str | None:
+    def log_profile(self) -> AlgLogProfile | None:
         """log-profile."""
     @property
-    def log_publisher(self) -> str | None:
+    def log_publisher(self) -> _sys.LogConfigPublisher | None:
         """log-publisher."""
     @property
     def max_media_sessions(self) -> int | None:
@@ -12328,29 +17515,39 @@ class ProfileSip(Object):
     def max_size(self) -> int | None:
         """max-size. Default: ``65535``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def registration_timeout(self) -> int | None:
         """registration-timeout. Default: ``3600``."""
     @property
-    def rtp_proxy_style(self) -> str | None:
+    def rtp_proxy_style(self) -> ProfileSipRtpProxyStyle | None:
         """rtp-proxy-style. Default: ``symmetric``."""
     @property
-    def secure_via_header(self) -> str | None:
+    def secure_via_header(self) -> bool | None:
         """secure-via-header. Default: ``disabled``."""
     @property
-    def security(self) -> str | None:
+    def security(self) -> bool | None:
         """security."""
     @property
     def sip_session_timeout(self) -> int | None:
         """sip-session-timeout. Default: ``300``."""
     @property
-    def terminate_on_bye(self) -> str | None:
+    def terminate_on_bye(self) -> bool | None:
         """terminate-on-bye. Default: ``enabled``."""
     @property
     def user_via_header(self) -> str | None:
         """user-via-header."""
+
+class ProfileSmtpLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/smtp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileSmtp]:
+        """defaults-from."""
 
 class ProfileSmtp(Object):
     """ltm/profile/smtp.
@@ -12359,17 +17556,40 @@ class ProfileSmtp(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileSmtpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileSmtp | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def security(self) -> str | None:
+    def security(self) -> bool | None:
         """security."""
+
+class ProfileSmtpsActivationMode(Word):
+    """The words of ``ProfileSmtps.activation_mode``."""
+
+    NONE = "none"
+    ALLOW = "allow"
+    REQUIRE = "require"
+
+class ProfileSmtpsLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/smtps``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileSmtps]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileSmtps(Object):
     """ltm/profile/smtps.
@@ -12378,20 +17598,29 @@ class ProfileSmtps(Object):
     """
 
     @property
-    def activation_mode(self) -> str | None:
+    def links(self) -> ProfileSmtpsLinks:
+        """Each link of the object with its state."""
+    @property
+    def activation_mode(self) -> ProfileSmtpsActivationMode | None:
         """activation-mode. Default: ``none``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileSmtps | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+
+class ProfileSocksDefaultConnectHandling(Word):
+    """The words of ``ProfileSocks.default_connect_handling``."""
+
+    DENY = "deny"
+    ALLOW = "allow"
 
 class ProfileSocksProtocolVersions(Word):
     """The words of ``ProfileSocks.protocol_versions``."""
@@ -12403,6 +17632,18 @@ class ProfileSocksProtocolVersions(Word):
 class ProfileSocksLinks(ObjectLinks):
     """The state of each link of a ``ltm/profile/socks``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileSocks]:
+        """defaults-from."""
+    @property
+    def dns_resolver(self) -> Link[_net.DnsResolver]:
+        """dns-resolver."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
     @property
     def route_domain(self) -> Link[_net.RouteDomain]:
         """route-domain."""
@@ -12420,22 +17661,22 @@ class ProfileSocks(Object):
     def links(self) -> ProfileSocksLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def default_connect_handling(self) -> str | None:
+    def default_connect_handling(self) -> ProfileSocksDefaultConnectHandling | None:
         """default-connect-handling. Default: ``deny``."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileSocks | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def dns_resolver(self) -> str | None:
+    def dns_resolver(self) -> _net.DnsResolver | None:
         """dns-resolver."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def protocol_versions(self) -> tuple[ProfileSocksProtocolVersions, ...] | None:
@@ -12447,8 +17688,21 @@ class ProfileSocks(Object):
     def tunnel_name(self) -> _net.TunnelsTunnel | None:
         """tunnel-name."""
     @property
-    def ipv6(self) -> str | None:
+    def ipv6(self) -> bool | None:
         """ipv6."""
+
+class ProfileSplitsessionclientLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/splitsessionclient``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileSplitsessionclient]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileSplitsessionclient(Object):
     """ltm/profile/splitsessionclient.
@@ -12457,19 +17711,22 @@ class ProfileSplitsessionclient(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileSplitsessionclientLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileSplitsessionclient | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def peer_ip(self) -> str | None:
+    def peer_ip(self) -> addresses.Address | None:
         """peer-ip."""
     @property
     def peer_port(self) -> int | None:
@@ -12484,6 +17741,22 @@ class ProfileSplitsessionclient(Object):
     def session_lookup_type(self) -> str | None:
         """session-lookup-type."""
 
+class ProfileSplitsessionserverLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/splitsessionserver``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileSplitsessionserver]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def splitsessionclient(self) -> Link[ProfileSplitsessionclient]:
+        """splitsessionclient."""
+
 class ProfileSplitsessionserver(Object):
     """ltm/profile/splitsessionserver.
 
@@ -12491,22 +17764,25 @@ class ProfileSplitsessionserver(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileSplitsessionserverLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileSplitsessionserver | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def listen_ip(self) -> str | None:
+    def listen_ip(self) -> addresses.Address | None:
         """listen-ip."""
     @property
     def listen_port(self) -> int | None:
         """listen-port."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def http_header(self) -> str | None:
@@ -12518,8 +17794,18 @@ class ProfileSplitsessionserver(Object):
     def session_lookup_type(self) -> str | None:
         """session-lookup-type."""
     @property
-    def splitsessionclient(self) -> str | None:
+    def splitsessionclient(self) -> ProfileSplitsessionclient | None:
         """splitsessionclient."""
+
+class ProfileSseLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/sse``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileSse]:
+        """defaults-from."""
 
 class ProfileSse(Object):
     """ltm/profile/sse.
@@ -12528,10 +17814,13 @@ class ProfileSse(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileSseLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileSse | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -12543,6 +17832,19 @@ class ProfileSse(Object):
     def max_field_name_size(self) -> int | None:
         """max-field-name-size."""
 
+class ProfileStatisticsLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/statistics``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileStatistics]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class ProfileStatistics(Object):
     """ltm/profile/statistics.
 
@@ -12550,10 +17852,13 @@ class ProfileStatistics(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileStatisticsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileStatistics | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -12655,7 +17960,26 @@ class ProfileStatistics(Object):
     def field9(self) -> str | None:
         """field9."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class ProfileStreamChunking(Word):
+    """The words of ``ProfileStream.chunking``."""
+
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+
+class ProfileStreamLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/stream``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileStream]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class ProfileStream(Object):
@@ -12665,22 +17989,25 @@ class ProfileStream(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileStreamLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def chunk_size(self) -> int | None:
         """chunk-size. Default: ``4096``."""
     @property
-    def chunking(self) -> str | None:
+    def chunking(self) -> ProfileStreamChunking | None:
         """chunking. Default: ``disabled``."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileStream | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def source(self) -> str | None:
@@ -12688,6 +18015,12 @@ class ProfileStream(Object):
     @property
     def tm_target(self) -> str | None:
         """tm-target."""
+    @property
+    def chunking_enabled(self) -> bool | None:
+        """chunking-enabled."""
+    @property
+    def target(self) -> str | None:
+        """target."""
     def _edit(self) -> ProfileStreamEdit: ...
 
 class ProfileStreamEdit(Edit):
@@ -12699,7 +18032,9 @@ class ProfileStreamEdit(Edit):
     def app_service(self) -> str | None:
         """app-service."""
     @app_service.setter
-    def app_service(self, value: str) -> None: ...
+    def app_service(
+        self, value: _sys.ApplicationService | Key[_sys.ApplicationService] | str
+    ) -> None: ...
     def clear_app_service(self) -> None: ...
     @property
     def chunk_size(self) -> int | None:
@@ -12708,16 +18043,18 @@ class ProfileStreamEdit(Edit):
     def chunk_size(self, value: int) -> None: ...
     def clear_chunk_size(self) -> None: ...
     @property
-    def chunking(self) -> str | None:
+    def chunking(self) -> ProfileStreamChunking | None:
         """chunking. Default: ``disabled``."""
     @chunking.setter
-    def chunking(self, value: str) -> None: ...
+    def chunking(self, value: ProfileStreamChunking | str) -> None: ...
     def clear_chunking(self) -> None: ...
     @property
     def defaults_from(self) -> str | None:
         """defaults-from."""
     @defaults_from.setter
-    def defaults_from(self, value: str) -> None: ...
+    def defaults_from(
+        self, value: ProfileStream | Key[ProfileStream] | str
+    ) -> None: ...
     def clear_defaults_from(self) -> None: ...
     @property
     def description(self) -> str | None:
@@ -12729,7 +18066,9 @@ class ProfileStreamEdit(Edit):
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @tm_partition.setter
-    def tm_partition(self, value: str) -> None: ...
+    def tm_partition(
+        self, value: _auth.Partition | Key[_auth.Partition] | str
+    ) -> None: ...
     def clear_tm_partition(self) -> None: ...
     @property
     def source(self) -> str | None:
@@ -12743,13 +18082,86 @@ class ProfileStreamEdit(Edit):
     @tm_target.setter
     def tm_target(self, value: str) -> None: ...
     def clear_tm_target(self) -> None: ...
+    @property
+    def chunking_enabled(self) -> bool | None:
+        """chunking-enabled."""
+    @chunking_enabled.setter
+    def chunking_enabled(self, value: bool) -> None: ...
+    def clear_chunking_enabled(self) -> None: ...
+    @property
+    def target(self) -> str | None:
+        """target."""
+    @target.setter
+    def target(self, value: str) -> None: ...
+    def clear_target(self) -> None: ...
+
+class ProfileTcpCongestionControl(Word):
+    """The words of ``ProfileTcp.congestion_control``."""
+
+    HIGH_SPEED = "high-speed"
+    NEW_RENO = "new-reno"
+    NONE = "none"
+    RENO = "reno"
+    SCALABLE = "scalable"
+    VEGAS = "vegas"
+    ILLINOIS = "illinois"
+    WOODSIDE = "woodside"
+    CHD = "chd"
+    CDG = "cdg"
+    CUBIC = "cubic"
+    WESTWOOD = "westwood"
+    BBR = "bbr"
+
+class ProfileTcpIpTtlMode(Word):
+    """The words of ``ProfileTcp.ip_ttl_mode``."""
+
+    PROXY = "proxy"
+    PRESERVE = "preserve"
+    DECREMENT = "decrement"
+    SET = "set"
+
+class ProfileTcpMptcp(Word):
+    """The words of ``ProfileTcp.mptcp``."""
+
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+    PASSTHROUGH = "passthrough"
+
+class ProfileTcpMptcpFallback(Word):
+    """The words of ``ProfileTcp.mptcp_fallback``."""
+
+    RESET = "reset"
+    RETRANSMIT = "retransmit"
+    ACTIVE_ACCEPT = "active-accept"
+    ACCEPT = "accept"
+
+class ProfileTcpNagle(Word):
+    """The words of ``ProfileTcp.nagle``."""
+
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+    AUTO = "auto"
+
+class ProfileTcpPushFlag(Word):
+    """The words of ``ProfileTcp.push_flag``."""
+
+    DEFAULT = "default"
+    NONE = "none"
+    ONE = "one"
+    AUTO = "auto"
 
 class ProfileTcpLinks(ObjectLinks):
     """The state of each link of a ``ltm/profile/tcp``."""
 
     @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
     def defaults_from(self) -> Link[ProfileTcp]:
         """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileTcp(Object):
     """ltm/profile/tcp.
@@ -12761,64 +18173,64 @@ class ProfileTcp(Object):
     def links(self) -> ProfileTcpLinks:
         """Each link of the object with its state."""
     @property
-    def abc(self) -> str | None:
+    def abc(self) -> bool | None:
         """abc. Default: ``enabled``."""
     @property
-    def ack_on_push(self) -> str | None:
+    def ack_on_push(self) -> bool | None:
         """ack-on-push. Default: ``disabled``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def auto_proxy_buffer_size(self) -> str | None:
+    def auto_proxy_buffer_size(self) -> bool | None:
         """auto-proxy-buffer-size. Default: ``disabled``."""
     @property
-    def auto_receive_window_size(self) -> str | None:
+    def auto_receive_window_size(self) -> bool | None:
         """auto-receive-window-size. Default: ``disabled``."""
     @property
-    def auto_send_buffer_size(self) -> str | None:
+    def auto_send_buffer_size(self) -> bool | None:
         """auto-send-buffer-size. Default: ``disabled``."""
     @property
     def close_wait_timeout(self) -> int | None:
         """close-wait-timeout."""
     @property
-    def cmetrics_cache(self) -> str | None:
+    def cmetrics_cache(self) -> bool | None:
         """cmetrics-cache. Default: ``enabled``."""
     @property
     def cmetrics_cache_timeout(self) -> int | None:
         """cmetrics-cache-timeout. Default: ``0``."""
     @property
-    def congestion_control(self) -> str | None:
+    def congestion_control(self) -> ProfileTcpCongestionControl | None:
         """congestion-control. Default: ``new-reno``."""
     @property
     def defaults_from(self) -> ProfileTcp | None:
         """defaults-from."""
     @property
-    def deferred_accept(self) -> str | None:
+    def deferred_accept(self) -> bool | None:
         """deferred-accept."""
     @property
-    def delay_window_control(self) -> str | None:
+    def delay_window_control(self) -> bool | None:
         """delay-window-control. Default: ``disabled``."""
     @property
-    def delayed_acks(self) -> str | None:
+    def delayed_acks(self) -> bool | None:
         """delayed-acks."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def dsack(self) -> str | None:
+    def dsack(self) -> bool | None:
         """dsack."""
     @property
-    def early_retransmit(self) -> str | None:
+    def early_retransmit(self) -> bool | None:
         """early-retransmit. Default: ``disabled``."""
     @property
-    def ecn(self) -> str | None:
+    def ecn(self) -> bool | None:
         """ecn."""
     @property
-    def enhanced_loss_recovery(self) -> str | None:
+    def enhanced_loss_recovery(self) -> bool | None:
         """enhanced-loss-recovery. Default: ``disabled``."""
     @property
-    def fast_open(self) -> str | None:
+    def fast_open(self) -> bool | None:
         """fast-open. Default: ``disabled``."""
     @property
     def fast_open_cookie_expiration(self) -> int | None:
@@ -12830,7 +18242,7 @@ class ProfileTcp(Object):
     def fin_wait_timeout(self) -> int | None:
         """fin-wait-timeout."""
     @property
-    def hardware_syn_cookie(self) -> str | None:
+    def hardware_syn_cookie(self) -> bool | None:
         """hardware-syn-cookie. Default: ``enabled``."""
     @property
     def idle_timeout(self) -> int | None:
@@ -12845,10 +18257,10 @@ class ProfileTcp(Object):
     def ip_df_mode(self) -> str | None:
         """ip-df-mode. Default: ``pmtu``."""
     @property
-    def ip_tos_to_client(self) -> str | None:
+    def ip_tos_to_client(self) -> int | None:
         """ip-tos-to-client. Default: ``0``."""
     @property
-    def ip_ttl_mode(self) -> str | None:
+    def ip_ttl_mode(self) -> ProfileTcpIpTtlMode | None:
         """ip-ttl-mode. Default: ``proxy``."""
     @property
     def ip_ttl_v4(self) -> int | None:
@@ -12860,10 +18272,10 @@ class ProfileTcp(Object):
     def keep_alive_interval(self) -> int | None:
         """keep-alive-interval."""
     @property
-    def limited_transmit(self) -> str | None:
+    def limited_transmit(self) -> bool | None:
         """limited-transmit. Default: ``enabled``."""
     @property
-    def link_qos_to_client(self) -> str | None:
+    def link_qos_to_client(self) -> int | None:
         """link-qos-to-client. Default: ``0``."""
     @property
     def max_retrans(self) -> int | None:
@@ -12872,7 +18284,7 @@ class ProfileTcp(Object):
     def max_segment_size(self) -> int | None:
         """max-segment-size. Default: ``1460``."""
     @property
-    def md5_signature(self) -> str | None:
+    def md5_signature(self) -> bool | None:
         """md5-signature. Default: ``disabled``."""
     @property
     def md5_signature_passphrase(self) -> str | None:
@@ -12881,22 +18293,22 @@ class ProfileTcp(Object):
     def minimum_rto(self) -> int | None:
         """minimum-rto. Default: ``0``."""
     @property
-    def mptcp(self) -> str | None:
+    def mptcp(self) -> ProfileTcpMptcp | None:
         """mptcp. Default: ``disabled``."""
     @property
-    def mptcp_csum(self) -> str | None:
+    def mptcp_csum(self) -> bool | None:
         """mptcp-csum. Default: ``disabled``."""
     @property
-    def mptcp_csum_verify(self) -> str | None:
+    def mptcp_csum_verify(self) -> bool | None:
         """mptcp-csum-verify. Default: ``disabled``."""
     @property
-    def mptcp_debug(self) -> str | None:
+    def mptcp_debug(self) -> bool | None:
         """mptcp-debug. Default: ``disabled``."""
     @property
-    def mptcp_fallback(self) -> str | None:
+    def mptcp_fallback(self) -> ProfileTcpMptcpFallback | None:
         """mptcp-fallback. Default: ``reset``."""
     @property
-    def mptcp_fastjoin(self) -> str | None:
+    def mptcp_fastjoin(self) -> bool | None:
         """mptcp-fastjoin. Default: ``disabled``."""
     @property
     def mptcp_idle_timeout(self) -> int | None:
@@ -12905,10 +18317,10 @@ class ProfileTcp(Object):
     def mptcp_join_max(self) -> int | None:
         """mptcp-join-max. Default: ``5``."""
     @property
-    def mptcp_makeafterbreak(self) -> str | None:
+    def mptcp_makeafterbreak(self) -> bool | None:
         """mptcp-makeafterbreak. Default: ``disabled``."""
     @property
-    def mptcp_nojoindssack(self) -> str | None:
+    def mptcp_nojoindssack(self) -> bool | None:
         """mptcp-nojoindssack. Default: ``disabled``."""
     @property
     def mptcp_rtomax(self) -> int | None:
@@ -12923,10 +18335,10 @@ class ProfileTcp(Object):
     def mptcp_timeout(self) -> int | None:
         """mptcp-timeout. Default: ``3600``."""
     @property
-    def nagle(self) -> str | None:
+    def nagle(self) -> ProfileTcpNagle | None:
         """nagle. Default: ``disabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def pkt_loss_ignore_burst(self) -> int | None:
@@ -12941,13 +18353,13 @@ class ProfileTcp(Object):
     def proxy_buffer_low(self) -> int | None:
         """proxy-buffer-low. Default: ``4096``."""
     @property
-    def proxy_mss(self) -> str | None:
+    def proxy_mss(self) -> bool | None:
         """proxy-mss. Default: ``enabled``."""
     @property
-    def proxy_options(self) -> str | None:
+    def proxy_options(self) -> bool | None:
         """proxy-options. Default: ``enabled``."""
     @property
-    def rate_pace(self) -> str | None:
+    def rate_pace(self) -> bool | None:
         """rate-pace. Default: ``disabled``."""
     @property
     def rate_pace_max_rate(self) -> int | None:
@@ -12956,28 +18368,28 @@ class ProfileTcp(Object):
     def receive_window_size(self) -> int | None:
         """receive-window-size. Default: ``65535``."""
     @property
-    def reset_on_timeout(self) -> str | None:
+    def reset_on_timeout(self) -> bool | None:
         """reset-on-timeout."""
     @property
     def rexmt_thresh(self) -> int | None:
         """rexmt-thresh. Default: ``3``."""
     @property
-    def selective_acks(self) -> str | None:
+    def selective_acks(self) -> bool | None:
         """selective-acks."""
     @property
-    def selective_nack(self) -> str | None:
+    def selective_nack(self) -> bool | None:
         """selective-nack. Default: ``disabled``."""
     @property
     def send_buffer_size(self) -> int | None:
         """send-buffer-size. Default: ``65535``."""
     @property
-    def slow_start(self) -> str | None:
+    def slow_start(self) -> bool | None:
         """slow-start. Default: ``enabled``."""
     @property
-    def syn_cookie_enable(self) -> str | None:
+    def syn_cookie_enable(self) -> bool | None:
         """syn-cookie-enable. Default: ``enabled``."""
     @property
-    def syn_cookie_whitelist(self) -> str | None:
+    def syn_cookie_whitelist(self) -> bool | None:
         """syn-cookie-whitelist. Default: ``disabled``."""
     @property
     def syn_max_retrans(self) -> int | None:
@@ -12986,28 +18398,31 @@ class ProfileTcp(Object):
     def syn_rto_base(self) -> int | None:
         """syn-rto-base. Default: ``0``."""
     @property
-    def tail_loss_probe(self) -> str | None:
+    def tail_loss_probe(self) -> bool | None:
         """tail-loss-probe. Default: ``disabled``."""
     @property
     def tcp_options(self) -> str | None:
         """tcp-options."""
     @property
-    def time_wait_recycle(self) -> str | None:
+    def time_wait_recycle(self) -> bool | None:
         """time-wait-recycle."""
     @property
-    def time_wait_timeout(self) -> str | None:
+    def time_wait_timeout(self) -> int | None:
         """time-wait-timeout. Default: ``2000``."""
     @property
-    def timestamps(self) -> str | None:
+    def timestamps(self) -> bool | None:
         """timestamps. Default: ``enabled``."""
     @property
-    def verified_accept(self) -> str | None:
+    def verified_accept(self) -> bool | None:
         """verified-accept. Default: ``disabled``."""
     @property
     def zero_window_timeout(self) -> int | None:
         """zero-window-timeout. Default: ``20000``."""
     @property
-    def push_flag(self) -> str | None:
+    def ip_ttl_value(self) -> int | None:
+        """ip-ttl-value."""
+    @property
+    def push_flag(self) -> ProfileTcpPushFlag | None:
         """push-flag."""
     def _edit(self) -> ProfileTcpEdit: ...
 
@@ -13017,40 +18432,42 @@ class ProfileTcpEdit(Edit):
     """
 
     @property
-    def abc(self) -> str | None:
+    def abc(self) -> bool | None:
         """abc. Default: ``enabled``."""
     @abc.setter
-    def abc(self, value: str) -> None: ...
+    def abc(self, value: bool) -> None: ...
     def clear_abc(self) -> None: ...
     @property
-    def ack_on_push(self) -> str | None:
+    def ack_on_push(self) -> bool | None:
         """ack-on-push. Default: ``disabled``."""
     @ack_on_push.setter
-    def ack_on_push(self, value: str) -> None: ...
+    def ack_on_push(self, value: bool) -> None: ...
     def clear_ack_on_push(self) -> None: ...
     @property
     def app_service(self) -> str | None:
         """app-service."""
     @app_service.setter
-    def app_service(self, value: str) -> None: ...
+    def app_service(
+        self, value: _sys.ApplicationService | Key[_sys.ApplicationService] | str
+    ) -> None: ...
     def clear_app_service(self) -> None: ...
     @property
-    def auto_proxy_buffer_size(self) -> str | None:
+    def auto_proxy_buffer_size(self) -> bool | None:
         """auto-proxy-buffer-size. Default: ``disabled``."""
     @auto_proxy_buffer_size.setter
-    def auto_proxy_buffer_size(self, value: str) -> None: ...
+    def auto_proxy_buffer_size(self, value: bool) -> None: ...
     def clear_auto_proxy_buffer_size(self) -> None: ...
     @property
-    def auto_receive_window_size(self) -> str | None:
+    def auto_receive_window_size(self) -> bool | None:
         """auto-receive-window-size. Default: ``disabled``."""
     @auto_receive_window_size.setter
-    def auto_receive_window_size(self, value: str) -> None: ...
+    def auto_receive_window_size(self, value: bool) -> None: ...
     def clear_auto_receive_window_size(self) -> None: ...
     @property
-    def auto_send_buffer_size(self) -> str | None:
+    def auto_send_buffer_size(self) -> bool | None:
         """auto-send-buffer-size. Default: ``disabled``."""
     @auto_send_buffer_size.setter
-    def auto_send_buffer_size(self, value: str) -> None: ...
+    def auto_send_buffer_size(self, value: bool) -> None: ...
     def clear_auto_send_buffer_size(self) -> None: ...
     @property
     def close_wait_timeout(self) -> int | None:
@@ -13059,10 +18476,10 @@ class ProfileTcpEdit(Edit):
     def close_wait_timeout(self, value: int) -> None: ...
     def clear_close_wait_timeout(self) -> None: ...
     @property
-    def cmetrics_cache(self) -> str | None:
+    def cmetrics_cache(self) -> bool | None:
         """cmetrics-cache. Default: ``enabled``."""
     @cmetrics_cache.setter
-    def cmetrics_cache(self, value: str) -> None: ...
+    def cmetrics_cache(self, value: bool) -> None: ...
     def clear_cmetrics_cache(self) -> None: ...
     @property
     def cmetrics_cache_timeout(self) -> int | None:
@@ -13071,10 +18488,28 @@ class ProfileTcpEdit(Edit):
     def cmetrics_cache_timeout(self, value: int) -> None: ...
     def clear_cmetrics_cache_timeout(self) -> None: ...
     @property
-    def congestion_control(self) -> str | None:
+    def congestion_control(self) -> ProfileTcpCongestionControl | None:
         """congestion-control. Default: ``new-reno``."""
     @congestion_control.setter
-    def congestion_control(self, value: str) -> None: ...
+    def congestion_control(
+        self,
+        value: ProfileTcpCongestionControl
+        | Literal[
+            "high-speed",
+            "new-reno",
+            "none",
+            "reno",
+            "scalable",
+            "vegas",
+            "illinois",
+            "woodside",
+            "chd",
+            "cdg",
+            "cubic",
+            "westwood",
+            "bbr",
+        ],
+    ) -> None: ...
     def clear_congestion_control(self) -> None: ...
     @property
     def defaults_from(self) -> str | None:
@@ -13083,22 +18518,22 @@ class ProfileTcpEdit(Edit):
     def defaults_from(self, value: ProfileTcp | Key[ProfileTcp] | str) -> None: ...
     def clear_defaults_from(self) -> None: ...
     @property
-    def deferred_accept(self) -> str | None:
+    def deferred_accept(self) -> bool | None:
         """deferred-accept."""
     @deferred_accept.setter
-    def deferred_accept(self, value: str) -> None: ...
+    def deferred_accept(self, value: bool) -> None: ...
     def clear_deferred_accept(self) -> None: ...
     @property
-    def delay_window_control(self) -> str | None:
+    def delay_window_control(self) -> bool | None:
         """delay-window-control. Default: ``disabled``."""
     @delay_window_control.setter
-    def delay_window_control(self, value: str) -> None: ...
+    def delay_window_control(self, value: bool) -> None: ...
     def clear_delay_window_control(self) -> None: ...
     @property
-    def delayed_acks(self) -> str | None:
+    def delayed_acks(self) -> bool | None:
         """delayed-acks."""
     @delayed_acks.setter
-    def delayed_acks(self, value: str) -> None: ...
+    def delayed_acks(self, value: bool) -> None: ...
     def clear_delayed_acks(self) -> None: ...
     @property
     def description(self) -> str | None:
@@ -13107,34 +18542,34 @@ class ProfileTcpEdit(Edit):
     def description(self, value: str) -> None: ...
     def clear_description(self) -> None: ...
     @property
-    def dsack(self) -> str | None:
+    def dsack(self) -> bool | None:
         """dsack."""
     @dsack.setter
-    def dsack(self, value: str) -> None: ...
+    def dsack(self, value: bool) -> None: ...
     def clear_dsack(self) -> None: ...
     @property
-    def early_retransmit(self) -> str | None:
+    def early_retransmit(self) -> bool | None:
         """early-retransmit. Default: ``disabled``."""
     @early_retransmit.setter
-    def early_retransmit(self, value: str) -> None: ...
+    def early_retransmit(self, value: bool) -> None: ...
     def clear_early_retransmit(self) -> None: ...
     @property
-    def ecn(self) -> str | None:
+    def ecn(self) -> bool | None:
         """ecn."""
     @ecn.setter
-    def ecn(self, value: str) -> None: ...
+    def ecn(self, value: bool) -> None: ...
     def clear_ecn(self) -> None: ...
     @property
-    def enhanced_loss_recovery(self) -> str | None:
+    def enhanced_loss_recovery(self) -> bool | None:
         """enhanced-loss-recovery. Default: ``disabled``."""
     @enhanced_loss_recovery.setter
-    def enhanced_loss_recovery(self, value: str) -> None: ...
+    def enhanced_loss_recovery(self, value: bool) -> None: ...
     def clear_enhanced_loss_recovery(self) -> None: ...
     @property
-    def fast_open(self) -> str | None:
+    def fast_open(self) -> bool | None:
         """fast-open. Default: ``disabled``."""
     @fast_open.setter
-    def fast_open(self, value: str) -> None: ...
+    def fast_open(self, value: bool) -> None: ...
     def clear_fast_open(self) -> None: ...
     @property
     def fast_open_cookie_expiration(self) -> int | None:
@@ -13155,10 +18590,10 @@ class ProfileTcpEdit(Edit):
     def fin_wait_timeout(self, value: int) -> None: ...
     def clear_fin_wait_timeout(self) -> None: ...
     @property
-    def hardware_syn_cookie(self) -> str | None:
+    def hardware_syn_cookie(self) -> bool | None:
         """hardware-syn-cookie. Default: ``enabled``."""
     @hardware_syn_cookie.setter
-    def hardware_syn_cookie(self, value: str) -> None: ...
+    def hardware_syn_cookie(self, value: bool) -> None: ...
     def clear_hardware_syn_cookie(self) -> None: ...
     @property
     def idle_timeout(self) -> int | None:
@@ -13185,16 +18620,19 @@ class ProfileTcpEdit(Edit):
     def ip_df_mode(self, value: str) -> None: ...
     def clear_ip_df_mode(self) -> None: ...
     @property
-    def ip_tos_to_client(self) -> str | None:
+    def ip_tos_to_client(self) -> int | None:
         """ip-tos-to-client. Default: ``0``."""
     @ip_tos_to_client.setter
-    def ip_tos_to_client(self, value: str) -> None: ...
+    def ip_tos_to_client(self, value: int) -> None: ...
     def clear_ip_tos_to_client(self) -> None: ...
     @property
-    def ip_ttl_mode(self) -> str | None:
+    def ip_ttl_mode(self) -> ProfileTcpIpTtlMode | None:
         """ip-ttl-mode. Default: ``proxy``."""
     @ip_ttl_mode.setter
-    def ip_ttl_mode(self, value: str) -> None: ...
+    def ip_ttl_mode(
+        self,
+        value: ProfileTcpIpTtlMode | Literal["proxy", "preserve", "decrement", "set"],
+    ) -> None: ...
     def clear_ip_ttl_mode(self) -> None: ...
     @property
     def ip_ttl_v4(self) -> int | None:
@@ -13215,16 +18653,16 @@ class ProfileTcpEdit(Edit):
     def keep_alive_interval(self, value: int) -> None: ...
     def clear_keep_alive_interval(self) -> None: ...
     @property
-    def limited_transmit(self) -> str | None:
+    def limited_transmit(self) -> bool | None:
         """limited-transmit. Default: ``enabled``."""
     @limited_transmit.setter
-    def limited_transmit(self, value: str) -> None: ...
+    def limited_transmit(self, value: bool) -> None: ...
     def clear_limited_transmit(self) -> None: ...
     @property
-    def link_qos_to_client(self) -> str | None:
+    def link_qos_to_client(self) -> int | None:
         """link-qos-to-client. Default: ``0``."""
     @link_qos_to_client.setter
-    def link_qos_to_client(self, value: str) -> None: ...
+    def link_qos_to_client(self, value: int) -> None: ...
     def clear_link_qos_to_client(self) -> None: ...
     @property
     def max_retrans(self) -> int | None:
@@ -13239,10 +18677,10 @@ class ProfileTcpEdit(Edit):
     def max_segment_size(self, value: int) -> None: ...
     def clear_max_segment_size(self) -> None: ...
     @property
-    def md5_signature(self) -> str | None:
+    def md5_signature(self) -> bool | None:
         """md5-signature. Default: ``disabled``."""
     @md5_signature.setter
-    def md5_signature(self, value: str) -> None: ...
+    def md5_signature(self, value: bool) -> None: ...
     def clear_md5_signature(self) -> None: ...
     @property
     def md5_signature_passphrase(self) -> str | None:
@@ -13257,40 +18695,46 @@ class ProfileTcpEdit(Edit):
     def minimum_rto(self, value: int) -> None: ...
     def clear_minimum_rto(self) -> None: ...
     @property
-    def mptcp(self) -> str | None:
+    def mptcp(self) -> ProfileTcpMptcp | None:
         """mptcp. Default: ``disabled``."""
     @mptcp.setter
-    def mptcp(self, value: str) -> None: ...
+    def mptcp(
+        self, value: ProfileTcpMptcp | Literal["disabled", "enabled", "passthrough"]
+    ) -> None: ...
     def clear_mptcp(self) -> None: ...
     @property
-    def mptcp_csum(self) -> str | None:
+    def mptcp_csum(self) -> bool | None:
         """mptcp-csum. Default: ``disabled``."""
     @mptcp_csum.setter
-    def mptcp_csum(self, value: str) -> None: ...
+    def mptcp_csum(self, value: bool) -> None: ...
     def clear_mptcp_csum(self) -> None: ...
     @property
-    def mptcp_csum_verify(self) -> str | None:
+    def mptcp_csum_verify(self) -> bool | None:
         """mptcp-csum-verify. Default: ``disabled``."""
     @mptcp_csum_verify.setter
-    def mptcp_csum_verify(self, value: str) -> None: ...
+    def mptcp_csum_verify(self, value: bool) -> None: ...
     def clear_mptcp_csum_verify(self) -> None: ...
     @property
-    def mptcp_debug(self) -> str | None:
+    def mptcp_debug(self) -> bool | None:
         """mptcp-debug. Default: ``disabled``."""
     @mptcp_debug.setter
-    def mptcp_debug(self, value: str) -> None: ...
+    def mptcp_debug(self, value: bool) -> None: ...
     def clear_mptcp_debug(self) -> None: ...
     @property
-    def mptcp_fallback(self) -> str | None:
+    def mptcp_fallback(self) -> ProfileTcpMptcpFallback | None:
         """mptcp-fallback. Default: ``reset``."""
     @mptcp_fallback.setter
-    def mptcp_fallback(self, value: str) -> None: ...
+    def mptcp_fallback(
+        self,
+        value: ProfileTcpMptcpFallback
+        | Literal["reset", "retransmit", "active-accept", "accept"],
+    ) -> None: ...
     def clear_mptcp_fallback(self) -> None: ...
     @property
-    def mptcp_fastjoin(self) -> str | None:
+    def mptcp_fastjoin(self) -> bool | None:
         """mptcp-fastjoin. Default: ``disabled``."""
     @mptcp_fastjoin.setter
-    def mptcp_fastjoin(self, value: str) -> None: ...
+    def mptcp_fastjoin(self, value: bool) -> None: ...
     def clear_mptcp_fastjoin(self) -> None: ...
     @property
     def mptcp_idle_timeout(self) -> int | None:
@@ -13305,16 +18749,16 @@ class ProfileTcpEdit(Edit):
     def mptcp_join_max(self, value: int) -> None: ...
     def clear_mptcp_join_max(self) -> None: ...
     @property
-    def mptcp_makeafterbreak(self) -> str | None:
+    def mptcp_makeafterbreak(self) -> bool | None:
         """mptcp-makeafterbreak. Default: ``disabled``."""
     @mptcp_makeafterbreak.setter
-    def mptcp_makeafterbreak(self, value: str) -> None: ...
+    def mptcp_makeafterbreak(self, value: bool) -> None: ...
     def clear_mptcp_makeafterbreak(self) -> None: ...
     @property
-    def mptcp_nojoindssack(self) -> str | None:
+    def mptcp_nojoindssack(self) -> bool | None:
         """mptcp-nojoindssack. Default: ``disabled``."""
     @mptcp_nojoindssack.setter
-    def mptcp_nojoindssack(self, value: str) -> None: ...
+    def mptcp_nojoindssack(self, value: bool) -> None: ...
     def clear_mptcp_nojoindssack(self) -> None: ...
     @property
     def mptcp_rtomax(self) -> int | None:
@@ -13341,16 +18785,20 @@ class ProfileTcpEdit(Edit):
     def mptcp_timeout(self, value: int) -> None: ...
     def clear_mptcp_timeout(self) -> None: ...
     @property
-    def nagle(self) -> str | None:
+    def nagle(self) -> ProfileTcpNagle | None:
         """nagle. Default: ``disabled``."""
     @nagle.setter
-    def nagle(self, value: str) -> None: ...
+    def nagle(
+        self, value: ProfileTcpNagle | Literal["disabled", "enabled", "auto"]
+    ) -> None: ...
     def clear_nagle(self) -> None: ...
     @property
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @tm_partition.setter
-    def tm_partition(self, value: str) -> None: ...
+    def tm_partition(
+        self, value: _auth.Partition | Key[_auth.Partition] | str
+    ) -> None: ...
     def clear_tm_partition(self) -> None: ...
     @property
     def pkt_loss_ignore_burst(self) -> int | None:
@@ -13377,22 +18825,22 @@ class ProfileTcpEdit(Edit):
     def proxy_buffer_low(self, value: int) -> None: ...
     def clear_proxy_buffer_low(self) -> None: ...
     @property
-    def proxy_mss(self) -> str | None:
+    def proxy_mss(self) -> bool | None:
         """proxy-mss. Default: ``enabled``."""
     @proxy_mss.setter
-    def proxy_mss(self, value: str) -> None: ...
+    def proxy_mss(self, value: bool) -> None: ...
     def clear_proxy_mss(self) -> None: ...
     @property
-    def proxy_options(self) -> str | None:
+    def proxy_options(self) -> bool | None:
         """proxy-options. Default: ``enabled``."""
     @proxy_options.setter
-    def proxy_options(self, value: str) -> None: ...
+    def proxy_options(self, value: bool) -> None: ...
     def clear_proxy_options(self) -> None: ...
     @property
-    def rate_pace(self) -> str | None:
+    def rate_pace(self) -> bool | None:
         """rate-pace. Default: ``disabled``."""
     @rate_pace.setter
-    def rate_pace(self, value: str) -> None: ...
+    def rate_pace(self, value: bool) -> None: ...
     def clear_rate_pace(self) -> None: ...
     @property
     def rate_pace_max_rate(self) -> int | None:
@@ -13407,10 +18855,10 @@ class ProfileTcpEdit(Edit):
     def receive_window_size(self, value: int) -> None: ...
     def clear_receive_window_size(self) -> None: ...
     @property
-    def reset_on_timeout(self) -> str | None:
+    def reset_on_timeout(self) -> bool | None:
         """reset-on-timeout."""
     @reset_on_timeout.setter
-    def reset_on_timeout(self, value: str) -> None: ...
+    def reset_on_timeout(self, value: bool) -> None: ...
     def clear_reset_on_timeout(self) -> None: ...
     @property
     def rexmt_thresh(self) -> int | None:
@@ -13419,16 +18867,16 @@ class ProfileTcpEdit(Edit):
     def rexmt_thresh(self, value: int) -> None: ...
     def clear_rexmt_thresh(self) -> None: ...
     @property
-    def selective_acks(self) -> str | None:
+    def selective_acks(self) -> bool | None:
         """selective-acks."""
     @selective_acks.setter
-    def selective_acks(self, value: str) -> None: ...
+    def selective_acks(self, value: bool) -> None: ...
     def clear_selective_acks(self) -> None: ...
     @property
-    def selective_nack(self) -> str | None:
+    def selective_nack(self) -> bool | None:
         """selective-nack. Default: ``disabled``."""
     @selective_nack.setter
-    def selective_nack(self, value: str) -> None: ...
+    def selective_nack(self, value: bool) -> None: ...
     def clear_selective_nack(self) -> None: ...
     @property
     def send_buffer_size(self) -> int | None:
@@ -13437,22 +18885,22 @@ class ProfileTcpEdit(Edit):
     def send_buffer_size(self, value: int) -> None: ...
     def clear_send_buffer_size(self) -> None: ...
     @property
-    def slow_start(self) -> str | None:
+    def slow_start(self) -> bool | None:
         """slow-start. Default: ``enabled``."""
     @slow_start.setter
-    def slow_start(self, value: str) -> None: ...
+    def slow_start(self, value: bool) -> None: ...
     def clear_slow_start(self) -> None: ...
     @property
-    def syn_cookie_enable(self) -> str | None:
+    def syn_cookie_enable(self) -> bool | None:
         """syn-cookie-enable. Default: ``enabled``."""
     @syn_cookie_enable.setter
-    def syn_cookie_enable(self, value: str) -> None: ...
+    def syn_cookie_enable(self, value: bool) -> None: ...
     def clear_syn_cookie_enable(self) -> None: ...
     @property
-    def syn_cookie_whitelist(self) -> str | None:
+    def syn_cookie_whitelist(self) -> bool | None:
         """syn-cookie-whitelist. Default: ``disabled``."""
     @syn_cookie_whitelist.setter
-    def syn_cookie_whitelist(self, value: str) -> None: ...
+    def syn_cookie_whitelist(self, value: bool) -> None: ...
     def clear_syn_cookie_whitelist(self) -> None: ...
     @property
     def syn_max_retrans(self) -> int | None:
@@ -13467,10 +18915,10 @@ class ProfileTcpEdit(Edit):
     def syn_rto_base(self, value: int) -> None: ...
     def clear_syn_rto_base(self) -> None: ...
     @property
-    def tail_loss_probe(self) -> str | None:
+    def tail_loss_probe(self) -> bool | None:
         """tail-loss-probe. Default: ``disabled``."""
     @tail_loss_probe.setter
-    def tail_loss_probe(self, value: str) -> None: ...
+    def tail_loss_probe(self, value: bool) -> None: ...
     def clear_tail_loss_probe(self) -> None: ...
     @property
     def tcp_options(self) -> str | None:
@@ -13479,28 +18927,28 @@ class ProfileTcpEdit(Edit):
     def tcp_options(self, value: str) -> None: ...
     def clear_tcp_options(self) -> None: ...
     @property
-    def time_wait_recycle(self) -> str | None:
+    def time_wait_recycle(self) -> bool | None:
         """time-wait-recycle."""
     @time_wait_recycle.setter
-    def time_wait_recycle(self, value: str) -> None: ...
+    def time_wait_recycle(self, value: bool) -> None: ...
     def clear_time_wait_recycle(self) -> None: ...
     @property
-    def time_wait_timeout(self) -> str | None:
+    def time_wait_timeout(self) -> int | None:
         """time-wait-timeout. Default: ``2000``."""
     @time_wait_timeout.setter
-    def time_wait_timeout(self, value: str) -> None: ...
+    def time_wait_timeout(self, value: int) -> None: ...
     def clear_time_wait_timeout(self) -> None: ...
     @property
-    def timestamps(self) -> str | None:
+    def timestamps(self) -> bool | None:
         """timestamps. Default: ``enabled``."""
     @timestamps.setter
-    def timestamps(self, value: str) -> None: ...
+    def timestamps(self, value: bool) -> None: ...
     def clear_timestamps(self) -> None: ...
     @property
-    def verified_accept(self) -> str | None:
+    def verified_accept(self) -> bool | None:
         """verified-accept. Default: ``disabled``."""
     @verified_accept.setter
-    def verified_accept(self, value: str) -> None: ...
+    def verified_accept(self, value: bool) -> None: ...
     def clear_verified_accept(self) -> None: ...
     @property
     def zero_window_timeout(self) -> int | None:
@@ -13509,11 +18957,35 @@ class ProfileTcpEdit(Edit):
     def zero_window_timeout(self, value: int) -> None: ...
     def clear_zero_window_timeout(self) -> None: ...
     @property
-    def push_flag(self) -> str | None:
+    def ip_ttl_value(self) -> int | None:
+        """ip-ttl-value."""
+    @ip_ttl_value.setter
+    def ip_ttl_value(self, value: int) -> None: ...
+    def clear_ip_ttl_value(self) -> None: ...
+    @property
+    def push_flag(self) -> ProfileTcpPushFlag | None:
         """push-flag."""
     @push_flag.setter
-    def push_flag(self, value: str) -> None: ...
+    def push_flag(
+        self, value: ProfileTcpPushFlag | Literal["default", "none", "one", "auto"]
+    ) -> None: ...
     def clear_push_flag(self) -> None: ...
+
+class ProfileTcpAnalyticsLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/tcp-analytics``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileTcpAnalytics]:
+        """defaults-from."""
+    @property
+    def external_logging_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """external-logging-publisher."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileTcpAnalytics(Object):
     """ltm/profile/tcp-analytics.
@@ -13522,60 +18994,66 @@ class ProfileTcpAnalytics(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileTcpAnalyticsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def collect_city(self) -> str | None:
+    def collect_city(self) -> bool | None:
         """collect-city."""
     @property
-    def collect_continent(self) -> str | None:
+    def collect_continent(self) -> bool | None:
         """collect-continent. Default: ``enabled``."""
     @property
-    def collect_country(self) -> str | None:
+    def collect_country(self) -> bool | None:
         """collect-country. Default: ``enabled``."""
     @property
-    def collect_nexthop(self) -> str | None:
+    def collect_nexthop(self) -> bool | None:
         """collect-nexthop."""
     @property
-    def collect_post_code(self) -> str | None:
+    def collect_post_code(self) -> bool | None:
         """collect-post-code."""
     @property
-    def collect_region(self) -> str | None:
+    def collect_region(self) -> bool | None:
         """collect-region."""
     @property
-    def collect_remote_host_ip(self) -> str | None:
+    def collect_remote_host_ip(self) -> bool | None:
         """collect-remote-host-ip."""
     @property
-    def collect_remote_host_subnet(self) -> str | None:
+    def collect_remote_host_subnet(self) -> bool | None:
         """collect-remote-host-subnet. Default: ``enabled``."""
     @property
-    def collected_by_client_side(self) -> str | None:
+    def collected_by_client_side(self) -> bool | None:
         """collected-by-client-side. Default: ``enabled``."""
     @property
-    def collected_by_server_side(self) -> str | None:
+    def collected_by_server_side(self) -> bool | None:
         """collected-by-server-side."""
     @property
-    def collected_stats_external_logging(self) -> str | None:
+    def collected_stats_external_logging(self) -> bool | None:
         """collected-stats-external-logging."""
     @property
-    def collected_stats_internal_logging(self) -> str | None:
+    def collected_stats_internal_logging(self) -> bool | None:
         """collected-stats-internal-logging. Default: ``enabled``."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileTcpAnalytics | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def external_logging_publisher(self) -> str | None:
+    def external_logging_publisher(self) -> _sys.LogConfigPublisher | None:
         """external-logging-publisher."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
 
 class ProfileTdrLinks(ObjectLinks):
     """The state of each link of a ``ltm/profile/tdr``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
     @property
     def defaults_from(self) -> Link[ProfileTdr]:
         """defaults-from."""
@@ -13593,7 +19071,7 @@ class ProfileTdr(Object):
     def links(self) -> ProfileTdrLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def defaults_from(self) -> ProfileTdr | None:
@@ -13608,6 +19086,27 @@ class ProfileTdr(Object):
     def log_publisher(self) -> _sys.LogConfigPublisher | None:
         """log-publisher."""
 
+class ProfileTdrFilterMessageType(Word):
+    """The words of ``ProfileTdrFilter.message_type``."""
+
+    ALL = "all"
+    ANSWER = "answer"
+    REQUEST = "request"
+
+class ProfileTdrFilterTrafficDirection(Word):
+    """The words of ``ProfileTdrFilter.traffic_direction``."""
+
+    ALL = "all"
+    EGRESS = "egress"
+    INGRESS = "ingress"
+
+class ProfileTdrFilterLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/tdr/filters``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class ProfileTdrFilter(Object):
     """ltm/profile/tdr/filters.
 
@@ -13615,20 +19114,42 @@ class ProfileTdrFilter(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileTdrFilterLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def message_type(self) -> str | None:
+    def message_type(self) -> ProfileTdrFilterMessageType | None:
         """message-type."""
     @property
     def tdr_format(self) -> str | None:
         """tdr-format."""
     @property
-    def traffic_direction(self) -> str | None:
+    def traffic_direction(self) -> ProfileTdrFilterTrafficDirection | None:
         """traffic-direction."""
+
+class ProfileTftpLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/tftp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileTftp]:
+        """defaults-from."""
+    @property
+    def log_profile(self) -> Link[AlgLogProfile]:
+        """log-profile."""
+    @property
+    def log_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """log-publisher."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileTftp(Object):
     """ltm/profile/tftp.
@@ -13637,25 +19158,41 @@ class ProfileTftp(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileTftpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileTftp | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def idle_timeout(self) -> str | None:
+    def idle_timeout(self) -> int | None:
         """idle-timeout. Default: ``30``."""
     @property
-    def log_profile(self) -> str | None:
+    def log_profile(self) -> AlgLogProfile | None:
         """log-profile."""
     @property
-    def log_publisher(self) -> str | None:
+    def log_publisher(self) -> _sys.LogConfigPublisher | None:
         """log-publisher."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class ProfileTrafficAccelerationLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/traffic-acceleration``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileTrafficAcceleration]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class ProfileTrafficAcceleration(Object):
@@ -13665,10 +19202,13 @@ class ProfileTrafficAcceleration(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileTrafficAccelerationLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileTrafficAcceleration | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -13677,7 +19217,7 @@ class ProfileTrafficAcceleration(Object):
     def idle_timeout(self) -> int | None:
         """idle-timeout. Default: ``300000``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def tcp_handshake_timeout(self) -> int | None:
@@ -13686,12 +19226,34 @@ class ProfileTrafficAcceleration(Object):
     def time_wait_timeout(self) -> int | None:
         """time-wait-timeout. Default: ``2000``."""
 
+class ProfileUdpIpDfMode(Word):
+    """The words of ``ProfileUdp.ip_df_mode``."""
+
+    PMTU = "pmtu"
+    PRESERVE = "preserve"
+    SET = "set"
+    CLEAR = "clear"
+
+class ProfileUdpIpTtlMode(Word):
+    """The words of ``ProfileUdp.ip_ttl_mode``."""
+
+    PROXY = "proxy"
+    PRESERVE = "preserve"
+    DECREMENT = "decrement"
+    SET = "set"
+
 class ProfileUdpLinks(ObjectLinks):
     """The state of each link of a ``ltm/profile/udp``."""
 
     @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
     def defaults_from(self) -> Link[ProfileUdp]:
         """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileUdp(Object):
     """ltm/profile/udp.
@@ -13703,10 +19265,10 @@ class ProfileUdp(Object):
     def links(self) -> ProfileUdpLinks:
         """Each link of the object with its state."""
     @property
-    def allow_no_payload(self) -> str | None:
+    def allow_no_payload(self) -> bool | None:
         """allow-no-payload. Default: ``disabled``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def buffer_max_bytes(self) -> int | None:
@@ -13715,7 +19277,7 @@ class ProfileUdp(Object):
     def buffer_max_packets(self) -> int | None:
         """buffer-max-packets. Default: ``0``."""
     @property
-    def datagram_load_balancing(self) -> str | None:
+    def datagram_load_balancing(self) -> bool | None:
         """datagram-load-balancing. Default: ``disabled``."""
     @property
     def defaults_from(self) -> ProfileUdp | None:
@@ -13724,16 +19286,16 @@ class ProfileUdp(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def idle_timeout(self) -> str | None:
+    def idle_timeout(self) -> int | str | None:
         """idle-timeout. Default: ``60``."""
     @property
-    def ip_df_mode(self) -> str | None:
+    def ip_df_mode(self) -> ProfileUdpIpDfMode | None:
         """ip-df-mode. Default: ``pmtu``."""
     @property
-    def ip_tos_to_client(self) -> str | None:
+    def ip_tos_to_client(self) -> int | str | None:
         """ip-tos-to-client. Default: ``0``."""
     @property
-    def ip_ttl_mode(self) -> str | None:
+    def ip_ttl_mode(self) -> ProfileUdpIpTtlMode | None:
         """ip-ttl-mode. Default: ``proxy``."""
     @property
     def ip_ttl_v4(self) -> int | None:
@@ -13742,16 +19304,16 @@ class ProfileUdp(Object):
     def ip_ttl_v6(self) -> int | None:
         """ip-ttl-v6. Default: ``64``."""
     @property
-    def link_qos_to_client(self) -> str | None:
+    def link_qos_to_client(self) -> int | str | None:
         """link-qos-to-client. Default: ``0``."""
     @property
-    def no_checksum(self) -> str | None:
+    def no_checksum(self) -> bool | None:
         """no-checksum. Default: ``disabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def proxy_mss(self) -> str | None:
+    def proxy_mss(self) -> bool | None:
         """proxy-mss."""
     @property
     def send_buffer_size(self) -> int | None:
@@ -13764,16 +19326,18 @@ class ProfileUdpEdit(Edit):
     """
 
     @property
-    def allow_no_payload(self) -> str | None:
+    def allow_no_payload(self) -> bool | None:
         """allow-no-payload. Default: ``disabled``."""
     @allow_no_payload.setter
-    def allow_no_payload(self, value: str) -> None: ...
+    def allow_no_payload(self, value: bool) -> None: ...
     def clear_allow_no_payload(self) -> None: ...
     @property
     def app_service(self) -> str | None:
         """app-service."""
     @app_service.setter
-    def app_service(self, value: str) -> None: ...
+    def app_service(
+        self, value: _sys.ApplicationService | Key[_sys.ApplicationService] | str
+    ) -> None: ...
     def clear_app_service(self) -> None: ...
     @property
     def buffer_max_bytes(self) -> int | None:
@@ -13788,10 +19352,10 @@ class ProfileUdpEdit(Edit):
     def buffer_max_packets(self, value: int) -> None: ...
     def clear_buffer_max_packets(self) -> None: ...
     @property
-    def datagram_load_balancing(self) -> str | None:
+    def datagram_load_balancing(self) -> bool | None:
         """datagram-load-balancing. Default: ``disabled``."""
     @datagram_load_balancing.setter
-    def datagram_load_balancing(self, value: str) -> None: ...
+    def datagram_load_balancing(self, value: bool) -> None: ...
     def clear_datagram_load_balancing(self) -> None: ...
     @property
     def defaults_from(self) -> str | None:
@@ -13806,28 +19370,33 @@ class ProfileUdpEdit(Edit):
     def description(self, value: str) -> None: ...
     def clear_description(self) -> None: ...
     @property
-    def idle_timeout(self) -> str | None:
+    def idle_timeout(self) -> int | str | None:
         """idle-timeout. Default: ``60``."""
     @idle_timeout.setter
-    def idle_timeout(self, value: str) -> None: ...
+    def idle_timeout(self, value: int | str) -> None: ...
     def clear_idle_timeout(self) -> None: ...
     @property
-    def ip_df_mode(self) -> str | None:
+    def ip_df_mode(self) -> ProfileUdpIpDfMode | None:
         """ip-df-mode. Default: ``pmtu``."""
     @ip_df_mode.setter
-    def ip_df_mode(self, value: str) -> None: ...
+    def ip_df_mode(
+        self, value: ProfileUdpIpDfMode | Literal["pmtu", "preserve", "set", "clear"]
+    ) -> None: ...
     def clear_ip_df_mode(self) -> None: ...
     @property
-    def ip_tos_to_client(self) -> str | None:
+    def ip_tos_to_client(self) -> int | str | None:
         """ip-tos-to-client. Default: ``0``."""
     @ip_tos_to_client.setter
-    def ip_tos_to_client(self, value: str) -> None: ...
+    def ip_tos_to_client(self, value: int | str) -> None: ...
     def clear_ip_tos_to_client(self) -> None: ...
     @property
-    def ip_ttl_mode(self) -> str | None:
+    def ip_ttl_mode(self) -> ProfileUdpIpTtlMode | None:
         """ip-ttl-mode. Default: ``proxy``."""
     @ip_ttl_mode.setter
-    def ip_ttl_mode(self, value: str) -> None: ...
+    def ip_ttl_mode(
+        self,
+        value: ProfileUdpIpTtlMode | Literal["proxy", "preserve", "decrement", "set"],
+    ) -> None: ...
     def clear_ip_ttl_mode(self) -> None: ...
     @property
     def ip_ttl_v4(self) -> int | None:
@@ -13842,28 +19411,30 @@ class ProfileUdpEdit(Edit):
     def ip_ttl_v6(self, value: int) -> None: ...
     def clear_ip_ttl_v6(self) -> None: ...
     @property
-    def link_qos_to_client(self) -> str | None:
+    def link_qos_to_client(self) -> int | str | None:
         """link-qos-to-client. Default: ``0``."""
     @link_qos_to_client.setter
-    def link_qos_to_client(self, value: str) -> None: ...
+    def link_qos_to_client(self, value: int | str) -> None: ...
     def clear_link_qos_to_client(self) -> None: ...
     @property
-    def no_checksum(self) -> str | None:
+    def no_checksum(self) -> bool | None:
         """no-checksum. Default: ``disabled``."""
     @no_checksum.setter
-    def no_checksum(self, value: str) -> None: ...
+    def no_checksum(self, value: bool) -> None: ...
     def clear_no_checksum(self) -> None: ...
     @property
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @tm_partition.setter
-    def tm_partition(self, value: str) -> None: ...
+    def tm_partition(
+        self, value: _auth.Partition | Key[_auth.Partition] | str
+    ) -> None: ...
     def clear_tm_partition(self) -> None: ...
     @property
-    def proxy_mss(self) -> str | None:
+    def proxy_mss(self) -> bool | None:
         """proxy-mss."""
     @proxy_mss.setter
-    def proxy_mss(self, value: str) -> None: ...
+    def proxy_mss(self, value: bool) -> None: ...
     def clear_proxy_mss(self) -> None: ...
     @property
     def send_buffer_size(self) -> int | None:
@@ -13878,12 +19449,25 @@ class ProfileWaCache(Object):
     Kind ``ltm/profile/wa-cache``. Access: refer.
     """
 
+class ProfileWebAccelerationCacheClientCacheControlMode(Word):
+    """The words of ``ProfileWebAcceleration.cache_client_cache_control_mode``."""
+
+    ALL = "all"
+    MAX_AGE = "max-age"
+    NONE = "none"
+
 class ProfileWebAccelerationLinks(ObjectLinks):
     """The state of each link of a ``ltm/profile/web-acceleration``."""
 
     @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
     def defaults_from(self) -> Link[ProfileWebAcceleration]:
         """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileWebAcceleration(Object):
     """ltm/profile/web-acceleration.
@@ -13895,19 +19479,21 @@ class ProfileWebAcceleration(Object):
     def links(self) -> ProfileWebAccelerationLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def applications(self) -> str | None:
+    def applications(self) -> tuple[str, ...] | None:
         """applications."""
     @property
     def cache_aging_rate(self) -> int | None:
         """cache-aging-rate."""
     @property
-    def cache_client_cache_control_mode(self) -> str | None:
+    def cache_client_cache_control_mode(
+        self,
+    ) -> ProfileWebAccelerationCacheClientCacheControlMode | None:
         """cache-client-cache-control-mode. Default: ``none``."""
     @property
-    def cache_insert_age_header(self) -> str | None:
+    def cache_insert_age_header(self) -> bool | None:
         """cache-insert-age-header. Default: ``disabled``."""
     @property
     def cache_max_age(self) -> int | None:
@@ -13943,8 +19529,11 @@ class ProfileWebAcceleration(Object):
     def metadata_cache_max_size(self) -> int | None:
         """metadata-cache-max-size. Default: ``25``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+    @property
+    def description(self) -> str | None:
+        """description."""
     def _edit(self) -> ProfileWebAccelerationEdit: ...
 
 class ProfileWebAccelerationEdit(Edit):
@@ -13956,13 +19545,15 @@ class ProfileWebAccelerationEdit(Edit):
     def app_service(self) -> str | None:
         """app-service."""
     @app_service.setter
-    def app_service(self, value: str) -> None: ...
+    def app_service(
+        self, value: _sys.ApplicationService | Key[_sys.ApplicationService] | str
+    ) -> None: ...
     def clear_app_service(self) -> None: ...
     @property
-    def applications(self) -> str | None:
+    def applications(self) -> tuple[str, ...] | None:
         """applications."""
     @applications.setter
-    def applications(self, value: str) -> None: ...
+    def applications(self, value: Iterable[str]) -> None: ...
     def clear_applications(self) -> None: ...
     @property
     def cache_aging_rate(self) -> int | None:
@@ -13971,16 +19562,22 @@ class ProfileWebAccelerationEdit(Edit):
     def cache_aging_rate(self, value: int) -> None: ...
     def clear_cache_aging_rate(self) -> None: ...
     @property
-    def cache_client_cache_control_mode(self) -> str | None:
+    def cache_client_cache_control_mode(
+        self,
+    ) -> ProfileWebAccelerationCacheClientCacheControlMode | None:
         """cache-client-cache-control-mode. Default: ``none``."""
     @cache_client_cache_control_mode.setter
-    def cache_client_cache_control_mode(self, value: str) -> None: ...
+    def cache_client_cache_control_mode(
+        self,
+        value: ProfileWebAccelerationCacheClientCacheControlMode
+        | Literal["all", "max-age", "none"],
+    ) -> None: ...
     def clear_cache_client_cache_control_mode(self) -> None: ...
     @property
-    def cache_insert_age_header(self) -> str | None:
+    def cache_insert_age_header(self) -> bool | None:
         """cache-insert-age-header. Default: ``disabled``."""
     @cache_insert_age_header.setter
-    def cache_insert_age_header(self, value: str) -> None: ...
+    def cache_insert_age_header(self, value: bool) -> None: ...
     def clear_cache_insert_age_header(self) -> None: ...
     @property
     def cache_max_age(self) -> int | None:
@@ -14054,8 +19651,26 @@ class ProfileWebAccelerationEdit(Edit):
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @tm_partition.setter
-    def tm_partition(self, value: str) -> None: ...
+    def tm_partition(
+        self, value: _auth.Partition | Key[_auth.Partition] | str
+    ) -> None: ...
     def clear_tm_partition(self) -> None: ...
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @description.setter
+    def description(self, value: str) -> None: ...
+    def clear_description(self) -> None: ...
+
+class ProfileWebSecurityLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/web-security``."""
+
+    @property
+    def defaults_from(self) -> Link[ProfileWebSecurity]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileWebSecurity(Object):
     """ltm/profile/web-security.
@@ -14064,11 +19679,44 @@ class ProfileWebSecurity(Object):
     """
 
     @property
-    def defaults_from(self) -> str | None:
+    def links(self) -> ProfileWebSecurityLinks:
+        """Each link of the object with its state."""
+    @property
+    def defaults_from(self) -> ProfileWebSecurity | None:
         """defaults-from."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+
+class ProfileWebsocketMasking(Word):
+    """The words of ``ProfileWebsocket.masking``."""
+
+    PRESERVE = "preserve"
+    UNMASK = "unmask"
+    REMASK = "remask"
+    SELECTIVE = "selective"
+
+class ProfileWebsocketCompressMode(Word):
+    """The words of ``ProfileWebsocket.compress_mode``."""
+
+    PRESERVED = "preserved"
+    TYPED = "typed"
+
+class ProfileWebsocketLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/websocket``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileWebsocket]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def payload_protocol_profile(self) -> Link[ProfileMqtt]:
+        """payload-protocol-profile."""
 
 class ProfileWebsocket(Object):
     """ltm/profile/websocket.
@@ -14077,38 +19725,54 @@ class ProfileWebsocket(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileWebsocketLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileWebsocket | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def masking(self) -> str | None:
+    def masking(self) -> ProfileWebsocketMasking | None:
         """masking. Default: ``selective``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def compress_mode(self) -> str | None:
+    def compress_mode(self) -> ProfileWebsocketCompressMode | None:
         """compress-mode."""
     @property
-    def compression(self) -> str | None:
+    def compression(self) -> bool | None:
         """compression."""
     @property
-    def no_delay(self) -> str | None:
+    def no_delay(self) -> bool | None:
         """no-delay."""
     @property
     def payload_processing_mode(self) -> str | None:
         """payload-processing-mode."""
     @property
-    def payload_protocol_profile(self) -> str | None:
+    def payload_protocol_profile(self) -> ProfileMqtt | None:
         """payload-protocol-profile."""
     @property
     def window_bits(self) -> int | None:
         """window-bits."""
+
+class ProfileXmlLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/xml``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileXml]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileXml(Object):
     """ltm/profile/xml.
@@ -14117,26 +19781,42 @@ class ProfileXml(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileXmlLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileXml | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def multiple_query_matches(self) -> str | None:
+    def multiple_query_matches(self) -> bool | None:
         """multiple-query-matches. Default: ``disabled``."""
     @property
-    def namespace_mappings(self) -> tuple[str, ...] | None:
+    def namespace_mappings(self) -> tuple[addresses.Network | str, ...] | None:
         """namespace-mappings."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def xpath_queries(self) -> tuple[str, ...] | None:
         """xpath-queries."""
+
+class RuleLinks(ObjectLinks):
+    """The state of each link of a ``ltm/rule``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """Application service."""
+    @property
+    def signing_key(self) -> Link[_sys.FileSslKey]:
+        """Key that signed the rule. The device sets it."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class Rule(Object):
     """iRule.
@@ -14145,23 +19825,29 @@ class Rule(Object):
     """
 
     @property
+    def links(self) -> RuleLinks:
+        """Each link of the object with its state."""
+    @property
     def definition(self) -> str | None:
         """Definition."""
     @property
     def ignore_verification(self) -> bool | None:
         """Signature is not checked. Default: ``false``."""
     @property
-    def action(self) -> str | None:
-        """action. Default: ``none``."""
-    @property
-    def app_service(self) -> str | None:
-        """app-service."""
+    def app_service(self) -> _sys.ApplicationService | None:
+        """Application service."""
     @property
     def definition_checksum(self) -> str | None:
-        """definition-checksum."""
+        """Checksum of the definition. The device sets it."""
     @property
     def definition_signature(self) -> str | None:
-        """definition-signature."""
+        """Signature of the definition. The device sets it."""
+    @property
+    def signing_key(self) -> _sys.FileSslKey | None:
+        """Key that signed the rule. The device sets it."""
+    @property
+    def action(self) -> str | None:
+        """action. Default: ``none``."""
     @property
     def hidden(self) -> bool | None:
         """hidden."""
@@ -14172,7 +19858,7 @@ class Rule(Object):
     def nowrite(self) -> bool | None:
         """nowrite."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def plugin(self) -> str | None:
@@ -14180,9 +19866,6 @@ class Rule(Object):
     @property
     def public_cert(self) -> str | None:
         """public-cert."""
-    @property
-    def signing_key(self) -> str | None:
-        """signing-key."""
     def _edit(self) -> RuleEdit: ...
 
 class RuleEdit(Edit):
@@ -14203,29 +19886,19 @@ class RuleEdit(Edit):
     def ignore_verification(self, value: bool) -> None: ...
     def clear_ignore_verification(self) -> None: ...
     @property
+    def app_service(self) -> str | None:
+        """Application service."""
+    @app_service.setter
+    def app_service(
+        self, value: _sys.ApplicationService | Key[_sys.ApplicationService] | str
+    ) -> None: ...
+    def clear_app_service(self) -> None: ...
+    @property
     def action(self) -> str | None:
         """action. Default: ``none``."""
     @action.setter
     def action(self, value: str) -> None: ...
     def clear_action(self) -> None: ...
-    @property
-    def app_service(self) -> str | None:
-        """app-service."""
-    @app_service.setter
-    def app_service(self, value: str) -> None: ...
-    def clear_app_service(self) -> None: ...
-    @property
-    def definition_checksum(self) -> str | None:
-        """definition-checksum."""
-    @definition_checksum.setter
-    def definition_checksum(self, value: str) -> None: ...
-    def clear_definition_checksum(self) -> None: ...
-    @property
-    def definition_signature(self) -> str | None:
-        """definition-signature."""
-    @definition_signature.setter
-    def definition_signature(self, value: str) -> None: ...
-    def clear_definition_signature(self) -> None: ...
     @property
     def hidden(self) -> bool | None:
         """hidden."""
@@ -14248,7 +19921,9 @@ class RuleEdit(Edit):
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @tm_partition.setter
-    def tm_partition(self, value: str) -> None: ...
+    def tm_partition(
+        self, value: _auth.Partition | Key[_auth.Partition] | str
+    ) -> None: ...
     def clear_tm_partition(self) -> None: ...
     @property
     def plugin(self) -> str | None:
@@ -14262,24 +19937,93 @@ class RuleEdit(Edit):
     @public_cert.setter
     def public_cert(self, value: str) -> None: ...
     def clear_public_cert(self) -> None: ...
+
+class RuleProfilerLinks(ObjectLinks):
+    """The state of each link of a ``ltm/rule-profiler``."""
+
     @property
-    def signing_key(self) -> str | None:
-        """signing-key."""
-    @signing_key.setter
-    def signing_key(self, value: str) -> None: ...
-    def clear_signing_key(self) -> None: ...
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """publisher."""
 
 class RuleProfiler(Object):
     """ltm/rule-profiler.
 
-    Kind ``ltm/rule-profiler``. Access: refer.
+    Kind ``ltm/rule-profiler``. Access: read.
     """
+
+    @property
+    def links(self) -> RuleProfilerLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def event_filter(self) -> tuple[str, ...] | None:
+        """event-filter."""
+    @property
+    def occ_mask(self) -> tuple[str, ...] | None:
+        """occ-mask."""
+    @property
+    def period(self) -> int | None:
+        """period. Default: ``10000``."""
+    @property
+    def publisher(self) -> _sys.LogConfigPublisher | None:
+        """publisher."""
+    @property
+    def rule_filter(self) -> tuple[str, ...] | None:
+        """rule-filter."""
+    @property
+    def state(self) -> str | None:
+        """state. Default: ``disabled``."""
+    @property
+    def vs_filter(self) -> tuple[str, ...] | None:
+        """vs-filter."""
+
+class SnatAutoLasthop(Word):
+    """The words of ``Snat.auto_lasthop``."""
+
+    DEFAULT = "default"
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+
+class SnatMirror(Word):
+    """The words of ``Snat.mirror``."""
+
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+
+class SnatSourcePort(Word):
+    """The words of ``Snat.source_port``."""
+
+    CHANGE = "change"
+    PRESERVE = "preserve"
+    PRESERVE_STRICT = "preserve-strict"
 
 class SnatLinks(ObjectLinks):
     """The state of each link of a ``ltm/snat``."""
 
     @property
-    def vlans(self) -> tuple[Link[_net.TunnelsTunnel], ...]:
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def snatpool(self) -> Link[Snatpool]:
+        """snatpool."""
+    @property
+    def translation(self) -> Link[SnatTranslation]:
+        """translation."""
+    @property
+    def vlans(
+        self,
+    ) -> tuple[Link[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup], ...]:
         """vlans."""
 
 class Snat(Object):
@@ -14292,10 +20036,10 @@ class Snat(Object):
     def links(self) -> SnatLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def auto_lasthop(self) -> str | None:
+    def auto_lasthop(self) -> SnatAutoLasthop | None:
         """auto-lasthop. Default: ``default``."""
     @property
     def automap(self) -> bool | None:
@@ -14304,19 +20048,19 @@ class Snat(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def mirror(self) -> str | None:
+    def mirror(self) -> tuple[SnatMirror, ...] | None:
         """mirror."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def snatpool(self) -> str | None:
+    def snatpool(self) -> Snatpool | None:
         """snatpool."""
     @property
-    def source_port(self) -> str | None:
+    def source_port(self) -> SnatSourcePort | None:
         """source-port. Default: ``preserve``."""
     @property
-    def translation(self) -> str | None:
+    def translation(self) -> SnatTranslation | None:
         """translation."""
     @property
     def vlans_disabled(self) -> bool | None:
@@ -14325,8 +20069,21 @@ class Snat(Object):
     def vlans_enabled(self) -> bool | None:
         """vlans-enabled."""
     @property
-    def vlans(self) -> Links[_net.TunnelsTunnel]:
+    def vlans(self) -> Links[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup]:
         """vlans."""
+
+class SnatTranslationLinks(ObjectLinks):
+    """The state of each link of a ``ltm/snat-translation``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def traffic_group(self) -> Link[_cm.TrafficGroup]:
+        """traffic-group."""
 
 class SnatTranslation(Object):
     """ltm/snat-translation.
@@ -14335,13 +20092,16 @@ class SnatTranslation(Object):
     """
 
     @property
-    def address(self) -> str | None:
+    def links(self) -> SnatTranslationLinks:
+        """Each link of the object with its state."""
+    @property
+    def address(self) -> addresses.Address | None:
         """address."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def arp(self) -> str | None:
+    def arp(self) -> bool | None:
         """arp. Default: ``enabled``."""
     @property
     def connection_limit(self) -> int | None:
@@ -14359,22 +20119,22 @@ class SnatTranslation(Object):
     def inherited_traffic_group(self) -> str | None:
         """inherited-traffic-group."""
     @property
-    def ip_idle_timeout(self) -> str | None:
+    def ip_idle_timeout(self) -> int | str | None:
         """ip-idle-timeout. Default: ``-1``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def tcp_idle_timeout(self) -> str | None:
+    def tcp_idle_timeout(self) -> int | str | None:
         """tcp-idle-timeout. Default: ``-1``."""
     @property
     def traffic_acceleration_status(self) -> str | None:
         """traffic-acceleration-status. Default: ``none``."""
     @property
-    def traffic_group(self) -> str | None:
+    def traffic_group(self) -> _cm.TrafficGroup | str | None:
         """traffic-group."""
     @property
-    def udp_idle_timeout(self) -> str | None:
+    def udp_idle_timeout(self) -> int | str | None:
         """udp-idle-timeout. Default: ``-1``."""
     @property
     def unit(self) -> int | None:
@@ -14383,6 +20143,12 @@ class SnatTranslation(Object):
 class SnatpoolLinks(ObjectLinks):
     """The state of each link of a ``ltm/snatpool``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
     @property
     def members(self) -> tuple[Link[SnatTranslation], ...]:
         """members."""
@@ -14397,13 +20163,13 @@ class Snatpool(Object):
     def links(self) -> SnatpoolLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def traffic_acceleration_status(self) -> str | None:
@@ -14412,6 +20178,22 @@ class Snatpool(Object):
     def members(self) -> Links[SnatTranslation]:
         """members."""
 
+class TacdbCustomdbPriority(Word):
+    """The words of ``TacdbCustomdb.priority``."""
+
+    HIGH = "high"
+    LOW = "low"
+
+class TacdbCustomdbLinks(ObjectLinks):
+    """The state of each link of a ``ltm/tacdb/customdb``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class TacdbCustomdb(Object):
     """ltm/tacdb/customdb.
 
@@ -14419,7 +20201,10 @@ class TacdbCustomdb(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> TacdbCustomdbLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -14434,16 +20219,16 @@ class TacdbCustomdb(Object):
     def load_status(self) -> str | None:
         """load-status. Default: ``successful``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def password(self) -> str | None:
         """password."""
     @property
-    def poll_interval(self) -> str | None:
+    def poll_interval(self) -> int | None:
         """poll-interval. Default: ``0``."""
     @property
-    def priority(self) -> str | None:
+    def priority(self) -> TacdbCustomdbPriority | None:
         """priority. Default: ``high``."""
     @property
     def upload_type(self) -> str | None:
@@ -14455,6 +20240,19 @@ class TacdbCustomdb(Object):
     def user(self) -> str | None:
         """user."""
 
+class TacdbCustomdbFileLinks(ObjectLinks):
+    """The state of each link of a ``ltm/tacdb/customdb-file``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def ca_file(self) -> Link[_sys.FileSslCert]:
+        """ca-file."""
+
 class TacdbCustomdbFile(Object):
     """ltm/tacdb/customdb-file.
 
@@ -14462,7 +20260,10 @@ class TacdbCustomdbFile(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> TacdbCustomdbFileLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def cache_path(self) -> str | None:
@@ -14486,7 +20287,7 @@ class TacdbCustomdbFile(Object):
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def revision(self) -> int | None:
@@ -14503,6 +20304,19 @@ class TacdbCustomdbFile(Object):
     @property
     def updated_by(self) -> str | None:
         """updated-by."""
+    @property
+    def ca_file(self) -> _sys.FileSslCert | None:
+        """ca-file."""
+    @property
+    def certificate_verification(self) -> bool | None:
+        """certificate-verification."""
+
+class TacdbLicenseddbLinks(ObjectLinks):
+    """The state of each link of a ``ltm/tacdb/licenseddb``."""
+
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class TacdbLicenseddb(Object):
     """ltm/tacdb/licenseddb.
@@ -14511,17 +20325,30 @@ class TacdbLicenseddb(Object):
     """
 
     @property
+    def links(self) -> TacdbLicenseddbLinks:
+        """Each link of the object with its state."""
+    @property
     def last_sync_datetime(self) -> str | None:
         """last-sync-datetime."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def poll_interval(self) -> str | None:
+    def poll_interval(self) -> int | None:
         """poll-interval. Default: ``0``."""
     @property
     def progress_status(self) -> str | None:
         """progress-status. Default: ``not-loaded``."""
+
+class TacdbLicenseddbFileLinks(ObjectLinks):
+    """The state of each link of a ``ltm/tacdb/licenseddb-file``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class TacdbLicenseddbFile(Object):
     """ltm/tacdb/licenseddb-file.
@@ -14530,7 +20357,10 @@ class TacdbLicenseddbFile(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> TacdbLicenseddbFileLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def cache_path(self) -> str | None:
@@ -14554,7 +20384,7 @@ class TacdbLicenseddbFile(Object):
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def revision(self) -> int | None:
@@ -14578,6 +20408,16 @@ class TacdbQuery(Object):
     Kind ``ltm/tacdb/query``. Access: refer.
     """
 
+class TrafficClassLinks(ObjectLinks):
+    """The state of each link of a ``ltm/traffic-class``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class TrafficClass(Object):
     """ltm/traffic-class.
 
@@ -14585,7 +20425,10 @@ class TrafficClass(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> TrafficClassLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def classification(self) -> str | None:
@@ -14594,35 +20437,97 @@ class TrafficClass(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination_address(self) -> str | None:
+    def destination_address(self) -> addresses.Address | None:
         """destination-address."""
     @property
-    def destination_mask(self) -> str | None:
+    def destination_mask(self) -> addresses.Address | None:
         """destination-mask."""
     @property
     def destination_port(self) -> int | None:
         """destination-port."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def protocol(self) -> str | None:
         """protocol."""
     @property
-    def source_address(self) -> str | None:
+    def source_address(self) -> addresses.Address | None:
         """source-address."""
     @property
-    def source_mask(self) -> str | None:
+    def source_mask(self) -> addresses.Address | None:
         """source-mask."""
     @property
     def source_port(self) -> int | None:
         """source-port."""
 
+class TrafficMatchingCriteriaLinks(ObjectLinks):
+    """The state of each link of a ``ltm/traffic-matching-criteria``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def destination_address_list(self) -> Link[_net.AddressList]:
+        """destination-address-list."""
+    @property
+    def destination_port_list(self) -> Link[_net.PortList]:
+        """destination-port-list."""
+    @property
+    def source_address_list(self) -> Link[_net.AddressList]:
+        """source-address-list."""
+    @property
+    def source_port_list(self) -> Link[_net.PortList]:
+        """source-port-list."""
+
 class TrafficMatchingCriteria(Object):
     """ltm/traffic-matching-criteria.
 
-    Kind ``ltm/traffic-matching-criteria``. Access: refer.
+    Kind ``ltm/traffic-matching-criteria``. Access: read.
     """
+
+    @property
+    def links(self) -> TrafficMatchingCriteriaLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def destination_address_inline(self) -> addresses.Network | None:
+        """destination-address-inline."""
+    @property
+    def destination_address_list(self) -> _net.AddressList | None:
+        """destination-address-list."""
+    @property
+    def destination_port_inline(self) -> str | None:
+        """destination-port-inline. Default: ``0``."""
+    @property
+    def destination_port_list(self) -> _net.PortList | None:
+        """destination-port-list."""
+    @property
+    def protocol(self) -> str | None:
+        """protocol. Default: ``any``."""
+    @property
+    def route_domain(self) -> str | None:
+        """route-domain. Default: ``any``."""
+    @property
+    def source_address_inline(self) -> addresses.Network | None:
+        """source-address-inline."""
+    @property
+    def source_address_list(self) -> _net.AddressList | None:
+        """source-address-list."""
+    @property
+    def source_port_inline(self) -> int | None:
+        """source-port-inline. Default: ``0``."""
+    @property
+    def source_port_list(self) -> _net.PortList | None:
+        """source-port-list."""
+    @property
+    def vlans(self) -> tuple[str, ...] | None:
+        """vlans."""
 
 class UrlcatCloudCache(Object):
     """ltm/urlcat-cloud-cache.
@@ -14652,6 +20557,12 @@ class VirtualMask(Word):
 
     ANY = "any"
     ANY6 = "any6"
+
+class VirtualMirror(Word):
+    """The words of ``Virtual.mirror``."""
+
+    ENABLED = "enabled"
+    DISABLED = "disabled"
 
 class VirtualRateLimitMode(Word):
     """The words of ``Virtual.rate_limit_mode``."""
@@ -14724,6 +20635,18 @@ class VirtualLinks(ObjectLinks):
         self,
     ) -> Link[_net.Vlan | _net.VlanGroup | _net.TunnelsTunnel]:
         """Transparent next hop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables Layer 3 address translation."""
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service. Application service that owns the object."""
+    @property
+    def bwc_policy(self) -> Link[_net.BwcPolicy]:
+        """bwc-policy. Bandwidth controller policy for inbound traffic."""
+    @property
+    def ip_intelligence_policy(self) -> Link[_security.IpIntelligencePolicy]:
+        """ip-intelligence-policy. Attached IP Intelligence policy."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition. Administrative partition indicated by this property."""
     @property
     def snat(self) -> Link[Snatpool]:
         """snat. Legacy SNAT automap setting. Use the source address translation group on supported builds."""
@@ -14825,7 +20748,7 @@ class Virtual(Object):
     def mask(self) -> VirtualMask | None:
         """Mask. Address mask for matching a network virtual destination."""
     @property
-    def mirror(self) -> bool | None:
+    def mirror(self) -> VirtualMirror | None:
         """Connection mirroring. Controls connection state mirroring to the standby member. Default: ``disabled``."""
     @property
     def nat64(self) -> bool | None:
@@ -14887,22 +20810,22 @@ class Virtual(Object):
     def reject(self) -> bool | None:
         """Reject. Rejects traffic addressed to this virtual. Default: ``false``. Only a replacement of the object changes it."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service. Application service that owns the object."""
     @property
-    def bwc_policy(self) -> str | None:
+    def bwc_policy(self) -> _net.BwcPolicy | None:
         """bwc-policy. Bandwidth controller policy for inbound traffic."""
     @property
     def disabled(self) -> bool | None:
         """disabled. Stops accepting new connections while allowing existing connections to finish. Default: ``true``."""
     @property
-    def ip_intelligence_policy(self) -> str | None:
+    def ip_intelligence_policy(self) -> _security.IpIntelligencePolicy | None:
         """ip-intelligence-policy. Attached IP Intelligence policy."""
     @property
     def mobile_app_tunnel(self) -> str | None:
         """mobile-app-tunnel. Deprecated since version 13.1. Default: ``disabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition. Administrative partition indicated by this property."""
     @property
     def snat(self) -> Snatpool | str | None:
@@ -14961,6 +20884,12 @@ class Virtual(Object):
     @property
     def traffic_classes(self) -> Links[TrafficClass]:
         """traffic-classes."""
+    @property
+    def creation_time(self) -> str | None:
+        """creation-time. The device sets it."""
+    @property
+    def last_modified_time(self) -> str | None:
+        """last-modified-time. The device sets it."""
     def _edit(self) -> VirtualEdit: ...
 
 class VirtualEdit(Edit):
@@ -15126,10 +21055,10 @@ class VirtualEdit(Edit):
     def mask(self, value: VirtualMask | str) -> None: ...
     def clear_mask(self) -> None: ...
     @property
-    def mirror(self) -> bool | None:
+    def mirror(self) -> VirtualMirror | None:
         """Connection mirroring. Controls connection state mirroring to the standby member. Default: ``disabled``."""
     @mirror.setter
-    def mirror(self, value: bool) -> None: ...
+    def mirror(self, value: VirtualMirror | str) -> None: ...
     def clear_mirror(self) -> None: ...
     @property
     def nat64(self) -> bool | None:
@@ -15280,13 +21209,15 @@ class VirtualEdit(Edit):
     def app_service(self) -> str | None:
         """app-service. Application service that owns the object."""
     @app_service.setter
-    def app_service(self, value: str) -> None: ...
+    def app_service(
+        self, value: _sys.ApplicationService | Key[_sys.ApplicationService] | str
+    ) -> None: ...
     def clear_app_service(self) -> None: ...
     @property
     def bwc_policy(self) -> str | None:
         """bwc-policy. Bandwidth controller policy for inbound traffic."""
     @bwc_policy.setter
-    def bwc_policy(self, value: str) -> None: ...
+    def bwc_policy(self, value: _net.BwcPolicy | Key[_net.BwcPolicy] | str) -> None: ...
     def clear_bwc_policy(self) -> None: ...
     @property
     def disabled(self) -> bool | None:
@@ -15298,7 +21229,12 @@ class VirtualEdit(Edit):
     def ip_intelligence_policy(self) -> str | None:
         """ip-intelligence-policy. Attached IP Intelligence policy."""
     @ip_intelligence_policy.setter
-    def ip_intelligence_policy(self, value: str) -> None: ...
+    def ip_intelligence_policy(
+        self,
+        value: _security.IpIntelligencePolicy
+        | Key[_security.IpIntelligencePolicy]
+        | str,
+    ) -> None: ...
     def clear_ip_intelligence_policy(self) -> None: ...
     @property
     def mobile_app_tunnel(self) -> str | None:
@@ -15310,7 +21246,9 @@ class VirtualEdit(Edit):
     def tm_partition(self) -> str | None:
         """tm-partition. Administrative partition indicated by this property."""
     @tm_partition.setter
-    def tm_partition(self, value: str) -> None: ...
+    def tm_partition(
+        self, value: _auth.Partition | Key[_auth.Partition] | str
+    ) -> None: ...
     def clear_tm_partition(self) -> None: ...
     @property
     def snat(self) -> str | None:
@@ -15419,9 +21357,42 @@ class VirtualEdit(Edit):
     ) -> None: ...
     def clear_traffic_classes(self) -> None: ...
 
+class VirtualAddressIcmpEcho(Word):
+    """The words of ``VirtualAddress.icmp_echo``."""
+
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+    SELECTIVE = "selective"
+    ALWAYS = "always"
+    ANY = "any"
+    ALL = "all"
+
+class VirtualAddressRouteAdvertisement(Word):
+    """The words of ``VirtualAddress.route_advertisement``."""
+
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+    SELECTIVE = "selective"
+    ALWAYS = "always"
+    ANY = "any"
+    ALL = "all"
+
+class VirtualAddressServerScope(Word):
+    """The words of ``VirtualAddress.server_scope``."""
+
+    ALL = "all"
+    ANY = "any"
+    NONE = "none"
+
 class VirtualAddressLinks(ObjectLinks):
     """The state of each link of a ``ltm/virtual-address``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
     @property
     def traffic_group(self) -> Link[_cm.TrafficGroup]:
         """traffic-group."""
@@ -15436,16 +21407,16 @@ class VirtualAddress(Object):
     def links(self) -> VirtualAddressLinks:
         """Each link of the object with its state."""
     @property
-    def address(self) -> str | None:
+    def address(self) -> addresses.Address | None:
         """address."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def arp(self) -> str | None:
+    def arp(self) -> bool | None:
         """arp. Default: ``enabled``."""
     @property
-    def auto_delete(self) -> str | None:
+    def auto_delete(self) -> bool | None:
         """auto-delete. Default: ``true``."""
     @property
     def connection_limit(self) -> int | None:
@@ -15454,31 +21425,31 @@ class VirtualAddress(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def enabled(self) -> str | None:
+    def enabled(self) -> bool | None:
         """enabled. Default: ``yes``."""
     @property
     def floating(self) -> str | None:
         """floating. Default: ``enabled``."""
     @property
-    def icmp_echo(self) -> str | None:
+    def icmp_echo(self) -> VirtualAddressIcmpEcho | None:
         """icmp-echo. Default: ``enabled``."""
     @property
     def inherited_traffic_group(self) -> str | None:
         """inherited-traffic-group."""
     @property
-    def mask(self) -> str | None:
+    def mask(self) -> addresses.Address | None:
         """mask."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def route_advertisement(self) -> str | None:
+    def route_advertisement(self) -> VirtualAddressRouteAdvertisement | None:
         """route-advertisement. Default: ``disabled``."""
     @property
-    def server_scope(self) -> str | None:
+    def server_scope(self) -> VirtualAddressServerScope | None:
         """server-scope. Default: ``any``."""
     @property
-    def spanning(self) -> str | None:
+    def spanning(self) -> bool | None:
         """spanning. Default: ``disabled``."""
     @property
     def traffic_group(self) -> _cm.TrafficGroup | None:
@@ -15487,6 +21458,28 @@ class VirtualAddress(Object):
     def unit(self) -> int | None:
         """unit. Default: ``1``."""
 
+class VirtualFwActiveLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-active``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def irule(self) -> Link[Rule]:
+        """irule."""
+    @property
+    def rule_list(self) -> Link[_security.FirewallRuleList]:
+        """rule-list."""
+    @property
+    def schedule(self) -> Link[_security.FirewallSchedule]:
+        """schedule."""
+    @property
+    def service_policy(self) -> Link[_net.ServicePolicy]:
+        """service-policy."""
+    @property
+    def virtual_server(self) -> Link[Virtual]:
+        """virtual-server."""
+
 class VirtualFwActive(Object):
     """ltm/virtual/fw-active.
 
@@ -15494,10 +21487,13 @@ class VirtualFwActive(Object):
     """
 
     @property
+    def links(self) -> VirtualFwActiveLinks:
+        """Each link of the object with its state."""
+    @property
     def action(self) -> str | None:
         """action. Default: ``none``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -15506,7 +21502,7 @@ class VirtualFwActive(Object):
     def ip_protocol(self) -> str | None:
         """ip-protocol."""
     @property
-    def irule(self) -> str | None:
+    def irule(self) -> Rule | None:
         """irule."""
     @property
     def irule_sample_rate(self) -> int | None:
@@ -15521,19 +21517,41 @@ class VirtualFwActive(Object):
     def place_before(self) -> str | None:
         """place-before."""
     @property
-    def rule_list(self) -> str | None:
+    def rule_list(self) -> _security.FirewallRuleList | None:
         """rule-list."""
     @property
-    def schedule(self) -> str | None:
+    def schedule(self) -> _security.FirewallSchedule | None:
         """schedule."""
     @property
-    def service_policy(self) -> str | None:
+    def service_policy(self) -> _net.ServicePolicy | None:
         """service-policy."""
     @property
     def status(self) -> str | None:
         """status. Default: ``enabled``."""
     @property
-    def virtual_server(self) -> str | None:
+    def virtual_server(self) -> Virtual | None:
+        """virtual-server."""
+
+class VirtualFwEnforcedPolicyRuleLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-enforced-policy-rules``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def irule(self) -> Link[Rule]:
+        """irule."""
+    @property
+    def rule_list(self) -> Link[_security.FirewallRuleList]:
+        """rule-list."""
+    @property
+    def schedule(self) -> Link[_security.FirewallSchedule]:
+        """schedule."""
+    @property
+    def service_policy(self) -> Link[_net.ServicePolicy]:
+        """service-policy."""
+    @property
+    def virtual_server(self) -> Link[Virtual]:
         """virtual-server."""
 
 class VirtualFwEnforcedPolicyRule(Object):
@@ -15543,10 +21561,13 @@ class VirtualFwEnforcedPolicyRule(Object):
     """
 
     @property
+    def links(self) -> VirtualFwEnforcedPolicyRuleLinks:
+        """Each link of the object with its state."""
+    @property
     def action(self) -> str | None:
         """action. Default: ``none``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -15555,7 +21576,7 @@ class VirtualFwEnforcedPolicyRule(Object):
     def ip_protocol(self) -> str | None:
         """ip-protocol."""
     @property
-    def irule(self) -> str | None:
+    def irule(self) -> Rule | None:
         """irule."""
     @property
     def irule_sample_rate(self) -> int | None:
@@ -15570,19 +21591,41 @@ class VirtualFwEnforcedPolicyRule(Object):
     def place_before(self) -> str | None:
         """place-before."""
     @property
-    def rule_list(self) -> str | None:
+    def rule_list(self) -> _security.FirewallRuleList | None:
         """rule-list."""
     @property
-    def schedule(self) -> str | None:
+    def schedule(self) -> _security.FirewallSchedule | None:
         """schedule."""
     @property
-    def service_policy(self) -> str | None:
+    def service_policy(self) -> _net.ServicePolicy | None:
         """service-policy."""
     @property
     def status(self) -> str | None:
         """status. Default: ``enabled``."""
     @property
-    def virtual_server(self) -> str | None:
+    def virtual_server(self) -> Virtual | None:
+        """virtual-server."""
+
+class VirtualFwStagedPolicyRuleLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-staged-policy-rules``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def irule(self) -> Link[Rule]:
+        """irule."""
+    @property
+    def rule_list(self) -> Link[_security.FirewallRuleList]:
+        """rule-list."""
+    @property
+    def schedule(self) -> Link[_security.FirewallSchedule]:
+        """schedule."""
+    @property
+    def service_policy(self) -> Link[_net.ServicePolicy]:
+        """service-policy."""
+    @property
+    def virtual_server(self) -> Link[Virtual]:
         """virtual-server."""
 
 class VirtualFwStagedPolicyRule(Object):
@@ -15592,10 +21635,13 @@ class VirtualFwStagedPolicyRule(Object):
     """
 
     @property
+    def links(self) -> VirtualFwStagedPolicyRuleLinks:
+        """Each link of the object with its state."""
+    @property
     def action(self) -> str | None:
         """action. Default: ``none``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -15604,7 +21650,7 @@ class VirtualFwStagedPolicyRule(Object):
     def ip_protocol(self) -> str | None:
         """ip-protocol."""
     @property
-    def irule(self) -> str | None:
+    def irule(self) -> Rule | None:
         """irule."""
     @property
     def irule_sample_rate(self) -> int | None:
@@ -15619,19 +21665,19 @@ class VirtualFwStagedPolicyRule(Object):
     def place_before(self) -> str | None:
         """place-before."""
     @property
-    def rule_list(self) -> str | None:
+    def rule_list(self) -> _security.FirewallRuleList | None:
         """rule-list."""
     @property
-    def schedule(self) -> str | None:
+    def schedule(self) -> _security.FirewallSchedule | None:
         """schedule."""
     @property
-    def service_policy(self) -> str | None:
+    def service_policy(self) -> _net.ServicePolicy | None:
         """service-policy."""
     @property
     def status(self) -> str | None:
         """status. Default: ``enabled``."""
     @property
-    def virtual_server(self) -> str | None:
+    def virtual_server(self) -> Virtual | None:
         """virtual-server."""
 
 class VirtualPolicy(Object):
@@ -15698,6 +21744,13 @@ class VirtualProfileEdit(Edit):
     ) -> None: ...
     def clear_context(self) -> None: ...
 
+class VirtualSecurityNatRuleLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/security-nat-rules``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class VirtualSecurityNatRule(Object):
     """ltm/virtual/security-nat-rules.
 
@@ -15705,7 +21758,10 @@ class VirtualSecurityNatRule(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> VirtualSecurityNatRuleLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -15728,37 +21784,66 @@ class VirtualSecurityNatRule(Object):
 
 __all__ = [
     "AlgLogProfile",
+    "AlgLogProfileLinks",
     "AuthCrldpServer",
+    "AuthCrldpServerLinks",
     "AuthKerberosDelegation",
+    "AuthKerberosDelegationLinks",
     "AuthLdap",
+    "AuthLdapLinks",
+    "AuthLdapScope",
+    "AuthLdapSsl",
     "AuthOcspResponder",
+    "AuthOcspResponderCertIdDigest",
+    "AuthOcspResponderLinks",
+    "AuthOcspResponderSignDigest",
     "AuthProfile",
     "AuthProfileLinks",
     "AuthRadius",
     "AuthRadiusLinks",
     "AuthRadiusServer",
+    "AuthRadiusServerLinks",
+    "AuthRadiusServiceType",
     "AuthSslCcLdap",
+    "AuthSslCcLdapLinks",
+    "AuthSslCcLdapSearchType",
     "AuthSslCrldp",
     "AuthSslCrldpLinks",
     "AuthSslOcsp",
     "AuthSslOcspLinks",
     "AuthTacacs",
+    "AuthTacacsAccounting",
+    "AuthTacacsAuthentication",
+    "AuthTacacsLinks",
     "CipherGroup",
     "CipherGroupEdit",
     "CipherGroupLinks",
     "CipherGroupOrdering",
     "CipherRule",
     "CipherRuleEdit",
+    "CipherRuleLinks",
     "ClassificationApplication",
     "ClassificationApplicationLinks",
     "ClassificationAutoUpdateSettings",
+    "ClassificationAutoUpdateSettingsAutoUpdateInterval",
     "ClassificationAutoUpdateStatus",
     "ClassificationCategory",
+    "ClassificationCategoryLinks",
     "ClassificationCe",
+    "ClassificationCeAllowReclassification",
+    "ClassificationCeAnalyzeDns",
+    "ClassificationCeAnalyzeSslServerside",
+    "ClassificationCeCacheResults",
+    "ClassificationCeFlowBundling",
     "ClassificationCeLinks",
     "ClassificationSignatureDefinition",
+    "ClassificationSignatureDefinitionLinks",
+    "ClassificationSignatureDefinitionProgressStatus",
     "ClassificationSignatureUpdateSchedule",
+    "ClassificationSignatureUpdateScheduleAutoUpdateInterval",
+    "ClassificationSignatureUpdateScheduleLinks",
     "ClassificationSignatureVersion",
+    "ClassificationSignatureVersionLinks",
     "ClassificationSignatures",
     "ClassificationStatsApplication",
     "ClassificationStatsUrlCategory",
@@ -15768,324 +21853,674 @@ __all__ = [
     "ClassificationUrlCatPolicy",
     "ClassificationUrlCatPolicyLinks",
     "ClassificationUrlCategory",
+    "ClassificationUrlCategoryLinks",
     "ClassificationUrldbFeedList",
+    "ClassificationUrldbFeedListLinks",
     "ClassificationUrldbFile",
+    "ClassificationUrldbFileLinks",
     "ClientsslOcspStaplingResponses",
+    "ClientsslOcspStaplingResponsesLinks",
     "ClientsslProxyCachedCerts",
+    "ClientsslProxyCachedCertsLinks",
     "DataGroupExternal",
     "DataGroupExternalEdit",
     "DataGroupExternalLinks",
+    "DataGroupExternalType",
     "DataGroupInternal",
+    "DataGroupInternalLinks",
     "DataGroupInternalRecord",
     "DefaultNodeMonitor",
     "DnsAnalyticsGlobalSettings",
     "DnsCacheGlobalSettings",
     "DnsCacheRecordsAll",
     "DnsCacheRecordsKey",
+    "DnsCacheRecordsKeyLinks",
     "DnsCacheRecordsMsg",
+    "DnsCacheRecordsMsgLinks",
     "DnsCacheRecordsNameserver",
+    "DnsCacheRecordsNameserverLinks",
     "DnsCacheRecordsRrset",
+    "DnsCacheRecordsRrsetLinks",
     "DnsCacheResolver",
+    "DnsCacheResolverLinks",
+    "DnsCacheResolverRrsetRotate",
     "DnsCacheTransparent",
+    "DnsCacheTransparentLinks",
+    "DnsCacheTransparentRrsetRotate",
     "DnsCacheValidatingResolver",
+    "DnsCacheValidatingResolverLinks",
+    "DnsCacheValidatingResolverRrsetRotate",
     "DnsDnsExpressDb",
     "DnsDnssecKey",
+    "DnsDnssecKeyAlgorithm",
+    "DnsDnssecKeyKeyType",
+    "DnsDnssecKeyLinks",
+    "DnsDnssecKeyUseFips",
     "DnsDnssecZone",
+    "DnsDnssecZoneDsAlgorithm",
+    "DnsDnssecZoneDsAlgorithms",
     "DnsDnssecZoneExternalDelegation",
     "DnsDnssecZoneLinks",
     "DnsHpkeKey",
+    "DnsHpkeKeyLinks",
     "DnsHpkeProfile",
+    "DnsHpkeProfileLinks",
     "DnsNameserver",
+    "DnsNameserverLinks",
     "DnsTsigKey",
+    "DnsTsigKeyAlgorithm",
+    "DnsTsigKeyLinks",
     "DnsZone",
+    "DnsZoneDnsExpressNotifyAction",
     "DnsZoneLinks",
     "EvictionPolicy",
+    "EvictionPolicyLinks",
     "GlobalSettingsConnection",
     "GlobalSettingsConnectionLinks",
     "GlobalSettingsGeneral",
+    "GlobalSettingsGeneralShareSingleMac",
     "GlobalSettingsRule",
     "GlobalSettingsTrafficControl",
     "HtmlRuleCommentRaiseEvent",
+    "HtmlRuleCommentRaiseEventLinks",
     "HtmlRuleCommentRemove",
+    "HtmlRuleCommentRemoveLinks",
     "HtmlRuleTagAppendHtml",
+    "HtmlRuleTagAppendHtmlLinks",
     "HtmlRuleTagPrependHtml",
+    "HtmlRuleTagPrependHtmlLinks",
     "HtmlRuleTagRaiseEvent",
+    "HtmlRuleTagRaiseEventLinks",
     "HtmlRuleTagRemove",
     "HtmlRuleTagRemoveAttribute",
+    "HtmlRuleTagRemoveAttributeLinks",
+    "HtmlRuleTagRemoveLinks",
     "Ifile",
+    "IfileLinks",
     "IruleCmd",
     "IruleEvent",
     "IruleManIndex",
     "IruleNs",
     "LsnLogProfile",
+    "LsnLogProfileLinks",
     "LsnPool",
+    "LsnPoolInboundConnections",
     "LsnPoolLinks",
+    "LsnPoolMode",
     "Ltm",
     "MessageRoutingDiameterPeer",
+    "MessageRoutingDiameterPeerConnectionMode",
+    "MessageRoutingDiameterPeerLinks",
     "MessageRoutingDiameterPmbrStatsRouter",
     "MessageRoutingDiameterPmbrStatsSession",
     "MessageRoutingDiameterProfileRouter",
     "MessageRoutingDiameterProfileRouterLinks",
     "MessageRoutingDiameterProfileSession",
+    "MessageRoutingDiameterProfileSessionDisconnectPeerAction",
+    "MessageRoutingDiameterProfileSessionHostIpAddress",
+    "MessageRoutingDiameterProfileSessionLinks",
+    "MessageRoutingDiameterProfileSessionPersistType",
+    "MessageRoutingDiameterProfileSessionRetransmissionAction",
     "MessageRoutingDiameterRoute",
+    "MessageRoutingDiameterRouteLinks",
+    "MessageRoutingDiameterRoutePeerSelectionMode",
     "MessageRoutingDiameterTransportConfig",
+    "MessageRoutingDiameterTransportConfigLinks",
     "MessageRoutingDiameterTransportConfigProfile",
+    "MessageRoutingDiameterTransportConfigProfileContext",
+    "MessageRoutingDiameterTransportConfigSourcePortMode",
     "MessageRoutingGenericPeer",
+    "MessageRoutingGenericPeerConnectionMode",
+    "MessageRoutingGenericPeerLinks",
     "MessageRoutingGenericPmbrStatsProtocol",
     "MessageRoutingGenericPmbrStatsRouter",
     "MessageRoutingGenericProtocol",
+    "MessageRoutingGenericProtocolLinks",
     "MessageRoutingGenericRoute",
+    "MessageRoutingGenericRouteLinks",
+    "MessageRoutingGenericRoutePeerSelectionMode",
     "MessageRoutingGenericRouter",
     "MessageRoutingGenericRouterLinks",
     "MessageRoutingGenericTransportConfig",
+    "MessageRoutingGenericTransportConfigLinks",
     "MessageRoutingGenericTransportConfigProfile",
+    "MessageRoutingGenericTransportConfigProfileContext",
+    "MessageRoutingGenericTransportConfigSourcePortMode",
     "MessageRoutingMqttPeer",
+    "MessageRoutingMqttPeerLinks",
     "MessageRoutingMqttPmbrStatsRouter",
     "MessageRoutingMqttPmbrStatsSession",
     "MessageRoutingMqttProfileRouter",
     "MessageRoutingMqttProfileRouterLinks",
     "MessageRoutingMqttProfileSession",
+    "MessageRoutingMqttProfileSessionLinks",
     "MessageRoutingMqttRoute",
+    "MessageRoutingMqttRouteLinks",
     "MessageRoutingMqttTransportConfig",
+    "MessageRoutingMqttTransportConfigLinks",
     "MessageRoutingMqttTransportConfigProfile",
+    "MessageRoutingMqttTransportConfigProfileContext",
+    "MessageRoutingMqttTransportConfigSourcePortMode",
     "MessageRoutingSipPeer",
+    "MessageRoutingSipPeerConnectionMode",
+    "MessageRoutingSipPeerLinks",
     "MessageRoutingSipPmbrStatsRouter",
     "MessageRoutingSipPmbrStatsSession",
     "MessageRoutingSipProfileRouter",
     "MessageRoutingSipProfileRouterLinks",
+    "MessageRoutingSipProfileRouterOperationMode",
     "MessageRoutingSipProfileSession",
+    "MessageRoutingSipProfileSessionHonorRouteMode",
     "MessageRoutingSipProfileSessionLinks",
+    "MessageRoutingSipProfileSessionLoopDetectionMode",
+    "MessageRoutingSipProfileSessionRecordRouteMode",
     "MessageRoutingSipRoute",
+    "MessageRoutingSipRouteLinks",
+    "MessageRoutingSipRoutePeerSelectionMode",
     "MessageRoutingSipTransportConfig",
+    "MessageRoutingSipTransportConfigLinks",
     "MessageRoutingSipTransportConfigProfile",
+    "MessageRoutingSipTransportConfigProfileContext",
+    "MessageRoutingSipTransportConfigSourcePortMode",
     "MonitorArp",
+    "MonitorArpAdaptiveDivergenceType",
+    "MonitorArpLinks",
     "MonitorDiameter",
+    "MonitorDiameterLinks",
+    "MonitorDiameterMode",
     "MonitorDns",
+    "MonitorDnsAcceptRcode",
+    "MonitorDnsAdaptiveDivergenceType",
+    "MonitorDnsAnswerContains",
+    "MonitorDnsLinks",
+    "MonitorDnsQtype",
     "MonitorExternal",
+    "MonitorExternalLinks",
     "MonitorFirepass",
+    "MonitorFirepassLinks",
     "MonitorFtp",
+    "MonitorFtpLinks",
     "MonitorGatewayIcmp",
+    "MonitorGatewayIcmpAdaptiveDivergenceType",
+    "MonitorGatewayIcmpLinks",
     "MonitorHttp",
     "MonitorHttp2",
+    "MonitorHttp2AdaptiveDivergenceType",
+    "MonitorHttp2Links",
+    "MonitorHttpAdaptiveDivergenceType",
+    "MonitorHttpLinks",
     "MonitorHttps",
+    "MonitorHttpsAdaptiveDivergenceType",
+    "MonitorHttpsLinks",
     "MonitorIcmp",
+    "MonitorIcmpAdaptiveDivergenceType",
+    "MonitorIcmpLinks",
     "MonitorImap",
+    "MonitorImapLinks",
     "MonitorInband",
+    "MonitorInbandLinks",
     "MonitorLdap",
+    "MonitorLdapLinks",
+    "MonitorLdapSecurity",
     "MonitorModuleScore",
+    "MonitorModuleScoreLinks",
     "MonitorMqtt",
+    "MonitorMqttLinks",
     "MonitorMssql",
+    "MonitorMssqlLinks",
     "MonitorMysql",
+    "MonitorMysqlLinks",
     "MonitorNntp",
+    "MonitorNntpLinks",
     "MonitorNone",
+    "MonitorNoneLinks",
     "MonitorOracle",
+    "MonitorOracleLinks",
     "MonitorPop3",
+    "MonitorPop3Links",
     "MonitorPostgresql",
+    "MonitorPostgresqlLinks",
     "MonitorRadius",
     "MonitorRadiusAccounting",
+    "MonitorRadiusAccountingLinks",
+    "MonitorRadiusLinks",
     "MonitorRealServer",
+    "MonitorRealServerLinks",
     "MonitorRpc",
+    "MonitorRpcLinks",
+    "MonitorRpcMode",
     "MonitorSasp",
+    "MonitorSaspLinks",
+    "MonitorSaspMode",
+    "MonitorSaspProtocol",
     "MonitorScripted",
+    "MonitorScriptedLinks",
     "MonitorSip",
+    "MonitorSipFilter",
+    "MonitorSipFilterNeg",
+    "MonitorSipLinks",
+    "MonitorSipMode",
     "MonitorSmb",
+    "MonitorSmbLinks",
     "MonitorSmtp",
+    "MonitorSmtpLinks",
     "MonitorSnmpDca",
+    "MonitorSnmpDcaAgentType",
     "MonitorSnmpDcaBase",
+    "MonitorSnmpDcaBaseLinks",
+    "MonitorSnmpDcaLinks",
     "MonitorSoap",
+    "MonitorSoapLinks",
+    "MonitorSoapParameterType",
+    "MonitorSoapProtocol",
+    "MonitorSoapReturnType",
     "MonitorTcp",
+    "MonitorTcpAdaptiveDivergenceType",
     "MonitorTcpEcho",
+    "MonitorTcpEchoAdaptiveDivergenceType",
+    "MonitorTcpEchoLinks",
     "MonitorTcpHalfOpen",
+    "MonitorTcpHalfOpenLinks",
+    "MonitorTcpLinks",
     "MonitorUdp",
+    "MonitorUdpAdaptiveDivergenceType",
+    "MonitorUdpLinks",
     "MonitorVirtualLocation",
+    "MonitorVirtualLocationLinks",
     "MonitorWap",
+    "MonitorWapLinks",
     "MonitorWmi",
+    "MonitorWmiLinks",
     "Nat",
+    "NatAutoLasthop",
     "NatLinks",
     "NatStats",
     "Node",
     "NodeEdit",
     "NodeFqdnAddressFamily",
+    "NodeLinks",
+    "NodeSession",
+    "NodeState",
     "PersistenceCookie",
+    "PersistenceCookieCookieEncryption",
+    "PersistenceCookieLinks",
+    "PersistenceCookieMethod",
     "PersistenceDestAddr",
+    "PersistenceDestAddrHashAlgorithm",
+    "PersistenceDestAddrLinks",
     "PersistenceGlobalSettings",
+    "PersistenceGlobalSettingsDestAddrLimitMode",
+    "PersistenceGlobalSettingsLinks",
     "PersistenceHash",
+    "PersistenceHashHashAlgorithm",
+    "PersistenceHashLinks",
     "PersistenceHost",
+    "PersistenceHostLinks",
     "PersistenceMcp",
+    "PersistenceMcpLinks",
     "PersistenceMsrdp",
+    "PersistenceMsrdpLinks",
     "PersistencePersistRecords",
+    "PersistencePersistRecordsLinks",
     "PersistenceSip",
+    "PersistenceSipLinks",
+    "PersistenceSipSipInfo",
     "PersistenceSourceAddr",
+    "PersistenceSourceAddrHashAlgorithm",
+    "PersistenceSourceAddrLinks",
     "PersistenceSsl",
+    "PersistenceSslLinks",
     "PersistenceUniversal",
+    "PersistenceUniversalLinks",
+    "PersistenceUniversalMethod",
     "Policy",
     "PolicyLinks",
     "PolicyRule",
     "PolicyRuleAction",
+    "PolicyRuleActionLinks",
     "PolicyRuleCondition",
+    "PolicyRuleConditionLinks",
+    "PolicyRuleLinks",
     "PolicyStrategy",
+    "PolicyStrategyLinks",
     "PolicyStrategyOperand",
+    "PolicyStrategyOperandLinks",
     "Pool",
     "PoolEdit",
     "PoolLinks",
+    "PoolLoadBalancingMode",
     "PoolMember",
     "PoolMemberEdit",
     "PoolMemberLinks",
+    "PoolMemberSession",
+    "PoolMemberState",
     "PoolMinUpMembersAction",
     "PoolServiceDownAction",
     "ProfileAimcp",
+    "ProfileAimcpLinks",
     "ProfileAnalytics",
     "ProfileAnalyticsAlert",
+    "ProfileAnalyticsAlertGranularity",
+    "ProfileAnalyticsAlertLinks",
+    "ProfileAnalyticsAlertMetric",
+    "ProfileAnalyticsAlertThresholdRelation",
+    "ProfileAnalyticsLinks",
+    "ProfileAnalyticsSessionCookieSecurity",
     "ProfileAnalyticsTrafficCapture",
+    "ProfileAnalyticsTrafficCaptureCapturedProtocols",
+    "ProfileAnalyticsTrafficCaptureDosActivity",
+    "ProfileAnalyticsTrafficCaptureLinks",
+    "ProfileAnalyticsTrafficCaptureRequestCapturedParts",
+    "ProfileAnalyticsTrafficCaptureRequestContentFilterSearchPart",
+    "ProfileAnalyticsTrafficCaptureResponseCapturedParts",
+    "ProfileAnalyticsTrafficCaptureResponseContentFilterSearchPart",
+    "ProfileAnalyticsTrafficCaptureUrlFilterType",
     "ProfileCertificateAuthority",
+    "ProfileCertificateAuthorityLinks",
     "ProfileClassification",
+    "ProfileClassificationAppDetection",
+    "ProfileClassificationIruleEvent",
     "ProfileClassificationLinks",
+    "ProfileClassificationUrlcat",
     "ProfileClientLdap",
+    "ProfileClientLdapActivationMode",
+    "ProfileClientLdapLinks",
     "ProfileClientSsl",
     "ProfileClientSslAuthenticate",
+    "ProfileClientSslC3dDropUnknownOcspStatus",
     "ProfileClientSslCertKeyChain",
     "ProfileClientSslCertKeyChainEdit",
     "ProfileClientSslCertKeyChainLinks",
+    "ProfileClientSslData0rtt",
     "ProfileClientSslEdit",
     "ProfileClientSslForwardProxyBypassDefaultAction",
     "ProfileClientSslLinks",
+    "ProfileClientSslLogSslC3dEvents",
+    "ProfileClientSslLogSslClientAuthenticationEvents",
+    "ProfileClientSslLogSslForwardProxyEvents",
+    "ProfileClientSslLogSslHandshakeEvents",
     "ProfileClientSslPeerCertMode",
     "ProfileClientSslSecureRenegotiation",
+    "ProfileClientSslSslSignHash",
     "ProfileConnector",
+    "ProfileConnectorLinks",
+    "ProfileConnectorServiceDownAction",
     "ProfileDhcpv4",
     "ProfileDhcpv4Links",
+    "ProfileDhcpv4Mode",
+    "ProfileDhcpv4TtlDecValue",
     "ProfileDhcpv6",
     "ProfileDhcpv6Links",
+    "ProfileDhcpv6Mode",
     "ProfileDiameter",
+    "ProfileDiameterLinks",
     "ProfileDns",
+    "ProfileDnsDns64",
+    "ProfileDnsDns64AdditionalSectionRewrite",
+    "ProfileDnsLinks",
     "ProfileDnsLogging",
+    "ProfileDnsLoggingLinks",
+    "ProfileDnsRapidResponseLastAction",
+    "ProfileDnsUnhandledQueryAction",
     "ProfileDohProxy",
+    "ProfileDohProxyLinks",
     "ProfileDohServer",
+    "ProfileDohServerLinks",
     "ProfileFasthttp",
+    "ProfileFasthttpLinks",
+    "ProfileFasthttpUncleanShutdown",
     "ProfileFastl4",
     "ProfileFastl4Edit",
+    "ProfileFastl4IpDfMode",
+    "ProfileFastl4IpTtlMode",
     "ProfileFastl4Links",
+    "ProfileFastl4OtherPvaOffloadDirection",
+    "ProfileFastl4OtherPvaWhentoOffload",
+    "ProfileFastl4PvaAcceleration",
+    "ProfileFastl4PvaOffloadDynamicPriority",
+    "ProfileFastl4PvaOffloadInitialPriority",
+    "ProfileFastl4PvaOffloadState",
+    "ProfileFastl4SynCookieDsrFlowResetBy",
+    "ProfileFastl4TcpGenerateIsn",
+    "ProfileFastl4TcpPvaOffloadDirection",
+    "ProfileFastl4TcpPvaWhentoOffload",
+    "ProfileFastl4TcpTimestampMode",
+    "ProfileFastl4TcpWscaleMode",
+    "ProfileFastl4TimeoutRecovery",
     "ProfileFix",
+    "ProfileFixLinks",
     "ProfileFtp",
+    "ProfileFtpFtpsMode",
+    "ProfileFtpLinks",
     "ProfileGeoredundancy",
+    "ProfileGeoredundancyLinks",
     "ProfileGtp",
+    "ProfileGtpLinks",
     "ProfileHtml",
     "ProfileHtmlLinks",
     "ProfileHttp",
     "ProfileHttp2",
     "ProfileHttp2ActivationModes",
     "ProfileHttp2Edit",
+    "ProfileHttp2Links",
     "ProfileHttp3",
+    "ProfileHttp3Links",
     "ProfileHttpCompression",
     "ProfileHttpCompressionEdit",
     "ProfileHttpCompressionLinks",
+    "ProfileHttpCompressionMethodPrefer",
     "ProfileHttpEdit",
+    "ProfileHttpLinks",
     "ProfileHttpProxyConnect",
+    "ProfileHttpProxyConnectLinks",
+    "ProfileHttpProxyType",
+    "ProfileHttpRedirectRewrite",
+    "ProfileHttpViaRequest",
+    "ProfileHttpViaResponse",
     "ProfileHttprouter",
+    "ProfileHttprouterLinks",
     "ProfileIcap",
+    "ProfileIcapLinks",
     "ProfileIiop",
+    "ProfileIiopLinks",
     "ProfileIlx",
+    "ProfileIlxLinks",
     "ProfileImap",
+    "ProfileImapActivationMode",
+    "ProfileImapLinks",
     "ProfileIpother",
+    "ProfileIpotherLinks",
     "ProfileIpsecalg",
+    "ProfileIpsecalgLinks",
     "ProfileJson",
+    "ProfileJsonLinks",
     "ProfileMapT",
+    "ProfileMapTLinks",
     "ProfileMblb",
+    "ProfileMblbLinks",
     "ProfileMqtt",
+    "ProfileMqttLinks",
     "ProfileMrRatelimit",
     "ProfileMrRatelimitAction",
+    "ProfileMrRatelimitActionLinks",
+    "ProfileMrRatelimitActionPriority1",
+    "ProfileMrRatelimitActionPriority2",
+    "ProfileMrRatelimitActionPriority3",
+    "ProfileMrRatelimitActionPriority4",
+    "ProfileMrRatelimitLinks",
     "ProfileMssql",
+    "ProfileMssqlLinks",
     "ProfileNatStats",
     "ProfileNetflow",
+    "ProfileNetflowLinks",
     "ProfileNtlm",
+    "ProfileNtlmLinks",
     "ProfileOcsp",
+    "ProfileOcspLinks",
     "ProfileOcspStaplingParams",
+    "ProfileOcspStaplingParamsLinks",
     "ProfileOneConnect",
     "ProfileOneConnectEdit",
+    "ProfileOneConnectLimitType",
+    "ProfileOneConnectLinks",
     "ProfilePcp",
+    "ProfilePcpLinks",
     "ProfilePop3",
+    "ProfilePop3ActivationMode",
+    "ProfilePop3Links",
     "ProfilePptp",
+    "ProfilePptpLinks",
     "ProfileQoe",
+    "ProfileQoeLinks",
     "ProfileQuic",
+    "ProfileQuicLinks",
     "ProfileRadius",
     "ProfileRadiusLinks",
     "ProfileRamcache",
     "ProfileRequestAdapt",
+    "ProfileRequestAdaptLinks",
+    "ProfileRequestAdaptServiceDownAction",
     "ProfileRequestLog",
+    "ProfileRequestLogLinks",
     "ProfileResponseAdapt",
+    "ProfileResponseAdaptLinks",
+    "ProfileResponseAdaptServiceDownAction",
     "ProfileRewrite",
+    "ProfileRewriteClientCachingType",
     "ProfileRewriteLinks",
+    "ProfileRewriteRewriteMode",
     "ProfileRewriteUriRule",
+    "ProfileRewriteUriRuleType",
     "ProfileRtsp",
+    "ProfileRtspLinks",
+    "ProfileRtspProxy",
     "ProfileSctp",
     "ProfileSctpLinks",
     "ProfileServerLdap",
+    "ProfileServerLdapActivationMode",
+    "ProfileServerLdapLinks",
+    "ProfileServerLdapSsActivationMode",
     "ProfileServerSsl",
     "ProfileServerSslAuthenticate",
     "ProfileServerSslEdit",
     "ProfileServerSslExpireCertResponseControl",
     "ProfileServerSslLinks",
     "ProfileServerSslPeerCertMode",
+    "ProfileServerSslSecureRenegotiation",
+    "ProfileServerSslSslSignHash",
     "ProfileServerSslUntrustedCertResponseControl",
     "ProfileService",
+    "ProfileServiceLinks",
     "ProfileSip",
+    "ProfileSipLinks",
+    "ProfileSipRtpProxyStyle",
     "ProfileSmtp",
+    "ProfileSmtpLinks",
     "ProfileSmtps",
+    "ProfileSmtpsActivationMode",
+    "ProfileSmtpsLinks",
     "ProfileSocks",
+    "ProfileSocksDefaultConnectHandling",
     "ProfileSocksLinks",
     "ProfileSocksProtocolVersions",
     "ProfileSplitsessionclient",
+    "ProfileSplitsessionclientLinks",
     "ProfileSplitsessionserver",
+    "ProfileSplitsessionserverLinks",
     "ProfileSse",
+    "ProfileSseLinks",
     "ProfileStatistics",
+    "ProfileStatisticsLinks",
     "ProfileStream",
+    "ProfileStreamChunking",
     "ProfileStreamEdit",
+    "ProfileStreamLinks",
     "ProfileTcp",
     "ProfileTcpAnalytics",
+    "ProfileTcpAnalyticsLinks",
+    "ProfileTcpCongestionControl",
     "ProfileTcpEdit",
+    "ProfileTcpIpTtlMode",
     "ProfileTcpLinks",
+    "ProfileTcpMptcp",
+    "ProfileTcpMptcpFallback",
+    "ProfileTcpNagle",
+    "ProfileTcpPushFlag",
     "ProfileTdr",
     "ProfileTdrFilter",
+    "ProfileTdrFilterLinks",
+    "ProfileTdrFilterMessageType",
+    "ProfileTdrFilterTrafficDirection",
     "ProfileTdrLinks",
     "ProfileTftp",
+    "ProfileTftpLinks",
     "ProfileTrafficAcceleration",
+    "ProfileTrafficAccelerationLinks",
     "ProfileUdp",
     "ProfileUdpEdit",
+    "ProfileUdpIpDfMode",
+    "ProfileUdpIpTtlMode",
     "ProfileUdpLinks",
     "ProfileWaCache",
     "ProfileWebAcceleration",
+    "ProfileWebAccelerationCacheClientCacheControlMode",
     "ProfileWebAccelerationEdit",
     "ProfileWebAccelerationLinks",
     "ProfileWebSecurity",
+    "ProfileWebSecurityLinks",
     "ProfileWebsocket",
+    "ProfileWebsocketCompressMode",
+    "ProfileWebsocketLinks",
+    "ProfileWebsocketMasking",
     "ProfileXml",
+    "ProfileXmlLinks",
     "Rule",
     "RuleEdit",
+    "RuleLinks",
     "RuleProfiler",
+    "RuleProfilerLinks",
     "Snat",
+    "SnatAutoLasthop",
     "SnatLinks",
+    "SnatMirror",
+    "SnatSourcePort",
     "SnatTranslation",
+    "SnatTranslationLinks",
     "Snatpool",
     "SnatpoolLinks",
     "TacdbCustomdb",
     "TacdbCustomdbFile",
+    "TacdbCustomdbFileLinks",
+    "TacdbCustomdbLinks",
+    "TacdbCustomdbPriority",
     "TacdbLicenseddb",
     "TacdbLicenseddbFile",
+    "TacdbLicenseddbFileLinks",
+    "TacdbLicenseddbLinks",
     "TacdbQuery",
     "TrafficClass",
+    "TrafficClassLinks",
     "TrafficMatchingCriteria",
+    "TrafficMatchingCriteriaLinks",
     "UrlcatCloudCache",
     "UrlcatQuery",
     "Virtual",
     "VirtualAddress",
+    "VirtualAddressIcmpEcho",
     "VirtualAddressLinks",
+    "VirtualAddressRouteAdvertisement",
+    "VirtualAddressServerScope",
     "VirtualAutoLasthop",
     "VirtualEdit",
     "VirtualFwActive",
+    "VirtualFwActiveLinks",
     "VirtualFwEnforcedPolicyRule",
+    "VirtualFwEnforcedPolicyRuleLinks",
     "VirtualFwStagedPolicyRule",
+    "VirtualFwStagedPolicyRuleLinks",
     "VirtualLinks",
     "VirtualMask",
+    "VirtualMirror",
     "VirtualPolicy",
     "VirtualPolicyEdit",
     "VirtualProfile",
@@ -16094,6 +22529,7 @@ __all__ = [
     "VirtualProfileLinks",
     "VirtualRateLimitMode",
     "VirtualSecurityNatRule",
+    "VirtualSecurityNatRuleLinks",
     "VirtualServiceDownImmediateAction",
     "VirtualSourcePort",
 ]

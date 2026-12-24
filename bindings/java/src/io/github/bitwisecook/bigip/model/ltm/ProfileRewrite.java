@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
 import java.util.Optional;
@@ -41,12 +42,25 @@ public final class ProfileRewrite extends TypedObject implements Named<ProfileRe
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -67,8 +81,8 @@ public final class ProfileRewrite extends TypedObject implements Named<ProfileRe
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> clientCachingType() {
-        return readText("client-caching-type");
+    public Optional<ClientCachingType> clientCachingType() {
+        return readWord("client-caching-type", ClientCachingType.values());
     }
 
     /**
@@ -118,12 +132,23 @@ public final class ProfileRewrite extends TypedObject implements Named<ProfileRe
     /**
      * java-crl.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> javaCrl() {
-        return readText("java-crl");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslCrl> javaCrl() {
+        return javaCrlLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #javaCrl}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslCrl>> javaCrlLink() {
+        return readLink("java-crl", io.github.bitwisecook.bigip.model.sys.FileSslCrl.class);
     }
 
     /**
@@ -199,19 +224,30 @@ public final class ProfileRewrite extends TypedObject implements Named<ProfileRe
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> locationSpecific() {
-        return readText("location-specific");
+    public Optional<Boolean> locationSpecific() {
+        return readFlag("location-specific");
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -232,8 +268,8 @@ public final class ProfileRewrite extends TypedObject implements Named<ProfileRe
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> rewriteMode() {
-        return readText("rewrite-mode");
+    public Optional<RewriteMode> rewriteMode() {
+        return readWord("rewrite-mode", RewriteMode.values());
     }
 
     /**
@@ -243,8 +279,8 @@ public final class ProfileRewrite extends TypedObject implements Named<ProfileRe
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> splitTunneling() {
-        return readText("split-tunneling");
+    public Optional<Boolean> splitTunneling() {
+        return readFlag("split-tunneling");
     }
 
     /**
@@ -256,5 +292,51 @@ public final class ProfileRewrite extends TypedObject implements Named<ProfileRe
      */
     public Optional<String> uriRules() {
         return readText("uri-rules");
+    }
+
+    /** The words of <code>client-caching-type</code>. */
+    public enum ClientCachingType implements Word {
+        /** <code>cache-all</code>. */
+        CACHE_ALL("cache-all"),
+        /** <code>cache-css-js</code>. */
+        CACHE_CSS_JS("cache-css-js"),
+        /** <code>cache-img-css-js</code>. */
+        CACHE_IMG_CSS_JS("cache-img-css-js"),
+        /** <code>no-cache</code>. */
+        NO_CACHE("no-cache"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ClientCachingType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>rewrite-mode</code>. */
+    public enum RewriteMode implements Word {
+        /** <code>portal</code>. */
+        PORTAL("portal"),
+        /** <code>uri-translation</code>. */
+        URI_TRANSLATION("uri-translation"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        RewriteMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

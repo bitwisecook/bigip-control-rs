@@ -8,10 +8,16 @@ package io.github.bitwisecook.bigip.model.wam;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * wam/policy/nodes.
@@ -100,5 +106,1823 @@ public final class PolicyNodes extends TypedObject implements Named<PolicyNodes>
      */
     public Optional<String> variation() {
         return readText("variation");
+    }
+
+    /**
+     * always-proxy.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> alwaysProxy() {
+        return readFlag("always-proxy");
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * arg-alias.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> argAlias() {
+        return readText("arg-alias");
+    }
+
+    /**
+     * arg-direction.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ArgDirection> argDirection() {
+        return readWord("arg-direction", ArgDirection.values());
+    }
+
+    /**
+     * arg-name.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> argName() {
+        return readText("arg-name");
+    }
+
+    /**
+     * arg-ordinal.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> argOrdinal() {
+        return readText("arg-ordinal");
+    }
+
+    /**
+     * assembly-compression.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<AssemblyCompression>> assemblyCompression() {
+        return readOpenWord("assembly-compression", AssemblyCompression.values());
+    }
+
+    /**
+     * assembly-compression-ows.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<AssemblyCompressionOws>> assemblyCompressionOws() {
+        return readOpenWord("assembly-compression-ows", AssemblyCompressionOws.values());
+    }
+
+    /**
+     * assembly-concatenation.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<AssemblyConcatenation>> assemblyConcatenation() {
+        return readOpenWord("assembly-concatenation", AssemblyConcatenation.values());
+    }
+
+    /**
+     * assembly-concatenation-sets.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> assemblyConcatenationSets() {
+        return readText("assembly-concatenation-sets");
+    }
+
+    /**
+     * assembly-css-inlining.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<AssemblyCssInlining>> assemblyCssInlining() {
+        return readOpenWord("assembly-css-inlining", AssemblyCssInlining.values());
+    }
+
+    /**
+     * assembly-css-inlining-urls.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> assemblyCssInliningUrls() {
+        return readText("assembly-css-inlining-urls");
+    }
+
+    /**
+     * assembly-css-reorder.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<AssemblyCssReorder>> assemblyCssReorder() {
+        return readOpenWord("assembly-css-reorder", AssemblyCssReorder.values());
+    }
+
+    /**
+     * assembly-css-reorder-cache-size.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong assemblyCssReorderCacheSize() {
+        return readInteger("assembly-css-reorder-cache-size");
+    }
+
+    /**
+     * assembly-css-reorder-urls.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> assemblyCssReorderUrls() {
+        return readText("assembly-css-reorder-urls");
+    }
+
+    /**
+     * assembly-dns-prefetch.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<AssemblyDnsPrefetch>> assemblyDnsPrefetch() {
+        return readOpenWord("assembly-dns-prefetch", AssemblyDnsPrefetch.values());
+    }
+
+    /**
+     * assembly-dns-prefetch-domain-lists.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> assemblyDnsPrefetchDomainLists() {
+        return readList("assembly-dns-prefetch-domain-lists", text -> text);
+    }
+
+    /**
+     * assembly-dns-prefetch-https-automatic.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<AssemblyDnsPrefetchHttpsAutomatic>>
+            assemblyDnsPrefetchHttpsAutomatic() {
+        return readOpenWord(
+                "assembly-dns-prefetch-https-automatic",
+                AssemblyDnsPrefetchHttpsAutomatic.values());
+    }
+
+    /**
+     * assembly-dns-prefetch-https-enable.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<AssemblyDnsPrefetchHttpsEnable>> assemblyDnsPrefetchHttpsEnable() {
+        return readOpenWord(
+                "assembly-dns-prefetch-https-enable", AssemblyDnsPrefetchHttpsEnable.values());
+    }
+
+    /**
+     * assembly-ibr.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AssemblyIbr> assemblyIbr() {
+        return readWord("assembly-ibr", AssemblyIbr.values());
+    }
+
+    /**
+     * assembly-icc-css-inlining-max-size.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong assemblyIccCssInliningMaxSize() {
+        return readInteger("assembly-icc-css-inlining-max-size");
+    }
+
+    /**
+     * assembly-icc-force.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<AssemblyIccForce>> assemblyIccForce() {
+        return readOpenWord("assembly-icc-force", AssemblyIccForce.values());
+    }
+
+    /**
+     * assembly-icc-image-max-size.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong assemblyIccImageMaxSize() {
+        return readInteger("assembly-icc-image-max-size");
+    }
+
+    /**
+     * assembly-icc-js-inlining-max-size.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong assemblyIccJsInliningMaxSize() {
+        return readInteger("assembly-icc-js-inlining-max-size");
+    }
+
+    /**
+     * assembly-icc-max-num-urls.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong assemblyIccMaxNumUrls() {
+        return readInteger("assembly-icc-max-num-urls");
+    }
+
+    /**
+     * assembly-icc-min-client-expiry.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong assemblyIccMinClientExpiry() {
+        return readInteger("assembly-icc-min-client-expiry");
+    }
+
+    /**
+     * assembly-image-inlining.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<AssemblyImageInlining>> assemblyImageInlining() {
+        return readOpenWord("assembly-image-inlining", AssemblyImageInlining.values());
+    }
+
+    /**
+     * assembly-image-inlining-max-size.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong assemblyImageInliningMaxSize() {
+        return readInteger("assembly-image-inlining-max-size");
+    }
+
+    /**
+     * assembly-image-inlining-urls.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> assemblyImageInliningUrls() {
+        return readText("assembly-image-inlining-urls");
+    }
+
+    /**
+     * assembly-intelligent-client-cache.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<AssemblyIntelligentClientCache>> assemblyIntelligentClientCache() {
+        return readOpenWord(
+                "assembly-intelligent-client-cache", AssemblyIntelligentClientCache.values());
+    }
+
+    /**
+     * assembly-js-inlining.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<AssemblyJsInlining>> assemblyJsInlining() {
+        return readOpenWord("assembly-js-inlining", AssemblyJsInlining.values());
+    }
+
+    /**
+     * assembly-js-inlining-urls.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> assemblyJsInliningUrls() {
+        return readText("assembly-js-inlining-urls");
+    }
+
+    /**
+     * assembly-js-reorder.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<AssemblyJsReorder>> assemblyJsReorder() {
+        return readOpenWord("assembly-js-reorder", AssemblyJsReorder.values());
+    }
+
+    /**
+     * assembly-js-reorder-cache-size.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong assemblyJsReorderCacheSize() {
+        return readInteger("assembly-js-reorder-cache-size");
+    }
+
+    /**
+     * assembly-js-reorder-urls.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> assemblyJsReorderUrls() {
+        return readText("assembly-js-reorder-urls");
+    }
+
+    /**
+     * assembly-minification.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<AssemblyMinification>> assemblyMinification() {
+        return readOpenWord("assembly-minification", AssemblyMinification.values());
+    }
+
+    /**
+     * assembly-multiconnect.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AssemblyMulticonnect> assemblyMulticonnect() {
+        return readWord("assembly-multiconnect", AssemblyMulticonnect.values());
+    }
+
+    /**
+     * assembly-on-proxies.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<AssemblyOnProxies>> assemblyOnProxies() {
+        return readOpenWord("assembly-on-proxies", AssemblyOnProxies.values());
+    }
+
+    /**
+     * assembly-pdf-linearization.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<AssemblyPdfLinearization>> assemblyPdfLinearization() {
+        return readOpenWord("assembly-pdf-linearization", AssemblyPdfLinearization.values());
+    }
+
+    /**
+     * cache-complete-only.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<CacheCompleteOnly>> cacheCompleteOnly() {
+        return readOpenWord("cache-complete-only", CacheCompleteOnly.values());
+    }
+
+    /**
+     * cache-first-hit.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> cacheFirstHit() {
+        return readFlag("cache-first-hit");
+    }
+
+    /**
+     * cache-mode.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<CacheMode> cacheMode() {
+        return readWord("cache-mode", CacheMode.values());
+    }
+
+    /**
+     * cache-priority.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<CachePriority> cachePriority() {
+        return readWord("cache-priority", CachePriority.values());
+    }
+
+    /**
+     * cache-stand-in-period.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong cacheStandInPeriod() {
+        return readInteger("cache-stand-in-period");
+    }
+
+    /**
+     * code.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong code() {
+        return readInteger("code");
+    }
+
+    /**
+     * coherency.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Coherency> coherency() {
+        return readWord("coherency", Coherency.values());
+    }
+
+    /**
+     * defaults-from.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<PolicyNodes> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<PolicyNodes>> defaultsFromLink() {
+        return readLink("defaults-from", PolicyNodes.class);
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * factor.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Factor> factor() {
+        return readWord("factor", Factor.values());
+    }
+
+    /**
+     * jpeg-progressive-encoding.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> jpegProgressiveEncoding() {
+        return readFlag("jpeg-progressive-encoding");
+    }
+
+    /**
+     * jpeg-quality.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong jpegQuality() {
+        return readInteger("jpeg-quality");
+    }
+
+    /**
+     * jpeg-quality-is-relative.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> jpegQualityIsRelative() {
+        return readFlag("jpeg-quality-is-relative");
+    }
+
+    /**
+     * jpeg-strip-exif.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<JpegStripExif> jpegStripExif() {
+        return readWord("jpeg-strip-exif", JpegStripExif.values());
+    }
+
+    /**
+     * jpeg-strip-keeps-copyright.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> jpegStripKeepsCopyright() {
+        return readFlag("jpeg-strip-keeps-copyright");
+    }
+
+    /**
+     * jpegxr-quality.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong jpegxrQuality() {
+        return readInteger("jpegxr-quality");
+    }
+
+    /**
+     * lifetime-cache-control-extensions.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> lifetimeCacheControlExtensions() {
+        return readList("lifetime-cache-control-extensions", text -> text);
+    }
+
+    /**
+     * lifetime-cache-max-age.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong lifetimeCacheMaxAge() {
+        return readInteger("lifetime-cache-max-age");
+    }
+
+    /**
+     * lifetime-honor-ows.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> lifetimeHonorOws() {
+        return readFlag("lifetime-honor-ows");
+    }
+
+    /**
+     * lifetime-honor-ows-values.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<ValueOrText<LifetimeHonorOwsValues>>> lifetimeHonorOwsValues() {
+        return readList(
+                "lifetime-honor-ows-values",
+                text -> openWord(text, LifetimeHonorOwsValues.values()));
+    }
+
+    /**
+     * lifetime-honor-request.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> lifetimeHonorRequest() {
+        return readFlag("lifetime-honor-request");
+    }
+
+    /**
+     * lifetime-honor-request-values.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<LifetimeHonorRequestValues>> lifetimeHonorRequestValues() {
+        return readList(
+                "lifetime-honor-request-values",
+                text -> word(text, LifetimeHonorRequestValues.values()));
+    }
+
+    /**
+     * lifetime-http-heuristic.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> lifetimeHttpHeuristic() {
+        return readText("lifetime-http-heuristic");
+    }
+
+    /**
+     * lifetime-insert-no-cache.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> lifetimeInsertNoCache() {
+        return readFlag("lifetime-insert-no-cache");
+    }
+
+    /**
+     * lifetime-preserve-response.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> lifetimePreserveResponse() {
+        return readFlag("lifetime-preserve-response");
+    }
+
+    /**
+     * lifetime-preserve-response-values.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<ValueOrText<LifetimePreserveResponseValues>>>
+            lifetimePreserveResponseValues() {
+        return readList(
+                "lifetime-preserve-response-values",
+                text -> openWord(text, LifetimePreserveResponseValues.values()));
+    }
+
+    /**
+     * lifetime-response-max-age.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong lifetimeResponseMaxAge() {
+        return readInteger("lifetime-response-max-age");
+    }
+
+    /**
+     * lifetime-response-s-maxage.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong lifetimeResponseSMaxage() {
+        return readInteger("lifetime-response-s-maxage");
+    }
+
+    /**
+     * lifetime-stand-in-codes.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> lifetimeStandInCodes() {
+        return readList("lifetime-stand-in-codes", text -> text);
+    }
+
+    /**
+     * lifetime-use-heuristic.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> lifetimeUseHeuristic() {
+        return readFlag("lifetime-use-heuristic");
+    }
+
+    /**
+     * none.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<None> none() {
+        return readWord("none", None.values());
+    }
+
+    /**
+     * object-max-size.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<NumberOrWord> objectMaxSize() {
+        return readNumberOrWord("object-max-size");
+    }
+
+    /**
+     * object-min-size.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<NumberOrWord> objectMinSize() {
+        return readNumberOrWord("object-min-size");
+    }
+
+    /**
+     * optimize-for-client.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> optimizeForClient() {
+        return readFlag("optimize-for-client");
+    }
+
+    /**
+     * optimize-image.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<OptimizeImage> optimizeImage() {
+        return readWord("optimize-image", OptimizeImage.values());
+    }
+
+    /**
+     * options.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<Options>> options() {
+        return readList("options", text -> word(text, Options.values()));
+    }
+
+    /**
+     * order.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong order() {
+        return readInteger("order");
+    }
+
+    /**
+     * png-256-colors.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> png256Colors() {
+        return readFlag("png-256-colors");
+    }
+
+    /**
+     * request-queueing.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<RequestQueueing>> requestQueueing() {
+        return readOpenWord("request-queueing", RequestQueueing.values());
+    }
+
+    /**
+     * response-codes-cached.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> responseCodesCached() {
+        return readList("response-codes-cached", text -> text);
+    }
+
+    /**
+     * value-case-sensitive.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> valueCaseSensitive() {
+        return readFlag("value-case-sensitive");
+    }
+
+    /**
+     * video-acceleration-ad-policy.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> videoAccelerationAdPolicy() {
+        return readText("video-acceleration-ad-policy");
+    }
+
+    /**
+     * video-optimization-ad-frequency.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong videoOptimizationAdFrequency() {
+        return readInteger("video-optimization-ad-frequency");
+    }
+
+    /**
+     * video-optimization-fast-start.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<VideoOptimizationFastStart>> videoOptimizationFastStart() {
+        return readOpenWord("video-optimization-fast-start", VideoOptimizationFastStart.values());
+    }
+
+    /**
+     * video-optimization-insert-ad.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<VideoOptimizationInsertAd>> videoOptimizationInsertAd() {
+        return readOpenWord("video-optimization-insert-ad", VideoOptimizationInsertAd.values());
+    }
+
+    /**
+     * video-optimization-max-bitrate.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong videoOptimizationMaxBitrate() {
+        return readInteger("video-optimization-max-bitrate");
+    }
+
+    /**
+     * video-optimization-preroll-ad.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<VideoOptimizationPrerollAd>> videoOptimizationPrerollAd() {
+        return readOpenWord("video-optimization-preroll-ad", VideoOptimizationPrerollAd.values());
+    }
+
+    /**
+     * viewstate-cache.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<ViewstateCache>> viewstateCache() {
+        return readOpenWord("viewstate-cache", ViewstateCache.values());
+    }
+
+    /**
+     * viewstate-cache-size.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong viewstateCacheSize() {
+        return readInteger("viewstate-cache-size");
+    }
+
+    /**
+     * viewstate-tag.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> viewstateTag() {
+        return readText("viewstate-tag");
+    }
+
+    /**
+     * webp-quality.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong webpQuality() {
+        return readInteger("webp-quality");
+    }
+
+    /** The words of <code>arg-direction</code>. */
+    public enum ArgDirection implements Word {
+        /** <code>left-to-right</code>. */
+        LEFT_TO_RIGHT("left-to-right"),
+        /** <code>right-to-left</code>. */
+        RIGHT_TO_LEFT("right-to-left"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ArgDirection(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>assembly-compression</code>. */
+    public enum AssemblyCompression implements Word {
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        ;
+
+        private final String text;
+
+        AssemblyCompression(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>assembly-compression-ows</code>. */
+    public enum AssemblyCompressionOws implements Word {
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        ;
+
+        private final String text;
+
+        AssemblyCompressionOws(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>assembly-concatenation</code>. */
+    public enum AssemblyConcatenation implements Word {
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        ;
+
+        private final String text;
+
+        AssemblyConcatenation(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>assembly-css-inlining</code>. */
+    public enum AssemblyCssInlining implements Word {
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        ;
+
+        private final String text;
+
+        AssemblyCssInlining(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>assembly-css-reorder</code>. */
+    public enum AssemblyCssReorder implements Word {
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        ;
+
+        private final String text;
+
+        AssemblyCssReorder(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>assembly-dns-prefetch</code>. */
+    public enum AssemblyDnsPrefetch implements Word {
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        ;
+
+        private final String text;
+
+        AssemblyDnsPrefetch(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>assembly-dns-prefetch-https-automatic</code>. */
+    public enum AssemblyDnsPrefetchHttpsAutomatic implements Word {
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        ;
+
+        private final String text;
+
+        AssemblyDnsPrefetchHttpsAutomatic(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>assembly-dns-prefetch-https-enable</code>. */
+    public enum AssemblyDnsPrefetchHttpsEnable implements Word {
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        ;
+
+        private final String text;
+
+        AssemblyDnsPrefetchHttpsEnable(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>assembly-ibr</code>. */
+    public enum AssemblyIbr implements Word {
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        AssemblyIbr(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>assembly-icc-force</code>. */
+    public enum AssemblyIccForce implements Word {
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        ;
+
+        private final String text;
+
+        AssemblyIccForce(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>assembly-image-inlining</code>. */
+    public enum AssemblyImageInlining implements Word {
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        ;
+
+        private final String text;
+
+        AssemblyImageInlining(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>assembly-intelligent-client-cache</code>. */
+    public enum AssemblyIntelligentClientCache implements Word {
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        ;
+
+        private final String text;
+
+        AssemblyIntelligentClientCache(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>assembly-js-inlining</code>. */
+    public enum AssemblyJsInlining implements Word {
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        ;
+
+        private final String text;
+
+        AssemblyJsInlining(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>assembly-js-reorder</code>. */
+    public enum AssemblyJsReorder implements Word {
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        ;
+
+        private final String text;
+
+        AssemblyJsReorder(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>assembly-minification</code>. */
+    public enum AssemblyMinification implements Word {
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        ;
+
+        private final String text;
+
+        AssemblyMinification(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>assembly-multiconnect</code>. */
+    public enum AssemblyMulticonnect implements Word {
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        AssemblyMulticonnect(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>assembly-on-proxies</code>. */
+    public enum AssemblyOnProxies implements Word {
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        ;
+
+        private final String text;
+
+        AssemblyOnProxies(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>assembly-pdf-linearization</code>. */
+    public enum AssemblyPdfLinearization implements Word {
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        ;
+
+        private final String text;
+
+        AssemblyPdfLinearization(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>cache-complete-only</code>. */
+    public enum CacheCompleteOnly implements Word {
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        ;
+
+        private final String text;
+
+        CacheCompleteOnly(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>cache-mode</code>. */
+    public enum CacheMode implements Word {
+        /** <code>memory-and-disk</code>. */
+        MEMORY_AND_DISK("memory-and-disk"),
+        /** <code>memory-only</code>. */
+        MEMORY_ONLY("memory-only"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        CacheMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>cache-priority</code>. */
+    public enum CachePriority implements Word {
+        /** <code>low</code>. */
+        LOW("low"),
+        /** <code>medium</code>. */
+        MEDIUM("medium"),
+        /** <code>high</code>. */
+        HIGH("high"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        CachePriority(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>coherency</code>. */
+    public enum Coherency implements Word {
+        /** <code>blade</code>. */
+        BLADE("blade"),
+        /** <code>cluster</code>. */
+        CLUSTER("cluster"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Coherency(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>factor</code>. */
+    public enum Factor implements Word {
+        /** <code>preserve</code>. */
+        PRESERVE("preserve"),
+        /** <code>1x1</code>. */
+        N1X1("1x1"),
+        /** <code>2x1</code>. */
+        N2X1("2x1"),
+        /** <code>1x2</code>. */
+        N1X2("1x2"),
+        /** <code>2x2</code>. */
+        N2X2("2x2"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Factor(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>jpeg-strip-exif</code>. */
+    public enum JpegStripExif implements Word {
+        /** <code>no</code>. */
+        NO("no"),
+        /** <code>yes</code>. */
+        YES("yes"),
+        /** <code>if-safe</code>. */
+        IF_SAFE("if-safe"),
+        /** <code>make-safe</code>. */
+        MAKE_SAFE("make-safe"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        JpegStripExif(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>lifetime-honor-ows-values</code>. */
+    public enum LifetimeHonorOwsValues implements Word {
+        /** <code>all-values</code>. */
+        ALL_VALUES("all-values"),
+        /** <code>no-cache</code>. */
+        NO_CACHE("no-cache"),
+        /** <code>no-store</code>. */
+        NO_STORE("no-store"),
+        /** <code>no-transform</code>. */
+        NO_TRANSFORM("no-transform"),
+        /** <code>max-age</code>. */
+        MAX_AGE("max-age"),
+        /** <code>must-revalidate</code>. */
+        MUST_REVALIDATE("must-revalidate"),
+        /** <code>private</code>. */
+        PRIVATE("private"),
+        /** <code>proxy-revalidate</code>. */
+        PROXY_REVALIDATE("proxy-revalidate"),
+        /** <code>s-maxage</code>. */
+        S_MAXAGE("s-maxage"),
+        ;
+
+        private final String text;
+
+        LifetimeHonorOwsValues(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>lifetime-honor-request-values</code>. */
+    public enum LifetimeHonorRequestValues implements Word {
+        /** <code>all-values</code>. */
+        ALL_VALUES("all-values"),
+        /** <code>no-cache</code>. */
+        NO_CACHE("no-cache"),
+        /** <code>no-store</code>. */
+        NO_STORE("no-store"),
+        /** <code>no-transform</code>. */
+        NO_TRANSFORM("no-transform"),
+        /** <code>max-age</code>. */
+        MAX_AGE("max-age"),
+        /** <code>max-stale</code>. */
+        MAX_STALE("max-stale"),
+        /** <code>min-fresh</code>. */
+        MIN_FRESH("min-fresh"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        LifetimeHonorRequestValues(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>lifetime-preserve-response-values</code>. */
+    public enum LifetimePreserveResponseValues implements Word {
+        /** <code>all-values</code>. */
+        ALL_VALUES("all-values"),
+        /** <code>no-cache</code>. */
+        NO_CACHE("no-cache"),
+        /** <code>no-store</code>. */
+        NO_STORE("no-store"),
+        /** <code>no-transform</code>. */
+        NO_TRANSFORM("no-transform"),
+        /** <code>max-age</code>. */
+        MAX_AGE("max-age"),
+        /** <code>must-revalidate</code>. */
+        MUST_REVALIDATE("must-revalidate"),
+        /** <code>private</code>. */
+        PRIVATE("private"),
+        /** <code>proxy-revalidate</code>. */
+        PROXY_REVALIDATE("proxy-revalidate"),
+        /** <code>s-maxage</code>. */
+        S_MAXAGE("s-maxage"),
+        /** <code>custom-extension</code>. */
+        CUSTOM_EXTENSION("custom-extension"),
+        ;
+
+        private final String text;
+
+        LifetimePreserveResponseValues(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>none</code>. */
+    public enum None implements Word {
+        /** <code>proxy</code>. */
+        PROXY("proxy"),
+        /** <code>proxy-override</code>. */
+        PROXY_OVERRIDE("proxy-override"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        None(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>optimize-image</code>. */
+    public enum OptimizeImage implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>to-jpeg</code>. */
+        TO_JPEG("to-jpeg"),
+        /** <code>to-gif</code>. */
+        TO_GIF("to-gif"),
+        /** <code>to-png</code>. */
+        TO_PNG("to-png"),
+        /** <code>to-tiff</code>. */
+        TO_TIFF("to-tiff"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        OptimizeImage(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>options</code>. */
+    public enum Options implements Word {
+        /** <code>hidden</code>. */
+        HIDDEN("hidden"),
+        /** <code>nodelete</code>. */
+        NODELETE("nodelete"),
+        /** <code>nowrite</code>. */
+        NOWRITE("nowrite"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Options(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>request-queueing</code>. */
+    public enum RequestQueueing implements Word {
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        ;
+
+        private final String text;
+
+        RequestQueueing(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>video-optimization-fast-start</code>. */
+    public enum VideoOptimizationFastStart implements Word {
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        ;
+
+        private final String text;
+
+        VideoOptimizationFastStart(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>video-optimization-insert-ad</code>. */
+    public enum VideoOptimizationInsertAd implements Word {
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        ;
+
+        private final String text;
+
+        VideoOptimizationInsertAd(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>video-optimization-preroll-ad</code>. */
+    public enum VideoOptimizationPrerollAd implements Word {
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        ;
+
+        private final String text;
+
+        VideoOptimizationPrerollAd(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>viewstate-cache</code>. */
+    public enum ViewstateCache implements Word {
+        /** <code>yes</code>. */
+        YES("yes"),
+        /** <code>no</code>. */
+        NO("no"),
+        ;
+
+        private final String text;
+
+        ViewstateCache(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

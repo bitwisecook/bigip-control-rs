@@ -22,17 +22,21 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> AdvertisedRouteLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
 
         # dest.
-        def dest: () -> String?
+        def dest: () -> ::BigIP::Network?
 
         # include. Default: <tt>enabled</tt>.
-        def `include`: () -> String?
+        def `include`: () -> bool?
+        def `include?`: () -> bool
 
         # label.
         def label: () -> String?
@@ -41,7 +45,12 @@ module BigIP
         def metric: () -> Integer?
 
         # origin. Default: <tt>configured</tt>.
-        def origin: () -> String?
+        def origin: () -> (:configured | :discovered | :manually_saved | :persistable | String)?
+      end
+
+      # The state of each link of a <tt>wom/advertised-route</tt>.
+      class AdvertisedRouteLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # wom/deduplication.
@@ -55,7 +64,7 @@ module BigIP
         def active_codec: () -> String?
 
         # codec. Default: <tt>sdd-v2</tt>.
-        def codec: () -> String?
+        def codec: () -> (:sdd_v2 | :sdd_v3 | String)?
 
         # description.
         def description: () -> String?
@@ -94,16 +103,19 @@ module BigIP
         ACCESS: String
 
         # auto-save. Default: <tt>enabled</tt>.
-        def auto_save: () -> String?
+        def auto_save: () -> bool?
+        def auto_save?: () -> bool
 
         # description.
         def description: () -> String?
 
         # discoverable. Default: <tt>enabled</tt>.
-        def discoverable: () -> String?
+        def discoverable: () -> bool?
+        def discoverable?: () -> bool
 
         # discovered-endpoint. Default: <tt>enabled</tt>.
-        def discovered_endpoint: () -> String?
+        def discovered_endpoint: () -> bool?
+        def discovered_endpoint?: () -> bool
 
         # icmp-max-requests. Default: <tt>1024</tt>.
         def icmp_max_requests: () -> Integer?
@@ -118,7 +130,7 @@ module BigIP
         def max_endpoint_count: () -> Integer?
 
         # mode. Default: <tt>enable-all</tt>.
-        def mode: () -> String?
+        def mode: () -> (:disable | :enable_all | :enable_icmp | :enable_tcp | String)?
       end
 
       # wom/local-endpoint.
@@ -128,20 +140,26 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> LocalEndpointLinks
+
         # addresses.
-        def addresses: () -> String?
+        def addresses: () -> Array[::BigIP::Address | String]?
 
         # allow-nat. Default: <tt>enabled</tt>.
-        def allow_nat: () -> String?
+        def allow_nat: () -> bool?
+        def allow_nat?: () -> bool
 
         # description.
         def description: () -> String?
 
         # endpoint. Default: <tt>enabled</tt>.
-        def endpoint: () -> String?
+        def endpoint: () -> bool?
+        def endpoint?: () -> bool
 
         # internal-forwarding. Default: <tt>disabled</tt>.
-        def internal_forwarding: () -> String?
+        def internal_forwarding: () -> bool?
+        def internal_forwarding?: () -> bool
 
         # ip-encap-mtu.
         def ip_encap_mtu: () -> Integer?
@@ -150,19 +168,24 @@ module BigIP
         def ip_encap_profile: () -> String?
 
         # ip-encap-type. Default: <tt>none</tt>.
-        def ip_encap_type: () -> String?
+        def ip_encap_type: () -> (:gre | :ipip | :ipsec | :none | String)?
 
         # no-route. Default: <tt>passthru</tt>.
-        def no_route: () -> String?
+        def no_route: () -> (:drop | :passthru | String)?
 
         # server-ssl.
-        def server_ssl: () -> String?
+        def server_ssl: () -> (::BigIP::Model::Ltm::ProfileServerSsl)?
 
         # snat. Default: <tt>none</tt>.
-        def snat: () -> String?
+        def snat: () -> (:local | :none | :remote | String)?
 
         # tunnel-port. Default: <tt>443</tt>.
         def tunnel_port: () -> Integer?
+      end
+
+      # The state of each link of a <tt>wom/local-endpoint</tt>.
+      class LocalEndpointLinks < ::BigIP::Model::ObjectLinks
+        def server_ssl: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileServerSsl]
       end
 
       # wom/profile/cifs.
@@ -172,35 +195,51 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProfileCifsLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Wom::ProfileCifs)?
 
         # description.
         def description: () -> String?
 
         # fast-close. Default: <tt>enabled</tt>.
-        def fast_close: () -> String?
+        def fast_close: () -> bool?
+        def fast_close?: () -> bool
 
         # fast-set-file-info. Default: <tt>enabled</tt>.
-        def fast_set_file_info: () -> String?
+        def fast_set_file_info: () -> bool?
+        def fast_set_file_info?: () -> bool
 
         # office-2003-extended. Default: <tt>enabled</tt>.
-        def office_2003_extended: () -> String?
+        def office_2003_extended: () -> bool?
+        def office_2003_extended?: () -> bool
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # read-ahead. Default: <tt>enabled</tt>.
-        def read_ahead: () -> String?
+        def read_ahead: () -> bool?
+        def read_ahead?: () -> bool
 
         # record-replay. Default: <tt>enabled</tt>.
-        def record_replay: () -> String?
+        def record_replay: () -> bool?
+        def record_replay?: () -> bool
 
         # write-behind. Default: <tt>enabled</tt>.
-        def write_behind: () -> String?
+        def write_behind: () -> bool?
+        def write_behind?: () -> bool
+      end
+
+      # The state of each link of a <tt>wom/profile/cifs</tt>.
+      class ProfileCifsLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Wom::ProfileCifs]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # wom/profile/isession.
@@ -214,22 +253,26 @@ module BigIP
         def links: () -> ProfileIsessionLinks
 
         # adaptive-compression. Default: <tt>enabled</tt>.
-        def adaptive_compression: () -> String?
+        def adaptive_compression: () -> bool?
+        def adaptive_compression?: () -> bool
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # compression. Default: <tt>enabled</tt>.
-        def compression: () -> String?
+        def compression: () -> bool?
+        def compression?: () -> bool
 
         # compression-codecs.
         def compression_codecs: () -> Array[String]?
 
         # data-encryption. Default: <tt>disabled</tt>.
-        def data_encryption: () -> String?
+        def data_encryption: () -> bool?
+        def data_encryption?: () -> bool
 
         # deduplication. Default: <tt>enabled</tt>.
-        def deduplication: () -> String?
+        def deduplication: () -> bool?
+        def deduplication?: () -> bool
 
         # defaults-from.
         def defaults_from: () -> (::BigIP::Model::Wom::ProfileIsession)?
@@ -241,24 +284,29 @@ module BigIP
         def description: () -> String?
 
         # mode. Default: <tt>enabled</tt>.
-        def mode: () -> String?
+        def mode: () -> bool?
+        def mode?: () -> bool
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # port-transparency. Default: <tt>enabled</tt>.
-        def port_transparency: () -> String?
+        def port_transparency: () -> bool?
+        def port_transparency?: () -> bool
 
         # reuse-connection. Default: <tt>enabled</tt>.
-        def reuse_connection: () -> String?
+        def reuse_connection: () -> bool?
+        def reuse_connection?: () -> bool
 
         # target-virtual. Default: <tt>virtual-match-all</tt>.
-        def target_virtual: () -> String?
+        def target_virtual: () -> (:none | :host_match_all | :host_match_no_isession | :virtual_match_all | String)?
       end
 
       # The state of each link of a <tt>wom/profile/isession</tt>.
       class ProfileIsessionLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Wom::ProfileIsession]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # wom/profile/mapi.
@@ -268,23 +316,35 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProfileMapiLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Wom::ProfileMapi)?
 
         # description.
         def description: () -> String?
 
         # discover-exchange-servers. Default: <tt>disabled</tt>.
-        def discover_exchange_servers: () -> String?
+        def discover_exchange_servers: () -> bool?
+        def discover_exchange_servers?: () -> bool
 
         # native-compression. Default: <tt>disabled</tt>.
-        def native_compression: () -> String?
+        def native_compression: () -> bool?
+        def native_compression?: () -> bool
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+      end
+
+      # The state of each link of a <tt>wom/profile/mapi</tt>.
+      class ProfileMapiLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Wom::ProfileMapi]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # wom/profile/passthru-woc-plugin.
@@ -294,8 +354,16 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProfilePassthruWocPluginLinks
+
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+      end
+
+      # The state of each link of a <tt>wom/profile/passthru-woc-plugin</tt>.
+      class ProfilePassthruWocPluginLinks < ::BigIP::Model::ObjectLinks
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # wom/remote-endpoint.
@@ -305,29 +373,34 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> RemoteEndpointLinks
+
         # address.
-        def address: () -> String?
+        def address: () -> ::BigIP::Address?
 
         # allow-routing. Default: <tt>enabled</tt>.
-        def allow_routing: () -> String?
+        def allow_routing: () -> bool?
+        def allow_routing?: () -> bool
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # dedup-action.
-        def dedup_action: () -> String?
+        def dedup_action: () -> (:none | :cache_refresh | String)?
 
         # dedup-codec. Default: <tt>sdd-v2</tt>.
-        def dedup_codec: () -> String?
+        def dedup_codec: () -> (:sdd_v2 | :sdd_v3 | String)?
 
         # description.
         def description: () -> String?
 
         # endpoint. Default: <tt>enabled</tt>.
-        def endpoint: () -> String?
+        def endpoint: () -> bool?
+        def endpoint?: () -> bool
 
         # internal-forwarding. Default: <tt>default</tt>.
-        def internal_forwarding: () -> String?
+        def internal_forwarding: () -> (:default | :disabled | :enabled | String)?
 
         # ip-encap-mtu.
         def ip_encap_mtu: () -> Integer?
@@ -336,22 +409,29 @@ module BigIP
         def ip_encap_profile: () -> String?
 
         # ip-encap-type. Default: <tt>default</tt>.
-        def ip_encap_type: () -> String?
+        def ip_encap_type: () -> (:default | :gre | :ipip | :ipsec | :none | String)?
 
         # origin. Default: <tt>configured</tt>.
-        def origin: () -> String?
+        def origin: () -> (:configured | :discovered | :manually_saved | :persistable | String)?
 
         # server-ssl.
-        def server_ssl: () -> String?
+        def server_ssl: () -> (::BigIP::Model::Ltm::ProfileServerSsl)?
 
         # snat. Default: <tt>default</tt>.
-        def snat: () -> String?
+        def snat: () -> (:default | :local | :none | :remote | String)?
 
         # tunnel-encrypt. Default: <tt>enabled</tt>.
-        def tunnel_encrypt: () -> String?
+        def tunnel_encrypt: () -> bool?
+        def tunnel_encrypt?: () -> bool
 
         # tunnel-port. Default: <tt>443</tt>.
         def tunnel_port: () -> Integer?
+      end
+
+      # The state of each link of a <tt>wom/remote-endpoint</tt>.
+      class RemoteEndpointLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def server_ssl: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileServerSsl]
       end
 
       # wom/remote-route.
@@ -370,13 +450,14 @@ module BigIP
         ACCESS: String
 
         # auto-save. Default: <tt>enabled</tt>.
-        def auto_save: () -> String?
+        def auto_save: () -> bool?
+        def auto_save?: () -> bool
 
         # description.
         def description: () -> String?
 
         # filter-mode. Default: <tt>exclude</tt>.
-        def filter_mode: () -> String?
+        def filter_mode: () -> (:exclude | :include | String)?
 
         # idle-time-limit. Default: <tt>0</tt>.
         def idle_time_limit: () -> Integer?
@@ -397,16 +478,17 @@ module BigIP
         def min_prefix_length_ipv6: () -> Integer?
 
         # mode. Default: <tt>enabled</tt>.
-        def mode: () -> String?
+        def mode: () -> bool?
+        def mode?: () -> bool
 
         # rtt-threshold. Default: <tt>10</tt>.
         def rtt_threshold: () -> Integer?
 
         # subnet-filter.
-        def subnet_filter: () -> String?
+        def subnet_filter: () -> Array[::BigIP::Network | String]?
 
         # time-unit. Default: <tt>days</tt>.
-        def time_unit: () -> String?
+        def time_unit: () -> (:days | :hours | :minutes | String)?
       end
 
       # wom/verify-config.

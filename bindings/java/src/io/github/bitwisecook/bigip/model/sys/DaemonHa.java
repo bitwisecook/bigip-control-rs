@@ -10,6 +10,8 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -55,8 +57,8 @@ public final class DaemonHa extends TypedObject implements Named<DaemonHa> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> heartbeat() {
-        return readText("heartbeat");
+    public Optional<Boolean> heartbeat() {
+        return readFlag("heartbeat");
     }
 
     /**
@@ -66,8 +68,8 @@ public final class DaemonHa extends TypedObject implements Named<DaemonHa> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> heartbeatAction() {
-        return readText("heartbeat-action");
+    public Optional<ValueOrText<HeartbeatAction>> heartbeatAction() {
+        return readOpenWord("heartbeat-action", HeartbeatAction.values());
     }
 
     /**
@@ -88,8 +90,8 @@ public final class DaemonHa extends TypedObject implements Named<DaemonHa> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> running() {
-        return readText("running");
+    public Optional<Boolean> running() {
+        return readFlag("running");
     }
 
     /**
@@ -101,5 +103,33 @@ public final class DaemonHa extends TypedObject implements Named<DaemonHa> {
      */
     public OptionalLong runningTimeout() {
         return readInteger("running-timeout");
+    }
+
+    /** The words of <code>heartbeat-action</code>. */
+    public enum HeartbeatAction implements Word {
+        /** <code>go-offline</code>. */
+        GO_OFFLINE("go-offline"),
+        /** <code>go-offline-downlinks-restart</code>. */
+        GO_OFFLINE_DOWNLINKS_RESTART("go-offline-downlinks-restart"),
+        /** <code>go-offline-restart</code>. */
+        GO_OFFLINE_RESTART("go-offline-restart"),
+        /** <code>reboot</code>. */
+        REBOOT("reboot"),
+        /** <code>restart</code>. */
+        RESTART("restart"),
+        /** <code>restart-all</code>. */
+        RESTART_ALL("restart-all"),
+        ;
+
+        private final String text;
+
+        HeartbeatAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -11,17 +11,19 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Optional;
+
 /**
  * ltm/nat-stats.
  *
- * <p>Kind <code>ltm/nat-stats</code>. Access: refer.
+ * <p>Kind <code>ltm/nat-stats</code>. Access: read.
  */
 public final class NatStats extends TypedObject implements Named<NatStats> {
     /** The kind. */
     public static final String KIND = "ltm/nat-stats";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -32,5 +34,38 @@ public final class NatStats extends TypedObject implements Named<NatStats> {
      */
     public NatStats(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * roll-up-level.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> rollUpLevel() {
+        return readText("roll-up-level");
+    }
+
+    /**
+     * stat.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> stat() {
+        return readText("stat");
+    }
+
+    /**
+     * tm-name.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> tmName() {
+        return readText("tm-name");
     }
 }

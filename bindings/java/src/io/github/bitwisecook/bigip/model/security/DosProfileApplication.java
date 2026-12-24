@@ -8,10 +8,12 @@ package io.github.bitwisecook.bigip.model.security;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
 import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * security/dos/profile/application.
@@ -40,12 +42,25 @@ public final class DosProfileApplication extends TypedObject
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -55,8 +70,8 @@ public final class DosProfileApplication extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> singlePageApplication() {
-        return readText("single-page-application");
+    public Optional<Boolean> singlePageApplication() {
+        return readFlag("single-page-application");
     }
 
     /**
@@ -66,8 +81,8 @@ public final class DosProfileApplication extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> triggerIrule() {
-        return readText("trigger-irule");
+    public Optional<Boolean> triggerIrule() {
+        return readFlag("trigger-irule");
     }
 
     /**
@@ -79,5 +94,76 @@ public final class DosProfileApplication extends TypedObject
      */
     public Optional<String> urlPatterns() {
         return readText("url-patterns");
+    }
+
+    /**
+     * fastl4-acceleration-profile.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.ltm.ProfileFastl4>
+            fastl4AccelerationProfile() {
+        return fastl4AccelerationProfileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #fastl4AccelerationProfile}, with the name of its target. It does not
+     * follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.ProfileFastl4>>
+            fastl4AccelerationProfileLink() {
+        return readLink(
+                "fastl4-acceleration-profile",
+                io.github.bitwisecook.bigip.model.ltm.ProfileFastl4.class);
+    }
+
+    /**
+     * rtbh-duration-sec.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong rtbhDurationSec() {
+        return readInteger("rtbh-duration-sec");
+    }
+
+    /**
+     * rtbh-enable.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> rtbhEnable() {
+        return readFlag("rtbh-enable");
+    }
+
+    /**
+     * scrubbing-duration-sec.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong scrubbingDurationSec() {
+        return readInteger("scrubbing-duration-sec");
+    }
+
+    /**
+     * scrubbing-enable.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> scrubbingEnable() {
+        return readFlag("scrubbing-enable");
     }
 }

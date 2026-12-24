@@ -13,7 +13,7 @@ layer = "reviewed"
 part = "model"
 record = "field"
 id = "cm/cert#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
@@ -37,7 +37,7 @@ facts = { name = "alternateIp" }
 part = "model"
 record = "field"
 id = "cm/device#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
@@ -175,7 +175,7 @@ facts = { name = "port" }
 part = "model"
 record = "field"
 id = "cm/device-group#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
@@ -217,7 +217,7 @@ facts = { keywords = ["sync-only", "sync-failover"], closed = true }
 part = "model"
 record = "field"
 id = "cm/key#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
@@ -235,7 +235,7 @@ facts = { keywords = ["normal", "fips", "password", "nethsm"] }
 part = "model"
 record = "field"
 id = "cm/traffic-group#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
@@ -373,7 +373,7 @@ facts = { name = "username" }
 part = "model"
 record = "field"
 id = "cm/trust-domain#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"

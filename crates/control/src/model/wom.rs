@@ -37,7 +37,17 @@ impl<'v> AdvertisedRoute<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -53,16 +63,16 @@ impl<'v> AdvertisedRoute<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn dest(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("dest")
+    pub fn dest(&self) -> Result<Option<Network>, Error> {
+        self.0.network("dest")
     }
 
     /// include. Default: `enabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include")
+    pub fn include(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include")
     }
 
     /// label.
@@ -85,8 +95,18 @@ impl<'v> AdvertisedRoute<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn origin(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("origin")
+    pub fn origin(&self) -> Result<Option<AdvertisedRouteOrigin>, Error> {
+        self.0.word("origin")
+    }
+}
+
+words! {
+    /// The words of `origin` of `wom/advertised-route`.
+    AdvertisedRouteOrigin {
+        Configured = "configured",
+        Discovered = "discovered",
+        ManuallySaved = "manually-saved",
+        Persistable = "persistable",
     }
 }
 
@@ -110,8 +130,8 @@ impl<'v> Deduplication<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn codec(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("codec")
+    pub fn codec(&self) -> Result<Option<DeduplicationCodec>, Error> {
+        self.0.word("codec")
     }
 
     /// description.
@@ -163,6 +183,14 @@ impl<'v> Deduplication<'v> {
     }
 }
 
+words! {
+    /// The words of `codec` of `wom/deduplication`.
+    DeduplicationCodec {
+        SddV2 = "sdd-v2",
+        SddV3 = "sdd-v3",
+    }
+}
+
 read_kind! {
     /// wom/diagnose-conn.
     ///
@@ -182,8 +210,8 @@ impl<'v> EndpointDiscovery<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn auto_save(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("auto-save")
+    pub fn auto_save(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("auto-save")
     }
 
     /// description.
@@ -198,16 +226,16 @@ impl<'v> EndpointDiscovery<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn discoverable(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("discoverable")
+    pub fn discoverable(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("discoverable")
     }
 
     /// discovered-endpoint. Default: `enabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn discovered_endpoint(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("discovered-endpoint")
+    pub fn discovered_endpoint(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("discovered-endpoint")
     }
 
     /// icmp-max-requests. Default: `1024`.
@@ -246,8 +274,18 @@ impl<'v> EndpointDiscovery<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("mode")
+    pub fn mode(&self) -> Result<Option<EndpointDiscoveryMode>, Error> {
+        self.0.word("mode")
+    }
+}
+
+words! {
+    /// The words of `mode` of `wom/endpoint-discovery`.
+    EndpointDiscoveryMode {
+        Disable = "disable",
+        EnableAll = "enable-all",
+        EnableIcmp = "enable-icmp",
+        EnableTcp = "enable-tcp",
     }
 }
 
@@ -263,16 +301,16 @@ impl<'v> LocalEndpoint<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("addresses")
+    pub fn addresses(&self) -> Result<Option<Vec<OrKeyword<'v, Address>>>, Error> {
+        self.0.items("addresses")
     }
 
     /// allow-nat. Default: `enabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn allow_nat(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("allow-nat")
+    pub fn allow_nat(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("allow-nat")
     }
 
     /// description.
@@ -287,16 +325,16 @@ impl<'v> LocalEndpoint<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn endpoint(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("endpoint")
+    pub fn endpoint(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("endpoint")
     }
 
     /// internal-forwarding. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn internal_forwarding(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("internal-forwarding")
+    pub fn internal_forwarding(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("internal-forwarding")
     }
 
     /// ip-encap-mtu.
@@ -319,23 +357,33 @@ impl<'v> LocalEndpoint<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn ip_encap_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("ip-encap-type")
+    pub fn ip_encap_type(&self) -> Result<Option<LocalEndpointIpEncapType>, Error> {
+        self.0.word("ip-encap-type")
     }
 
     /// no-route. Default: `passthru`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn no_route(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("no-route")
+    pub fn no_route(&self) -> Result<Option<LocalEndpointNoRoute>, Error> {
+        self.0.word("no-route")
     }
 
     /// server-ssl.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn server_ssl(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-ltm")]
+    pub fn server_ssl(&self) -> Result<Option<super::ltm::ProfileServerSsl<'v>>, Error> {
+        self.0.link("server-ssl")
+    }
+
+    /// The full path of the target of [`server_ssl`](Self::server_ssl), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn server_ssl_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("server-ssl")
     }
 
@@ -343,8 +391,8 @@ impl<'v> LocalEndpoint<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn snat(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("snat")
+    pub fn snat(&self) -> Result<Option<LocalEndpointSnat>, Error> {
+        self.0.word("snat")
     }
 
     /// tunnel-port. Default: `443`.
@@ -353,6 +401,33 @@ impl<'v> LocalEndpoint<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn tunnel_port(&self) -> Result<Option<i64>, Error> {
         self.0.integer("tunnel-port")
+    }
+}
+
+words! {
+    /// The words of `ip-encap-type` of `wom/local-endpoint`.
+    LocalEndpointIpEncapType {
+        Gre = "gre",
+        Ipip = "ipip",
+        Ipsec = "ipsec",
+        None = "none",
+    }
+}
+
+words! {
+    /// The words of `no-route` of `wom/local-endpoint`.
+    LocalEndpointNoRoute {
+        Drop = "drop",
+        Passthru = "passthru",
+    }
+}
+
+words! {
+    /// The words of `snat` of `wom/local-endpoint`.
+    LocalEndpointSnat {
+        Local = "local",
+        None = "none",
+        Remote = "remote",
     }
 }
 
@@ -368,7 +443,17 @@ impl<'v> ProfileCifs<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -376,7 +461,16 @@ impl<'v> ProfileCifs<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn defaults_from(&self) -> Result<Option<ProfileCifs<'v>>, Error> {
+        self.0.link("defaults-from")
+    }
+
+    /// The full path of the target of [`defaults_from`](Self::defaults_from), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn defaults_from_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
 
@@ -392,31 +486,41 @@ impl<'v> ProfileCifs<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn fast_close(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("fast-close")
+    pub fn fast_close(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("fast-close")
     }
 
     /// fast-set-file-info. Default: `enabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn fast_set_file_info(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("fast-set-file-info")
+    pub fn fast_set_file_info(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("fast-set-file-info")
     }
 
     /// office-2003-extended. Default: `enabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn office_2003_extended(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("office-2003-extended")
+    pub fn office_2003_extended(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("office-2003-extended")
     }
 
     /// tm-partition.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -424,24 +528,24 @@ impl<'v> ProfileCifs<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn read_ahead(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("read-ahead")
+    pub fn read_ahead(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("read-ahead")
     }
 
     /// record-replay. Default: `enabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn record_replay(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("record-replay")
+    pub fn record_replay(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("record-replay")
     }
 
     /// write-behind. Default: `enabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn write_behind(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("write-behind")
+    pub fn write_behind(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("write-behind")
     }
 }
 
@@ -457,15 +561,25 @@ impl<'v> ProfileIsession<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn adaptive_compression(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("adaptive-compression")
+    pub fn adaptive_compression(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("adaptive-compression")
     }
 
     /// app-service.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -473,8 +587,8 @@ impl<'v> ProfileIsession<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn compression(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("compression")
+    pub fn compression(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("compression")
     }
 
     /// compression-codecs.
@@ -489,16 +603,16 @@ impl<'v> ProfileIsession<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn data_encryption(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("data-encryption")
+    pub fn data_encryption(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("data-encryption")
     }
 
     /// deduplication. Default: `enabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn deduplication(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("deduplication")
+    pub fn deduplication(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("deduplication")
     }
 
     /// defaults-from.
@@ -538,15 +652,25 @@ impl<'v> ProfileIsession<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("mode")
+    pub fn mode(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("mode")
     }
 
     /// tm-partition.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -554,24 +678,34 @@ impl<'v> ProfileIsession<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn port_transparency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("port-transparency")
+    pub fn port_transparency(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("port-transparency")
     }
 
     /// reuse-connection. Default: `enabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn reuse_connection(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("reuse-connection")
+    pub fn reuse_connection(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("reuse-connection")
     }
 
     /// target-virtual. Default: `virtual-match-all`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn target_virtual(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("target-virtual")
+    pub fn target_virtual(&self) -> Result<Option<ProfileIsessionTargetVirtual>, Error> {
+        self.0.word("target-virtual")
+    }
+}
+
+words! {
+    /// The words of `target-virtual` of `wom/profile/isession`.
+    ProfileIsessionTargetVirtual {
+        None = "none",
+        HostMatchAll = "host-match-all",
+        HostMatchNoIsession = "host-match-no-isession",
+        VirtualMatchAll = "virtual-match-all",
     }
 }
 
@@ -587,7 +721,17 @@ impl<'v> ProfileMapi<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -595,7 +739,16 @@ impl<'v> ProfileMapi<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn defaults_from(&self) -> Result<Option<ProfileMapi<'v>>, Error> {
+        self.0.link("defaults-from")
+    }
+
+    /// The full path of the target of [`defaults_from`](Self::defaults_from), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn defaults_from_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
 
@@ -611,23 +764,33 @@ impl<'v> ProfileMapi<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn discover_exchange_servers(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("discover-exchange-servers")
+    pub fn discover_exchange_servers(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("discover-exchange-servers")
     }
 
     /// native-compression. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn native_compression(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("native-compression")
+    pub fn native_compression(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("native-compression")
     }
 
     /// tm-partition.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 }
@@ -644,7 +807,17 @@ impl<'v> ProfilePassthruWocPlugin<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 }
@@ -661,23 +834,33 @@ impl<'v> RemoteEndpoint<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn address(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("address")
+    pub fn address(&self) -> Result<Option<Address>, Error> {
+        self.0.address("address")
     }
 
     /// allow-routing. Default: `enabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn allow_routing(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("allow-routing")
+    pub fn allow_routing(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("allow-routing")
     }
 
     /// app-service.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -685,16 +868,16 @@ impl<'v> RemoteEndpoint<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn dedup_action(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("dedup-action")
+    pub fn dedup_action(&self) -> Result<Option<RemoteEndpointDedupAction>, Error> {
+        self.0.word("dedup-action")
     }
 
     /// dedup-codec. Default: `sdd-v2`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn dedup_codec(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("dedup-codec")
+    pub fn dedup_codec(&self) -> Result<Option<RemoteEndpointDedupCodec>, Error> {
+        self.0.word("dedup-codec")
     }
 
     /// description.
@@ -709,16 +892,16 @@ impl<'v> RemoteEndpoint<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn endpoint(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("endpoint")
+    pub fn endpoint(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("endpoint")
     }
 
     /// internal-forwarding. Default: `default`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn internal_forwarding(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("internal-forwarding")
+    pub fn internal_forwarding(&self) -> Result<Option<RemoteEndpointInternalForwarding>, Error> {
+        self.0.word("internal-forwarding")
     }
 
     /// ip-encap-mtu.
@@ -741,23 +924,33 @@ impl<'v> RemoteEndpoint<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn ip_encap_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("ip-encap-type")
+    pub fn ip_encap_type(&self) -> Result<Option<RemoteEndpointIpEncapType>, Error> {
+        self.0.word("ip-encap-type")
     }
 
     /// origin. Default: `configured`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn origin(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("origin")
+    pub fn origin(&self) -> Result<Option<RemoteEndpointOrigin>, Error> {
+        self.0.word("origin")
     }
 
     /// server-ssl.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn server_ssl(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-ltm")]
+    pub fn server_ssl(&self) -> Result<Option<super::ltm::ProfileServerSsl<'v>>, Error> {
+        self.0.link("server-ssl")
+    }
+
+    /// The full path of the target of [`server_ssl`](Self::server_ssl), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn server_ssl_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("server-ssl")
     }
 
@@ -765,16 +958,16 @@ impl<'v> RemoteEndpoint<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn snat(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("snat")
+    pub fn snat(&self) -> Result<Option<RemoteEndpointSnat>, Error> {
+        self.0.word("snat")
     }
 
     /// tunnel-encrypt. Default: `enabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tunnel_encrypt(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("tunnel-encrypt")
+    pub fn tunnel_encrypt(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("tunnel-encrypt")
     }
 
     /// tunnel-port. Default: `443`.
@@ -783,6 +976,62 @@ impl<'v> RemoteEndpoint<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn tunnel_port(&self) -> Result<Option<i64>, Error> {
         self.0.integer("tunnel-port")
+    }
+}
+
+words! {
+    /// The words of `dedup-action` of `wom/remote-endpoint`.
+    RemoteEndpointDedupAction {
+        None = "none",
+        CacheRefresh = "cache-refresh",
+    }
+}
+
+words! {
+    /// The words of `dedup-codec` of `wom/remote-endpoint`.
+    RemoteEndpointDedupCodec {
+        SddV2 = "sdd-v2",
+        SddV3 = "sdd-v3",
+    }
+}
+
+words! {
+    /// The words of `internal-forwarding` of `wom/remote-endpoint`.
+    RemoteEndpointInternalForwarding {
+        Default = "default",
+        Disabled = "disabled",
+        Enabled = "enabled",
+    }
+}
+
+words! {
+    /// The words of `ip-encap-type` of `wom/remote-endpoint`.
+    RemoteEndpointIpEncapType {
+        Default = "default",
+        Gre = "gre",
+        Ipip = "ipip",
+        Ipsec = "ipsec",
+        None = "none",
+    }
+}
+
+words! {
+    /// The words of `origin` of `wom/remote-endpoint`.
+    RemoteEndpointOrigin {
+        Configured = "configured",
+        Discovered = "discovered",
+        ManuallySaved = "manually-saved",
+        Persistable = "persistable",
+    }
+}
+
+words! {
+    /// The words of `snat` of `wom/remote-endpoint`.
+    RemoteEndpointSnat {
+        Default = "default",
+        Local = "local",
+        None = "none",
+        Remote = "remote",
     }
 }
 
@@ -805,8 +1054,8 @@ impl<'v> ServerDiscovery<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn auto_save(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("auto-save")
+    pub fn auto_save(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("auto-save")
     }
 
     /// description.
@@ -821,8 +1070,8 @@ impl<'v> ServerDiscovery<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn filter_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("filter-mode")
+    pub fn filter_mode(&self) -> Result<Option<ServerDiscoveryFilterMode>, Error> {
+        self.0.word("filter-mode")
     }
 
     /// idle-time-limit. Default: `0`.
@@ -877,8 +1126,8 @@ impl<'v> ServerDiscovery<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("mode")
+    pub fn mode(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("mode")
     }
 
     /// rtt-threshold. Default: `10`.
@@ -893,16 +1142,33 @@ impl<'v> ServerDiscovery<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn subnet_filter(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("subnet-filter")
+    pub fn subnet_filter(&self) -> Result<Option<Vec<OrKeyword<'v, Network>>>, Error> {
+        self.0.items("subnet-filter")
     }
 
     /// time-unit. Default: `days`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn time_unit(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("time-unit")
+    pub fn time_unit(&self) -> Result<Option<ServerDiscoveryTimeUnit>, Error> {
+        self.0.word("time-unit")
+    }
+}
+
+words! {
+    /// The words of `filter-mode` of `wom/server-discovery`.
+    ServerDiscoveryFilterMode {
+        Exclude = "exclude",
+        Include = "include",
+    }
+}
+
+words! {
+    /// The words of `time-unit` of `wom/server-discovery`.
+    ServerDiscoveryTimeUnit {
+        Days = "days",
+        Hours = "hours",
+        Minutes = "minutes",
     }
 }
 

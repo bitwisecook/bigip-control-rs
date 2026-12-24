@@ -8,20 +8,25 @@ package io.github.bitwisecook.bigip.model.security;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * security/log/profile/antifraud.
  *
- * <p>Kind <code>security/log/profile/antifraud</code>. Access: refer.
+ * <p>Kind <code>security/log/profile/antifraud</code>. Access: read.
  */
 public final class LogProfileAntifraud extends TypedObject implements Named<LogProfileAntifraud> {
     /** The kind. */
     public static final String KIND = "security/log/profile/antifraud";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -32,5 +37,63 @@ public final class LogProfileAntifraud extends TypedObject implements Named<LogP
      */
     public LogProfileAntifraud(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * encode-fields.
+     *
+     * @return the object at the end of each link, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Links<LogAntifraudStorageField> encodeFields() {
+        return readLinks("encode-fields", null, LogAntifraudStorageField.class);
+    }
+
+    /**
+     * events.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, LogProfileAntifraudEvent> events() {
+        return readParts("events", LogProfileAntifraudEvent.class);
+    }
+
+    /**
+     * rate-limit-template.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> rateLimitTemplate() {
+        return readText("rate-limit-template");
+    }
+
+    /**
+     * remote-publisher.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher> remotePublisher() {
+        return remotePublisherLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #remotePublisher}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>>
+            remotePublisherLink() {
+        return readLink(
+                "remote-publisher", io.github.bitwisecook.bigip.model.sys.LogConfigPublisher.class);
     }
 }
