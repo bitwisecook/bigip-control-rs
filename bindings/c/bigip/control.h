@@ -270,7 +270,7 @@ typedef bool (*bigip_credentials_function)(void *context, const char *authority,
 /**
  * Gives the providers the credentials function. When the adaptor opens, each connection without
  * one gets it. `release` frees the context after its last use, or is NULL. Returns false if an
- * argument is missing.
+ * argument is missing: the context is then still yours.
  */
 bool bigip_providers_set_credentials(bigip_providers *providers, bigip_credentials_function function,
                                      void *context, void (*release)(void *context));

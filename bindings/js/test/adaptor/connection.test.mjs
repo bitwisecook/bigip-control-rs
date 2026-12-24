@@ -277,7 +277,7 @@ test("a declared workload commits through the journal in both entries", { skip }
       const adaptor = await Entry.open({ edge: new RestDriver(Connection.exchange(exchange)) }, {
         providers: Providers.journal(journal),
       });
-      const tx = adaptor.device("edge").declaredWorkload(declaration, { owner: "shop", requestId: "create" });
+      const tx = adaptor.device("edge").workloads.declared(declaration, { owner: "shop", requestId: "create" });
       try {
         await tx.load();
         assert.ok(tx.preview().ready, JSON.stringify(tx.preview().blockers));

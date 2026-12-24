@@ -47,7 +47,7 @@ export class Run {
   }
 }
 
-/** The outcome of a run. */
+/** The outcome of a run. The device has the values of the change: a failure is an error, and not an outcome. */
 export class Outcome {
   #handle;
   #sync;
@@ -57,7 +57,9 @@ export class Outcome {
     if (token !== keyBrand) throw new TypeError("an outcome comes from a run");
     this.#handle = handle;
     this.#sync = sync;
-    /** True when the run committed. False when the device already had the values. @readonly */
+    /** `committed`, or `satisfied`: the device has the values, and no evidence shows that this run made them. @readonly */
+    this.state = committed ? "committed" : "satisfied";
+    /** True when the state is `committed`. False is not a failure. @readonly */
     this.committed = committed;
     /** Attempt that committed, or null. @readonly */
     this.attempt = attempt;

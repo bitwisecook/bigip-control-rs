@@ -18,7 +18,8 @@
 //!   and the attempt, which the service keeps. A task whose reply was lost
 //!   is found by that mark. The task is never sent again.
 
-use std::sync::Arc;
+use std::collections::BTreeSet;
+use std::sync::{Arc, OnceLock};
 use std::time::{Duration, Instant};
 
 use bigip_call::{Call, Class, Delivery, Problem};
@@ -567,6 +568,14 @@ fn steps(owner: &ObjectRef, ops: &[&Operation]) -> Result<Vec<Step>, Problem> {
                 steps.push(rest_step("DELETE", path, Json::Null));
             }
             (change, Some(field)) => {
+                if is_fixed(&target.kind, field) {
+                    return Err(unsupported(
+                        target,
+                        format!(
+                            "BIG-IP takes {field} only when it makes {target}: a later change has no effect, so delete it and make it again"
+                        ),
+                    ));
+                }
                 let value = waf_change(&target.kind, target, field, change)?;
                 let rest = rest_name(&target.kind, field);
                 match rest.split_once('/') {
@@ -590,6 +599,26 @@ fn steps(owner: &ObjectRef, ops: &[&Operation]) -> Result<Vec<Step>, Problem> {
             .map(|(path, body)| rest_step("PATCH", path, body)),
     );
     Ok(steps)
+}
+
+/// True for a field that the service takes only in the create. It answers 200 to
+/// a later change, and keeps the old value (lab reads of 21.1.0.4).
+fn is_fixed(kind: &Kind, field: &str) -> bool {
+    static FIXED: OnceLock<BTreeSet<(String, String)>> = OnceLock::new();
+    let fixed = FIXED.get_or_init(|| {
+        let kinds = crate::schema().kinds();
+        let kinds = kinds.map(|known| known.kind.path().clone());
+        kinds
+            .filter(|path| path.starts_with("asm/"))
+            .flat_map(|path| {
+                let entry = crate::catalogue().kind(&path);
+                let fields = entry.into_iter().flat_map(|entry| entry.fields);
+                let fields = fields.filter(|field| field.replace_only);
+                fields.map(move |field| (path.clone(), field.name.to_string()))
+            })
+            .collect()
+    });
+    fixed.contains(&(kind.path().clone(), field.to_owned()))
 }
 
 /// The JSON of a change of a field. The service checks the type of each value,

@@ -386,6 +386,8 @@ name = "is-allowed"
 form = "flag"
 default = "true"
 rest = "isAllowed"
+# The service answers 200 to a PATCH, and keeps the old value (21.1.0.4).
+replace-only = true
 display = "Allowed"
 
 [[kind.field]]

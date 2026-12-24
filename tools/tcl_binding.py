@@ -11,6 +11,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
 
 
 def shells():
@@ -95,7 +96,8 @@ def sdks():
     return configs
 
 
-def build(root, out, env, *, release=False):
+def build(root, out, env, *, release=False, change=lambda library: library):
+    """Build the package in OUT. CHANGE gives the native archive to link in place of the one that Rust made."""
     configs = sdks()
     if not configs:
         raise RuntimeError("No Tcl SDK found. Set BIGIP_TCL86_CONFIG or BIGIP_TCL90_CONFIG.")
@@ -125,6 +127,7 @@ def build(root, out, env, *, release=False):
     library = target / host / profile / "libbigip_control_tcl.a" if "--target" in flags else target / profile / "libbigip_control_tcl.a"
     if not library.is_file():
         raise RuntimeError(f"Native Rust archive missing: {library}")
+    library = change(library)
     if platform.system() == "Darwin":
         shared = ["-dynamiclib", "-Wl,-dead_strip", "-Wl,-exported_symbol,_Bigipnative_Init"]
     else:
@@ -176,3 +179,18 @@ def test(root, package, env, abi):
                       ["test_private_ca.py", "--", shell, root / "bindings/tcl/examples/driver/inspect_rest.tcl"]):
             subprocess.run([sys.executable, root / "bindings/tests" / check[0], *check[1:]], cwd=root, env=test_env,
                            check=True)
+
+
+def test_refused_registration(root, env):
+    """A refused callback stays with no holder. The library that refuses it needs GNU objcopy."""
+    with tempfile.TemporaryDirectory() as scratch:
+        def refusing(library):
+            subprocess.run([sys.executable, root / "bindings/tests/refusing_library.py", library, scratch], check=True)
+            return Path(scratch) / library.name
+
+        package = Path(scratch) / "bigip-binding"
+        ready, _ = test_shells(build(root, package, env, change=refusing))
+        for shell, _ in ready:
+            subprocess.run([sys.executable, root / "bindings/tests/test_refused_registration.py", "--", shell,
+                            root / "bindings/tcl/tests/adaptor/refused.tcl"], cwd=root,
+                           env=dict(env, BIGIP_TCL_PACKAGE_DIR=str(package)), check=True)

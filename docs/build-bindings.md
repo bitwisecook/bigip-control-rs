@@ -73,7 +73,7 @@ cp target/release/libbigip_control_c.a bindings/go/adaptor/native/libbigip-contr
 - **Ruby** needs one module for each minor version, such as 3.4. The gem has the
   modules for the interpreters in `BIGIP_RUBIES`, which is a list of paths as in
   `PATH`. The default is `ruby`. Ruby 2.6 and later can build a module.
-- **Node.js** needs one module for all versions from 18. If the builder does not
+- **Node.js** needs one module for all versions from 22. If the builder does not
   find `node_api.h`, set `BIGIP_NODE_HEADERS` to its folder.
 - **Go** needs cgo and a C compiler to build your program. To use a library that
   is not in the package, put `libbigip-control.a` in a folder, and set

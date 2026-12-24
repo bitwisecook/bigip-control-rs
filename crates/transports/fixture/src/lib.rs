@@ -216,6 +216,16 @@ pub enum Point {
     ReplyAfterApply(u16, &'static str),
 }
 
+/// The generations after a [`restore`](Device::restore) of the device.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Generations {
+    /// Those of the archive, so a number can come back with other content.
+    Archived,
+    /// One new generation for each pool, data group and monitor, later than
+    /// each one before.
+    New,
+}
+
 /// A fault for one exchange, matched by method and a part of the path. The path
 /// `publish` is the publish of a draft.
 #[derive(Clone, Debug)]
@@ -256,7 +266,7 @@ pub enum Bare {
 }
 
 /// The state of the device.
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub struct State {
     /// The generation counter of the device.
     pub generation: u64,
@@ -399,6 +409,43 @@ impl Device {
         self.0.lock().unwrap()
     }
 
+    /// The configuration now, as an archive for [`restore`](Self::restore).
+    #[must_use]
+    pub fn archive(&self) -> State {
+        self.state().clone()
+    }
+
+    /// Restores the configuration of an archive, as `load sys ucs` does. The
+    /// fences of the archive come back with it, the later ones go, and an open
+    /// transaction ends. The log and the number of commits go on.
+    pub fn restore(&self, archive: &State, generations: Generations) {
+        let mut state = self.state();
+        let mut back = archive.clone();
+        back.transactions.clear();
+        back.drafts_written = None;
+        back.next_transaction = state.next_transaction;
+        back.log = std::mem::take(&mut state.log);
+        back.commits = state.commits;
+        back.faults = std::mem::take(&mut state.faults);
+        if generations == Generations::New {
+            let new = state.generation.max(back.generation) + 1;
+            back.generation = new;
+            for pool in back.pools.values_mut() {
+                pool.generation = new;
+                for member in pool.members.values_mut() {
+                    member.generation = new;
+                }
+            }
+            for (_, generation) in back.data_groups.values_mut() {
+                *generation = new;
+            }
+            for monitor in back.monitors.values_mut() {
+                monitor.generation = new;
+            }
+        }
+        *state = back;
+    }
+
     /// Adds a fault: after the device applies the request when
     /// `lose_reply`, and before the request goes out if not.
     pub fn fault(&self, method: &str, path: &str, lose_reply: bool) {
@@ -516,6 +563,31 @@ impl Device {
     /// Adds an access profile with its active generation.
     pub fn add_access_profile(&self, name: &str, active: u64) {
         self.state().access.insert(name.into(), active);
+    }
+
+    /// Adds a firewall policy that is in effect. Each rule accepts the
+    /// addresses of one list, as (rule, list).
+    pub fn add_firewall_policy(&self, name: &str, rules: &[(&str, &str)]) {
+        let rules = rules.iter().map(|(rule, list)| {
+            let facts = firewall::Rule {
+                action: "accept".into(),
+                lists: vec![(*list).into()],
+            };
+            ((*rule).to_owned(), facts)
+        });
+        let rules: BTreeMap<_, _> = rules.collect();
+        let firewall = &mut self.state().firewall;
+        firewall.stored.insert(name.into(), rules.clone());
+        firewall.enforced.insert(name.into(), rules);
+    }
+
+    /// The address lists in effect for a rule of a firewall policy.
+    #[must_use]
+    pub fn enforced_lists(&self, policy: &str, rule: &str) -> Vec<String> {
+        let state = self.state();
+        let rules = state.firewall.enforced.get(policy);
+        let rule = rules.and_then(|rules| rules.get(rule));
+        rule.map_or_else(Vec::new, |rule| rule.lists.clone())
     }
 
     /// Adds a virtual server with these profiles.
@@ -1898,7 +1970,8 @@ impl State {
         let refused = commands
             .iter()
             .find_map(|(method, path, body)| self.apply(method, path, body).err())
-            .or_else(|| policy::settle_waf(self).err().map(|text| (400, text)));
+            .or_else(|| policy::settle_waf(self).err().map(|text| (400, text)))
+            .or_else(|| traffic::pool_in_use(self, &saved.1).map(|text| (400, text)));
         self.drafts_written = None;
         if let Some((status, text)) = refused {
             (
@@ -2696,6 +2769,7 @@ impl Device {
         }
         state.drafts_written = None;
         failure = failure.or_else(|| policy::settle_waf(&mut state).err());
+        failure = failure.or_else(|| traffic::pool_in_use(&state, &saved.1));
         if submitted && failure.is_none() {
             state.commits += 1;
         } else {

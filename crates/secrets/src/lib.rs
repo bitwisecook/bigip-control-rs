@@ -252,3 +252,20 @@ fn checked(
     }
     Ok(value)
 }
+/// The passphrase of a UCS as one quoted word, for a command of tmsh or for
+/// an option of iControl REST. The device reads the text of such an option
+/// again as a command, so a bare value with a space becomes a second option.
+///
+/// `None` for a passphrase that the device cannot take or could read as
+/// something else: an empty one, one that begins or ends with a space, and one
+/// with a quote, a dollar sign, a backslash, a backtick or a control character.
+#[must_use]
+pub fn ucs_passphrase(text: &str) -> Option<Zeroizing<String>> {
+    let good = !text.is_empty()
+        && text.trim() == text
+        && !text.contains(|c: char| c.is_control() || "'\"$\\`".contains(c));
+    good.then(|| Zeroizing::new(format!("\"{text}\"")))
+}
+
+/// Why [`ucs_passphrase`] gives nothing. It does not have the value.
+pub const UCS_PASSPHRASE: &str = "the passphrase of a UCS cannot be empty, cannot begin or end with a space, and cannot have a quote, a dollar sign, a backslash, a backtick or a control character";

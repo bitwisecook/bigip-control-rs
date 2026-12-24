@@ -33,7 +33,7 @@ use bigip_adaptor::files::{
     Fetched, Transfer,
     artefact::{self, Artefact, ArtefactRef},
 };
-use bigip_adaptor::port::Unit;
+use bigip_adaptor::port::{Guarantee, Unit};
 use bigip_adaptor::{Appliance, Bound, ObservationSource, Preview, Read, Source, View};
 use bigip_call::credential::CredentialProvider;
 use bigip_call::secret::SecretToken;
@@ -1139,6 +1139,32 @@ impl Device {
     pub fn change_device_group(
         &self,
         step: &crate::baseline::device_groups::GroupStep,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.draft_step(step, request_id)
+    }
+
+    /// Reads the settings of each floating traffic group, and the devices that
+    /// can take one.
+    ///
+    /// # Errors
+    /// The problem of the driver, or an incomplete list.
+    pub fn traffic_groups(
+        &self,
+        call: &Call,
+    ) -> Result<crate::baseline::traffic_groups::Observed, Error> {
+        use bigip_planner::baseline::traffic_groups;
+        self.step_state::<traffic_groups::TrafficGroupStep>(call, &traffic_groups::key())
+    }
+
+    /// Drafts the creation, change or removal of one traffic group with its HA
+    /// order. The step does not sync the group or save the configuration.
+    ///
+    /// # Errors
+    /// A name or a setting outside the reviewed form.
+    pub fn change_traffic_group(
+        &self,
+        step: &crate::baseline::traffic_groups::TrafficGroupStep,
         request_id: Option<&str>,
     ) -> Result<Transaction, Error> {
         self.draft_step(step, request_id)
@@ -2612,12 +2638,18 @@ impl Transaction {
     /// the same run.
     ///
     /// # Errors
-    /// As [`Self::qualify`], or `conflict` for a reused request ID.
+    /// As [`Self::qualify`], or `conflict` for a reused request ID. A request ID
+    /// whose run committed is also refused when the device no longer has the
+    /// change, as after a restore.
     pub fn submit(&mut self, call: &Call) -> Result<Run, Error> {
         if let Some(run) = &self.run {
             return Ok(run.clone());
         }
+        let is_committed = self.has_committed()?;
         let preview = self.qualify(call)?;
+        if is_committed {
+            self.check_change_is_there(&preview)?;
+        }
         preview.admit_ordered(self.ordered)?;
         preview.admit_irreversible(
             self.irreversible == Irreversible::Accept,
@@ -2640,6 +2672,48 @@ impl Transaction {
         };
         self.run = Some(run.clone());
         Ok(run)
+    }
+
+    /// Whether the journal has a run of this request ID that committed.
+    fn has_committed(&self) -> Result<bool, Error> {
+        let id = bigip_execution::run_id(&self.request_id);
+        let run = self.device.adaptor.0.store.get(&id)?;
+        Ok(run.is_some_and(|run| run.state == RunState::Committed))
+    }
+
+    /// Refuses the request ID of a run that committed before this read, when the
+    /// read still shows the baseline of that run. A restore of the device does
+    /// this. The outcome of the run is then not the state of the device.
+    fn check_change_is_there(&self, preview: &Preview) -> Result<(), Error> {
+        let id = bigip_execution::run_id(&self.request_id);
+        let is_same = self
+            .device
+            .adaptor
+            .0
+            .store
+            .get(&id)?
+            .is_some_and(|run| run.digest == preview.digest());
+        let mut units = preview.units_for_execution().iter().flat_map(Unit::each);
+        // A read does not show a secret, so only another change is proof.
+        let is_missing = units.any(|unit| {
+            unit.guarantee == Guarantee::AtomicFenced
+                && unit
+                    .operations
+                    .iter()
+                    .any(|op| !matches!(op.change, Change::Secret(_)))
+        });
+        if !is_same || !is_missing {
+            return Ok(());
+        }
+        Err(Problem::new(
+            Class::Conflict,
+            "bigip.request.reused",
+            format!(
+                "{id} committed with this request ID, but the device does not have its change now, as after a restore; use a new request ID to make the change again"
+            ),
+        )
+        .operation("adaptor.submit")
+        .into())
     }
 
     /// Finds the run that this request ID already has for the same change,
@@ -2743,7 +2817,11 @@ impl Transaction {
             )
             .into());
         }
+        let is_committed = self.has_committed()?;
         let preview = self.qualify(call)?;
+        if is_committed {
+            self.check_change_is_there(&preview)?;
+        }
         preview.admit_ordered(self.ordered)?;
         preview.admit_irreversible(
             self.irreversible == Irreversible::Accept,
@@ -3254,14 +3332,22 @@ impl CommitOutcome {
         for (key, copy) in copies {
             tx.push(Edit::SwitchBack { key, copy });
         }
-        // The revert of a switch back gives traffic to the copy again.
-        let edits = record.edits.iter().filter(|_| switched);
-        for edit in edits.filter_map(bigip_execution::json_edit) {
-            if let Edit::SwitchBack { key, copy } = edit {
-                tx.push(Edit::SwitchBack {
+        for edit in record.edits.iter().filter_map(bigip_execution::json_edit) {
+            match edit {
+                // The revert of a switch back gives traffic to the copy again.
+                Edit::SwitchBack { key, copy } if switched => tx.push(Edit::SwitchBack {
                     key: copy,
                     copy: key,
-                });
+                }),
+                // A change that went in place goes back in place.
+                Edit::Activation {
+                    ref key,
+                    mode: crate::Activation::InPlace,
+                } => {
+                    tx.push(Edit::AsNamed { key: key.clone() });
+                    tx.push(edit);
+                }
+                _ => {}
             }
         }
         tx.creation_claims = match record.creation_claims {
