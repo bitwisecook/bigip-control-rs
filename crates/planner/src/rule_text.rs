@@ -10,6 +10,7 @@ use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
 use bigip_object::{Address, Endpoint, FieldState, Kind, Value};
 
+use crate::baseline::network_objects::canonical_address;
 use crate::policy_text;
 
 /// True when both values are the same text of an iRule or a tmsh script, apart
@@ -56,7 +57,11 @@ pub fn same(kind: &Kind, field: &str, one: &Value, other: &Value) -> bool {
             one == other || endpoint(one).is_some_and(|it| Some(it) == endpoint(other))
         }
         (Value::List(one), Value::List(other)) if is_set(kind, field) => {
-            let names = |all: &[Value]| all.iter().map(Value::to_string).collect::<BTreeSet<_>>();
+            let names = |all: &[Value]| {
+                all.iter()
+                    .map(|name| short(&name.to_string()))
+                    .collect::<BTreeSet<_>>()
+            };
             names(one) == names(other)
         }
         // The device writes the mask of all addresses as a word.
@@ -123,6 +128,12 @@ pub fn takes_none(kind: &Kind, field: &str) -> bool {
     }
 }
 
+/// A name whose last word is an address, with the short form of that address.
+fn short(name: &str) -> String {
+    let (folder, leaf) = name.split_at(name.rfind('/').map_or(0, |at| at + 1));
+    canonical_address(leaf).map_or_else(|| name.to_owned(), |leaf| format!("{folder}{leaf}"))
+}
+
 /// Whether the order of a list has no meaning. The device sorts these names.
 /// The order of the rules of a virtual server has a meaning.
 fn is_set(kind: &Kind, field: &str) -> bool {
@@ -165,6 +176,17 @@ fn all_of(text: &str) -> Option<BTreeSet<&str>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_form_of_an_address_in_a_snat_pool_has_no_meaning() {
+        let list = |name: &str| Value::List(vec![name.into()]);
+        let eq = |one: &str, other: &str| {
+            let pool = Kind::new("ltm/snatpool");
+            same(&pool, "members", &list(one), &list(other))
+        };
+        assert!(eq("/P/2001:db8::1", "/P/2001:0DB8:0::1"));
+        assert!(!eq("/P/2001:db8::1", "/Q/2001:db8::1"));
+    }
 
     #[test]
     fn the_order_of_required_monitors_has_no_meaning() {
