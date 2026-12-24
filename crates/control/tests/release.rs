@@ -26,6 +26,9 @@ const POOL: &str = "/P/release";
 const BLUE: &str = "/P/blue:8443";
 const GREEN: &str = "/P/green:8443";
 const FULL: u16 = 10_000;
+/// The sessions of a member that takes traffic. A device gives the second one
+/// when the pool has a monitor.
+const IN_USE: [&str; 2] = ["user-enabled", "monitor-enabled"];
 
 /// Moves traffic with the ratios of two pool members. A member with no share
 /// is disabled, because a ratio cannot be zero.
@@ -70,7 +73,7 @@ impl TrafficControl for Ratios {
             let (session, ratio) = (member.field("session"), member.field("ratio"));
             match (session.value()?, ratio.value()?) {
                 (Value::Text(session), Value::Integer(ratio)) => {
-                    Some(if &**session == "user-enabled" {
+                    Some(if IN_USE.contains(&&**session) {
                         *ratio
                     } else {
                         0
@@ -246,6 +249,34 @@ fn each_strategy_and_dispatch_moves_the_same_service() {
         let seen = release(&name("external"), external.as_slice(), parallel);
         assert_eq!(seen, [10, 50, 100]);
     }
+}
+
+#[test]
+fn a_pool_with_a_monitor_moves_the_same_service() {
+    let journal = Journal::new("monitored");
+    let edge = device(POOL);
+    edge.state().pools.get_mut(POOL).unwrap().monitored = true;
+    let estate = estate(&[("a", &edge)], &journal.0);
+    let call = Call::new();
+    let key = pool(POOL);
+    let view = estate
+        .adaptor()
+        .device("a")
+        .unwrap()
+        .load(&call, std::slice::from_ref(&key))
+        .unwrap();
+    let blue = &view.observation(&key).unwrap().parts[BLUE];
+    let shown = Value::Text("monitor-enabled".into());
+    assert_eq!(blue.field("session").value(), Some(&shown));
+    // The second stage starts only if the control reads the 10 percent of the first one.
+    let mut seen = vec![];
+    for stage in service(&[("edge", None)]).stages(&canary()).unwrap() {
+        draft(&estate, &stage, &on(&["a"]), Ratios { pool: POOL })
+            .commit(&call)
+            .unwrap();
+        seen.push(weights(&edge, POOL)[1]);
+    }
+    assert_eq!(seen, [10, 100]);
 }
 
 #[test]

@@ -6,7 +6,7 @@
 
 [API and driver coverage](../coverage.md)
 
-Use Node.js 18 or later. Build the native module as the
+Use Node.js 22, 24, or 26 from 26.15.1. Build the native module as the
 [Node.js guide](README.md) describes. Import `index.mjs` from an ESM
 TypeScript file. If you set `module` and `moduleResolution` to `NodeNext`,
 TypeScript finds the [API declarations](index.d.mts) next to the module.
@@ -68,8 +68,9 @@ try {
   `device.claims` gives `readonly (Claim | null)[]`. `device.transaction` takes
   `TransactionOptions`, with `owner`.
 - `Preview` is a union. After `if (preview.ready)`, it is a `ReadyPreview` with
-  no blockers and no requirements. `Outcome` is a union on `committed`, and
-  `attempt` is a `string` only after a commit. Both are types only, so there is
+  no blockers and no requirements. `Outcome` is a union on `state` and
+  `committed`, and `attempt` is a `string` only after a commit. Both states mean
+  that the device has the values: a failure is always an error. Both are types only, so there is
   no `instanceof Preview`.
 - `RunState`, `ErrorKind`, `ErrorClass`, `Delivery` and `RetryAdvice` are closed
   unions. A `switch` on one of them can end with `satisfies never`.
@@ -96,6 +97,29 @@ function advice(error: AnyBigipError): string {
 
 `tx.findRun()` and `adaptor.runForRequest(id)` give `Promise<Run | null>`. The
 Node.js guide shows how to [continue after a crash](README.md#continue-after-a-crash).
+
+`Readiness` of `device.baseline` is a union: after `if (r.configurationReady)`,
+`r.mcpPhase` is `"running"`. `baseline.network("ntp")` gives only the lists of
+NTP, and `NetworkChange` does not mix the lists of the two services. The Node.js
+guide shows how to [set up a device](README.md#set-up-a-device).
+
+`device.workloads` gives a `Draft`, and `Transaction` extends it with the edits.
+`defineWorkload` infers the roles of a document. The compiler then refuses a
+placement without one of them, and a link to a component that is not there:
+
+```typescript
+const shop = defineWorkload({
+  version: 1, application: "shop", owner: "payments",
+  components: {
+    listener: { kind: "ltm/virtual", role: "edge", name: "/Common/shop", uses: { "default-pool": "service" } },
+    service: { kind: "ltm/pool", role: "edge", name: "/Common/shop_pool" },
+  },
+});
+const draft: Draft = device.workloads.native(shop, { placement: { edge: "east-a" }, requestId: "change-2" });
+```
+
+`ObjectStatus` is a union on `state`. Only `"unknown"` has a `noStatus` that is
+not null. The Node.js guide shows how to [deploy a workload](README.md#deploy-a-workload).
 
 The sync entry is `bigip-control/sync`, with the declarations in
 [sync/index.d.mts](sync/index.d.mts). Its types accept only a sync driver and a
@@ -264,7 +288,7 @@ node bindings/js/examples/driver/rest_target.mts
 
 Run
 `node bindings/js/examples/profile/timing.mts /Common/checkout fixtures/profiler/rule-timing.json`.
-Use a Node.js version that strips TypeScript types. For Node.js 18, compile the script
+Use a Node.js version that strips TypeScript types. For a version before 22.18, compile the script
 first with TypeScript and the Node type declarations.
 
 `RuleTiming` has one row for each event. The optional counters have the type
@@ -307,7 +331,7 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
 
 `Declaration.plan` opens no connection. For the plan that goes back,
 exchange the two declarations.
-Draft changes with `device.declaredWorkload(document, { owner, requestId })`.
+Draft changes with `device.workloads.declared(document, { owner, requestId })`.
 Use a durable journal, load the baseline and review the preview before committing.
 Inspect the outcome and its run after the commit.
 

@@ -28,6 +28,7 @@ from bigip_control import (
 )
 from bigip_control.application import BlueGreen, Canary
 from bigip_control.release import FULL, ReleaseView, traffic_stages
+from bigip_control.transport import Request, Response
 from bigip_control.transport.fixture import FixtureDevice
 
 EXAMPLE = runpy.run_path(str(Path(__file__).parents[2] / "examples/orchestrator/traffic.py"))
@@ -50,6 +51,17 @@ def service(**scopes: Any) -> ReleaseView:
 def green(device: FixtureDevice) -> int:
     member = next(member for member in device.members(POOL) if member[0] == GREEN)
     return member[1] if member[2] == "user-enabled" else 0
+
+
+class Monitored:
+    """The exchange of a pool with a monitor: the device gives an enabled member as ``monitor-enabled``."""
+
+    def __init__(self, peer: FixtureDevice) -> None:
+        self.peer = peer
+
+    def send(self, request: Request) -> Response:
+        reply = self.peer.send(request)
+        return Response(reply.status, reply.headers, reply.content.replace(b'"user-enabled"', b'"monitor-enabled"'))
 
 
 class TrafficTest(unittest.TestCase):
@@ -88,6 +100,19 @@ class TrafficTest(unittest.TestCase):
                         self.assertEqual(len(shares), 1)
                         seen += shares
                     self.assertEqual(seen, expected)
+
+    def test_a_pool_with_a_monitor_moves_the_same_service(self) -> None:
+        drivers = {name: RestDriver(Connection.exchange(Monitored(peer))) for name, peer in self.peers.items()}
+        adaptor = Adaptor.open(drivers, Providers.journal(self.journal))
+        estate = Estate(adaptor)
+        found = adaptor.device("a").load(keys=[pool(POOL)]).get(pool(POOL))
+        self.assertEqual(found.parts[BLUE].field("session").value, "monitor-enabled")
+        # The second stage starts only if the control reads the 10 percent of the first one.
+        seen = []
+        for stage in traffic_stages(service(), CANARY):
+            self.draft(stage, estate=estate).commit(timeout=20)
+            seen.append([green(peer) for peer in self.peers.values()])
+        self.assertEqual(seen, [[10, 10], [100, 100]])
 
     def test_the_estate_and_a_direct_call_plan_the_same_change(self) -> None:
         del self.peers["b"]

@@ -40,6 +40,10 @@ import type { Preview, StoredPreview } from "../adaptor/preview.mjs";
 import type { RunStatus } from "../adaptor/run.mjs";
 import type { FieldInput, FieldPath, Pending, TransactionOptions } from "../adaptor/transaction.mjs";
 import type { View } from "../adaptor/view.mjs";
+import type {
+  BaselineDrafts, FirstContact, LicenseStatus, NetworkService, NetworkSettings, Readiness, SoftwareInventory,
+} from "../baseline/index.mjs";
+import type { ObjectStatus, Placement, WorkloadDocument, WorkloadDrafts } from "../workload/index.mjs";
 
 export { AdoptOptions, Claim, RelinquishOptions } from "../adaptor/claim.mjs";
 export { LoadOptions, Statistics, StatisticObject, StatisticSample, StatisticValue } from "../adaptor/device.mjs";
@@ -57,11 +61,19 @@ export {
   BlockedPreview, Change, InPlaceOwner, IrreversibleStep, OrderedGroup, Preview, PreviewWarning, ReadyPreview, StoredPreview,
 } from "../adaptor/preview.mjs";
 export { RunState, RunStatus } from "../adaptor/run.mjs";
-export { FieldInput, FieldPath, Pending, Scalar, TransactionOptions } from "../adaptor/transaction.mjs";
+export { FieldInput, FieldPath, Pending, RequestIdentity, Scalar, TransactionOptions } from "../adaptor/transaction.mjs";
 export { Field, ObservedObject, SourceDifference, SourceValue, Value, View } from "../adaptor/view.mjs";
 export { TmshError } from "../driver/index.mjs";
 export { BindingError } from "../errors.mjs";
 export { SecretError, SecretToken } from "../secret/index.mjs";
+export {
+  BaselineDrafts, BootVolume, FirstContact, LicenseStatus, NetworkChange, NetworkService, NetworkSettings,
+  ProvisionLevel, Readiness, SoftwareImage, SoftwareInventory, SoftwareRelease,
+} from "../baseline/index.mjs";
+export {
+  Bridge, Component, Dimension, DocumentHeader, DocumentValue, IappChange, Management, ObjectStatus, Placement,
+  WorkloadDocument, WorkloadDrafts, defineWorkload,
+} from "../workload/index.mjs";
 
 /** What an exchange of the sync entry gives: never a Promise. A `Response` of `fetch` needs the main entry. */
 export type SyncExchangeAnswer = RestAnswer | FixtureAnswer;
@@ -266,36 +278,26 @@ interface OutcomeActions {
   revert(options?: SyncOptions): Outcome;
 }
 
-/** The outcome of a run. `committed` is false when the device already had the values. */
+/**
+ * The outcome of a run. The device has the values of the change: a failure is always an error, and not an outcome.
+ * `committed` is false if no evidence shows that this run made the change. The device had the values before, or a
+ * declaration was sent and its answer was lost. The `state` is then `satisfied`, and there is nothing to revert.
+ */
 export type Outcome = OutcomeActions & (
-  | { readonly committed: true; readonly attempt: string }
-  | { readonly committed: false; readonly attempt: null }
+  | { readonly state: "committed"; readonly committed: true; readonly attempt: string }
+  | { readonly state: "satisfied"; readonly committed: false; readonly attempt: null }
 );
 
-/** A transaction: a draft bound to a device and its journal. `using` discards a draft without a submit. */
-export class Transaction implements Disposable {
-  private constructor();
+/**
+ * A change that the journal can hold: the edits of a `Transaction`, or a workload. `using` discards a draft without
+ * a submit.
+ */
+export class Draft implements Disposable {
+  protected constructor();
   /** The request ID. A second submit with it finds the same run. */
   readonly requestId: string;
   /** The run, from admission or from `findRun`, or null before it. No I/O. */
   readonly run: Run | null;
-  /** Sets a field. Null is not a value: use `clear`. */
-  set(key: Key, path: FieldPath, value: FieldInput): void;
-  /** Gives a field back its default. */
-  clear(key: Key, path: FieldPath): void;
-  /** A value that another resource gives later. Qualify refuses until a later edit gives it. */
-  pending(key: Key, path: FieldPath, source: string): void;
-  /** Creates an object with these fields. */
-  add(key: Key, fields: Readonly<Record<string, FieldInput>>): void;
-  /** Deletes an object. */
-  delete(key: Key): void;
-  /** Sets how the change of an owner that traffic uses goes into effect: `copy` or `in-place`. No I/O. */
-  activation(key: Key, mode: "copy" | "in-place"): void;
-  /** Makes each managed field have its desired value. Without `managed`, the fields given are managed. */
-  converge(key: Key, desired: Readonly<Record<string, FieldInput | Pending | null>>,
-    options?: { managed?: readonly string[] | null | undefined }): void;
-  /** Sets a field for a secret to a token. Only the driver gets the value, from the resolver of the providers. */
-  secret(key: Key, path: FieldPath, token: SecretToken): void;
   /** The stored form of the preview, with no secret. */
   stored(): StoredPreview;
   /** The pure preview. It does no I/O. */
@@ -334,22 +336,68 @@ export class Transaction implements Disposable {
   [Symbol.dispose](): void;
 }
 
+/** A draft of edits to objects. */
+export class Transaction extends Draft {
+  private constructor();
+  /** Sets a field. Null is not a value: use `clear`. */
+  set(key: Key, path: FieldPath, value: FieldInput): void;
+  /** Gives a field back its default. */
+  clear(key: Key, path: FieldPath): void;
+  /** A value that another resource gives later. Qualify refuses until a later edit gives it. */
+  pending(key: Key, path: FieldPath, source: string): void;
+  /** Creates an object with these fields. */
+  add(key: Key, fields: Readonly<Record<string, FieldInput>>): void;
+  /** Deletes an object. */
+  delete(key: Key): void;
+  /** Sets how the change of an owner that traffic uses goes into effect: `copy` or `in-place`. No I/O. */
+  activation(key: Key, mode: "copy" | "in-place"): void;
+  /** Makes each managed field have its desired value. Without `managed`, the fields given are managed. */
+  converge(key: Key, desired: Readonly<Record<string, FieldInput | Pending | null>>,
+    options?: { managed?: readonly string[] | null | undefined }): void;
+  /** Sets a field for a secret to a token. Only the driver gets the value, from the resolver of the providers. */
+  secret(key: Key, path: FieldPath, token: SecretToken): void;
+}
+
+/** The setup of a device, from `device.baseline`. */
+export interface Baseline extends BaselineDrafts<Draft> {
+  /** Reads whether the device can take configuration. */
+  readiness(options?: SyncOptions): Readiness;
+  /** Reads the licence. */
+  license(options?: SyncOptions): LicenseStatus;
+  /** Tries a password of the account of the REST driver, for example the one of the first login. */
+  firstContact(current: SecretToken, options?: SyncOptions): FirstContact;
+  /** Reads the management DNS or NTP lists. It needs a driver with tmsh. */
+  network<S extends NetworkService>(service: S, options?: SyncOptions): Extract<NetworkSettings, { service: S }>;
+  /** Reads the images on the device and its boot volumes. It needs a driver with tmsh. */
+  software(options?: SyncOptions): SoftwareInventory;
+}
+
+/** The applications on a device, from `device.workloads`. */
+export interface Workloads extends WorkloadDrafts<Draft> {
+  /** Reads the state that the device gives for each object of a native document. It changes no run. */
+  status<Role extends string>(
+    document: WorkloadDocument<Role> | string, options: { placement: Placement<NoInfer<Role>> } & SyncOptions,
+  ): readonly ObjectStatus[];
+}
+
 /** A device of an adaptor. */
 export class Device {
   private constructor();
   readonly authority: string;
   /** The key of an object of a catalogue kind, such as `ltm/pool`. No I/O. */
   key(kind: string, path: string): Key;
+  /** The setup of the device: readiness, licence, provisioning, network, packages and software. No I/O. */
+  readonly baseline: Baseline;
+  /** The applications on the device: documents, declarations, iApps and iApps LX. No I/O. */
+  readonly workloads: Workloads;
   /** Loads objects into an immutable view. */
   load(options: LoadOptions & SyncOptions): View;
   /** Reads statistics against a loaded view of this device, preserving integer values as bigint. */
   statistics(view: View, kind: string, options?: SyncOptions): Statistics;
   /** A transaction on the device. No I/O. */
   transaction(options?: TransactionOptions): Transaction;
-  /** A transaction from the stored form of a preview. Qualify reads again. */
-  restore(stored: StoredPreview | string): Transaction;
-  /** Drafts a Declarative API workload from JSON. No I/O. */
-  declaredWorkload(document: string, options: { owner: string; requestId?: string | null | undefined }): Transaction;
+  /** A draft from the stored form of a preview. Qualify reads again. */
+  restore(stored: StoredPreview | string): Draft;
   /**
    * Records ownership claims of existing objects, with no change to their fields. All claims are written, or none.
    * @throws `NotFoundError` (`bigip.adopt.absent`), `StaleError` (`bigip.adopt.changed`) or `ConflictError`

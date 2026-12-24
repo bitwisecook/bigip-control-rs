@@ -10,6 +10,7 @@ import { RestRequest } from "../transport/index.mjs";
 import { SecretValue } from "../secret/secret.mjs";
 import { bindHost } from "./call.mjs";
 import { makeError } from "./errors.mjs";
+import { checkRuntime } from "./runtime.mjs";
 
 // The version of the ABI in bindings/c/bigip/call.h.
 const ABI_VERSION = 1;
@@ -18,6 +19,7 @@ let module = null;
 
 function load() {
   if (module === null) {
+    checkRuntime();
     const platform = `${process.platform}-${process.arch}`;
     let native;
     try {

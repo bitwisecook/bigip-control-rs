@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "type": "module",
   "private": true,
+  "engines": {
+    "node": "^22.0.0 || ^24.0.0 || >=26.15.1"
+  },
   "exports": {
     ".": {
       "types": "./index.d.mts",
@@ -29,6 +32,14 @@
     "./adaptor": {
       "types": "./adaptor/index.d.mts",
       "default": "./adaptor/index.mjs"
+    },
+    "./baseline": {
+      "types": "./baseline/index.d.mts",
+      "default": "./baseline/index.mjs"
+    },
+    "./workload": {
+      "types": "./workload/index.d.mts",
+      "default": "./workload/index.mjs"
     },
     "./application": {
       "types": "./application/index.d.mts",

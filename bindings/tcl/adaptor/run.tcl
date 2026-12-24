@@ -9,7 +9,7 @@ oo::class create ::bigip::adaptor::Run {
 
     method id {} {return [my Native run_id]}
     # The status, from the journal: a dictionary with the id, the state, the attempts and, if
-    # the run did not commit or is in doubt, the cause.
+    # the run did not commit or is in doubt, or a revert did not find an entry, the cause.
     method status {} {return [my Native run_status]}
     # Continues the run until it has an outcome or is in doubt.
     method outcome {args} {

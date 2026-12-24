@@ -59,7 +59,7 @@ Use the first rule that fits.
 
 C uses `bool`, `enum`, `uint16_t`, `struct timespec` and `time_t`. Accessors return a status, which shows when a field is not set or holds a keyword.
 
-Plain JavaScript gets the same run-time values as TypeScript, but the compiler does not examine them. `Temporal` is a part of Node.js 26. Node.js 18 does not have it, so programs there must have a polyfill.
+Plain JavaScript gets the same run-time values as TypeScript, but the compiler does not examine them. `Temporal` is a part of Node.js 26. Node.js 22 and 24 do not have it, so programs there must have a polyfill.
 
 ### Addresses
 
