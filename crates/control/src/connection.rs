@@ -538,6 +538,15 @@ impl ShellCarrier for Connection {
     fn run(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
         self.shell_carrier("a device shell")?.run(call, request)
     }
+
+    fn read(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
+        self.shell_carrier("a device shell")?.read(call, request)
+    }
+
+    fn part_size(&self) -> usize {
+        self.shell_carrier("a device shell")
+            .map_or(bigip_transport::SHELL_PART, |shell| shell.part_size())
+    }
 }
 
 impl FileCarrier for Connection {
