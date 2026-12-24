@@ -517,6 +517,7 @@ def swift_package(package, scratch, env):
         source.extractall(old, filter="data")
     root = installed / "bigip-control-swift"
     (root / "tests").symlink_to(BINDING / "tests")
+    (installed / "fixtures").symlink_to(ROOT / "fixtures")
     # The library comes from the package, and from no other place.
     swift_env = {key: value for key, value in env.items() if key not in ("BIGIP_CONTROL_LIB_DIR", "CARGO_TARGET_DIR")}
     swift_env["BIGIP_ARCHIVE_FIXTURES"] = str(ROOT.parent / "bigip-archive-rs/fixtures")
