@@ -2784,7 +2784,6 @@ fn a_managed_waf_bridge_takes_a_policy_of_the_document() {
 }
 
 #[test]
-#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with add-part and remove-part of ltm/policy/rules and ltm/virtual/policies on route:rest-part:1"]
 fn a_managed_waf_bridge_is_made_one_time_and_reverted() {
     let call = Call::new();
     let (device, fixture) = fixture();
@@ -2846,7 +2845,6 @@ fn a_managed_waf_bridge_is_made_one_time_and_reverted() {
 /// BIG-IP keeps the web security profile after a detach, so the revert removes it,
 /// and only if the run added it. The profile of the WAF policy goes by itself.
 #[test]
-#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with add-part and remove-part of ltm/policy/rules and ltm/virtual/policies on route:rest-part:1"]
 fn a_managed_waf_bridge_gives_an_existing_virtual_server_back() {
     let call = Call::new();
     let web = "/Common/websecurity";
@@ -3567,10 +3565,7 @@ fn a_document_gives_the_rules_of_an_ltm_policy() {
     }
     let publish = r#"{"command":"publish","name":"/P/Drafts/a-routing"}"#;
     assert!(preview.units[3].native.contains(publish));
-    let [problem] = &preview.blockers[..] else {
-        panic!("{:?}", preview.blockers);
-    };
-    assert!(problem.message.contains("add-part of ltm/policy/rules"));
+    assert_eq!(preview.blockers, []);
 }
 
 #[test]
@@ -3968,7 +3963,7 @@ fn one_commit_that_adds_and_removes_a_dns_member_is_reverted() {
 /// The records of a data group, the DNS entry of a managed bridge and a WAF policy of a
 /// virtual server: each from the document to the revert, over each driver.
 #[test]
-#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with the records of ltm/data-group/internal, gtm/server, gtm/pool/a, ltm/policy/rules and ltm/virtual/policies on route:rest-part:1 and route:tmsh-transaction:1"]
+#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with the records of ltm/data-group/internal, gtm/server and gtm/pool/a on route:rest-part:1 and route:tmsh-transaction:1"]
 fn a_document_of_entries_is_made_one_time_and_reverted_over_each_driver() {
     let call = Call::new();
     let waf = WAF_BRIDGE
