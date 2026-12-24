@@ -186,6 +186,39 @@ pub fn of_operation(operation: &Operation) -> Option<Request> {
     }
 }
 
+/// What the request of an operation does with each object, for a preview.
+#[must_use]
+pub fn effects(operation: &Operation) -> Vec<String> {
+    let review = of_operation(operation).and_then(|request| request.review);
+    let changes = review.into_iter().flat_map(|review| review.changes);
+    let effect = |one: ObjectChange| {
+        let what = match one.effect {
+            Effect::Create => "create",
+            Effect::Change => "change",
+            Effect::Delete => "delete",
+        };
+        let mut text = format!("effect: {what} {} {}", one.kind, one.path);
+        if !one.properties.is_empty() {
+            let names: Vec<_> = one.properties.into_iter().collect();
+            text = format!("{text} ({})", names.join(", "));
+        }
+        text
+    };
+    changes.map(effect).collect()
+}
+
+/// The request of an edit.
+#[must_use]
+pub fn of_edit(edit: &Edit) -> Option<Request> {
+    tenant(edit.key())?;
+    match edit {
+        Edit::Set { path, value, .. } if *path == FieldPath::new([REQUEST]) => {
+            Request::of_value(value)
+        }
+        _ => None,
+    }
+}
+
 /// The state that a read recorded for the tenant.
 #[must_use]
 pub fn stored(baseline: &Observation) -> Option<Stored> {
@@ -325,12 +358,7 @@ pub(crate) fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit])
 
 fn plan_tenant(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit], edit: &Edit) -> Plan {
     let key = edit.key();
-    let request = match edit {
-        Edit::Set { path, value, .. } if *path == FieldPath::new([REQUEST]) => {
-            Request::of_value(value)
-        }
-        _ => None,
-    };
+    let request = of_edit(edit);
     let same = edits.iter().filter(|one| one.key() == key).count();
     let (Some(name), Some(request), 1) = (tenant(key), request, same) else {
         return Plan {

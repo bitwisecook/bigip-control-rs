@@ -1025,6 +1025,39 @@ impl Device {
             .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
     }
 
+    /// Plans the deployment of one tenant of an AS3 declaration. No I/O.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::as3_workload`].
+    #[cfg(feature = "document-types")]
+    pub fn as3_workload(
+        &self,
+        declaration: &crate::application::as3::Declaration,
+        tenant: &str,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .as3_workload(declaration, tenant, owner, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
+    /// Plans the removal of an AS3 tenant. No I/O.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::as3_retirement`].
+    #[cfg(feature = "document-types")]
+    pub fn as3_retirement(
+        &self,
+        tenant: &str,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .as3_retirement(tenant, owner, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
     /// Makes a checked transaction from a native workload bound to this device.
     ///
     /// # Errors

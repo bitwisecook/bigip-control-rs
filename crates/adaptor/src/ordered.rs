@@ -444,6 +444,7 @@ fn rest_engine_kind(kind: &bigip_object::Kind) -> bool {
         || kind.path() == bigip_planner::baseline::extensions::KIND
         || kind.path() == bigip_planner::baseline::first_contact::KIND
         || kind.path() == bigip_application::iapps_lx::KIND
+        || kind.path() == bigip_planner::as3::KIND
 }
 
 /// True when a failure proves that the driver sent nothing, so the next
@@ -995,6 +996,16 @@ impl Transactions for Ordered {
 
     fn fence_epoch(&self, call: &Call, key: &ObjectRef) -> Result<Option<u64>, Problem> {
         self.first().transactions.fence_epoch(call, key)
+    }
+
+    fn compare_tenant(
+        &self,
+        call: &Call,
+        key: &ObjectRef,
+        action: &bigip_planner::as3::Action,
+    ) -> Result<bigip_planner::as3::Review, Problem> {
+        let driver = self.engine_driver().unwrap_or_else(|| self.first());
+        driver.transactions.compare_tenant(call, key, action)
     }
 
     fn stage(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {

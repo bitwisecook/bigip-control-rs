@@ -306,6 +306,15 @@ impl Transactions for NamedWrites {
         self.inner.release_steps_for(unit, held)
     }
 
+    fn compare_tenant(
+        &self,
+        call: &Call,
+        key: &ObjectRef,
+        action: &bigip_planner::as3::Action,
+    ) -> Result<bigip_planner::as3::Review, Problem> {
+        self.inner.compare_tenant(call, key, action)
+    }
+
     fn stage(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
         self.check(unit)?;
         self.inner.stage(call, unit)

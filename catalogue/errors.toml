@@ -1233,6 +1233,12 @@ facts = { class = "not-found", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.preview.as3"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.preview.changed"
 facts = { class = "any", advice = "never", template = "the baseline changed after the preview" }
 

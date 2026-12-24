@@ -328,6 +328,13 @@ pub mod application {
         pub use bigip_application::declared::*;
     }
 
+    /// AS3 declarations, and what a deployment of one tenant changes.
+    #[cfg(feature = "document-types")]
+    pub mod as3 {
+        pub use bigip_application::as3::*;
+        pub use bigip_planner::as3::{Effect, ObjectChange, Review};
+    }
+
     pub use crate::blocking::{TrafficControl, TrafficScopes};
     pub use bigip_application::{document, iapps, iapps_lx};
     pub use bigip_orchestrator::application::{

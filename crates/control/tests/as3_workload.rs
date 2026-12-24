@@ -1,0 +1,254 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! The preview and the undo of one AS3 tenant. No public lab record permits a
+//! deployment yet, so each transaction stops before its request.
+
+#[path = "unproven/mod.rs"]
+mod unproven;
+
+use std::sync::{Arc, Mutex};
+
+use bigip_adaptor::port::baseline_digest;
+use bigip_control::application::as3::{Declaration, Effect};
+use bigip_control::blocking::{Adaptor, Device, Providers, Transaction};
+use bigip_control::driver::rest::RestDriver;
+use bigip_control::transport::Connection;
+use bigip_control::{Call, ObjectRef, Problem, Read};
+use bigip_execution::{MemoryStore, RunRecord, Store};
+use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
+use serde_json::{Value as Json, json};
+
+const OWN: &str = "/mgmt/shared/appsvcs/declare/Shop";
+
+/// The replies have the form that AS3 3.56.0 gives on 21.1.0.4.
+#[derive(Default)]
+struct State {
+    /// The tenant that AS3 has, on the device and in its stored declaration.
+    tenant: Option<Json>,
+    key: u32,
+    by_hand: bool,
+    dry_runs: u32,
+}
+
+impl State {
+    fn dry_run(&mut self, body: &Json) -> Json {
+        assert_eq!(body["action"], "dry-run");
+        self.dry_runs += 1;
+        let entry = |kind: &str, name: &str, command: &str| json!({"kind": kind, "path": [format!("/Shop/A1/{name}")], "command": command});
+        let mut difference = vec![];
+        match &self.tenant {
+            None => difference.push(entry("N", "web", "ltm pool")),
+            Some(now) if now["A1"] != body["declaration"]["Shop"]["A1"] => difference.push(json!({
+                "kind": "E", "path": ["/Shop/A1/web", "properties", "members"], "command": "ltm pool",
+            })),
+            Some(_) => {}
+        }
+        if self.by_hand {
+            difference.push(entry("D", "by_hand", "ltm rule"));
+        }
+        let message = if difference.is_empty() {
+            "no change"
+        } else {
+            "success"
+        };
+        json!({
+            "results": [{"code": 200, "message": message, "dryRun": true, "tenant": "Shop"}],
+            "traces": {"ShopDiff": difference},
+        })
+    }
+}
+
+#[derive(Clone, Default)]
+struct Exchange(Arc<Mutex<State>>);
+
+impl Exchange {
+    fn edit(&self, change: impl FnOnce(&mut State)) {
+        change(&mut self.0.lock().unwrap());
+    }
+
+    /// Another program deploys the tenant with this port.
+    fn deploy(&self, port: u16) {
+        self.edit(|state| {
+            state.tenant = Some(declaration(port).into_json()["Shop"].clone());
+            state.key += 1;
+        });
+    }
+}
+
+impl HttpExchange for Exchange {
+    fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        let mut state = self.0.lock().unwrap();
+        let missing = |text: &str| (404, json!({"code": 404, "message": text}));
+        let (status, body) = match (request.method.as_str(), request.path.as_str()) {
+            ("GET", "/mgmt/tm/sys/version") => (
+                200,
+                json!({"entries": {"version": {"nestedStats": {"entries": {
+                    "Version": {"description": "21.1.0.4"}, "Build": {"description": "0.0.3"}
+                }}}}}),
+            ),
+            ("GET", path) if path.starts_with("/mgmt/tm/cm/device") => (
+                200,
+                json!({"items": [{"selfDevice": true, "machineId": "edge"}]}),
+            ),
+            ("GET", "/mgmt/shared/appsvcs/info") => (
+                200,
+                json!({"version": "3.56.0", "release": "10", "schemaCurrent": "3.56.0", "schemaMinimum": "3.0.0"}),
+            ),
+            ("GET", "/mgmt/tm/auth/partition/Shop") => match &state.tenant {
+                Some(_) => (200, json!({"name": "Shop"})),
+                None => missing("01020036:3: The requested folder (/Shop) was not found."),
+            },
+            ("GET", path) if path == format!("{OWN}?showHash=true") => match &state.tenant {
+                Some(tenant) => {
+                    let mut tenant = tenant.clone();
+                    tenant["optimisticLockKey"] = format!("key-{}", state.key).into();
+                    // Each comparison writes its ID to the stored declaration.
+                    let id = format!("run-{}", state.dry_runs);
+                    (200, json!({"class": "ADC", "id": id, "Shop": tenant}))
+                }
+                None => missing("declaration in specified path not found"),
+            },
+            ("POST", OWN) => {
+                let body = serde_json::from_slice(&request.body).unwrap();
+                (200, state.dry_run(&body))
+            }
+            (method, path) => panic!("{method} {path}"),
+        };
+        Ok(HttpReply {
+            status,
+            headers: vec![],
+            body: serde_json::to_vec(&body).unwrap(),
+        })
+    }
+}
+
+fn declaration(port: u16) -> Declaration {
+    Declaration::from_json(json!({
+        "class": "ADC", "schemaVersion": "3.50.0",
+        "Shop": {"class": "Tenant", "A1": {
+            "class": "Application",
+            "web": {"class": "Pool", "members": [
+                {"servicePort": port, "serverAddresses": ["192.0.2.11"]}]},
+        }},
+    }))
+    .unwrap()
+}
+
+fn open(exchange: &Exchange, store: &Arc<MemoryStore>) -> Adaptor {
+    let rest = RestDriver::new(Connection::exchange(exchange.clone()));
+    let store: Arc<dyn Store> = store.clone();
+    Adaptor::open([("edge", rest)], Providers::store(store)).unwrap()
+}
+
+fn device(exchange: &Exchange) -> Device {
+    open(exchange, &Arc::default()).device("edge").unwrap()
+}
+
+fn deploy(device: &Device, port: u16) -> Transaction {
+    let request = Some("shop-1");
+    device
+        .as3_workload(&declaration(port), "Shop", "payments", request)
+        .unwrap()
+}
+
+#[test]
+fn a_deployment_needs_a_comparison_and_then_names_each_object() {
+    let exchange = Exchange::default();
+    exchange.deploy(80);
+    exchange.edit(|state| state.by_hand = true);
+    let call = Call::new();
+    let mut tx = deploy(&device(&exchange), 81);
+    tx.load(&call).unwrap();
+    exchange.edit(|state| assert_eq!(state.dry_runs, 0, "a read starts no comparison"));
+    let blocked = tx.preview().blockers;
+    assert_eq!(blocked[0].code, "bigip.preview.incomplete-baseline");
+
+    tx.compare(&call).unwrap();
+    let preview = tx.preview();
+    unproven::check(&preview);
+    let native = &preview.units[0].native;
+    assert!(native.contains("effect: change ltm pool /Shop/A1/web (members)"));
+    assert!(native.contains("effect: delete ltm rule /Shop/A1/by_hand"));
+    assert_eq!(preview.irreversible.len(), 1, "no undo of a change by hand");
+    let [warning] = preview.warnings.as_slice() else {
+        panic!("{:?}", preview.warnings);
+    };
+    assert_eq!(warning.code, "bigip.preview.as3");
+    let review = &tx.tenant_reviews()["Shop"];
+    assert_eq!(review.version, "3.56.0-10");
+    assert_eq!(review.drift[0].effect, Effect::Delete);
+
+    // The lab has no record of a deployment by this version of AS3.
+    let refused = tx.qualify(&call).unwrap_err();
+    assert_eq!(refused.problem().code, "bigip.qualify.capability");
+    assert!(refused.problem().message.contains("deploy@3.56.0-10"));
+}
+
+#[test]
+fn a_tenant_that_is_as_declared_needs_no_request() {
+    let exchange = Exchange::default();
+    exchange.deploy(80);
+    let mut tx = deploy(&device(&exchange), 80);
+    tx.compare(&Call::new()).unwrap();
+    let preview = tx.preview();
+    assert_eq!((preview.blockers.len(), preview.units.len()), (0, 0));
+}
+
+#[test]
+fn a_request_with_a_wrong_name_or_no_owner_is_an_error() {
+    let device = device(&Exchange::default());
+    let code = |result: Result<Transaction, bigip_control::Error>| {
+        result.map(drop).unwrap_err().problem().code.clone()
+    };
+    let document = declaration(80);
+    for (tenant, owner) in [("Other", "payments"), ("Shop", " ")] {
+        let made = device.as3_workload(&document, tenant, owner, None);
+        assert_eq!(code(made), "bigip.preview.path");
+    }
+    for tenant in ["Common", "a/b", ""] {
+        let made = device.as3_retirement(tenant, "payments", None);
+        assert_eq!(code(made), "bigip.preview.path");
+    }
+}
+
+/// Puts a run that deployed the tenant in the journal.
+fn committed(device: &Device, store: &MemoryStore, tx: &Transaction) {
+    let key = ObjectRef::new("sys/as3-tenant", "/Shop");
+    let view = device.load(&Call::new(), Read::key(key.clone())).unwrap();
+    let readback = baseline_digest(view.observation(&key).unwrap());
+    let preview = tx.preview();
+    let unit = preview.units_for_execution()[0].to_json();
+    let record: RunRecord = serde_json::from_value(json!({
+        "id": "run-shop", "request_id": "shop-1", "authority": "edge",
+        "owner": "payments", "digest": preview.digest(), "edits": tx.stored()["edits"],
+        "units": [unit], "attempts": [], "state": "committed", "cause": null,
+        "winner": "a", "committed_at": 1, "released": false, "readback": readback,
+    }))
+    .unwrap();
+    assert!(store.create_run(&record).unwrap());
+}
+
+#[test]
+fn an_undo_compares_the_tenant_again_and_stops_at_a_later_change() {
+    let exchange = Exchange::default();
+    exchange.deploy(80);
+    let store = Arc::new(MemoryStore::default());
+    let adaptor = open(&exchange, &store);
+    let call = Call::new();
+    let device = adaptor.device("edge").unwrap();
+    let mut tx = deploy(&device, 81);
+    tx.compare(&call).unwrap();
+    exchange.deploy(81);
+    committed(&device, &store, &tx);
+    let outcome = adaptor.run("run-shop").unwrap().outcome(&call).unwrap();
+
+    // The undo is complete, and needs only the lab record.
+    let refused = outcome.revert(&call).unwrap_err();
+    assert_eq!(refused.problem().code, "bigip.qualify.capability");
+    assert!(refused.problem().message.contains("restore@3.56.0-10"));
+
+    exchange.deploy(82);
+    let refused = outcome.revert(&call).unwrap_err();
+    assert_eq!(refused.problem().code, "bigip.preview.changed");
+}

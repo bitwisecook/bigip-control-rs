@@ -1949,6 +1949,16 @@ impl<E: HttpExchange> crate::codec::firewall::Compiler for RestCodec<E> {
 }
 
 impl<E: HttpExchange> Transactions for RestCodec<E> {
+    #[cfg(feature = "document-types")]
+    fn compare_tenant(
+        &self,
+        call: &Call,
+        key: &ObjectRef,
+        action: &bigip_planner::as3::Action,
+    ) -> Result<bigip_planner::as3::Review, Problem> {
+        self.as3_review(call, key, action)
+    }
+
     fn engines(&self) -> bool {
         true
     }

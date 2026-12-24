@@ -94,12 +94,20 @@ serde_json.workspace = true
 tar = "0.4"
 
 [[test]]
+name = "as3_workload"
+required-features = ["document-types"]
+
+[[test]]
 name = "lists"
 required-features = ["model-ltm", "model-sys"]
 
 [[test]]
 name = "loaded_views"
 required-features = ["model-cli", "model-gtm", "model-ltm"]
+
+[[example]]
+name = "as3_tenant"
+required-features = ["document-types"]
 
 [[example]]
 name = "cached_drivers"

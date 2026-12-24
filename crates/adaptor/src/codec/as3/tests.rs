@@ -246,7 +246,7 @@ fn unit(device: &Device, action: Action) -> Unit {
     let codec = codec(device);
     let call = Call::new();
     let key = model::key(TENANT).unwrap();
-    let review = codec.as3_review(&call, TENANT, &action).unwrap();
+    let review = codec.as3_review(&call, &key, &action).unwrap();
     let view = crate::read_codec(&call, "lab", &codec, &Read::key(key.clone())).unwrap();
     let baseline = view.observation(&key).unwrap().clone();
     let request = Request {
@@ -297,7 +297,7 @@ fn a_deployment_names_its_attempt_and_the_plan_has_no_secret() {
     let device = Device::default();
     let unit = unit(&device, action(80, true));
     assert!(is_protected(&unit) && unit.device_wide());
-    assert_eq!(unit.needs[0].operation, "deploy");
+    assert_eq!(unit.needs[0].operation, "deploy@3.56.0-10");
     assert_eq!(unit.footprint, ["/Shop", "/Shop/A1/web"]);
     let [Step::Rest { body, .. }] = unit.steps.as_slice() else {
         panic!("{unit:?}");
@@ -497,7 +497,11 @@ fn a_review_names_objects_made_by_hand_and_the_version_of_as3() {
     let device = deployed(false);
     device.edit(|state| state.by_hand = true);
     let review = codec(&device)
-        .as3_review(&Call::new(), TENANT, &action(81, false))
+        .as3_review(
+            &Call::new(),
+            &model::key(TENANT).unwrap(),
+            &action(81, false),
+        )
         .unwrap();
     assert_eq!(review.version, "3.56.0-10");
     assert_eq!(review.lock_key.as_deref(), Some("key-1"));
