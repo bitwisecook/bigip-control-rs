@@ -23,7 +23,7 @@ The states are:
 | 1. Contracts | Fixtures complete | Each binding checks the version of the native ABI. |
 | 2. Vertical slice | Fixtures complete | The slice does not run in each installed package. |
 | 3. Operation breadth | Partial | The live records are complete. No test commits a rename through a driver, or restores a device as a boundary for old baselines. |
-| 4. Mixed-driver policy release | Open | The staged release passes live in LAB-23, the firewall-rule edit in LAB-89, and the traffic on one guest in LAB-79. LAB-28 failed in step 1 on `24c1b82b` (G13), so two guests in one stage are open. Open: a failover that serves the changed WAF and Access policies. It needs an HA pair in which both guests have LTM, ASM and APM. The firewall-rule edit has no test from a binding or an estate stage (G8). |
+| 4. Mixed-driver policy release | Open | The staged release passes live in LAB-23, the firewall-rule edit in LAB-89, and the traffic on one guest in LAB-79. LAB-28 failed in steps 1 and 6 on `24c1b82b` (G13, G14). Without a rule change, a trial of steps 1 to 5 passed on two guests. Open: a failover that serves the changed WAF and Access policies. It needs an HA pair in which both guests have LTM, ASM and APM. The firewall-rule edit has no test from a binding or an estate stage (G8). |
 | 5. Customer estate extension | Fixture | Each case has a fixture in Rust and in Python. The drain of an address has no lab check. |
 | 6. Installed languages | Open | Each package runs its own tests against its installed files (G10). Swift and Kotlin pass on Linux only (G11), and the hosted package matrix has not passed. |
 | 7. Estate boundaries | Open | The exclusion of DNS is an input (G9). LAB-03 to LAB-06 and LAB-92 pass. A change of another writer between the last read and the inverse is lost, which is a stated limit. |
@@ -150,6 +150,7 @@ manuals state.
 | G11 | The packages of Swift and Kotlin run their tests, the fault table and the old-library check on Linux x86-64. The steward ran Kotlin again. The Swift result is from the worker only. macOS and arm64 have not run. | The hosted package jobs, which now need `kotlinc` and `swift` on each runner | 7b |
 | G12 | Closed. The tests that need an overlay were counted as passed without a check. The workflow now runs them, and Cargo shows a test without its capability as ignored. | See the next section | 7b |
 | G13 | A change of a rule of an LTM policy together with the WAF policy that the rule uses. The plan makes two drafts of the LTM policy, and BIG-IP refuses the second one. LAB-28 found it in step 1 on `24c1b82b`. No fixture had both changes in one transaction. The two-device fixture changes the WAF policy and the Access profile only. | One draft with both changes, a fixture for it, and LAB-28 again | Chunks 1 and 2b |
+| G14 | The fence of a run that ends refused or stopped after some of its units committed. `reap` accepts committed runs only, so nothing removes that fence from the guest. LAB-28 found it in step 6 on `24c1b82b`. | A rule for each final state, with a fixture that reads the fences of the device, and LAB-28 again | Chunks 1 and 2b |
 
 ## Fixtures that need an overlay
 
@@ -242,14 +243,18 @@ push a ConfigSync and do not fail over during the steps.
 
 Make the same objects on both guests in a scratch partition: a virtual server with
 an LTM policy, a WAF policy and an Access profile. Give each guest an address of its
-own in `traffic-group-local-only`, so that lab1 also answers as the standby. Record
+own in `traffic-group-local-only`, so that lab1 also answers as the standby. Switch
+the learning of the WAF policy off. Otherwise traffic makes the policy builder store
+changes that are not applied, and the SDK refuses with `bigip.cycle.pending`. Record
 the build, role, carrier, receipt and audit log of each step.
 
 1. In one stage, change a rule of the LTM policy, one setting of the WAF policy
    and one item of the Access policy on both guests. Send traffic to both during
    the stage, with one open Access session on each. Record which version of each
    policy each request met. By default the WAF policy switches to a copy, and the
-   Access profile changes in place: the open sessions stay.
+   Access profile changes in place: the open sessions stay. If one ends, record its
+   time next to the times of the units: on `24c1b82b`, lab1 replaced one session about
+   14 s after the apply of the profile, and the cause is not known.
 2. Send traffic to both guests again, with a new session and with the open ones.
    Expect the new policies on both. This step has no failover, because lab1 and lab3
    are not a pair. Open: a failover that serves the changed WAF and Access
@@ -272,8 +277,11 @@ the build, role, carrier, receipt and audit log of each step.
    with tmsh. Make it again as the same owner with that field only, then revert.
    Expect that the pool goes away and that `claims` still shows the adoption with
    its list.
-6. Remove the test objects and the modules that were added. Expect no open run in
-   the journal, no fence on a guest, and the first HA and sync state.
+6. Wait 300 s after the last run, and call `recover()` one more time on each guest.
+   Then read the fences, also after a committed run. Expect no open run in the
+   journal and no fence of a committed run. Open: which other final states must
+   have no fence (G14). Remove the test objects and the modules that were added.
+   Expect the first HA and sync state.
 
 Use the packages of the hosted run on the candidate, not a build of the lab. With each language that the lab host can run, read a pool,
 change the ratio of one member, and revert. Record the digest of each package.
