@@ -328,6 +328,14 @@ fn text_parts(input: &mut Input, folder: &str) {
     if input.kind.path().starts_with("gtm/") {
         crate::codec::dns::full_names(input, folder);
     }
+    // tmsh shows the entries of SNMP without their folder, which REST and a
+    // file give.
+    if input.kind.path() == "sys/snmp" {
+        let names = input.parts.iter_mut().filter_map(|part| part.name.as_mut());
+        for name in names.filter(|name| !name.contains('/')) {
+            *name = format!("/Common/{name}").into();
+        }
+    }
 }
 
 fn read_entries(input: &mut Input, folder: &str, field: &str, kind: &Kind) {
@@ -1792,6 +1800,10 @@ fn entry_clauses(object: &Observation, parts: &[&Operation]) -> Result<Vec<Strin
         crate::codec::firewall::check_entry(op)?;
         let supported = path == crate::MEMBER
             || crate::codec::firewall::is_rule(kind)
+            || matches!(
+                &*path,
+                "sys/snmp/communities" | "sys/snmp/traps" | "sys/snmp/users"
+            )
             || crate::codec::text_entries(&owner.kind).any(|(_, part)| part == *kind);
         if !supported {
             return Err(unsupported(
