@@ -1,8 +1,8 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Options of an HTTP profile that the catalogue does not describe, in the
-//! forms that a create takes. Lab runs on 21.1.0.4 show each one.
+//! Options of a profile and of a virtual server that the catalogue does not
+//! describe as they are, in the forms that a create takes. Lab runs on 21.1.0.4 show each one.
 
 use bigip_object::{Kind, Value};
 use bigip_planner::Change;
@@ -29,12 +29,34 @@ pub(crate) fn tmsh_setting(kind: &Kind, name: &str, change: &Change) -> Option<S
     let Change::Set(value) = change else {
         return None;
     };
+    let words = |names: &[Value]| {
+        let names: Vec<_> = names.iter().map(ToString::to_string).collect();
+        names.join(" ")
+    };
+    let is_ssl = matches!(
+        kind.path().as_str(),
+        "ltm/profile/client-ssl" | "ltm/profile/server-ssl"
+    );
     match (name, value) {
+        ("options" | "c3d-cert-extension-includes", Value::List(names))
+            if is_ssl && !names.is_empty() =>
+        {
+            Some(format!("{name} {{ {} }}", words(names)))
+        }
+        ("persist", Value::Text(text)) if kind.path() == "ltm/virtual" && text.starts_with('{') => {
+            Some(format!("{name} replace-all-with {text}"))
+        }
         _ if !is_http(kind) => None,
+        ("fallback-status-codes" | "response-headers-permitted", Value::List(names))
+            if !names.is_empty() =>
+        {
+            Some(format!("{name} add {{ {} }}", words(names)))
+        }
+        ("explicit-proxy" | "hsts" | "sflow", Value::Text(text)) if text.starts_with('{') => {
+            Some(format!("{name} {text}"))
+        }
         ("encrypt-cookies", Value::List(names)) if !names.is_empty() => {
-            let names: Vec<_> = names.iter().map(ToString::to_string).collect();
-            let names = names.join(" ");
-            Some(format!("{name} replace-all-with {{ {names} }}"))
+            Some(format!("{name} replace-all-with {{ {} }}", words(names)))
         }
         ("enforcement", Value::Text(text)) if text.starts_with('{') => {
             let block = text.replace("known-methods {", "known-methods replace-all-with {");
@@ -101,14 +123,6 @@ mod tests {
             "enforcement { known-methods replace-all-with { GET PUT } max-requests 0 }"
         );
 
-        let text = text.replace("encrypt-cookies {", "fallback-status-codes {");
-        let batch = tmsh::read_text(&text, "/", &read, "tmsh");
-        let view = crate::assemble("east", batch, &crate::Read::key(key.clone())).unwrap();
-        let seen = [(key.clone(), view.observation(&key).unwrap().clone())];
-        let plan = bigip_planner::plan_with(&seen.into(), &delete, Some(crate::schema()));
-        let why = &plan.irreversible[0].message;
-        assert!(why.contains("fallback-status-codes has a list"), "{why}");
-
         let block = r#"{"knownMethods":["GET"],"maxRequests":0}"#;
         for (name, change, sent) in [
             ("enforcement", Change::Set(block.into()), block),
@@ -117,6 +131,104 @@ mod tests {
         ] {
             let (property, value) = rest_field(&key.kind, &key, name, &change).unwrap();
             assert_eq!((&*property, &*value.to_string()), (name, sent));
+        }
+    }
+
+    /// The settings of the create that gives a deleted object back, or why
+    /// there is none.
+    fn way_back(kind: &str, name: &str, body: &str) -> Result<Vec<String>, String> {
+        let key = ObjectRef::new(kind, name);
+        let words = kind.replace('/', " ");
+        let text = format!("{words} {} {{\n{body}\n}}\n", &name[1..]);
+        let read = crate::ReadPlan {
+            names: vec![key.clone()],
+            ..crate::ReadPlan::default()
+        };
+        let batch = tmsh::read_text(&text, "/", &read, "tmsh");
+        let view = crate::assemble("east", batch, &crate::Read::key(key.clone())).unwrap();
+        let seen = [(key.clone(), view.observation(&key).unwrap().clone())];
+        let delete = [bigip_planner::Edit::Delete { key: key.clone() }];
+        let plan = bigip_planner::plan_with(&seen.into(), &delete, Some(crate::schema()));
+        if let Some(why) = plan.irreversible.first() {
+            return Err(why.message.clone());
+        }
+        let Change::Create(back) = &plan.operations[0].inverse else {
+            panic!("{plan:?}")
+        };
+        let settings = back.iter().map(|(name, value)| {
+            let change = Change::Set(value.clone());
+            tmsh::tmsh_setting(&key.kind, &key, name, &change, true).unwrap()
+        });
+        Ok(settings.collect())
+    }
+
+    /// The forms of the lab run on `5dd604ce`.
+    #[test]
+    fn profiles_and_persistence_go_back_in_the_forms_that_the_lab_sent() {
+        let proxy = "explicit-proxy {\n    default-connect-handling deny\n    dns-resolver none\n    \
+                     host-names none\n}";
+        for (kind, body, sent) in [
+            (
+                "ltm/profile/client-ssl",
+                "options { dont-insert-empty-fragments no-tlsv1.3 }",
+                "options { dont-insert-empty-fragments no-tlsv1.3 }",
+            ),
+            (
+                "ltm/profile/server-ssl",
+                "c3d-cert-extension-includes { basic-constraints key-usage }",
+                "c3d-cert-extension-includes { basic-constraints key-usage }",
+            ),
+            (
+                "ltm/profile/http",
+                proxy,
+                "explicit-proxy { default-connect-handling deny dns-resolver none host-names none }",
+            ),
+            (
+                "ltm/profile/http",
+                "hsts {\n    include-subdomains enabled\n    mode disabled\n}",
+                "hsts { include-subdomains enabled mode disabled }",
+            ),
+            (
+                "ltm/profile/http",
+                "sflow {\n    poll-interval 0\n    poll-interval-global yes\n}",
+                "sflow { poll-interval 0 poll-interval-global yes }",
+            ),
+            (
+                "ltm/profile/http",
+                "fallback-status-codes { 404 500-503 }",
+                "fallback-status-codes add { 404 500-503 }",
+            ),
+            (
+                "ltm/profile/http",
+                "response-headers-permitted { Server Date }",
+                "response-headers-permitted add { Server Date }",
+            ),
+            (
+                "ltm/virtual",
+                "persist {\n    cookie {\n        default yes\n    }\n    P/own {\n        default no\n    }\n}",
+                "persist replace-all-with { /Common/cookie { default yes } /P/own { default no } }",
+            ),
+        ] {
+            let back = way_back(kind, "/P/web", body).unwrap();
+            assert!(back.iter().any(|one| one == sent), "{kind}: {back:?}");
+        }
+        for (kind, body) in [
+            // A list in the block could need a verb.
+            (
+                "ltm/profile/http",
+                "explicit-proxy {\n    host-names { a.example b.example }\n}",
+            ),
+            (
+                "ltm/profile/http",
+                "explicit-proxy {\n    bad-request-message \"a  b\"\n}",
+            ),
+            (
+                "ltm/profile/client-ssl",
+                "hello-extension-includes { one two }",
+            ),
+        ] {
+            let why = way_back(kind, "/P/web", body).unwrap_err();
+            assert!(why.contains("a create cannot give back"), "{why}");
         }
     }
 }
