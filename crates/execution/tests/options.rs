@@ -1441,3 +1441,70 @@ fn the_data_of_a_record_is_cleared_and_given_back() {
         }
     }
 }
+
+/// REST gives and takes the name of a record as it is, and tmsh needs a
+/// backslash before each special character. The data has them in both.
+#[test]
+fn a_change_of_one_record_keeps_the_names_and_the_data_of_the_others() {
+    const KIND: &str = "ltm/data-group/internal/records";
+    let names = [r"a \ c", r"a \\ c", r#"a \"b\" \\ c"#, r#"a "b" c"#];
+    let typed = [
+        r"a \\ c",
+        r"a \\\\ c",
+        r#"a \\\"b\\\" \\\\ c"#,
+        r#"a \"b\" c"#,
+    ];
+    let hosts = ObjectRef::new("ltm/data-group/internal", "/P/hosts");
+    let device = Device::with_pool("/P/checkout", &[]);
+    let records = names.map(|name| (name.to_owned(), r#"x \"y\""#.to_owned()));
+    device.state().data_groups = [("/P/hosts".to_owned(), (records.into(), 5))].into();
+    let [rest, tmsh] = &codecs(&device);
+    let view = load(
+        &Call::new(),
+        "east",
+        &rest.source,
+        &Read::key(hosts.clone()),
+    )
+    .unwrap();
+    let plan = |codec: &Codec, edit: Edit| {
+        let mut preview = preview(view.observations(), &[edit], Some(&*codec.writes));
+        match preview.blockers.pop() {
+            Some(blocker) => Err(blocker),
+            None => Ok(preview.units_for_execution()[0].steps[0].clone()),
+        }
+    };
+    for (name, typed) in names.iter().zip(typed) {
+        let edit = Edit::Set {
+            key: hosts.clone(),
+            path: FieldPath::new(["records", name, "data"]),
+            value: r#"new "q""#.into(),
+        };
+        let Ok(Step::Rest { body, .. }) = plan(rest, edit.clone()) else {
+            panic!("no step of REST for {name}");
+        };
+        let mut sent: Vec<_> = body["records"].as_array().unwrap().clone();
+        sent.sort_by_key(|record| names.iter().position(|name| record["name"] == **name));
+        let wanted = names.map(|other| {
+            let data = if other == *name {
+                r#"new \"q\""#
+            } else {
+                r#"x \"y\""#
+            };
+            json!({"name": other, "data": data})
+        });
+        assert_eq!(sent, wanted);
+        let Ok(Step::Tmsh { command }) = plan(tmsh, edit) else {
+            panic!("no step of tmsh for {name}");
+        };
+        let clause = format!(r#"records modify {{ "{typed}" {{ data "new \"q\"" }} }}"#);
+        assert!(command.ends_with(&clause), "{command}");
+    }
+    let add = Edit::Add {
+        key: hosts.clone().part(KIND, "a c?"),
+        fields: [("data".into(), "d".into())].into(),
+    };
+    assert!(plan(rest, add.clone()).is_ok());
+    let refused = plan(tmsh, add).unwrap_err();
+    assert_eq!(&*refused.code, "bigip.units.field");
+    assert!(refused.message.contains("use REST"), "{refused}");
+}

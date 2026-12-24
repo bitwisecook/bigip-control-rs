@@ -1680,6 +1680,17 @@ fn commands(object: &Observation, ops: &[&Operation]) -> Result<Vec<String>, Pro
     let key = &object.key;
     let kind = &key.kind;
     let subject = subject(key);
+    // tmsh reads a `?` in this name as a wildcard, also in quotation marks.
+    let wildcard = ops.iter().find(|op| {
+        let name = op.target.name.as_deref().unwrap_or_default();
+        op.target.kind.as_str() == "ltm data-group internal records" && name.contains('?')
+    });
+    if let Some(op) = wildcard {
+        return Err(unsupported(
+            key,
+            format!("tmsh takes no `?` in the name of {}: use REST", op.target),
+        ));
+    }
     let (parts, own): (Vec<&Operation>, Vec<&Operation>) = ops
         .iter()
         .copied()

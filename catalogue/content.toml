@@ -99,6 +99,375 @@ quotes = "yes"
 [[record]]
 part = "model"
 record = "content"
+id = "apm/ephemeral-auth/access-config#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "apm/ephemeral-auth/auth-config#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "apm/ephemeral-auth/ssh-security-config#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "apm/resource/sandbox#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "ltm/monitor/external#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "ltm/monitor/http#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "ltm/node#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "ltm/policy#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "ltm/profile/client-ssl#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "ltm/profile/http#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "ltm/traffic-matching-criteria#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "ltm/virtual-address#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "net/dns-resolver#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "net/dns-validating-resolver#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "net/port-list#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "net/route-domain#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "security/bot-defense/profile#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "security/cloud-services/connector#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "security/cloud-services/endpoint#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "security/dos/profile#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "security/firewall/address-list#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "security/firewall/policy#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "security/firewall/policy/rules#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "security/firewall/port-list#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "security/firewall/port-misuse-policy#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "security/firewall/rule-list#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "security/firewall/schedule#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "security/flowspec-route-injector/profile#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "security/http/profile#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "security/ip-intelligence/feed-list#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "security/ip-intelligence/policy#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "security/log/profile#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "security/nat/destination-translation#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "security/nat/policy#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "security/nat/source-translation#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "security/protected-servers/traffic-matching-criteria#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "security/protocol-inspection/common-config#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "security/protocol-inspection/profile#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "security/shared-objects/port-list#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "security/zone#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "sys/folder#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
 id = "ltm/profile/http#header-insert"
 
 [record.facts]
