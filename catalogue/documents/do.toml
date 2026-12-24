@@ -194,6 +194,27 @@ kinds = ["sys/smtp-server"]
 source = "description"
 words = ["none"]
 
+[[link]]
+paths = ["Trunk.interfaces[]", "VLAN.interfaces[].name"]
+kinds = ["net/interface"]
+source = "description"
+
+[[link]]
+paths = ["TrafficGroup.haOrder[]"]
+kinds = ["cm/device"]
+source = "description"
+
+[[link]]
+paths = ["RemoteAuthRole.userPartition"]
+kinds = ["auth/partition"]
+words = ["all"]
+source = "description"
+
+[[link]]
+paths = ["Tunnel.defaultsFrom"]
+kinds = ["net/tunnels/vxlan"]
+source = "description"
+
 # One name for the blocks that have the same properties in more than one place.
 [[block]]
 name = "FirewallRuleEnd"
@@ -303,3 +324,442 @@ paths = [
     "User.oldPassword",
     "User.password",
 ]
+
+# The native object of each class and the native field of each property. F5's
+# src/lib/configItems.json gives most of them. The rows here are what DO has only
+# in its code, in src/lib of the same repository.
+[native]
+# The library does not know this kind.
+unknown = ["asm/virus-detection-server"]
+kinds = { "security/dos/device-config/dos-device-config" = "security/dos/device-config" }
+
+# These have no native field: the envelopes, and the classes that DO deploys
+# without an object of the configuration.
+[native.unmapped]
+names = ["label"]
+classes = ["DO", "Device", "DeviceCertificate", "DeviceTrust", "License", "Tenant"]
+
+# Rows of F5 that belong to no property of the document. DO makes the values.
+[[native.ignore]]
+class = "MAC_Masquerade"
+ids = ["mac"]
+
+[[native.ignore]]
+class = "ManagementRoute"
+ids = ["fullPath"]
+
+[[native.ignore]]
+class = "FirewallPolicy"
+ids = ["fullPath"]
+
+[[native.ignore]]
+class = "FirewallAddressList"
+ids = ["fullPath"]
+
+[[native.ignore]]
+class = "FirewallPortList"
+ids = ["fullPath"]
+
+[[native.ignore]]
+class = "NetAddressList"
+ids = ["fullPath"]
+
+[[native.ignore]]
+class = "NetPortList"
+ids = ["fullPath"]
+
+[[native.ignore]]
+class = "GSLBMonitor"
+ids = ["kind"]
+
+[[native.ignore]]
+class = "GSLBProberPool"
+ids = ["disabled", "order"]
+
+[[native.ignore]]
+class = "RoutingAccessList"
+ids = ["name"]
+
+[[native.ignore]]
+class = "RoutingAsPath"
+ids = ["name"]
+
+[[native.ignore]]
+class = "RoutingPrefixList"
+ids = ["name"]
+
+[[native.ignore]]
+class = "RouteMap"
+ids = ["name"]
+
+[[native.ignore]]
+class = "RoutingBGP"
+ids = ["name"]
+
+# The rows below give the native field of these.
+[[native.ignore]]
+class = "DbVariables"
+ids = ["value"]
+
+[[native.ignore]]
+class = "Provision"
+ids = ["level"]
+
+[[native.ignore]]
+class = "SyslogRemoteServer"
+ids = ["remoteServers"]
+
+[[native.ignore]]
+class = "Authentication"
+ids = ["type", "server", "port", "secret", "sslClientCert", "sslClientKey"]
+
+[[native.ignore]]
+class = "SSHD"
+ids = ["include"]
+
+[[native.ignore]]
+class = "Disk"
+ids = ["apiRawValues"]
+
+[[native.ignore]]
+class = "GSLBServer"
+ids = ["disabled", "name", "addresses", "destination"]
+
+[[native.ignore]]
+class = "SecurityWaf"
+ids = ["id", "name", "value", "format"]
+
+# `name` says how the object gets its name: `key` is the name in the document,
+# `only` is the one object of its kind, `device` is the device itself, `fixed`
+# is the text in `from`, `value` is the value of the property in `from`, and
+# `property` is the name of each property that has no type of its own.
+[[native.object]]
+class = "DbVariables"
+kind = "sys/db"
+name = "property"
+
+[[native.object]]
+class = "Provision"
+kind = "sys/provision"
+name = "property"
+
+[[native.object]]
+class = "ManagementIp"
+kind = "sys/management-ip"
+name = "value"
+from = "address"
+
+[[native.object]]
+class = "MAC_Masquerade"
+kind = "cm/traffic-group"
+name = "value"
+from = "trafficGroup"
+
+[[native.object]]
+class = "System"
+kind = "sys/db"
+name = "fixed"
+from = "config.auditing"
+at = "mcpAuditLog"
+
+[[native.object]]
+class = "Route"
+kind = "net/route"
+name = "key"
+folders = { localOnly = "LOCAL_ONLY" }
+
+[[native.object]]
+class = "Tunnel"
+word = "vxlan"
+kind = "net/tunnels/vxlan"
+name = "key"
+suffix = "_vxlan"
+
+[[native.object]]
+class = "SyslogRemoteServer"
+kind = "sys/syslog"
+name = "only"
+entry = "remote-servers"
+
+[[native.object]]
+class = "DeviceDOS"
+kind = "security/dos/device-config"
+name = "fixed"
+from = "dos-device-config"
+
+[[native.object]]
+class = "User"
+word = "regular"
+kind = "auth/user"
+name = "key"
+
+[[native.object]]
+class = "SecurityWaf"
+kind = "asm/advanced-settings"
+name = "value"
+from = "name"
+at = "advancedSettings[]"
+
+[[native.object]]
+class = "Authentication"
+kind = "auth/radius"
+name = "fixed"
+from = "system-auth"
+at = "radius"
+
+[[native.object]]
+class = "Authentication"
+kind = "auth/tacacs"
+name = "fixed"
+from = "system-auth"
+at = "tacacs"
+
+[[native.object]]
+class = "Authentication"
+kind = "auth/ldap"
+name = "fixed"
+from = "system-auth"
+at = "ldap"
+
+[[native.object]]
+class = "Authentication"
+kind = "auth/radius-server"
+name = "fixed"
+from = "system_auth_name1"
+at = "radius.servers.primary"
+
+[[native.object]]
+class = "Authentication"
+kind = "auth/radius-server"
+name = "fixed"
+from = "system_auth_name2"
+at = "radius.servers.secondary"
+
+[[native.object]]
+class = "Authentication"
+kind = "sys/file/ssl-cert"
+name = "fixed"
+from = "do_ldapCaCert.crt"
+at = "ldap.sslCaCert"
+
+# `none` is the reason why a property has no field. `packed` marks a field that
+# has the value inside another text.
+[[native.field]]
+paths = ["DbVariables.*"]
+field = "sys/db#value"
+
+[[native.field]]
+paths = ["Provision.*"]
+field = "sys/provision#level"
+
+[[native.field]]
+paths = ["System.mcpAuditLog"]
+field = "sys/db#value"
+
+[[native.field]]
+paths = ["System.preserveOrigDhcpRoutes"]
+none = "DO turns off the management DHCP with it, and System.mgmtDhcpEnabled has the field"
+
+[[native.field]]
+paths = ["Route.localOnly"]
+none = "It selects the folder of the object"
+
+[[native.field]]
+paths = ["Tunnel.tunnelType"]
+field = "net/tunnels/tunnel#profile"
+packed = true
+
+[[native.field]]
+paths = ["Disk.applicationData"]
+field = "sys/disk/directory#api-raw-values/api-anonymous"
+packed = true
+
+[[native.field]]
+paths = [
+    "SSHD.MACS",
+    "SSHD.ciphers",
+    "SSHD.kexAlgorithms",
+    "SSHD.loginGraceTime",
+    "SSHD.maxAuthTries",
+    "SSHD.maxStartups",
+    "SSHD.protocol",
+]
+field = "sys/sshd#include"
+packed = true
+
+[[native.field]]
+paths = ["SSHD.allow"]
+field = "sys/sshd#allow"
+as = { all = "All" }
+
+[[native.field]]
+paths = ["SyslogRemoteServer.host"]
+field = "sys/syslog#remote-servers/host"
+
+[[native.field]]
+paths = ["SyslogRemoteServer.localIp"]
+field = "sys/syslog#remote-servers/local-ip"
+
+[[native.field]]
+paths = ["SyslogRemoteServer.remotePort"]
+field = "sys/syslog#remote-servers/remote-port"
+
+[[native.field]]
+paths = [
+    "SnmpUser.authentication",
+    "SnmpUser.privacy",
+    "SnmpTrapDestination.authentication",
+    "SnmpTrapDestination.privacy",
+    "Authentication.remoteUsersDefaults",
+    "Authentication.radius",
+    "Authentication.radius.servers",
+    "Authentication.radius.servers.primary",
+    "Authentication.radius.servers.secondary",
+    "Authentication.tacacs",
+    "Authentication.ldap",
+    "GSLBGlobals.general",
+    "SecurityWaf.advancedSettings",
+]
+none = "A block of the document only. Its properties have the fields"
+
+[[native.field]]
+paths = [
+    "SecurityWaf.antiVirusProtection",
+    "SecurityWaf.antiVirusProtection.guaranteeEnforcementEnabled",
+    "SecurityWaf.antiVirusProtection.hostname",
+    "SecurityWaf.antiVirusProtection.port",
+]
+none = "The library does not know the kind"
+
+[[native.field]]
+paths = ["SecurityWaf.advancedSettings[].name"]
+field = "asm/advanced-settings#name"
+
+[[native.field]]
+paths = ["SecurityWaf.advancedSettings[].value"]
+field = "asm/advanced-settings#value"
+
+[[native.field]]
+paths = ["Authentication.enabledSourceType"]
+field = "auth/source#type"
+as = { activeDirectory = "active-directory" }
+
+[[native.field]]
+paths = [
+    "Authentication.radius.servers.primary.server",
+    "Authentication.radius.servers.secondary.server",
+]
+field = "auth/radius-server#server"
+
+[[native.field]]
+paths = [
+    "Authentication.radius.servers.primary.port",
+    "Authentication.radius.servers.secondary.port",
+]
+field = "auth/radius-server#port"
+
+[[native.field]]
+paths = [
+    "Authentication.radius.servers.primary.secret",
+    "Authentication.radius.servers.secondary.secret",
+]
+field = "auth/radius-server#secret"
+
+[[native.field]]
+paths = ["Authentication.ldap.sslCiphers"]
+field = "auth/ldap#ssl-ciphers"
+packed = true
+
+[[native.field]]
+paths = [
+    "Authentication.ldap.sslCaCert",
+    "Authentication.ldap.sslCaCert.certificate",
+    "Authentication.ldap.sslCaCert.certificate.base64",
+    "Authentication.ldap.sslCaCert.certificate.url",
+    "Authentication.ldap.sslCaCert.privateKey",
+    "Authentication.ldap.sslCaCert.privateKey.base64",
+    "Authentication.ldap.sslCaCert.privateKey.url",
+]
+none = "The content of a file. DO sets auth/ldap#ssl-ca-cert-file to the name of the file"
+
+[[native.field]]
+paths = ["FailoverUnicast.address"]
+field = "cm/device#unicast-address/ip"
+
+[[native.field]]
+paths = ["FailoverUnicast.port"]
+field = "cm/device#unicast-address/port"
+
+[[native.field]]
+paths = ["DeviceGroup.members"]
+field = "cm/device-group#devices"
+
+[[native.field]]
+paths = ["DeviceGroup.owner"]
+none = "It selects the device that makes the group"
+
+[[native.field]]
+paths = ["MAC_Masquerade.trafficGroup"]
+field = "cm/traffic-group#name"
+
+[[native.field]]
+paths = ["MAC_Masquerade.source", "MAC_Masquerade.source.interface"]
+none = "DO calculates cm/traffic-group#mac from the address of the interface"
+
+[[native.field]]
+paths = ["GSLBMonitor.monitorType"]
+none = "It selects the kind of the object"
+
+[[native.field]]
+paths = ["GSLBServer.devices[].address"]
+field = "gtm/server/devices#addresses/name"
+
+[[native.field]]
+paths = ["GSLBServer.devices[].addressTranslation"]
+field = "gtm/server/devices#addresses/translation"
+
+[[native.field]]
+paths = ["GSLBServer.virtualServers[].address", "GSLBServer.virtualServers[].port"]
+field = "gtm/server/virtual-servers#destination"
+packed = true
+
+[[native.field]]
+paths = ["RoutingBGP.addressFamilies[].redistributionList[].routingProtocol"]
+field = "net/routing/bgp#address-family/redistribute/name"
+
+[[native.field]]
+paths = ["DeviceDOS.dosDeviceVector[].multiplierMitigationPercentage"]
+field = "security/dos/device-config#dos-device-vector/multiplier_mitigation_percentage"
+
+[[native.field]]
+paths = ["User.password"]
+field = "auth/user#password"
+
+[[native.field]]
+paths = ["User.shell"]
+field = "auth/user#shell"
+
+[[native.field]]
+paths = ["User.partitionAccess"]
+field = "auth/user#partition-access"
+
+# Each of the two is the entry with that name.
+[[native.field]]
+paths = ["User.partitionAccess.Common", "User.partitionAccess.all-partitions"]
+field = "auth/user#partition-access"
+
+[[native.field]]
+paths = ["User.partitionAccess.Common.role", "User.partitionAccess.all-partitions.role"]
+field = "auth/user#partition-access/role"
+
+[[native.field]]
+paths = ["User.userType"]
+none = "Only a regular user is an object"
+
+[[native.field]]
+paths = ["User.oldPassword", "User.newPassword", "User.disableRootLogin"]
+none = "The account of root is not an object"
+
+[[native.field]]
+paths = ["User.keys", "User.forceInitialPasswordChange"]
+none = "A file or a step of DO"
