@@ -121,3 +121,53 @@ fn a_text_with_quotes_is_the_same_from_each_source() {
     let other = content().check("ltm/profile/tcp", "congestion-control", &PLAIN.into());
     assert_eq!(&*other.unwrap_err().code, "bigip.content.quote");
 }
+
+/// REST gives the name of a record as it is, and tmsh and a file with a
+/// backslash before each special character. The data follows the rule of a
+/// description in all three.
+#[test]
+fn a_record_has_one_name_from_each_source() {
+    const KIND: &str = "ltm/data-group/internal";
+    let read = Read::kind(KIND);
+    let names = [r"a \ c", r"a \\ c", "a c?", r#"a \"b\" \\ c"#, r#"a "b" c"#];
+    let over_names = [
+        r"a \\ c",
+        r"a \\\\ c",
+        r"a c\?",
+        r#"a \\\"b\\\" \\\\ c"#,
+        r#"a \"b\" c"#,
+    ];
+    let records = over_names
+        .map(|name| format!("        \"{name}\" {{\n            data \"{SHOWN}\"\n        }}\n"))
+        .concat();
+    let config = format!(
+        "ltm data-group internal /P/one {{\n    records {{\n{records}    }}\n    type string\n}}\n"
+    );
+    let plan = ReadPlan {
+        kinds: [Kind::new(KIND)].into(),
+        ..ReadPlan::default()
+    };
+    let over_tmsh = assemble("east", read_text(&config, "/", &plan, "tmsh"), &read).unwrap();
+    let bytes = Arc::new(Bytes::new("site.scf", config.into_bytes()));
+    let codec = Bound::Codec(Arc::new(ArchiveCodec::new(bytes)));
+    let archive = load(&Call::new(), "east", &codec, &read).unwrap();
+    let records = names.map(|name| json!({"name": name, "data": SHOWN}));
+    let reply = json!({"fullPath": "/P/one", "name": "one", "type": "string", "records": records});
+    let mut batch = read_text("", "/", &ReadPlan::default(), "rest");
+    batch.inputs.push(native(&Kind::new(KIND), &reply).unwrap());
+    let over_rest = assemble("east", batch, &read).unwrap();
+    for (view, source) in [
+        (&over_rest, "rest"),
+        (&over_tmsh, "tmsh"),
+        (&archive, "archive"),
+    ] {
+        let group = view.objects().next().unwrap().observation().unwrap();
+        let found: Vec<_> = group.parts.keys().map(ToString::to_string).collect();
+        let mut wanted = names.map(|name| format!("records/{name}"));
+        wanted.sort();
+        assert_eq!(found, wanted, "{source}");
+        for part in group.parts.values() {
+            assert_eq!(part.fields["data"], FieldState::explicit(PLAIN), "{source}");
+        }
+    }
+}
