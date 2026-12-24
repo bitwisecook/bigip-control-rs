@@ -323,7 +323,7 @@ module BigIP
     def ready?: () -> bool
     def blocker_codes: () -> Array[String]
     def units: () -> Array[untyped]
-    def requirements: () -> Array[untyped]
+    def requirements: () -> Array[String]
     def to_h: () -> Hash[String, untyped]
   end
 
@@ -364,6 +364,7 @@ module BigIP
     attr_reader id: String
     attr_reader state: String
     attr_reader attempts: Integer
+    attr_reader cause: Error?
   end
 
   class Run

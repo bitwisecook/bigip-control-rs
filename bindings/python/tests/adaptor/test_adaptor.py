@@ -33,7 +33,7 @@ from bigip_control import (
     StaleError,
     pool,
 )
-from bigip_control.errors import DeniedError, UnsupportedError
+from bigip_control.errors import CancelledError, DeniedError, UnsupportedError
 from bigip_control import transport
 from bigip_control.transport import Request
 from bigip_control.driver.rest import Response
@@ -595,8 +595,12 @@ components:
             device.workload(document, placement={"edge": "other"})
         self.assertEqual(wrong_device.exception.code, "bigip.preview.path")
         change = device.workload(document, placement={"edge": "east-a"}, request_id="checkout")
+        unread = change.preview()
+        self.assertEqual(unread.as_dict()["requirements"], unread.requirements)
+        self.assertTrue(unread.requirements)
         change.load()
         preview = change.preview()
+        self.assertNotIn("requirements", preview.as_dict())
         self.assertEqual([unit["writes"] for unit in preview.units], [["/P/backend"]])
         change.set_audit("always")
         outcome = change.commit()
@@ -901,7 +905,9 @@ components:
 
         tx = edit(east, ratio=3)
         tx.set(item, ["caption"], "Again")
-        self.assertEqual(tx.prepare().stop().state, "stopped")
+        stopped = tx.prepare().stop()
+        self.assertEqual(stopped.state, "stopped")
+        self.assertIsInstance(stopped.cause, CancelledError)
         self.assertEqual((device.ratio(POOL, WEB1), device.locks), (7, 0))
 
 if __name__ == "__main__":

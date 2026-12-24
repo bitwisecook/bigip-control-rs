@@ -2,14 +2,16 @@
 // SPDX-License-Identifier: MIT
 
 //! A stage whose devices change an access profile in place, before the switch,
-//! and where the second of three devices refuses its switch. With the policy
-//! `revert`, each device gets its earlier access policy again, also a device
-//! that never switched.
+//! and where the second of three devices refuses its switch, or the stage is
+//! aborted before the decision. With the policy `revert`, each device gets its
+//! earlier access policy again, also a device that never switched.
 
 use std::sync::atomic::{AtomicBool, Ordering::SeqCst};
 use std::sync::{Arc, Mutex};
 
-use bigip_control::blocking::{Adaptor, Estate, EstateState, Phase, Providers, Stage};
+use bigip_control::blocking::{
+    Adaptor, Estate, EstateState, Phase, PreparedEstate, Providers, ReleasePolicy, Stage,
+};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::transport::{Connection, HttpExchange, HttpReply, HttpRequest};
 use bigip_control::{Call, Error, ObjectRef, Problem};
@@ -25,7 +27,7 @@ const DRAFT: &str = "/mgmt/tm/ltm/policy";
 const COMMIT: &str = "/mgmt/tm/transaction/";
 const NAMES: [&str; 3] = ["a", "b", "c"];
 
-/// What happens after `b` refused its switch.
+/// What happens during the undo.
 #[derive(Clone, Copy, PartialEq)]
 enum Event {
     Nothing,
@@ -111,7 +113,7 @@ fn device() -> Device {
     device
 }
 
-fn run(event: Event) -> Result<(Arc<Lab>, Estate, String, Error), Error> {
+fn lab(event: Event) -> Result<(Arc<Lab>, Estate), Error> {
     let lab = Arc::new(Lab {
         devices: NAMES.map(|_| device()),
         writes: Mutex::default(),
@@ -123,11 +125,16 @@ fn run(event: Event) -> Result<(Arc<Lab>, Estate, String, Error), Error> {
         (NAMES[index], RestDriver::new(Connection::exchange(line)))
     });
     let estate = Estate::new(Adaptor::open(drivers, Providers::in_memory())?, vec![]);
+    Ok((lab, estate))
+}
+
+fn prepare(estate: &Estate, policy: ReleasePolicy) -> Result<PreparedEstate, Error> {
     let stage = Stage {
         name: "all".into(),
         devices: NAMES.map(String::from).into(),
     };
     let mut tx = estate.transaction("release", &stage);
+    tx.policy(policy);
     tx.edit_each(|_, tx| {
         tx.set(
             &ObjectRef::new("asm/policy", WAF),
@@ -140,12 +147,16 @@ fn run(event: Event) -> Result<(Arc<Lab>, Estate, String, Error), Error> {
             Value::Text("Begin".into()),
         );
     })?;
-    let call = Call::new();
-    let prepared = tx.prepare(&call)?;
+    tx.prepare(&Call::new())
+}
+
+fn run(event: Event) -> Result<(Arc<Lab>, Estate, String, Error), Error> {
+    let (lab, estate) = lab(event)?;
+    let prepared = prepare(&estate, ReleasePolicy::Revert)?;
     assert_eq!(lab.captions(), ["Begin"; 3], "in place, before the switch");
     let id = prepared.id().to_owned();
     lab.prepared.store(true, SeqCst);
-    let error = prepared.commit(&call).unwrap_err();
+    let error = prepared.commit(&Call::new()).unwrap_err();
     Ok((lab, estate, id, error))
 }
 
@@ -213,5 +224,164 @@ fn recovery_goes_on_from_an_undo_in_doubt() -> Result<(), Error> {
         assert_eq!(lab.captions(), captions, "{point:?}");
         assert_eq!(*lab.writes.lock().unwrap(), writes, "nothing goes twice");
     }
+    Ok(())
+}
+
+/// What the status says that this device keeps.
+fn keeps(name: &str) -> String {
+    let item = ObjectRef::new("apm/policy/policy-item", ENTRY);
+    format!("{name} keeps the changes from before its switch: {item}")
+}
+
+/// The message of the first failure, as the journal keeps it.
+fn noted(estate: &Estate, id: &str) -> Result<Option<String>, Error> {
+    Ok(estate.status(id)?.first_failure.map(|failure| failure.2))
+}
+
+#[test]
+fn a_stop_undoes_the_changes_in_place_only_with_the_policy_revert() -> Result<(), Error> {
+    let all = NAMES.map(keeps).join("; ");
+    for (policy, caption, writes, note) in [
+        (ReleasePolicy::Revert, "Start", &["c", "b", "a"][..], None),
+        (ReleasePolicy::Hold, "Begin", &[], Some(all.clone())),
+        (ReleasePolicy::Retry, "Begin", &[], Some(all.clone())),
+    ] {
+        let (lab, estate) = lab(Event::Nothing)?;
+        let prepared = prepare(&estate, policy)?;
+        lab.prepared.store(true, SeqCst);
+        let id = prepared.id().to_owned();
+        let stopped = prepared.stop()?;
+        assert_eq!(stopped.state, EstateState::Aborted);
+        assert_eq!(stopped.first_failure.map(|failure| failure.2), note);
+        assert_eq!(noted(&estate, &id)?, note, "{policy:?}");
+        assert_eq!(lab.captions(), [caption; 3], "{policy:?}");
+        assert_eq!(lab.on_first_waf(), [true; 3]);
+        assert_eq!(*lab.writes.lock().unwrap(), writes);
+    }
+    Ok(())
+}
+
+#[test]
+fn a_failed_prepare_undoes_or_names_the_devices_that_changed() -> Result<(), Error> {
+    for (policy, captions, kept) in [
+        (ReleasePolicy::Revert, ["Start"; 3], None),
+        (
+            ReleasePolicy::Hold,
+            ["Begin", "Start", "Begin"],
+            Some([keeps("a"), keeps("c")].join("; ")),
+        ),
+    ] {
+        let (lab, estate) = lab(Event::Nothing)?;
+        for _ in 0..8 {
+            lab.devices[1].fault("PATCH", ITEM, false);
+        }
+        let error = prepare(&estate, policy).err().unwrap();
+        assert_eq!(lab.captions(), captions, "{policy:?}: {error:?}");
+        let message = &error.problem().message;
+        match kept {
+            Some(kept) => assert!(message.ends_with(&format!("; {kept}")), "{message}"),
+            None => assert!(!message.contains("keeps"), "{message}"),
+        }
+        let settled = estate.recover(&Call::new())?;
+        assert!(settled.is_empty(), "the stage is final: {settled:?}");
+    }
+    Ok(())
+}
+
+#[test]
+fn an_abort_leaves_the_change_of_another_writer() -> Result<(), Error> {
+    let (lab, estate) = lab(Event::Nothing)?;
+    let prepared = prepare(&estate, ReleasePolicy::Revert)?;
+    lab.prepared.store(true, SeqCst);
+    {
+        let mut state = lab.devices[1].state();
+        let items = &mut state.access_objects.items;
+        items.insert(ENTRY.into(), "Theirs".into());
+        state.generation += 1;
+    }
+    let id = prepared.id().to_owned();
+    assert_eq!(prepared.stop()?.state, EstateState::Aborted);
+    let note = noted(&estate, &id)?.unwrap();
+    let kept = format!(
+        "{}; {}; b did not go back: bigip.preview.changed: ",
+        keeps("a"),
+        keeps("b")
+    );
+    assert!(note.starts_with(&kept), "{note}");
+    assert_eq!(lab.captions(), ["Begin", "Theirs", "Start"]);
+    assert_eq!(*lab.writes.lock().unwrap(), ["c"]);
+    let phases = phases(&estate, &id)?;
+    assert_eq!(phases, [Phase::Aborted, Phase::Aborted, Phase::Reverted]);
+    Ok(())
+}
+
+#[test]
+fn recovery_goes_on_from_an_abort_whose_undo_is_in_doubt() -> Result<(), Error> {
+    for (point, arrived) in [(Point::AfterApply, true), (Point::AfterSend, false)] {
+        let (lab, estate) = lab(Event::Commit(point))?;
+        let prepared = prepare(&estate, ReleasePolicy::Revert)?;
+        lab.prepared.store(true, SeqCst);
+        let id = prepared.id().to_owned();
+        let error = prepared.stop().unwrap_err();
+        assert!(matches!(error, Error::InDoubt(_)), "{error:?}");
+        let kept = [keeps("a"), keeps("b")].join("; ");
+        let message = &error.problem().message;
+        assert!(message.ends_with(&kept), "{message}");
+        assert!(!estate.status(&id)?.state.is_final());
+
+        let settled = estate.recover(&Call::new())?;
+        assert_eq!(settled[0].state, EstateState::Aborted);
+        // An undo that never arrived is not sent again.
+        let (captions, writes) = if arrived {
+            (["Start"; 3], &["c", "b", "a"][..])
+        } else {
+            (["Begin", "Begin", "Start"], &["c", "b"][..])
+        };
+        assert_eq!(lab.captions(), captions, "{point:?}");
+        assert_eq!(*lab.writes.lock().unwrap(), writes, "nothing goes twice");
+        let note = noted(&estate, &id)?;
+        assert_eq!(note.is_none(), arrived, "{note:?}");
+        assert!(note.is_none_or(|note| note.starts_with(&kept)));
+        let again = estate.recover(&Call::new())?;
+        assert!(again.is_empty(), "{again:?}");
+    }
+    Ok(())
+}
+
+#[test]
+fn a_step_without_a_way_back_stops_the_stage_before_any_prepare() -> Result<(), Error> {
+    let (lab, estate) = lab(Event::Nothing)?;
+    let url = json!({"id": "u1", "name": "/a", "protocol": "http", "isAllowed": true,
+        "urlContentProfiles": [{"headerName": "*", "headerValue": "*", "type": "json"}]});
+    let mut last = lab.devices[2].state();
+    let parts = &mut last.waf.by_id.get_mut("wpid").unwrap().parts;
+    parts.insert("urls".into(), vec![url]);
+    drop(last);
+    let stage = Stage {
+        name: "all".into(),
+        devices: NAMES.map(String::from).into(),
+    };
+    let edit = |accept: bool| {
+        let mut tx = estate.transaction(if accept { "accepted" } else { "refused" }, &stage);
+        tx.edit_each(|name, tx| {
+            let item = ObjectRef::new("apm/policy/policy-item", ENTRY);
+            tx.set(&item, &["caption"], Value::Text("Begin".into()));
+            if name == "c" {
+                tx.delete(&ObjectRef::new("asm/policy", WAF).part("asm/policy/url", "http:/a"));
+                if accept {
+                    tx.accept_irreversible();
+                }
+            } else {
+                let waf = ObjectRef::new("asm/policy", WAF);
+                let mode = Value::Text("transparent".into());
+                tx.set(&waf, &["enforcement-mode"], mode);
+            }
+        })?;
+        tx.prepare(&Call::new())
+    };
+    let refused = edit(false).err().unwrap();
+    assert_eq!(refused.problem().code, "bigip.qualify.irreversible");
+    assert_eq!(lab.captions(), ["Start"; 3], "no device changed");
+    edit(true)?.stop()?;
     Ok(())
 }

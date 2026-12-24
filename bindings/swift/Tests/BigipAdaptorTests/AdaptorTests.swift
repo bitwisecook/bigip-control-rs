@@ -217,6 +217,10 @@ final class Counter: Sendable {
             Edit.set(key, ["members", web1, "ratio"], 5)
         }
 
+        let unread = try tx.preview()
+        #expect(!unread.isReady && unread.blockers.isEmpty)
+        #expect(unread.json.contains("\"requirements\":[\"ltm pool \(pool)\"]"))
+
         try await tx.load()
         let preview = try tx.preview()
         #expect(preview.isReady && preview.changes.count == 1)
@@ -482,7 +486,8 @@ final class Counter: Sendable {
         // A stop gives up the locks and leaves traffic alone.
         let second = try switchTransaction(device, caption: "Again", ratio: 3)
         let held = try await second.prepare()
-        #expect(try await held.stop().state == "stopped")
+        let stopped = try await held.stop()
+        #expect(stopped.state == "stopped" && stopped.cause != nil)
         #expect(lab.ratio(pool: pool, member: web1) == 7 && lab.locks == 0)
     }
 

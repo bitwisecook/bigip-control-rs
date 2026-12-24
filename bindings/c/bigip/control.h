@@ -933,7 +933,8 @@ void bigip_preview_free(bigip_preview *preview);
 const char *bigip_preview_digest(const bigip_preview *preview);
 /** True when nothing blocks the change. */
 bool bigip_preview_ready(const bigip_preview *preview);
-/** Whole preview as JSON: changes, units, requirements and blockers. */
+/** Whole preview as JSON: changes, units, requirements and blockers. "requirements" is there only
+ *  when a load must still read objects, and names each one. */
 const char *bigip_preview_json(const bigip_preview *preview);
 size_t bigip_preview_change_count(const bigip_preview *preview);
 const bigip_change *bigip_preview_change_at(const bigip_preview *preview, size_t index);
@@ -974,6 +975,8 @@ const char *bigip_run_status_id(const bigip_run_status *status);
 /** State, such as `admitted`, `committed`, `satisfied` or `in-doubt`. */
 const char *bigip_run_status_state(const bigip_run_status *status);
 uint32_t bigip_run_status_attempts(const bigip_run_status *status);
+/** Why the run did not commit or is in doubt, lent until the status is freed, or NULL. */
+const bigip_error *bigip_run_status_cause(const bigip_run_status *status);
 void bigip_run_status_free(bigip_run_status *status);
 
 void bigip_outcome_free(bigip_outcome *outcome);

@@ -19,9 +19,15 @@ test("a transaction commits and reverts", { skip }, async () => {
   setRatio(tx, pool, WEB1, 5);
   assert.throws(() => tx.set(pool, ["members", WEB1, "ratio"], null), { code: "bigip.c.argument" });
 
+  const unread = tx.preview();
+  assert.equal(unread.ready, false);
+  assert.deepEqual(unread.blockers, []);
+  assert.deepEqual(unread.requirements, [`ltm pool ${POOL}`]);
+
   await tx.load();
   const preview = tx.preview();
   assert.equal(preview.ready, true);
+  assert.deepEqual(preview.requirements, []);
   assert.equal(preview.changes.length, 1);
   const [change] = preview.changes;
   assert.equal(change.classification, "managed_change");
@@ -45,6 +51,7 @@ test("a transaction commits and reverts", { skip }, async () => {
   const found = await adaptor.run(run.id);
   const status = await found.status();
   assert.equal(status.state, "committed");
+  assert.equal(status.cause, null);
   assert.equal(status.id, run.id);
 
   const reverted = await outcome.revert();
@@ -152,6 +159,7 @@ test("a prepared transaction switches on commit, or stops", { skip }, async () =
   const held = await second.prepare();
   const status = await held.stop();
   assert.equal(status.state, "stopped");
+  assert.equal(status.cause.class, "cancelled");
   assert.equal(lab.ratio(POOL, WEB1), 7n);
   assert.equal(lab.locks, 0);
   await held[Symbol.asyncDispose ?? Symbol.for("nodejs.asyncDispose")]();

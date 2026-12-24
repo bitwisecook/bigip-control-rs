@@ -354,6 +354,13 @@ impl Preview {
                 .map(|p| json!({"code": p.code, "target": p.target, "reason": p.message}));
             stored["warnings"] = warnings.collect();
         }
+        if !self.requirements.is_empty() {
+            let keys = self
+                .requirements
+                .iter()
+                .map(|Requirement::Read(key)| key.to_string());
+            stored["requirements"] = keys.collect();
+        }
         if let Some(claims) = &self.creation_claims {
             stored["creation_claims"] = json!(claims);
         }

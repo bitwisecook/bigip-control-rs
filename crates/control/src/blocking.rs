@@ -724,7 +724,7 @@ impl Device {
             typed_intent,
             creation_claims,
             claimed: vec![],
-            software: None,
+            facts: bigip_adaptor::Facts::default(),
             audit: stored["audit"]
                 .as_str()
                 .and_then(AuditPolicy::parse)
@@ -1771,7 +1771,7 @@ impl Device {
             creation_claims: None,
             owner: None,
             claimed: vec![],
-            software: None,
+            facts: bigip_adaptor::Facts::default(),
             audit: AuditPolicy::OnRecovery,
         }
     }
@@ -2212,9 +2212,8 @@ pub struct Transaction {
     audit: AuditPolicy,
     /// The objects that another owner claims, as the last load read them.
     claimed: Vec<Problem>,
-    /// The software of the device, as the last load read it for a change that
-    /// needs it.
-    software: Option<bigip_adaptor::DeviceIdentity>,
+    /// What the last load read for the preview besides the baseline.
+    facts: bigip_adaptor::Facts,
 }
 
 /// The hold limit of a prepared transaction when the program sets none.
@@ -2497,8 +2496,10 @@ impl Transaction {
             }
         }
         let appliance = self.device.adaptor.appliance(&self.device.authority)?;
-        self.software = None;
-        self.software = appliance.software_of(call, &self.preview());
+        self.facts = bigip_adaptor::Facts::default();
+        if let Some(baseline) = &self.baseline {
+            self.facts = appliance.facts(call, baseline, &self.preview());
+        }
         self.read_claims()
     }
 
@@ -2521,8 +2522,7 @@ impl Transaction {
         let preview = match self.device.adaptor.appliance(&self.device.authority) {
             Ok(appliance) => match self.baseline.clone().map_or_else(empty, Ok) {
                 Ok(baseline) => {
-                    let mut preview =
-                        appliance.preview_on(&baseline, &self.edits, self.software.as_ref());
+                    let mut preview = appliance.preview_on(&baseline, &self.edits, &self.facts);
                     preview.blockers.extend(self.claimed.iter().cloned());
                     if self.creation_claims == Some(bigip_adaptor::CreationClaims::Create) {
                         let units = preview.units_for_execution();
@@ -2875,10 +2875,17 @@ pub struct RunStatus {
     pub state: String,
     /// The number of attempts.
     pub attempts: usize,
+    /// Why the run did not commit or is in doubt. `None` for a commit and for
+    /// a run that has not ended.
+    pub cause: Option<Problem>,
 }
 
 impl From<RunRecord> for RunStatus {
     fn from(record: RunRecord) -> Self {
+        let cause = match record.state {
+            RunState::Admitted | RunState::Prepared => None,
+            _ => problem_of(&record),
+        };
         let state = serde_json::to_value(record.state)
             .ok()
             .and_then(|v| v.as_str().map(str::to_owned))
@@ -2887,6 +2894,7 @@ impl From<RunRecord> for RunStatus {
             id: record.id,
             state,
             attempts: record.attempts.len(),
+            cause,
         }
     }
 }

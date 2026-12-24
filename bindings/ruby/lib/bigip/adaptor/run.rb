@@ -11,11 +11,14 @@ module BigIP
     # Such as "admitted", "committed", "satisfied" or "in-doubt".
     attr_reader :state
     attr_reader :attempts
+    # The Error that says why the run did not commit or is in doubt, or nil.
+    attr_reader :cause
 
-    def initialize(id, state, attempts)
+    def initialize(id, state, attempts, cause)
       @id = id
       @state = state
       @attempts = attempts
+      @cause = cause
       freeze
     end
     private_class_method :new

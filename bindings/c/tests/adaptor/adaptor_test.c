@@ -210,10 +210,16 @@ static void a_transaction_commits_and_reverts(void) {
     assert(bigip_transaction_set(tx, pool, path, 3, &null, &error) == BIGIP_FAILED);
     expect_code(error, "bigip.c.argument");
 
-    assert(bigip_transaction_load(tx, NULL, NULL) == BIGIP_SUCCEEDED);
     bigip_preview *preview = NULL;
     assert(bigip_transaction_preview(tx, &preview, NULL) == BIGIP_SUCCEEDED);
+    assert(!bigip_preview_ready(preview) && bigip_preview_blocker_count(preview) == 0);
+    assert(strstr(bigip_preview_json(preview), "\"requirements\":[\"ltm pool /P/checkout\"]") != NULL);
+    bigip_preview_free(preview);
+
+    assert(bigip_transaction_load(tx, NULL, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_transaction_preview(tx, &preview, NULL) == BIGIP_SUCCEEDED);
     assert(bigip_preview_ready(preview) && bigip_preview_change_count(preview) == 1);
+    assert(strstr(bigip_preview_json(preview), "\"requirements\"") == NULL);
     const bigip_change *change = bigip_preview_change_at(preview, 0);
     assert(strcmp(change->classification, "managed_change") == 0);
     assert(strcmp(bigip_key_kind(change->key), "ltm/pool") == 0 &&
@@ -240,6 +246,7 @@ static void a_transaction_commits_and_reverts(void) {
     assert(bigip_run_status_of(found, NULL, &status, NULL) == BIGIP_SUCCEEDED);
     assert(strcmp(bigip_run_status_state(status), "committed") == 0);
     assert(strcmp(bigip_run_status_id(status), bigip_run_id(run)) == 0);
+    assert(bigip_run_status_cause(status) == NULL);
 
     bigip_outcome *reverted = NULL;
     assert(bigip_outcome_revert(outcome, NULL, &reverted, NULL) == BIGIP_SUCCEEDED);
@@ -697,6 +704,7 @@ static void a_prepared_transaction_switches_on_commit_or_stops(void) {
     assert(bigip_transaction_prepare(second, NULL, &prepared, &error) == BIGIP_SUCCEEDED);
     assert(bigip_prepared_stop(prepared, NULL, &status, &error) == BIGIP_SUCCEEDED);
     assert(strcmp(bigip_run_status_state(status), "stopped") == 0);
+    assert(strcmp(bigip_error_class(bigip_run_status_cause(status)), "cancelled") == 0);
     assert(ratio(lab, WEB1) == 7 && bigip_fixture_device_locks(lab) == 0);
     bigip_run_status_free(status);
     bigip_prepared_free(prepared);
