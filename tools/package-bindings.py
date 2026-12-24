@@ -863,6 +863,8 @@ def main():
         env = dict(os.environ, CARGO_TARGET_DIR=str(TARGET))
         abi = tcl_binding.build(ROOT, args.tcl_build.resolve(), env)
         tcl_binding.test(ROOT, args.tcl_build.resolve(), env, abi)
+        if sys.platform == "linux":
+            tcl_binding.test_refused_registration(ROOT, env)
     elif args.tcl_shell:
         if shell := tcl_shell():
             print(shell)

@@ -15,7 +15,7 @@ use bigip_execution::{Executor, LATE_COMMIT, MemoryStore, RunRecord, RunState, S
 use bigip_object::{ObjectRef, Value};
 use bigip_planner::{Edit, FieldPath};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
-use bigip_transport_fixture::{Device, Point};
+use bigip_transport_fixture::{Device, Generations, Point};
 use serde_json::{Value as Json, json};
 
 const TRANSACTION: &str = "/mgmt/tm/transaction/";
@@ -315,6 +315,22 @@ fn a_transaction_that_is_gone_settles_after_its_longest_life() {
         lost.sent_at(|at| Some(at - 400));
         assert_eq!(lost.recover().state, RunState::InDoubt);
         lost.sent_at(|at| Some(at - 20));
+        let record = lost.recover();
+        lost.settled_as_not_committed(&record);
+    });
+}
+
+/// A restore of the device takes the change and its fence back.
+#[test]
+fn a_commit_that_a_restore_took_back_is_not_sent_again() {
+    both(|lost| {
+        let archive = lost.cut.device.archive();
+        let late = HttpRequest::new("PATCH", lost.transaction());
+        lost.cut.device.exchange(&Call::new(), &late).unwrap();
+        assert!(lost.changed());
+        lost.cut.device.restore(&archive, Generations::Archived);
+        assert_eq!(lost.recover().state, RunState::InDoubt);
+        lost.sent_at(|at| Some(at - 420));
         let record = lost.recover();
         lost.settled_as_not_committed(&record);
     });

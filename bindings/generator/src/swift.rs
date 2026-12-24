@@ -242,3 +242,53 @@ fn edit_struct(out: &mut String, interface: &Interface, kind: &Kind) {
     }
     out.push_str("    }\n");
 }
+
+#[cfg(test)]
+mod tests {
+    use std::{fs, path::Path};
+
+    use bigip_control_generator::Interface;
+
+    /// The text without what swift-format changes: spaces, line breaks and the
+    /// slashes of a comment that it wraps.
+    fn plain(text: &str) -> String {
+        text.chars()
+            .filter(|c| !c.is_whitespace() && *c != '/')
+            .collect()
+    }
+
+    /// The test `the_swift_sources_are_current` needs the swift-format of Xcode,
+    /// so it stops on Linux. This one runs on each platform.
+    #[test]
+    fn the_repository_has_each_kind_of_the_catalogue() {
+        let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../swift/Sources/BigipModel");
+        let interface = Interface::built().unwrap();
+        let files = super::files(&interface);
+        for (name, made) in &files {
+            let kept = fs::read_to_string(folder.join(name)).unwrap_or_default();
+            assert!(
+                plain(&kept) == plain(made),
+                "{} is not the generated file; run bigip-control-generate swift on a Mac",
+                name.display()
+            );
+        }
+        let declared = |text: &String| text.matches("static let kind = ").count();
+        let kinds = interface.modules.iter().flat_map(|module| &module.kinds);
+        let edits = kinds
+            .filter(|kind| kind.access == bigip_control_generator::Access::Manage)
+            .count();
+        assert_eq!(
+            files.values().map(declared).sum::<usize>(),
+            interface.len() + edits
+        );
+        // A file of a module that the catalogue no longer has.
+        for entry in fs::read_dir(&folder).unwrap() {
+            let name = entry.unwrap().file_name();
+            assert!(
+                name == "Kinds.swift" || files.contains_key(Path::new(&name)),
+                "{} is not a generated file",
+                name.display()
+            );
+        }
+    }
+}

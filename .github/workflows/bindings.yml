@@ -1,9 +1,13 @@
 name: Management bindings
 
+# Run it by hand for a work branch. A push of documents only starts nothing.
 on:
   push:
     branches: [main]
+    paths-ignore: ['docs/**', '**/*.md']
   pull_request:
+    paths-ignore: ['docs/**', '**/*.md']
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -43,6 +47,8 @@ jobs:
           python-version: "3.12"
       - name: Check binding coverage accounting
         run: python tools/tests/test_binding_coverage.py
+      - name: Check that the old names stay out
+        run: python tools/tests/test_retired_names.py
       - name: Check Rust builds
         run: |
           cargo fmt --all --check

@@ -1347,6 +1347,12 @@ facts = { class = "stale", advice = "never", template = "traffic no longer uses 
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.revert.gone"
+facts = { class = "stale", advice = "operator-action", template = "the run made {entries}, and the device no longer shows it under this name: it was removed, or it stays on the device under another name" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.revert.irreversible"
 facts = { class = "invalid", advice = "never", template = "" }
 
