@@ -16,7 +16,7 @@ public final class Catalogue {
 
     /** The digest of the compiled catalogue, as <code>sha256:</code> and hex. */
     public static final String DIGEST =
-            "sha256:71973d8bf0c8101d3ee0949125345498f86ec333f6ee8236a14ca5369c909c93";
+            "sha256:16bf96335f155d193ae92753a693593318cad608b66d78c64b931e8d931a6b33";
 
     /** The package of each module, in name order. */
     public static final List<String> PACKAGES =
@@ -1043,13 +1043,21 @@ public final class Catalogue {
             "gtm/topology", "io.github.bitwisecook.bigip.model.gtm.Topology",
             "gtm/traffic", "io.github.bitwisecook.bigip.model.gtm.Traffic",
             "gtm/wideip/a", "io.github.bitwisecook.bigip.model.gtm.WideipA",
+            "gtm/wideip/a/pools", "io.github.bitwisecook.bigip.model.gtm.WideipAPools",
             "gtm/wideip/aaaa", "io.github.bitwisecook.bigip.model.gtm.WideipAaaa",
+            "gtm/wideip/aaaa/pools", "io.github.bitwisecook.bigip.model.gtm.WideipAaaaPools",
             "gtm/wideip/cname", "io.github.bitwisecook.bigip.model.gtm.WideipCname",
+            "gtm/wideip/cname/pools", "io.github.bitwisecook.bigip.model.gtm.WideipCnamePools",
             "gtm/wideip/https", "io.github.bitwisecook.bigip.model.gtm.WideipHttps",
+            "gtm/wideip/https/pools", "io.github.bitwisecook.bigip.model.gtm.WideipHttpsPools",
             "gtm/wideip/mx", "io.github.bitwisecook.bigip.model.gtm.WideipMx",
+            "gtm/wideip/mx/pools", "io.github.bitwisecook.bigip.model.gtm.WideipMxPools",
             "gtm/wideip/naptr", "io.github.bitwisecook.bigip.model.gtm.WideipNaptr",
+            "gtm/wideip/naptr/pools", "io.github.bitwisecook.bigip.model.gtm.WideipNaptrPools",
             "gtm/wideip/srv", "io.github.bitwisecook.bigip.model.gtm.WideipSrv",
+            "gtm/wideip/srv/pools", "io.github.bitwisecook.bigip.model.gtm.WideipSrvPools",
             "gtm/wideip/svcb", "io.github.bitwisecook.bigip.model.gtm.WideipSvcb",
+            "gtm/wideip/svcb/pools", "io.github.bitwisecook.bigip.model.gtm.WideipSvcbPools",
             "ilx", "io.github.bitwisecook.bigip.model.ilx.Ilx",
             "ilx/global-settings", "io.github.bitwisecook.bigip.model.ilx.GlobalSettings",
             "ilx/node-version", "io.github.bitwisecook.bigip.model.ilx.NodeVersion",
@@ -1141,6 +1149,8 @@ public final class Catalogue {
                     "io.github.bitwisecook.bigip.model.ltm.ClientsslOcspStaplingResponses",
             "ltm/data-group/external", "io.github.bitwisecook.bigip.model.ltm.DataGroupExternal",
             "ltm/data-group/internal", "io.github.bitwisecook.bigip.model.ltm.DataGroupInternal",
+            "ltm/data-group/internal/records",
+                    "io.github.bitwisecook.bigip.model.ltm.DataGroupInternalRecords",
             "ltm/default-node-monitor", "io.github.bitwisecook.bigip.model.ltm.DefaultNodeMonitor",
             "ltm/dns/analytics/global-settings",
                     "io.github.bitwisecook.bigip.model.ltm.DnsAnalyticsGlobalSettings",
@@ -1346,6 +1356,8 @@ public final class Catalogue {
                     "io.github.bitwisecook.bigip.model.ltm.ProfileClassification",
             "ltm/profile/client-ldap", "io.github.bitwisecook.bigip.model.ltm.ProfileClientLdap",
             "ltm/profile/client-ssl", "io.github.bitwisecook.bigip.model.ltm.ProfileClientSsl",
+            "ltm/profile/client-ssl/cert-key-chain",
+                    "io.github.bitwisecook.bigip.model.ltm.ProfileClientSslCertKeyChain",
             "ltm/profile/connector", "io.github.bitwisecook.bigip.model.ltm.ProfileConnector",
             "ltm/profile/dhcpv4", "io.github.bitwisecook.bigip.model.ltm.ProfileDhcpv4",
             "ltm/profile/dhcpv6", "io.github.bitwisecook.bigip.model.ltm.ProfileDhcpv6",

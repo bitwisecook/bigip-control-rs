@@ -15,7 +15,9 @@ import * as $kinds from "./_kinds.mjs";
  *
  * Kind `zonerunner/options`. Access: manage.
  */
-export class Options extends $kinds.KindObject {
+export class Options extends $kinds.KindObject<
+  "zonerunner/options"
+> {
   static readonly KIND: "zonerunner/options";
   static readonly ACCESS: "manage";
   /** Recursion. */
@@ -28,32 +30,31 @@ export class Options extends $kinds.KindObject {
   get checkIntegrity(): boolean | null;
 }
 
-/**
- * The changes to one `zonerunner/options` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class OptionsEdit extends $kinds.KindEdit {
-  static readonly KIND: "zonerunner/options";
+/** The fields of `zonerunner/options` that an edit can set. */
+export interface OptionsFields {
   /** Recursion. */
-  get recursion(): never;
-  set recursion(value: boolean);
-  /** Clears `recursion`. */
-  clearRecursion(): void;
+  recursion?: boolean;
   /** Version answer. */
-  get version(): never;
-  set version(value: string);
-  /** Clears `version`. */
-  clearVersion(): void;
+  version?: string;
   /** Maximum journal size. */
-  get maxJournalSize(): never;
-  set maxJournalSize(value: string);
-  /** Clears `max-journal-size`. */
-  clearMaxJournalSize(): void;
+  maxJournalSize?: string;
   /** Check integrity. */
-  get checkIntegrity(): never;
-  set checkIntegrity(value: boolean);
-  /** Clears `check-integrity`. */
-  clearCheckIntegrity(): void;
+  checkIntegrity?: boolean;
+}
+
+/** The changes to one `zonerunner/options` in a transaction. */
+export class OptionsEdit extends $kinds.KindEdit<
+  "zonerunner/options",
+  OptionsFields,
+  keyof OptionsFields
+> {
+  static readonly KIND: "zonerunner/options";
+  /** Creates the object with these fields. No I/O. */
+  static add(
+    tx: $kinds.EditTarget,
+    key: $kinds.Key<"zonerunner/options">,
+    fields?: OptionsFields,
+  ): OptionsEdit;
 }
 
 /**
@@ -61,31 +62,38 @@ export class OptionsEdit extends $kinds.KindEdit {
  *
  * Kind `zonerunner/record`. Access: manage.
  */
-export class Record extends $kinds.KindObject {
+export class Record extends $kinds.KindObject<
+  "zonerunner/record"
+> {
   static readonly KIND: "zonerunner/record";
   static readonly ACCESS: "manage";
   /** TTL. */
-  get ttl(): bigint | null;
+  get ttl(): number | null;
   /** Data of each record, one on each line, in sorted order. */
   get data(): string | null;
 }
 
-/**
- * The changes to one `zonerunner/record` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class RecordEdit extends $kinds.KindEdit {
-  static readonly KIND: "zonerunner/record";
+/** The fields of `zonerunner/record` that an edit can set. */
+export interface RecordFields {
   /** TTL. */
-  get ttl(): never;
-  set ttl(value: bigint | number);
-  /** Clears `ttl`. */
-  clearTtl(): void;
+  ttl?: number | bigint;
   /** Data of each record, one on each line, in sorted order. */
-  get data(): never;
-  set data(value: string);
-  /** Clears `data`. */
-  clearData(): void;
+  data?: string;
+}
+
+/** The changes to one `zonerunner/record` in a transaction. */
+export class RecordEdit extends $kinds.KindEdit<
+  "zonerunner/record",
+  RecordFields,
+  keyof RecordFields
+> {
+  static readonly KIND: "zonerunner/record";
+  /** Creates the object with these fields. No I/O. */
+  static add(
+    tx: $kinds.EditTarget,
+    key: $kinds.Key<"zonerunner/record">,
+    fields?: RecordFields,
+  ): RecordEdit;
 }
 
 /**
@@ -93,7 +101,9 @@ export class RecordEdit extends $kinds.KindEdit {
  *
  * Kind `zonerunner/view`. Access: manage.
  */
-export class ViewObject extends $kinds.KindObject {
+export class ViewObject extends $kinds.KindObject<
+  "zonerunner/view"
+> {
   static readonly KIND: "zonerunner/view";
   static readonly ACCESS: "manage";
   /** Clients that the view matches, after its own address. */
@@ -102,17 +112,25 @@ export class ViewObject extends $kinds.KindObject {
   get address(): string | null;
 }
 
-/**
- * The changes to one `zonerunner/view` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class ViewObjectEdit extends $kinds.KindEdit {
-  static readonly KIND: "zonerunner/view";
+/** The fields of `zonerunner/view` that an edit can set. */
+export interface ViewObjectFields {
   /** Clients that the view matches, after its own address. */
-  get matchClients(): never;
-  set matchClients(value: string);
-  /** Clears `match-clients`. */
-  clearMatchClients(): void;
+  matchClients?: string;
+}
+
+/** The changes to one `zonerunner/view` in a transaction. */
+export class ViewObjectEdit extends $kinds.KindEdit<
+  "zonerunner/view",
+  ViewObjectFields,
+  keyof ViewObjectFields
+> {
+  static readonly KIND: "zonerunner/view";
+  /** Creates the object with these fields. No I/O. */
+  static add(
+    tx: $kinds.EditTarget,
+    key: $kinds.Key<"zonerunner/view">,
+    fields?: ViewObjectFields,
+  ): ViewObjectEdit;
 }
 
 /**
@@ -120,7 +138,9 @@ export class ViewObjectEdit extends $kinds.KindEdit {
  *
  * Kind `zonerunner/zone`. Access: manage.
  */
-export class Zone extends $kinds.KindObject {
+export class Zone extends $kinds.KindObject<
+  "zonerunner/zone"
+> {
   static readonly KIND: "zonerunner/zone";
   static readonly ACCESS: "manage";
   /** Zone type. Default: `master`. Only a replacement of the object changes it. */
@@ -135,30 +155,29 @@ export class Zone extends $kinds.KindObject {
   get file(): string | null;
 }
 
-/**
- * The changes to one `zonerunner/zone` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class ZoneEdit extends $kinds.KindEdit {
-  static readonly KIND: "zonerunner/zone";
+/** The fields of `zonerunner/zone` that an edit can set. */
+export interface ZoneFields {
   /** Zone type. Default: `master`. Only a replacement of the object changes it. */
-  get type(): never;
-  set type(value: string);
-  /** Clears `type`. */
-  clearType(): void;
+  type?: string;
   /** Clients that can send a dynamic update. */
-  get allowUpdate(): never;
-  set allowUpdate(value: string);
-  /** Clears `allow-update`. */
-  clearAllowUpdate(): void;
+  allowUpdate?: string;
   /** SOA record without its serial: server, mailbox, refresh, retry, expiry and minimum. Only a replacement of the object changes it. */
-  get soa(): never;
-  set soa(value: string);
-  /** Clears `soa`. */
-  clearSoa(): void;
+  soa?: string;
   /** Name servers of the zone apex, with a space between them. Only a replacement of the object changes it. */
-  get nameServers(): never;
-  set nameServers(value: string);
-  /** Clears `name-servers`. */
-  clearNameServers(): void;
+  nameServers?: string;
+}
+
+/** The changes to one `zonerunner/zone` in a transaction. */
+export class ZoneEdit extends $kinds.KindEdit<
+  "zonerunner/zone",
+  ZoneFields,
+  keyof ZoneFields
+> {
+  static readonly KIND: "zonerunner/zone";
+  /** Creates the object with these fields. No I/O. */
+  static add(
+    tx: $kinds.EditTarget,
+    key: $kinds.Key<"zonerunner/zone">,
+    fields?: ZoneFields,
+  ): ZoneEdit;
 }

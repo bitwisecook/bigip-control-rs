@@ -713,7 +713,7 @@ static inline bigip_got bigip_auth_radius_get_service_type(bigip_auth_radius obj
 }
 /** servers. */
 static inline bigip_got bigip_auth_radius_get_servers(bigip_auth_radius object,
-                                                      bigip_links *value) {
+                                                      bigip_names *value) {
     return bigip_model_links(object.observation, "servers", value);
 }
 

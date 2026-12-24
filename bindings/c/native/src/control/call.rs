@@ -3,7 +3,9 @@
 
 //! Calls: the limit and the cancellation of a wait.
 
+use std::cell::Cell;
 use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, OnceLock, PoisonError};
 use std::thread;
 use std::time::Duration;
@@ -18,6 +20,8 @@ use super::error::Outcome;
 pub struct CallHandle(Arc<CallShared>);
 
 struct CallShared {
+    /// The number of the call in this process, from 1. No other call gets it.
+    id: u64,
     /// The limit and the cancellation, which a raw change also checks itself.
     budget: Call,
     cancelled: Mutex<bool>,
@@ -32,6 +36,26 @@ impl CallShared {
     }
 }
 
+thread_local! {
+    /// The number of the call whose work runs on this thread, or 0.
+    static CURRENT: Cell<u64> = const { Cell::new(0) };
+}
+
+/// The work of a call on this thread, until it is dropped.
+struct Current(u64);
+
+impl Current {
+    fn enter(call: &CallShared) -> Self {
+        Self(CURRENT.replace(call.id))
+    }
+}
+
+impl Drop for Current {
+    fn drop(&mut self) {
+        CURRENT.set(self.0);
+    }
+}
+
 /// A new call. Its limit counts from now, for every wait that uses it, and 0
 /// has no limit.
 #[unsafe(no_mangle)]
@@ -40,7 +64,9 @@ impl CallShared {
     reason = "the C caller owns the handle"
 )]
 pub extern "C" fn bigip_call_new(timeout_ms: u32) -> Box<CallHandle> {
+    static NEXT: AtomicU64 = AtomicU64::new(1);
     Box::new(CallHandle(Arc::new(CallShared {
+        id: NEXT.fetch_add(1, Ordering::Relaxed),
         budget: if timeout_ms == 0 {
             Call::new()
         } else {
@@ -68,6 +94,18 @@ pub extern "C" fn bigip_call_cancelled(call: Option<&CallHandle>) -> bool {
     call.is_some_and(|call| *call.0.cancelled())
 }
 
+/// The number of a call in this process, or 0 for NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_call_id(call: Option<&CallHandle>) -> u64 {
+    call.map_or(0, |call| call.0.id)
+}
+
+/// The number of the call whose work runs on this thread, or 0.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_call_current() -> u64 {
+    CURRENT.get()
+}
+
 /// Frees a call. Free it only after each wait that uses it has returned.
 /// NULL is safe.
 #[unsafe(no_mangle)]
@@ -82,6 +120,7 @@ pub(super) fn with_call_budget<T>(
     let Some(call) = call else {
         return work(&Call::new());
     };
+    let _current = Current::enter(&call.0);
     let budget = &call.0.budget;
     budget
         .check()
@@ -136,6 +175,7 @@ pub(super) fn wait<T: Send + 'static>(
     thread::Builder::new()
         .name("bigip-call".into())
         .spawn(move || {
+            let _current = Current::enter(&notify);
             let result =
                 catch_unwind(AssertUnwindSafe(|| work(&worker))).unwrap_or_else(|_| Err(fault()));
             // The result goes in under the lock of the call, so the wait

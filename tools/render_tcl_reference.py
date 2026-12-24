@@ -288,7 +288,7 @@ TMSH_TOPOLOGY_PROGRAMS = {
          "-cp", "target/inspect-java/classes", "bindings/java/examples/driver/BigipTmsh.java"],
     ),
     "JavaScript": ("bindings/js/examples/driver/tmsh.mjs", ["node", "bindings/js/examples/driver/tmsh.mjs"]),
-    "TypeScript": ("bindings/js/examples/driver/tmsh.mts", ["npx", "tsx", "bindings/js/examples/driver/tmsh.mts"]),
+    "TypeScript": ("bindings/js/examples/driver/tmsh.mts", ["node", "bindings/js/examples/driver/tmsh.mts"]),
     "Ruby": ("bindings/ruby/examples/driver/tmsh.rb", ["ruby", "-I", "bindings/ruby/lib", "bindings/ruby/examples/driver/tmsh.rb"]),
 }
 

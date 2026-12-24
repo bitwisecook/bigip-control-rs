@@ -1468,9 +1468,8 @@ pub fn native_error(status: u16, body: &[u8], step: RetryClass) -> Problem {
     };
     // On 21.1.0.4 the REST service answers a write that takes longer than about
     // 60 seconds with a 400 or a 500 that gives no reason, and the write goes on.
-    let unexplained = matches!(status, 400 | 500)
-        && step != RetryClass::Read
-        && !gives_reason(status, envelope.as_ref(), body);
+    // A read that waits for that write can get the same answer.
+    let unexplained = matches!(status, 400 | 500) && !gives_reason(status, envelope.as_ref(), body);
     let class = if starting || unexplained {
         Class::Unavailable
     } else {
@@ -1480,7 +1479,7 @@ pub fn native_error(status: u16, body: &[u8], step: RetryClass) -> Problem {
     // A gateway error comes from the web front of the device, not from the
     // configuration: the request may have reached the service behind it.
     // On 21.1.0.4 a commit with a 502 reply took effect.
-    let delivery = if unexplained || matches!(status, 502..=504) {
+    let delivery = if unexplained && step != RetryClass::Read || matches!(status, 502..=504) {
         Delivery::MaybeDelivered
     } else {
         Delivery::Answered
@@ -1492,11 +1491,12 @@ pub fn native_error(status: u16, body: &[u8], step: RetryClass) -> Problem {
             "the device does not have this kind of object, because of its version or its modules",
         )
     } else {
-        Problem::new(
-            class,
-            &format!("bigip.rest.{status}"),
-            format!("the device replied {status}"),
-        )
+        let message = if unexplained {
+            format!("the device replied {status} without a reason; it can still work on a change")
+        } else {
+            format!("the device replied {status}")
+        };
+        Problem::new(class, &format!("bigip.rest.{status}"), message)
     };
     problem
         .step(step)
@@ -1926,6 +1926,8 @@ mod tests {
             assert_eq!(problem.class, Class::Unavailable);
             let read = native_error(status, body, RetryClass::Read);
             assert_eq!(read.delivery, Delivery::Answered);
+            assert_eq!(read.class, Class::Unavailable);
+            assert!(read.message.contains("without a reason"));
         }
         let waf = br#"{"code":500,"message":"Could not update the Policy Attributes","kind":":resterrorresponse"}"#;
         for (status, body) in [(400, &b"Bad Request"[..]), (500, waf)] {

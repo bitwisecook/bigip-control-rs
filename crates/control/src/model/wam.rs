@@ -10,12 +10,13 @@
 
 use std::borrow::Cow;
 use std::collections::BTreeMap;
+use std::time::SystemTime;
 
 use bigip_call::Error;
 use bigip_object::Value;
 
-use super::runtime::{edit_kind, link, links, read_kind};
-use super::{Address, Endpoint, PartsEdit};
+use super::runtime::{edit_kind, link, links, number_or_word, read_kind, words};
+use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
 
 read_kind! {
     /// wam.
@@ -35,7 +36,7 @@ impl<'v> AdPolicy<'v> {
     /// ad-insertion-order. Default: `sequential`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ad_insertion_order(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ad-insertion-order")
     }
@@ -43,7 +44,7 @@ impl<'v> AdPolicy<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -51,7 +52,7 @@ impl<'v> AdPolicy<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -59,7 +60,7 @@ impl<'v> AdPolicy<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -76,7 +77,7 @@ impl<'v> Application<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -84,7 +85,7 @@ impl<'v> Application<'v> {
     /// code.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn code(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("code")
     }
@@ -92,7 +93,7 @@ impl<'v> Application<'v> {
     /// collect-roi-statistics. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn collect_roi_statistics(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("collect-roi-statistics")
     }
@@ -100,7 +101,7 @@ impl<'v> Application<'v> {
     /// content-expiration-time.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn content_expiration_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("content-expiration-time")
     }
@@ -108,7 +109,7 @@ impl<'v> Application<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -116,7 +117,7 @@ impl<'v> Application<'v> {
     /// hints. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn hints(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("hints")
     }
@@ -124,7 +125,7 @@ impl<'v> Application<'v> {
     /// ibr-adaptive-lifetime. Default: `864000`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ibr_adaptive_lifetime(&self) -> Result<Option<i64>, Error> {
         self.0.integer("ibr-adaptive-lifetime")
     }
@@ -132,7 +133,7 @@ impl<'v> Application<'v> {
     /// ibr-default-lifetime. Default: `15724800`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ibr_default_lifetime(&self) -> Result<Option<i64>, Error> {
         self.0.integer("ibr-default-lifetime")
     }
@@ -140,7 +141,7 @@ impl<'v> Application<'v> {
     /// ibr-prefix. Default: `;wa`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ibr_prefix(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ibr-prefix")
     }
@@ -148,7 +149,7 @@ impl<'v> Application<'v> {
     /// info-header. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn info_header(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("info-header")
     }
@@ -156,7 +157,7 @@ impl<'v> Application<'v> {
     /// multibox. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn multibox(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("multibox")
     }
@@ -164,7 +165,7 @@ impl<'v> Application<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -172,7 +173,7 @@ impl<'v> Application<'v> {
     /// perf-monitor.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn perf_monitor(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("perf-monitor")
     }
@@ -180,7 +181,7 @@ impl<'v> Application<'v> {
     /// perf-monitor-data-retention-period. Default: `30`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn perf_monitor_data_retention_period(&self) -> Result<Option<i64>, Error> {
         self.0.integer("perf-monitor-data-retention-period")
     }
@@ -188,7 +189,7 @@ impl<'v> Application<'v> {
     /// policy.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn policy(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("policy")
     }
@@ -196,7 +197,7 @@ impl<'v> Application<'v> {
     /// predefined. Default: `no`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn predefined(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined")
     }
@@ -204,7 +205,7 @@ impl<'v> Application<'v> {
     /// roi-report-collect-statistics.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn roi_report_collect_statistics(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("roi-report-collect-statistics")
     }
@@ -212,7 +213,7 @@ impl<'v> Application<'v> {
     /// roi-report-email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn roi_report_email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("roi-report-email-addresses")
     }
@@ -220,7 +221,7 @@ impl<'v> Application<'v> {
     /// roi-report-frequency. Default: `every-month`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn roi_report_frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("roi-report-frequency")
     }
@@ -228,7 +229,7 @@ impl<'v> Application<'v> {
     /// roi-report-name. Default: `wam_roi_report`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn roi_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("roi-report-name")
     }
@@ -236,7 +237,7 @@ impl<'v> Application<'v> {
     /// roi-report-next-time.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn roi_report_next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("roi-report-next-time")
     }
@@ -244,7 +245,7 @@ impl<'v> Application<'v> {
     /// roi-report-smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn roi_report_smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("roi-report-smtp-config")
     }
@@ -252,7 +253,7 @@ impl<'v> Application<'v> {
     /// send-metadata. Default: `always`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn send_metadata(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("send-metadata")
     }
@@ -276,7 +277,7 @@ impl<'v> ObjectType<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -284,7 +285,7 @@ impl<'v> ObjectType<'v> {
     /// code.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn code(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("code")
     }
@@ -292,7 +293,7 @@ impl<'v> ObjectType<'v> {
     /// compression.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn compression(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("compression")
     }
@@ -300,7 +301,7 @@ impl<'v> ObjectType<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -308,7 +309,7 @@ impl<'v> ObjectType<'v> {
     /// group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("group")
     }
@@ -316,7 +317,7 @@ impl<'v> ObjectType<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -324,7 +325,7 @@ impl<'v> ObjectType<'v> {
     /// predefined. Default: `no`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn predefined(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined")
     }
@@ -332,7 +333,7 @@ impl<'v> ObjectType<'v> {
     /// symmetric-compression.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn symmetric_compression(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("symmetric-compression")
     }
@@ -349,7 +350,7 @@ impl<'v> Policy<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -357,7 +358,7 @@ impl<'v> Policy<'v> {
     /// code.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn code(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("code")
     }
@@ -365,7 +366,7 @@ impl<'v> Policy<'v> {
     /// copy-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn copy_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("copy-from")
     }
@@ -373,7 +374,7 @@ impl<'v> Policy<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -381,7 +382,7 @@ impl<'v> Policy<'v> {
     /// hints. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn hints(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("hints")
     }
@@ -389,7 +390,7 @@ impl<'v> Policy<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -397,7 +398,7 @@ impl<'v> Policy<'v> {
     /// predefined. Default: `no`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn predefined(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined")
     }
@@ -405,7 +406,7 @@ impl<'v> Policy<'v> {
     /// publish-build.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn publish_build(&self) -> Result<Option<i64>, Error> {
         self.0.integer("publish-build")
     }
@@ -413,7 +414,7 @@ impl<'v> Policy<'v> {
     /// publish-comment.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn publish_comment(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("publish-comment")
     }
@@ -421,7 +422,7 @@ impl<'v> Policy<'v> {
     /// published-on.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn published_on(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("published-on")
     }
@@ -429,7 +430,7 @@ impl<'v> Policy<'v> {
     /// state.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn state(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("state")
     }
@@ -437,7 +438,7 @@ impl<'v> Policy<'v> {
     /// nodes.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn nodes(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("nodes")
     }
@@ -454,7 +455,7 @@ impl<'v> PolicyNodes<'v> {
     /// invalidations.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn invalidations(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("invalidations")
     }
@@ -462,7 +463,7 @@ impl<'v> PolicyNodes<'v> {
     /// matching.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn matching(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("matching")
     }
@@ -470,7 +471,7 @@ impl<'v> PolicyNodes<'v> {
     /// proxy.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn proxy(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("proxy")
     }
@@ -478,7 +479,7 @@ impl<'v> PolicyNodes<'v> {
     /// proxy-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn proxy_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("proxy-override")
     }
@@ -486,7 +487,7 @@ impl<'v> PolicyNodes<'v> {
     /// substitutions.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn substitutions(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("substitutions")
     }
@@ -494,7 +495,7 @@ impl<'v> PolicyNodes<'v> {
     /// variation.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn variation(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("variation")
     }
@@ -511,7 +512,7 @@ impl<'v> PolicyNodesInvalidations<'v> {
     /// active.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn active(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("active")
     }
@@ -519,7 +520,7 @@ impl<'v> PolicyNodesInvalidations<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -527,7 +528,7 @@ impl<'v> PolicyNodesInvalidations<'v> {
     /// broadcast.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn broadcast(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("broadcast")
     }
@@ -535,7 +536,7 @@ impl<'v> PolicyNodesInvalidations<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -543,7 +544,7 @@ impl<'v> PolicyNodesInvalidations<'v> {
     /// cache-content.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn cache_content(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("cache-content")
     }
@@ -551,7 +552,7 @@ impl<'v> PolicyNodesInvalidations<'v> {
     /// request.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn request(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("request")
     }
@@ -568,7 +569,7 @@ impl<'v> PolicyNodesInvalidationsCacheContent<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -576,7 +577,7 @@ impl<'v> PolicyNodesInvalidationsCacheContent<'v> {
     /// arg-alias.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn arg_alias(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("arg-alias")
     }
@@ -584,7 +585,7 @@ impl<'v> PolicyNodesInvalidationsCacheContent<'v> {
     /// arg-direction. Default: `left-to-right`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn arg_direction(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("arg-direction")
     }
@@ -592,7 +593,7 @@ impl<'v> PolicyNodesInvalidationsCacheContent<'v> {
     /// arg-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn arg_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("arg-name")
     }
@@ -600,7 +601,7 @@ impl<'v> PolicyNodesInvalidationsCacheContent<'v> {
     /// arg-ordinal. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn arg_ordinal(&self) -> Result<Option<i64>, Error> {
         self.0.integer("arg-ordinal")
     }
@@ -608,7 +609,7 @@ impl<'v> PolicyNodesInvalidationsCacheContent<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -616,7 +617,7 @@ impl<'v> PolicyNodesInvalidationsCacheContent<'v> {
     /// request-data-alias.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn request_data_alias(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("request-data-alias")
     }
@@ -624,7 +625,7 @@ impl<'v> PolicyNodesInvalidationsCacheContent<'v> {
     /// request-data-direction. Default: `left-to-right`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn request_data_direction(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("request-data-direction")
     }
@@ -632,7 +633,7 @@ impl<'v> PolicyNodesInvalidationsCacheContent<'v> {
     /// request-data-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn request_data_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("request-data-name")
     }
@@ -640,7 +641,7 @@ impl<'v> PolicyNodesInvalidationsCacheContent<'v> {
     /// request-data-ordinal. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn request_data_ordinal(&self) -> Result<Option<i64>, Error> {
         self.0.integer("request-data-ordinal")
     }
@@ -648,7 +649,7 @@ impl<'v> PolicyNodesInvalidationsCacheContent<'v> {
     /// request-data-type. Default: `undefined`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn request_data_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("request-data-type")
     }
@@ -656,7 +657,7 @@ impl<'v> PolicyNodesInvalidationsCacheContent<'v> {
     /// value-case-sensitive. Default: `no`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn value_case_sensitive(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("value-case-sensitive")
     }
@@ -673,7 +674,7 @@ impl<'v> PolicyNodesInvalidationsRequest<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -681,7 +682,7 @@ impl<'v> PolicyNodesInvalidationsRequest<'v> {
     /// arg-alias.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn arg_alias(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("arg-alias")
     }
@@ -689,7 +690,7 @@ impl<'v> PolicyNodesInvalidationsRequest<'v> {
     /// arg-direction. Default: `left-to-right`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn arg_direction(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("arg-direction")
     }
@@ -697,7 +698,7 @@ impl<'v> PolicyNodesInvalidationsRequest<'v> {
     /// arg-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn arg_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("arg-name")
     }
@@ -705,7 +706,7 @@ impl<'v> PolicyNodesInvalidationsRequest<'v> {
     /// arg-ordinal. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn arg_ordinal(&self) -> Result<Option<i64>, Error> {
         self.0.integer("arg-ordinal")
     }
@@ -713,7 +714,7 @@ impl<'v> PolicyNodesInvalidationsRequest<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -721,7 +722,7 @@ impl<'v> PolicyNodesInvalidationsRequest<'v> {
     /// value-case-sensitive. Default: `no`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn value_case_sensitive(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("value-case-sensitive")
     }
@@ -738,7 +739,7 @@ impl<'v> PolicyNodesMatching<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -746,7 +747,7 @@ impl<'v> PolicyNodesMatching<'v> {
     /// arg-alias.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn arg_alias(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("arg-alias")
     }
@@ -754,7 +755,7 @@ impl<'v> PolicyNodesMatching<'v> {
     /// arg-direction. Default: `left-to-right`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn arg_direction(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("arg-direction")
     }
@@ -762,7 +763,7 @@ impl<'v> PolicyNodesMatching<'v> {
     /// arg-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn arg_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("arg-name")
     }
@@ -770,7 +771,7 @@ impl<'v> PolicyNodesMatching<'v> {
     /// arg-ordinal. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn arg_ordinal(&self) -> Result<Option<i64>, Error> {
         self.0.integer("arg-ordinal")
     }
@@ -778,7 +779,7 @@ impl<'v> PolicyNodesMatching<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -786,7 +787,7 @@ impl<'v> PolicyNodesMatching<'v> {
     /// value-case-sensitive. Default: `no`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn value_case_sensitive(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("value-case-sensitive")
     }
@@ -803,7 +804,7 @@ impl<'v> PolicyNodesProxy<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -811,7 +812,7 @@ impl<'v> PolicyNodesProxy<'v> {
     /// arg-alias.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn arg_alias(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("arg-alias")
     }
@@ -819,7 +820,7 @@ impl<'v> PolicyNodesProxy<'v> {
     /// arg-direction. Default: `left-to-right`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn arg_direction(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("arg-direction")
     }
@@ -827,7 +828,7 @@ impl<'v> PolicyNodesProxy<'v> {
     /// arg-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn arg_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("arg-name")
     }
@@ -835,7 +836,7 @@ impl<'v> PolicyNodesProxy<'v> {
     /// arg-ordinal. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn arg_ordinal(&self) -> Result<Option<i64>, Error> {
         self.0.integer("arg-ordinal")
     }
@@ -843,7 +844,7 @@ impl<'v> PolicyNodesProxy<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -851,7 +852,7 @@ impl<'v> PolicyNodesProxy<'v> {
     /// value-case-sensitive. Default: `no`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn value_case_sensitive(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("value-case-sensitive")
     }
@@ -868,7 +869,7 @@ impl<'v> PolicyNodesProxyOverride<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -876,7 +877,7 @@ impl<'v> PolicyNodesProxyOverride<'v> {
     /// arg-alias.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn arg_alias(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("arg-alias")
     }
@@ -884,7 +885,7 @@ impl<'v> PolicyNodesProxyOverride<'v> {
     /// arg-direction. Default: `left-to-right`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn arg_direction(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("arg-direction")
     }
@@ -892,7 +893,7 @@ impl<'v> PolicyNodesProxyOverride<'v> {
     /// arg-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn arg_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("arg-name")
     }
@@ -900,7 +901,7 @@ impl<'v> PolicyNodesProxyOverride<'v> {
     /// arg-ordinal. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn arg_ordinal(&self) -> Result<Option<i64>, Error> {
         self.0.integer("arg-ordinal")
     }
@@ -908,7 +909,7 @@ impl<'v> PolicyNodesProxyOverride<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -916,7 +917,7 @@ impl<'v> PolicyNodesProxyOverride<'v> {
     /// value-case-sensitive. Default: `no`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn value_case_sensitive(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("value-case-sensitive")
     }
@@ -933,7 +934,7 @@ impl<'v> PolicyNodesSubstitutions<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -941,7 +942,7 @@ impl<'v> PolicyNodesSubstitutions<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -949,7 +950,7 @@ impl<'v> PolicyNodesSubstitutions<'v> {
     /// dst-alias.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn dst_alias(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("dst-alias")
     }
@@ -957,7 +958,7 @@ impl<'v> PolicyNodesSubstitutions<'v> {
     /// dst-direction. Default: `left-to-right`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn dst_direction(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("dst-direction")
     }
@@ -965,7 +966,7 @@ impl<'v> PolicyNodesSubstitutions<'v> {
     /// dst-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn dst_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("dst-name")
     }
@@ -973,7 +974,7 @@ impl<'v> PolicyNodesSubstitutions<'v> {
     /// dst-ordinal. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn dst_ordinal(&self) -> Result<Option<i64>, Error> {
         self.0.integer("dst-ordinal")
     }
@@ -981,7 +982,7 @@ impl<'v> PolicyNodesSubstitutions<'v> {
     /// dst-type.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn dst_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("dst-type")
     }
@@ -989,7 +990,7 @@ impl<'v> PolicyNodesSubstitutions<'v> {
     /// dst-urls.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn dst_urls(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("dst-urls")
     }
@@ -997,7 +998,7 @@ impl<'v> PolicyNodesSubstitutions<'v> {
     /// src-alias.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn src_alias(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("src-alias")
     }
@@ -1005,7 +1006,7 @@ impl<'v> PolicyNodesSubstitutions<'v> {
     /// src-direction. Default: `left-to-right`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn src_direction(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("src-direction")
     }
@@ -1013,7 +1014,7 @@ impl<'v> PolicyNodesSubstitutions<'v> {
     /// src-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn src_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("src-name")
     }
@@ -1021,7 +1022,7 @@ impl<'v> PolicyNodesSubstitutions<'v> {
     /// src-ordinal. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn src_ordinal(&self) -> Result<Option<i64>, Error> {
         self.0.integer("src-ordinal")
     }
@@ -1029,7 +1030,7 @@ impl<'v> PolicyNodesSubstitutions<'v> {
     /// src-type.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn src_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("src-type")
     }
@@ -1037,7 +1038,7 @@ impl<'v> PolicyNodesSubstitutions<'v> {
     /// src-url. Default: `absolute`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn src_url(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("src-url")
     }
@@ -1054,7 +1055,7 @@ impl<'v> PolicyNodesVariation<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -1062,7 +1063,7 @@ impl<'v> PolicyNodesVariation<'v> {
     /// arg-alias.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn arg_alias(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("arg-alias")
     }
@@ -1070,7 +1071,7 @@ impl<'v> PolicyNodesVariation<'v> {
     /// arg-all. Default: `no`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn arg_all(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("arg-all")
     }
@@ -1078,7 +1079,7 @@ impl<'v> PolicyNodesVariation<'v> {
     /// arg-ambiguous-as-unnamed. Default: `no`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn arg_ambiguous_as_unnamed(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("arg-ambiguous-as-unnamed")
     }
@@ -1086,7 +1087,7 @@ impl<'v> PolicyNodesVariation<'v> {
     /// arg-direction. Default: `left-to-right`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn arg_direction(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("arg-direction")
     }
@@ -1094,7 +1095,7 @@ impl<'v> PolicyNodesVariation<'v> {
     /// arg-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn arg_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("arg-name")
     }
@@ -1102,7 +1103,7 @@ impl<'v> PolicyNodesVariation<'v> {
     /// arg-ordinal. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn arg_ordinal(&self) -> Result<Option<i64>, Error> {
         self.0.integer("arg-ordinal")
     }
@@ -1110,7 +1111,7 @@ impl<'v> PolicyNodesVariation<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -1118,7 +1119,7 @@ impl<'v> PolicyNodesVariation<'v> {
     /// value-case-sensitive. Default: `no`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn value_case_sensitive(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("value-case-sensitive")
     }
@@ -1135,7 +1136,7 @@ impl<'v> ResourceConcatSet<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -1143,7 +1144,7 @@ impl<'v> ResourceConcatSet<'v> {
     /// members.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn members(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("members")
     }
@@ -1151,7 +1152,7 @@ impl<'v> ResourceConcatSet<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -1159,7 +1160,7 @@ impl<'v> ResourceConcatSet<'v> {
     /// type.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("type")
     }
@@ -1167,7 +1168,7 @@ impl<'v> ResourceConcatSet<'v> {
     /// url.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn url(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("url")
     }
@@ -1184,7 +1185,7 @@ impl<'v> ResourceDomainList<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -1192,7 +1193,7 @@ impl<'v> ResourceDomainList<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -1200,7 +1201,7 @@ impl<'v> ResourceDomainList<'v> {
     /// domains.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn domains(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("domains")
     }
@@ -1208,7 +1209,7 @@ impl<'v> ResourceDomainList<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -1225,7 +1226,7 @@ impl<'v> ResourceUrl<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -1233,7 +1234,7 @@ impl<'v> ResourceUrl<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -1241,7 +1242,7 @@ impl<'v> ResourceUrl<'v> {
     /// type.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("type")
     }
@@ -1249,7 +1250,7 @@ impl<'v> ResourceUrl<'v> {
     /// url.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn url(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("url")
     }
@@ -1266,7 +1267,7 @@ impl<'v> RoiStatistics<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }

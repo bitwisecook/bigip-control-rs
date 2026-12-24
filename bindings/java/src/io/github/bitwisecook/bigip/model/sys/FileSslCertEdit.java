@@ -253,20 +253,6 @@ public final class FileSslCertEdit extends Edit {
     }
 
     /**
-     * Sets: serial-number.
-     *
-     * @param value the value. Null is refused: call <code>clearSerialNumber</code>
-     */
-    public void setSerialNumber(String value) {
-        change("serial-number", value, "clearSerialNumber");
-    }
-
-    /** Clears <code>serial-number</code>: the field takes its default. */
-    public void clearSerialNumber() {
-        clearField("serial-number");
-    }
-
-    /**
      * Sets: size.
      *
      * @param value the value
@@ -292,20 +278,6 @@ public final class FileSslCertEdit extends Edit {
     /** Clears <code>source-path</code>: the field takes its default. */
     public void clearSourcePath() {
         clearField("source-path");
-    }
-
-    /**
-     * Sets: subject-alternative-name.
-     *
-     * @param value the value. Null is refused: call <code>clearSubjectAlternativeName</code>
-     */
-    public void setSubjectAlternativeName(String value) {
-        change("subject-alternative-name", value, "clearSubjectAlternativeName");
-    }
-
-    /** Clears <code>subject-alternative-name</code>: the field takes its default. */
-    public void clearSubjectAlternativeName() {
-        clearField("subject-alternative-name");
     }
 
     /**

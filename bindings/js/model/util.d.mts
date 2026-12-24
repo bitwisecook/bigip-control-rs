@@ -15,7 +15,9 @@ import * as $kinds from "./_kinds.mjs";
  *
  * Kind `util`. Access: refer.
  */
-export class Util extends $kinds.KindObject {
+export class Util extends $kinds.KindObject<
+  "util"
+> {
   static readonly KIND: "util";
   static readonly ACCESS: "refer";
 }
@@ -25,7 +27,9 @@ export class Util extends $kinds.KindObject {
  *
  * Kind `util/ccmode`. Access: refer.
  */
-export class Ccmode extends $kinds.KindObject {
+export class Ccmode extends $kinds.KindObject<
+  "util/ccmode"
+> {
   static readonly KIND: "util/ccmode";
   static readonly ACCESS: "refer";
 }
@@ -35,7 +39,9 @@ export class Ccmode extends $kinds.KindObject {
  *
  * Kind `util/clientssl-ciphers`. Access: refer.
  */
-export class ClientsslCiphers extends $kinds.KindObject {
+export class ClientsslCiphers extends $kinds.KindObject<
+  "util/clientssl-ciphers"
+> {
   static readonly KIND: "util/clientssl-ciphers";
   static readonly ACCESS: "refer";
 }
@@ -45,7 +51,9 @@ export class ClientsslCiphers extends $kinds.KindObject {
  *
  * Kind `util/diadb`. Access: refer.
  */
-export class Diadb extends $kinds.KindObject {
+export class Diadb extends $kinds.KindObject<
+  "util/diadb"
+> {
   static readonly KIND: "util/diadb";
   static readonly ACCESS: "refer";
 }
@@ -55,7 +63,9 @@ export class Diadb extends $kinds.KindObject {
  *
  * Kind `util/dnatutil`. Access: refer.
  */
-export class Dnatutil extends $kinds.KindObject {
+export class Dnatutil extends $kinds.KindObject<
+  "util/dnatutil"
+> {
   static readonly KIND: "util/dnatutil";
   static readonly ACCESS: "refer";
 }
@@ -65,7 +75,9 @@ export class Dnatutil extends $kinds.KindObject {
  *
  * Kind `util/establish/adfs/trust`. Access: refer.
  */
-export class EstablishAdfsTrust extends $kinds.KindObject {
+export class EstablishAdfsTrust extends $kinds.KindObject<
+  "util/establish/adfs/trust"
+> {
   static readonly KIND: "util/establish/adfs/trust";
   static readonly ACCESS: "refer";
 }
@@ -75,7 +87,9 @@ export class EstablishAdfsTrust extends $kinds.KindObject {
  *
  * Kind `util/finalize/custom/ami`. Access: refer.
  */
-export class FinalizeCustomAmi extends $kinds.KindObject {
+export class FinalizeCustomAmi extends $kinds.KindObject<
+  "util/finalize/custom/ami"
+> {
   static readonly KIND: "util/finalize/custom/ami";
   static readonly ACCESS: "refer";
 }
@@ -85,7 +99,9 @@ export class FinalizeCustomAmi extends $kinds.KindObject {
  *
  * Kind `util/geodb`. Access: refer.
  */
-export class Geodb extends $kinds.KindObject {
+export class Geodb extends $kinds.KindObject<
+  "util/geodb"
+> {
   static readonly KIND: "util/geodb";
   static readonly ACCESS: "refer";
 }
@@ -95,7 +111,9 @@ export class Geodb extends $kinds.KindObject {
  *
  * Kind `util/geoutil`. Access: refer.
  */
-export class Geoutil extends $kinds.KindObject {
+export class Geoutil extends $kinds.KindObject<
+  "util/geoutil"
+> {
   static readonly KIND: "util/geoutil";
   static readonly ACCESS: "refer";
 }
@@ -105,7 +123,9 @@ export class Geoutil extends $kinds.KindObject {
  *
  * Kind `util/ihealth`. Access: refer.
  */
-export class Ihealth extends $kinds.KindObject {
+export class Ihealth extends $kinds.KindObject<
+  "util/ihealth"
+> {
   static readonly KIND: "util/ihealth";
   static readonly ACCESS: "refer";
 }
@@ -115,7 +135,9 @@ export class Ihealth extends $kinds.KindObject {
  *
  * Kind `util/ipsecalgdb`. Access: refer.
  */
-export class Ipsecalgdb extends $kinds.KindObject {
+export class Ipsecalgdb extends $kinds.KindObject<
+  "util/ipsecalgdb"
+> {
   static readonly KIND: "util/ipsecalgdb";
   static readonly ACCESS: "refer";
 }
@@ -125,7 +147,9 @@ export class Ipsecalgdb extends $kinds.KindObject {
  *
  * Kind `util/lsndb`. Access: refer.
  */
-export class Lsndb extends $kinds.KindObject {
+export class Lsndb extends $kinds.KindObject<
+  "util/lsndb"
+> {
   static readonly KIND: "util/lsndb";
   static readonly ACCESS: "refer";
 }
@@ -135,7 +159,9 @@ export class Lsndb extends $kinds.KindObject {
  *
  * Kind `util/platform/check`. Access: refer.
  */
-export class PlatformCheck extends $kinds.KindObject {
+export class PlatformCheck extends $kinds.KindObject<
+  "util/platform/check"
+> {
   static readonly KIND: "util/platform/check";
   static readonly ACCESS: "refer";
 }
@@ -145,7 +171,9 @@ export class PlatformCheck extends $kinds.KindObject {
  *
  * Kind `util/platform/diag`. Access: refer.
  */
-export class PlatformDiag extends $kinds.KindObject {
+export class PlatformDiag extends $kinds.KindObject<
+  "util/platform/diag"
+> {
   static readonly KIND: "util/platform/diag";
   static readonly ACCESS: "refer";
 }
@@ -155,7 +183,9 @@ export class PlatformDiag extends $kinds.KindObject {
  *
  * Kind `util/qkcloud`. Access: refer.
  */
-export class Qkcloud extends $kinds.KindObject {
+export class Qkcloud extends $kinds.KindObject<
+  "util/qkcloud"
+> {
   static readonly KIND: "util/qkcloud";
   static readonly ACCESS: "refer";
 }
@@ -165,7 +195,9 @@ export class Qkcloud extends $kinds.KindObject {
  *
  * Kind `util/serverssl-ciphers`. Access: refer.
  */
-export class ServersslCiphers extends $kinds.KindObject {
+export class ServersslCiphers extends $kinds.KindObject<
+  "util/serverssl-ciphers"
+> {
   static readonly KIND: "util/serverssl-ciphers";
   static readonly ACCESS: "refer";
 }
@@ -175,7 +207,9 @@ export class ServersslCiphers extends $kinds.KindObject {
  *
  * Kind `util/sipdb`. Access: refer.
  */
-export class Sipdb extends $kinds.KindObject {
+export class Sipdb extends $kinds.KindObject<
+  "util/sipdb"
+> {
   static readonly KIND: "util/sipdb";
   static readonly ACCESS: "refer";
 }
@@ -185,7 +219,9 @@ export class Sipdb extends $kinds.KindObject {
  *
  * Kind `util/ssh/keyswap`. Access: refer.
  */
-export class SshKeyswap extends $kinds.KindObject {
+export class SshKeyswap extends $kinds.KindObject<
+  "util/ssh/keyswap"
+> {
   static readonly KIND: "util/ssh/keyswap";
   static readonly ACCESS: "refer";
 }
@@ -195,7 +231,9 @@ export class SshKeyswap extends $kinds.KindObject {
  *
  * Kind `util/test-monitor`. Access: read.
  */
-export class TestMonitor extends $kinds.KindObject {
+export class TestMonitor extends $kinds.KindObject<
+  "util/test-monitor"
+> {
   static readonly KIND: "util/test-monitor";
   static readonly ACCESS: "read";
   /** address. */
@@ -209,7 +247,9 @@ export class TestMonitor extends $kinds.KindObject {
  *
  * Kind `util/verify/encryption`. Access: refer.
  */
-export class VerifyEncryption extends $kinds.KindObject {
+export class VerifyEncryption extends $kinds.KindObject<
+  "util/verify/encryption"
+> {
   static readonly KIND: "util/verify/encryption";
   static readonly ACCESS: "refer";
 }

@@ -18,6 +18,7 @@ mod fixture;
 mod interface;
 mod key;
 mod logout;
+mod node;
 mod objects;
 mod observation;
 mod preview;
@@ -41,6 +42,7 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(driver::invoke_drivers, module)?)?;
     module.add_function(wrap_pyfunction!(interface::interface_digest, module)?)?;
     module.add_function(wrap_pyfunction!(interface::interface_module, module)?)?;
+    module.add_function(wrap_pyfunction!(interface::interface_class, module)?)?;
     module.add_function(wrap_pyfunction!(driver::invoke_driver, module)?)?;
     module.add_class::<objects::ObjectView>()?;
     module.add_class::<objects::ObjectDraft>()?;
@@ -61,6 +63,8 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<source::PyPlace>()?;
     module.add_class::<adaptor::PyAdaptor>()?;
     module.add_class::<device::PyBaselineReadiness>()?;
+    module.add_class::<device::PyDeviceIdentity>()?;
+    module.add_class::<device::PyAccess>()?;
     module.add_class::<device::PyLicenseStatus>()?;
     module.add_class::<device::PyObjectStatus>()?;
     module.add_class::<device::PyDevice>()?;
@@ -73,9 +77,9 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<view::PySourceDifference>()?;
     module.add_class::<preview::PyPreview>()?;
     module.add_class::<transaction::PyTransaction>()?;
-    module.add_class::<edit::PyPoolEdit>()?;
-    module.add_class::<edit::PyMembers>()?;
-    module.add_class::<edit::PyMemberEdit>()?;
+    module.add_function(wrap_pyfunction!(edit::member_name, module)?)?;
+    module.add_class::<node::PyNode>()?;
+    module.add_class::<node::PyFollowed>()?;
     module.add_class::<run::PyRunStatus>()?;
     module.add_class::<run::PyRun>()?;
     module.add_class::<transaction::PyPrepared>()?;

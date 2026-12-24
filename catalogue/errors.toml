@@ -1449,6 +1449,12 @@ facts = { class = "invalid", advice = "never", template = "the run has no unit l
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.save.partitions"
+facts = { class = "invalid", advice = "never", template = "name one partition or more to save, without Common" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.secret.*"
 facts = { class = "any", advice = "never", template = "" }
 
@@ -1791,13 +1797,43 @@ facts = { class = "invalid", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.view.not-found"
+facts = { class = "not-found", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.view.not-loaded"
 facts = { class = "invalid", advice = "never", template = "" }
 
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.view.not-provided"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.view.not-readable"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.view.not-recognised"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.view.not-visible"
+facts = { class = "denied", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.view.part"
 facts = { class = "invalid", advice = "never", template = "" }
 
 [[record]]

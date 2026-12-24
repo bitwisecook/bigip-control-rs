@@ -31,7 +31,7 @@ each language.
 | Ruby | [Ruby binding](ruby/docs/index.md) | [RDoc](ruby/README.rdoc) | [Example](examples.md#ruby) |
 | Java | [Java binding](java/docs/index.md) | [Javadoc](java/src/io/github/bitwisecook/bigip/package-info.java) | [Example](examples.md#java) |
 | JavaScript | [Node.js guide](js/README.md) | | [Example](examples.md#javascript) |
-| TypeScript | [TypeScript guide](js/typescript.md) | [TSDoc declarations](js/index.d.mts) | [Example](examples.md#typescript) |
+| TypeScript | [TypeScript guide](js/typescript.md) | [TypeScript source](js/index.mts) | [Example](examples.md#typescript) |
 | WebAssembly | [Browser manual](wasm/README.md) | | [Example](examples.md#webassembly) |
 | Swift | [Swift binding](swift/README.md) | | [Consumer](swift/Examples/Consumer/Sources/Consumer/main.swift) |
 | Kotlin | [Kotlin binding](kotlin/README.md) | | [Test](kotlin/test/adaptor/AdaptorTest.kt) |

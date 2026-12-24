@@ -66,16 +66,6 @@ public final class PolicyAgentSsoConfigurationSelect extends TypedObject {
     }
 
     /**
-     * null. The device sets it.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> null_() {
-        return readText("null");
-    }
-
-    /**
      * sso-name.
      *
      * @return the value, or empty when it is not set or is null

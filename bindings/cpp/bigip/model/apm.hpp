@@ -4513,8 +4513,6 @@ class PolicyAgentSsoConfigurationSelect : public ::bigip::model::Object {
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** null. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> null() const { return text_("null"); }
     /** sso-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> sso_name() const { return text_("sso-name"); }
 };
@@ -5118,8 +5116,6 @@ class ProfileAccess : public ::bigip::model::Object {
     ::std::optional<::std::string> scope() const { return text_("scope"); }
     /** secure-cookie. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> secure_cookie() const { return text_("secure-cookie"); }
-    /** null. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> null() const { return text_("null"); }
     /** sso-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> sso_name() const { return text_("sso-name"); }
     /** type. Default: `all`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -5450,8 +5446,6 @@ class ProfileExchange : public ::bigip::model::Object {
     ::std::optional<::std::string> active_sync_auth_type() const { return text_("active-sync-auth-type"); }
     /** active-sync-sso-config. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> active_sync_sso_config() const { return text_("active-sync-sso-config"); }
-    /** null. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> null() const { return text_("null"); }
     /** active-sync-url. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> active_sync_url() const { return text_("active-sync-url"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */

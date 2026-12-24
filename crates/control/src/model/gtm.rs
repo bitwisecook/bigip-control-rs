@@ -10,12 +10,13 @@
 
 use std::borrow::Cow;
 use std::collections::BTreeMap;
+use std::time::SystemTime;
 
 use bigip_call::Error;
 use bigip_object::Value;
 
-use super::runtime::{edit_kind, link, links, read_kind};
-use super::{Address, Endpoint, PartsEdit};
+use super::runtime::{edit_kind, link, links, number_or_word, read_kind, words};
+use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
 
 read_kind! {
     /// gtm.
@@ -35,7 +36,7 @@ impl<'v> Datacenter<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -43,7 +44,7 @@ impl<'v> Datacenter<'v> {
     /// contact.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn contact(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("contact")
     }
@@ -51,7 +52,7 @@ impl<'v> Datacenter<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -59,7 +60,7 @@ impl<'v> Datacenter<'v> {
     /// disabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn disabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("disabled")
     }
@@ -67,7 +68,7 @@ impl<'v> Datacenter<'v> {
     /// enabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn enabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("enabled")
     }
@@ -75,7 +76,7 @@ impl<'v> Datacenter<'v> {
     /// location.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn location(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("location")
     }
@@ -83,7 +84,7 @@ impl<'v> Datacenter<'v> {
     /// prober-fallback. Default: `any-available`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn prober_fallback(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("prober-fallback")
     }
@@ -91,7 +92,7 @@ impl<'v> Datacenter<'v> {
     /// prober-pool.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn prober_pool(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("prober-pool")
     }
@@ -99,7 +100,7 @@ impl<'v> Datacenter<'v> {
     /// prober-preference. Default: `inside-datacenter`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn prober_preference(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("prober-preference")
     }
@@ -116,7 +117,7 @@ impl<'v> DistributedApp<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -124,7 +125,7 @@ impl<'v> DistributedApp<'v> {
     /// dependency-level. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn dependency_level(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("dependency-level")
     }
@@ -132,7 +133,7 @@ impl<'v> DistributedApp<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -140,7 +141,7 @@ impl<'v> DistributedApp<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -148,7 +149,7 @@ impl<'v> DistributedApp<'v> {
     /// persist-cidr-ipv4. Default: `32`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn persist_cidr_ipv4(&self) -> Result<Option<i64>, Error> {
         self.0.integer("persist-cidr-ipv4")
     }
@@ -156,7 +157,7 @@ impl<'v> DistributedApp<'v> {
     /// persist-cidr-ipv6. Default: `128`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn persist_cidr_ipv6(&self) -> Result<Option<i64>, Error> {
         self.0.integer("persist-cidr-ipv6")
     }
@@ -164,7 +165,7 @@ impl<'v> DistributedApp<'v> {
     /// persistence. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn persistence(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("persistence")
     }
@@ -172,7 +173,7 @@ impl<'v> DistributedApp<'v> {
     /// ttl-persistence. Default: `3600`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ttl_persistence(&self) -> Result<Option<i64>, Error> {
         self.0.integer("ttl-persistence")
     }
@@ -189,7 +190,7 @@ impl<'v> GlobalSettingsGeneral<'v> {
     /// auto-discovery. Default: `yes`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn auto_discovery(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("auto-discovery")
     }
@@ -197,7 +198,7 @@ impl<'v> GlobalSettingsGeneral<'v> {
     /// auto-discovery-interval. Default: `30`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn auto_discovery_interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("auto-discovery-interval")
     }
@@ -205,7 +206,7 @@ impl<'v> GlobalSettingsGeneral<'v> {
     /// automatic-configuration-save-timeout. Default: `15`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn automatic_configuration_save_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("automatic-configuration-save-timeout")
     }
@@ -213,7 +214,7 @@ impl<'v> GlobalSettingsGeneral<'v> {
     /// cache-ldns-servers. Default: `yes`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn cache_ldns_servers(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("cache-ldns-servers")
     }
@@ -221,7 +222,7 @@ impl<'v> GlobalSettingsGeneral<'v> {
     /// domain-name-check. Default: `allow-underscore`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn domain_name_check(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("domain-name-check")
     }
@@ -229,7 +230,7 @@ impl<'v> GlobalSettingsGeneral<'v> {
     /// drain-persistent-requests. Default: `yes`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drain_persistent_requests(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drain-persistent-requests")
     }
@@ -237,7 +238,7 @@ impl<'v> GlobalSettingsGeneral<'v> {
     /// forward-status. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn forward_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("forward-status")
     }
@@ -245,7 +246,7 @@ impl<'v> GlobalSettingsGeneral<'v> {
     /// gtm-sets-recursion. Default: `no`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn gtm_sets_recursion(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("gtm-sets-recursion")
     }
@@ -253,7 +254,7 @@ impl<'v> GlobalSettingsGeneral<'v> {
     /// heartbeat-interval. Default: `10`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn heartbeat_interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("heartbeat-interval")
     }
@@ -261,7 +262,7 @@ impl<'v> GlobalSettingsGeneral<'v> {
     /// monitor-disabled-objects. Default: `no`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn monitor_disabled_objects(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("monitor-disabled-objects")
     }
@@ -269,7 +270,7 @@ impl<'v> GlobalSettingsGeneral<'v> {
     /// nethsm-timeout. Default: `20`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn nethsm_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("nethsm-timeout")
     }
@@ -277,7 +278,7 @@ impl<'v> GlobalSettingsGeneral<'v> {
     /// peer-leader.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn peer_leader(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("peer-leader")
     }
@@ -285,7 +286,7 @@ impl<'v> GlobalSettingsGeneral<'v> {
     /// send-wildcard-rrs. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn send_wildcard_rrs(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("send-wildcard-rrs")
     }
@@ -293,7 +294,7 @@ impl<'v> GlobalSettingsGeneral<'v> {
     /// static-persist-cidr-ipv4. Default: `32`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn static_persist_cidr_ipv4(&self) -> Result<Option<i64>, Error> {
         self.0.integer("static-persist-cidr-ipv4")
     }
@@ -301,7 +302,7 @@ impl<'v> GlobalSettingsGeneral<'v> {
     /// static-persist-cidr-ipv6. Default: `128`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn static_persist_cidr_ipv6(&self) -> Result<Option<i64>, Error> {
         self.0.integer("static-persist-cidr-ipv6")
     }
@@ -309,7 +310,7 @@ impl<'v> GlobalSettingsGeneral<'v> {
     /// synchronization. Default: `no`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn synchronization(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("synchronization")
     }
@@ -317,7 +318,7 @@ impl<'v> GlobalSettingsGeneral<'v> {
     /// synchronization-group-name. Default: `default`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn synchronization_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("synchronization-group-name")
     }
@@ -325,7 +326,7 @@ impl<'v> GlobalSettingsGeneral<'v> {
     /// synchronization-time-tolerance. Default: `10`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn synchronization_time_tolerance(&self) -> Result<Option<i64>, Error> {
         self.0.integer("synchronization-time-tolerance")
     }
@@ -333,7 +334,7 @@ impl<'v> GlobalSettingsGeneral<'v> {
     /// synchronization-timeout. Default: `180`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn synchronization_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("synchronization-timeout")
     }
@@ -341,7 +342,7 @@ impl<'v> GlobalSettingsGeneral<'v> {
     /// synchronize-zone-files. Default: `no`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn synchronize_zone_files(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("synchronize-zone-files")
     }
@@ -349,7 +350,7 @@ impl<'v> GlobalSettingsGeneral<'v> {
     /// synchronize-zone-files-timeout. Default: `300`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn synchronize_zone_files_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("synchronize-zone-files-timeout")
     }
@@ -357,7 +358,7 @@ impl<'v> GlobalSettingsGeneral<'v> {
     /// virtuals-depend-on-server-state. Default: `yes`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn virtuals_depend_on_server_state(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("virtuals-depend-on-server-state")
     }
@@ -374,7 +375,7 @@ impl<'v> GlobalSettingsLoadBalancing<'v> {
     /// failure-rcode. Default: `noerror`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn failure_rcode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("failure-rcode")
     }
@@ -382,7 +383,7 @@ impl<'v> GlobalSettingsLoadBalancing<'v> {
     /// failure-rcode-response. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn failure_rcode_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("failure-rcode-response")
     }
@@ -390,7 +391,7 @@ impl<'v> GlobalSettingsLoadBalancing<'v> {
     /// failure-rcode-ttl. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn failure_rcode_ttl(&self) -> Result<Option<i64>, Error> {
         self.0.integer("failure-rcode-ttl")
     }
@@ -398,7 +399,7 @@ impl<'v> GlobalSettingsLoadBalancing<'v> {
     /// ignore-path-ttl. Default: `no`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ignore_path_ttl(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-path-ttl")
     }
@@ -406,7 +407,7 @@ impl<'v> GlobalSettingsLoadBalancing<'v> {
     /// qos-factor-bps. Default: `1000000`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_factor_bps(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-factor-bps")
     }
@@ -414,7 +415,7 @@ impl<'v> GlobalSettingsLoadBalancing<'v> {
     /// qos-factor-hit-ratio. Default: `10000`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_factor_hit_ratio(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-factor-hit-ratio")
     }
@@ -422,7 +423,7 @@ impl<'v> GlobalSettingsLoadBalancing<'v> {
     /// qos-factor-hops. Default: `25`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_factor_hops(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-factor-hops")
     }
@@ -430,7 +431,7 @@ impl<'v> GlobalSettingsLoadBalancing<'v> {
     /// qos-factor-link-capacity. Default: `1`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_factor_link_capacity(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-factor-link-capacity")
     }
@@ -438,7 +439,7 @@ impl<'v> GlobalSettingsLoadBalancing<'v> {
     /// qos-factor-packet-rate. Default: `10000`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_factor_packet_rate(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-factor-packet-rate")
     }
@@ -446,7 +447,7 @@ impl<'v> GlobalSettingsLoadBalancing<'v> {
     /// qos-factor-rtt. Default: `10000`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_factor_rtt(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-factor-rtt")
     }
@@ -454,7 +455,7 @@ impl<'v> GlobalSettingsLoadBalancing<'v> {
     /// qos-factor-topology. Default: `10`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_factor_topology(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-factor-topology")
     }
@@ -462,7 +463,7 @@ impl<'v> GlobalSettingsLoadBalancing<'v> {
     /// qos-factor-vs-capacity. Default: `1`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_factor_vs_capacity(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-factor-vs-capacity")
     }
@@ -470,7 +471,7 @@ impl<'v> GlobalSettingsLoadBalancing<'v> {
     /// qos-factor-vs-score. Default: `1`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_factor_vs_score(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-factor-vs-score")
     }
@@ -478,7 +479,7 @@ impl<'v> GlobalSettingsLoadBalancing<'v> {
     /// respect-fallback-dependency. Default: `no`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn respect_fallback_dependency(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("respect-fallback-dependency")
     }
@@ -486,7 +487,7 @@ impl<'v> GlobalSettingsLoadBalancing<'v> {
     /// topology-allow-zero-scores. Default: `yes`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn topology_allow_zero_scores(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("topology-allow-zero-scores")
     }
@@ -494,7 +495,7 @@ impl<'v> GlobalSettingsLoadBalancing<'v> {
     /// topology-longest-match. Default: `yes`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn topology_longest_match(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("topology-longest-match")
     }
@@ -502,7 +503,7 @@ impl<'v> GlobalSettingsLoadBalancing<'v> {
     /// verify-vs-availability. Default: `yes`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn verify_vs_availability(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("verify-vs-availability")
     }
@@ -519,7 +520,7 @@ impl<'v> GlobalSettingsMetrics<'v> {
     /// default-probe-limit. Default: `12`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn default_probe_limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("default-probe-limit")
     }
@@ -527,7 +528,7 @@ impl<'v> GlobalSettingsMetrics<'v> {
     /// hops-packet-length. Default: `64`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn hops_packet_length(&self) -> Result<Option<i64>, Error> {
         self.0.integer("hops-packet-length")
     }
@@ -535,7 +536,7 @@ impl<'v> GlobalSettingsMetrics<'v> {
     /// hops-sample-count. Default: `3`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn hops_sample_count(&self) -> Result<Option<i64>, Error> {
         self.0.integer("hops-sample-count")
     }
@@ -543,7 +544,7 @@ impl<'v> GlobalSettingsMetrics<'v> {
     /// hops-timeout. Default: `3`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn hops_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("hops-timeout")
     }
@@ -551,7 +552,7 @@ impl<'v> GlobalSettingsMetrics<'v> {
     /// hops-ttl. Default: `604800`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn hops_ttl(&self) -> Result<Option<i64>, Error> {
         self.0.integer("hops-ttl")
     }
@@ -559,7 +560,7 @@ impl<'v> GlobalSettingsMetrics<'v> {
     /// inactive-ldns-ttl. Default: `2419200`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn inactive_ldns_ttl(&self) -> Result<Option<i64>, Error> {
         self.0.integer("inactive-ldns-ttl")
     }
@@ -567,7 +568,7 @@ impl<'v> GlobalSettingsMetrics<'v> {
     /// inactive-paths-ttl. Default: `604800`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn inactive_paths_ttl(&self) -> Result<Option<i64>, Error> {
         self.0.integer("inactive-paths-ttl")
     }
@@ -575,7 +576,7 @@ impl<'v> GlobalSettingsMetrics<'v> {
     /// ldns-update-interval. Default: `20`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ldns_update_interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("ldns-update-interval")
     }
@@ -583,7 +584,7 @@ impl<'v> GlobalSettingsMetrics<'v> {
     /// max-synchronous-monitor-requests. Default: `20`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn max_synchronous_monitor_requests(&self) -> Result<Option<i64>, Error> {
         self.0.integer("max-synchronous-monitor-requests")
     }
@@ -591,7 +592,7 @@ impl<'v> GlobalSettingsMetrics<'v> {
     /// metrics-caching. Default: `3600`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn metrics_caching(&self) -> Result<Option<i64>, Error> {
         self.0.integer("metrics-caching")
     }
@@ -599,7 +600,7 @@ impl<'v> GlobalSettingsMetrics<'v> {
     /// metrics-collection-protocols. Default: `icmp`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn metrics_collection_protocols(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("metrics-collection-protocols")
     }
@@ -607,7 +608,7 @@ impl<'v> GlobalSettingsMetrics<'v> {
     /// path-ttl. Default: `2400`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn path_ttl(&self) -> Result<Option<i64>, Error> {
         self.0.integer("path-ttl")
     }
@@ -615,7 +616,7 @@ impl<'v> GlobalSettingsMetrics<'v> {
     /// paths-retry. Default: `120`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn paths_retry(&self) -> Result<Option<i64>, Error> {
         self.0.integer("paths-retry")
     }
@@ -632,7 +633,7 @@ impl<'v> GlobalSettingsMetricsExclusions<'v> {
     /// addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("addresses")
     }
@@ -663,7 +664,7 @@ impl<'v> LinkObject<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -671,7 +672,7 @@ impl<'v> LinkObject<'v> {
     /// cost-segments.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn cost_segments(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("cost-segments")
     }
@@ -679,7 +680,7 @@ impl<'v> LinkObject<'v> {
     /// datacenter.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn datacenter(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("datacenter")
     }
@@ -687,7 +688,7 @@ impl<'v> LinkObject<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -695,7 +696,7 @@ impl<'v> LinkObject<'v> {
     /// disabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn disabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("disabled")
     }
@@ -703,7 +704,7 @@ impl<'v> LinkObject<'v> {
     /// duplex-billing. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn duplex_billing(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("duplex-billing")
     }
@@ -711,7 +712,7 @@ impl<'v> LinkObject<'v> {
     /// enabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn enabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("enabled")
     }
@@ -719,7 +720,7 @@ impl<'v> LinkObject<'v> {
     /// limit-max-inbound-bps.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_max_inbound_bps(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit-max-inbound-bps")
     }
@@ -727,7 +728,7 @@ impl<'v> LinkObject<'v> {
     /// limit-max-inbound-bps-status. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_max_inbound_bps_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("limit-max-inbound-bps-status")
     }
@@ -735,7 +736,7 @@ impl<'v> LinkObject<'v> {
     /// limit-max-outbound-bps.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_max_outbound_bps(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit-max-outbound-bps")
     }
@@ -743,7 +744,7 @@ impl<'v> LinkObject<'v> {
     /// limit-max-outbound-bps-status. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_max_outbound_bps_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("limit-max-outbound-bps-status")
     }
@@ -751,7 +752,7 @@ impl<'v> LinkObject<'v> {
     /// limit-max-total-bps.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_max_total_bps(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit-max-total-bps")
     }
@@ -759,7 +760,7 @@ impl<'v> LinkObject<'v> {
     /// limit-max-total-bps-status. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_max_total_bps_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("limit-max-total-bps-status")
     }
@@ -767,7 +768,7 @@ impl<'v> LinkObject<'v> {
     /// link-ratio. Default: `1`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn link_ratio(&self) -> Result<Option<i64>, Error> {
         self.0.integer("link-ratio")
     }
@@ -775,7 +776,7 @@ impl<'v> LinkObject<'v> {
     /// monitor.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn monitor(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("monitor")
     }
@@ -783,7 +784,7 @@ impl<'v> LinkObject<'v> {
     /// prepaid-segment.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn prepaid_segment(&self) -> Result<Option<i64>, Error> {
         self.0.integer("prepaid-segment")
     }
@@ -791,7 +792,7 @@ impl<'v> LinkObject<'v> {
     /// service-provider.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn service_provider(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("service-provider")
     }
@@ -799,7 +800,7 @@ impl<'v> LinkObject<'v> {
     /// uplink-address.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn uplink_address(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("uplink-address")
     }
@@ -807,7 +808,7 @@ impl<'v> LinkObject<'v> {
     /// weighting. Default: `ratio`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn weighting(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("weighting")
     }
@@ -824,7 +825,7 @@ impl<'v> Listener<'v> {
     /// address.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn address(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("address")
     }
@@ -832,7 +833,7 @@ impl<'v> Listener<'v> {
     /// advertise.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn advertise(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("advertise")
     }
@@ -840,7 +841,7 @@ impl<'v> Listener<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -848,7 +849,7 @@ impl<'v> Listener<'v> {
     /// auto-lasthop. Default: `default`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn auto_lasthop(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("auto-lasthop")
     }
@@ -856,7 +857,7 @@ impl<'v> Listener<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -864,7 +865,7 @@ impl<'v> Listener<'v> {
     /// disabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn disabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("disabled")
     }
@@ -872,7 +873,7 @@ impl<'v> Listener<'v> {
     /// enabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn enabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("enabled")
     }
@@ -880,7 +881,7 @@ impl<'v> Listener<'v> {
     /// fallback-persistence.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn fallback_persistence(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("fallback-persistence")
     }
@@ -888,7 +889,7 @@ impl<'v> Listener<'v> {
     /// ip-protocol.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ip_protocol(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ip-protocol")
     }
@@ -896,7 +897,7 @@ impl<'v> Listener<'v> {
     /// last-hop-pool.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_hop_pool(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-hop-pool")
     }
@@ -904,7 +905,7 @@ impl<'v> Listener<'v> {
     /// mask. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn mask(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("mask")
     }
@@ -912,7 +913,7 @@ impl<'v> Listener<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -920,7 +921,7 @@ impl<'v> Listener<'v> {
     /// pool.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn pool(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("pool")
     }
@@ -928,7 +929,7 @@ impl<'v> Listener<'v> {
     /// port.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn port(&self) -> Result<Option<i64>, Error> {
         self.0.integer("port")
     }
@@ -936,7 +937,7 @@ impl<'v> Listener<'v> {
     /// source-port. Default: `preserve`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn source_port(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("source-port")
     }
@@ -944,7 +945,7 @@ impl<'v> Listener<'v> {
     /// translate-address. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn translate_address(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("translate-address")
     }
@@ -952,7 +953,7 @@ impl<'v> Listener<'v> {
     /// translate-port. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn translate_port(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("translate-port")
     }
@@ -960,7 +961,7 @@ impl<'v> Listener<'v> {
     /// vlans-disabled.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn vlans_disabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("vlans-disabled")
     }
@@ -968,7 +969,7 @@ impl<'v> Listener<'v> {
     /// vlans-enabled.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn vlans_enabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("vlans-enabled")
     }
@@ -976,7 +977,7 @@ impl<'v> Listener<'v> {
     /// profiles.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn profiles(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("profiles")
     }
@@ -984,17 +985,19 @@ impl<'v> Listener<'v> {
     /// rules.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn rules(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
-        self.0.names("rules")
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-ltm")]
+    pub fn rules(&self) -> Result<Links<'v, super::ltm::Rule<'v>>, Error> {
+        self.0.links("rules")
     }
 
     /// vlans.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn vlans(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
-        self.0.names("vlans")
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-net")]
+    pub fn vlans(&self) -> Result<Links<'v, super::net::TunnelsTunnel<'v>>, Error> {
+        self.0.links("vlans")
     }
 }
 
@@ -1037,7 +1040,7 @@ impl<'v> ListenerProfiles<'v> {
     /// context. Default: `all`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn context(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("context")
     }
@@ -1054,7 +1057,7 @@ impl<'v> MonitorBigip<'v> {
     /// aggregate-dynamic-ratios. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn aggregate_dynamic_ratios(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("aggregate-dynamic-ratios")
     }
@@ -1062,7 +1065,7 @@ impl<'v> MonitorBigip<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -1070,7 +1073,7 @@ impl<'v> MonitorBigip<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -1078,7 +1081,7 @@ impl<'v> MonitorBigip<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -1086,7 +1089,7 @@ impl<'v> MonitorBigip<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -1094,7 +1097,7 @@ impl<'v> MonitorBigip<'v> {
     /// ignore-down-response.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ignore_down_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-down-response")
     }
@@ -1102,7 +1105,7 @@ impl<'v> MonitorBigip<'v> {
     /// interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("interval")
     }
@@ -1110,7 +1113,7 @@ impl<'v> MonitorBigip<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -1118,7 +1121,7 @@ impl<'v> MonitorBigip<'v> {
     /// timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("timeout")
     }
@@ -1135,7 +1138,7 @@ impl<'v> MonitorBigipLink<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -1143,7 +1146,7 @@ impl<'v> MonitorBigipLink<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -1151,7 +1154,7 @@ impl<'v> MonitorBigipLink<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -1159,7 +1162,7 @@ impl<'v> MonitorBigipLink<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -1167,7 +1170,7 @@ impl<'v> MonitorBigipLink<'v> {
     /// ignore-down-response.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ignore_down_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-down-response")
     }
@@ -1175,7 +1178,7 @@ impl<'v> MonitorBigipLink<'v> {
     /// interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("interval")
     }
@@ -1183,7 +1186,7 @@ impl<'v> MonitorBigipLink<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -1191,7 +1194,7 @@ impl<'v> MonitorBigipLink<'v> {
     /// timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("timeout")
     }
@@ -1208,7 +1211,7 @@ impl<'v> MonitorExternal<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -1216,7 +1219,7 @@ impl<'v> MonitorExternal<'v> {
     /// args.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn args(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("args")
     }
@@ -1224,7 +1227,7 @@ impl<'v> MonitorExternal<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -1232,7 +1235,7 @@ impl<'v> MonitorExternal<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -1240,7 +1243,7 @@ impl<'v> MonitorExternal<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -1248,7 +1251,7 @@ impl<'v> MonitorExternal<'v> {
     /// ignore-down-response.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ignore_down_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-down-response")
     }
@@ -1256,7 +1259,7 @@ impl<'v> MonitorExternal<'v> {
     /// interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("interval")
     }
@@ -1264,7 +1267,7 @@ impl<'v> MonitorExternal<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -1272,7 +1275,7 @@ impl<'v> MonitorExternal<'v> {
     /// probe-timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-timeout")
     }
@@ -1280,7 +1283,7 @@ impl<'v> MonitorExternal<'v> {
     /// run.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn run(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("run")
     }
@@ -1288,7 +1291,7 @@ impl<'v> MonitorExternal<'v> {
     /// timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("timeout")
     }
@@ -1296,7 +1299,7 @@ impl<'v> MonitorExternal<'v> {
     /// user-defined.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn user_defined(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("user-defined")
     }
@@ -1313,7 +1316,7 @@ impl<'v> MonitorFirepass<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -1321,7 +1324,7 @@ impl<'v> MonitorFirepass<'v> {
     /// cipherlist.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn cipherlist(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("cipherlist")
     }
@@ -1329,7 +1332,7 @@ impl<'v> MonitorFirepass<'v> {
     /// concurrency-limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn concurrency_limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("concurrency-limit")
     }
@@ -1337,7 +1340,7 @@ impl<'v> MonitorFirepass<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -1345,7 +1348,7 @@ impl<'v> MonitorFirepass<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -1353,7 +1356,7 @@ impl<'v> MonitorFirepass<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -1361,7 +1364,7 @@ impl<'v> MonitorFirepass<'v> {
     /// ignore-down-response.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ignore_down_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-down-response")
     }
@@ -1369,7 +1372,7 @@ impl<'v> MonitorFirepass<'v> {
     /// interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("interval")
     }
@@ -1377,7 +1380,7 @@ impl<'v> MonitorFirepass<'v> {
     /// max-load-average.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn max_load_average(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("max-load-average")
     }
@@ -1385,7 +1388,7 @@ impl<'v> MonitorFirepass<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -1393,7 +1396,7 @@ impl<'v> MonitorFirepass<'v> {
     /// password.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn password(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("password")
     }
@@ -1401,7 +1404,7 @@ impl<'v> MonitorFirepass<'v> {
     /// probe-timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-timeout")
     }
@@ -1409,7 +1412,7 @@ impl<'v> MonitorFirepass<'v> {
     /// timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("timeout")
     }
@@ -1417,7 +1420,7 @@ impl<'v> MonitorFirepass<'v> {
     /// username.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn username(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("username")
     }
@@ -1434,7 +1437,7 @@ impl<'v> MonitorFtp<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -1442,7 +1445,7 @@ impl<'v> MonitorFtp<'v> {
     /// debug.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn debug(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("debug")
     }
@@ -1450,7 +1453,7 @@ impl<'v> MonitorFtp<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -1458,7 +1461,7 @@ impl<'v> MonitorFtp<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -1466,7 +1469,7 @@ impl<'v> MonitorFtp<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -1474,7 +1477,7 @@ impl<'v> MonitorFtp<'v> {
     /// filename.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn filename(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("filename")
     }
@@ -1482,7 +1485,7 @@ impl<'v> MonitorFtp<'v> {
     /// ignore-down-response.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ignore_down_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-down-response")
     }
@@ -1490,7 +1493,7 @@ impl<'v> MonitorFtp<'v> {
     /// interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("interval")
     }
@@ -1498,7 +1501,7 @@ impl<'v> MonitorFtp<'v> {
     /// mode.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("mode")
     }
@@ -1506,7 +1509,7 @@ impl<'v> MonitorFtp<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -1514,7 +1517,7 @@ impl<'v> MonitorFtp<'v> {
     /// password.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn password(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("password")
     }
@@ -1522,7 +1525,7 @@ impl<'v> MonitorFtp<'v> {
     /// probe-timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-timeout")
     }
@@ -1530,7 +1533,7 @@ impl<'v> MonitorFtp<'v> {
     /// timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("timeout")
     }
@@ -1538,7 +1541,7 @@ impl<'v> MonitorFtp<'v> {
     /// username.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn username(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("username")
     }
@@ -1555,7 +1558,7 @@ impl<'v> MonitorGatewayIcmp<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -1563,7 +1566,7 @@ impl<'v> MonitorGatewayIcmp<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -1571,7 +1574,7 @@ impl<'v> MonitorGatewayIcmp<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -1579,7 +1582,7 @@ impl<'v> MonitorGatewayIcmp<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -1587,7 +1590,7 @@ impl<'v> MonitorGatewayIcmp<'v> {
     /// ignore-down-response.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ignore_down_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-down-response")
     }
@@ -1595,7 +1598,7 @@ impl<'v> MonitorGatewayIcmp<'v> {
     /// interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("interval")
     }
@@ -1603,7 +1606,7 @@ impl<'v> MonitorGatewayIcmp<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -1611,7 +1614,7 @@ impl<'v> MonitorGatewayIcmp<'v> {
     /// probe-attempts.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_attempts(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-attempts")
     }
@@ -1619,7 +1622,7 @@ impl<'v> MonitorGatewayIcmp<'v> {
     /// probe-interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-interval")
     }
@@ -1627,7 +1630,7 @@ impl<'v> MonitorGatewayIcmp<'v> {
     /// probe-timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-timeout")
     }
@@ -1635,7 +1638,7 @@ impl<'v> MonitorGatewayIcmp<'v> {
     /// timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("timeout")
     }
@@ -1643,7 +1646,7 @@ impl<'v> MonitorGatewayIcmp<'v> {
     /// transparent.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn transparent(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("transparent")
     }
@@ -1660,7 +1663,7 @@ impl<'v> MonitorGtp<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -1668,7 +1671,7 @@ impl<'v> MonitorGtp<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -1676,7 +1679,7 @@ impl<'v> MonitorGtp<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -1684,7 +1687,7 @@ impl<'v> MonitorGtp<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -1692,7 +1695,7 @@ impl<'v> MonitorGtp<'v> {
     /// ignore-down-response.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ignore_down_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-down-response")
     }
@@ -1700,7 +1703,7 @@ impl<'v> MonitorGtp<'v> {
     /// interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("interval")
     }
@@ -1708,7 +1711,7 @@ impl<'v> MonitorGtp<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -1716,7 +1719,7 @@ impl<'v> MonitorGtp<'v> {
     /// probe-attempts.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_attempts(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-attempts")
     }
@@ -1724,7 +1727,7 @@ impl<'v> MonitorGtp<'v> {
     /// probe-interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-interval")
     }
@@ -1732,7 +1735,7 @@ impl<'v> MonitorGtp<'v> {
     /// probe-timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-timeout")
     }
@@ -1740,7 +1743,7 @@ impl<'v> MonitorGtp<'v> {
     /// protocol-version.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn protocol_version(&self) -> Result<Option<i64>, Error> {
         self.0.integer("protocol-version")
     }
@@ -1748,7 +1751,7 @@ impl<'v> MonitorGtp<'v> {
     /// timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("timeout")
     }
@@ -1765,7 +1768,7 @@ impl<'v> MonitorHttp<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -1773,7 +1776,7 @@ impl<'v> MonitorHttp<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -1781,7 +1784,7 @@ impl<'v> MonitorHttp<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -1789,7 +1792,7 @@ impl<'v> MonitorHttp<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -1797,7 +1800,7 @@ impl<'v> MonitorHttp<'v> {
     /// ignore-down-response.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ignore_down_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-down-response")
     }
@@ -1805,7 +1808,7 @@ impl<'v> MonitorHttp<'v> {
     /// interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("interval")
     }
@@ -1813,7 +1816,7 @@ impl<'v> MonitorHttp<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -1821,7 +1824,7 @@ impl<'v> MonitorHttp<'v> {
     /// password.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn password(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("password")
     }
@@ -1829,7 +1832,7 @@ impl<'v> MonitorHttp<'v> {
     /// probe-timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-timeout")
     }
@@ -1837,7 +1840,7 @@ impl<'v> MonitorHttp<'v> {
     /// recv.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn recv(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("recv")
     }
@@ -1845,7 +1848,7 @@ impl<'v> MonitorHttp<'v> {
     /// reverse.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn reverse(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("reverse")
     }
@@ -1853,7 +1856,7 @@ impl<'v> MonitorHttp<'v> {
     /// send.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn send(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("send")
     }
@@ -1861,7 +1864,7 @@ impl<'v> MonitorHttp<'v> {
     /// timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("timeout")
     }
@@ -1869,7 +1872,7 @@ impl<'v> MonitorHttp<'v> {
     /// transparent.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn transparent(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("transparent")
     }
@@ -1877,7 +1880,7 @@ impl<'v> MonitorHttp<'v> {
     /// username.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn username(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("username")
     }
@@ -1894,7 +1897,7 @@ impl<'v> MonitorHttps<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -1902,7 +1905,7 @@ impl<'v> MonitorHttps<'v> {
     /// cert.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn cert(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("cert")
     }
@@ -1910,7 +1913,7 @@ impl<'v> MonitorHttps<'v> {
     /// cipherlist.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn cipherlist(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("cipherlist")
     }
@@ -1918,7 +1921,7 @@ impl<'v> MonitorHttps<'v> {
     /// compatibility.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn compatibility(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("compatibility")
     }
@@ -1926,7 +1929,7 @@ impl<'v> MonitorHttps<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -1934,7 +1937,7 @@ impl<'v> MonitorHttps<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -1942,7 +1945,7 @@ impl<'v> MonitorHttps<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -1950,7 +1953,7 @@ impl<'v> MonitorHttps<'v> {
     /// ignore-down-response.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ignore_down_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-down-response")
     }
@@ -1958,7 +1961,7 @@ impl<'v> MonitorHttps<'v> {
     /// interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("interval")
     }
@@ -1966,15 +1969,15 @@ impl<'v> MonitorHttps<'v> {
     /// key.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn key_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn key(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("key")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -1982,7 +1985,7 @@ impl<'v> MonitorHttps<'v> {
     /// password.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn password(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("password")
     }
@@ -1990,7 +1993,7 @@ impl<'v> MonitorHttps<'v> {
     /// probe-timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-timeout")
     }
@@ -1998,7 +2001,7 @@ impl<'v> MonitorHttps<'v> {
     /// recv.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn recv(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("recv")
     }
@@ -2006,7 +2009,7 @@ impl<'v> MonitorHttps<'v> {
     /// reverse.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn reverse(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("reverse")
     }
@@ -2014,7 +2017,7 @@ impl<'v> MonitorHttps<'v> {
     /// send.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn send(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("send")
     }
@@ -2022,7 +2025,7 @@ impl<'v> MonitorHttps<'v> {
     /// timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("timeout")
     }
@@ -2030,7 +2033,7 @@ impl<'v> MonitorHttps<'v> {
     /// transparent.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn transparent(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("transparent")
     }
@@ -2038,7 +2041,7 @@ impl<'v> MonitorHttps<'v> {
     /// username.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn username(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("username")
     }
@@ -2055,7 +2058,7 @@ impl<'v> MonitorImap<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -2063,7 +2066,7 @@ impl<'v> MonitorImap<'v> {
     /// debug.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn debug(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("debug")
     }
@@ -2071,7 +2074,7 @@ impl<'v> MonitorImap<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -2079,7 +2082,7 @@ impl<'v> MonitorImap<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -2087,7 +2090,7 @@ impl<'v> MonitorImap<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -2095,7 +2098,7 @@ impl<'v> MonitorImap<'v> {
     /// folder.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn folder(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("folder")
     }
@@ -2103,7 +2106,7 @@ impl<'v> MonitorImap<'v> {
     /// ignore-down-response.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ignore_down_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-down-response")
     }
@@ -2111,7 +2114,7 @@ impl<'v> MonitorImap<'v> {
     /// interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("interval")
     }
@@ -2119,7 +2122,7 @@ impl<'v> MonitorImap<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -2127,7 +2130,7 @@ impl<'v> MonitorImap<'v> {
     /// password.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn password(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("password")
     }
@@ -2135,7 +2138,7 @@ impl<'v> MonitorImap<'v> {
     /// probe-timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-timeout")
     }
@@ -2143,7 +2146,7 @@ impl<'v> MonitorImap<'v> {
     /// timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("timeout")
     }
@@ -2151,7 +2154,7 @@ impl<'v> MonitorImap<'v> {
     /// username.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn username(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("username")
     }
@@ -2168,7 +2171,7 @@ impl<'v> MonitorLdap<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -2176,7 +2179,7 @@ impl<'v> MonitorLdap<'v> {
     /// base.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn base(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("base")
     }
@@ -2184,7 +2187,7 @@ impl<'v> MonitorLdap<'v> {
     /// chase-referrals.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn chase_referrals(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("chase-referrals")
     }
@@ -2192,7 +2195,7 @@ impl<'v> MonitorLdap<'v> {
     /// debug.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn debug(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("debug")
     }
@@ -2200,7 +2203,7 @@ impl<'v> MonitorLdap<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -2208,7 +2211,7 @@ impl<'v> MonitorLdap<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -2216,7 +2219,7 @@ impl<'v> MonitorLdap<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -2224,7 +2227,7 @@ impl<'v> MonitorLdap<'v> {
     /// filter.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn filter(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("filter")
     }
@@ -2232,7 +2235,7 @@ impl<'v> MonitorLdap<'v> {
     /// ignore-down-response.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ignore_down_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-down-response")
     }
@@ -2240,7 +2243,7 @@ impl<'v> MonitorLdap<'v> {
     /// interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("interval")
     }
@@ -2248,7 +2251,7 @@ impl<'v> MonitorLdap<'v> {
     /// mandatory-attributes.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn mandatory_attributes(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("mandatory-attributes")
     }
@@ -2256,7 +2259,7 @@ impl<'v> MonitorLdap<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -2264,7 +2267,7 @@ impl<'v> MonitorLdap<'v> {
     /// password.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn password(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("password")
     }
@@ -2272,7 +2275,7 @@ impl<'v> MonitorLdap<'v> {
     /// probe-timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-timeout")
     }
@@ -2280,7 +2283,7 @@ impl<'v> MonitorLdap<'v> {
     /// security.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn security(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("security")
     }
@@ -2288,7 +2291,7 @@ impl<'v> MonitorLdap<'v> {
     /// timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("timeout")
     }
@@ -2296,7 +2299,7 @@ impl<'v> MonitorLdap<'v> {
     /// username.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn username(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("username")
     }
@@ -2313,7 +2316,7 @@ impl<'v> MonitorMssql<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -2321,7 +2324,7 @@ impl<'v> MonitorMssql<'v> {
     /// count.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn count(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("count")
     }
@@ -2329,7 +2332,7 @@ impl<'v> MonitorMssql<'v> {
     /// database.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn database(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("database")
     }
@@ -2337,7 +2340,7 @@ impl<'v> MonitorMssql<'v> {
     /// debug.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn debug(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("debug")
     }
@@ -2345,7 +2348,7 @@ impl<'v> MonitorMssql<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -2353,7 +2356,7 @@ impl<'v> MonitorMssql<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -2361,7 +2364,7 @@ impl<'v> MonitorMssql<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -2369,7 +2372,7 @@ impl<'v> MonitorMssql<'v> {
     /// ignore-down-response.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ignore_down_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-down-response")
     }
@@ -2377,7 +2380,7 @@ impl<'v> MonitorMssql<'v> {
     /// interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("interval")
     }
@@ -2385,7 +2388,7 @@ impl<'v> MonitorMssql<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -2393,7 +2396,7 @@ impl<'v> MonitorMssql<'v> {
     /// password.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn password(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("password")
     }
@@ -2401,7 +2404,7 @@ impl<'v> MonitorMssql<'v> {
     /// probe-timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-timeout")
     }
@@ -2409,7 +2412,7 @@ impl<'v> MonitorMssql<'v> {
     /// recv.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn recv(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("recv")
     }
@@ -2417,7 +2420,7 @@ impl<'v> MonitorMssql<'v> {
     /// recv-column.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn recv_column(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("recv-column")
     }
@@ -2425,7 +2428,7 @@ impl<'v> MonitorMssql<'v> {
     /// recv-row.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn recv_row(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("recv-row")
     }
@@ -2433,7 +2436,7 @@ impl<'v> MonitorMssql<'v> {
     /// send.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn send(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("send")
     }
@@ -2441,7 +2444,7 @@ impl<'v> MonitorMssql<'v> {
     /// timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("timeout")
     }
@@ -2449,7 +2452,7 @@ impl<'v> MonitorMssql<'v> {
     /// username.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn username(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("username")
     }
@@ -2466,7 +2469,7 @@ impl<'v> MonitorMysql<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -2474,7 +2477,7 @@ impl<'v> MonitorMysql<'v> {
     /// count.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn count(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("count")
     }
@@ -2482,7 +2485,7 @@ impl<'v> MonitorMysql<'v> {
     /// database.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn database(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("database")
     }
@@ -2490,7 +2493,7 @@ impl<'v> MonitorMysql<'v> {
     /// debug.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn debug(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("debug")
     }
@@ -2498,7 +2501,7 @@ impl<'v> MonitorMysql<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -2506,7 +2509,7 @@ impl<'v> MonitorMysql<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -2514,7 +2517,7 @@ impl<'v> MonitorMysql<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -2522,7 +2525,7 @@ impl<'v> MonitorMysql<'v> {
     /// ignore-down-response.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ignore_down_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-down-response")
     }
@@ -2530,7 +2533,7 @@ impl<'v> MonitorMysql<'v> {
     /// interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("interval")
     }
@@ -2538,7 +2541,7 @@ impl<'v> MonitorMysql<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -2546,7 +2549,7 @@ impl<'v> MonitorMysql<'v> {
     /// password.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn password(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("password")
     }
@@ -2554,7 +2557,7 @@ impl<'v> MonitorMysql<'v> {
     /// probe-timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-timeout")
     }
@@ -2562,7 +2565,7 @@ impl<'v> MonitorMysql<'v> {
     /// recv.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn recv(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("recv")
     }
@@ -2570,7 +2573,7 @@ impl<'v> MonitorMysql<'v> {
     /// recv-column.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn recv_column(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("recv-column")
     }
@@ -2578,7 +2581,7 @@ impl<'v> MonitorMysql<'v> {
     /// recv-row.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn recv_row(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("recv-row")
     }
@@ -2586,7 +2589,7 @@ impl<'v> MonitorMysql<'v> {
     /// send.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn send(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("send")
     }
@@ -2594,7 +2597,7 @@ impl<'v> MonitorMysql<'v> {
     /// timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("timeout")
     }
@@ -2602,7 +2605,7 @@ impl<'v> MonitorMysql<'v> {
     /// username.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn username(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("username")
     }
@@ -2619,7 +2622,7 @@ impl<'v> MonitorNntp<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -2627,7 +2630,7 @@ impl<'v> MonitorNntp<'v> {
     /// debug.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn debug(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("debug")
     }
@@ -2635,7 +2638,7 @@ impl<'v> MonitorNntp<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -2643,7 +2646,7 @@ impl<'v> MonitorNntp<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -2651,7 +2654,7 @@ impl<'v> MonitorNntp<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -2659,7 +2662,7 @@ impl<'v> MonitorNntp<'v> {
     /// ignore-down-response.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ignore_down_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-down-response")
     }
@@ -2667,7 +2670,7 @@ impl<'v> MonitorNntp<'v> {
     /// interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("interval")
     }
@@ -2675,7 +2678,7 @@ impl<'v> MonitorNntp<'v> {
     /// newsgroup.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn newsgroup(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("newsgroup")
     }
@@ -2683,7 +2686,7 @@ impl<'v> MonitorNntp<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -2691,7 +2694,7 @@ impl<'v> MonitorNntp<'v> {
     /// password.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn password(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("password")
     }
@@ -2699,7 +2702,7 @@ impl<'v> MonitorNntp<'v> {
     /// probe-timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-timeout")
     }
@@ -2707,7 +2710,7 @@ impl<'v> MonitorNntp<'v> {
     /// timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("timeout")
     }
@@ -2715,7 +2718,7 @@ impl<'v> MonitorNntp<'v> {
     /// username.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn username(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("username")
     }
@@ -2732,7 +2735,7 @@ impl<'v> MonitorNone<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -2740,7 +2743,7 @@ impl<'v> MonitorNone<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -2748,7 +2751,7 @@ impl<'v> MonitorNone<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -2756,7 +2759,7 @@ impl<'v> MonitorNone<'v> {
     /// ignore-down-response.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ignore_down_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-down-response")
     }
@@ -2764,7 +2767,7 @@ impl<'v> MonitorNone<'v> {
     /// interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("interval")
     }
@@ -2772,7 +2775,7 @@ impl<'v> MonitorNone<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -2780,7 +2783,7 @@ impl<'v> MonitorNone<'v> {
     /// probe-timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-timeout")
     }
@@ -2788,7 +2791,7 @@ impl<'v> MonitorNone<'v> {
     /// time-until-up.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn time_until_up(&self) -> Result<Option<i64>, Error> {
         self.0.integer("time-until-up")
     }
@@ -2796,7 +2799,7 @@ impl<'v> MonitorNone<'v> {
     /// timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("timeout")
     }
@@ -2804,7 +2807,7 @@ impl<'v> MonitorNone<'v> {
     /// up-interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn up_interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("up-interval")
     }
@@ -2821,7 +2824,7 @@ impl<'v> MonitorOracle<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -2829,7 +2832,7 @@ impl<'v> MonitorOracle<'v> {
     /// count.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn count(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("count")
     }
@@ -2837,7 +2840,7 @@ impl<'v> MonitorOracle<'v> {
     /// database.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn database(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("database")
     }
@@ -2845,7 +2848,7 @@ impl<'v> MonitorOracle<'v> {
     /// debug.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn debug(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("debug")
     }
@@ -2853,7 +2856,7 @@ impl<'v> MonitorOracle<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -2861,7 +2864,7 @@ impl<'v> MonitorOracle<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -2869,7 +2872,7 @@ impl<'v> MonitorOracle<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -2877,7 +2880,7 @@ impl<'v> MonitorOracle<'v> {
     /// ignore-down-response.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ignore_down_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-down-response")
     }
@@ -2885,7 +2888,7 @@ impl<'v> MonitorOracle<'v> {
     /// interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("interval")
     }
@@ -2893,7 +2896,7 @@ impl<'v> MonitorOracle<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -2901,7 +2904,7 @@ impl<'v> MonitorOracle<'v> {
     /// password.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn password(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("password")
     }
@@ -2909,7 +2912,7 @@ impl<'v> MonitorOracle<'v> {
     /// probe-timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-timeout")
     }
@@ -2917,7 +2920,7 @@ impl<'v> MonitorOracle<'v> {
     /// recv.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn recv(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("recv")
     }
@@ -2925,7 +2928,7 @@ impl<'v> MonitorOracle<'v> {
     /// recv-column.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn recv_column(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("recv-column")
     }
@@ -2933,7 +2936,7 @@ impl<'v> MonitorOracle<'v> {
     /// recv-row.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn recv_row(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("recv-row")
     }
@@ -2941,7 +2944,7 @@ impl<'v> MonitorOracle<'v> {
     /// send.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn send(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("send")
     }
@@ -2949,7 +2952,7 @@ impl<'v> MonitorOracle<'v> {
     /// timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("timeout")
     }
@@ -2957,7 +2960,7 @@ impl<'v> MonitorOracle<'v> {
     /// username.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn username(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("username")
     }
@@ -2974,7 +2977,7 @@ impl<'v> MonitorPop3<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -2982,7 +2985,7 @@ impl<'v> MonitorPop3<'v> {
     /// debug.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn debug(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("debug")
     }
@@ -2990,7 +2993,7 @@ impl<'v> MonitorPop3<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -2998,7 +3001,7 @@ impl<'v> MonitorPop3<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -3006,7 +3009,7 @@ impl<'v> MonitorPop3<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -3014,7 +3017,7 @@ impl<'v> MonitorPop3<'v> {
     /// ignore-down-response.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ignore_down_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-down-response")
     }
@@ -3022,7 +3025,7 @@ impl<'v> MonitorPop3<'v> {
     /// interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("interval")
     }
@@ -3030,7 +3033,7 @@ impl<'v> MonitorPop3<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -3038,7 +3041,7 @@ impl<'v> MonitorPop3<'v> {
     /// password.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn password(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("password")
     }
@@ -3046,7 +3049,7 @@ impl<'v> MonitorPop3<'v> {
     /// probe-timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-timeout")
     }
@@ -3054,7 +3057,7 @@ impl<'v> MonitorPop3<'v> {
     /// timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("timeout")
     }
@@ -3062,7 +3065,7 @@ impl<'v> MonitorPop3<'v> {
     /// username.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn username(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("username")
     }
@@ -3079,7 +3082,7 @@ impl<'v> MonitorPostgresql<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -3087,7 +3090,7 @@ impl<'v> MonitorPostgresql<'v> {
     /// count.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn count(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("count")
     }
@@ -3095,7 +3098,7 @@ impl<'v> MonitorPostgresql<'v> {
     /// database.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn database(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("database")
     }
@@ -3103,7 +3106,7 @@ impl<'v> MonitorPostgresql<'v> {
     /// debug.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn debug(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("debug")
     }
@@ -3111,7 +3114,7 @@ impl<'v> MonitorPostgresql<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -3119,7 +3122,7 @@ impl<'v> MonitorPostgresql<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -3127,7 +3130,7 @@ impl<'v> MonitorPostgresql<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -3135,7 +3138,7 @@ impl<'v> MonitorPostgresql<'v> {
     /// ignore-down-response.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ignore_down_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-down-response")
     }
@@ -3143,7 +3146,7 @@ impl<'v> MonitorPostgresql<'v> {
     /// interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("interval")
     }
@@ -3151,7 +3154,7 @@ impl<'v> MonitorPostgresql<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -3159,7 +3162,7 @@ impl<'v> MonitorPostgresql<'v> {
     /// password.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn password(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("password")
     }
@@ -3167,7 +3170,7 @@ impl<'v> MonitorPostgresql<'v> {
     /// probe-timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-timeout")
     }
@@ -3175,7 +3178,7 @@ impl<'v> MonitorPostgresql<'v> {
     /// recv.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn recv(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("recv")
     }
@@ -3183,7 +3186,7 @@ impl<'v> MonitorPostgresql<'v> {
     /// recv-column.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn recv_column(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("recv-column")
     }
@@ -3191,7 +3194,7 @@ impl<'v> MonitorPostgresql<'v> {
     /// recv-row.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn recv_row(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("recv-row")
     }
@@ -3199,7 +3202,7 @@ impl<'v> MonitorPostgresql<'v> {
     /// send.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn send(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("send")
     }
@@ -3207,7 +3210,7 @@ impl<'v> MonitorPostgresql<'v> {
     /// timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("timeout")
     }
@@ -3215,7 +3218,7 @@ impl<'v> MonitorPostgresql<'v> {
     /// username.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn username(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("username")
     }
@@ -3232,7 +3235,7 @@ impl<'v> MonitorRadius<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -3240,7 +3243,7 @@ impl<'v> MonitorRadius<'v> {
     /// debug.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn debug(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("debug")
     }
@@ -3248,7 +3251,7 @@ impl<'v> MonitorRadius<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -3256,7 +3259,7 @@ impl<'v> MonitorRadius<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -3264,7 +3267,7 @@ impl<'v> MonitorRadius<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -3272,7 +3275,7 @@ impl<'v> MonitorRadius<'v> {
     /// ignore-down-response.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ignore_down_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-down-response")
     }
@@ -3280,7 +3283,7 @@ impl<'v> MonitorRadius<'v> {
     /// interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("interval")
     }
@@ -3288,7 +3291,7 @@ impl<'v> MonitorRadius<'v> {
     /// nas-ip-address.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn nas_ip_address(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("nas-ip-address")
     }
@@ -3296,7 +3299,7 @@ impl<'v> MonitorRadius<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -3304,7 +3307,7 @@ impl<'v> MonitorRadius<'v> {
     /// password.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn password(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("password")
     }
@@ -3312,7 +3315,7 @@ impl<'v> MonitorRadius<'v> {
     /// probe-timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-timeout")
     }
@@ -3320,7 +3323,7 @@ impl<'v> MonitorRadius<'v> {
     /// secret.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn secret(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("secret")
     }
@@ -3328,7 +3331,7 @@ impl<'v> MonitorRadius<'v> {
     /// timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("timeout")
     }
@@ -3336,7 +3339,7 @@ impl<'v> MonitorRadius<'v> {
     /// username.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn username(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("username")
     }
@@ -3353,7 +3356,7 @@ impl<'v> MonitorRadiusAccounting<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -3361,7 +3364,7 @@ impl<'v> MonitorRadiusAccounting<'v> {
     /// debug.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn debug(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("debug")
     }
@@ -3369,7 +3372,7 @@ impl<'v> MonitorRadiusAccounting<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -3377,7 +3380,7 @@ impl<'v> MonitorRadiusAccounting<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -3385,7 +3388,7 @@ impl<'v> MonitorRadiusAccounting<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -3393,7 +3396,7 @@ impl<'v> MonitorRadiusAccounting<'v> {
     /// ignore-down-response.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ignore_down_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-down-response")
     }
@@ -3401,7 +3404,7 @@ impl<'v> MonitorRadiusAccounting<'v> {
     /// interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("interval")
     }
@@ -3409,7 +3412,7 @@ impl<'v> MonitorRadiusAccounting<'v> {
     /// nas-ip-address.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn nas_ip_address(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("nas-ip-address")
     }
@@ -3417,7 +3420,7 @@ impl<'v> MonitorRadiusAccounting<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -3425,7 +3428,7 @@ impl<'v> MonitorRadiusAccounting<'v> {
     /// probe-timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-timeout")
     }
@@ -3433,7 +3436,7 @@ impl<'v> MonitorRadiusAccounting<'v> {
     /// secret.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn secret(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("secret")
     }
@@ -3441,7 +3444,7 @@ impl<'v> MonitorRadiusAccounting<'v> {
     /// timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("timeout")
     }
@@ -3449,7 +3452,7 @@ impl<'v> MonitorRadiusAccounting<'v> {
     /// username.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn username(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("username")
     }
@@ -3466,7 +3469,7 @@ impl<'v> MonitorRealServer<'v> {
     /// agent.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn agent(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("agent")
     }
@@ -3474,7 +3477,7 @@ impl<'v> MonitorRealServer<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -3482,7 +3485,7 @@ impl<'v> MonitorRealServer<'v> {
     /// tm-command.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_command(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-command")
     }
@@ -3490,7 +3493,7 @@ impl<'v> MonitorRealServer<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -3498,7 +3501,7 @@ impl<'v> MonitorRealServer<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -3506,7 +3509,7 @@ impl<'v> MonitorRealServer<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -3514,7 +3517,7 @@ impl<'v> MonitorRealServer<'v> {
     /// ignore-down-response.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ignore_down_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-down-response")
     }
@@ -3522,7 +3525,7 @@ impl<'v> MonitorRealServer<'v> {
     /// interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("interval")
     }
@@ -3530,7 +3533,7 @@ impl<'v> MonitorRealServer<'v> {
     /// method.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn method(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("method")
     }
@@ -3538,7 +3541,7 @@ impl<'v> MonitorRealServer<'v> {
     /// metrics.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn metrics(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("metrics")
     }
@@ -3546,7 +3549,7 @@ impl<'v> MonitorRealServer<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -3554,7 +3557,7 @@ impl<'v> MonitorRealServer<'v> {
     /// probe-timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-timeout")
     }
@@ -3562,7 +3565,7 @@ impl<'v> MonitorRealServer<'v> {
     /// timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("timeout")
     }
@@ -3579,7 +3582,7 @@ impl<'v> MonitorScripted<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -3587,7 +3590,7 @@ impl<'v> MonitorScripted<'v> {
     /// debug.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn debug(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("debug")
     }
@@ -3595,7 +3598,7 @@ impl<'v> MonitorScripted<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -3603,7 +3606,7 @@ impl<'v> MonitorScripted<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -3611,7 +3614,7 @@ impl<'v> MonitorScripted<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -3619,7 +3622,7 @@ impl<'v> MonitorScripted<'v> {
     /// filename.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn filename(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("filename")
     }
@@ -3627,7 +3630,7 @@ impl<'v> MonitorScripted<'v> {
     /// ignore-down-response.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ignore_down_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-down-response")
     }
@@ -3635,7 +3638,7 @@ impl<'v> MonitorScripted<'v> {
     /// interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("interval")
     }
@@ -3643,7 +3646,7 @@ impl<'v> MonitorScripted<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -3651,7 +3654,7 @@ impl<'v> MonitorScripted<'v> {
     /// probe-timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-timeout")
     }
@@ -3659,7 +3662,7 @@ impl<'v> MonitorScripted<'v> {
     /// timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("timeout")
     }
@@ -3676,7 +3679,7 @@ impl<'v> MonitorSip<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -3684,7 +3687,7 @@ impl<'v> MonitorSip<'v> {
     /// cert.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn cert(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("cert")
     }
@@ -3692,7 +3695,7 @@ impl<'v> MonitorSip<'v> {
     /// cipherlist.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn cipherlist(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("cipherlist")
     }
@@ -3700,7 +3703,7 @@ impl<'v> MonitorSip<'v> {
     /// compatibility.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn compatibility(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("compatibility")
     }
@@ -3708,7 +3711,7 @@ impl<'v> MonitorSip<'v> {
     /// debug.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn debug(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("debug")
     }
@@ -3716,7 +3719,7 @@ impl<'v> MonitorSip<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -3724,7 +3727,7 @@ impl<'v> MonitorSip<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -3732,7 +3735,7 @@ impl<'v> MonitorSip<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -3740,7 +3743,7 @@ impl<'v> MonitorSip<'v> {
     /// filter.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn filter(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("filter")
     }
@@ -3748,7 +3751,7 @@ impl<'v> MonitorSip<'v> {
     /// filter-neg.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn filter_neg(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("filter-neg")
     }
@@ -3756,7 +3759,7 @@ impl<'v> MonitorSip<'v> {
     /// headers.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn headers(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("headers")
     }
@@ -3764,7 +3767,7 @@ impl<'v> MonitorSip<'v> {
     /// ignore-down-response.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ignore_down_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-down-response")
     }
@@ -3772,7 +3775,7 @@ impl<'v> MonitorSip<'v> {
     /// interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("interval")
     }
@@ -3780,15 +3783,15 @@ impl<'v> MonitorSip<'v> {
     /// key.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn key_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn key(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("key")
     }
 
     /// mode.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("mode")
     }
@@ -3796,7 +3799,7 @@ impl<'v> MonitorSip<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -3804,7 +3807,7 @@ impl<'v> MonitorSip<'v> {
     /// probe-timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-timeout")
     }
@@ -3812,7 +3815,7 @@ impl<'v> MonitorSip<'v> {
     /// request.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn request(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("request")
     }
@@ -3820,7 +3823,7 @@ impl<'v> MonitorSip<'v> {
     /// timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("timeout")
     }
@@ -3837,7 +3840,7 @@ impl<'v> MonitorSmtp<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -3845,7 +3848,7 @@ impl<'v> MonitorSmtp<'v> {
     /// debug.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn debug(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("debug")
     }
@@ -3853,7 +3856,7 @@ impl<'v> MonitorSmtp<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -3861,7 +3864,7 @@ impl<'v> MonitorSmtp<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -3869,7 +3872,7 @@ impl<'v> MonitorSmtp<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -3877,7 +3880,7 @@ impl<'v> MonitorSmtp<'v> {
     /// domain.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn domain(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("domain")
     }
@@ -3885,7 +3888,7 @@ impl<'v> MonitorSmtp<'v> {
     /// ignore-down-response.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ignore_down_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-down-response")
     }
@@ -3893,7 +3896,7 @@ impl<'v> MonitorSmtp<'v> {
     /// interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("interval")
     }
@@ -3901,7 +3904,7 @@ impl<'v> MonitorSmtp<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -3909,7 +3912,7 @@ impl<'v> MonitorSmtp<'v> {
     /// probe-timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-timeout")
     }
@@ -3917,7 +3920,7 @@ impl<'v> MonitorSmtp<'v> {
     /// timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("timeout")
     }
@@ -3934,7 +3937,7 @@ impl<'v> MonitorSnmp<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -3942,7 +3945,7 @@ impl<'v> MonitorSnmp<'v> {
     /// community.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn community(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("community")
     }
@@ -3950,7 +3953,7 @@ impl<'v> MonitorSnmp<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -3958,7 +3961,7 @@ impl<'v> MonitorSnmp<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -3966,7 +3969,7 @@ impl<'v> MonitorSnmp<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -3974,7 +3977,7 @@ impl<'v> MonitorSnmp<'v> {
     /// ignore-down-response.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ignore_down_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-down-response")
     }
@@ -3982,7 +3985,7 @@ impl<'v> MonitorSnmp<'v> {
     /// interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("interval")
     }
@@ -3990,7 +3993,7 @@ impl<'v> MonitorSnmp<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -3998,7 +4001,7 @@ impl<'v> MonitorSnmp<'v> {
     /// port.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn port(&self) -> Result<Option<i64>, Error> {
         self.0.integer("port")
     }
@@ -4006,7 +4009,7 @@ impl<'v> MonitorSnmp<'v> {
     /// probe-attempts.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_attempts(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-attempts")
     }
@@ -4014,7 +4017,7 @@ impl<'v> MonitorSnmp<'v> {
     /// probe-interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-interval")
     }
@@ -4022,7 +4025,7 @@ impl<'v> MonitorSnmp<'v> {
     /// probe-timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-timeout")
     }
@@ -4030,7 +4033,7 @@ impl<'v> MonitorSnmp<'v> {
     /// timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("timeout")
     }
@@ -4038,7 +4041,7 @@ impl<'v> MonitorSnmp<'v> {
     /// version.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn version(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("version")
     }
@@ -4055,7 +4058,7 @@ impl<'v> MonitorSnmpLink<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -4063,7 +4066,7 @@ impl<'v> MonitorSnmpLink<'v> {
     /// community.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn community(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("community")
     }
@@ -4071,7 +4074,7 @@ impl<'v> MonitorSnmpLink<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -4079,7 +4082,7 @@ impl<'v> MonitorSnmpLink<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -4087,7 +4090,7 @@ impl<'v> MonitorSnmpLink<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -4095,7 +4098,7 @@ impl<'v> MonitorSnmpLink<'v> {
     /// ignore-down-response.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ignore_down_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-down-response")
     }
@@ -4103,7 +4106,7 @@ impl<'v> MonitorSnmpLink<'v> {
     /// interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("interval")
     }
@@ -4111,7 +4114,7 @@ impl<'v> MonitorSnmpLink<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -4119,7 +4122,7 @@ impl<'v> MonitorSnmpLink<'v> {
     /// port.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn port(&self) -> Result<Option<i64>, Error> {
         self.0.integer("port")
     }
@@ -4127,7 +4130,7 @@ impl<'v> MonitorSnmpLink<'v> {
     /// probe-attempts.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_attempts(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-attempts")
     }
@@ -4135,7 +4138,7 @@ impl<'v> MonitorSnmpLink<'v> {
     /// probe-interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-interval")
     }
@@ -4143,7 +4146,7 @@ impl<'v> MonitorSnmpLink<'v> {
     /// probe-timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-timeout")
     }
@@ -4151,7 +4154,7 @@ impl<'v> MonitorSnmpLink<'v> {
     /// timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("timeout")
     }
@@ -4159,7 +4162,7 @@ impl<'v> MonitorSnmpLink<'v> {
     /// version.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn version(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("version")
     }
@@ -4176,7 +4179,7 @@ impl<'v> MonitorSoap<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -4184,7 +4187,7 @@ impl<'v> MonitorSoap<'v> {
     /// debug.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn debug(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("debug")
     }
@@ -4192,7 +4195,7 @@ impl<'v> MonitorSoap<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -4200,7 +4203,7 @@ impl<'v> MonitorSoap<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -4208,7 +4211,7 @@ impl<'v> MonitorSoap<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -4216,7 +4219,7 @@ impl<'v> MonitorSoap<'v> {
     /// expect-fault.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn expect_fault(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("expect-fault")
     }
@@ -4224,7 +4227,7 @@ impl<'v> MonitorSoap<'v> {
     /// ignore-down-response.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ignore_down_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-down-response")
     }
@@ -4232,7 +4235,7 @@ impl<'v> MonitorSoap<'v> {
     /// interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("interval")
     }
@@ -4240,7 +4243,7 @@ impl<'v> MonitorSoap<'v> {
     /// method.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn method(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("method")
     }
@@ -4248,7 +4251,7 @@ impl<'v> MonitorSoap<'v> {
     /// namespace.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn namespace(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("namespace")
     }
@@ -4256,7 +4259,7 @@ impl<'v> MonitorSoap<'v> {
     /// parameter-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn parameter_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("parameter-name")
     }
@@ -4264,7 +4267,7 @@ impl<'v> MonitorSoap<'v> {
     /// parameter-type.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn parameter_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("parameter-type")
     }
@@ -4272,7 +4275,7 @@ impl<'v> MonitorSoap<'v> {
     /// parameter-value.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn parameter_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("parameter-value")
     }
@@ -4280,7 +4283,7 @@ impl<'v> MonitorSoap<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -4288,7 +4291,7 @@ impl<'v> MonitorSoap<'v> {
     /// password.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn password(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("password")
     }
@@ -4296,7 +4299,7 @@ impl<'v> MonitorSoap<'v> {
     /// probe-timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-timeout")
     }
@@ -4304,7 +4307,7 @@ impl<'v> MonitorSoap<'v> {
     /// protocol.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn protocol(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("protocol")
     }
@@ -4312,7 +4315,7 @@ impl<'v> MonitorSoap<'v> {
     /// return-type.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn return_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("return-type")
     }
@@ -4320,7 +4323,7 @@ impl<'v> MonitorSoap<'v> {
     /// return-value.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn return_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("return-value")
     }
@@ -4328,7 +4331,7 @@ impl<'v> MonitorSoap<'v> {
     /// soap-action.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn soap_action(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("soap-action")
     }
@@ -4336,7 +4339,7 @@ impl<'v> MonitorSoap<'v> {
     /// timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("timeout")
     }
@@ -4344,7 +4347,7 @@ impl<'v> MonitorSoap<'v> {
     /// url-path.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn url_path(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("url-path")
     }
@@ -4352,7 +4355,7 @@ impl<'v> MonitorSoap<'v> {
     /// username.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn username(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("username")
     }
@@ -4369,7 +4372,7 @@ impl<'v> MonitorTcp<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -4377,7 +4380,7 @@ impl<'v> MonitorTcp<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -4385,7 +4388,7 @@ impl<'v> MonitorTcp<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -4393,7 +4396,7 @@ impl<'v> MonitorTcp<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -4401,7 +4404,7 @@ impl<'v> MonitorTcp<'v> {
     /// ignore-down-response.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ignore_down_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-down-response")
     }
@@ -4409,7 +4412,7 @@ impl<'v> MonitorTcp<'v> {
     /// interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("interval")
     }
@@ -4417,7 +4420,7 @@ impl<'v> MonitorTcp<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -4425,7 +4428,7 @@ impl<'v> MonitorTcp<'v> {
     /// probe-timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-timeout")
     }
@@ -4433,7 +4436,7 @@ impl<'v> MonitorTcp<'v> {
     /// recv.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn recv(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("recv")
     }
@@ -4441,7 +4444,7 @@ impl<'v> MonitorTcp<'v> {
     /// reverse.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn reverse(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("reverse")
     }
@@ -4449,7 +4452,7 @@ impl<'v> MonitorTcp<'v> {
     /// send.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn send(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("send")
     }
@@ -4457,7 +4460,7 @@ impl<'v> MonitorTcp<'v> {
     /// timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("timeout")
     }
@@ -4465,7 +4468,7 @@ impl<'v> MonitorTcp<'v> {
     /// transparent.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn transparent(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("transparent")
     }
@@ -4482,7 +4485,7 @@ impl<'v> MonitorTcpHalfOpen<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -4490,7 +4493,7 @@ impl<'v> MonitorTcpHalfOpen<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -4498,7 +4501,7 @@ impl<'v> MonitorTcpHalfOpen<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -4506,7 +4509,7 @@ impl<'v> MonitorTcpHalfOpen<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -4514,7 +4517,7 @@ impl<'v> MonitorTcpHalfOpen<'v> {
     /// ignore-down-response.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ignore_down_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-down-response")
     }
@@ -4522,7 +4525,7 @@ impl<'v> MonitorTcpHalfOpen<'v> {
     /// interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("interval")
     }
@@ -4530,7 +4533,7 @@ impl<'v> MonitorTcpHalfOpen<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -4538,7 +4541,7 @@ impl<'v> MonitorTcpHalfOpen<'v> {
     /// probe-attempts.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_attempts(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-attempts")
     }
@@ -4546,7 +4549,7 @@ impl<'v> MonitorTcpHalfOpen<'v> {
     /// probe-interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-interval")
     }
@@ -4554,7 +4557,7 @@ impl<'v> MonitorTcpHalfOpen<'v> {
     /// probe-timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-timeout")
     }
@@ -4562,7 +4565,7 @@ impl<'v> MonitorTcpHalfOpen<'v> {
     /// timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("timeout")
     }
@@ -4570,7 +4573,7 @@ impl<'v> MonitorTcpHalfOpen<'v> {
     /// transparent.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn transparent(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("transparent")
     }
@@ -4587,7 +4590,7 @@ impl<'v> MonitorUdp<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -4595,7 +4598,7 @@ impl<'v> MonitorUdp<'v> {
     /// debug.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn debug(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("debug")
     }
@@ -4603,7 +4606,7 @@ impl<'v> MonitorUdp<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -4611,7 +4614,7 @@ impl<'v> MonitorUdp<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -4619,7 +4622,7 @@ impl<'v> MonitorUdp<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -4627,7 +4630,7 @@ impl<'v> MonitorUdp<'v> {
     /// ignore-down-response.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ignore_down_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-down-response")
     }
@@ -4635,7 +4638,7 @@ impl<'v> MonitorUdp<'v> {
     /// interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("interval")
     }
@@ -4643,7 +4646,7 @@ impl<'v> MonitorUdp<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -4651,7 +4654,7 @@ impl<'v> MonitorUdp<'v> {
     /// probe-attempts.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_attempts(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-attempts")
     }
@@ -4659,7 +4662,7 @@ impl<'v> MonitorUdp<'v> {
     /// probe-interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-interval")
     }
@@ -4667,7 +4670,7 @@ impl<'v> MonitorUdp<'v> {
     /// probe-timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-timeout")
     }
@@ -4675,7 +4678,7 @@ impl<'v> MonitorUdp<'v> {
     /// reverse.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn reverse(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("reverse")
     }
@@ -4683,7 +4686,7 @@ impl<'v> MonitorUdp<'v> {
     /// send.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn send(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("send")
     }
@@ -4691,7 +4694,7 @@ impl<'v> MonitorUdp<'v> {
     /// timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("timeout")
     }
@@ -4699,7 +4702,7 @@ impl<'v> MonitorUdp<'v> {
     /// transparent.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn transparent(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("transparent")
     }
@@ -4716,7 +4719,7 @@ impl<'v> MonitorWap<'v> {
     /// accounting-node.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn accounting_node(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("accounting-node")
     }
@@ -4724,7 +4727,7 @@ impl<'v> MonitorWap<'v> {
     /// accounting-port.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn accounting_port(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("accounting-port")
     }
@@ -4732,7 +4735,7 @@ impl<'v> MonitorWap<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -4740,7 +4743,7 @@ impl<'v> MonitorWap<'v> {
     /// call-id.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn call_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("call-id")
     }
@@ -4748,7 +4751,7 @@ impl<'v> MonitorWap<'v> {
     /// debug.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn debug(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("debug")
     }
@@ -4756,7 +4759,7 @@ impl<'v> MonitorWap<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -4764,7 +4767,7 @@ impl<'v> MonitorWap<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -4772,7 +4775,7 @@ impl<'v> MonitorWap<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -4780,7 +4783,7 @@ impl<'v> MonitorWap<'v> {
     /// framed-address.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn framed_address(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("framed-address")
     }
@@ -4788,7 +4791,7 @@ impl<'v> MonitorWap<'v> {
     /// ignore-down-response.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ignore_down_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-down-response")
     }
@@ -4796,7 +4799,7 @@ impl<'v> MonitorWap<'v> {
     /// interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("interval")
     }
@@ -4804,7 +4807,7 @@ impl<'v> MonitorWap<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -4812,7 +4815,7 @@ impl<'v> MonitorWap<'v> {
     /// probe-timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-timeout")
     }
@@ -4820,7 +4823,7 @@ impl<'v> MonitorWap<'v> {
     /// recv.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn recv(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("recv")
     }
@@ -4828,7 +4831,7 @@ impl<'v> MonitorWap<'v> {
     /// secret.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn secret(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("secret")
     }
@@ -4836,7 +4839,7 @@ impl<'v> MonitorWap<'v> {
     /// send.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn send(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("send")
     }
@@ -4844,7 +4847,7 @@ impl<'v> MonitorWap<'v> {
     /// server-id.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn server_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("server-id")
     }
@@ -4852,7 +4855,7 @@ impl<'v> MonitorWap<'v> {
     /// session-id.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn session_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("session-id")
     }
@@ -4860,7 +4863,7 @@ impl<'v> MonitorWap<'v> {
     /// timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("timeout")
     }
@@ -4877,7 +4880,7 @@ impl<'v> MonitorWmi<'v> {
     /// agent.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn agent(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("agent")
     }
@@ -4885,7 +4888,7 @@ impl<'v> MonitorWmi<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -4893,7 +4896,7 @@ impl<'v> MonitorWmi<'v> {
     /// tm-command.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_command(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-command")
     }
@@ -4901,7 +4904,7 @@ impl<'v> MonitorWmi<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -4909,7 +4912,7 @@ impl<'v> MonitorWmi<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -4917,7 +4920,7 @@ impl<'v> MonitorWmi<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -4925,7 +4928,7 @@ impl<'v> MonitorWmi<'v> {
     /// ignore-down-response.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ignore_down_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-down-response")
     }
@@ -4933,7 +4936,7 @@ impl<'v> MonitorWmi<'v> {
     /// interval.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("interval")
     }
@@ -4941,7 +4944,7 @@ impl<'v> MonitorWmi<'v> {
     /// method.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn method(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("method")
     }
@@ -4949,7 +4952,7 @@ impl<'v> MonitorWmi<'v> {
     /// metrics.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn metrics(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("metrics")
     }
@@ -4957,7 +4960,7 @@ impl<'v> MonitorWmi<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -4965,7 +4968,7 @@ impl<'v> MonitorWmi<'v> {
     /// password.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn password(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("password")
     }
@@ -4973,7 +4976,7 @@ impl<'v> MonitorWmi<'v> {
     /// post.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn post(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("post")
     }
@@ -4981,7 +4984,7 @@ impl<'v> MonitorWmi<'v> {
     /// probe-timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn probe_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("probe-timeout")
     }
@@ -4989,7 +4992,7 @@ impl<'v> MonitorWmi<'v> {
     /// timeout.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("timeout")
     }
@@ -4997,7 +5000,7 @@ impl<'v> MonitorWmi<'v> {
     /// url.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn url(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("url")
     }
@@ -5005,7 +5008,7 @@ impl<'v> MonitorWmi<'v> {
     /// username.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn username(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("username")
     }
@@ -5029,7 +5032,7 @@ impl<'v> Persist<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -5037,15 +5040,15 @@ impl<'v> Persist<'v> {
     /// key.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn key_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn key(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("key")
     }
 
     /// level. Default: `datacenter`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn level(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("level")
     }
@@ -5053,7 +5056,7 @@ impl<'v> Persist<'v> {
     /// max-results. Default: `1000`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn max_results(&self) -> Result<Option<i64>, Error> {
         self.0.integer("max-results")
     }
@@ -5061,7 +5064,7 @@ impl<'v> Persist<'v> {
     /// target-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn target_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("target-name")
     }
@@ -5069,7 +5072,7 @@ impl<'v> Persist<'v> {
     /// target-type. Default: `datacenter`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn target_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("target-type")
     }
@@ -5086,7 +5089,7 @@ impl<'v> PoolA<'v> {
     /// alternate-mode. Default: `round-robin`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn alternate_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("alternate-mode")
     }
@@ -5094,7 +5097,7 @@ impl<'v> PoolA<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -5102,7 +5105,7 @@ impl<'v> PoolA<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -5110,7 +5113,7 @@ impl<'v> PoolA<'v> {
     /// disabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn disabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("disabled")
     }
@@ -5118,7 +5121,7 @@ impl<'v> PoolA<'v> {
     /// dynamic-ratio. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn dynamic_ratio(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("dynamic-ratio")
     }
@@ -5126,7 +5129,7 @@ impl<'v> PoolA<'v> {
     /// enabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn enabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("enabled")
     }
@@ -5134,7 +5137,7 @@ impl<'v> PoolA<'v> {
     /// fallback-ip. Default: `any`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn fallback_ip(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("fallback-ip")
     }
@@ -5142,7 +5145,7 @@ impl<'v> PoolA<'v> {
     /// fallback-mode. Default: `return-to-dns`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn fallback_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("fallback-mode")
     }
@@ -5150,7 +5153,7 @@ impl<'v> PoolA<'v> {
     /// limit-max-bps.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_max_bps(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit-max-bps")
     }
@@ -5158,7 +5161,7 @@ impl<'v> PoolA<'v> {
     /// limit-max-bps-status. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_max_bps_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("limit-max-bps-status")
     }
@@ -5166,7 +5169,7 @@ impl<'v> PoolA<'v> {
     /// limit-max-connections.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_max_connections(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit-max-connections")
     }
@@ -5174,7 +5177,7 @@ impl<'v> PoolA<'v> {
     /// limit-max-connections-status. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_max_connections_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("limit-max-connections-status")
     }
@@ -5182,7 +5185,7 @@ impl<'v> PoolA<'v> {
     /// limit-max-pps.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_max_pps(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit-max-pps")
     }
@@ -5190,7 +5193,7 @@ impl<'v> PoolA<'v> {
     /// limit-max-pps-status. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_max_pps_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("limit-max-pps-status")
     }
@@ -5198,7 +5201,7 @@ impl<'v> PoolA<'v> {
     /// load-balancing-mode. Default: `round-robin`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn load_balancing_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("load-balancing-mode")
     }
@@ -5206,7 +5209,7 @@ impl<'v> PoolA<'v> {
     /// manual-resume. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn manual_resume(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("manual-resume")
     }
@@ -5214,7 +5217,7 @@ impl<'v> PoolA<'v> {
     /// max-answers-returned. Default: `1`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn max_answers_returned(&self) -> Result<Option<i64>, Error> {
         self.0.integer("max-answers-returned")
     }
@@ -5222,7 +5225,7 @@ impl<'v> PoolA<'v> {
     /// monitor.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn monitor(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("monitor")
     }
@@ -5230,7 +5233,7 @@ impl<'v> PoolA<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -5238,7 +5241,7 @@ impl<'v> PoolA<'v> {
     /// qos-hit-ratio. Default: `5`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_hit_ratio(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-hit-ratio")
     }
@@ -5246,7 +5249,7 @@ impl<'v> PoolA<'v> {
     /// qos-hops. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_hops(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-hops")
     }
@@ -5254,7 +5257,7 @@ impl<'v> PoolA<'v> {
     /// qos-kilobytes-second. Default: `3`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_kilobytes_second(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-kilobytes-second")
     }
@@ -5262,7 +5265,7 @@ impl<'v> PoolA<'v> {
     /// qos-lcs. Default: `30`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_lcs(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-lcs")
     }
@@ -5270,7 +5273,7 @@ impl<'v> PoolA<'v> {
     /// qos-packet-rate. Default: `1`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_packet_rate(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-packet-rate")
     }
@@ -5278,7 +5281,7 @@ impl<'v> PoolA<'v> {
     /// qos-rtt. Default: `50`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_rtt(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-rtt")
     }
@@ -5286,7 +5289,7 @@ impl<'v> PoolA<'v> {
     /// qos-topology. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_topology(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-topology")
     }
@@ -5294,7 +5297,7 @@ impl<'v> PoolA<'v> {
     /// qos-vs-capacity. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_vs_capacity(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-vs-capacity")
     }
@@ -5302,7 +5305,7 @@ impl<'v> PoolA<'v> {
     /// qos-vs-score. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_vs_score(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-vs-score")
     }
@@ -5310,7 +5313,7 @@ impl<'v> PoolA<'v> {
     /// ttl. Default: `30`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ttl(&self) -> Result<Option<i64>, Error> {
         self.0.integer("ttl")
     }
@@ -5318,7 +5321,7 @@ impl<'v> PoolA<'v> {
     /// type.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("type")
     }
@@ -5326,25 +5329,65 @@ impl<'v> PoolA<'v> {
     /// verify-member-availability. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn verify_member_availability(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("verify-member-availability")
     }
 
     /// members.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn members(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("members")
+    #[must_use]
+    pub fn members(&self) -> BTreeMap<&'v str, PoolAMembers<'v>> {
+        self.0.parts()
     }
 }
 
 read_kind! {
     /// gtm/pool/a/members.
     ///
-    /// Kind `gtm/pool/a/members`. Access: refer.
-    PoolAMembers, "gtm/pool/a/members", Refer
+    /// Kind `gtm/pool/a/members`. Access: read.
+    PoolAMembers, "gtm/pool/a/members", Read
+}
+
+impl<'v> PoolAMembers<'v> {
+    /// member-order.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn member_order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("member-order")
+    }
+
+    /// ratio. Default: `1`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
+    }
+
+    /// enabled. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// monitor. Default: `default`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn monitor(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("monitor")
+    }
 }
 
 read_kind! {
@@ -5358,7 +5401,7 @@ impl<'v> PoolAaaa<'v> {
     /// alternate-mode. Default: `round-robin`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn alternate_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("alternate-mode")
     }
@@ -5366,7 +5409,7 @@ impl<'v> PoolAaaa<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -5374,7 +5417,7 @@ impl<'v> PoolAaaa<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -5382,7 +5425,7 @@ impl<'v> PoolAaaa<'v> {
     /// disabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn disabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("disabled")
     }
@@ -5390,7 +5433,7 @@ impl<'v> PoolAaaa<'v> {
     /// dynamic-ratio. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn dynamic_ratio(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("dynamic-ratio")
     }
@@ -5398,7 +5441,7 @@ impl<'v> PoolAaaa<'v> {
     /// enabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn enabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("enabled")
     }
@@ -5406,7 +5449,7 @@ impl<'v> PoolAaaa<'v> {
     /// fallback-ip. Default: `any`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn fallback_ip(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("fallback-ip")
     }
@@ -5414,7 +5457,7 @@ impl<'v> PoolAaaa<'v> {
     /// fallback-mode. Default: `return-to-dns`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn fallback_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("fallback-mode")
     }
@@ -5422,7 +5465,7 @@ impl<'v> PoolAaaa<'v> {
     /// limit-max-bps.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_max_bps(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit-max-bps")
     }
@@ -5430,7 +5473,7 @@ impl<'v> PoolAaaa<'v> {
     /// limit-max-bps-status. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_max_bps_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("limit-max-bps-status")
     }
@@ -5438,7 +5481,7 @@ impl<'v> PoolAaaa<'v> {
     /// limit-max-connections.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_max_connections(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit-max-connections")
     }
@@ -5446,7 +5489,7 @@ impl<'v> PoolAaaa<'v> {
     /// limit-max-connections-status. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_max_connections_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("limit-max-connections-status")
     }
@@ -5454,7 +5497,7 @@ impl<'v> PoolAaaa<'v> {
     /// limit-max-pps.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_max_pps(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit-max-pps")
     }
@@ -5462,7 +5505,7 @@ impl<'v> PoolAaaa<'v> {
     /// limit-max-pps-status. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_max_pps_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("limit-max-pps-status")
     }
@@ -5470,7 +5513,7 @@ impl<'v> PoolAaaa<'v> {
     /// load-balancing-mode. Default: `round-robin`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn load_balancing_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("load-balancing-mode")
     }
@@ -5478,7 +5521,7 @@ impl<'v> PoolAaaa<'v> {
     /// manual-resume. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn manual_resume(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("manual-resume")
     }
@@ -5486,7 +5529,7 @@ impl<'v> PoolAaaa<'v> {
     /// max-answers-returned. Default: `1`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn max_answers_returned(&self) -> Result<Option<i64>, Error> {
         self.0.integer("max-answers-returned")
     }
@@ -5494,7 +5537,7 @@ impl<'v> PoolAaaa<'v> {
     /// monitor.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn monitor(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("monitor")
     }
@@ -5502,7 +5545,7 @@ impl<'v> PoolAaaa<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -5510,7 +5553,7 @@ impl<'v> PoolAaaa<'v> {
     /// qos-hit-ratio. Default: `5`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_hit_ratio(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-hit-ratio")
     }
@@ -5518,7 +5561,7 @@ impl<'v> PoolAaaa<'v> {
     /// qos-hops. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_hops(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-hops")
     }
@@ -5526,7 +5569,7 @@ impl<'v> PoolAaaa<'v> {
     /// qos-kilobytes-second. Default: `3`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_kilobytes_second(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-kilobytes-second")
     }
@@ -5534,7 +5577,7 @@ impl<'v> PoolAaaa<'v> {
     /// qos-lcs. Default: `30`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_lcs(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-lcs")
     }
@@ -5542,7 +5585,7 @@ impl<'v> PoolAaaa<'v> {
     /// qos-packet-rate. Default: `1`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_packet_rate(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-packet-rate")
     }
@@ -5550,7 +5593,7 @@ impl<'v> PoolAaaa<'v> {
     /// qos-rtt. Default: `50`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_rtt(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-rtt")
     }
@@ -5558,7 +5601,7 @@ impl<'v> PoolAaaa<'v> {
     /// qos-topology. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_topology(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-topology")
     }
@@ -5566,7 +5609,7 @@ impl<'v> PoolAaaa<'v> {
     /// qos-vs-capacity. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_vs_capacity(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-vs-capacity")
     }
@@ -5574,7 +5617,7 @@ impl<'v> PoolAaaa<'v> {
     /// qos-vs-score. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_vs_score(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-vs-score")
     }
@@ -5582,7 +5625,7 @@ impl<'v> PoolAaaa<'v> {
     /// ttl. Default: `30`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ttl(&self) -> Result<Option<i64>, Error> {
         self.0.integer("ttl")
     }
@@ -5590,7 +5633,7 @@ impl<'v> PoolAaaa<'v> {
     /// type.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("type")
     }
@@ -5598,25 +5641,65 @@ impl<'v> PoolAaaa<'v> {
     /// verify-member-availability. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn verify_member_availability(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("verify-member-availability")
     }
 
     /// members.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn members(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("members")
+    #[must_use]
+    pub fn members(&self) -> BTreeMap<&'v str, PoolAaaaMembers<'v>> {
+        self.0.parts()
     }
 }
 
 read_kind! {
     /// gtm/pool/aaaa/members.
     ///
-    /// Kind `gtm/pool/aaaa/members`. Access: refer.
-    PoolAaaaMembers, "gtm/pool/aaaa/members", Refer
+    /// Kind `gtm/pool/aaaa/members`. Access: read.
+    PoolAaaaMembers, "gtm/pool/aaaa/members", Read
+}
+
+impl<'v> PoolAaaaMembers<'v> {
+    /// member-order.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn member_order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("member-order")
+    }
+
+    /// ratio. Default: `1`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
+    }
+
+    /// enabled. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// monitor. Default: `default`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn monitor(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("monitor")
+    }
 }
 
 read_kind! {
@@ -5630,7 +5713,7 @@ impl<'v> PoolCname<'v> {
     /// alternate-mode. Default: `round-robin`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn alternate_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("alternate-mode")
     }
@@ -5638,7 +5721,7 @@ impl<'v> PoolCname<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -5646,7 +5729,7 @@ impl<'v> PoolCname<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -5654,7 +5737,7 @@ impl<'v> PoolCname<'v> {
     /// disabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn disabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("disabled")
     }
@@ -5662,7 +5745,7 @@ impl<'v> PoolCname<'v> {
     /// dynamic-ratio. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn dynamic_ratio(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("dynamic-ratio")
     }
@@ -5670,7 +5753,7 @@ impl<'v> PoolCname<'v> {
     /// enabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn enabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("enabled")
     }
@@ -5678,7 +5761,7 @@ impl<'v> PoolCname<'v> {
     /// fallback-mode. Default: `return-to-dns`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn fallback_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("fallback-mode")
     }
@@ -5686,7 +5769,7 @@ impl<'v> PoolCname<'v> {
     /// load-balancing-mode. Default: `round-robin`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn load_balancing_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("load-balancing-mode")
     }
@@ -5694,7 +5777,7 @@ impl<'v> PoolCname<'v> {
     /// manual-resume. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn manual_resume(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("manual-resume")
     }
@@ -5702,7 +5785,7 @@ impl<'v> PoolCname<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -5710,7 +5793,7 @@ impl<'v> PoolCname<'v> {
     /// qos-hit-ratio. Default: `5`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_hit_ratio(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-hit-ratio")
     }
@@ -5718,7 +5801,7 @@ impl<'v> PoolCname<'v> {
     /// qos-hops. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_hops(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-hops")
     }
@@ -5726,7 +5809,7 @@ impl<'v> PoolCname<'v> {
     /// qos-kilobytes-second. Default: `3`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_kilobytes_second(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-kilobytes-second")
     }
@@ -5734,7 +5817,7 @@ impl<'v> PoolCname<'v> {
     /// qos-lcs. Default: `30`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_lcs(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-lcs")
     }
@@ -5742,7 +5825,7 @@ impl<'v> PoolCname<'v> {
     /// qos-packet-rate. Default: `1`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_packet_rate(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-packet-rate")
     }
@@ -5750,7 +5833,7 @@ impl<'v> PoolCname<'v> {
     /// qos-rtt. Default: `50`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_rtt(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-rtt")
     }
@@ -5758,7 +5841,7 @@ impl<'v> PoolCname<'v> {
     /// qos-topology. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_topology(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-topology")
     }
@@ -5766,7 +5849,7 @@ impl<'v> PoolCname<'v> {
     /// qos-vs-capacity. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_vs_capacity(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-vs-capacity")
     }
@@ -5774,7 +5857,7 @@ impl<'v> PoolCname<'v> {
     /// qos-vs-score. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_vs_score(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-vs-score")
     }
@@ -5782,7 +5865,7 @@ impl<'v> PoolCname<'v> {
     /// ttl. Default: `30`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ttl(&self) -> Result<Option<i64>, Error> {
         self.0.integer("ttl")
     }
@@ -5790,7 +5873,7 @@ impl<'v> PoolCname<'v> {
     /// type.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("type")
     }
@@ -5798,39 +5881,113 @@ impl<'v> PoolCname<'v> {
     /// verify-member-availability. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn verify_member_availability(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("verify-member-availability")
     }
 
     /// members.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn members(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("members")
+    #[must_use]
+    pub fn members(&self) -> BTreeMap<&'v str, PoolCnameMembers<'v>> {
+        self.0.parts()
     }
 }
 
 read_kind! {
     /// gtm/pool/cname/members.
     ///
-    /// Kind `gtm/pool/cname/members`. Access: refer.
-    PoolCnameMembers, "gtm/pool/cname/members", Refer
+    /// Kind `gtm/pool/cname/members`. Access: read.
+    PoolCnameMembers, "gtm/pool/cname/members", Read
+}
+
+impl<'v> PoolCnameMembers<'v> {
+    /// member-order.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn member_order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("member-order")
+    }
+
+    /// ratio. Default: `1`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
+    }
+
+    /// enabled. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
 }
 
 read_kind! {
     /// gtm/pool/https.
     ///
-    /// Kind `gtm/pool/https`. Access: refer.
-    PoolHttps, "gtm/pool/https", Refer
+    /// Kind `gtm/pool/https`. Access: read.
+    PoolHttps, "gtm/pool/https", Read
+}
+
+impl<'v> PoolHttps<'v> {
+    /// members.
+    #[must_use]
+    pub fn members(&self) -> BTreeMap<&'v str, PoolHttpsMembers<'v>> {
+        self.0.parts()
+    }
 }
 
 read_kind! {
     /// gtm/pool/https/members.
     ///
-    /// Kind `gtm/pool/https/members`. Access: refer.
-    PoolHttpsMembers, "gtm/pool/https/members", Refer
+    /// Kind `gtm/pool/https/members`. Access: read.
+    PoolHttpsMembers, "gtm/pool/https/members", Read
+}
+
+impl<'v> PoolHttpsMembers<'v> {
+    /// member-order.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn member_order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("member-order")
+    }
+
+    /// ratio. Default: `1`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
+    }
+
+    /// enabled. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
 }
 
 read_kind! {
@@ -5844,7 +6001,7 @@ impl<'v> PoolMx<'v> {
     /// alternate-mode. Default: `round-robin`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn alternate_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("alternate-mode")
     }
@@ -5852,7 +6009,7 @@ impl<'v> PoolMx<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -5860,7 +6017,7 @@ impl<'v> PoolMx<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -5868,7 +6025,7 @@ impl<'v> PoolMx<'v> {
     /// disabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn disabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("disabled")
     }
@@ -5876,7 +6033,7 @@ impl<'v> PoolMx<'v> {
     /// dynamic-ratio. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn dynamic_ratio(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("dynamic-ratio")
     }
@@ -5884,7 +6041,7 @@ impl<'v> PoolMx<'v> {
     /// enabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn enabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("enabled")
     }
@@ -5892,7 +6049,7 @@ impl<'v> PoolMx<'v> {
     /// fallback-mode. Default: `return-to-dns`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn fallback_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("fallback-mode")
     }
@@ -5900,7 +6057,7 @@ impl<'v> PoolMx<'v> {
     /// load-balancing-mode. Default: `round-robin`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn load_balancing_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("load-balancing-mode")
     }
@@ -5908,7 +6065,7 @@ impl<'v> PoolMx<'v> {
     /// manual-resume. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn manual_resume(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("manual-resume")
     }
@@ -5916,7 +6073,7 @@ impl<'v> PoolMx<'v> {
     /// max-answers-returned. Default: `1`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn max_answers_returned(&self) -> Result<Option<i64>, Error> {
         self.0.integer("max-answers-returned")
     }
@@ -5924,7 +6081,7 @@ impl<'v> PoolMx<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -5932,7 +6089,7 @@ impl<'v> PoolMx<'v> {
     /// qos-hit-ratio. Default: `5`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_hit_ratio(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-hit-ratio")
     }
@@ -5940,7 +6097,7 @@ impl<'v> PoolMx<'v> {
     /// qos-hops. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_hops(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-hops")
     }
@@ -5948,7 +6105,7 @@ impl<'v> PoolMx<'v> {
     /// qos-kilobytes-second. Default: `3`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_kilobytes_second(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-kilobytes-second")
     }
@@ -5956,7 +6113,7 @@ impl<'v> PoolMx<'v> {
     /// qos-lcs. Default: `30`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_lcs(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-lcs")
     }
@@ -5964,7 +6121,7 @@ impl<'v> PoolMx<'v> {
     /// qos-packet-rate. Default: `1`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_packet_rate(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-packet-rate")
     }
@@ -5972,7 +6129,7 @@ impl<'v> PoolMx<'v> {
     /// qos-rtt. Default: `50`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_rtt(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-rtt")
     }
@@ -5980,7 +6137,7 @@ impl<'v> PoolMx<'v> {
     /// qos-topology. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_topology(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-topology")
     }
@@ -5988,7 +6145,7 @@ impl<'v> PoolMx<'v> {
     /// qos-vs-capacity. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_vs_capacity(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-vs-capacity")
     }
@@ -5996,7 +6153,7 @@ impl<'v> PoolMx<'v> {
     /// qos-vs-score. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_vs_score(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-vs-score")
     }
@@ -6004,7 +6161,7 @@ impl<'v> PoolMx<'v> {
     /// ttl. Default: `30`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ttl(&self) -> Result<Option<i64>, Error> {
         self.0.integer("ttl")
     }
@@ -6012,7 +6169,7 @@ impl<'v> PoolMx<'v> {
     /// type.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("type")
     }
@@ -6020,25 +6177,57 @@ impl<'v> PoolMx<'v> {
     /// verify-member-availability. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn verify_member_availability(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("verify-member-availability")
     }
 
     /// members.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn members(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("members")
+    #[must_use]
+    pub fn members(&self) -> BTreeMap<&'v str, PoolMxMembers<'v>> {
+        self.0.parts()
     }
 }
 
 read_kind! {
     /// gtm/pool/mx/members.
     ///
-    /// Kind `gtm/pool/mx/members`. Access: refer.
-    PoolMxMembers, "gtm/pool/mx/members", Refer
+    /// Kind `gtm/pool/mx/members`. Access: read.
+    PoolMxMembers, "gtm/pool/mx/members", Read
+}
+
+impl<'v> PoolMxMembers<'v> {
+    /// member-order.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn member_order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("member-order")
+    }
+
+    /// ratio. Default: `1`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
+    }
+
+    /// enabled. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
 }
 
 read_kind! {
@@ -6052,7 +6241,7 @@ impl<'v> PoolNaptr<'v> {
     /// alternate-mode. Default: `round-robin`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn alternate_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("alternate-mode")
     }
@@ -6060,7 +6249,7 @@ impl<'v> PoolNaptr<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -6068,7 +6257,7 @@ impl<'v> PoolNaptr<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -6076,7 +6265,7 @@ impl<'v> PoolNaptr<'v> {
     /// disabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn disabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("disabled")
     }
@@ -6084,7 +6273,7 @@ impl<'v> PoolNaptr<'v> {
     /// dynamic-ratio. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn dynamic_ratio(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("dynamic-ratio")
     }
@@ -6092,7 +6281,7 @@ impl<'v> PoolNaptr<'v> {
     /// enabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn enabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("enabled")
     }
@@ -6100,7 +6289,7 @@ impl<'v> PoolNaptr<'v> {
     /// fallback-mode. Default: `return-to-dns`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn fallback_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("fallback-mode")
     }
@@ -6108,7 +6297,7 @@ impl<'v> PoolNaptr<'v> {
     /// load-balancing-mode. Default: `round-robin`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn load_balancing_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("load-balancing-mode")
     }
@@ -6116,7 +6305,7 @@ impl<'v> PoolNaptr<'v> {
     /// manual-resume. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn manual_resume(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("manual-resume")
     }
@@ -6124,7 +6313,7 @@ impl<'v> PoolNaptr<'v> {
     /// max-answers-returned. Default: `1`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn max_answers_returned(&self) -> Result<Option<i64>, Error> {
         self.0.integer("max-answers-returned")
     }
@@ -6132,7 +6321,7 @@ impl<'v> PoolNaptr<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -6140,7 +6329,7 @@ impl<'v> PoolNaptr<'v> {
     /// qos-hit-ratio. Default: `5`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_hit_ratio(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-hit-ratio")
     }
@@ -6148,7 +6337,7 @@ impl<'v> PoolNaptr<'v> {
     /// qos-hops. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_hops(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-hops")
     }
@@ -6156,7 +6345,7 @@ impl<'v> PoolNaptr<'v> {
     /// qos-kilobytes-second. Default: `3`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_kilobytes_second(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-kilobytes-second")
     }
@@ -6164,7 +6353,7 @@ impl<'v> PoolNaptr<'v> {
     /// qos-lcs. Default: `30`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_lcs(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-lcs")
     }
@@ -6172,7 +6361,7 @@ impl<'v> PoolNaptr<'v> {
     /// qos-packet-rate. Default: `1`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_packet_rate(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-packet-rate")
     }
@@ -6180,7 +6369,7 @@ impl<'v> PoolNaptr<'v> {
     /// qos-rtt. Default: `50`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_rtt(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-rtt")
     }
@@ -6188,7 +6377,7 @@ impl<'v> PoolNaptr<'v> {
     /// qos-topology. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_topology(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-topology")
     }
@@ -6196,7 +6385,7 @@ impl<'v> PoolNaptr<'v> {
     /// qos-vs-capacity. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_vs_capacity(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-vs-capacity")
     }
@@ -6204,7 +6393,7 @@ impl<'v> PoolNaptr<'v> {
     /// qos-vs-score. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_vs_score(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-vs-score")
     }
@@ -6212,7 +6401,7 @@ impl<'v> PoolNaptr<'v> {
     /// ttl. Default: `30`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ttl(&self) -> Result<Option<i64>, Error> {
         self.0.integer("ttl")
     }
@@ -6220,7 +6409,7 @@ impl<'v> PoolNaptr<'v> {
     /// type.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("type")
     }
@@ -6228,25 +6417,57 @@ impl<'v> PoolNaptr<'v> {
     /// verify-member-availability. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn verify_member_availability(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("verify-member-availability")
     }
 
     /// members.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn members(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("members")
+    #[must_use]
+    pub fn members(&self) -> BTreeMap<&'v str, PoolNaptrMembers<'v>> {
+        self.0.parts()
     }
 }
 
 read_kind! {
     /// gtm/pool/naptr/members.
     ///
-    /// Kind `gtm/pool/naptr/members`. Access: refer.
-    PoolNaptrMembers, "gtm/pool/naptr/members", Refer
+    /// Kind `gtm/pool/naptr/members`. Access: read.
+    PoolNaptrMembers, "gtm/pool/naptr/members", Read
+}
+
+impl<'v> PoolNaptrMembers<'v> {
+    /// member-order.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn member_order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("member-order")
+    }
+
+    /// ratio. Default: `1`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
+    }
+
+    /// enabled. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
 }
 
 read_kind! {
@@ -6260,7 +6481,7 @@ impl<'v> PoolSrv<'v> {
     /// alternate-mode. Default: `round-robin`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn alternate_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("alternate-mode")
     }
@@ -6268,7 +6489,7 @@ impl<'v> PoolSrv<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -6276,7 +6497,7 @@ impl<'v> PoolSrv<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -6284,7 +6505,7 @@ impl<'v> PoolSrv<'v> {
     /// disabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn disabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("disabled")
     }
@@ -6292,7 +6513,7 @@ impl<'v> PoolSrv<'v> {
     /// dynamic-ratio. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn dynamic_ratio(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("dynamic-ratio")
     }
@@ -6300,7 +6521,7 @@ impl<'v> PoolSrv<'v> {
     /// enabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn enabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("enabled")
     }
@@ -6308,7 +6529,7 @@ impl<'v> PoolSrv<'v> {
     /// fallback-mode. Default: `return-to-dns`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn fallback_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("fallback-mode")
     }
@@ -6316,7 +6537,7 @@ impl<'v> PoolSrv<'v> {
     /// load-balancing-mode. Default: `round-robin`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn load_balancing_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("load-balancing-mode")
     }
@@ -6324,7 +6545,7 @@ impl<'v> PoolSrv<'v> {
     /// manual-resume. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn manual_resume(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("manual-resume")
     }
@@ -6332,7 +6553,7 @@ impl<'v> PoolSrv<'v> {
     /// max-answers-returned. Default: `1`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn max_answers_returned(&self) -> Result<Option<i64>, Error> {
         self.0.integer("max-answers-returned")
     }
@@ -6340,7 +6561,7 @@ impl<'v> PoolSrv<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -6348,7 +6569,7 @@ impl<'v> PoolSrv<'v> {
     /// qos-hit-ratio. Default: `5`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_hit_ratio(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-hit-ratio")
     }
@@ -6356,7 +6577,7 @@ impl<'v> PoolSrv<'v> {
     /// qos-hops. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_hops(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-hops")
     }
@@ -6364,7 +6585,7 @@ impl<'v> PoolSrv<'v> {
     /// qos-kilobytes-second. Default: `3`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_kilobytes_second(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-kilobytes-second")
     }
@@ -6372,7 +6593,7 @@ impl<'v> PoolSrv<'v> {
     /// qos-lcs. Default: `30`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_lcs(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-lcs")
     }
@@ -6380,7 +6601,7 @@ impl<'v> PoolSrv<'v> {
     /// qos-packet-rate. Default: `1`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_packet_rate(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-packet-rate")
     }
@@ -6388,7 +6609,7 @@ impl<'v> PoolSrv<'v> {
     /// qos-rtt. Default: `50`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_rtt(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-rtt")
     }
@@ -6396,7 +6617,7 @@ impl<'v> PoolSrv<'v> {
     /// qos-topology. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_topology(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-topology")
     }
@@ -6404,7 +6625,7 @@ impl<'v> PoolSrv<'v> {
     /// qos-vs-capacity. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_vs_capacity(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-vs-capacity")
     }
@@ -6412,7 +6633,7 @@ impl<'v> PoolSrv<'v> {
     /// qos-vs-score. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn qos_vs_score(&self) -> Result<Option<i64>, Error> {
         self.0.integer("qos-vs-score")
     }
@@ -6420,7 +6641,7 @@ impl<'v> PoolSrv<'v> {
     /// ttl. Default: `30`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ttl(&self) -> Result<Option<i64>, Error> {
         self.0.integer("ttl")
     }
@@ -6428,7 +6649,7 @@ impl<'v> PoolSrv<'v> {
     /// type.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("type")
     }
@@ -6436,39 +6657,113 @@ impl<'v> PoolSrv<'v> {
     /// verify-member-availability. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn verify_member_availability(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("verify-member-availability")
     }
 
     /// members.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn members(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("members")
+    #[must_use]
+    pub fn members(&self) -> BTreeMap<&'v str, PoolSrvMembers<'v>> {
+        self.0.parts()
     }
 }
 
 read_kind! {
     /// gtm/pool/srv/members.
     ///
-    /// Kind `gtm/pool/srv/members`. Access: refer.
-    PoolSrvMembers, "gtm/pool/srv/members", Refer
+    /// Kind `gtm/pool/srv/members`. Access: read.
+    PoolSrvMembers, "gtm/pool/srv/members", Read
+}
+
+impl<'v> PoolSrvMembers<'v> {
+    /// member-order.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn member_order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("member-order")
+    }
+
+    /// ratio. Default: `1`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
+    }
+
+    /// enabled. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
 }
 
 read_kind! {
     /// gtm/pool/svcb.
     ///
-    /// Kind `gtm/pool/svcb`. Access: refer.
-    PoolSvcb, "gtm/pool/svcb", Refer
+    /// Kind `gtm/pool/svcb`. Access: read.
+    PoolSvcb, "gtm/pool/svcb", Read
+}
+
+impl<'v> PoolSvcb<'v> {
+    /// members.
+    #[must_use]
+    pub fn members(&self) -> BTreeMap<&'v str, PoolSvcbMembers<'v>> {
+        self.0.parts()
+    }
 }
 
 read_kind! {
     /// gtm/pool/svcb/members.
     ///
-    /// Kind `gtm/pool/svcb/members`. Access: refer.
-    PoolSvcbMembers, "gtm/pool/svcb/members", Refer
+    /// Kind `gtm/pool/svcb/members`. Access: read.
+    PoolSvcbMembers, "gtm/pool/svcb/members", Read
+}
+
+impl<'v> PoolSvcbMembers<'v> {
+    /// member-order.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn member_order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("member-order")
+    }
+
+    /// ratio. Default: `1`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
+    }
+
+    /// enabled. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
 }
 
 read_kind! {
@@ -6482,7 +6777,7 @@ impl<'v> ProberPool<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -6490,7 +6785,7 @@ impl<'v> ProberPool<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -6498,7 +6793,7 @@ impl<'v> ProberPool<'v> {
     /// disabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn disabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("disabled")
     }
@@ -6506,7 +6801,7 @@ impl<'v> ProberPool<'v> {
     /// enabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn enabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("enabled")
     }
@@ -6514,7 +6809,7 @@ impl<'v> ProberPool<'v> {
     /// load-balancing-mode. Default: `global-availability`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn load_balancing_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("load-balancing-mode")
     }
@@ -6522,7 +6817,7 @@ impl<'v> ProberPool<'v> {
     /// members.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn members(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("members")
     }
@@ -6539,7 +6834,7 @@ impl<'v> ProberPoolMembers<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -6547,7 +6842,7 @@ impl<'v> ProberPoolMembers<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -6555,7 +6850,7 @@ impl<'v> ProberPoolMembers<'v> {
     /// disabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn disabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("disabled")
     }
@@ -6563,7 +6858,7 @@ impl<'v> ProberPoolMembers<'v> {
     /// enabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn enabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("enabled")
     }
@@ -6571,7 +6866,7 @@ impl<'v> ProberPoolMembers<'v> {
     /// order.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order(&self) -> Result<Option<i64>, Error> {
         self.0.integer("order")
     }
@@ -6588,7 +6883,7 @@ impl<'v> Region<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -6596,7 +6891,7 @@ impl<'v> Region<'v> {
     /// db-type. Default: `user`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn db_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("db-type")
     }
@@ -6604,7 +6899,7 @@ impl<'v> Region<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -6621,7 +6916,7 @@ impl<'v> Rule<'v> {
     /// Definition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn definition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("code")
     }
@@ -6629,7 +6924,7 @@ impl<'v> Rule<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -6637,7 +6932,7 @@ impl<'v> Rule<'v> {
     /// check.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn check(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("check")
     }
@@ -6645,7 +6940,7 @@ impl<'v> Rule<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -6653,15 +6948,15 @@ impl<'v> Rule<'v> {
     /// when.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn when(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("when")
     }
 }
 
 edit_kind! {
-    /// The changes to one `gtm/rule` in a transaction. A \`set_\` method sets a field,
-    /// and a \`clear_\` method clears it.
+    /// The changes to one `gtm/rule` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
     RuleEdit, "gtm/rule"
 }
 
@@ -6748,7 +7043,7 @@ impl<'v> Server<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -6756,7 +7051,7 @@ impl<'v> Server<'v> {
     /// datacenter.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn datacenter(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("datacenter")
     }
@@ -6764,7 +7059,7 @@ impl<'v> Server<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -6772,7 +7067,7 @@ impl<'v> Server<'v> {
     /// disabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn disabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("disabled")
     }
@@ -6780,7 +7075,7 @@ impl<'v> Server<'v> {
     /// enabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn enabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("enabled")
     }
@@ -6788,7 +7083,7 @@ impl<'v> Server<'v> {
     /// expose-route-domains. Default: `no`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn expose_route_domains(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("expose-route-domains")
     }
@@ -6796,7 +7091,7 @@ impl<'v> Server<'v> {
     /// iq-allow-path. Default: `yes`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn iq_allow_path(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("iq-allow-path")
     }
@@ -6804,7 +7099,7 @@ impl<'v> Server<'v> {
     /// iq-allow-service-check. Default: `yes`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn iq_allow_service_check(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("iq-allow-service-check")
     }
@@ -6812,7 +7107,7 @@ impl<'v> Server<'v> {
     /// iq-allow-snmp. Default: `yes`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn iq_allow_snmp(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("iq-allow-snmp")
     }
@@ -6820,7 +7115,7 @@ impl<'v> Server<'v> {
     /// limit-cpu-usage.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_cpu_usage(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit-cpu-usage")
     }
@@ -6828,7 +7123,7 @@ impl<'v> Server<'v> {
     /// limit-cpu-usage-status. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_cpu_usage_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("limit-cpu-usage-status")
     }
@@ -6836,7 +7131,7 @@ impl<'v> Server<'v> {
     /// limit-max-bps.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_max_bps(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit-max-bps")
     }
@@ -6844,7 +7139,7 @@ impl<'v> Server<'v> {
     /// limit-max-bps-status. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_max_bps_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("limit-max-bps-status")
     }
@@ -6852,7 +7147,7 @@ impl<'v> Server<'v> {
     /// limit-max-connections.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_max_connections(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit-max-connections")
     }
@@ -6860,7 +7155,7 @@ impl<'v> Server<'v> {
     /// limit-max-connections-status. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_max_connections_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("limit-max-connections-status")
     }
@@ -6868,7 +7163,7 @@ impl<'v> Server<'v> {
     /// limit-max-pps.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_max_pps(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit-max-pps")
     }
@@ -6876,7 +7171,7 @@ impl<'v> Server<'v> {
     /// limit-max-pps-status. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_max_pps_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("limit-max-pps-status")
     }
@@ -6884,7 +7179,7 @@ impl<'v> Server<'v> {
     /// limit-mem-avail.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_mem_avail(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit-mem-avail")
     }
@@ -6892,7 +7187,7 @@ impl<'v> Server<'v> {
     /// limit-mem-avail-status. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_mem_avail_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("limit-mem-avail-status")
     }
@@ -6900,7 +7195,7 @@ impl<'v> Server<'v> {
     /// link-discovery. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn link_discovery(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("link-discovery")
     }
@@ -6908,7 +7203,7 @@ impl<'v> Server<'v> {
     /// monitor.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn monitor(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("monitor")
     }
@@ -6916,7 +7211,7 @@ impl<'v> Server<'v> {
     /// prober-fallback. Default: `inherit`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn prober_fallback(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("prober-fallback")
     }
@@ -6924,7 +7219,7 @@ impl<'v> Server<'v> {
     /// prober-pool.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn prober_pool(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("prober-pool")
     }
@@ -6932,7 +7227,7 @@ impl<'v> Server<'v> {
     /// prober-preference. Default: `inherit`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn prober_preference(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("prober-preference")
     }
@@ -6940,7 +7235,7 @@ impl<'v> Server<'v> {
     /// product. Default: `single-bigip`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn product(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("product")
     }
@@ -6948,33 +7243,47 @@ impl<'v> Server<'v> {
     /// virtual-server-discovery. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn virtual_server_discovery(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("virtual-server-discovery")
     }
 
     /// devices.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn devices(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("devices")
+    #[must_use]
+    pub fn devices(&self) -> BTreeMap<&'v str, ServerDevices<'v>> {
+        self.0.parts()
     }
 
     /// virtual-servers.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn virtual_servers(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("virtual-servers")
+    #[must_use]
+    pub fn virtual_servers(&self) -> BTreeMap<&'v str, ServerVirtualServers<'v>> {
+        self.0.parts()
     }
 }
 
 read_kind! {
     /// gtm/server/devices.
     ///
-    /// Kind `gtm/server/devices`. Access: refer.
-    ServerDevices, "gtm/server/devices", Refer
+    /// Kind `gtm/server/devices`. Access: read.
+    ServerDevices, "gtm/server/devices", Read
+}
+
+impl<'v> ServerDevices<'v> {
+    /// addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("addresses")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
 }
 
 read_kind! {
@@ -6988,7 +7297,7 @@ impl<'v> ServerVirtualServers<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -6996,7 +7305,7 @@ impl<'v> ServerVirtualServers<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -7004,7 +7313,7 @@ impl<'v> ServerVirtualServers<'v> {
     /// destination.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("destination")
     }
@@ -7012,7 +7321,7 @@ impl<'v> ServerVirtualServers<'v> {
     /// disabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn disabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("disabled")
     }
@@ -7020,7 +7329,7 @@ impl<'v> ServerVirtualServers<'v> {
     /// enabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn enabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("enabled")
     }
@@ -7028,7 +7337,7 @@ impl<'v> ServerVirtualServers<'v> {
     /// explicit-link-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn explicit_link_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("explicit-link-name")
     }
@@ -7036,7 +7345,7 @@ impl<'v> ServerVirtualServers<'v> {
     /// limit-max-bps.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_max_bps(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit-max-bps")
     }
@@ -7044,7 +7353,7 @@ impl<'v> ServerVirtualServers<'v> {
     /// limit-max-bps-status. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_max_bps_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("limit-max-bps-status")
     }
@@ -7052,7 +7361,7 @@ impl<'v> ServerVirtualServers<'v> {
     /// limit-max-connections.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_max_connections(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit-max-connections")
     }
@@ -7060,7 +7369,7 @@ impl<'v> ServerVirtualServers<'v> {
     /// limit-max-connections-status. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_max_connections_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("limit-max-connections-status")
     }
@@ -7068,7 +7377,7 @@ impl<'v> ServerVirtualServers<'v> {
     /// limit-max-pps.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_max_pps(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit-max-pps")
     }
@@ -7076,7 +7385,7 @@ impl<'v> ServerVirtualServers<'v> {
     /// limit-max-pps-status. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit_max_pps_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("limit-max-pps-status")
     }
@@ -7084,7 +7393,7 @@ impl<'v> ServerVirtualServers<'v> {
     /// ltm-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ltm_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ltm-name")
     }
@@ -7092,7 +7401,7 @@ impl<'v> ServerVirtualServers<'v> {
     /// monitor.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn monitor(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("monitor")
     }
@@ -7100,7 +7409,7 @@ impl<'v> ServerVirtualServers<'v> {
     /// translation-address.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn translation_address(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("translation-address")
     }
@@ -7108,7 +7417,7 @@ impl<'v> ServerVirtualServers<'v> {
     /// translation-port. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn translation_port(&self) -> Result<Option<i64>, Error> {
         self.0.integer("translation-port")
     }
@@ -7125,7 +7434,7 @@ impl<'v> Topology<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -7133,7 +7442,7 @@ impl<'v> Topology<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -7141,7 +7450,7 @@ impl<'v> Topology<'v> {
     /// order. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order(&self) -> Result<Option<i64>, Error> {
         self.0.integer("order")
     }
@@ -7149,7 +7458,7 @@ impl<'v> Topology<'v> {
     /// score. Default: `1`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn score(&self) -> Result<Option<i64>, Error> {
         self.0.integer("score")
     }
@@ -7173,7 +7482,7 @@ impl<'v> WideipA<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -7181,7 +7490,7 @@ impl<'v> WideipA<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -7189,7 +7498,7 @@ impl<'v> WideipA<'v> {
     /// disabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn disabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("disabled")
     }
@@ -7197,7 +7506,7 @@ impl<'v> WideipA<'v> {
     /// enabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn enabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("enabled")
     }
@@ -7205,7 +7514,7 @@ impl<'v> WideipA<'v> {
     /// failure-rcode. Default: `noerror`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn failure_rcode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("failure-rcode")
     }
@@ -7213,7 +7522,7 @@ impl<'v> WideipA<'v> {
     /// failure-rcode-response. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn failure_rcode_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("failure-rcode-response")
     }
@@ -7221,7 +7530,7 @@ impl<'v> WideipA<'v> {
     /// failure-rcode-ttl. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn failure_rcode_ttl(&self) -> Result<Option<i64>, Error> {
         self.0.integer("failure-rcode-ttl")
     }
@@ -7229,7 +7538,7 @@ impl<'v> WideipA<'v> {
     /// last-resort-pool.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_resort_pool(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-resort-pool")
     }
@@ -7237,7 +7546,7 @@ impl<'v> WideipA<'v> {
     /// load-balancing-decision-log-verbosity. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn load_balancing_decision_log_verbosity(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("load-balancing-decision-log-verbosity")
     }
@@ -7245,7 +7554,7 @@ impl<'v> WideipA<'v> {
     /// minimal-response. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn minimal_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("minimal-response")
     }
@@ -7253,7 +7562,7 @@ impl<'v> WideipA<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -7261,7 +7570,7 @@ impl<'v> WideipA<'v> {
     /// persist-cidr-ipv4. Default: `32`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn persist_cidr_ipv4(&self) -> Result<Option<i64>, Error> {
         self.0.integer("persist-cidr-ipv4")
     }
@@ -7269,7 +7578,7 @@ impl<'v> WideipA<'v> {
     /// persist-cidr-ipv6. Default: `128`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn persist_cidr_ipv6(&self) -> Result<Option<i64>, Error> {
         self.0.integer("persist-cidr-ipv6")
     }
@@ -7277,7 +7586,7 @@ impl<'v> WideipA<'v> {
     /// persistence. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn persistence(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("persistence")
     }
@@ -7285,7 +7594,7 @@ impl<'v> WideipA<'v> {
     /// pool-lb-mode. Default: `round-robin`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn pool_lb_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("pool-lb-mode")
     }
@@ -7293,7 +7602,7 @@ impl<'v> WideipA<'v> {
     /// ttl-persistence. Default: `3600`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ttl_persistence(&self) -> Result<Option<i64>, Error> {
         self.0.integer("ttl-persistence")
     }
@@ -7301,7 +7610,7 @@ impl<'v> WideipA<'v> {
     /// type.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("type")
     }
@@ -7309,7 +7618,7 @@ impl<'v> WideipA<'v> {
     /// undefined.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn undefined(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("undefined")
     }
@@ -7317,9 +7626,40 @@ impl<'v> WideipA<'v> {
     /// rules.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn rules(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
-        self.0.names("rules")
+    /// The source does not give it, or the load did not read it.
+    pub fn rules(&self) -> Result<Links<'v, Rule<'v>>, Error> {
+        self.0.links("rules")
+    }
+
+    /// pools.
+    #[must_use]
+    pub fn pools(&self) -> BTreeMap<&'v str, WideipAPools<'v>> {
+        self.0.parts()
+    }
+}
+
+read_kind! {
+    /// gtm/wideip/a/pools.
+    ///
+    /// Kind `gtm/wideip/a/pools`. Access: read.
+    WideipAPools, "gtm/wideip/a/pools", Read
+}
+
+impl WideipAPools<'_> {
+    /// order.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("order")
+    }
+
+    /// ratio.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
     }
 }
 
@@ -7334,7 +7674,7 @@ impl<'v> WideipAaaa<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -7342,7 +7682,7 @@ impl<'v> WideipAaaa<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -7350,7 +7690,7 @@ impl<'v> WideipAaaa<'v> {
     /// disabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn disabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("disabled")
     }
@@ -7358,7 +7698,7 @@ impl<'v> WideipAaaa<'v> {
     /// enabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn enabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("enabled")
     }
@@ -7366,7 +7706,7 @@ impl<'v> WideipAaaa<'v> {
     /// failure-rcode. Default: `noerror`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn failure_rcode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("failure-rcode")
     }
@@ -7374,7 +7714,7 @@ impl<'v> WideipAaaa<'v> {
     /// failure-rcode-response. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn failure_rcode_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("failure-rcode-response")
     }
@@ -7382,7 +7722,7 @@ impl<'v> WideipAaaa<'v> {
     /// failure-rcode-ttl. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn failure_rcode_ttl(&self) -> Result<Option<i64>, Error> {
         self.0.integer("failure-rcode-ttl")
     }
@@ -7390,7 +7730,7 @@ impl<'v> WideipAaaa<'v> {
     /// last-resort-pool.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_resort_pool(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-resort-pool")
     }
@@ -7398,7 +7738,7 @@ impl<'v> WideipAaaa<'v> {
     /// load-balancing-decision-log-verbosity. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn load_balancing_decision_log_verbosity(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("load-balancing-decision-log-verbosity")
     }
@@ -7406,7 +7746,7 @@ impl<'v> WideipAaaa<'v> {
     /// minimal-response. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn minimal_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("minimal-response")
     }
@@ -7414,7 +7754,7 @@ impl<'v> WideipAaaa<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -7422,7 +7762,7 @@ impl<'v> WideipAaaa<'v> {
     /// persist-cidr-ipv4. Default: `32`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn persist_cidr_ipv4(&self) -> Result<Option<i64>, Error> {
         self.0.integer("persist-cidr-ipv4")
     }
@@ -7430,7 +7770,7 @@ impl<'v> WideipAaaa<'v> {
     /// persist-cidr-ipv6. Default: `128`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn persist_cidr_ipv6(&self) -> Result<Option<i64>, Error> {
         self.0.integer("persist-cidr-ipv6")
     }
@@ -7438,7 +7778,7 @@ impl<'v> WideipAaaa<'v> {
     /// persistence. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn persistence(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("persistence")
     }
@@ -7446,7 +7786,7 @@ impl<'v> WideipAaaa<'v> {
     /// pool-lb-mode. Default: `round-robin`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn pool_lb_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("pool-lb-mode")
     }
@@ -7454,7 +7794,7 @@ impl<'v> WideipAaaa<'v> {
     /// ttl-persistence. Default: `3600`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ttl_persistence(&self) -> Result<Option<i64>, Error> {
         self.0.integer("ttl-persistence")
     }
@@ -7462,7 +7802,7 @@ impl<'v> WideipAaaa<'v> {
     /// type.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("type")
     }
@@ -7470,7 +7810,7 @@ impl<'v> WideipAaaa<'v> {
     /// undefined.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn undefined(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("undefined")
     }
@@ -7478,9 +7818,40 @@ impl<'v> WideipAaaa<'v> {
     /// rules.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn rules(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
-        self.0.names("rules")
+    /// The source does not give it, or the load did not read it.
+    pub fn rules(&self) -> Result<Links<'v, Rule<'v>>, Error> {
+        self.0.links("rules")
+    }
+
+    /// pools.
+    #[must_use]
+    pub fn pools(&self) -> BTreeMap<&'v str, WideipAaaaPools<'v>> {
+        self.0.parts()
+    }
+}
+
+read_kind! {
+    /// gtm/wideip/aaaa/pools.
+    ///
+    /// Kind `gtm/wideip/aaaa/pools`. Access: read.
+    WideipAaaaPools, "gtm/wideip/aaaa/pools", Read
+}
+
+impl WideipAaaaPools<'_> {
+    /// order.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("order")
+    }
+
+    /// ratio.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
     }
 }
 
@@ -7495,7 +7866,7 @@ impl<'v> WideipCname<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -7503,7 +7874,7 @@ impl<'v> WideipCname<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -7511,7 +7882,7 @@ impl<'v> WideipCname<'v> {
     /// disabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn disabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("disabled")
     }
@@ -7519,7 +7890,7 @@ impl<'v> WideipCname<'v> {
     /// enabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn enabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("enabled")
     }
@@ -7527,7 +7898,7 @@ impl<'v> WideipCname<'v> {
     /// failure-rcode. Default: `noerror`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn failure_rcode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("failure-rcode")
     }
@@ -7535,7 +7906,7 @@ impl<'v> WideipCname<'v> {
     /// failure-rcode-response. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn failure_rcode_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("failure-rcode-response")
     }
@@ -7543,7 +7914,7 @@ impl<'v> WideipCname<'v> {
     /// failure-rcode-ttl. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn failure_rcode_ttl(&self) -> Result<Option<i64>, Error> {
         self.0.integer("failure-rcode-ttl")
     }
@@ -7551,7 +7922,7 @@ impl<'v> WideipCname<'v> {
     /// last-resort-pool.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_resort_pool(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-resort-pool")
     }
@@ -7559,7 +7930,7 @@ impl<'v> WideipCname<'v> {
     /// load-balancing-decision-log-verbosity. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn load_balancing_decision_log_verbosity(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("load-balancing-decision-log-verbosity")
     }
@@ -7567,7 +7938,7 @@ impl<'v> WideipCname<'v> {
     /// minimal-response. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn minimal_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("minimal-response")
     }
@@ -7575,7 +7946,7 @@ impl<'v> WideipCname<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -7583,7 +7954,7 @@ impl<'v> WideipCname<'v> {
     /// persist-cidr-ipv4. Default: `32`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn persist_cidr_ipv4(&self) -> Result<Option<i64>, Error> {
         self.0.integer("persist-cidr-ipv4")
     }
@@ -7591,7 +7962,7 @@ impl<'v> WideipCname<'v> {
     /// persist-cidr-ipv6. Default: `128`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn persist_cidr_ipv6(&self) -> Result<Option<i64>, Error> {
         self.0.integer("persist-cidr-ipv6")
     }
@@ -7599,7 +7970,7 @@ impl<'v> WideipCname<'v> {
     /// persistence. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn persistence(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("persistence")
     }
@@ -7607,7 +7978,7 @@ impl<'v> WideipCname<'v> {
     /// pool-lb-mode. Default: `round-robin`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn pool_lb_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("pool-lb-mode")
     }
@@ -7615,7 +7986,7 @@ impl<'v> WideipCname<'v> {
     /// ttl-persistence. Default: `3600`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ttl_persistence(&self) -> Result<Option<i64>, Error> {
         self.0.integer("ttl-persistence")
     }
@@ -7623,7 +7994,7 @@ impl<'v> WideipCname<'v> {
     /// type.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("type")
     }
@@ -7631,7 +8002,7 @@ impl<'v> WideipCname<'v> {
     /// undefined.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn undefined(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("undefined")
     }
@@ -7639,17 +8010,81 @@ impl<'v> WideipCname<'v> {
     /// rules.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn rules(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
-        self.0.names("rules")
+    /// The source does not give it, or the load did not read it.
+    pub fn rules(&self) -> Result<Links<'v, Rule<'v>>, Error> {
+        self.0.links("rules")
+    }
+
+    /// pools.
+    #[must_use]
+    pub fn pools(&self) -> BTreeMap<&'v str, WideipCnamePools<'v>> {
+        self.0.parts()
+    }
+}
+
+read_kind! {
+    /// gtm/wideip/cname/pools.
+    ///
+    /// Kind `gtm/wideip/cname/pools`. Access: read.
+    WideipCnamePools, "gtm/wideip/cname/pools", Read
+}
+
+impl WideipCnamePools<'_> {
+    /// order.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("order")
+    }
+
+    /// ratio.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
     }
 }
 
 read_kind! {
     /// gtm/wideip/https.
     ///
-    /// Kind `gtm/wideip/https`. Access: refer.
-    WideipHttps, "gtm/wideip/https", Refer
+    /// Kind `gtm/wideip/https`. Access: read.
+    WideipHttps, "gtm/wideip/https", Read
+}
+
+impl<'v> WideipHttps<'v> {
+    /// pools.
+    #[must_use]
+    pub fn pools(&self) -> BTreeMap<&'v str, WideipHttpsPools<'v>> {
+        self.0.parts()
+    }
+}
+
+read_kind! {
+    /// gtm/wideip/https/pools.
+    ///
+    /// Kind `gtm/wideip/https/pools`. Access: read.
+    WideipHttpsPools, "gtm/wideip/https/pools", Read
+}
+
+impl WideipHttpsPools<'_> {
+    /// order.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("order")
+    }
+
+    /// ratio.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
+    }
 }
 
 read_kind! {
@@ -7663,7 +8098,7 @@ impl<'v> WideipMx<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -7671,7 +8106,7 @@ impl<'v> WideipMx<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -7679,7 +8114,7 @@ impl<'v> WideipMx<'v> {
     /// disabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn disabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("disabled")
     }
@@ -7687,7 +8122,7 @@ impl<'v> WideipMx<'v> {
     /// enabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn enabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("enabled")
     }
@@ -7695,7 +8130,7 @@ impl<'v> WideipMx<'v> {
     /// failure-rcode. Default: `noerror`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn failure_rcode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("failure-rcode")
     }
@@ -7703,7 +8138,7 @@ impl<'v> WideipMx<'v> {
     /// failure-rcode-response. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn failure_rcode_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("failure-rcode-response")
     }
@@ -7711,7 +8146,7 @@ impl<'v> WideipMx<'v> {
     /// failure-rcode-ttl. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn failure_rcode_ttl(&self) -> Result<Option<i64>, Error> {
         self.0.integer("failure-rcode-ttl")
     }
@@ -7719,7 +8154,7 @@ impl<'v> WideipMx<'v> {
     /// last-resort-pool.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_resort_pool(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-resort-pool")
     }
@@ -7727,7 +8162,7 @@ impl<'v> WideipMx<'v> {
     /// load-balancing-decision-log-verbosity. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn load_balancing_decision_log_verbosity(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("load-balancing-decision-log-verbosity")
     }
@@ -7735,7 +8170,7 @@ impl<'v> WideipMx<'v> {
     /// minimal-response. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn minimal_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("minimal-response")
     }
@@ -7743,7 +8178,7 @@ impl<'v> WideipMx<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -7751,7 +8186,7 @@ impl<'v> WideipMx<'v> {
     /// persist-cidr-ipv4. Default: `32`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn persist_cidr_ipv4(&self) -> Result<Option<i64>, Error> {
         self.0.integer("persist-cidr-ipv4")
     }
@@ -7759,7 +8194,7 @@ impl<'v> WideipMx<'v> {
     /// persist-cidr-ipv6. Default: `128`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn persist_cidr_ipv6(&self) -> Result<Option<i64>, Error> {
         self.0.integer("persist-cidr-ipv6")
     }
@@ -7767,7 +8202,7 @@ impl<'v> WideipMx<'v> {
     /// persistence. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn persistence(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("persistence")
     }
@@ -7775,7 +8210,7 @@ impl<'v> WideipMx<'v> {
     /// pool-lb-mode. Default: `round-robin`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn pool_lb_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("pool-lb-mode")
     }
@@ -7783,7 +8218,7 @@ impl<'v> WideipMx<'v> {
     /// ttl-persistence. Default: `3600`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ttl_persistence(&self) -> Result<Option<i64>, Error> {
         self.0.integer("ttl-persistence")
     }
@@ -7791,7 +8226,7 @@ impl<'v> WideipMx<'v> {
     /// type.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("type")
     }
@@ -7799,7 +8234,7 @@ impl<'v> WideipMx<'v> {
     /// undefined.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn undefined(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("undefined")
     }
@@ -7807,9 +8242,40 @@ impl<'v> WideipMx<'v> {
     /// rules.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn rules(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
-        self.0.names("rules")
+    /// The source does not give it, or the load did not read it.
+    pub fn rules(&self) -> Result<Links<'v, Rule<'v>>, Error> {
+        self.0.links("rules")
+    }
+
+    /// pools.
+    #[must_use]
+    pub fn pools(&self) -> BTreeMap<&'v str, WideipMxPools<'v>> {
+        self.0.parts()
+    }
+}
+
+read_kind! {
+    /// gtm/wideip/mx/pools.
+    ///
+    /// Kind `gtm/wideip/mx/pools`. Access: read.
+    WideipMxPools, "gtm/wideip/mx/pools", Read
+}
+
+impl WideipMxPools<'_> {
+    /// order.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("order")
+    }
+
+    /// ratio.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
     }
 }
 
@@ -7824,7 +8290,7 @@ impl<'v> WideipNaptr<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -7832,7 +8298,7 @@ impl<'v> WideipNaptr<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -7840,7 +8306,7 @@ impl<'v> WideipNaptr<'v> {
     /// disabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn disabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("disabled")
     }
@@ -7848,7 +8314,7 @@ impl<'v> WideipNaptr<'v> {
     /// enabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn enabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("enabled")
     }
@@ -7856,7 +8322,7 @@ impl<'v> WideipNaptr<'v> {
     /// failure-rcode. Default: `noerror`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn failure_rcode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("failure-rcode")
     }
@@ -7864,7 +8330,7 @@ impl<'v> WideipNaptr<'v> {
     /// failure-rcode-response. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn failure_rcode_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("failure-rcode-response")
     }
@@ -7872,7 +8338,7 @@ impl<'v> WideipNaptr<'v> {
     /// failure-rcode-ttl. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn failure_rcode_ttl(&self) -> Result<Option<i64>, Error> {
         self.0.integer("failure-rcode-ttl")
     }
@@ -7880,7 +8346,7 @@ impl<'v> WideipNaptr<'v> {
     /// last-resort-pool.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_resort_pool(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-resort-pool")
     }
@@ -7888,7 +8354,7 @@ impl<'v> WideipNaptr<'v> {
     /// load-balancing-decision-log-verbosity. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn load_balancing_decision_log_verbosity(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("load-balancing-decision-log-verbosity")
     }
@@ -7896,7 +8362,7 @@ impl<'v> WideipNaptr<'v> {
     /// minimal-response. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn minimal_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("minimal-response")
     }
@@ -7904,7 +8370,7 @@ impl<'v> WideipNaptr<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -7912,7 +8378,7 @@ impl<'v> WideipNaptr<'v> {
     /// persist-cidr-ipv4. Default: `32`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn persist_cidr_ipv4(&self) -> Result<Option<i64>, Error> {
         self.0.integer("persist-cidr-ipv4")
     }
@@ -7920,7 +8386,7 @@ impl<'v> WideipNaptr<'v> {
     /// persist-cidr-ipv6. Default: `128`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn persist_cidr_ipv6(&self) -> Result<Option<i64>, Error> {
         self.0.integer("persist-cidr-ipv6")
     }
@@ -7928,7 +8394,7 @@ impl<'v> WideipNaptr<'v> {
     /// persistence. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn persistence(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("persistence")
     }
@@ -7936,7 +8402,7 @@ impl<'v> WideipNaptr<'v> {
     /// pool-lb-mode. Default: `round-robin`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn pool_lb_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("pool-lb-mode")
     }
@@ -7944,7 +8410,7 @@ impl<'v> WideipNaptr<'v> {
     /// ttl-persistence. Default: `3600`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ttl_persistence(&self) -> Result<Option<i64>, Error> {
         self.0.integer("ttl-persistence")
     }
@@ -7952,7 +8418,7 @@ impl<'v> WideipNaptr<'v> {
     /// type.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("type")
     }
@@ -7960,7 +8426,7 @@ impl<'v> WideipNaptr<'v> {
     /// undefined.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn undefined(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("undefined")
     }
@@ -7968,9 +8434,40 @@ impl<'v> WideipNaptr<'v> {
     /// rules.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn rules(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
-        self.0.names("rules")
+    /// The source does not give it, or the load did not read it.
+    pub fn rules(&self) -> Result<Links<'v, Rule<'v>>, Error> {
+        self.0.links("rules")
+    }
+
+    /// pools.
+    #[must_use]
+    pub fn pools(&self) -> BTreeMap<&'v str, WideipNaptrPools<'v>> {
+        self.0.parts()
+    }
+}
+
+read_kind! {
+    /// gtm/wideip/naptr/pools.
+    ///
+    /// Kind `gtm/wideip/naptr/pools`. Access: read.
+    WideipNaptrPools, "gtm/wideip/naptr/pools", Read
+}
+
+impl WideipNaptrPools<'_> {
+    /// order.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("order")
+    }
+
+    /// ratio.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
     }
 }
 
@@ -7985,7 +8482,7 @@ impl<'v> WideipSrv<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -7993,7 +8490,7 @@ impl<'v> WideipSrv<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -8001,7 +8498,7 @@ impl<'v> WideipSrv<'v> {
     /// disabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn disabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("disabled")
     }
@@ -8009,7 +8506,7 @@ impl<'v> WideipSrv<'v> {
     /// enabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn enabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("enabled")
     }
@@ -8017,7 +8514,7 @@ impl<'v> WideipSrv<'v> {
     /// failure-rcode. Default: `noerror`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn failure_rcode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("failure-rcode")
     }
@@ -8025,7 +8522,7 @@ impl<'v> WideipSrv<'v> {
     /// failure-rcode-response. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn failure_rcode_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("failure-rcode-response")
     }
@@ -8033,7 +8530,7 @@ impl<'v> WideipSrv<'v> {
     /// failure-rcode-ttl. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn failure_rcode_ttl(&self) -> Result<Option<i64>, Error> {
         self.0.integer("failure-rcode-ttl")
     }
@@ -8041,7 +8538,7 @@ impl<'v> WideipSrv<'v> {
     /// last-resort-pool.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_resort_pool(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-resort-pool")
     }
@@ -8049,7 +8546,7 @@ impl<'v> WideipSrv<'v> {
     /// load-balancing-decision-log-verbosity. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn load_balancing_decision_log_verbosity(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("load-balancing-decision-log-verbosity")
     }
@@ -8057,7 +8554,7 @@ impl<'v> WideipSrv<'v> {
     /// minimal-response. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn minimal_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("minimal-response")
     }
@@ -8065,7 +8562,7 @@ impl<'v> WideipSrv<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -8073,7 +8570,7 @@ impl<'v> WideipSrv<'v> {
     /// persist-cidr-ipv4. Default: `32`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn persist_cidr_ipv4(&self) -> Result<Option<i64>, Error> {
         self.0.integer("persist-cidr-ipv4")
     }
@@ -8081,7 +8578,7 @@ impl<'v> WideipSrv<'v> {
     /// persist-cidr-ipv6. Default: `128`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn persist_cidr_ipv6(&self) -> Result<Option<i64>, Error> {
         self.0.integer("persist-cidr-ipv6")
     }
@@ -8089,7 +8586,7 @@ impl<'v> WideipSrv<'v> {
     /// persistence. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn persistence(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("persistence")
     }
@@ -8097,7 +8594,7 @@ impl<'v> WideipSrv<'v> {
     /// pool-lb-mode. Default: `round-robin`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn pool_lb_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("pool-lb-mode")
     }
@@ -8105,7 +8602,7 @@ impl<'v> WideipSrv<'v> {
     /// ttl-persistence. Default: `3600`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ttl_persistence(&self) -> Result<Option<i64>, Error> {
         self.0.integer("ttl-persistence")
     }
@@ -8113,7 +8610,7 @@ impl<'v> WideipSrv<'v> {
     /// type.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("type")
     }
@@ -8121,7 +8618,7 @@ impl<'v> WideipSrv<'v> {
     /// undefined.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn undefined(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("undefined")
     }
@@ -8129,15 +8626,79 @@ impl<'v> WideipSrv<'v> {
     /// rules.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn rules(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
-        self.0.names("rules")
+    /// The source does not give it, or the load did not read it.
+    pub fn rules(&self) -> Result<Links<'v, Rule<'v>>, Error> {
+        self.0.links("rules")
+    }
+
+    /// pools.
+    #[must_use]
+    pub fn pools(&self) -> BTreeMap<&'v str, WideipSrvPools<'v>> {
+        self.0.parts()
+    }
+}
+
+read_kind! {
+    /// gtm/wideip/srv/pools.
+    ///
+    /// Kind `gtm/wideip/srv/pools`. Access: read.
+    WideipSrvPools, "gtm/wideip/srv/pools", Read
+}
+
+impl WideipSrvPools<'_> {
+    /// order.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("order")
+    }
+
+    /// ratio.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
     }
 }
 
 read_kind! {
     /// gtm/wideip/svcb.
     ///
-    /// Kind `gtm/wideip/svcb`. Access: refer.
-    WideipSvcb, "gtm/wideip/svcb", Refer
+    /// Kind `gtm/wideip/svcb`. Access: read.
+    WideipSvcb, "gtm/wideip/svcb", Read
+}
+
+impl<'v> WideipSvcb<'v> {
+    /// pools.
+    #[must_use]
+    pub fn pools(&self) -> BTreeMap<&'v str, WideipSvcbPools<'v>> {
+        self.0.parts()
+    }
+}
+
+read_kind! {
+    /// gtm/wideip/svcb/pools.
+    ///
+    /// Kind `gtm/wideip/svcb/pools`. Access: read.
+    WideipSvcbPools, "gtm/wideip/svcb/pools", Read
+}
+
+impl WideipSvcbPools<'_> {
+    /// order.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("order")
+    }
+
+    /// ratio.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
+    }
 }

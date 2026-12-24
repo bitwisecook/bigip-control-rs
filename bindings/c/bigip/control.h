@@ -46,6 +46,14 @@ bigip_call *bigip_call_new(uint32_t timeout_ms);
 void bigip_call_cancel(const bigip_call *call);
 /** True after bigip_call_cancel(). */
 bool bigip_call_cancelled(const bigip_call *call);
+/** Number of the call in this process, or 0 for NULL. No other call gets it, also after the free. */
+uint64_t bigip_call_id(const bigip_call *call);
+/**
+ * Number of the call whose work runs on this thread, or 0. An exchange, a resolver or a credentials
+ * function uses it to find the call that it serves, for example to keep the cause of a failure. It is
+ * 0 when that call has no bigip_call.
+ */
+uint64_t bigip_call_current(void);
 /** Frees a call, after each wait that uses it has returned. */
 void bigip_call_free(bigip_call *call);
 
@@ -440,6 +448,62 @@ bigip_result bigip_view_json(const bigip_view *view, char **json, bigip_error **
 const bigip_observation *bigip_view_at(const bigip_view *view, size_t index);
 /** Object of a key, or NULL if the view does not have it. */
 const bigip_observation *bigip_view_get(const bigip_view *view, const bigip_key *key);
+
+/** The links of a field, or the users of an object. */
+typedef struct bigip_links bigip_links;
+/**
+ * The links of a field of an object, in the order of the device. No I/O. It fails with the typed
+ * error of bigip_view_check_field() when the field has no value to read. A link that leads to no
+ * object has its own error, and does not hide the others.
+ * @param view View of the object.
+ * @param key Object, or a part of it.
+ * @param field Catalogue name of the field, such as `default-pool` or `profiles`.
+ * @param through Link field of each part, such as `profile`, if the field has parts that are links
+ *     with settings. NULL if the field itself is the link.
+ * @param kind Gives only the targets of this kind. A link that leads to no object is then in the
+ *     list only if its target can have this kind. NULL gives each link.
+ * @param links Links. Free them with bigip_links_free().
+ * @param error Error if the call fails.
+ */
+bigip_result bigip_view_links(const bigip_view *view, const bigip_key *key, const char *field,
+                              const char *through, const char *kind, bigip_links **links,
+                              bigip_error **error);
+/** Each object of the view that links to an object, with the field of its link. No I/O. */
+bigip_result bigip_view_users(const bigip_view *view, const bigip_key *key, bigip_links **links,
+                              bigip_error **error);
+size_t bigip_links_count(const bigip_links *links);
+/** Full path that the link gives, also for a link that leads to no object. NULL if it has none. */
+const char *bigip_links_name_at(const bigip_links *links, size_t index);
+/** Key of the target or of the user, or NULL for a link that leads to no object. */
+const bigip_key *bigip_links_key_at(const bigip_links *links, size_t index);
+/** Catalogue name of the field that has the link. */
+const char *bigip_links_field_at(const bigip_links *links, size_t index);
+/** Why the link leads to no object, or NULL. */
+const bigip_error *bigip_links_error_at(const bigip_links *links, size_t index);
+/** True if the load read every kind that can use the object, so the list has each user. */
+bool bigip_links_complete(const bigip_links *links);
+/** Frees the links with each name, key and error that they lent. */
+void bigip_links_free(bigip_links *links);
+/**
+ * Why a field has no value to read: the load did not read it, the source does not give it, the
+ * source cannot read it, or the account cannot see it. The error names the object, the field and
+ * the source. It succeeds for a field that has a value or is not set. No I/O.
+ */
+bigip_result bigip_view_check_field(const bigip_view *view, const bigip_key *key, const char *field,
+                                    bigip_error **error);
+/**
+ * Why a list of the objects of a kind in the view would mislead: the device refused the kind, or the
+ * view has no such object and the load did not read the kind. It succeeds if the list is right, also
+ * for a kind with no object. Call it before you list the objects of a kind. No I/O.
+ */
+bigip_result bigip_view_check_kind(const bigip_view *view, const char *kind, bigip_error **error);
+/**
+ * Whether a certificate and a key have the same public key. It fails if a source does not give one
+ * of the two public keys, such as for a key with a passphrase. No I/O.
+ */
+bigip_result bigip_view_is_pair(const bigip_view *certificate_view, const bigip_key *certificate,
+                                const bigip_view *key_view, const bigip_key *key, bool *pair,
+                                bigip_error **error);
 
 /** State of a field. */
 typedef uint32_t bigip_field_state;
@@ -1060,7 +1124,8 @@ void bigip_fixture_device_free(bigip_fixture_device *device);
 /**
  * The interface of the generated classes of one module of the catalogue, such as `ltm`, as JSON
  * with the names of a language, such as `js` or `ruby`: the digest of the catalogue, and each
- * kind with its class, access, documentation and fields. A binding that builds its classes at
+ * kind with its class, access, documentation and fields. A field has its form, the kinds of its
+ * link, its words, its unit and the facts of the device. A binding that builds its classes at
  * run time reads it. Free the text with bigip_text_free(). No I/O.
  */
 bigip_result bigip_interface_module(const char *language, const char *module, char **json,

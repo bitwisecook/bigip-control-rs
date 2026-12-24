@@ -165,7 +165,7 @@ tools:
 - The Rust WebAssembly target
 
 The full build runs Rustdoc, Tcllib doctools, the Go documentation tools,
-Sphinx, Doxygen, Javadoc, RDoc, JSDoc and TypeDoc. Sphinx reads the installed
+Sphinx, Doxygen, Javadoc, RDoc and TypeDoc. Sphinx reads the installed
 Python binding.
 
 ```sh

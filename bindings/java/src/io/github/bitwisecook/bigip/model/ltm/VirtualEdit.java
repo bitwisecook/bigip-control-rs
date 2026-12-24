@@ -9,6 +9,7 @@ import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.PartsEdit;
 
 import java.util.List;
 
@@ -916,32 +917,22 @@ public final class VirtualEdit extends Edit {
     }
 
     /**
-     * Sets: policies.
+     * policies.
      *
-     * @param value the value. Null is refused: call <code>clearPolicies</code>
+     * @return the edits of the parts, by name
      */
-    public void setPolicies(List<String> value) {
-        change("policies", value, "clearPolicies");
-    }
-
-    /** Clears <code>policies</code>: the field takes its default. */
-    public void clearPolicies() {
-        clearField("policies");
+    public PartsEdit<VirtualPoliciesEdit> policies() {
+        return parts("policies", VirtualPoliciesEdit::new);
     }
 
     /**
-     * Sets: profiles. Profiles associated with the virtual. REST can return these as a
-     * subcollection reference.
+     * profiles. Profiles associated with the virtual. REST can return these as a subcollection
+     * reference.
      *
-     * @param value the value. Null is refused: call <code>clearProfiles</code>
+     * @return the edits of the parts, by name
      */
-    public void setProfiles(String value) {
-        change("profiles", value, "clearProfiles");
-    }
-
-    /** Clears <code>profiles</code>: the field takes its default. */
-    public void clearProfiles() {
-        clearField("profiles");
+    public PartsEdit<VirtualProfilesEdit> profiles() {
+        return parts("profiles", VirtualProfilesEdit::new);
     }
 
     /**

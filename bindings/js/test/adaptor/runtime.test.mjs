@@ -5,7 +5,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { checkRuntime, hasUnsafeParser } from "../../adaptor/runtime.mjs";
+import { checkRuntime, hasUnsafeParser } from "../../dist/adaptor/runtime.mjs";
 
 test("only the versions of the advisory are unsafe", () => {
   for (const version of ["26.0.0", "26.9.0", "26.14.0", "26.15.0", "27.0.0-alpha.0.0.0", "27.0.0-alpha.0.3.0"]) {

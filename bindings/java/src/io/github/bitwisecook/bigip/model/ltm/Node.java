@@ -186,4 +186,55 @@ public final class Node extends TypedObject {
     public Optional<String> tmPartition() {
         return readText("tm-partition");
     }
+
+    /**
+     * fqdn. Default: <code>none</code>. Only a replacement of the object changes it.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> fqdn() {
+        return readText("fqdn");
+    }
+
+    /**
+     * fqdn-address-family. Default: <code>ipv4</code>. Only a replacement of the object changes it.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> fqdnAddressFamily() {
+        return readText("fqdn-address-family");
+    }
+
+    /**
+     * fqdn-autopopulate. Default: <code>disabled</code>. Only a replacement of the object changes
+     * it.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> fqdnAutopopulate() {
+        return readText("fqdn-autopopulate");
+    }
+
+    /**
+     * fqdn-down-interval. Default: <code>5</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public OptionalLong fqdnDownInterval() {
+        return readInteger("fqdn-down-interval");
+    }
+
+    /**
+     * fqdn-interval. Default: <code>3600</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> fqdnInterval() {
+        return readText("fqdn-interval");
+    }
 }
