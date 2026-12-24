@@ -108,7 +108,7 @@ fn a_virtual_server_comes_back_with_its_profiles() {
         fixture.add_listener("/P/web", "192.0.2.10:80");
         fixture.add_ltm_policy("/P/routes", &[]);
         fixture.protect_virtual("/P/web", "/P/routes");
-        goes_and_comes_back(&fixture, driver, "ltm/virtual", "/P/web", 3);
+        goes_and_comes_back(&fixture, driver, "ltm/virtual", "/P/web", 4);
     }
 }
 
