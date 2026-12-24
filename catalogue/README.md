@@ -136,6 +136,12 @@ python3 tools/import-document-schema.py fast-schema.json \
     --review catalogue/documents/fast.review.json > catalogue/documents/fast.json
 ```
 
+The result for DO also says which native objects a class sets (`objects`) and
+which native field a property sets (`field`). `flag` and `as` have the words of
+the device. DO changes some values: `join` is the text between the entries of a
+list, `divide` is the divisor of a number, and `cut` is the first character that
+the device does not get. `packed` marks a value inside another text.
+
 DO has a tool of its own, because its schema has another form. The second
 command makes the Rust types of the document from the first result:
 

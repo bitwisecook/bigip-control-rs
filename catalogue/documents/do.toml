@@ -543,7 +543,9 @@ from = "do_ldapCaCert.crt"
 at = "ldap.sslCaCert"
 
 # `none` is the reason why a property has no field. `packed` marks a field that
-# has the value inside another text.
+# has the value inside another text. DO also changes some values: `join` is the
+# text between the entries of a list, `divide` is the divisor of a number, and
+# `cut` is the first character that the device does not get.
 [[native.field]]
 paths = ["DbVariables.*"]
 field = "sys/db#value"
@@ -668,7 +670,22 @@ field = "auth/radius-server#secret"
 [[native.field]]
 paths = ["Authentication.ldap.sslCiphers"]
 field = "auth/ldap#ssl-ciphers"
-packed = true
+join = ":"
+
+[[native.field]]
+paths = ["HTTPD.sslCiphersuite"]
+field = "sys/httpd#ssl-ciphersuite"
+join = ":"
+
+[[native.field]]
+paths = ["System.cliInactivityTimeout"]
+field = "cli/global-settings#idle-timeout"
+divide = 60
+
+[[native.field]]
+paths = ["ConfigSync.configsyncIp"]
+field = "cm/device#configsync-ip"
+cut = "/"
 
 [[native.field]]
 paths = [
@@ -683,8 +700,9 @@ paths = [
 none = "The content of a file. DO sets auth/ldap#ssl-ca-cert-file to the name of the file"
 
 [[native.field]]
-paths = ["FailoverUnicast.address"]
+paths = ["FailoverUnicast.address", "FailoverUnicast.addressPorts[].address"]
 field = "cm/device#unicast-address/ip"
+cut = "/"
 
 [[native.field]]
 paths = ["FailoverUnicast.port"]

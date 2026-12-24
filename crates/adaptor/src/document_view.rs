@@ -3,23 +3,28 @@
 
 //! The native objects of an engine document, as a view with types and links.
 
+mod compare;
+
 use std::collections::{BTreeMap, HashMap};
 use std::sync::LazyLock;
 
 use bigip_application::document::{
-    Deployed, DeployedName, DeployedObject, DeployedProperty, Given, Schema,
+    Deployed, DeployedName, DeployedObject, DeployedProperty, Given, Schema, Unmapped,
 };
 use bigip_call::{Class, Problem};
 use bigip_object::catalogue::Part;
 use bigip_object::{Form, Kind, ObjectRef, View};
 use serde_json::{Map, Value as Json, json};
 
+pub use self::compare::{DocumentChanges, Effect, FieldChange, Unclear};
 use crate::codec::declared::{leave_unread, parts};
 use crate::codec::{in_no_folder, rest};
 use crate::{Batch, Joined, Native, Reach, Read};
 
 /// The source of the observations in a [`DocumentView`].
 pub const SOURCE: &str = "document";
+
+const NO_DEVICE: &str = "bigip.document.device";
 
 /// The native objects that an engine document sets.
 #[derive(Clone, Debug)]
@@ -31,16 +36,23 @@ pub struct DocumentView {
     pub objects: Vec<DocumentObject>,
     /// Each property that sets a native field.
     pub properties: Vec<DocumentProperty>,
+    /// Each property that no native field is known for, such as those of a
+    /// licence. Nothing here shows what it does to the device.
+    pub unmapped: Vec<Unmapped>,
 }
 
 /// A native object that a block of a document sets.
 #[derive(Clone, Debug)]
 #[non_exhaustive]
 pub struct DocumentObject {
-    /// The JSON pointer of the block, such as `/Common/internal`.
+    /// The JSON pointer of the block, such as `/Common/internal`. A block whose
+    /// name is a secret has a name such as `hidden-1` in each pointer.
     pub block: String,
     /// The object, or the reason why the view does not have it.
     pub key: Result<ObjectRef, Problem>,
+    /// The name is a secret, as for an SNMP community. The key has another name,
+    /// so the device does not have it.
+    pub hidden: bool,
 }
 
 /// A property of a document that sets a native field.
@@ -55,7 +67,25 @@ pub struct DocumentProperty {
     pub field: String,
     /// The rest of the path in a block or a list, such as `0/tagged`.
     pub inner: Option<String>,
+    /// The entry of a list that is an object in the view, such as an entry of a
+    /// route map. The first step of `inner` is then its number.
+    pub part: Option<ObjectRef>,
     pub given: Given,
+}
+
+impl DocumentProperty {
+    /// The name of the field in its object, or in the entry of the list.
+    #[must_use]
+    pub fn own_field(&self) -> &str {
+        let inner = self.inner.as_deref().filter(|_| self.part.is_some());
+        inner
+            .and_then(|inner| inner.split('/').nth(1))
+            .unwrap_or(&self.field)
+    }
+
+    fn is_name(&self) -> bool {
+        self.own_field() == "name"
+    }
 }
 
 impl DocumentView {
@@ -122,6 +152,7 @@ pub fn document_view(
     let Deployed {
         objects,
         properties,
+        unmapped,
         ..
     } = schema.deployed(document);
     let mut natives: BTreeMap<ObjectRef, Json> = BTreeMap::new();
@@ -138,6 +169,7 @@ pub fn document_view(
         found.push(DocumentObject {
             block: object.block.clone(),
             key,
+            hidden: object.hidden,
         });
     }
     let inputs = natives.iter().map(|(key, reply)| native(key, reply));
@@ -152,14 +184,59 @@ pub fn document_view(
         activations: BTreeMap::new(),
         joined: Joined::default(),
     };
+    let view = crate::assemble(authority, batch, &Read::default())?;
+    let properties = properties.into_iter().map(|one| {
+        let key = found[one.object].key.as_ref().ok();
+        let part = key.and_then(|key| part(&view, key, &objects[one.object], &one.field));
+        property(one, part)
+    });
     Ok(DocumentView {
-        view: crate::assemble(authority, batch, &Read::default())?,
+        properties: properties.collect(),
+        view,
         objects: found,
-        properties: properties.into_iter().map(property).collect(),
+        unmapped,
     })
 }
 
-fn property(property: DeployedProperty) -> DocumentProperty {
+/// DO gives an entry without a name its number.
+fn entry_name(entry: Option<&Json>, at: &str) -> String {
+    match entry.and_then(|entry| entry.get("name")) {
+        Some(Json::String(name)) => name.clone(),
+        Some(name) => name.to_string(),
+        None => at.to_owned(),
+    }
+}
+
+/// The entry of a list that a field is in, if the view has it as an object.
+fn part(
+    view: &View,
+    key: &ObjectRef,
+    object: &DeployedObject,
+    field: &[String],
+) -> Option<ObjectRef> {
+    let [list, at, _, ..] = field else {
+        return None;
+    };
+    let schema = crate::schema().get(&key.kind)?;
+    let rest = schema
+        .get(list)
+        .map_or_else(|| camel(list), |known| known.rest.to_string());
+    let kind = parts(&key.kind).remove(&rest)?;
+    let entry = object.fields.get(list)?.get(at.parse::<usize>().ok()?);
+    let name = entry_name(entry, at);
+    let mut entries = view.observation(key)?.parts.values();
+    let entry = entries.find(|one| {
+        one.key.kind == kind
+            && one
+                .key
+                .name
+                .as_deref()
+                .is_some_and(|own| own == name || own.strip_prefix("/Common/") == Some(&name))
+    })?;
+    Some(entry.key.clone())
+}
+
+fn property(property: DeployedProperty, part: Option<ObjectRef>) -> DocumentProperty {
     let mut steps = property.field.into_iter();
     let field = steps.next().unwrap_or_default();
     let inner = steps.collect::<Vec<_>>().join("/");
@@ -168,6 +245,7 @@ fn property(property: DeployedProperty) -> DocumentProperty {
         object: property.object,
         field,
         inner: (!inner.is_empty()).then_some(inner),
+        part,
         given: property.given,
     }
 }
@@ -183,7 +261,7 @@ fn key(object: &DeployedObject, device: Option<&str>) -> Result<ObjectRef, Probl
         DeployedName::Device => device
             .ok_or_else(|| {
                 unnamed(
-                    "bigip.document.device",
+                    NO_DEVICE,
                     "the document does not name the device that it configures",
                 )
             })?
@@ -287,15 +365,10 @@ fn reply(kind: &Kind, above: &str, fields: &Map<String, Json>) -> Map<String, Js
         if above.is_empty()
             && let (Some(part), Json::Array(items)) = (entries.get(&rest), value)
         {
-            let items = items.iter().filter_map(Json::as_object).enumerate();
-            let items = items.map(|(at, item)| {
+            let blocks = items.iter().filter_map(Json::as_object).enumerate();
+            let items = blocks.map(|(at, item)| {
                 let mut entry = self::reply(part, "", item);
-                // DO gives an entry without a name its number.
-                let name = match item.get("name") {
-                    Some(Json::String(name)) => name.clone(),
-                    Some(name) => name.to_string(),
-                    None => at.to_string(),
-                };
+                let name = entry_name(items.get(at), &at.to_string());
                 entry.insert("name".into(), name.into());
                 entry
             });
