@@ -32,6 +32,7 @@ use bigip_object::{
     catalogue::{Catalogue, FieldEntry, KindEntry},
 };
 
+pub mod documents;
 pub mod format;
 mod names;
 mod shape;

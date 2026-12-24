@@ -93,14 +93,19 @@ impl Schema {
                 let Some(first) = blocks.first() else { return };
                 let mut class = ids[&ptr::from_ref(*first)].clone();
                 // Each word selects a variant of the class with the words before it.
+                let mut chosen = Vec::new();
                 for block in &blocks {
                     let Some(variants) = &block.variants else {
                         continue;
                     };
+                    if chosen.contains(&&variants.by) {
+                        continue;
+                    }
                     if let Some(word) = Self::word(&blocks, &variants.by, map)
                         && variants.of.contains_key(word)
                     {
                         class = format!("{class}:{word}");
+                        chosen.push(&variants.by);
                     }
                 }
                 found.push(Block {

@@ -462,6 +462,21 @@ function objectOf(observation: ObservedObject): KindObject {
   return object;
 }
 
+/** The object of a view with a path and one of the kinds. `ltm/monitor/*` is a family, and no kinds are each kind. */
+export function objectIn(view: View, kinds: readonly string[], path: string): KindObject {
+  const has = (kind: string): boolean => kinds.length === 0
+    || kinds.some(one => (one.endsWith("*") ? kind.startsWith(one.slice(0, -1)) : kind === one));
+  const found = view.values().find(({ key, presence }) => key.name === path && presence !== "absent" && has(key.kind));
+  if (found) return objectOf(found);
+  const handle = nativeView(view);
+  const single = kinds.filter(kind => !kind.endsWith("*"));
+  if (handle !== null) for (const kind of single) unwrap(native().viewCheckKind(handle, kind));
+  if (single.length === 0 || single.length < kinds.length) {
+    throw localError("invalid", "bigip.view.not-loaded", `${path}: the load did not read it; load it with device.load`);
+  }
+  throw localError("not-found", "bigip.view.no-object", `${path}: the device does not have it`);
+}
+
 function partsOf(object: ObservedObject, { to = [] }: FieldFacts): Parts<KindObject> {
   const parts = [...object.parts.values()].filter(({ key }) => key.kind === to[0]);
   return new FixedMap(parts.map(part => [part.key.name, objectOf(part)]));

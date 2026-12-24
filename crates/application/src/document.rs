@@ -17,7 +17,7 @@ mod check;
 mod links;
 mod outline;
 
-pub use check::{Finding, Level, Rule};
+pub use check::{Finding, Level, Rule, property};
 pub use links::{Link, Target};
 pub use outline::Block;
 
@@ -399,7 +399,8 @@ pub enum By {
 
 impl By {
     /// The property of the block that has the name.
-    const fn property(self) -> Option<&'static str> {
+    #[must_use]
+    pub const fn property(self) -> Option<&'static str> {
         match self {
             Self::Use => Some("use"),
             Self::Bigip => Some("bigip"),
