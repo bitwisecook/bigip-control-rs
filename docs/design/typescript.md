@@ -123,7 +123,7 @@ export async function deploy(adaptor: Adaptor, requestId: string, signal: AbortS
       if (!preview.ready) return `blocked: ${preview.blockers.map(blocker => blocker.code).join()}`;
     }
     const outcome = await (earlier ? earlier.outcome({ signal }) : draft.commit({ signal }));
-    if (!outcome.committed) return "the device already had this";
+    if (outcome.state === "satisfied") return "the device has this";
     console.log(`attempt ${outcome.attempt} of ${outcome.run.id}`);
   } catch (error) {
     if (signal.aborted && draft.run) return `still running: ${draft.run.id}`;   // the wait ended, not the run
@@ -178,6 +178,10 @@ The accepts stay methods with the same names as in the other languages. A review
 | The earlier run ended and did not commit | `outcome()` rejects with the error of that run, such as `RefusedError` or `StaleError` | Correct the cause, then use a **new ID** |
 
 I tested the row for a process that ended with the current module, a lost commit reply and a new adaptor on the same journal. The run went from `in-doubt` to `committed`, and the device had one commit.
+
+**An outcome is never a failure.** Its `state` is `committed` or `satisfied`. With `satisfied`, the device has the values, but nothing shows that this run made them, so `committed` is false and there is no revert. In the lab, each declaration of the Declarative API ended so after a crash. The name `committed` stays as in the other bindings.
+
+**A run can stay in doubt.** In the lab, a crash in the create of an iApp service or an iApps LX block had this result, because the device does not show who made it. The run is device-wide, so it stops each later change of that device through the same journal with `bigip.lock.held`. The core has no call that ends it. This is open.
 
 **A run that ended stays ended.** `once` with the ID of a run that did not commit rejects with the same error each time, and sends nothing. This is correct: the ID names one approved change, and its answer does not change. A new try is a new decision, so it needs a new ID. A draft that was never submitted has no run, so its ID is still free: for example, after a blocked preview or a refused approval.
 
