@@ -110,9 +110,7 @@ fn warnings(device: &Device, names: &[&str]) -> Vec<String> {
             .all(|one| one.code == "bigip.preview.inherited")
     );
     let texts = preview.warnings.iter().map(|one| one.message.clone());
-    let (own, texts): (Vec<_>, _) = texts.partition(|text| text.contains("an own one"));
-    assert_eq!(own.len(), names.len(), "{own:?}");
-    texts
+    texts.collect()
 }
 
 /// The lab saw that a value of a profile that a write gives does not follow the
@@ -186,6 +184,9 @@ fn a_delete_warns_of_each_value_that_the_parent_would_give() {
     base["fallbackHost"] = json!("http://fallback.example.test");
     base["headerInsert"] = json!("X-New: 1");
     base["description"] = json!("only of the parent");
+    // Options that the catalogue does not describe.
+    base["newOption"] = json!("one");
+    base["otherOption"] = json!("two");
     fixture.add_object(kind, "/P/base", &base);
     let one = |name: &str| {
         let text = |field: &str, value: &str| {
@@ -194,10 +195,7 @@ fn a_delete_warns_of_each_value_that_the_parent_would_give() {
                  the value of the parent ltm profile http /P/base: {value}"
             )
         };
-        [
-            text("fallback-host", "http://fallback.example.test"),
-            text("header-insert", "X-New: 1"),
-        ]
+        [text("newOption", "one"), text("otherOption", "two")]
     };
     assert_eq!(warnings(&device, &["/P/web"]), one("/P/web"));
     reads.store(0, SeqCst);
@@ -213,13 +211,87 @@ fn a_delete_warns_of_each_value_that_the_parent_would_give() {
 
     // The same change deletes the parent, and the revert gives it back first.
     assert_eq!(sorted(&["/P/web", "/P/base"]), one("/P/web"));
-    assert_eq!(reads.load(SeqCst), 2);
+    // One more read asks for the own fields of the parent.
+    assert_eq!(reads.load(SeqCst), 3);
 
     // A parent that the read does not find.
     fixture.state().gtm.get_mut(kind).unwrap().remove("/P/base");
     let found = warnings(&device, &["/P/web"]);
     assert!(
-        matches!(&found[..], [one] if one.contains("its parent is not known")),
+        matches!(&found[..], [one, other] if one.contains("its parent is not known")
+            && other.contains("makes each value an own one")),
         "{found:?}"
     );
+}
+
+/// A profile without a value keeps that when its parent has one.
+#[test]
+fn a_revert_sends_none_for_a_field_that_takes_it() {
+    let call = Call::new();
+    let kind = "ltm/profile/http";
+    let key = ObjectRef::new(kind, "/P/web");
+    let fixture = Fixture::with_pool("/P/shop", &[]);
+    let mut fields: serde_json::Value =
+        serde_json::from_str(include_str!("data/http-profile.json")).unwrap();
+    fields["defaultsFrom"] = json!("/P/base");
+    fixture.add_object(kind, "/P/web", &fields);
+    fields["fallbackHost"] = json!("http://fallback.example.test");
+    fixture.add_object(kind, "/P/base", &fields);
+    let device = device(&fixture, "rest");
+    assert_eq!(warnings(&device, &["/P/web"]), [""; 0]);
+    let mut tx = device.transaction(None);
+    tx.delete(&key);
+    let removed = tx.commit(&call).unwrap();
+    // The fixture gives no values of a parent, so what it stores is what came.
+    assert!(removed.revert(&call).unwrap().is_committed());
+    let state = fixture.state();
+    for field in ["fallbackHost", "headerInsert", "viaHostName"] {
+        assert_eq!(state.gtm[kind]["/P/web"][field], "none", "{field}");
+    }
+}
+
+/// The lab saw that a read without the default properties leaves out what a
+/// profile follows, over REST and tmsh.
+#[test]
+fn the_revert_of_a_delete_writes_only_the_own_values() {
+    let call = Call::new();
+    let kind = "ltm/profile/client-ssl";
+    for driver in ["rest", "tmsh"] {
+        let fixture = Fixture::with_pool("/P/shop", &[]);
+        let device = device(&fixture, driver);
+        fixture.add_object(kind, "/P/base", &json!({"alertTimeout": "20"}));
+        // An own value that is the same as that of the parent, and one that the
+        // list of the device lacks and that is not the same.
+        let child = json!({"alertTimeout": "20", "cacheSize": 7, "defaultsFrom": "/P/base"});
+        fixture.add_object(kind, "/P/tls", &child);
+        let own = vec!["alertTimeout".to_owned()];
+        fixture.state().own.insert("/P/tls".into(), own);
+
+        let mut tx = device.transaction(None);
+        tx.delete(&ObjectRef::new(kind, "/P/tls"));
+        tx.load(&call).unwrap();
+        let preview = tx.preview();
+        assert_eq!(preview.blockers, [], "{driver}");
+        assert_eq!(preview.irreversible, [], "{driver}");
+        assert_eq!(preview.warnings, [], "{driver}");
+        let back = format!("{:?}", preview.inverse());
+        for (field, is_sent) in [
+            ("defaults-from", true),
+            ("alert-timeout", true),
+            ("cache-size", true),
+            ("cache-timeout", false),
+            ("ciphers", false),
+        ] {
+            let field = format!("\"{field}\"");
+            assert_eq!(back.contains(&field), is_sent, "{driver} {field}: {back}");
+        }
+        let before = fixture.state().gtm[kind]["/P/tls"].clone();
+        let gone = tx.commit(&call).unwrap();
+        assert!(gone.is_committed(), "{driver}");
+        assert!(gone.revert(&call).unwrap().is_committed(), "{driver}");
+        let after = fixture.state().gtm[kind]["/P/tls"].clone();
+        for field in ["alertTimeout", "cacheSize", "defaultsFrom"] {
+            assert_eq!(after[field], before[field], "{driver} {field}");
+        }
+    }
 }

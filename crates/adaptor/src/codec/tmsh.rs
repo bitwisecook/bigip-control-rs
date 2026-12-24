@@ -102,7 +102,7 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
         for input in &mut read.inputs {
             crate::codec::listener::acme_challenge(input);
             text_parts(input, file.folder);
-            full_parent(input, file.folder);
+            full_objects(input, file.folder);
             full_persistence(input, file.folder);
             full_proxy(input, file.folder);
             crate::codec::listener::from_tmsh(input, file.folder);
@@ -159,20 +159,39 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
     batch
 }
 
-/// Gives the parent of a profile or a monitor, and the strategy of an LTM policy, its
-/// full name. The catalogue has it as text for most kinds. In the root folder, tmsh
-/// leaves `/Common` out.
-fn full_parent(input: &mut Input, folder: &str) {
-    let field = if crate::codec::ltm_policy::is_policy(&input.kind) {
-        crate::codec::ltm_policy::STRATEGY
-    } else {
-        "defaults-from"
-    };
-    let Some(parent) = input.words.get_mut(field) else {
-        return;
-    };
-    if !matches!(&**parent, "" | "none") {
-        *parent = full_name(parent, folder).into();
+/// Whether the field has the name of an object, and the catalogue has it as text
+/// or not at all, such as the parent of a profile or a monitor. Lab runs on
+/// 21.1.0.4 show these without their first slash.
+fn is_name(kind: &Kind, field: &str) -> bool {
+    match kind.path().as_str() {
+        _ if crate::codec::ltm_policy::is_policy(kind) => {
+            field == crate::codec::ltm_policy::STRATEGY
+        }
+        _ if field == "defaults-from" => true,
+        "ltm/profile/server-ssl" => matches!(field, "ca-file" | "log-publisher"),
+        "ltm/virtual-address" => field == "traffic-group",
+        "net/self" => matches!(field, "traffic-group" | "vlan"),
+        "net/tunnels/tunnel" => field == "profile",
+        "apm/profile/access" => field.ends_with("-group"),
+        _ => false,
+    }
+}
+
+/// Gives each such name its folder. In the root folder, tmsh leaves `/Common` out.
+fn full_objects(input: &mut Input, folder: &str) {
+    let Input {
+        kind, words, lists, ..
+    } = input;
+    let lists = lists.iter_mut().filter_map(|(field, texts)| {
+        let [text] = texts.as_mut_slice() else {
+            return None;
+        };
+        Some((field, text))
+    });
+    for (field, text) in words.iter_mut().chain(lists) {
+        if !matches!(&**text, "" | "none") && !text.starts_with('{') && is_name(kind, field) {
+            *text = full_name(text, folder).into();
+        }
     }
 }
 
@@ -953,6 +972,27 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
             license: flag("license-ready"),
             provision: flag("provision-ready"),
         }))
+    }
+
+    /// A list without `all-properties` has only these fields.
+    fn own_fields(
+        &self,
+        call: &Call,
+        key: &ObjectRef,
+    ) -> Result<Option<std::collections::BTreeSet<Box<str>>>, Problem> {
+        let name = quote(key.name.as_deref().unwrap_or_default());
+        let command = format!("cd / ; list {} {name}", key.kind.as_str());
+        let listed = self.command(call, &command, crate::steps::TMSH_READ.class)?;
+        let body = listed
+            .split_once('{')
+            .and_then(|(_, body)| body.rsplit_once('}'));
+        let settings = tmsh::settings(body.map_or("", |(body, _)| body));
+        let names = settings.iter().map(|setting| &*setting.key);
+        Ok(Some(crate::codec::catalogue_names(
+            &key.kind,
+            names,
+            |field| &field.tmsh,
+        )))
     }
 
     fn identity(&self, call: &Call) -> Result<DeviceIdentity, Problem> {

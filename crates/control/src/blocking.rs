@@ -2471,7 +2471,8 @@ impl Transaction {
             } = edit
             {
                 *recorded = None;
-                let Some(owner) = baseline.and_then(|view| view.observation(key)) else {
+                let owner = bigip_planner::root(key);
+                let Some(owner) = baseline.and_then(|view| view.observation(owner)) else {
                     continue;
                 };
                 let (target, field) = match path.0.as_slice() {
@@ -2639,6 +2640,35 @@ impl Transaction {
         };
         self.run = Some(run.clone());
         Ok(run)
+    }
+
+    /// Finds the run that this request ID already has for the same change,
+    /// such as one of an earlier process, or none. It reads only the journal
+    /// and needs no baseline, so a program calls it before `load`. A found
+    /// run is then the run of this transaction.
+    ///
+    /// # Errors
+    /// `conflict` with `bigip.request.reused` if the run has another device,
+    /// owner or edits, or the problem of the journal.
+    pub fn find_run(&mut self) -> Result<Option<Run>, Error> {
+        if self.run.is_none() {
+            self.run = self
+                .device
+                .adaptor
+                .with_executor(&self.device.authority, |e| {
+                    Ok(e.for_owner(self.owner.as_deref()).find(
+                        &self.request_id,
+                        &self.edits,
+                        self.creation_claims.as_ref(),
+                    )?)
+                })?
+                .map(|id| Run {
+                    adaptor: self.device.adaptor.clone(),
+                    id,
+                    authority: self.device.authority.clone(),
+                });
+        }
+        Ok(self.run.clone())
     }
 
     /// Accepts the steps of the plan that have no inverse, such as a delete
@@ -3202,6 +3232,16 @@ impl CommitOutcome {
                     }
                 }
             }
+        }
+        // The earlier actions of a rule can name an original.
+        let rules: std::collections::BTreeSet<_> = tx
+            .edits
+            .iter()
+            .filter(|edit| edit.key().kind.path().starts_with("ltm/policy"))
+            .map(|edit| edit.key().clone())
+            .collect();
+        for key in rules {
+            tx.push(Edit::AsNamed { key });
         }
         for (key, copy) in copies {
             tx.push(Edit::SwitchBack { key, copy });

@@ -38,7 +38,7 @@ export class SecretToken {
    * `kv/shop/probe#password`, or the ARN of a secret in AWS.
    * @param options Source with the location, and the version. Without a version, the source selects it.
    */
-  constructor(secret: string, options?: { source?: string | null; version?: string | null });
+  constructor(secret: string, options?: { source?: string | null | undefined; version?: string | null | undefined });
   readonly secret: string;
   readonly source: string | null;
   readonly version: string | null;

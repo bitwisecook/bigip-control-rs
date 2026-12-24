@@ -66,7 +66,10 @@ export class DeclaredPlan {
    * the same. `refuse` makes the device refuse the change. `lose_response` makes the change and loses its response. A
    * failure includes its outcome in `BindingError.detail`.
    */
-  rehearse(options?: { current?: Declaration | null; fault?: "refuse" | "lose_response" | null }): AppliedDeclaration;
+  rehearse(options?: {
+    current?: Declaration | null | undefined;
+    fault?: "refuse" | "lose_response" | null | undefined;
+  }): AppliedDeclaration;
 }
 
 /** Paths of the applications, and the device that reported them. */

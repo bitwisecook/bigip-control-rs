@@ -33,7 +33,7 @@ import type { ConnectionSample, TimingSample } from "../profile/index.mjs";
 import type { FoundSecret, SecretLookup, SecretToken, SecretValue } from "../secret/index.mjs";
 import type { AdoptOptions, Claim, RelinquishOptions } from "../adaptor/claim.mjs";
 import type { LoadOptions, Statistics } from "../adaptor/device.mjs";
-import type { BigipError } from "../adaptor/errors.mjs";
+import type { AnyBigipError } from "../adaptor/errors.mjs";
 import type { FixtureAnswer, FixtureDevice } from "../adaptor/fixture.mjs";
 import type { Key } from "../adaptor/key.mjs";
 import type { Preview, StoredPreview } from "../adaptor/preview.mjs";
@@ -44,15 +44,19 @@ import type { View } from "../adaptor/view.mjs";
 export { AdoptOptions, Claim, RelinquishOptions } from "../adaptor/claim.mjs";
 export { LoadOptions, Statistics, StatisticObject, StatisticSample, StatisticValue } from "../adaptor/device.mjs";
 export {
-  AttemptRecord, BigipError, CancelledError, ConflictError, DeadlineError, DeniedError, DeviceRef, ErrorClass,
+  AnyBigipError, AttemptRecord, BigipError, CancelledError, ConflictError, DeadlineError, Delivery, DeniedError, DeviceRef,
+  ErrorClass, ErrorKind, RetryAdvice,
   ExhaustedError, InDoubtError, IntegrityError, InternalError, InvalidError, InvalidRangeError, LostRaceError,
   MissingInputError, NativeDetail, NotFoundError, NotLoadedError, OperationRef, PartialError, RefusedError, RunRef,
-  StaleError, UnauthenticatedError, UnavailableError, UnsupportedError, WaitTimeoutError, isBigipError, isRetryable,
+  StaleError, UnauthenticatedError, UnavailableError, UnknownBigipError, UnsupportedError, WaitTimeoutError, isBigipError,
+  isRetryable,
 } from "../adaptor/errors.mjs";
 export { FixtureAnswer, FixtureDevice } from "../adaptor/fixture.mjs";
 export { Key } from "../adaptor/key.mjs";
-export { Change, InPlaceOwner, IrreversibleStep, OrderedGroup, Preview, PreviewWarning, StoredPreview } from "../adaptor/preview.mjs";
-export { RunStatus } from "../adaptor/run.mjs";
+export {
+  BlockedPreview, Change, InPlaceOwner, IrreversibleStep, OrderedGroup, Preview, PreviewWarning, ReadyPreview, StoredPreview,
+} from "../adaptor/preview.mjs";
+export { RunState, RunStatus } from "../adaptor/run.mjs";
 export { FieldInput, FieldPath, Pending, Scalar, TransactionOptions } from "../adaptor/transaction.mjs";
 export { Field, ObservedObject, SourceDifference, SourceValue, Value, View } from "../adaptor/view.mjs";
 export { TmshError } from "../driver/index.mjs";
@@ -115,7 +119,7 @@ export class TmuiDriver {
 
 /** Options of a raw operation of a driver: its providers, whose credentials function gives the password, and the wait. */
 export interface SyncDriverOptions extends SyncOptions {
-  providers?: Providers | null;
+  providers?: Providers | null | undefined;
 }
 
 /** Read-only catalogue route, on the connection of a driver. `RestDriver.route` makes it. */
@@ -135,7 +139,7 @@ export interface SyncRoute {
 /** The iControl REST driver over a connection, with the raw operations of the main entry. */
 export class RestDriver {
   #private;
-  constructor(connection: Connection, options?: { tmui?: TmuiDriver | null });
+  constructor(connection: Connection, options?: { tmui?: TmuiDriver | null | undefined });
   readonly connection: Connection;
   /** A catalogued route. The parameters are in the order of the template. No I/O until a read. */
   route(template: string, ...parameters: string[]): SyncRoute;
@@ -168,13 +172,13 @@ export class TmshDriver {
   #private;
   constructor(
     connection: Connection,
-    options?: { tmui?: TmuiDriver | null; asm?: Connection | null; shell?: Connection | null },
+    options?: { tmui?: TmuiDriver | null | undefined; asm?: Connection | null | undefined; shell?: Connection | null | undefined },
   );
   readonly connection: Connection;
   /** Read any component of tmsh. */
   read(query: TmshQuery, options?: SyncDriverOptions): TmshOutput;
   /** Make a writer that changes the device through tmsh. No I/O. */
-  writer(options?: { limitSeconds?: number; providers?: Providers | null }): SyncTmshWriter;
+  writer(options?: { limitSeconds?: number | undefined; providers?: Providers | null | undefined }): SyncTmshWriter;
 }
 
 /** The tmctl statistics driver over a shell connection. */
@@ -187,7 +191,7 @@ export class TmctlDriver {
 /** The archive driver over a connection: read-only. */
 export class ArchiveDriver {
   #private;
-  constructor(connection: Connection, options?: { format?: ArchiveFormat; passphrase?: SecretToken });
+  constructor(connection: Connection, options?: { format?: ArchiveFormat | undefined; passphrase?: SecretToken | undefined });
   readonly connection: Connection;
 }
 
@@ -214,7 +218,7 @@ export class Providers {
 
 /** The limit of a sync wait in milliseconds. 0 or no value has no limit. */
 export interface SyncOptions {
-  timeout?: number;
+  timeout?: number | undefined;
 }
 
 /** A durable run. `adaptor.run(id)` finds it from another process. */
@@ -249,14 +253,9 @@ export class Prepared implements Disposable {
   [Symbol.dispose](): void;
 }
 
-/** The outcome of a run. */
-export class Outcome {
-  private constructor();
-  /** True when the run committed. False when the device already had the values. */
-  readonly committed: boolean;
-  /** Attempt that committed, or null. */
-  readonly attempt: string | null;
-  readonly run: Run | null;
+/** What each outcome can do. */
+interface OutcomeActions {
+  readonly run: Run;
   /** Accepts the steps of the revert that have no inverse. Without this, `revert` refuses them. */
   acceptIrreversible(): void;
   /** Refuses every step of the revert that has no inverse, also after an accept. */
@@ -267,12 +266,18 @@ export class Outcome {
   revert(options?: SyncOptions): Outcome;
 }
 
+/** The outcome of a run. `committed` is false when the device already had the values. */
+export type Outcome = OutcomeActions & (
+  | { readonly committed: true; readonly attempt: string }
+  | { readonly committed: false; readonly attempt: null }
+);
+
 /** A transaction: a draft bound to a device and its journal. `using` discards a draft without a submit. */
 export class Transaction implements Disposable {
   private constructor();
   /** The request ID. A second submit with it finds the same run. */
   readonly requestId: string;
-  /** The run, from admission, or null before it. No I/O. */
+  /** The run, from admission or from `findRun`, or null before it. No I/O. */
   readonly run: Run | null;
   /** Sets a field. Null is not a value: use `clear`. */
   set(key: Key, path: FieldPath, value: FieldInput): void;
@@ -288,7 +293,7 @@ export class Transaction implements Disposable {
   activation(key: Key, mode: "copy" | "in-place"): void;
   /** Makes each managed field have its desired value. Without `managed`, the fields given are managed. */
   converge(key: Key, desired: Readonly<Record<string, FieldInput | Pending | null>>,
-    options?: { managed?: readonly string[] | null }): void;
+    options?: { managed?: readonly string[] | null | undefined }): void;
   /** Sets a field for a secret to a token. Only the driver gets the value, from the resolver of the providers. */
   secret(key: Key, path: FieldPath, token: SecretToken): void;
   /** The stored form of the preview, with no secret. */
@@ -296,7 +301,7 @@ export class Transaction implements Disposable {
   /** The pure preview. It does no I/O. */
   preview(): Preview;
   /** Every reason why the end result of the edits is not valid. Pure. */
-  check(): readonly BigipError[];
+  check(): readonly AnyBigipError[];
   /** Accepts the steps that have no inverse. Without this, `submit` and `commit` refuse them. No I/O. */
   acceptIrreversible(): void;
   /** Refuses every step that has no inverse, also after an accept. No I/O. */
@@ -307,6 +312,12 @@ export class Transaction implements Disposable {
   load(options?: SyncOptions): void;
   /** Reads the footprint again and checks it. No effect. */
   qualify(options?: SyncOptions): Preview;
+  /**
+   * Finds the run that an earlier process made for the same change with this request ID, or null. It reads only the
+   * journal, so it comes before `load`. A found run is then `tx.run`, and a commit sends nothing. It fails with
+   * `bigip.request.reused` if that run has another device, owner or edits.
+   */
+  findRun(options?: SyncOptions): Run | null;
   /** Qualifies, admits with the request ID, and gives the run without a wait. */
   submit(options?: SyncOptions): Run;
   /** Submits, then waits for the outcome. A limit ends the wait; the run continues in `tx.run`. */
@@ -338,7 +349,7 @@ export class Device {
   /** A transaction from the stored form of a preview. Qualify reads again. */
   restore(stored: StoredPreview | string): Transaction;
   /** Drafts a Declarative API workload from JSON. No I/O. */
-  declaredWorkload(document: string, options: { owner: string; requestId?: string | null }): Transaction;
+  declaredWorkload(document: string, options: { owner: string; requestId?: string | null | undefined }): Transaction;
   /**
    * Records ownership claims of existing objects, with no change to their fields. All claims are written, or none.
    * @throws `NotFoundError` (`bigip.adopt.absent`), `StaleError` (`bigip.adopt.changed`) or `ConflictError`
@@ -363,11 +374,13 @@ export class Adaptor implements Disposable {
    * @throws `UnsupportedError` with the code `bigip.call.async-in-sync` for an async exchange, resolver or credentials
    * function.
    */
-  static open(drivers: Drivers, options?: { providers?: Providers | null } & SyncOptions): Adaptor;
+  static open(drivers: Drivers, options?: { providers?: Providers | null | undefined } & SyncOptions): Adaptor;
   /** The device of an authority. No I/O. */
   device(authority: string): Device;
   /** Finds a run by its ID, from this or another process. */
   run(id: string, options?: SyncOptions): Run;
+  /** Finds the run of a request ID, or null. It compares nothing else, and `tx.findRun()` also compares the change. */
+  runForRequest(requestId: string, options?: SyncOptions): Run | null;
   /** Continues each run of the journal that has no final outcome, and gives their statuses. */
   recover(options?: SyncOptions): readonly RunStatus[];
   /** Frees the adaptor. A device, a transaction or a run that it gave stays usable. */

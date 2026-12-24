@@ -6,7 +6,7 @@
 
 import { FixtureDevice } from "../adaptor/fixture.mjs";
 import { keyBrand } from "../adaptor/key.mjs";
-import { senders } from "../internal.mjs";
+import { optionsOf, senders } from "../internal.mjs";
 
 const inspectSymbol = Symbol.for("nodejs.util.inspect.custom");
 
@@ -41,7 +41,8 @@ export class Connection {
    * HTTPS to a management authority, such as `bigip.example:443`, for one account. `caFile` or `caPem` gives your own
    * certificate authorities, in place of the public ones.
    */
-  static https(authority, account, { verifyTls = true, caFile, caPem } = {}) {
+  static https(authority, account, options) {
+    const { verifyTls = true, caFile, caPem } = optionsOf(options, ["verifyTls", "caFile", "caPem"]);
     return new Connection(keyBrand, Object.freeze(["https", text(authority, "an authority"),
       text(account, "an account"), verifyTls !== false,
       caFile === undefined ? null : text(caFile, "a certificate authority file"),

@@ -303,6 +303,80 @@ fn the_devices_of_a_dns_server_have_their_addresses() {
     );
 }
 
+/// From the folder `/`, tmsh writes `Common/none` for a member without a monitor.
+#[test]
+fn a_dns_member_without_a_monitor_has_none() {
+    let pool = owner("gtm/pool/a", "/P/new");
+    let edits = [add(pool.clone(), &[])];
+    for (word, monitor) in [
+        ("Common/none", "none"),
+        ("none", "none"),
+        ("default", "default"),
+        ("Common/tcp", "/Common/tcp"),
+    ] {
+        let text = format!(
+            "gtm pool a P/new {{\n    members {{\n        P/edge:P/a {{\n            monitor {word}\n        }}\n    }}\n}}\n"
+        );
+        let seen = &baselines_of(&text, &edits)[&pool];
+        let part = seen.parts.values().next().unwrap();
+        assert_eq!(
+            part.field("monitor").value(),
+            Some(&monitor.into()),
+            "{word}"
+        );
+    }
+}
+
+/// BIG-IP keeps `default` for `none` in a pool of addresses. A pool of another
+/// type has no monitor, and REST drops one without a message.
+#[test]
+fn a_dns_pool_takes_no_monitor_that_the_device_does_not_keep() {
+    for (pool, value, code) in [
+        ("a", "none", Some("bigip.preview.path")),
+        ("aaaa", "none", Some("bigip.preview.path")),
+        ("aaaa", "default", None),
+        ("aaaa", "/Common/tcp", None),
+        ("cname", "none", Some("bigip.preview.incomplete-baseline")),
+        ("mx", "none", Some("bigip.preview.incomplete-baseline")),
+        ("naptr", "none", Some("bigip.preview.incomplete-baseline")),
+        ("srv", "none", Some("bigip.preview.incomplete-baseline")),
+    ] {
+        let key = |name| owner(&format!("gtm/pool/{pool}"), name);
+        let text = format!("gtm pool {pool} P/old {{\n    ttl 30\n}}\n");
+        let set = Edit::Set {
+            key: key("/P/old"),
+            path: FieldPath::new(["monitor"]),
+            value: value.into(),
+        };
+        for edit in [set, add(key("/P/new"), &[("monitor", value.into())])] {
+            let edits = [edit];
+            let seen = baselines_of(&text, &edits);
+            let blockers = plan_with(&seen, &edits, Some(bigip_adaptor::schema())).blockers;
+            let found: Vec<_> = blockers.iter().map(|b| &*b.code).collect();
+            assert_eq!(found, Vec::from_iter(code), "{pool} {value}: {blockers:?}");
+        }
+    }
+}
+
+/// tmsh refuses a monitor of the other members, and REST drops it without a
+/// message.
+#[test]
+fn only_a_dns_member_with_an_address_has_a_monitor() {
+    for (pool, has) in [
+        ("a", true),
+        ("aaaa", true),
+        ("cname", false),
+        ("mx", false),
+        ("naptr", false),
+        ("srv", false),
+    ] {
+        let kind = Kind::new(&format!("gtm/pool/{pool}/members"));
+        let known = bigip_adaptor::schema().get(&kind).unwrap();
+        assert_eq!(known.get("monitor").is_some(), has, "{pool}");
+        assert!(known.get("ratio").is_some(), "{pool}");
+    }
+}
+
 #[test]
 fn a_flag_with_two_keywords_is_read_from_each() {
     let pool = owner("gtm/pool/a", "/P/answers");

@@ -18,6 +18,20 @@ function detailOf(fields) {
   }
 }
 
+const kinds = new Set(["error", "in-doubt", "lost-race", "partial"]);
+const classes = new Set(["invalid", "unsupported", "missing-input", "unauthenticated", "denied", "not-found", "conflict",
+  "stale", "refused", "unavailable", "exhausted", "deadline", "cancelled", "integrity", "internal"]);
+const deliveries = new Set(["not-sent", "maybe-delivered", "answered"]);
+const advices = new Set(["never", "refresh", "after-delay", "inspect-attempt", "operator-action"]);
+
+const classOf = value => (classes.has(value) ? value : "unknown");
+/** Only a record with no delivery was not sent. A word that this version does not know can be a sent request. */
+const deliveryOf = value => (deliveries.has(value ?? "not-sent") ? value ?? "not-sent" : "maybe-delivered");
+/** The class, the delivery and the code of one try. */
+const tryOf = value => ({
+  class: classOf(value?.class), delivery: deliveryOf(value?.delivery), code: String(value?.code ?? ""),
+});
+
 const textOrNull = value => (typeof value === "string" ? value : null);
 
 /** The name of the operation and the IDs of the call and the attempt, or null. */
@@ -43,9 +57,7 @@ function deviceOf(authority, detail) {
 function attemptsOf(list) {
   return Object.freeze((Array.isArray(list) ? list : []).map(item => Object.freeze({
     at: typeof item?.at === "number" ? item.at : null,
-    class: String(item?.class ?? "unknown"),
-    delivery: String(item?.delivery ?? "not-sent"),
-    code: String(item?.code ?? ""),
+    ...tryOf(item),
   })));
 }
 
@@ -56,14 +68,17 @@ function recordOf(fields) {
   const last = detail.last_attempt;
   const retry = detail.retry !== null && typeof detail.retry === "object" ? detail.retry : {};
   const seconds = fields.retryAfter ?? retry.seconds;
+  const kind = fields.kind ?? detail.kind ?? "error";
+  const known = kinds.has(kind);
+  const advice = textOrNull(fields.retry) ?? textOrNull(retry.advice) ?? textOrNull(detail.retry);
   return Object.freeze({
-    kind: fields.kind ?? detail.kind ?? "error",
+    kind: known ? kind : "error",
     code: fields.code ?? detail.code ?? "",
-    class: fields.class ?? detail.class ?? "unknown",
+    class: known ? classOf(fields.class ?? detail.class) : "unknown",
     message: fields.message ?? detail.message ?? "",
-    retry: textOrNull(fields.retry) ?? textOrNull(retry.advice) ?? textOrNull(detail.retry) ?? "never",
+    retry: advices.has(advice) ? advice : "never",
     retryAfter: typeof seconds === "number" && seconds > 0 ? seconds : null,
-    delivery: fields.delivery ?? detail.delivery ?? "not-sent",
+    delivery: deliveryOf(fields.delivery ?? detail.delivery),
     retryable: (fields.retryable ?? detail.retryable) === true,
     operation: operationOf(fields.operation, detail.operation),
     target: detail.target ?? null,
@@ -79,7 +94,7 @@ function recordOf(fields) {
     run: (fields.run ?? detail.run) ? Object.freeze({ id: fields.run ?? detail.run }) : null,
     attempt: fields.attempt ?? detail.attempt ?? null,
     winner: fields.winner ?? detail.winner ?? null,
-    lastAttempt: last ? Object.freeze({ class: last.class, delivery: last.delivery, code: last.code }) : null,
+    lastAttempt: last ? Object.freeze(tryOf(last)) : null,
     outcomes: Object.freeze((detail.outcomes ?? []).map(([name, error]) =>
       Object.freeze([name, error ? makeError({ record: error }) : null]))),
     cause: fields.cause ?? (detail.cause ? { record: detail.cause } : null),
@@ -101,7 +116,7 @@ function withRecord(Base) {
 
     /** A stable code with a namespace, such as `bigip.preview.changed`. */
     get code() { return this[recordKey].code; }
-    /** The class of the taxonomy, such as `stale`. A class that this version does not know stays as its text. */
+    /** The class of the taxonomy, such as `stale`, or `unknown` for a class that this version does not know. */
     get class() { return this[recordKey].class; }
     /** `error`, `in-doubt`, `lost-race` or `partial`. */
     get kind() { return this[recordKey].kind; }
@@ -219,6 +234,10 @@ export class InDoubtError extends BigipError {
 export class IntegrityError extends BigipError {}
 /** A fault in the library. */
 export class InternalError extends BigipError {}
+/** An error of a class that this version does not know. It is never retryable. */
+export class UnknownBigipError extends BigipError {
+  retryable() { return false; }
+}
 /** Some items or participants failed and others succeeded. `errors` has each error. */
 export class PartialError extends withRecord(AggregateError) {
   /** Each item or participant with null for a success, or its error. */
@@ -228,7 +247,7 @@ export class PartialError extends withRecord(AggregateError) {
 
 for (const Type of [BigipError, InvalidError, InvalidRangeError, UnsupportedError, MissingInputError, UnauthenticatedError, DeniedError,
   NotFoundError, NotLoadedError, ConflictError, LostRaceError, StaleError, RefusedError, UnavailableError,
-  ExhaustedError, InDoubtError, IntegrityError, InternalError, PartialError]) {
+  ExhaustedError, InDoubtError, IntegrityError, InternalError, UnknownBigipError, PartialError]) {
   Object.defineProperty(Type.prototype, "name", { value: Type.name });
 }
 
@@ -237,6 +256,7 @@ const types = {
   unauthenticated: UnauthenticatedError, denied: DeniedError, "not-found": NotFoundError, conflict: ConflictError,
   stale: StaleError, refused: RefusedError, unavailable: UnavailableError, exhausted: ExhaustedError,
   deadline: DeadlineError, cancelled: CancelledError, integrity: IntegrityError, internal: InternalError,
+  unknown: UnknownBigipError,
 };
 
 // The codes of the class `invalid` for a value out of range: native-types.md gives `RangeError` for a value that
@@ -244,8 +264,8 @@ const types = {
 const rangeCodes = new Set(["bigip.view.not-recognised", "bigip.protocol.too-large", "bigip.file.limit"]);
 
 /**
- * Makes the error of one record of the library. A class that this version does not know is never retryable. The
- * cause of the record is the native `cause`, unless `options` gives one.
+ * Makes the error of one record of the library. A kind or a class that this version does not know gives an
+ * `UnknownBigipError`. The cause of the record is the native `cause`, unless `options` gives one.
  */
 export function makeError(fields, options) {
   const record = recordOf(fields);
@@ -258,9 +278,7 @@ export function makeError(fields, options) {
   if (record.code === "bigip.view.not-loaded") return new NotLoadedError(record, options);
   if (record.code === "bigip.wait.timeout") return new WaitTimeoutError(record, options);
   if (record.class === "invalid" && rangeCodes.has(record.code)) return new InvalidRangeError(record, options);
-  const Type = types[record.class];
-  if (Type) return new Type(record, options);
-  return new BigipError(Object.freeze({ ...record, retryable: false }), options);
+  return new types[record.class](record, options);
 }
 
 /** An error that the binding makes itself, such as a refusal before a call starts. */

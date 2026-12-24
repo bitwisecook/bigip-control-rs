@@ -3,17 +3,21 @@
 
 // A durable run, its status and its outcome, and the options of each async call.
 
-import type { BigipError } from "./errors.mjs";
+import type { AnyBigipError } from "./errors.mjs";
 import type { Providers } from "./providers.mjs";
+
+/** The states of a run. The set is closed: the native module and these types are one package. */
+export type RunState =
+  | "admitted" | "prepared" | "in-doubt" | "committed" | "satisfied" | "not-committed" | "refused" | "lost-race"
+  | "stopped";
 
 /** The status of a run, from the journal. */
 export interface RunStatus {
   readonly id: string;
-  /** Such as `admitted`, `prepared`, `committed`, `stopped`, `satisfied` or `in-doubt`. */
-  readonly state: string;
+  readonly state: RunState;
   readonly attempts: number;
   /** Why the run did not commit or is in doubt, or null. */
-  readonly cause: BigipError | null;
+  readonly cause: AnyBigipError | null;
 }
 
 /**
@@ -21,12 +25,12 @@ export interface RunStatus {
  * also ends the request: nothing is sent, and there is no run. After the admission, it stops only the wait.
  */
 export interface WaitOptions {
-  signal?: AbortSignal;
+  signal?: AbortSignal | undefined;
 }
 
 /** Options of a raw operation of a driver: its providers, whose credentials function gives the password, and the wait. */
 export interface DriverOptions extends WaitOptions {
-  providers?: Providers | null;
+  providers?: Providers | null | undefined;
 }
 
 /** A durable run. `adaptor.run(id)` finds it from another process. */
@@ -41,14 +45,9 @@ export class Run {
   stop(options?: WaitOptions): Promise<RunStatus>;
 }
 
-/** The outcome of a run. */
-export class Outcome {
-  private constructor();
-  /** True when the run committed. False when the device already had the values. */
-  readonly committed: boolean;
-  /** Attempt that committed, or null. */
-  readonly attempt: string | null;
-  readonly run: Run | null;
+/** What each outcome can do. */
+interface OutcomeActions {
+  readonly run: Run;
   /** Accepts the steps of the revert that have no inverse. Without this, `revert` refuses them. */
   acceptIrreversible(): void;
   /** Refuses every step of the revert that has no inverse, also after an accept. */
@@ -58,3 +57,9 @@ export class Outcome {
   /** A new transaction that restores the values before the run, and its outcome. */
   revert(options?: WaitOptions): Promise<Outcome>;
 }
+
+/** The outcome of a run. `committed` is false when the device already had the values. */
+export type Outcome = OutcomeActions & (
+  | { readonly committed: true; readonly attempt: string }
+  | { readonly committed: false; readonly attempt: null }
+);
