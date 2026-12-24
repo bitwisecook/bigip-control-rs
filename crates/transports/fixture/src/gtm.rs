@@ -12,6 +12,8 @@ use serde_json::{Value, json};
 
 use crate::plain;
 
+pub(crate) mod tmsh;
+
 /// The kinds that the fixture keeps, by their REST path.
 pub const KINDS: [&str; 13] = [
     "gtm/wideip/a",
