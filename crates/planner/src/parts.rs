@@ -650,6 +650,20 @@ pub(crate) fn block(kind: &Kind, name: &str, text: &str) -> Option<Value> {
     }
 }
 
+/// Whether the text is a name in `/Common` or in the partition of the object,
+/// without its first slash. tmsh shows names so, and does not find them in a
+/// create.
+pub(crate) fn is_short_name(key: &ObjectRef, text: &str) -> bool {
+    let name = root(key).name.as_deref();
+    let own = name.and_then(|name| name.strip_prefix('/')?.split_once('/'));
+    let Some((partition, rest)) = text.split_once('/') else {
+        return false;
+    };
+    !rest.is_empty()
+        && !rest.contains(char::is_whitespace)
+        && (partition == "Common" || own.is_some_and(|(own, _)| own == partition))
+}
+
 /// Whether the option of a profile has a list or a block. A create could need
 /// another form.
 pub(crate) fn is_unknown_list(kind: &Kind, name: &str, text: &str) -> bool {
