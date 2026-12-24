@@ -382,6 +382,15 @@ fn no_monitor_on_a_node_or_a_member_comes_back() {
             assert!(removed.revert(&call).unwrap().is_committed());
             assert_eq!(shown(&key), "/Common/none", "{driver}: {key}");
         }
+        for key in [node("/P/new"), member("/P/c:80")] {
+            let mut tx = device.transaction(None);
+            let fields = [("address", "192.0.2.9"), ("monitor", "none")];
+            tx.add(&key, fields.map(|(n, v)| (n.to_owned(), v.into())));
+            let created = tx.commit(&call).unwrap();
+            assert_eq!(shown(&key), "/Common/none", "{driver}: {key}");
+            assert!(created.revert(&call).unwrap().is_committed());
+            assert_eq!(seen(&device, &key), None, "{driver}: {key}");
+        }
         // No public record has a change of a node over tmsh.
         let changed = [member("/P/b:80"), node("/P/own")];
         for key in changed

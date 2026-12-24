@@ -132,7 +132,14 @@ fn flat_one(kind: &Kind, reply: &Json) -> Option<Json> {
 /// pool, from the block of tmsh.
 pub(crate) fn from_tmsh(input: &mut Input) {
     match input.kind.path().as_str() {
-        NODE | crate::MEMBER => options_from_tmsh(input),
+        NODE | crate::MEMBER => {
+            if let Some(monitor) = input.words.get_mut("monitor")
+                && **monitor == *super::NO_MONITOR
+            {
+                *monitor = "none".into();
+            }
+            options_from_tmsh(input);
+        }
         "ltm/pool" => input.parts.iter_mut().for_each(from_tmsh),
         _ => {}
     }

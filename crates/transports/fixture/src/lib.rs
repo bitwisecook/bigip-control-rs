@@ -739,7 +739,9 @@ impl Device {
     pub fn tmsh_pool(&self, pool: &str) -> Option<String> {
         let options = traffic::text(&self.state().pool_json(pool)?);
         let header = format!("ltm pool {pool} {{\n");
+        // From the folder `/`, a member without a monitor has this name.
         let text = self.saved_pool(pool)?;
+        let text = text.replace("monitor none\n", "monitor Common/none\n");
         let text = text.replacen(&header, &format!("{header}{options}"), 1);
         // After `cd /`, tmsh writes the name of the object relative to `/`.
         Some(text.replacen(
