@@ -1397,7 +1397,12 @@ pub fn native_error(status: u16, body: &[u8], step: RetryClass) -> Problem {
         _ => Class::Refused,
     };
     // While the REST service starts, a path gives this reply for each object.
-    let starting = matches!(status, 400 | 404) && is_starting(&text);
+    let starting = match status {
+        // A 404 about an object always has a body.
+        404 if body.trim_ascii().is_empty() => true,
+        400 | 404 => is_starting(&text),
+        _ => false,
+    };
     let class = if starting { Class::Unavailable } else { class };
     let absent = status == 400 && is_absent_kind(&text);
     // A gateway error comes from the web front of the device, not from the
@@ -1444,7 +1449,7 @@ const ALWAYS: [&str; 4] = [
 /// Whether the text of a 400 or a 404 says that the REST service does not have
 /// the path yet. Up to 14 s after a restart, 21.1.0.4 gives two texts. It gives
 /// the second one also for a module that is not provisioned, so there the path
-/// decides.
+/// decides. Without a `Content-Type` in the request, the second reply is empty.
 fn is_starting(text: &str) -> bool {
     if let Some(path) = text.strip_prefix("Public URI path not registered: ") {
         let path = path.strip_prefix("/mgmt").unwrap_or(path);
@@ -1641,6 +1646,16 @@ mod tests {
             assert_eq!(problem.class == Class::Unavailable, starts, "{path}");
             assert_eq!(is_no_kind(&problem), !starts, "{path}");
             assert!(!is_absent(&problem), "{path}");
+        }
+        for (body, class) in [
+            ("", Class::Unavailable),
+            ("\r\n", Class::Unavailable),
+            ("{}", Class::NotFound),
+        ] {
+            let problem = native_error(404, body.as_bytes(), steps::READ.class);
+            assert_eq!(problem.class, class, "{body:?}");
+            assert!(!is_no_kind(&problem));
+            assert_eq!(proves_absence(&problem, "/mgmt/tm/ltm/pool"), body == "{}");
         }
         let gone = json!({"code": 404, "message": "Task not found"}).to_string();
         let problem = native_error(404, gone.as_bytes(), steps::READ.class);
