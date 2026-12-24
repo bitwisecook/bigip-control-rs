@@ -156,7 +156,7 @@ fn read_field(
             };
             let text = match &field.form {
                 Form::Address if text == NO_ADDRESS => return Ok(()),
-                Form::Monitors(_) if text.trim() == crate::codec::NO_MONITOR => "none".into(),
+                _ if name == "monitor" && text.trim() == crate::codec::NO_MONITOR => "none".into(),
                 _ => text,
             };
             input.words.insert(name.into(), text.into());

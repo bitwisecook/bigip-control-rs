@@ -129,6 +129,8 @@ fn needed_form(kind: &Kind, field: &str, text: &str) -> Option<String> {
             let (_, port) = split_port(text)?;
             (port.len() > 1 && port.starts_with('0')).then(|| with_plain_port(text))?
         }
+        // The device takes `none` for a DNS pool, and keeps `default`.
+        "monitor" if kind.path() == "gtm/pool/a" && text == "none" => Some("default".into()),
         "source" if kind.path() == "ltm/virtual" && !text.contains('/') => prefix(text),
         _ => None,
     }
