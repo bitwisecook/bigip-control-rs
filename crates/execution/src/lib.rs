@@ -153,7 +153,7 @@ pub struct RunRecord {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub readback: Option<String>,
     /// The places that the device gave to new entries, where they are not
-    /// the places that the run sent.
+    /// the places that the run sent, and the parts that it added by itself.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub placed: Vec<Json>,
     /// Secret fields that showed clear text in the readback after the

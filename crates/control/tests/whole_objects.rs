@@ -115,3 +115,52 @@ fn a_virtual_server_comes_back_with_its_profiles() {
         );
     }
 }
+
+/// A revert undoes only what its own run did. A part that came later stops it,
+/// and the part that BIG-IP added with the create does not.
+#[test]
+fn the_revert_of_a_create_stops_for_a_part_of_another_writer() {
+    let call = Call::new();
+    for driver in ["rest", "tmsh"] {
+        let fixture = Fixture::with_pool("/P/shop", &[]);
+        let device = device(&fixture, driver);
+        let create = |key: &ObjectRef, fields: &[(&str, Value)]| {
+            let mut tx = device.transaction(None);
+            let fields = fields.iter().map(|(n, v)| ((*n).to_owned(), v.clone()));
+            tx.add(key, fields);
+            tx.commit(&call).unwrap()
+        };
+        let pool = ObjectRef::new("ltm/pool", "/P/new");
+        let listener = ObjectRef::new("ltm/virtual", "/P/web");
+        let pool_run = create(&pool, &[]);
+        let listener_run = create(
+            &listener,
+            &[
+                ("destination", "/P/192.0.2.9:80".into()),
+                ("ip-protocol", "tcp".into()),
+            ],
+        );
+        assert_eq!(fixture.virtual_profiles("/P/web"), ["/Common/tcp"]);
+
+        let mut other = device.transaction(None);
+        let member = pool.clone().part("ltm/pool/members", "/P/other:80");
+        other.add(&member, [("address".to_owned(), "192.0.2.7".into())]);
+        other.commit(&call).unwrap();
+        let stopped = pool_run.revert(&call).unwrap_err();
+        let problem = stopped.problem();
+        assert_eq!(problem.code, "bigip.preview.changed", "{driver}");
+        assert!(problem.message.contains("/P/other:80"), "{problem:?}");
+        assert!(fixture.state().pools.contains_key("/P/new"), "{driver}");
+
+        assert!(
+            listener_run.revert(&call).unwrap().is_committed(),
+            "{driver}"
+        );
+        assert!(fixture.state().virtuals.is_empty(), "{driver}");
+
+        let mut own = device.transaction(None);
+        own.delete(&pool);
+        assert!(own.commit(&call).unwrap().is_committed(), "{driver}");
+        assert!(!fixture.state().pools.contains_key("/P/new"), "{driver}");
+    }
+}
