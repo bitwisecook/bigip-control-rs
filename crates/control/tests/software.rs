@@ -216,9 +216,11 @@ fn the_preview_refuses_an_install_on_a_build_without_a_record() {
     assert_eq!(fixture.sends.load(SeqCst), 0);
 
     // A device that does not tell its build leaves the check to the commit.
-    *fixture.build.lock().unwrap() = None;
-    install.load(&call).unwrap();
-    assert_eq!(install.preview().blockers.is_empty(), recorded);
+    for build in [None, Some("")] {
+        *fixture.build.lock().unwrap() = build;
+        install.load(&call).unwrap();
+        assert_eq!(install.preview().blockers.is_empty(), recorded);
+    }
 
     *fixture.build.lock().unwrap() = Some("0.0.3");
     install.load(&call).unwrap();

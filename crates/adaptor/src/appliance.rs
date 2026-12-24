@@ -710,7 +710,8 @@ impl Appliance {
             records.any(|one| one.build.is_some())
         };
         let writes = self.writes.as_ref().filter(|_| needs.any(bound))?;
-        writes.source.identity(call).ok()
+        let identity = writes.source.identity(call).ok()?;
+        (!identity.version.is_empty() && !identity.build.is_empty()).then_some(identity)
     }
 
     /// As [`Self::preview`], for a device whose software is known: a record for
