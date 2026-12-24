@@ -50,17 +50,26 @@ pub(crate) fn controls(rules: &Value) -> Vec<&'static str> {
 }
 
 /// The profiles that the device derives from the rules: a forward action needs the
-/// HTTP profile too.
+/// HTTP profile too, and a `tcp` condition needs both.
 pub(crate) fn requires(rules: &Value) -> Vec<&'static str> {
     let rules = rules["items"].as_array().into_iter().flatten();
-    let mut words = rules
+    let words: Vec<&String> = rules
         .flat_map(|rule| ["actionsReference", "conditionsReference"].map(|list| &rule[list]))
         .filter_map(|list| list["items"].as_array())
         .flatten()
         .filter_map(Value::as_object)
-        .flat_map(|item| item.iter().filter(|(_, value)| **value == true));
-    let http = words.any(|(word, _)| word == "forward" || word.starts_with("http"));
-    http.then_some("http").into_iter().collect()
+        .flat_map(|item| item.iter().filter(|(_, value)| **value == true))
+        .map(|(word, _)| word)
+        .collect();
+    let tcp = words.iter().any(|word| *word == "tcp");
+    let http = tcp
+        || words
+            .iter()
+            .any(|word| *word == "forward" || word.starts_with("http"));
+    [(http, "http"), (tcp, "tcp")]
+        .into_iter()
+        .filter_map(|(needed, word)| needed.then_some(word))
+        .collect()
 }
 
 /// What the device does at the commit for each virtual server with an LTM policy
