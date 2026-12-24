@@ -7,7 +7,7 @@ use crate::blocking::{self, CacheStatus, Place};
 use crate::pool;
 use bigip_adaptor::access::Access;
 use bigip_adaptor::files::{
-    Fetched, Transfer,
+    Fetched, Permit, Transfer,
     artefact::{Artefact, ArtefactRef},
 };
 use bigip_adaptor::{DeviceIdentity, Read, View};
@@ -59,6 +59,19 @@ impl Device {
         pool::run(move || device.statistics(&call, &view, &kind)).await
     }
 
+    /// Opens a reader of iRule timing, connections and the LTM log. Each read
+    /// of it blocks its thread, as with [`Self::files`].
+    ///
+    /// # Errors
+    /// As [`blocking::Device::samples`].
+    pub async fn samples(&self, call: &Call) -> Result<blocking::Samples, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.samples(call);
+        }
+        let (device, call) = (self.0.clone(), call.clone());
+        pool::run(move || device.samples(&call)).await
+    }
+
     /// Reads the capabilities of the file carrier attached to this device.
     ///
     /// # Errors
@@ -79,13 +92,14 @@ impl Device {
         &self,
         call: &Call,
         request: &Artefact,
-        permit_save: bool,
+        permit: impl Into<Permit>,
     ) -> Result<ArtefactRef, Error> {
+        let permit = permit.into();
         if self.0.place() == Place::Caller {
-            return self.0.make_artefact(call, request, permit_save);
+            return self.0.make_artefact(call, request, permit);
         }
         let (device, call, request) = (self.0.clone(), call.clone(), request.clone());
-        pool::run(move || device.make_artefact(&call, &request, permit_save)).await
+        pool::run(move || device.make_artefact(&call, &request, permit)).await
     }
 
     /// Saves the running configuration of the named partitions.

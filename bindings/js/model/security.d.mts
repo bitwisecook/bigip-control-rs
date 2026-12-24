@@ -150,7 +150,7 @@ export class AntiFraudProfile extends $kinds.KindObject<
  *
  * Kind `security/anti-fraud/profile/rules`. Access: refer.
  */
-export class AntiFraudProfileRules extends $kinds.KindObject<
+export class AntiFraudProfileRule extends $kinds.KindObject<
   "security/anti-fraud/profile/rules"
 > {
   static readonly KIND: "security/anti-fraud/profile/rules";
@@ -162,7 +162,7 @@ export class AntiFraudProfileRules extends $kinds.KindObject<
  *
  * Kind `security/anti-fraud/profile/urls`. Access: refer.
  */
-export class AntiFraudProfileUrls extends $kinds.KindObject<
+export class AntiFraudProfileUrl extends $kinds.KindObject<
   "security/anti-fraud/profile/urls"
 > {
   static readonly KIND: "security/anti-fraud/profile/urls";
@@ -174,7 +174,7 @@ export class AntiFraudProfileUrls extends $kinds.KindObject<
  *
  * Kind `security/anti-fraud/profile/users`. Access: read.
  */
-export class AntiFraudProfileUsers extends $kinds.KindObject<
+export class AntiFraudProfileUser extends $kinds.KindObject<
   "security/anti-fraud/profile/users"
 > {
   static readonly KIND: "security/anti-fraud/profile/users";
@@ -188,7 +188,7 @@ export class AntiFraudProfileUsers extends $kinds.KindObject<
  *
  * Kind `security/anti-fraud/profile/users/modes`. Access: read.
  */
-export class AntiFraudProfileUsersModes extends $kinds.KindObject<
+export class AntiFraudProfileUserMode extends $kinds.KindObject<
   "security/anti-fraud/profile/users/modes"
 > {
   static readonly KIND: "security/anti-fraud/profile/users/modes";
@@ -402,7 +402,7 @@ export class BotDefenseClass extends $kinds.KindObject<
  *
  * Kind `security/bot-defense/class/templates`. Access: refer.
  */
-export class BotDefenseClassTemplates extends $kinds.KindObject<
+export class BotDefenseClassTemplate extends $kinds.KindObject<
   "security/bot-defense/class/templates"
 > {
   static readonly KIND: "security/bot-defense/class/templates";
@@ -426,7 +426,7 @@ export class BotDefenseMicroService extends $kinds.KindObject<
  *
  * Kind `security/bot-defense/micro-service/classes`. Access: refer.
  */
-export class BotDefenseMicroServiceClasses extends $kinds.KindObject<
+export class BotDefenseMicroServiceClass extends $kinds.KindObject<
   "security/bot-defense/micro-service/classes"
 > {
   static readonly KIND: "security/bot-defense/micro-service/classes";
@@ -450,10 +450,9 @@ export class BotDefenseProfile extends $kinds.KindObject<
  *
  * Kind `security/bot-defense/profile/anomaly-category-overrides`. Access: refer.
  */
-export class BotDefenseProfileAnomalyCategoryOverrides
-  extends $kinds.KindObject<
-    "security/bot-defense/profile/anomaly-category-overrides"
-  > {
+export class BotDefenseProfileAnomalyCategoryOverride extends $kinds.KindObject<
+  "security/bot-defense/profile/anomaly-category-overrides"
+> {
   static readonly KIND:
     "security/bot-defense/profile/anomaly-category-overrides";
   static readonly ACCESS: "refer";
@@ -464,7 +463,7 @@ export class BotDefenseProfileAnomalyCategoryOverrides
  *
  * Kind `security/bot-defense/profile/anomaly-overrides`. Access: refer.
  */
-export class BotDefenseProfileAnomalyOverrides extends $kinds.KindObject<
+export class BotDefenseProfileAnomalyOverride extends $kinds.KindObject<
   "security/bot-defense/profile/anomaly-overrides"
 > {
   static readonly KIND: "security/bot-defense/profile/anomaly-overrides";
@@ -476,7 +475,7 @@ export class BotDefenseProfileAnomalyOverrides extends $kinds.KindObject<
  *
  * Kind `security/bot-defense/profile/class-overrides`. Access: refer.
  */
-export class BotDefenseProfileClassOverrides extends $kinds.KindObject<
+export class BotDefenseProfileClassOverride extends $kinds.KindObject<
   "security/bot-defense/profile/class-overrides"
 > {
   static readonly KIND: "security/bot-defense/profile/class-overrides";
@@ -488,7 +487,7 @@ export class BotDefenseProfileClassOverrides extends $kinds.KindObject<
  *
  * Kind `security/bot-defense/profile/external-domains`. Access: refer.
  */
-export class BotDefenseProfileExternalDomains extends $kinds.KindObject<
+export class BotDefenseProfileExternalDomain extends $kinds.KindObject<
   "security/bot-defense/profile/external-domains"
 > {
   static readonly KIND: "security/bot-defense/profile/external-domains";
@@ -500,7 +499,7 @@ export class BotDefenseProfileExternalDomains extends $kinds.KindObject<
  *
  * Kind `security/bot-defense/profile/micro-services`. Access: refer.
  */
-export class BotDefenseProfileMicroServices extends $kinds.KindObject<
+export class BotDefenseProfileMicroService extends $kinds.KindObject<
   "security/bot-defense/profile/micro-services"
 > {
   static readonly KIND: "security/bot-defense/profile/micro-services";
@@ -512,7 +511,7 @@ export class BotDefenseProfileMicroServices extends $kinds.KindObject<
  *
  * Kind `security/bot-defense/profile/micro-services/class-overrides`. Access: refer.
  */
-export class BotDefenseProfileMicroServicesClassOverrides
+export class BotDefenseProfileMicroServiceClassOverride
   extends $kinds.KindObject<
     "security/bot-defense/profile/micro-services/class-overrides"
   > {
@@ -526,7 +525,7 @@ export class BotDefenseProfileMicroServicesClassOverrides
  *
  * Kind `security/bot-defense/profile/micro-services/urls`. Access: refer.
  */
-export class BotDefenseProfileMicroServicesUrls extends $kinds.KindObject<
+export class BotDefenseProfileMicroServiceUrl extends $kinds.KindObject<
   "security/bot-defense/profile/micro-services/urls"
 > {
   static readonly KIND: "security/bot-defense/profile/micro-services/urls";
@@ -538,7 +537,7 @@ export class BotDefenseProfileMicroServicesUrls extends $kinds.KindObject<
  *
  * Kind `security/bot-defense/profile/signature-category-overrides`. Access: refer.
  */
-export class BotDefenseProfileSignatureCategoryOverrides
+export class BotDefenseProfileSignatureCategoryOverride
   extends $kinds.KindObject<
     "security/bot-defense/profile/signature-category-overrides"
   > {
@@ -552,7 +551,7 @@ export class BotDefenseProfileSignatureCategoryOverrides
  *
  * Kind `security/bot-defense/profile/signature-overrides`. Access: refer.
  */
-export class BotDefenseProfileSignatureOverrides extends $kinds.KindObject<
+export class BotDefenseProfileSignatureOverride extends $kinds.KindObject<
   "security/bot-defense/profile/signature-overrides"
 > {
   static readonly KIND: "security/bot-defense/profile/signature-overrides";
@@ -564,7 +563,7 @@ export class BotDefenseProfileSignatureOverrides extends $kinds.KindObject<
  *
  * Kind `security/bot-defense/profile/site-domains`. Access: refer.
  */
-export class BotDefenseProfileSiteDomains extends $kinds.KindObject<
+export class BotDefenseProfileSiteDomain extends $kinds.KindObject<
   "security/bot-defense/profile/site-domains"
 > {
   static readonly KIND: "security/bot-defense/profile/site-domains";
@@ -576,7 +575,7 @@ export class BotDefenseProfileSiteDomains extends $kinds.KindObject<
  *
  * Kind `security/bot-defense/profile/staged-signatures`. Access: refer.
  */
-export class BotDefenseProfileStagedSignatures extends $kinds.KindObject<
+export class BotDefenseProfileStagedSignature extends $kinds.KindObject<
   "security/bot-defense/profile/staged-signatures"
 > {
   static readonly KIND: "security/bot-defense/profile/staged-signatures";
@@ -660,7 +659,7 @@ export class CloudServicesApplicationStats extends $kinds.KindObject<
  *
  * Kind `security/cloud-services/application/parameters`. Access: refer.
  */
-export class CloudServicesApplicationParameters extends $kinds.KindObject<
+export class CloudServicesApplicationParameter extends $kinds.KindObject<
   "security/cloud-services/application/parameters"
 > {
   static readonly KIND: "security/cloud-services/application/parameters";
@@ -1328,7 +1327,7 @@ export class DosProfileApplication extends $kinds.KindObject<
  *
  * Kind `security/dos/profile/custom-signatures`. Access: refer.
  */
-export class DosProfileCustomSignatures extends $kinds.KindObject<
+export class DosProfileCustomSignature extends $kinds.KindObject<
   "security/dos/profile/custom-signatures"
 > {
   static readonly KIND: "security/dos/profile/custom-signatures";
@@ -1776,7 +1775,7 @@ export class FirewallPolicy extends $kinds.KindObject<
   static readonly KIND: "security/firewall/policy";
   static readonly ACCESS: "manage";
   /** Rules. */
-  get rules(): $kinds.Parts<FirewallPolicyRules>;
+  get rules(): $kinds.Parts<FirewallPolicyRule>;
   /** app-service. */
   get appService(): string | null;
   /** copy-from. */
@@ -1802,7 +1801,7 @@ export interface FirewallPolicyFields {
 /** The parts of `security/firewall/policy` that an edit can set, by name. A part that is not here stays as it is. */
 export interface FirewallPolicyParts {
   /** Rules. */
-  rules?: Readonly<Record<string, FirewallPolicyRulesFields>>;
+  rules?: Readonly<Record<string, FirewallPolicyRuleFields>>;
 }
 
 /** The changes to one `security/firewall/policy` in a transaction. */
@@ -1820,8 +1819,8 @@ export class FirewallPolicyEdit extends $kinds.KindEdit<
   ): FirewallPolicyEdit;
   /** Rules. */
   get rules(): $kinds.PartsEdit<
-    FirewallPolicyRulesEdit,
-    FirewallPolicyRulesFields
+    FirewallPolicyRuleEdit,
+    FirewallPolicyRuleFields
   >;
 }
 
@@ -1830,7 +1829,7 @@ export class FirewallPolicyEdit extends $kinds.KindEdit<
  *
  * Kind `security/firewall/policy/rules`. Access: manage.
  */
-export class FirewallPolicyRules extends $kinds.KindObject<
+export class FirewallPolicyRule extends $kinds.KindObject<
   "security/firewall/policy/rules"
 > {
   static readonly KIND: "security/firewall/policy/rules";
@@ -1870,7 +1869,7 @@ export class FirewallPolicyRules extends $kinds.KindObject<
 }
 
 /** The fields of `security/firewall/policy/rules` that an edit can set. */
-export interface FirewallPolicyRulesFields {
+export interface FirewallPolicyRuleFields {
   /** Source address lists. */
   sourceAddressLists?: $kinds.LinksInput<"security/firewall/address-list">;
   /** action. Default: `none`. */
@@ -1904,10 +1903,10 @@ export interface FirewallPolicyRulesFields {
 }
 
 /** The changes to one `security/firewall/policy/rules` in a transaction. */
-export class FirewallPolicyRulesEdit extends $kinds.KindEdit<
+export class FirewallPolicyRuleEdit extends $kinds.KindEdit<
   "security/firewall/policy/rules",
-  FirewallPolicyRulesFields,
-  keyof FirewallPolicyRulesFields
+  FirewallPolicyRuleFields,
+  keyof FirewallPolicyRuleFields
 > {
   static readonly KIND: "security/firewall/policy/rules";
 }
@@ -1977,7 +1976,7 @@ export class FirewallRuleList extends $kinds.KindObject<
  *
  * Kind `security/firewall/rule-list/rules`. Access: read.
  */
-export class FirewallRuleListRules extends $kinds.KindObject<
+export class FirewallRuleListRule extends $kinds.KindObject<
   "security/firewall/rule-list/rules"
 > {
   static readonly KIND: "security/firewall/rule-list/rules";
@@ -2161,7 +2160,7 @@ export class FlowspecRouteInjectorProfileNeighbor extends $kinds.KindObject<
  *
  * Kind `security/flowspec-route-injector/profile/rules`. Access: refer.
  */
-export class FlowspecRouteInjectorProfileRules extends $kinds.KindObject<
+export class FlowspecRouteInjectorProfileRule extends $kinds.KindObject<
   "security/flowspec-route-injector/profile/rules"
 > {
   static readonly KIND: "security/flowspec-route-injector/profile/rules";
@@ -2499,7 +2498,7 @@ export class LogProfileAntifraud extends $kinds.KindObject<
  *
  * Kind `security/log/profile/antifraud/events`. Access: refer.
  */
-export class LogProfileAntifraudEvents extends $kinds.KindObject<
+export class LogProfileAntifraudEvent extends $kinds.KindObject<
   "security/log/profile/antifraud/events"
 > {
   static readonly KIND: "security/log/profile/antifraud/events";
@@ -2739,7 +2738,7 @@ export class NatPolicy extends $kinds.KindObject<
  *
  * Kind `security/nat/policy/rules`. Access: read.
  */
-export class NatPolicyRules extends $kinds.KindObject<
+export class NatPolicyRule extends $kinds.KindObject<
   "security/nat/policy/rules"
 > {
   static readonly KIND: "security/nat/policy/rules";
@@ -2827,7 +2826,7 @@ export class PacketFilterPolicy extends $kinds.KindObject<
  *
  * Kind `security/packet-filter/policy/rules`. Access: refer.
  */
-export class PacketFilterPolicyRules extends $kinds.KindObject<
+export class PacketFilterPolicyRule extends $kinds.KindObject<
   "security/packet-filter/policy/rules"
 > {
   static readonly KIND: "security/packet-filter/policy/rules";
@@ -3339,7 +3338,7 @@ export class ScrubberProfile extends $kinds.KindObject<
  *
  * Kind `security/scrubber/profile/scrubber-categories`. Access: refer.
  */
-export class ScrubberProfileScrubberCategories extends $kinds.KindObject<
+export class ScrubberProfileScrubberCategory extends $kinds.KindObject<
   "security/scrubber/profile/scrubber-categories"
 > {
   static readonly KIND: "security/scrubber/profile/scrubber-categories";
@@ -3489,7 +3488,7 @@ export class SshProfileAuthInfo extends $kinds.KindObject<
  *
  * Kind `security/ssh/profile/rules`. Access: read.
  */
-export class SshProfileRules extends $kinds.KindObject<
+export class SshProfileRule extends $kinds.KindObject<
   "security/ssh/profile/rules"
 > {
   static readonly KIND: "security/ssh/profile/rules";

@@ -146,8 +146,8 @@ public final class PoolEdit extends Edit {
      *
      * @return the edits of the parts, by name
      */
-    public PartsEdit<PoolMembersEdit> members() {
-        return parts("members", PoolMembersEdit::new);
+    public PartsEdit<PoolMemberEdit> members() {
+        return parts("members", PoolMemberEdit::new);
     }
 
     /**

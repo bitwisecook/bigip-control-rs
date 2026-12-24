@@ -23,8 +23,8 @@ import io.github.bitwisecook.bigip.model.pem.InterceptionEndpoint
 import io.github.bitwisecook.bigip.model.pem.Irule
 import io.github.bitwisecook.bigip.model.pem.Listener
 import io.github.bitwisecook.bigip.model.pem.Policy
-import io.github.bitwisecook.bigip.model.pem.PolicyRules
-import io.github.bitwisecook.bigip.model.pem.PolicyRulesFlowInfoFilters
+import io.github.bitwisecook.bigip.model.pem.PolicyRule
+import io.github.bitwisecook.bigip.model.pem.PolicyRuleFlowInfoFilter
 import io.github.bitwisecook.bigip.model.pem.ProfileDiameterEndpoint
 import io.github.bitwisecook.bigip.model.pem.ProfileRadiusAaa
 import io.github.bitwisecook.bigip.model.pem.ProfileSpm
@@ -203,115 +203,115 @@ val Policy.rules: String?
     get() = rules().orElse(null)
 
 /** app-service. */
-val PolicyRules.appService: String?
+val PolicyRule.appService: String?
     get() = appService().orElse(null)
 
 /** dscp-marking-downlink. Default: `64`. */
-val PolicyRules.dscpMarkingDownlink: String?
+val PolicyRule.dscpMarkingDownlink: String?
     get() = dscpMarkingDownlink().orElse(null)
 
 /** dscp-marking-uplink. Default: `64`. */
-val PolicyRules.dscpMarkingUplink: String?
+val PolicyRule.dscpMarkingUplink: String?
     get() = dscpMarkingUplink().orElse(null)
 
 /** gate-status. Default: `enabled`. */
-val PolicyRules.gateStatus: String?
+val PolicyRule.gateStatus: String?
     get() = gateStatus().orElse(null)
 
 /** intercept. */
-val PolicyRules.intercept: String?
+val PolicyRule.intercept: String?
     get() = intercept().orElse(null)
 
 /** irule. */
-val PolicyRules.irule: String?
+val PolicyRule.irule: String?
     get() = irule().orElse(null)
 
 /** l2-marking-downlink. Default: `8`. */
-val PolicyRules.l2MarkingDownlink: String?
+val PolicyRule.l2MarkingDownlink: String?
     get() = l2MarkingDownlink().orElse(null)
 
 /** l2-marking-uplink. Default: `8`. */
-val PolicyRules.l2MarkingUplink: String?
+val PolicyRule.l2MarkingUplink: String?
     get() = l2MarkingUplink().orElse(null)
 
 /** precedence. */
-val PolicyRules.precedence: Long?
+val PolicyRule.precedence: Long?
     get() = precedence().orNull()
 
 /** qos-rate-pir-downlink. */
-val PolicyRules.qosRatePirDownlink: String?
+val PolicyRule.qosRatePirDownlink: String?
     get() = qosRatePirDownlink().orElse(null)
 
 /** qos-rate-pir-uplink. */
-val PolicyRules.qosRatePirUplink: String?
+val PolicyRule.qosRatePirUplink: String?
     get() = qosRatePirUplink().orElse(null)
 
 /** service-chain. */
-val PolicyRules.serviceChain: String?
+val PolicyRule.serviceChain: String?
     get() = serviceChain().orElse(null)
 
 /** tcl-filter. */
-val PolicyRules.tclFilter: String?
+val PolicyRule.tclFilter: String?
     get() = tclFilter().orElse(null)
 
 /** tcp-analytics-enable. Default: `disabled`. */
-val PolicyRules.tcpAnalyticsEnable: String?
+val PolicyRule.tcpAnalyticsEnable: String?
     get() = tcpAnalyticsEnable().orElse(null)
 
 /** tcp-optimization-downlink. */
-val PolicyRules.tcpOptimizationDownlink: String?
+val PolicyRule.tcpOptimizationDownlink: String?
     get() = tcpOptimizationDownlink().orElse(null)
 
 /** tcp-optimization-uplink. */
-val PolicyRules.tcpOptimizationUplink: String?
+val PolicyRule.tcpOptimizationUplink: String?
     get() = tcpOptimizationUplink().orElse(null)
 
 /** flow-info-filters. */
-val PolicyRules.flowInfoFilters: String?
+val PolicyRule.flowInfoFilters: String?
     get() = flowInfoFilters().orElse(null)
 
 /** app-service. */
-val PolicyRulesFlowInfoFilters.appService: String?
+val PolicyRuleFlowInfoFilter.appService: String?
     get() = appService().orElse(null)
 
 /** dscp-code. Default: `64`. */
-val PolicyRulesFlowInfoFilters.dscpCode: String?
+val PolicyRuleFlowInfoFilter.dscpCode: String?
     get() = dscpCode().orElse(null)
 
 /** dst-ip-addr. */
-val PolicyRulesFlowInfoFilters.dstIpAddr: String?
+val PolicyRuleFlowInfoFilter.dstIpAddr: String?
     get() = dstIpAddr().orElse(null)
 
 /** dst-port. Default: `0`. */
-val PolicyRulesFlowInfoFilters.dstPort: Long?
+val PolicyRuleFlowInfoFilter.dstPort: Long?
     get() = dstPort().orNull()
 
 /** from-vlan. */
-val PolicyRulesFlowInfoFilters.fromVlan: String?
+val PolicyRuleFlowInfoFilter.fromVlan: String?
     get() = fromVlan().orElse(null)
 
 /** ip-addr-type. Default: `any`. */
-val PolicyRulesFlowInfoFilters.ipAddrType: String?
+val PolicyRuleFlowInfoFilter.ipAddrType: String?
     get() = ipAddrType().orElse(null)
 
 /** l2-endpoint. Default: `disabled`. */
-val PolicyRulesFlowInfoFilters.l2Endpoint: String?
+val PolicyRuleFlowInfoFilter.l2Endpoint: String?
     get() = l2Endpoint().orElse(null)
 
 /** operation. Default: `match`. */
-val PolicyRulesFlowInfoFilters.operation: String?
+val PolicyRuleFlowInfoFilter.operation: String?
     get() = operation().orElse(null)
 
 /** proto. Default: `any`. */
-val PolicyRulesFlowInfoFilters.proto: String?
+val PolicyRuleFlowInfoFilter.proto: String?
     get() = proto().orElse(null)
 
 /** src-ip-addr. */
-val PolicyRulesFlowInfoFilters.srcIpAddr: String?
+val PolicyRuleFlowInfoFilter.srcIpAddr: String?
     get() = srcIpAddr().orElse(null)
 
 /** src-port. Default: `0`. */
-val PolicyRulesFlowInfoFilters.srcPort: Long?
+val PolicyRuleFlowInfoFilter.srcPort: Long?
     get() = srcPort().orNull()
 
 /** defaults-from. */

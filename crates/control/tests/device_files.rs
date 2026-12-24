@@ -12,7 +12,7 @@ use bigip_control::blocking::{Adaptor, CacheOptions, Device, Driver, Providers};
 use bigip_control::driver::archive::{Format, Open};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::files::{
-    Area, Bytes, Carrier, Digest, FileName, FileTransfer, Verified, artefact::Artefact,
+    Area, Bytes, Carrier, Digest, FileName, FileTransfer, Permit, Verified, artefact::Artefact,
 };
 use bigip_control::secret::{SecretLookup, SecretResolver, SecretToken, SecretValue};
 use bigip_control::transport::Connection;
@@ -33,10 +33,11 @@ enum UcsReply {
     PeerChanged,
 }
 
-const PASSPHRASE: &str = "fixture value; partitions {x} #1";
+const PASSPHRASE: &str = "fixture value, partitions (x) #1";
 /// The passphrase as one word of a command.
-const WORD: &str = "\"fixture value; partitions {x} #1\"";
+const WORD: &str = "\"fixture value, partitions (x) #1\"";
 const UCS: &[u8] = b"fixture saved UCS";
+const SOCKET: &str = "/home/ops/.gnupg/S.gpg-agent";
 
 struct Disk {
     role: &'static str,
@@ -46,7 +47,11 @@ struct Disk {
     bytes: Vec<u8>,
     fail_digest: bool,
     forbids_export: bool,
+    /// The db variable of FIPS mode.
+    fips: &'static str,
     ucs_reply: UcsReply,
+    /// The sockets of `gpg-agent` on the device.
+    sockets: &'static str,
     verified: bool,
 }
 
@@ -59,6 +64,12 @@ fn slow() -> HttpReply {
         headers: vec![],
         body: br#"{"code":400,"message":"remoteSender:192.0.2.1, method:POST "}"#.to_vec(),
     }
+}
+
+fn is_whole(request: &HttpRequest) -> bool {
+    let range = format!("0-{}/{}", request.body.len() - 1, request.body.len());
+    let mut headers = request.headers.iter();
+    headers.any(|(key, value)| key == "Content-Range" && *value == range)
 }
 
 impl HttpExchange for Exchange {
@@ -81,6 +92,10 @@ impl HttpExchange for Exchange {
                     "Version": {"description": "21.1.0.4"}, "Build": {"description": "0.0.3"}
                 }}}}})
             }
+            ("GET", "/mgmt/tm/sys/db/security.fips140.compliance") => {
+                json!({"value": disk.fips})
+            }
+            ("GET", "/mgmt/tm/sys/db/security.commoncriteria") => json!({"value": "false"}),
             ("GET", "/mgmt/tm/cm/device") => {
                 let peer = if disk.saves > 0 && disk.ucs_reply == UcsReply::PeerChanged {
                     "west"
@@ -147,13 +162,7 @@ impl HttpExchange for Exchange {
                 json!({"kind": "tm:util:bash:runstate", "commandResult": format!("{text}\n__bigip_shell_status={exit}\n")})
             }
             ("POST", "/mgmt/shared/file-transfer/uploads/review.txt") => {
-                let content_range = format!("0-{}/{}", request.body.len() - 1, request.body.len());
-                assert!(
-                    request
-                        .headers
-                        .iter()
-                        .any(|(key, value)| key == "Content-Range" && value == &content_range)
-                );
+                assert!(is_whole(request));
                 disk.bytes.clone_from(&request.body);
                 json!({})
             }
@@ -194,6 +203,20 @@ impl Disk {
                 format!("sys db security.configexport {{\n    value \"{value}\"\n}}"),
                 0,
             );
+        }
+        if script.contains("list sys db security.") {
+            let value = if script.contains("fips140") {
+                self.fips
+            } else {
+                "false"
+            };
+            return (
+                format!("sys db security.mode {{\n    value \"{value}\"\n}}"),
+                0,
+            );
+        }
+        if script.contains("[ ! -S ") {
+            return (self.sockets.into(), 0);
         }
         if script.contains("[ -e ") {
             let paths = script
@@ -257,7 +280,9 @@ fn fixture_with(
         bytes: vec![],
         fail_digest: false,
         forbids_export: false,
+        fips: "false",
         ucs_reply,
+        sockets: "",
         verified,
     })));
     let connection = Connection::exchange(Arc::clone(&disk)).with_account("fixture-user");
@@ -429,6 +454,20 @@ fn device_refuses_unqualified_artefacts_and_does_not_retry_an_unverified_save() 
     assert_eq!(disk.0.lock().unwrap().saves, 0);
 
     let (device, disk) = fixture("admin");
+    disk.0.lock().unwrap().fips = "true";
+    let error = device.make_artefact(&call, &snapshot(), false).unwrap_err();
+    assert_eq!(error.problem().code, "bigip.artefact.unencrypted");
+    assert_eq!(disk.0.lock().unwrap().saves, 0);
+    let permit = Permit {
+        unencrypted_export: true,
+        ..Permit::default()
+    };
+    let made = device.make_artefact(&call, &snapshot(), permit).unwrap();
+    assert!(made.unencrypted_export);
+    let fetched = device.fetch_artefact(&call, &made, made.size).unwrap();
+    assert!(fetched.unencrypted_export);
+
+    let (device, disk) = fixture("admin");
     disk.0.lock().unwrap().fail_digest = true;
     let error = device.make_artefact(&call, &snapshot(), false).unwrap_err();
     assert_eq!(error.problem().code, "bigip.read.failed");
@@ -499,20 +538,44 @@ fn encrypted_ucs_over_rest_requires_approval_and_proves_the_file_after_one_save(
     assert_eq!(made.digest, Digest::of(UCS));
     assert_eq!(exchange.0.lock().unwrap().saves, 1);
 
-    for (reply, class, delivery) in [
-        (UcsReply::Lost, Class::Unavailable, Delivery::MaybeDelivered),
-        (UcsReply::Refused, Class::Refused, Delivery::Answered),
-        (UcsReply::Stopped, Class::Refused, Delivery::Answered),
-        (UcsReply::WrongName, Class::Integrity, Delivery::Answered),
-        (UcsReply::PeerChanged, Class::Integrity, Delivery::Answered),
+    for (reply, class, delivery, sockets) in [
+        (
+            UcsReply::Lost,
+            Class::Unavailable,
+            Delivery::MaybeDelivered,
+            "",
+        ),
+        (UcsReply::Refused, Class::Refused, Delivery::Answered, ""),
+        (UcsReply::Stopped, Class::Refused, Delivery::Answered, ""),
+        (
+            UcsReply::Stopped,
+            Class::Refused,
+            Delivery::Answered,
+            SOCKET,
+        ),
+        (
+            UcsReply::WrongName,
+            Class::Integrity,
+            Delivery::Answered,
+            "",
+        ),
+        (
+            UcsReply::PeerChanged,
+            Class::Integrity,
+            Delivery::Answered,
+            "",
+        ),
     ] {
         let (device, exchange) = fixture_with("admin", true, reply, providers());
+        exchange.0.lock().unwrap().sockets = sockets;
         let error = device.make_artefact(&call, &ucs, true).unwrap_err();
         assert_eq!(error.problem().delivery, delivery);
         assert_eq!(error.problem().class, class);
         assert!(!format!("{error:?} {error}").contains("fixture value"));
-        let names_the_socket = error.problem().message.contains("S.gpg-agent");
-        assert_eq!(names_the_socket, reply == UcsReply::Stopped);
+        let names_the_socket = error.problem().message.contains(SOCKET);
+        assert_eq!(names_the_socket, !sockets.is_empty());
+        let code = "bigip.artefact.agent-socket";
+        assert_eq!(error.problem().code == code, !sockets.is_empty());
         assert!(!error.retryable());
         assert_eq!(exchange.0.lock().unwrap().saves, 1);
     }

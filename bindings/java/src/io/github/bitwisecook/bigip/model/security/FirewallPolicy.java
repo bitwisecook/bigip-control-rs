@@ -50,8 +50,8 @@ public final class FirewallPolicy extends TypedObject {
      *
      * @return each part by its name, in order
      */
-    public Map<String, FirewallPolicyRules> rules() {
-        return readParts(FirewallPolicyRules.KIND, FirewallPolicyRules::new);
+    public Map<String, FirewallPolicyRule> rules() {
+        return readParts(FirewallPolicyRule.KIND, FirewallPolicyRule::new);
     }
 
     /**

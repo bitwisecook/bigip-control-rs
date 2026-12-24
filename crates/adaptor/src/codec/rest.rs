@@ -28,7 +28,7 @@ mod reply;
 
 pub use cycle::{ACCESS_APPLY_ROUTE, WAF_BULK_ROUTE, access_apply_unit, waf_bulk_unit};
 pub use managed::ManagedReads;
-pub use parts::PART_ROUTE;
+pub use parts::{PART_ROUTE, is_subcollection};
 pub use reply::{ReplyError, read_object};
 pub(crate) use reply::{link_name, unfit, unfit_as_text};
 
@@ -880,10 +880,7 @@ impl<E: HttpExchange> RestCodec<E> {
                 return Ok(());
             }
             _ if crate::codec::asm::is_waf(kind) => {
-                if kind.as_str() == "asm policy" {
-                    self.asm().read_all(call, kind, batch)?;
-                }
-                return Ok(());
+                return self.asm().read_all(call, kind, batch);
             }
             _ => {}
         }
@@ -2065,7 +2062,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             iapps::ROUTE => self.iapp_submit(call, unit, attempt, recorder),
             iapps_lx::ROUTE => self.lx_submit(call, unit, attempt, recorder),
             extensions::ROUTE => self.extension_submit(call, unit, attempt, recorder),
-            WAF_BULK_ROUTE => self.asm().submit(call, unit, attempt, recorder),
+            WAF_BULK_ROUTE => self.asm().submit(call, unit, attempt, recorder, self),
             crate::copy::WAF_COPY_ROUTE => self.asm().stage_copy(call, unit, attempt, recorder),
             crate::copy::access::ACCESS_COPY_ROUTE => {
                 self.stage_access_copy(call, unit, attempt, recorder)
@@ -2107,7 +2104,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             iapps::ROUTE => self.iapp_resolve(call, unit, attempt, receipt),
             iapps_lx::ROUTE => self.lx_resolve(call, unit, attempt, receipt),
             extensions::ROUTE => self.extension_resolve(call, unit, attempt, receipt),
-            WAF_BULK_ROUTE => self.asm().resolve(call, unit, attempt, receipt),
+            WAF_BULK_ROUTE => self.asm().resolve(call, unit, attempt, receipt, self),
             crate::copy::WAF_COPY_ROUTE => self.asm().resolve_copy(
                 call,
                 unit.key.name.as_deref().unwrap_or_default(),
@@ -2173,6 +2170,31 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             Err(problem) if is_absent(&problem) => Ok(false),
             Err(problem) => Err(problem),
         }
+    }
+
+    fn holder(&self, call: &Call, key: &ObjectRef) -> Result<Option<crate::lock::Holder>, Problem> {
+        let path = format!(
+            "/mgmt/tm/ltm/data-group/internal/~{}~{}",
+            crate::lock::partition(key),
+            crate::lock::lock_group(key)
+        );
+        let group = match self.driver.get(call, &path) {
+            Ok(group) => group,
+            Err(problem) if is_absent(&problem) => return Ok(None),
+            Err(problem) => return Err(problem),
+        };
+        let records: Vec<(String, String)> = group["records"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|record| {
+                Some((
+                    record["name"].as_str()?.to_owned(),
+                    record["data"].as_str()?.to_owned(),
+                ))
+            })
+            .collect();
+        Ok(crate::lock::holder(&records))
     }
 
     fn release_steps(&self, held: &[(ObjectRef, String)]) -> Result<Vec<Step>, Problem> {

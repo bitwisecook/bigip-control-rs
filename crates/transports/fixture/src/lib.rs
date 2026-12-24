@@ -954,7 +954,14 @@ fn cycle_route(method: &str, route: &str) -> bool {
     let read = method == "GET"
         && [
             "/mgmt/tm/asm/policies",
+            "/mgmt/tm/asm/server-technologies",
             "/mgmt/tm/asm/signature-sets",
+            "/mgmt/tm/asm/signatures",
+            "/mgmt/tm/asm/signature-systems",
+            "/mgmt/tm/asm/attack-types",
+            "/mgmt/tm/asm/file-content-detection-formats",
+            "/mgmt/tm/asm/sub-violations/",
+            "/mgmt/tm/asm/violations",
             "/mgmt/tm/apm/profile/access",
             "/mgmt/tm/apm/policy/",
         ]

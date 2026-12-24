@@ -116,7 +116,7 @@ module BigIP
       # net/bwc/priority-group/priority-classes.
       #
       # Kind <tt>net/bwc/priority-group/priority-classes</tt>. Access: refer.
-      class BwcPriorityGroupPriorityClasses < ::BigIP::Model::KindObject
+      class BwcPriorityGroupPriorityClass < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -366,7 +366,7 @@ module BigIP
       # net/fdb/tunnel/records.
       #
       # Kind <tt>net/fdb/tunnel/records</tt>. Access: refer.
-      class FdbTunnelRecords < ::BigIP::Model::KindObject
+      class FdbTunnelRecord < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -1436,7 +1436,7 @@ module BigIP
       # net/route-domain/fw-enforced-policy-rules.
       #
       # Kind <tt>net/route-domain/fw-enforced-policy-rules</tt>. Access: read.
-      class RouteDomainFwEnforcedPolicyRules < ::BigIP::Model::KindObject
+      class RouteDomainFwEnforcedPolicyRule < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -1486,7 +1486,7 @@ module BigIP
       # net/route-domain/fw-staged-policy-rules.
       #
       # Kind <tt>net/route-domain/fw-staged-policy-rules</tt>. Access: read.
-      class RouteDomainFwStagedPolicyRules < ::BigIP::Model::KindObject
+      class RouteDomainFwStagedPolicyRule < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -1536,7 +1536,7 @@ module BigIP
       # net/route-domain/security-nat-rules.
       #
       # Kind <tt>net/route-domain/security-nat-rules</tt>. Access: read.
-      class RouteDomainSecurityNatRules < ::BigIP::Model::KindObject
+      class RouteDomainSecurityNatRule < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -1627,7 +1627,7 @@ module BigIP
       # net/router-advertisement/prefixes.
       #
       # Kind <tt>net/router-advertisement/prefixes</tt>. Access: read.
-      class RouterAdvertisementPrefixes < ::BigIP::Model::KindObject
+      class RouterAdvertisementPrefix < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -1673,7 +1673,7 @@ module BigIP
       # net/routing/access-list/entries.
       #
       # Kind <tt>net/routing/access-list/entries</tt>. Access: refer.
-      class RoutingAccessListEntries < ::BigIP::Model::KindObject
+      class RoutingAccessListEntry < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -1689,7 +1689,7 @@ module BigIP
       # net/routing/as-path/entries.
       #
       # Kind <tt>net/routing/as-path/entries</tt>. Access: refer.
-      class RoutingAsPathEntries < ::BigIP::Model::KindObject
+      class RoutingAsPathEntry < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -1769,7 +1769,7 @@ module BigIP
       # net/routing/community-list/entries.
       #
       # Kind <tt>net/routing/community-list/entries</tt>. Access: refer.
-      class RoutingCommunityListEntries < ::BigIP::Model::KindObject
+      class RoutingCommunityListEntry < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -1793,7 +1793,7 @@ module BigIP
       # net/routing/extcommunity-list/entries.
       #
       # Kind <tt>net/routing/extcommunity-list/entries</tt>. Access: refer.
-      class RoutingExtcommunityListEntries < ::BigIP::Model::KindObject
+      class RoutingExtcommunityListEntry < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -1809,7 +1809,7 @@ module BigIP
       # net/routing/prefix-list/entries.
       #
       # Kind <tt>net/routing/prefix-list/entries</tt>. Access: refer.
-      class RoutingPrefixListEntries < ::BigIP::Model::KindObject
+      class RoutingPrefixListEntry < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -1833,7 +1833,7 @@ module BigIP
       # net/routing/route-map/entries.
       #
       # Kind <tt>net/routing/route-map/entries</tt>. Access: refer.
-      class RoutingRouteMapEntries < ::BigIP::Model::KindObject
+      class RoutingRouteMapEntry < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -1969,7 +1969,7 @@ module BigIP
       # net/self/fw-enforced-policy-rules.
       #
       # Kind <tt>net/self/fw-enforced-policy-rules</tt>. Access: read.
-      class SelfFwEnforcedPolicyRules < ::BigIP::Model::KindObject
+      class SelfFwEnforcedPolicyRule < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -2019,7 +2019,7 @@ module BigIP
       # net/self/fw-staged-policy-rules.
       #
       # Kind <tt>net/self/fw-staged-policy-rules</tt>. Access: read.
-      class SelfFwStagedPolicyRules < ::BigIP::Model::KindObject
+      class SelfFwStagedPolicyRule < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -2108,7 +2108,7 @@ module BigIP
       # net/sfc/chain/hops.
       #
       # Kind <tt>net/sfc/chain/hops</tt>. Access: refer.
-      class SfcChainHops < ::BigIP::Model::KindObject
+      class SfcChainHop < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -2938,7 +2938,7 @@ module BigIP
       # net/vlan/interfaces.
       #
       # Kind <tt>net/vlan/interfaces</tt>. Access: read.
-      class VlanInterfaces < ::BigIP::Model::KindObject
+      class VlanInterface < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -2978,7 +2978,7 @@ module BigIP
       # net/wccp/services.
       #
       # Kind <tt>net/wccp/services</tt>. Access: read.
-      class WccpServices < ::BigIP::Model::KindObject
+      class WccpService < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 

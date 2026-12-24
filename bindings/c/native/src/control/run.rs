@@ -9,11 +9,14 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use bigip_control::Call;
 use bigip_control::Error as CoreError;
 use bigip_control::blocking::{self};
+use bigip_control_protocol::run_review;
 
 use crate::ffi::Out;
 
 use super::call::{CallHandle, wait};
-use super::error::{ErrorHandle, ErrorOut, borrowed, invalid, status, text};
+use super::error::{ErrorHandle, ErrorOut, borrowed, invalid, json_out, status, text};
+use super::value::text_in;
+
 /// The statuses of the runs that a recovery continued.
 pub struct RunStatuses(pub(super) Vec<RunStatusHandle>);
 
@@ -57,6 +60,7 @@ pub struct RunStatusHandle {
     state: CString,
     attempts: u32,
     cause: Option<ErrorHandle>,
+    closed: Option<CString>,
 }
 
 impl RunStatusHandle {
@@ -69,6 +73,10 @@ impl RunStatusHandle {
                 .cause
                 .as_ref()
                 .map(|p| ErrorHandle::from(&CoreError::from(p.clone()))),
+            closed: status
+                .closed
+                .as_ref()
+                .map(|closed| text(&run_review::closure(closed).to_string())),
         }
     }
 }
@@ -129,6 +137,53 @@ pub extern "C" fn bigip_run_stop(
     })
 }
 
+/// Reads what the device shows for a run in doubt that no later read can
+/// settle, as JSON. It changes nothing on the device.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_run_review(
+    run: Option<&RunHandle>,
+    call: Option<&CallHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    json_out(out, error, || {
+        let run = run.ok_or_else(|| invalid("missing run"))?.run.clone();
+        wait(call, || None, move |call| run.review(call)).map(|seen| run_review::report(&seen))
+    })
+}
+
+/// Ends a run in doubt that a person reviewed. It changes nothing on the
+/// device.
+///
+/// # Safety
+/// `digest`, `actor` and `reason` are readable strings.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_run_close(
+    run: Option<&RunHandle>,
+    digest: *const c_char,
+    actor: *const c_char,
+    reason: *const c_char,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<RunStatusHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let run = run.ok_or_else(|| invalid("missing run"))?.run.clone();
+        // SAFETY: the caller promises readable strings.
+        let digest = unsafe { text_in(digest, "digest") }?.to_owned();
+        // SAFETY: as above.
+        let actor = unsafe { text_in(actor, "actor") }?.to_owned();
+        // SAFETY: as above.
+        let reason = unsafe { text_in(reason, "reason") }?.to_owned();
+        let status = wait(
+            call,
+            || None,
+            move |call| run.close(call, &digest, &actor, &reason),
+        )?;
+        Ok(RunStatusHandle::new(&status))
+    })
+}
+
 /// The run ID of a status.
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_run_status_id(status: Option<&RunStatusHandle>) -> *const c_char {
@@ -152,6 +207,13 @@ pub extern "C" fn bigip_run_status_attempts(status: Option<&RunStatusHandle>) ->
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_run_status_cause(status: Option<&RunStatusHandle>) -> Option<&ErrorHandle> {
     status.and_then(|s| s.cause.as_ref())
+}
+
+/// Who ended this run in doubt, why and when, as JSON lent until the status is
+/// freed, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_run_status_closed(status: Option<&RunStatusHandle>) -> *const c_char {
+    borrowed(status.and_then(|s| s.closed.as_ref()))
 }
 
 /// Frees a status. NULL is safe.

@@ -515,14 +515,14 @@ extension Sys {
     /// sys/application/template/actions.
     ///
     /// Kind `sys/application/template/actions`. Access: refer.
-    public struct ApplicationTemplateActions: BigipModel.ModelObject {
+    public struct ApplicationTemplateAction: BigipModel.ModelObject {
         public static let kind = "sys/application/template/actions"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Sys.ApplicationTemplateActions")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Sys.ApplicationTemplateAction")
             self.observation = observation
         }
 
@@ -1313,14 +1313,14 @@ extension Sys {
     /// sys/crypto/cert/cert-validators.
     ///
     /// Kind `sys/crypto/cert/cert-validators`. Access: refer.
-    public struct CryptoCertCertValidators: BigipModel.ModelObject {
+    public struct CryptoCertCertValidator: BigipModel.ModelObject {
         public static let kind = "sys/crypto/cert/cert-validators"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Sys.CryptoCertCertValidators")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Sys.CryptoCertCertValidator")
             self.observation = observation
         }
 
@@ -3295,14 +3295,14 @@ extension Sys {
     /// sys/file/apache-ssl-cert/bundle-certificates.
     ///
     /// Kind `sys/file/apache-ssl-cert/bundle-certificates`. Access: refer.
-    public struct FileApacheSslCertBundleCertificates: BigipModel.ModelObject {
+    public struct FileApacheSslCertBundleCertificate: BigipModel.ModelObject {
         public static let kind = "sys/file/apache-ssl-cert/bundle-certificates"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Sys.FileApacheSslCertBundleCertificates")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Sys.FileApacheSslCertBundleCertificate")
             self.observation = observation
         }
 
@@ -4033,10 +4033,10 @@ extension Sys {
         }
 
         /// Certificates in the bundle. The device sets it.
-        public var bundleCertificates: [Swift.String: BigipModel.Sys.FileSslCertBundleCertificates] {
+        public var bundleCertificates: [Swift.String: BigipModel.Sys.FileSslCertBundleCertificate] {
             BigipModel._Read.parts(
-                observation, BigipModel.Sys.FileSslCertBundleCertificates.kind,
-                BigipModel.Sys.FileSslCertBundleCertificates.init(unchecked:))
+                observation, BigipModel.Sys.FileSslCertBundleCertificate.kind,
+                BigipModel.Sys.FileSslCertBundleCertificate.init(unchecked:))
         }
 
         /// Serial number. The device sets it.
@@ -4322,14 +4322,14 @@ extension Sys {
     /// Certificate in a bundle.
     ///
     /// Kind `sys/file/ssl-cert/bundle-certificates`. Access: manage.
-    public struct FileSslCertBundleCertificates: BigipModel.ModelObject {
+    public struct FileSslCertBundleCertificate: BigipModel.ModelObject {
         public static let kind = "sys/file/ssl-cert/bundle-certificates"
         public static let access = BigipModel.KindAccess.manage
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Sys.FileSslCertBundleCertificates")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Sys.FileSslCertBundleCertificate")
             self.observation = observation
         }
 
@@ -4403,14 +4403,14 @@ extension Sys {
 
     /// The changes to one `sys/file/ssl-cert/bundle-certificates` in a transaction. Each `set` sets a field, and each `clear`
     /// function gives a field back its default. No I/O.
-    public struct FileSslCertBundleCertificatesEdit: BigipModel.ModelEdit {
+    public struct FileSslCertBundleCertificateEdit: BigipModel.ModelEdit {
         public static let kind = "sys/file/ssl-cert/bundle-certificates"
         public let _target: BigipModel.EditTarget
 
         /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
         public init(_ transaction: BigipAdaptor.Transaction, _ key: BigipAdaptor.Key) throws(BigipErrors.BigipError) {
             _target = try BigipModel.EditTarget(
-                transaction, key, Self.kind, "BigipModel.Sys.FileSslCertBundleCertificatesEdit")
+                transaction, key, Self.kind, "BigipModel.Sys.FileSslCertBundleCertificateEdit")
         }
 
         public init(_target: BigipModel.EditTarget) {
@@ -4421,14 +4421,14 @@ extension Sys {
     /// sys/file/ssl-cert/cert-validators.
     ///
     /// Kind `sys/file/ssl-cert/cert-validators`. Access: refer.
-    public struct FileSslCertCertValidators: BigipModel.ModelObject {
+    public struct FileSslCertCertValidator: BigipModel.ModelObject {
         public static let kind = "sys/file/ssl-cert/cert-validators"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Sys.FileSslCertCertValidators")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Sys.FileSslCertCertValidator")
             self.observation = observation
         }
 
@@ -4995,14 +4995,14 @@ extension Sys {
     /// sys/file/system-ssl-cert/bundle-certificates.
     ///
     /// Kind `sys/file/system-ssl-cert/bundle-certificates`. Access: refer.
-    public struct FileSystemSslCertBundleCertificates: BigipModel.ModelObject {
+    public struct FileSystemSslCertBundleCertificate: BigipModel.ModelObject {
         public static let kind = "sys/file/system-ssl-cert/bundle-certificates"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Sys.FileSystemSslCertBundleCertificates")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Sys.FileSystemSslCertBundleCertificate")
             self.observation = observation
         }
 
@@ -6011,14 +6011,14 @@ extension Sys {
     /// sys/icall/handler/perpetual/subscriptions.
     ///
     /// Kind `sys/icall/handler/perpetual/subscriptions`. Access: refer.
-    public struct IcallHandlerPerpetualSubscriptions: BigipModel.ModelObject {
+    public struct IcallHandlerPerpetualSubscription: BigipModel.ModelObject {
         public static let kind = "sys/icall/handler/perpetual/subscriptions"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Sys.IcallHandlerPerpetualSubscriptions")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Sys.IcallHandlerPerpetualSubscription")
             self.observation = observation
         }
 
@@ -6074,14 +6074,14 @@ extension Sys {
     /// sys/icall/handler/triggered/subscriptions.
     ///
     /// Kind `sys/icall/handler/triggered/subscriptions`. Access: refer.
-    public struct IcallHandlerTriggeredSubscriptions: BigipModel.ModelObject {
+    public struct IcallHandlerTriggeredSubscription: BigipModel.ModelObject {
         public static let kind = "sys/icall/handler/triggered/subscriptions"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Sys.IcallHandlerTriggeredSubscriptions")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Sys.IcallHandlerTriggeredSubscription")
             self.observation = observation
         }
 
@@ -7059,14 +7059,14 @@ extension Sys {
     /// sys/ltcfg-class/fields.
     ///
     /// Kind `sys/ltcfg-class/fields`. Access: read.
-    public struct LtcfgClassFields: BigipModel.ModelObject {
+    public struct LtcfgClassField: BigipModel.ModelObject {
         public static let kind = "sys/ltcfg-class/fields"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Sys.LtcfgClassFields")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Sys.LtcfgClassField")
             self.observation = observation
         }
 
@@ -7182,14 +7182,14 @@ extension Sys {
     /// sys/ltcfg-instance/fields.
     ///
     /// Kind `sys/ltcfg-instance/fields`. Access: read.
-    public struct LtcfgInstanceFields: BigipModel.ModelObject {
+    public struct LtcfgInstanceField: BigipModel.ModelObject {
         public static let kind = "sys/ltcfg-instance/fields"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Sys.LtcfgInstanceFields")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Sys.LtcfgInstanceField")
             self.observation = observation
         }
 

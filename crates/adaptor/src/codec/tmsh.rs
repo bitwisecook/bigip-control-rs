@@ -1111,11 +1111,8 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
                 .as_ref()
                 .filter(|_| crate::codec::asm::is_waf(kind))
             {
-                // A policy is read with its parts.
-                if kind.as_str() == "asm policy" {
-                    waf.read_all(call, kind, &mut batch)
-                        .map_err(|problem| problem.operation("adaptor.load"))?;
-                }
+                waf.read_all(call, kind, &mut batch)
+                    .map_err(|problem| problem.operation("adaptor.load"))?;
                 continue;
             }
             // tmsh lists a family, such as `ltm monitor`, as nothing: each
@@ -2642,6 +2639,24 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         }
     }
 
+    fn holder(&self, call: &Call, key: &ObjectRef) -> Result<Option<crate::lock::Holder>, Problem> {
+        let name = format!(
+            "/{}/{}",
+            crate::lock::partition(key),
+            crate::lock::lock_group(key)
+        );
+        match self.driver.list(call, "ltm data-group internal", &name) {
+            Ok(text) => Ok(crate::lock::holder(&records(&text))),
+            Err(problem)
+                if problem.class == Class::NotFound
+                    || problem.native.message_id.as_deref() == Some(crate::MISSING_ID) =>
+            {
+                Ok(None)
+            }
+            Err(problem) => Err(problem),
+        }
+    }
+
     fn release_steps(&self, held: &[(ObjectRef, String)]) -> Result<Vec<Step>, Problem> {
         let mut steps = Vec::new();
         for (key, token) in held {
@@ -2829,7 +2844,7 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         }
         if unit.route == crate::codec::asm::ROUTE {
             return match self.asm_or_refuse() {
-                Ok(waf) => waf.submit(call, unit, attempt, recorder),
+                Ok(waf) => waf.submit(call, unit, attempt, recorder, self),
                 Err(cause) => Outcome::NotCommitted {
                     proof: Proof::NotSent,
                     cause,
@@ -2925,7 +2940,7 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         if unit.route == crate::codec::asm::ROUTE
             && let Some(waf) = &self.asm
         {
-            return waf.resolve(call, unit, attempt, receipt);
+            return waf.resolve(call, unit, attempt, receipt, self);
         }
         if unit.route == crate::copy::WAF_COPY_ROUTE
             && let Some(waf) = &self.asm

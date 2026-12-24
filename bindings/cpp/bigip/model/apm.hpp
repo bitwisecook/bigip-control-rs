@@ -32,7 +32,7 @@ class AaaKerberosKeytabFile;
 class AaaLdap;
 class AaaLocaldb;
 class AaaOam;
-class AaaOamAccessgates;
+class AaaOamAccessgate;
 class AaaOauthProvider;
 class AaaOauthRequest;
 class AaaOauthServer;
@@ -45,7 +45,7 @@ class AaaSaml;
 class AaaSamlIdpAutomation;
 class AaaSamlIdpConnector;
 class AaaSecurid;
-class AaaSecuridConfigFiles;
+class AaaSecuridConfigFile;
 class AaaTacacsplus;
 class AccessInfo;
 class Acl;
@@ -60,9 +60,9 @@ class EphemeralAuthAccessConfig;
 class EphemeralAuthAuthConfig;
 class EphemeralAuthLdapAuthProfile;
 class EphemeralAuthRadiusAuthClient;
-class EphemeralAuthRadiusAuthClientHostGroups;
+class EphemeralAuthRadiusAuthClientHostGroup;
 class EphemeralAuthRadiusAuthProfile;
-class EphemeralAuthRadiusAuthProfileClients;
+class EphemeralAuthRadiusAuthProfileClient;
 class EphemeralAuthSshSecurityConfig;
 class EpsecEpsecPackage;
 class EpsecSoftwareStatus;
@@ -74,16 +74,16 @@ class NtlmNtlmAuth;
 class OauthDbInstance;
 class OauthJwkConfig;
 class OauthJwtConfig;
-class OauthJwtConfigAllowedKeys;
-class OauthJwtConfigBlockedKeys;
+class OauthJwtConfigAllowedKey;
+class OauthJwtConfigBlockedKey;
 class OauthJwtProviderList;
-class OauthJwtProviderListProviders;
+class OauthJwtProviderListProvider;
 class OauthOauthClaim;
 class OauthOauthClientApp;
-class OauthOauthClientAppIdTokenClaims;
-class OauthOauthClientAppJwtAccessTokenClaims;
-class OauthOauthClientAppScopes;
-class OauthOauthClientAppUserinfoClaims;
+class OauthOauthClientAppIdTokenClaim;
+class OauthOauthClientAppJwtAccessTokenClaim;
+class OauthOauthClientAppScope;
+class OauthOauthClientAppUserinfoClaim;
 class OauthOauthResourceServer;
 class OauthOauthScope;
 class OauthPurgedEntries;
@@ -128,7 +128,7 @@ class PolicyAgentEndingRedirect;
 class PolicyAgentEndingReject;
 class PolicyAgentEndpointCheckMachineCert;
 class PolicyAgentEndpointCheckSoftware;
-class PolicyAgentEndpointCheckSoftwareItems;
+class PolicyAgentEndpointCheckSoftwareItem;
 class PolicyAgentEndpointLinuxCheckFile;
 class PolicyAgentEndpointLinuxCheckProcess;
 class PolicyAgentEndpointMacCheckFile;
@@ -179,7 +179,7 @@ class PolicyAgentUrlFilterLookup;
 class PolicyAgentVariableAssign;
 class PolicyCustomizationGroup;
 class PolicyCustomizationGroupSet;
-class PolicyCustomizationGroupTemplates;
+class PolicyCustomizationGroupTemplate;
 class PolicyCustomizationLanguages;
 class PolicyCustomizationSource;
 class PolicyImageFile;
@@ -193,20 +193,20 @@ class PolicyPsyncStatus;
 class PolicyWindowsGroupPolicyFile;
 class ProfileAccess;
 class ProfileAccessEdit;
-class ProfileAccessDomainGroups;
+class ProfileAccessDomainGroup;
 class ProfileConnectivity;
 class ProfileConnectivityClientPolicy;
 class ProfileEca;
 class ProfileExchange;
 class ProfileOauth;
-class ProfileOauthClientApps;
-class ProfileOauthDynamicClientScopes;
-class ProfileOauthIatClientApps;
-class ProfileOauthIdTokenClaims;
-class ProfileOauthJwtAccessTokenClaims;
-class ProfileOauthResourceServers;
-class ProfileOauthRotationKeys;
-class ProfileOauthUserinfoClaims;
+class ProfileOauthClientApp;
+class ProfileOauthDynamicClientScope;
+class ProfileOauthIatClientApp;
+class ProfileOauthIdTokenClaim;
+class ProfileOauthJwtAccessTokenClaim;
+class ProfileOauthResourceServer;
+class ProfileOauthRotationKey;
+class ProfileOauthUserinfoClaim;
 class ProfileOauthplugin;
 class ProfilePingAccess;
 class ProfileRemoteDesktop;
@@ -219,10 +219,10 @@ class ReportDefaultReport;
 class ReportFavoriteReport;
 class ResourceAddressSpace;
 class ResourceAppTunnel;
-class ResourceAppTunnelApps;
+class ResourceAppTunnelApp;
 class ResourceClientRateClass;
 class ResourceClientTrafficClassifier;
-class ResourceClientTrafficClassifierEntries;
+class ResourceClientTrafficClassifierEntry;
 class ResourceIpv6Leasepool;
 class ResourceLeasepool;
 class ResourceNetworkAccess;
@@ -230,7 +230,7 @@ class ResourceNetworkAccessAddressSpaceExclude;
 class ResourceNetworkAccessAddressSpaceInclude;
 class ResourceNetworkAccessOptimizedApp;
 class ResourcePortalAccess;
-class ResourcePortalAccessItems;
+class ResourcePortalAccessItem;
 class ResourceRemoteDesktopCitrix;
 class ResourceRemoteDesktopCitrixClientBundle;
 class ResourceRemoteDesktopCitrixClientPackageFile;
@@ -238,7 +238,7 @@ class ResourceRemoteDesktopQuest;
 class ResourceRemoteDesktopRdp;
 class ResourceRemoteDesktopVmwareView;
 class ResourceSandbox;
-class ResourceSandboxFiles;
+class ResourceSandboxFile;
 class ResourceWebsshResource;
 class ResourceWebtop;
 class ResourceWebtopLink;
@@ -246,22 +246,22 @@ class ResourceWebtopSection;
 class RiskClass;
 class SamlArtifactResolutionService;
 class SamlAttributeConsumingService;
-class SamlAttributeConsumingServiceAttributes;
+class SamlAttributeConsumingServiceAttribute;
 class SamlAuthContextClassList;
 class Session;
 class SsoBasic;
 class SsoFormBased;
 class SsoFormBasedv2;
-class SsoFormBasedv2Forms;
+class SsoFormBasedv2Form;
 class SsoKerberos;
 class SsoNtlmv1;
 class SsoNtlmv2;
 class SsoOauthBearer;
-class SsoOauthBearerJwtAccessTokenClaims;
+class SsoOauthBearerJwtAccessTokenClaim;
 class SsoSaml;
 class SsoSamlResource;
 class SsoSamlSpAutomation;
-class SsoSamlSpAutomationMetadataUrls;
+class SsoSamlSpAutomationMetadataUrl;
 class SsoSamlSpConnector;
 class SwgContentType;
 class SwgScheme;
@@ -771,15 +771,15 @@ class AaaOam : public ::bigip::model::Object {
  *
  * Kind `apm/aaa/oam/accessgates`. Access: refer.
  */
-class AaaOamAccessgates : public ::bigip::model::Object {
+class AaaOamAccessgate : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/oam/accessgates";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AaaOamAccessgates(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AaaOamAccessgates") {}
+    explicit AaaOamAccessgate(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "AaaOamAccessgate") {}
 };
 
 /**
@@ -1323,15 +1323,15 @@ class AaaSecurid : public ::bigip::model::Object {
  *
  * Kind `apm/aaa/securid/config-files`. Access: refer.
  */
-class AaaSecuridConfigFiles : public ::bigip::model::Object {
+class AaaSecuridConfigFile : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/securid/config-files";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AaaSecuridConfigFiles(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AaaSecuridConfigFiles") {}
+    explicit AaaSecuridConfigFile(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "AaaSecuridConfigFile") {}
 };
 
 /**
@@ -1698,15 +1698,15 @@ class EphemeralAuthRadiusAuthClient : public ::bigip::model::Object {
  *
  * Kind `apm/ephemeral-auth/radius-auth/client/host-groups`. Access: refer.
  */
-class EphemeralAuthRadiusAuthClientHostGroups : public ::bigip::model::Object {
+class EphemeralAuthRadiusAuthClientHostGroup : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/ephemeral-auth/radius-auth/client/host-groups";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit EphemeralAuthRadiusAuthClientHostGroups(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "EphemeralAuthRadiusAuthClientHostGroups") {}
+    explicit EphemeralAuthRadiusAuthClientHostGroup(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "EphemeralAuthRadiusAuthClientHostGroup") {}
 };
 
 /**
@@ -1730,15 +1730,15 @@ class EphemeralAuthRadiusAuthProfile : public ::bigip::model::Object {
  *
  * Kind `apm/ephemeral-auth/radius-auth/profile/clients`. Access: refer.
  */
-class EphemeralAuthRadiusAuthProfileClients : public ::bigip::model::Object {
+class EphemeralAuthRadiusAuthProfileClient : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/ephemeral-auth/radius-auth/profile/clients";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit EphemeralAuthRadiusAuthProfileClients(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "EphemeralAuthRadiusAuthProfileClients") {}
+    explicit EphemeralAuthRadiusAuthProfileClient(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "EphemeralAuthRadiusAuthProfileClient") {}
 };
 
 /**
@@ -2004,15 +2004,15 @@ class OauthJwtConfig : public ::bigip::model::Object {
  *
  * Kind `apm/oauth/jwt-config/allowed-keys`. Access: refer.
  */
-class OauthJwtConfigAllowedKeys : public ::bigip::model::Object {
+class OauthJwtConfigAllowedKey : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/oauth/jwt-config/allowed-keys";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit OauthJwtConfigAllowedKeys(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "OauthJwtConfigAllowedKeys") {}
+    explicit OauthJwtConfigAllowedKey(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "OauthJwtConfigAllowedKey") {}
 };
 
 /**
@@ -2020,15 +2020,15 @@ class OauthJwtConfigAllowedKeys : public ::bigip::model::Object {
  *
  * Kind `apm/oauth/jwt-config/blocked-keys`. Access: refer.
  */
-class OauthJwtConfigBlockedKeys : public ::bigip::model::Object {
+class OauthJwtConfigBlockedKey : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/oauth/jwt-config/blocked-keys";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit OauthJwtConfigBlockedKeys(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "OauthJwtConfigBlockedKeys") {}
+    explicit OauthJwtConfigBlockedKey(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "OauthJwtConfigBlockedKey") {}
 };
 
 /**
@@ -2052,15 +2052,15 @@ class OauthJwtProviderList : public ::bigip::model::Object {
  *
  * Kind `apm/oauth/jwt-provider-list/providers`. Access: refer.
  */
-class OauthJwtProviderListProviders : public ::bigip::model::Object {
+class OauthJwtProviderListProvider : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/oauth/jwt-provider-list/providers";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit OauthJwtProviderListProviders(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "OauthJwtProviderListProviders") {}
+    explicit OauthJwtProviderListProvider(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "OauthJwtProviderListProvider") {}
 };
 
 /**
@@ -2159,15 +2159,15 @@ class OauthOauthClientApp : public ::bigip::model::Object {
  *
  * Kind `apm/oauth/oauth-client-app/id-token-claims`. Access: refer.
  */
-class OauthOauthClientAppIdTokenClaims : public ::bigip::model::Object {
+class OauthOauthClientAppIdTokenClaim : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/oauth/oauth-client-app/id-token-claims";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit OauthOauthClientAppIdTokenClaims(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "OauthOauthClientAppIdTokenClaims") {}
+    explicit OauthOauthClientAppIdTokenClaim(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "OauthOauthClientAppIdTokenClaim") {}
 };
 
 /**
@@ -2175,15 +2175,15 @@ class OauthOauthClientAppIdTokenClaims : public ::bigip::model::Object {
  *
  * Kind `apm/oauth/oauth-client-app/jwt-access-token-claims`. Access: refer.
  */
-class OauthOauthClientAppJwtAccessTokenClaims : public ::bigip::model::Object {
+class OauthOauthClientAppJwtAccessTokenClaim : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/oauth/oauth-client-app/jwt-access-token-claims";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit OauthOauthClientAppJwtAccessTokenClaims(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "OauthOauthClientAppJwtAccessTokenClaims") {}
+    explicit OauthOauthClientAppJwtAccessTokenClaim(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "OauthOauthClientAppJwtAccessTokenClaim") {}
 };
 
 /**
@@ -2191,15 +2191,15 @@ class OauthOauthClientAppJwtAccessTokenClaims : public ::bigip::model::Object {
  *
  * Kind `apm/oauth/oauth-client-app/scopes`. Access: refer.
  */
-class OauthOauthClientAppScopes : public ::bigip::model::Object {
+class OauthOauthClientAppScope : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/oauth/oauth-client-app/scopes";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit OauthOauthClientAppScopes(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "OauthOauthClientAppScopes") {}
+    explicit OauthOauthClientAppScope(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "OauthOauthClientAppScope") {}
 };
 
 /**
@@ -2207,15 +2207,15 @@ class OauthOauthClientAppScopes : public ::bigip::model::Object {
  *
  * Kind `apm/oauth/oauth-client-app/userinfo-claims`. Access: refer.
  */
-class OauthOauthClientAppUserinfoClaims : public ::bigip::model::Object {
+class OauthOauthClientAppUserinfoClaim : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/oauth/oauth-client-app/userinfo-claims";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit OauthOauthClientAppUserinfoClaims(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "OauthOauthClientAppUserinfoClaims") {}
+    explicit OauthOauthClientAppUserinfoClaim(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "OauthOauthClientAppUserinfoClaim") {}
 };
 
 /**
@@ -3436,15 +3436,15 @@ class PolicyAgentEndpointCheckSoftware : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/endpoint-check-software/items`. Access: refer.
  */
-class PolicyAgentEndpointCheckSoftwareItems : public ::bigip::model::Object {
+class PolicyAgentEndpointCheckSoftwareItem : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/endpoint-check-software/items";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentEndpointCheckSoftwareItems(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentEndpointCheckSoftwareItems") {}
+    explicit PolicyAgentEndpointCheckSoftwareItem(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "PolicyAgentEndpointCheckSoftwareItem") {}
 };
 
 /**
@@ -4652,15 +4652,15 @@ class PolicyCustomizationGroupSet : public ::bigip::model::Object {
  *
  * Kind `apm/policy/customization-group/templates`. Access: refer.
  */
-class PolicyCustomizationGroupTemplates : public ::bigip::model::Object {
+class PolicyCustomizationGroupTemplate : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/customization-group/templates";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyCustomizationGroupTemplates(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyCustomizationGroupTemplates") {}
+    explicit PolicyCustomizationGroupTemplate(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "PolicyCustomizationGroupTemplate") {}
 };
 
 /**
@@ -5319,15 +5319,15 @@ class ProfileAccessEdit : public ::bigip::model::Edit {
  *
  * Kind `apm/profile/access/domain-groups`. Access: refer.
  */
-class ProfileAccessDomainGroups : public ::bigip::model::Object {
+class ProfileAccessDomainGroup : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/access/domain-groups";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileAccessDomainGroups(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfileAccessDomainGroups") {}
+    explicit ProfileAccessDomainGroup(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProfileAccessDomainGroup") {}
 };
 
 /**
@@ -5551,15 +5551,15 @@ class ProfileOauth : public ::bigip::model::Object {
  *
  * Kind `apm/profile/oauth/client-apps`. Access: refer.
  */
-class ProfileOauthClientApps : public ::bigip::model::Object {
+class ProfileOauthClientApp : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/oauth/client-apps";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileOauthClientApps(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfileOauthClientApps") {}
+    explicit ProfileOauthClientApp(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProfileOauthClientApp") {}
 };
 
 /**
@@ -5567,15 +5567,15 @@ class ProfileOauthClientApps : public ::bigip::model::Object {
  *
  * Kind `apm/profile/oauth/dynamic-client-scopes`. Access: refer.
  */
-class ProfileOauthDynamicClientScopes : public ::bigip::model::Object {
+class ProfileOauthDynamicClientScope : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/oauth/dynamic-client-scopes";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileOauthDynamicClientScopes(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfileOauthDynamicClientScopes") {}
+    explicit ProfileOauthDynamicClientScope(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProfileOauthDynamicClientScope") {}
 };
 
 /**
@@ -5583,15 +5583,15 @@ class ProfileOauthDynamicClientScopes : public ::bigip::model::Object {
  *
  * Kind `apm/profile/oauth/iat-client-apps`. Access: refer.
  */
-class ProfileOauthIatClientApps : public ::bigip::model::Object {
+class ProfileOauthIatClientApp : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/oauth/iat-client-apps";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileOauthIatClientApps(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfileOauthIatClientApps") {}
+    explicit ProfileOauthIatClientApp(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProfileOauthIatClientApp") {}
 };
 
 /**
@@ -5599,15 +5599,15 @@ class ProfileOauthIatClientApps : public ::bigip::model::Object {
  *
  * Kind `apm/profile/oauth/id-token-claims`. Access: refer.
  */
-class ProfileOauthIdTokenClaims : public ::bigip::model::Object {
+class ProfileOauthIdTokenClaim : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/oauth/id-token-claims";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileOauthIdTokenClaims(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfileOauthIdTokenClaims") {}
+    explicit ProfileOauthIdTokenClaim(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProfileOauthIdTokenClaim") {}
 };
 
 /**
@@ -5615,15 +5615,15 @@ class ProfileOauthIdTokenClaims : public ::bigip::model::Object {
  *
  * Kind `apm/profile/oauth/jwt-access-token-claims`. Access: refer.
  */
-class ProfileOauthJwtAccessTokenClaims : public ::bigip::model::Object {
+class ProfileOauthJwtAccessTokenClaim : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/oauth/jwt-access-token-claims";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileOauthJwtAccessTokenClaims(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfileOauthJwtAccessTokenClaims") {}
+    explicit ProfileOauthJwtAccessTokenClaim(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProfileOauthJwtAccessTokenClaim") {}
 };
 
 /**
@@ -5631,15 +5631,15 @@ class ProfileOauthJwtAccessTokenClaims : public ::bigip::model::Object {
  *
  * Kind `apm/profile/oauth/resource-servers`. Access: refer.
  */
-class ProfileOauthResourceServers : public ::bigip::model::Object {
+class ProfileOauthResourceServer : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/oauth/resource-servers";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileOauthResourceServers(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfileOauthResourceServers") {}
+    explicit ProfileOauthResourceServer(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProfileOauthResourceServer") {}
 };
 
 /**
@@ -5647,15 +5647,15 @@ class ProfileOauthResourceServers : public ::bigip::model::Object {
  *
  * Kind `apm/profile/oauth/rotation-keys`. Access: refer.
  */
-class ProfileOauthRotationKeys : public ::bigip::model::Object {
+class ProfileOauthRotationKey : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/oauth/rotation-keys";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileOauthRotationKeys(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfileOauthRotationKeys") {}
+    explicit ProfileOauthRotationKey(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProfileOauthRotationKey") {}
 };
 
 /**
@@ -5663,15 +5663,15 @@ class ProfileOauthRotationKeys : public ::bigip::model::Object {
  *
  * Kind `apm/profile/oauth/userinfo-claims`. Access: refer.
  */
-class ProfileOauthUserinfoClaims : public ::bigip::model::Object {
+class ProfileOauthUserinfoClaim : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/oauth/userinfo-claims";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileOauthUserinfoClaims(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfileOauthUserinfoClaims") {}
+    explicit ProfileOauthUserinfoClaim(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProfileOauthUserinfoClaim") {}
 };
 
 /**
@@ -5977,15 +5977,15 @@ class ResourceAppTunnel : public ::bigip::model::Object {
  *
  * Kind `apm/resource/app-tunnel/apps`. Access: refer.
  */
-class ResourceAppTunnelApps : public ::bigip::model::Object {
+class ResourceAppTunnelApp : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/app-tunnel/apps";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ResourceAppTunnelApps(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ResourceAppTunnelApps") {}
+    explicit ResourceAppTunnelApp(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ResourceAppTunnelApp") {}
 };
 
 /**
@@ -6053,15 +6053,15 @@ class ResourceClientTrafficClassifier : public ::bigip::model::Object {
  *
  * Kind `apm/resource/client-traffic-classifier/entries`. Access: refer.
  */
-class ResourceClientTrafficClassifierEntries : public ::bigip::model::Object {
+class ResourceClientTrafficClassifierEntry : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/client-traffic-classifier/entries";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ResourceClientTrafficClassifierEntries(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ResourceClientTrafficClassifierEntries") {}
+    explicit ResourceClientTrafficClassifierEntry(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ResourceClientTrafficClassifierEntry") {}
 };
 
 /**
@@ -6405,15 +6405,15 @@ class ResourcePortalAccess : public ::bigip::model::Object {
  *
  * Kind `apm/resource/portal-access/items`. Access: refer.
  */
-class ResourcePortalAccessItems : public ::bigip::model::Object {
+class ResourcePortalAccessItem : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/portal-access/items";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ResourcePortalAccessItems(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ResourcePortalAccessItems") {}
+    explicit ResourcePortalAccessItem(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ResourcePortalAccessItem") {}
 };
 
 /**
@@ -6734,15 +6734,15 @@ class ResourceSandbox : public ::bigip::model::Object {
  *
  * Kind `apm/resource/sandbox/files`. Access: refer.
  */
-class ResourceSandboxFiles : public ::bigip::model::Object {
+class ResourceSandboxFile : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/sandbox/files";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ResourceSandboxFiles(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ResourceSandboxFiles") {}
+    explicit ResourceSandboxFile(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ResourceSandboxFile") {}
 };
 
 /**
@@ -6967,15 +6967,15 @@ class SamlAttributeConsumingService : public ::bigip::model::Object {
  *
  * Kind `apm/saml/attribute-consuming-service/attributes`. Access: refer.
  */
-class SamlAttributeConsumingServiceAttributes : public ::bigip::model::Object {
+class SamlAttributeConsumingServiceAttribute : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/saml/attribute-consuming-service/attributes";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SamlAttributeConsumingServiceAttributes(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SamlAttributeConsumingServiceAttributes") {}
+    explicit SamlAttributeConsumingServiceAttribute(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "SamlAttributeConsumingServiceAttribute") {}
 };
 
 /**
@@ -7137,15 +7137,15 @@ class SsoFormBasedv2 : public ::bigip::model::Object {
  *
  * Kind `apm/sso/form-basedv2/forms`. Access: refer.
  */
-class SsoFormBasedv2Forms : public ::bigip::model::Object {
+class SsoFormBasedv2Form : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/sso/form-basedv2/forms";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SsoFormBasedv2Forms(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SsoFormBasedv2Forms") {}
+    explicit SsoFormBasedv2Form(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "SsoFormBasedv2Form") {}
 };
 
 /**
@@ -7308,15 +7308,15 @@ class SsoOauthBearer : public ::bigip::model::Object {
  *
  * Kind `apm/sso/oauth-bearer/jwt-access-token-claims`. Access: refer.
  */
-class SsoOauthBearerJwtAccessTokenClaims : public ::bigip::model::Object {
+class SsoOauthBearerJwtAccessTokenClaim : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/sso/oauth-bearer/jwt-access-token-claims";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SsoOauthBearerJwtAccessTokenClaims(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SsoOauthBearerJwtAccessTokenClaims") {}
+    explicit SsoOauthBearerJwtAccessTokenClaim(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "SsoOauthBearerJwtAccessTokenClaim") {}
 };
 
 /**
@@ -7444,15 +7444,15 @@ class SsoSamlSpAutomation : public ::bigip::model::Object {
  *
  * Kind `apm/sso/saml-sp-automation/metadata-urls`. Access: refer.
  */
-class SsoSamlSpAutomationMetadataUrls : public ::bigip::model::Object {
+class SsoSamlSpAutomationMetadataUrl : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/sso/saml-sp-automation/metadata-urls";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SsoSamlSpAutomationMetadataUrls(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SsoSamlSpAutomationMetadataUrls") {}
+    explicit SsoSamlSpAutomationMetadataUrl(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "SsoSamlSpAutomationMetadataUrl") {}
 };
 
 /**

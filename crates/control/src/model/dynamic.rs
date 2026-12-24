@@ -4,6 +4,7 @@
 //! The links by the catalogue name of a field, for the bindings of the other
 //! languages, which find the field out when they run.
 
+use bigip_adaptor::{codec::rest::is_subcollection, field::NOT_PROVIDED};
 use bigip_call::{Class, Error, Problem};
 use bigip_object::{
     FieldState, Kind, LinkError, Object, ObjectRef, Observation, Presence, Reason, Value, View,
@@ -30,6 +31,16 @@ impl<'v> Followed<'v> {
             reason: state.as_ref().err().map(|error| error.reason),
             target: state.map_err(|error| broken(view, &error)),
         }
+    }
+}
+
+/// The name of a reason, the same in every binding.
+#[must_use]
+pub const fn reason_name(reason: Reason) -> &'static str {
+    match reason {
+        Reason::NotConfigured => "not-configured",
+        Reason::NotFound => "not-found",
+        Reason::NotLoaded => "not-loaded",
     }
 }
 
@@ -87,6 +98,36 @@ pub fn link<'v>(object: Object<'v>, field: &'v str) -> Result<Followed<'v>, Erro
         reason: Reason::NotConfigured,
     };
     Ok(Followed::new(object.view(), Err(error)))
+}
+
+/// The parts of a kind, which a field has. An empty list is a proof that the
+/// object has none.
+///
+/// # Errors
+/// The source did not give every part.
+pub fn parts<'v>(object: Object<'v>, field: &str, kind: &str) -> Result<Vec<Object<'v>>, Error> {
+    let kind = Kind::new(kind);
+    let parts: Vec<_> = object.parts().filter(|p| *p.kind() == kind).collect();
+    let state = object.observation().and_then(|o| o.fields.get(field));
+    // The catalogue does not declare each list of parts. A source can give the
+    // parts of such a list and no field for them.
+    let declared = bigip_adaptor::schema()
+        .get(object.kind())
+        .is_some_and(|known| known.get(field).is_some());
+    if parts.is_empty() || declared {
+        Fields(object).known(field)?;
+    }
+    if parts.is_empty() && matches!(state, Some(FieldState::Unset)) && omits(object, &kind) {
+        let text = format!("{object} {field}: the reply of rest does not have the list");
+        return Err(Problem::new(Class::Unsupported, NOT_PROVIDED, text).into());
+    }
+    Ok(parts)
+}
+
+/// Whether a reply without the list of the parts is not a proof that there is none.
+fn omits(object: Object<'_>, part: &Kind) -> bool {
+    let rest = |found: &Observation| &*found.provenance.source == "rest";
+    object.observation().is_some_and(rest) && is_subcollection(part)
 }
 
 /// Each object of the view that links to an object.

@@ -23,7 +23,7 @@ import io.github.bitwisecook.bigip.kotlin.model.name
 import io.github.bitwisecook.bigip.model.BigipObject
 import io.github.bitwisecook.bigip.model.ltm.Pool
 import io.github.bitwisecook.bigip.model.ltm.PoolEdit
-import io.github.bitwisecook.bigip.model.ltm.PoolMembers
+import io.github.bitwisecook.bigip.model.ltm.PoolMember
 import io.github.bitwisecook.bigip.transport.FixtureDevice
 import kotlinx.coroutines.runBlocking
 
@@ -63,7 +63,7 @@ suspend fun aClassReadsTypedProperties() = withDevice { _, device ->
     check(pool.loadBalancingMode == "round-robin") { "${pool.loadBalancingMode}" }
     check(pool.description == null)
     check(pool.members.keys.toList() == listOf(WEB1, WEB2)) { "${pool.members}" }
-    val web1: PoolMembers = pool.members.getValue(WEB1)
+    val web1: PoolMember = pool.members.getValue(WEB1)
     val ratio: Long? = web1.ratio
     check(ratio == 2L && pool.members.getValue(WEB2).ratio == 3L)
     check(web1.node == "/P/web1") { "${web1.node}" }

@@ -2685,7 +2685,7 @@ impl<'v> DataGroupInternal<'v> {
 
     /// records.
     #[must_use]
-    pub fn records(&self) -> BTreeMap<&'v str, DataGroupInternalRecords<'v>> {
+    pub fn records(&self) -> BTreeMap<&'v str, DataGroupInternalRecord<'v>> {
         self.0.parts()
     }
 }
@@ -2694,10 +2694,10 @@ read_kind! {
     /// ltm/data-group/internal/records.
     ///
     /// Kind `ltm/data-group/internal/records`. Access: read.
-    DataGroupInternalRecords, "ltm/data-group/internal/records", Read
+    DataGroupInternalRecord, "ltm/data-group/internal/records", Read
 }
 
-impl<'v> DataGroupInternalRecords<'v> {
+impl<'v> DataGroupInternalRecord<'v> {
     /// data. Default: ``.
     ///
     /// # Errors
@@ -3777,7 +3777,7 @@ read_kind! {
     /// ltm/dns/dnssec/zone/external-delegations.
     ///
     /// Kind `ltm/dns/dnssec/zone/external-delegations`. Access: refer.
-    DnsDnssecZoneExternalDelegations, "ltm/dns/dnssec/zone/external-delegations", Refer
+    DnsDnssecZoneExternalDelegation, "ltm/dns/dnssec/zone/external-delegations", Refer
 }
 
 read_kind! {
@@ -4836,7 +4836,7 @@ read_kind! {
     /// ltm/message-routing/diameter/transport-config/profiles.
     ///
     /// Kind `ltm/message-routing/diameter/transport-config/profiles`. Access: refer.
-    MessageRoutingDiameterTransportConfigProfiles, "ltm/message-routing/diameter/transport-config/profiles", Refer
+    MessageRoutingDiameterTransportConfigProfile, "ltm/message-routing/diameter/transport-config/profiles", Refer
 }
 
 read_kind! {
@@ -4892,7 +4892,7 @@ read_kind! {
     /// ltm/message-routing/generic/transport-config/profiles.
     ///
     /// Kind `ltm/message-routing/generic/transport-config/profiles`. Access: refer.
-    MessageRoutingGenericTransportConfigProfiles, "ltm/message-routing/generic/transport-config/profiles", Refer
+    MessageRoutingGenericTransportConfigProfile, "ltm/message-routing/generic/transport-config/profiles", Refer
 }
 
 read_kind! {
@@ -4948,7 +4948,7 @@ read_kind! {
     /// ltm/message-routing/mqtt/transport-config/profiles.
     ///
     /// Kind `ltm/message-routing/mqtt/transport-config/profiles`. Access: refer.
-    MessageRoutingMqttTransportConfigProfiles, "ltm/message-routing/mqtt/transport-config/profiles", Refer
+    MessageRoutingMqttTransportConfigProfile, "ltm/message-routing/mqtt/transport-config/profiles", Refer
 }
 
 read_kind! {
@@ -5004,7 +5004,7 @@ read_kind! {
     /// ltm/message-routing/sip/transport-config/profiles.
     ///
     /// Kind `ltm/message-routing/sip/transport-config/profiles`. Access: refer.
-    MessageRoutingSipTransportConfigProfiles, "ltm/message-routing/sip/transport-config/profiles", Refer
+    MessageRoutingSipTransportConfigProfile, "ltm/message-routing/sip/transport-config/profiles", Refer
 }
 
 read_kind! {
@@ -12372,7 +12372,7 @@ impl<'v> Policy<'v> {
 
     /// rules.
     #[must_use]
-    pub fn rules(&self) -> BTreeMap<&'v str, PolicyRules<'v>> {
+    pub fn rules(&self) -> BTreeMap<&'v str, PolicyRule<'v>> {
         self.0.parts()
     }
 }
@@ -12422,10 +12422,10 @@ read_kind! {
     /// ltm/policy-strategy/operands.
     ///
     /// Kind `ltm/policy-strategy/operands`. Access: read.
-    PolicyStrategyOperands, "ltm/policy-strategy/operands", Read
+    PolicyStrategyOperand, "ltm/policy-strategy/operands", Read
 }
 
-impl<'v> PolicyStrategyOperands<'v> {
+impl<'v> PolicyStrategyOperand<'v> {
     /// all. Default: `all`.
     ///
     /// # Errors
@@ -13023,10 +13023,10 @@ read_kind! {
     /// ltm/policy/rules.
     ///
     /// Kind `ltm/policy/rules`. Access: read.
-    PolicyRules, "ltm/policy/rules", Read
+    PolicyRule, "ltm/policy/rules", Read
 }
 
-impl<'v> PolicyRules<'v> {
+impl<'v> PolicyRule<'v> {
     /// app-service.
     ///
     /// # Errors
@@ -13072,10 +13072,10 @@ read_kind! {
     /// ltm/policy/rules/actions.
     ///
     /// Kind `ltm/policy/rules/actions`. Access: read.
-    PolicyRulesActions, "ltm/policy/rules/actions", Read
+    PolicyRuleAction, "ltm/policy/rules/actions", Read
 }
 
-impl<'v> PolicyRulesActions<'v> {
+impl<'v> PolicyRuleAction<'v> {
     /// app-service.
     ///
     /// # Errors
@@ -13961,10 +13961,10 @@ read_kind! {
     /// ltm/policy/rules/conditions.
     ///
     /// Kind `ltm/policy/rules/conditions`. Access: read.
-    PolicyRulesConditions, "ltm/policy/rules/conditions", Read
+    PolicyRuleCondition, "ltm/policy/rules/conditions", Read
 }
 
-impl<'v> PolicyRulesConditions<'v> {
+impl<'v> PolicyRuleCondition<'v> {
     /// address. Default: `all`.
     ///
     /// # Errors
@@ -14888,7 +14888,7 @@ impl<'v> Pool<'v> {
 
     /// Members.
     #[must_use]
-    pub fn members(&self) -> BTreeMap<&'v str, PoolMembers<'v>> {
+    pub fn members(&self) -> BTreeMap<&'v str, PoolMember<'v>> {
         self.0.parts()
     }
 
@@ -15187,7 +15187,7 @@ impl PoolEdit<'_> {
     }
 
     /// Members.
-    pub fn members(&mut self) -> PartsEdit<'_, PoolMembersEdit<'_>> {
+    pub fn members(&mut self) -> PartsEdit<'_, PoolMemberEdit<'_>> {
         self.0.parts("members")
     }
 
@@ -15484,10 +15484,10 @@ read_kind! {
     /// Pool member.
     ///
     /// Kind `ltm/pool/members`. Access: manage.
-    PoolMembers, "ltm/pool/members", Manage
+    PoolMember, "ltm/pool/members", Manage
 }
 
-impl<'v> PoolMembers<'v> {
+impl<'v> PoolMember<'v> {
     /// Node.
     ///
     /// # Errors
@@ -15654,10 +15654,10 @@ impl<'v> PoolMembers<'v> {
 edit_kind! {
     /// The changes to one `ltm/pool/members` in a transaction. A `set_` method sets a field,
     /// and a `clear_` method clears it.
-    PoolMembersEdit, "ltm/pool/members"
+    PoolMemberEdit, "ltm/pool/members"
 }
 
-impl PoolMembersEdit<'_> {
+impl PoolMemberEdit<'_> {
     /// Sets `node`.
     ///
     /// Node.
@@ -16215,7 +16215,7 @@ read_kind! {
     /// ltm/profile/analytics/alerts.
     ///
     /// Kind `ltm/profile/analytics/alerts`. Access: refer.
-    ProfileAnalyticsAlerts, "ltm/profile/analytics/alerts", Refer
+    ProfileAnalyticsAlert, "ltm/profile/analytics/alerts", Refer
 }
 
 read_kind! {
@@ -24436,7 +24436,7 @@ read_kind! {
     /// ltm/profile/rewrite/uri-rules.
     ///
     /// Kind `ltm/profile/rewrite/uri-rules`. Access: refer.
-    ProfileRewriteUriRules, "ltm/profile/rewrite/uri-rules", Refer
+    ProfileRewriteUriRule, "ltm/profile/rewrite/uri-rules", Refer
 }
 
 read_kind! {
@@ -29069,7 +29069,7 @@ read_kind! {
     /// ltm/profile/tdr/filters.
     ///
     /// Kind `ltm/profile/tdr/filters`. Access: refer.
-    ProfileTdrFilters, "ltm/profile/tdr/filters", Refer
+    ProfileTdrFilter, "ltm/profile/tdr/filters", Refer
 }
 
 read_kind! {
@@ -31879,7 +31879,7 @@ impl<'v> Virtual<'v> {
 
     /// policies.
     #[must_use]
-    pub fn policies(&self) -> BTreeMap<&'v str, VirtualPolicies<'v>> {
+    pub fn policies(&self) -> BTreeMap<&'v str, VirtualPolicy<'v>> {
         self.0.parts()
     }
 
@@ -31895,7 +31895,7 @@ impl<'v> Virtual<'v> {
     ///
     /// Each link with its settings, by the name of its target.
     #[must_use]
-    pub fn profiles_links(&self) -> BTreeMap<&'v str, VirtualProfiles<'v>> {
+    pub fn profiles_links(&self) -> BTreeMap<&'v str, VirtualProfile<'v>> {
         self.0.parts()
     }
 
@@ -32871,12 +32871,12 @@ impl VirtualEdit<'_> {
     }
 
     /// policies.
-    pub fn policies(&mut self) -> PartsEdit<'_, VirtualPoliciesEdit<'_>> {
+    pub fn policies(&mut self) -> PartsEdit<'_, VirtualPolicyEdit<'_>> {
         self.0.parts("policies")
     }
 
     /// profiles. Profiles associated with the virtual. REST can return these as a subcollection reference.
-    pub fn profiles(&mut self) -> PartsEdit<'_, VirtualProfilesEdit<'_>> {
+    pub fn profiles(&mut self) -> PartsEdit<'_, VirtualProfileEdit<'_>> {
         self.0.parts("profiles")
     }
 
@@ -33230,10 +33230,10 @@ read_kind! {
     /// ltm/virtual/fw-enforced-policy-rules.
     ///
     /// Kind `ltm/virtual/fw-enforced-policy-rules`. Access: read.
-    VirtualFwEnforcedPolicyRules, "ltm/virtual/fw-enforced-policy-rules", Read
+    VirtualFwEnforcedPolicyRule, "ltm/virtual/fw-enforced-policy-rules", Read
 }
 
-impl<'v> VirtualFwEnforcedPolicyRules<'v> {
+impl<'v> VirtualFwEnforcedPolicyRule<'v> {
     /// action. Default: `none`.
     ///
     /// # Errors
@@ -33351,10 +33351,10 @@ read_kind! {
     /// ltm/virtual/fw-staged-policy-rules.
     ///
     /// Kind `ltm/virtual/fw-staged-policy-rules`. Access: read.
-    VirtualFwStagedPolicyRules, "ltm/virtual/fw-staged-policy-rules", Read
+    VirtualFwStagedPolicyRule, "ltm/virtual/fw-staged-policy-rules", Read
 }
 
-impl<'v> VirtualFwStagedPolicyRules<'v> {
+impl<'v> VirtualFwStagedPolicyRule<'v> {
     /// action. Default: `none`.
     ///
     /// # Errors
@@ -33472,23 +33472,23 @@ read_kind! {
     /// ltm/virtual/policies.
     ///
     /// Kind `ltm/virtual/policies`. Access: manage.
-    VirtualPolicies, "ltm/virtual/policies", Manage
+    VirtualPolicy, "ltm/virtual/policies", Manage
 }
 
 edit_kind! {
     /// The changes to one `ltm/virtual/policies` in a transaction. A `set_` method sets a field,
     /// and a `clear_` method clears it.
-    VirtualPoliciesEdit, "ltm/virtual/policies"
+    VirtualPolicyEdit, "ltm/virtual/policies"
 }
 
 read_kind! {
     /// ltm/virtual/profiles.
     ///
     /// Kind `ltm/virtual/profiles`. Access: manage.
-    VirtualProfiles, "ltm/virtual/profiles", Manage
+    VirtualProfile, "ltm/virtual/profiles", Manage
 }
 
-impl<'v> VirtualProfiles<'v> {
+impl<'v> VirtualProfile<'v> {
     /// Profile.
     ///
     /// # Errors
@@ -33510,14 +33510,14 @@ impl<'v> VirtualProfiles<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn context(&self) -> Result<Option<VirtualProfilesContext>, Error> {
+    pub fn context(&self) -> Result<Option<VirtualProfileContext>, Error> {
         self.0.word("context")
     }
 }
 
 words! {
     /// The words of `context` of `ltm/virtual/profiles`.
-    VirtualProfilesContext {
+    VirtualProfileContext {
         All = "all",
         Clientside = "clientside",
         Serverside = "serverside",
@@ -33527,10 +33527,10 @@ words! {
 edit_kind! {
     /// The changes to one `ltm/virtual/profiles` in a transaction. A `set_` method sets a field,
     /// and a `clear_` method clears it.
-    VirtualProfilesEdit, "ltm/virtual/profiles"
+    VirtualProfileEdit, "ltm/virtual/profiles"
 }
 
-impl VirtualProfilesEdit<'_> {
+impl VirtualProfileEdit<'_> {
     /// Sets `profile`.
     ///
     /// Profile.
@@ -33548,7 +33548,7 @@ impl VirtualProfilesEdit<'_> {
     /// Sets `context`.
     ///
     /// Side of the connection. Default: `all`.
-    pub fn set_context(&mut self, value: impl Into<VirtualProfilesContext>) -> &mut Self {
+    pub fn set_context(&mut self, value: impl Into<VirtualProfileContext>) -> &mut Self {
         self.0
             .set("context", Value::Text(value.into().as_str().into()));
         self
@@ -33565,10 +33565,10 @@ read_kind! {
     /// ltm/virtual/security-nat-rules.
     ///
     /// Kind `ltm/virtual/security-nat-rules`. Access: read.
-    VirtualSecurityNatRules, "ltm/virtual/security-nat-rules", Read
+    VirtualSecurityNatRule, "ltm/virtual/security-nat-rules", Read
 }
 
-impl<'v> VirtualSecurityNatRules<'v> {
+impl<'v> VirtualSecurityNatRule<'v> {
     /// app-service.
     ///
     /// # Errors

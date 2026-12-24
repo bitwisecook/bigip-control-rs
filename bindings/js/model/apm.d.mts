@@ -488,7 +488,7 @@ export class AaaOam extends $kinds.KindObject<
  *
  * Kind `apm/aaa/oam/accessgates`. Access: refer.
  */
-export class AaaOamAccessgates extends $kinds.KindObject<
+export class AaaOamAccessgate extends $kinds.KindObject<
   "apm/aaa/oam/accessgates"
 > {
   static readonly KIND: "apm/aaa/oam/accessgates";
@@ -996,7 +996,7 @@ export class AaaSecurid extends $kinds.KindObject<
  *
  * Kind `apm/aaa/securid/config-files`. Access: refer.
  */
-export class AaaSecuridConfigFiles extends $kinds.KindObject<
+export class AaaSecuridConfigFile extends $kinds.KindObject<
   "apm/aaa/securid/config-files"
 > {
   static readonly KIND: "apm/aaa/securid/config-files";
@@ -1322,7 +1322,7 @@ export class EphemeralAuthRadiusAuthClient extends $kinds.KindObject<
  *
  * Kind `apm/ephemeral-auth/radius-auth/client/host-groups`. Access: refer.
  */
-export class EphemeralAuthRadiusAuthClientHostGroups extends $kinds.KindObject<
+export class EphemeralAuthRadiusAuthClientHostGroup extends $kinds.KindObject<
   "apm/ephemeral-auth/radius-auth/client/host-groups"
 > {
   static readonly KIND: "apm/ephemeral-auth/radius-auth/client/host-groups";
@@ -1346,7 +1346,7 @@ export class EphemeralAuthRadiusAuthProfile extends $kinds.KindObject<
  *
  * Kind `apm/ephemeral-auth/radius-auth/profile/clients`. Access: refer.
  */
-export class EphemeralAuthRadiusAuthProfileClients extends $kinds.KindObject<
+export class EphemeralAuthRadiusAuthProfileClient extends $kinds.KindObject<
   "apm/ephemeral-auth/radius-auth/profile/clients"
 > {
   static readonly KIND: "apm/ephemeral-auth/radius-auth/profile/clients";
@@ -1582,7 +1582,7 @@ export class OauthJwtConfig extends $kinds.KindObject<
  *
  * Kind `apm/oauth/jwt-config/allowed-keys`. Access: refer.
  */
-export class OauthJwtConfigAllowedKeys extends $kinds.KindObject<
+export class OauthJwtConfigAllowedKey extends $kinds.KindObject<
   "apm/oauth/jwt-config/allowed-keys"
 > {
   static readonly KIND: "apm/oauth/jwt-config/allowed-keys";
@@ -1594,7 +1594,7 @@ export class OauthJwtConfigAllowedKeys extends $kinds.KindObject<
  *
  * Kind `apm/oauth/jwt-config/blocked-keys`. Access: refer.
  */
-export class OauthJwtConfigBlockedKeys extends $kinds.KindObject<
+export class OauthJwtConfigBlockedKey extends $kinds.KindObject<
   "apm/oauth/jwt-config/blocked-keys"
 > {
   static readonly KIND: "apm/oauth/jwt-config/blocked-keys";
@@ -1618,7 +1618,7 @@ export class OauthJwtProviderList extends $kinds.KindObject<
  *
  * Kind `apm/oauth/jwt-provider-list/providers`. Access: refer.
  */
-export class OauthJwtProviderListProviders extends $kinds.KindObject<
+export class OauthJwtProviderListProvider extends $kinds.KindObject<
   "apm/oauth/jwt-provider-list/providers"
 > {
   static readonly KIND: "apm/oauth/jwt-provider-list/providers";
@@ -1726,7 +1726,7 @@ export class OauthOauthClientApp extends $kinds.KindObject<
  *
  * Kind `apm/oauth/oauth-client-app/id-token-claims`. Access: refer.
  */
-export class OauthOauthClientAppIdTokenClaims extends $kinds.KindObject<
+export class OauthOauthClientAppIdTokenClaim extends $kinds.KindObject<
   "apm/oauth/oauth-client-app/id-token-claims"
 > {
   static readonly KIND: "apm/oauth/oauth-client-app/id-token-claims";
@@ -1738,7 +1738,7 @@ export class OauthOauthClientAppIdTokenClaims extends $kinds.KindObject<
  *
  * Kind `apm/oauth/oauth-client-app/jwt-access-token-claims`. Access: refer.
  */
-export class OauthOauthClientAppJwtAccessTokenClaims extends $kinds.KindObject<
+export class OauthOauthClientAppJwtAccessTokenClaim extends $kinds.KindObject<
   "apm/oauth/oauth-client-app/jwt-access-token-claims"
 > {
   static readonly KIND: "apm/oauth/oauth-client-app/jwt-access-token-claims";
@@ -1750,7 +1750,7 @@ export class OauthOauthClientAppJwtAccessTokenClaims extends $kinds.KindObject<
  *
  * Kind `apm/oauth/oauth-client-app/scopes`. Access: refer.
  */
-export class OauthOauthClientAppScopes extends $kinds.KindObject<
+export class OauthOauthClientAppScope extends $kinds.KindObject<
   "apm/oauth/oauth-client-app/scopes"
 > {
   static readonly KIND: "apm/oauth/oauth-client-app/scopes";
@@ -1762,7 +1762,7 @@ export class OauthOauthClientAppScopes extends $kinds.KindObject<
  *
  * Kind `apm/oauth/oauth-client-app/userinfo-claims`. Access: refer.
  */
-export class OauthOauthClientAppUserinfoClaims extends $kinds.KindObject<
+export class OauthOauthClientAppUserinfoClaim extends $kinds.KindObject<
   "apm/oauth/oauth-client-app/userinfo-claims"
 > {
   static readonly KIND: "apm/oauth/oauth-client-app/userinfo-claims";
@@ -2786,7 +2786,7 @@ export class PolicyAgentEndpointCheckSoftware extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/endpoint-check-software/items`. Access: refer.
  */
-export class PolicyAgentEndpointCheckSoftwareItems extends $kinds.KindObject<
+export class PolicyAgentEndpointCheckSoftwareItem extends $kinds.KindObject<
   "apm/policy/agent/endpoint-check-software/items"
 > {
   static readonly KIND: "apm/policy/agent/endpoint-check-software/items";
@@ -3803,7 +3803,7 @@ export class PolicyCustomizationGroupSet extends $kinds.KindObject<
  *
  * Kind `apm/policy/customization-group/templates`. Access: refer.
  */
-export class PolicyCustomizationGroupTemplates extends $kinds.KindObject<
+export class PolicyCustomizationGroupTemplate extends $kinds.KindObject<
   "apm/policy/customization-group/templates"
 > {
   static readonly KIND: "apm/policy/customization-group/templates";
@@ -4313,7 +4313,7 @@ export class ProfileAccessEdit extends $kinds.KindEdit<
  *
  * Kind `apm/profile/access/domain-groups`. Access: refer.
  */
-export class ProfileAccessDomainGroups extends $kinds.KindObject<
+export class ProfileAccessDomainGroup extends $kinds.KindObject<
   "apm/profile/access/domain-groups"
 > {
   static readonly KIND: "apm/profile/access/domain-groups";
@@ -4513,7 +4513,7 @@ export class ProfileOauth extends $kinds.KindObject<
  *
  * Kind `apm/profile/oauth/client-apps`. Access: refer.
  */
-export class ProfileOauthClientApps extends $kinds.KindObject<
+export class ProfileOauthClientApp extends $kinds.KindObject<
   "apm/profile/oauth/client-apps"
 > {
   static readonly KIND: "apm/profile/oauth/client-apps";
@@ -4525,7 +4525,7 @@ export class ProfileOauthClientApps extends $kinds.KindObject<
  *
  * Kind `apm/profile/oauth/dynamic-client-scopes`. Access: refer.
  */
-export class ProfileOauthDynamicClientScopes extends $kinds.KindObject<
+export class ProfileOauthDynamicClientScope extends $kinds.KindObject<
   "apm/profile/oauth/dynamic-client-scopes"
 > {
   static readonly KIND: "apm/profile/oauth/dynamic-client-scopes";
@@ -4537,7 +4537,7 @@ export class ProfileOauthDynamicClientScopes extends $kinds.KindObject<
  *
  * Kind `apm/profile/oauth/iat-client-apps`. Access: refer.
  */
-export class ProfileOauthIatClientApps extends $kinds.KindObject<
+export class ProfileOauthIatClientApp extends $kinds.KindObject<
   "apm/profile/oauth/iat-client-apps"
 > {
   static readonly KIND: "apm/profile/oauth/iat-client-apps";
@@ -4549,7 +4549,7 @@ export class ProfileOauthIatClientApps extends $kinds.KindObject<
  *
  * Kind `apm/profile/oauth/id-token-claims`. Access: refer.
  */
-export class ProfileOauthIdTokenClaims extends $kinds.KindObject<
+export class ProfileOauthIdTokenClaim extends $kinds.KindObject<
   "apm/profile/oauth/id-token-claims"
 > {
   static readonly KIND: "apm/profile/oauth/id-token-claims";
@@ -4561,7 +4561,7 @@ export class ProfileOauthIdTokenClaims extends $kinds.KindObject<
  *
  * Kind `apm/profile/oauth/jwt-access-token-claims`. Access: refer.
  */
-export class ProfileOauthJwtAccessTokenClaims extends $kinds.KindObject<
+export class ProfileOauthJwtAccessTokenClaim extends $kinds.KindObject<
   "apm/profile/oauth/jwt-access-token-claims"
 > {
   static readonly KIND: "apm/profile/oauth/jwt-access-token-claims";
@@ -4573,7 +4573,7 @@ export class ProfileOauthJwtAccessTokenClaims extends $kinds.KindObject<
  *
  * Kind `apm/profile/oauth/resource-servers`. Access: refer.
  */
-export class ProfileOauthResourceServers extends $kinds.KindObject<
+export class ProfileOauthResourceServer extends $kinds.KindObject<
   "apm/profile/oauth/resource-servers"
 > {
   static readonly KIND: "apm/profile/oauth/resource-servers";
@@ -4585,7 +4585,7 @@ export class ProfileOauthResourceServers extends $kinds.KindObject<
  *
  * Kind `apm/profile/oauth/rotation-keys`. Access: refer.
  */
-export class ProfileOauthRotationKeys extends $kinds.KindObject<
+export class ProfileOauthRotationKey extends $kinds.KindObject<
   "apm/profile/oauth/rotation-keys"
 > {
   static readonly KIND: "apm/profile/oauth/rotation-keys";
@@ -4597,7 +4597,7 @@ export class ProfileOauthRotationKeys extends $kinds.KindObject<
  *
  * Kind `apm/profile/oauth/userinfo-claims`. Access: refer.
  */
-export class ProfileOauthUserinfoClaims extends $kinds.KindObject<
+export class ProfileOauthUserinfoClaim extends $kinds.KindObject<
   "apm/profile/oauth/userinfo-claims"
 > {
   static readonly KIND: "apm/profile/oauth/userinfo-claims";
@@ -4857,7 +4857,7 @@ export class ResourceAppTunnel extends $kinds.KindObject<
  *
  * Kind `apm/resource/app-tunnel/apps`. Access: refer.
  */
-export class ResourceAppTunnelApps extends $kinds.KindObject<
+export class ResourceAppTunnelApp extends $kinds.KindObject<
   "apm/resource/app-tunnel/apps"
 > {
   static readonly KIND: "apm/resource/app-tunnel/apps";
@@ -4921,7 +4921,7 @@ export class ResourceClientTrafficClassifier extends $kinds.KindObject<
  *
  * Kind `apm/resource/client-traffic-classifier/entries`. Access: refer.
  */
-export class ResourceClientTrafficClassifierEntries extends $kinds.KindObject<
+export class ResourceClientTrafficClassifierEntry extends $kinds.KindObject<
   "apm/resource/client-traffic-classifier/entries"
 > {
   static readonly KIND: "apm/resource/client-traffic-classifier/entries";
@@ -5211,7 +5211,7 @@ export class ResourcePortalAccess extends $kinds.KindObject<
  *
  * Kind `apm/resource/portal-access/items`. Access: refer.
  */
-export class ResourcePortalAccessItems extends $kinds.KindObject<
+export class ResourcePortalAccessItem extends $kinds.KindObject<
   "apm/resource/portal-access/items"
 > {
   static readonly KIND: "apm/resource/portal-access/items";
@@ -5497,7 +5497,7 @@ export class ResourceSandbox extends $kinds.KindObject<
  *
  * Kind `apm/resource/sandbox/files`. Access: refer.
  */
-export class ResourceSandboxFiles extends $kinds.KindObject<
+export class ResourceSandboxFile extends $kinds.KindObject<
   "apm/resource/sandbox/files"
 > {
   static readonly KIND: "apm/resource/sandbox/files";
@@ -5689,7 +5689,7 @@ export class SamlAttributeConsumingService extends $kinds.KindObject<
  *
  * Kind `apm/saml/attribute-consuming-service/attributes`. Access: refer.
  */
-export class SamlAttributeConsumingServiceAttributes extends $kinds.KindObject<
+export class SamlAttributeConsumingServiceAttribute extends $kinds.KindObject<
   "apm/saml/attribute-consuming-service/attributes"
 > {
   static readonly KIND: "apm/saml/attribute-consuming-service/attributes";
@@ -5837,7 +5837,7 @@ export class SsoFormBasedv2 extends $kinds.KindObject<
  *
  * Kind `apm/sso/form-basedv2/forms`. Access: refer.
  */
-export class SsoFormBasedv2Forms extends $kinds.KindObject<
+export class SsoFormBasedv2Form extends $kinds.KindObject<
   "apm/sso/form-basedv2/forms"
 > {
   static readonly KIND: "apm/sso/form-basedv2/forms";
@@ -5987,7 +5987,7 @@ export class SsoOauthBearer extends $kinds.KindObject<
  *
  * Kind `apm/sso/oauth-bearer/jwt-access-token-claims`. Access: refer.
  */
-export class SsoOauthBearerJwtAccessTokenClaims extends $kinds.KindObject<
+export class SsoOauthBearerJwtAccessTokenClaim extends $kinds.KindObject<
   "apm/sso/oauth-bearer/jwt-access-token-claims"
 > {
   static readonly KIND: "apm/sso/oauth-bearer/jwt-access-token-claims";
@@ -6105,7 +6105,7 @@ export class SsoSamlSpAutomation extends $kinds.KindObject<
  *
  * Kind `apm/sso/saml-sp-automation/metadata-urls`. Access: refer.
  */
-export class SsoSamlSpAutomationMetadataUrls extends $kinds.KindObject<
+export class SsoSamlSpAutomationMetadataUrl extends $kinds.KindObject<
   "apm/sso/saml-sp-automation/metadata-urls"
 > {
   static readonly KIND: "apm/sso/saml-sp-automation/metadata-urls";

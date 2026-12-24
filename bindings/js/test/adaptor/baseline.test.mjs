@@ -252,6 +252,88 @@ test("onboarding needs the extension on the device", { skip }, async () => {
   await adaptor.close();
 });
 
+const DO = "/mgmt/shared/declarative-onboarding";
+const TASK = "d7b29a78-374f-4d15-ae25-90e23bfc312c";
+const inCommon = (...names) => json({ items: names.map(name => ({ name, partition: "Common" })) });
+
+/** A device whose last document had a host name and the VLAN `old`. */
+function onboarded({ inspected = true, task = { status: "OK", code: 200 } } = {}) {
+  const documentOf = common => ({ class: "Device", schemaVersion: "1.9.0", Common: { class: "Tenant", ...common } });
+  const last = documentOf({ hostname: "edge.example", old: { class: "VLAN", tag: 30 } });
+  const now = { class: "DO", declaration: documentOf({ old: { class: "VLAN", tag: 30 } }) };
+  const refusal = { class: "Result", code: 412, status: "ERROR", message: "Precondition failed", errors: [] };
+  const replies = {
+    [`${DO}/info`]: json([{ version: "1.47.0", schemaCurrent: "1.47.0", schemaMinimum: "1.0.0" }]),
+    [DO]: json({ result: { status: "OK", code: 200 }, declaration: last }),
+    [`${DO}/inspect`]: inspected ? json([{ result: { status: "OK", code: 200 }, declaration: now }])
+      : json([{ result: refusal }]),
+    [`${DO}/config`]: json([]),
+    [`${DO}/task/${TASK}`]: json({ id: TASK, result: task }),
+    "/mgmt/tm/net/vlan": inCommon("old"), "/mgmt/tm/net/self": inCommon(), "/mgmt/tm/net/route": inCommon(),
+    "/mgmt/tm/net/tunnels/tunnel": inCommon("http-tunnel", "socks-tunnel"), "/mgmt/tm/sys/provision": json({ items: [] }),
+  };
+  const asked = [];
+  const send = ({ method, target }) => {
+    asked.push(method);
+    return replies[target.split("?")[0]] ?? json({ code: 404 }, 404);
+  };
+  return { verifiesTls: true, asked, send };
+}
+
+test("the reads of Declarative Onboarding give names and no values, in both entries", { skip }, async () => {
+  const document = JSON.stringify({
+    class: "Device", schemaVersion: "1.9.0",
+    Common: { class: "Tenant", internal: { class: "VLAN", tag: 4021 }, names: { class: "DNS", search: ["secret.example"] } },
+  });
+  const check = ([extension, preview, task]) => {
+    assert.deepEqual(extension, { version: "1.47.0", schemaCurrent: "1.47.0", schemaMinimum: "1.0.0" });
+    assert.deepEqual(preview.requested, [
+      { class: "VLAN", name: "internal", properties: ["tag"] }, { class: "DNS", name: "names", properties: ["search"] },
+    ]);
+    const old = { class: "VLAN", name: "old", properties: ["tag"] };
+    const before = [{ class: "Tenant", name: null, properties: ["hostname"] }, old];
+    assert.deepEqual(preview.previous, { state: "applied", entries: before });
+    assert.deepEqual(preview.observed, { state: "inspected", entries: [old] });
+    assert.deepEqual(preview.possibleRestores, before);
+    assert.deepEqual(preview.knownClasses, ["DNS", "Tenant", "VLAN"]);
+    assert.deepEqual(preview.sideEffects,
+      [{ kind: "remove", class: "VLAN", name: "old", text: "remove VLAN /Common/old" }]);
+    assert.deepEqual(preview.unknownVariables, []);
+    assert.doesNotMatch(JSON.stringify(preview), /secret|4021|edge\.example/);
+    assert.deepEqual(task, { id: TASK, state: "succeeded", resultCode: 200, rolledBack: false, messageId: null });
+    for (const report of [extension, preview, preview.sideEffects[0], task]) assert.ok(Object.isFrozen(report));
+  };
+  const reads = baseline =>
+    [baseline.onboardingExtension(), baseline.onboardingPreview(document), baseline.onboardingTask(TASK)];
+  const device = onboarded();
+  const adaptor = await Adaptor.open({ "east-a": new RestDriver(Connection.exchange(device)) });
+  const { baseline } = adaptor.device("east-a");
+  check(await Promise.all(reads(baseline)));
+  await rejectsWith(baseline.onboardingTask("../info"), "bigip.key.invalid");
+  const error = await baseline.onboardingPreview('{"password": fixture-secret}').catch(caught => caught);
+  assert.ok(error instanceof InvalidError);
+  assert.doesNotMatch(String(error), /fixture-secret/);
+  await adaptor.close();
+
+  const local = sync.Adaptor.open({ "east-a": new sync.RestDriver(sync.Connection.exchange(device)) });
+  check(reads(local.device("east-a").baseline));
+  local.close();
+  assert.deepEqual([...new Set(device.asked)], ["GET"]);
+});
+
+test("an inspection that Declarative Onboarding refuses is a part of the preview", { skip }, async () => {
+  const device = onboarded({ inspected: false, task: { status: "ERROR", code: 422 } });
+  const adaptor = await Adaptor.open({ "east-a": new RestDriver(Connection.exchange(device)) });
+  const { baseline } = adaptor.device("east-a");
+  assert.deepEqual((await baseline.onboardingPreview(reviewed)).observed, { state: "refused", code: 412, reasons: [] });
+  const { state, resultCode } = await baseline.onboardingTask(TASK);
+  assert.deepEqual([state, resultCode], ["failed", 422]);
+  await adaptor.close();
+  const bare = await Adaptor.open({ "east-a": new RestDriver(Connection.exchange(new Lab())) });
+  await assert.rejects(bare.device("east-a").baseline.onboardingExtension(), NotFoundError);
+  await bare.close();
+});
+
 test("a new adaptor on the same journal finds the run of each change, and sends nothing again", { skip }, async t => {
   // A write of Declarative Onboarding needs a capability that no device has qualified.
   const others = {

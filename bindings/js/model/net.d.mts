@@ -119,7 +119,7 @@ export class BwcPriorityGroup extends $kinds.KindObject<
  *
  * Kind `net/bwc/priority-group/priority-classes`. Access: refer.
  */
-export class BwcPriorityGroupPriorityClasses extends $kinds.KindObject<
+export class BwcPriorityGroupPriorityClass extends $kinds.KindObject<
   "net/bwc/priority-group/priority-classes"
 > {
   static readonly KIND: "net/bwc/priority-group/priority-classes";
@@ -379,7 +379,7 @@ export class FdbTunnel extends $kinds.KindObject<
  *
  * Kind `net/fdb/tunnel/records`. Access: refer.
  */
-export class FdbTunnelRecords extends $kinds.KindObject<
+export class FdbTunnelRecord extends $kinds.KindObject<
   "net/fdb/tunnel/records"
 > {
   static readonly KIND: "net/fdb/tunnel/records";
@@ -1347,7 +1347,7 @@ export class RouteDomainFwActive extends $kinds.KindObject<
  *
  * Kind `net/route-domain/fw-enforced-policy-rules`. Access: read.
  */
-export class RouteDomainFwEnforcedPolicyRules extends $kinds.KindObject<
+export class RouteDomainFwEnforcedPolicyRule extends $kinds.KindObject<
   "net/route-domain/fw-enforced-policy-rules"
 > {
   static readonly KIND: "net/route-domain/fw-enforced-policy-rules";
@@ -1387,7 +1387,7 @@ export class RouteDomainFwEnforcedPolicyRules extends $kinds.KindObject<
  *
  * Kind `net/route-domain/fw-staged-policy-rules`. Access: read.
  */
-export class RouteDomainFwStagedPolicyRules extends $kinds.KindObject<
+export class RouteDomainFwStagedPolicyRule extends $kinds.KindObject<
   "net/route-domain/fw-staged-policy-rules"
 > {
   static readonly KIND: "net/route-domain/fw-staged-policy-rules";
@@ -1427,7 +1427,7 @@ export class RouteDomainFwStagedPolicyRules extends $kinds.KindObject<
  *
  * Kind `net/route-domain/security-nat-rules`. Access: read.
  */
-export class RouteDomainSecurityNatRules extends $kinds.KindObject<
+export class RouteDomainSecurityNatRule extends $kinds.KindObject<
   "net/route-domain/security-nat-rules"
 > {
   static readonly KIND: "net/route-domain/security-nat-rules";
@@ -1501,7 +1501,7 @@ export class RouterAdvertisement extends $kinds.KindObject<
  *
  * Kind `net/router-advertisement/prefixes`. Access: read.
  */
-export class RouterAdvertisementPrefixes extends $kinds.KindObject<
+export class RouterAdvertisementPrefix extends $kinds.KindObject<
   "net/router-advertisement/prefixes"
 > {
   static readonly KIND: "net/router-advertisement/prefixes";
@@ -1545,7 +1545,7 @@ export class RoutingAccessList extends $kinds.KindObject<
  *
  * Kind `net/routing/access-list/entries`. Access: refer.
  */
-export class RoutingAccessListEntries extends $kinds.KindObject<
+export class RoutingAccessListEntry extends $kinds.KindObject<
   "net/routing/access-list/entries"
 > {
   static readonly KIND: "net/routing/access-list/entries";
@@ -1569,7 +1569,7 @@ export class RoutingAsPath extends $kinds.KindObject<
  *
  * Kind `net/routing/as-path/entries`. Access: refer.
  */
-export class RoutingAsPathEntries extends $kinds.KindObject<
+export class RoutingAsPathEntry extends $kinds.KindObject<
   "net/routing/as-path/entries"
 > {
   static readonly KIND: "net/routing/as-path/entries";
@@ -1689,7 +1689,7 @@ export class RoutingCommunityList extends $kinds.KindObject<
  *
  * Kind `net/routing/community-list/entries`. Access: refer.
  */
-export class RoutingCommunityListEntries extends $kinds.KindObject<
+export class RoutingCommunityListEntry extends $kinds.KindObject<
   "net/routing/community-list/entries"
 > {
   static readonly KIND: "net/routing/community-list/entries";
@@ -1725,7 +1725,7 @@ export class RoutingExtcommunityList extends $kinds.KindObject<
  *
  * Kind `net/routing/extcommunity-list/entries`. Access: refer.
  */
-export class RoutingExtcommunityListEntries extends $kinds.KindObject<
+export class RoutingExtcommunityListEntry extends $kinds.KindObject<
   "net/routing/extcommunity-list/entries"
 > {
   static readonly KIND: "net/routing/extcommunity-list/entries";
@@ -1749,7 +1749,7 @@ export class RoutingPrefixList extends $kinds.KindObject<
  *
  * Kind `net/routing/prefix-list/entries`. Access: refer.
  */
-export class RoutingPrefixListEntries extends $kinds.KindObject<
+export class RoutingPrefixListEntry extends $kinds.KindObject<
   "net/routing/prefix-list/entries"
 > {
   static readonly KIND: "net/routing/prefix-list/entries";
@@ -1785,7 +1785,7 @@ export class RoutingRouteMap extends $kinds.KindObject<
  *
  * Kind `net/routing/route-map/entries`. Access: refer.
  */
-export class RoutingRouteMapEntries extends $kinds.KindObject<
+export class RoutingRouteMapEntry extends $kinds.KindObject<
   "net/routing/route-map/entries"
 > {
   static readonly KIND: "net/routing/route-map/entries";
@@ -1909,7 +1909,7 @@ export class SelfFwActive extends $kinds.KindObject<
  *
  * Kind `net/self/fw-enforced-policy-rules`. Access: read.
  */
-export class SelfFwEnforcedPolicyRules extends $kinds.KindObject<
+export class SelfFwEnforcedPolicyRule extends $kinds.KindObject<
   "net/self/fw-enforced-policy-rules"
 > {
   static readonly KIND: "net/self/fw-enforced-policy-rules";
@@ -1949,7 +1949,7 @@ export class SelfFwEnforcedPolicyRules extends $kinds.KindObject<
  *
  * Kind `net/self/fw-staged-policy-rules`. Access: read.
  */
-export class SelfFwStagedPolicyRules extends $kinds.KindObject<
+export class SelfFwStagedPolicyRule extends $kinds.KindObject<
   "net/self/fw-staged-policy-rules"
 > {
   static readonly KIND: "net/self/fw-staged-policy-rules";
@@ -2035,7 +2035,7 @@ export class SfcChain extends $kinds.KindObject<
  *
  * Kind `net/sfc/chain/hops`. Access: refer.
  */
-export class SfcChainHops extends $kinds.KindObject<
+export class SfcChainHop extends $kinds.KindObject<
   "net/sfc/chain/hops"
 > {
   static readonly KIND: "net/sfc/chain/hops";
@@ -2754,7 +2754,7 @@ export class VlanGroup extends $kinds.KindObject<
  *
  * Kind `net/vlan/interfaces`. Access: read.
  */
-export class VlanInterfaces extends $kinds.KindObject<
+export class VlanInterface extends $kinds.KindObject<
   "net/vlan/interfaces"
 > {
   static readonly KIND: "net/vlan/interfaces";
@@ -2794,7 +2794,7 @@ export class Wccp extends $kinds.KindObject<
  *
  * Kind `net/wccp/services`. Access: read.
  */
-export class WccpServices extends $kinds.KindObject<
+export class WccpService extends $kinds.KindObject<
   "net/wccp/services"
 > {
   static readonly KIND: "net/wccp/services";

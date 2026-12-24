@@ -27,13 +27,13 @@ class TransactionObject(Object):
     Kind ``transaction``. Access: refer.
     """
 
-class Commands(Object):
+class Command(Object):
     """transaction/commands.
 
     Kind ``transaction/commands``. Access: refer.
     """
 
 __all__ = [
-    "Commands",
+    "Command",
     "TransactionObject",
 ]

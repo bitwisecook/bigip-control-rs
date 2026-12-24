@@ -16,10 +16,13 @@ transaction. A transaction gives a durable run and its outcome.
 ```python
 from bigip_control import Adaptor, Connection, Providers, RestDriver, pool
 
+# Describe the connection. It has no password.
 https = Connection.https("bigip.example:443", "admin")
+# The journal records each run. The function gives the password at each login.
 providers = Providers.journal("runs").credentials(lambda authority, account: vault.get(account))
 adaptor = Adaptor.open({"east-a": RestDriver(https)}, providers)
 device = adaptor.device("east-a")
+# Change the ratio of a member. The preview shows the change, and the commit makes it.
 with device.transaction(request_id="change-42") as tx:
     tx.edit(pool("/Common/checkout")).members["web1:80"].ratio = 5
     tx.load()
@@ -66,6 +69,7 @@ that the role does not permit before anything is sent.
 ```python
 from bigip_control.errors import DeniedError
 
+# Name the account of the session, so that the library can read its roles.
 adaptor = Adaptor.open({"east-a": RestDriver(Connection.exchange(driver).with_account("tenant-op"))})
 tx = adaptor.device("east-a").transaction()
 tx.edit(pool("/tenant-a/web")).members["web1:80"].ratio = 5
@@ -163,10 +167,13 @@ of a stage. Each participant has the request ID `release/stage/authority`.
 ```python
 from bigip_control import Estate, Stage, pool
 
+# This rule accepts each change. A rule of yours returns the reason of a violation.
 estate = Estate(adaptor, {"no-drain": lambda authority, preview: None})
+# Put the same change on two devices into one transaction.
 tx = estate.transaction("release-7", Stage("canary", ["east-a", "west-a"]))
 tx.edit_each(lambda authority, device_tx: device_tx.set(
     pool("/Common/checkout"), ["members", "/Common/web1:80", "ratio"], 5))
+# Show the change of each device, and then commit one device after the other.
 previews = tx.preview()
 outcomes = tx.commit(timeout=60)
 ```

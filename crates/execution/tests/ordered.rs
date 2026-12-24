@@ -96,6 +96,14 @@ impl Transactions for NoPools {
         self.0.holds(call, key, token)
     }
 
+    fn holder(
+        &self,
+        call: &Call,
+        key: &ObjectRef,
+    ) -> Result<Option<bigip_adaptor::lock::Holder>, Problem> {
+        self.0.holder(call, key)
+    }
+
     fn release_steps(&self, held: &[(ObjectRef, String)]) -> Result<Vec<Step>, Problem> {
         self.0.release_steps(held)
     }

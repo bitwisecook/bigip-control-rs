@@ -24,6 +24,7 @@ use bigip_driver_archive::{ArchiveDriver, Format};
 use bigip_driver_rest::RestDriver;
 use bigip_driver_tmctl::TmctlDriver;
 use bigip_driver_tmsh::TmshDriver;
+use bigip_transport::HttpExchange;
 
 use super::Providers;
 use crate::connection::{Carries, Connection};
@@ -319,6 +320,11 @@ impl Driver {
                 Route::Rest(connection) => Some(connection),
                 _ => None,
             })
+    }
+
+    /// The exchange of the first REST driver, with its login.
+    pub(super) fn rest(&self) -> Option<Arc<dyn HttpExchange>> {
+        self.first_rest()?.http("statistics").ok()
     }
 
     /// Probes the account of the first REST driver using its plain carrier.

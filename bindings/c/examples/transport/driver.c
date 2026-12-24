@@ -17,7 +17,7 @@ static void print_members(const bigip_connection *connection, const char *name) 
     bigip_ltm_pool pool;
     if (!bigip_ltm_pool_of(object(site, view, BIGIP_LTM_POOL_KIND, name), &pool)) stop(name);
     size_t count = 0;
-    bigip_ltm_pool_members member;
+    bigip_ltm_pool_member member;
     for (size_t cursor = 0; bigip_ltm_pool_next_members(pool, &cursor, NULL, &member);) ++count;
     printf("%s has %zu members\n", name, count);
     bigip_view_free(view);

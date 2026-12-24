@@ -403,6 +403,37 @@ impl Unit {
             })
     }
 
+    /// Whether no later read can settle the request of this unit: a workload
+    /// engine did not acknowledge it, and does not show who made a change.
+    #[must_use]
+    pub fn cannot_settle(&self, receipt: Option<&Receipt>) -> bool {
+        matches!(
+            self.route.as_str(),
+            crate::codec::iapps::ROUTE | crate::codec::iapps_lx::ROUTE
+        ) && matches!(
+            receipt,
+            None | Some(
+                Receipt::Iapp {
+                    acknowledged: false,
+                    ..
+                } | Receipt::IappCreation {
+                    generation: None,
+                    ..
+                } | Receipt::IappReconfiguration {
+                    generation: None,
+                    ..
+                } | Receipt::LxBlock {
+                    acknowledged: false,
+                    ..
+                } | Receipt::LxCreation { block: None, .. }
+                    | Receipt::LxInputUpdate {
+                        generation: None,
+                        ..
+                    }
+            )
+        )
+    }
+
     /// Whether a device onboarding action needs a journal that survives the executor.
     #[must_use]
     pub fn needs_durable_onboarding_receipt(&self) -> bool {
@@ -2272,6 +2303,23 @@ pub trait Transactions: Send + Sync {
     /// # Errors
     /// As [`Self::lock`], or the problem of the read.
     fn holds(&self, _call: &Call, _key: &ObjectRef, _token: &str) -> Result<bool, Problem> {
+        Err(Problem::new(
+            Class::Unsupported,
+            "bigip.lock.unsupported",
+            "this route has no locks",
+        ))
+    }
+
+    /// Who holds the lock of a key. `None` when the lock is free, or when its
+    /// group does not have the records of a lock.
+    ///
+    /// # Errors
+    /// As [`Self::lock`], or the problem of the read.
+    fn holder(
+        &self,
+        _call: &Call,
+        _key: &ObjectRef,
+    ) -> Result<Option<crate::lock::Holder>, Problem> {
         Err(Problem::new(
             Class::Unsupported,
             "bigip.lock.unsupported",

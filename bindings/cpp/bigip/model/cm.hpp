@@ -23,7 +23,7 @@ class Cert;
 class ConfigSync;
 class DeviceObject;
 class DeviceGroup;
-class DeviceGroupDevices;
+class DeviceGroupDevice;
 class FailoverStatus;
 class KeyObject;
 class RemoveFromTrust;
@@ -303,15 +303,15 @@ class DeviceGroup : public ::bigip::model::Object {
  *
  * Kind `cm/device-group/devices`. Access: read.
  */
-class DeviceGroupDevices : public ::bigip::model::Object {
+class DeviceGroupDevice : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/device-group/devices";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DeviceGroupDevices(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "DeviceGroupDevices") {}
+    explicit DeviceGroupDevice(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DeviceGroupDevice") {}
     /** set-sync-leader. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<bool> set_sync_leader() const { return flag_("set-sync-leader"); }
 };

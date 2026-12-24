@@ -223,14 +223,14 @@ extension Net {
     /// net/bwc/priority-group/priority-classes.
     ///
     /// Kind `net/bwc/priority-group/priority-classes`. Access: refer.
-    public struct BwcPriorityGroupPriorityClasses: BigipModel.ModelObject {
+    public struct BwcPriorityGroupPriorityClass: BigipModel.ModelObject {
         public static let kind = "net/bwc/priority-group/priority-classes"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.BwcPriorityGroupPriorityClasses")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.BwcPriorityGroupPriorityClass")
             self.observation = observation
         }
 
@@ -729,14 +729,14 @@ extension Net {
     /// net/fdb/tunnel/records.
     ///
     /// Kind `net/fdb/tunnel/records`. Access: refer.
-    public struct FdbTunnelRecords: BigipModel.ModelObject {
+    public struct FdbTunnelRecord: BigipModel.ModelObject {
         public static let kind = "net/fdb/tunnel/records"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.FdbTunnelRecords")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.FdbTunnelRecord")
             self.observation = observation
         }
 
@@ -2836,14 +2836,14 @@ extension Net {
     /// net/route-domain/fw-enforced-policy-rules.
     ///
     /// Kind `net/route-domain/fw-enforced-policy-rules`. Access: read.
-    public struct RouteDomainFwEnforcedPolicyRules: BigipModel.ModelObject {
+    public struct RouteDomainFwEnforcedPolicyRule: BigipModel.ModelObject {
         public static let kind = "net/route-domain/fw-enforced-policy-rules"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.RouteDomainFwEnforcedPolicyRules")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.RouteDomainFwEnforcedPolicyRule")
             self.observation = observation
         }
 
@@ -2927,14 +2927,14 @@ extension Net {
     /// net/route-domain/fw-staged-policy-rules.
     ///
     /// Kind `net/route-domain/fw-staged-policy-rules`. Access: read.
-    public struct RouteDomainFwStagedPolicyRules: BigipModel.ModelObject {
+    public struct RouteDomainFwStagedPolicyRule: BigipModel.ModelObject {
         public static let kind = "net/route-domain/fw-staged-policy-rules"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.RouteDomainFwStagedPolicyRules")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.RouteDomainFwStagedPolicyRule")
             self.observation = observation
         }
 
@@ -3018,14 +3018,14 @@ extension Net {
     /// net/route-domain/security-nat-rules.
     ///
     /// Kind `net/route-domain/security-nat-rules`. Access: read.
-    public struct RouteDomainSecurityNatRules: BigipModel.ModelObject {
+    public struct RouteDomainSecurityNatRule: BigipModel.ModelObject {
         public static let kind = "net/route-domain/security-nat-rules"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.RouteDomainSecurityNatRules")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.RouteDomainSecurityNatRule")
             self.observation = observation
         }
 
@@ -3187,14 +3187,14 @@ extension Net {
     /// net/router-advertisement/prefixes.
     ///
     /// Kind `net/router-advertisement/prefixes`. Access: read.
-    public struct RouterAdvertisementPrefixes: BigipModel.ModelObject {
+    public struct RouterAdvertisementPrefix: BigipModel.ModelObject {
         public static let kind = "net/router-advertisement/prefixes"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.RouterAdvertisementPrefixes")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.RouterAdvertisementPrefix")
             self.observation = observation
         }
 
@@ -3279,14 +3279,14 @@ extension Net {
     /// net/routing/access-list/entries.
     ///
     /// Kind `net/routing/access-list/entries`. Access: refer.
-    public struct RoutingAccessListEntries: BigipModel.ModelObject {
+    public struct RoutingAccessListEntry: BigipModel.ModelObject {
         public static let kind = "net/routing/access-list/entries"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.RoutingAccessListEntries")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.RoutingAccessListEntry")
             self.observation = observation
         }
 
@@ -3317,14 +3317,14 @@ extension Net {
     /// net/routing/as-path/entries.
     ///
     /// Kind `net/routing/as-path/entries`. Access: refer.
-    public struct RoutingAsPathEntries: BigipModel.ModelObject {
+    public struct RoutingAsPathEntry: BigipModel.ModelObject {
         public static let kind = "net/routing/as-path/entries"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.RoutingAsPathEntries")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.RoutingAsPathEntry")
             self.observation = observation
         }
 
@@ -3507,14 +3507,14 @@ extension Net {
     /// net/routing/community-list/entries.
     ///
     /// Kind `net/routing/community-list/entries`. Access: refer.
-    public struct RoutingCommunityListEntries: BigipModel.ModelObject {
+    public struct RoutingCommunityListEntry: BigipModel.ModelObject {
         public static let kind = "net/routing/community-list/entries"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.RoutingCommunityListEntries")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.RoutingCommunityListEntry")
             self.observation = observation
         }
 
@@ -3564,14 +3564,14 @@ extension Net {
     /// net/routing/extcommunity-list/entries.
     ///
     /// Kind `net/routing/extcommunity-list/entries`. Access: refer.
-    public struct RoutingExtcommunityListEntries: BigipModel.ModelObject {
+    public struct RoutingExtcommunityListEntry: BigipModel.ModelObject {
         public static let kind = "net/routing/extcommunity-list/entries"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.RoutingExtcommunityListEntries")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.RoutingExtcommunityListEntry")
             self.observation = observation
         }
 
@@ -3602,14 +3602,14 @@ extension Net {
     /// net/routing/prefix-list/entries.
     ///
     /// Kind `net/routing/prefix-list/entries`. Access: refer.
-    public struct RoutingPrefixListEntries: BigipModel.ModelObject {
+    public struct RoutingPrefixListEntry: BigipModel.ModelObject {
         public static let kind = "net/routing/prefix-list/entries"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.RoutingPrefixListEntries")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.RoutingPrefixListEntry")
             self.observation = observation
         }
 
@@ -3659,14 +3659,14 @@ extension Net {
     /// net/routing/route-map/entries.
     ///
     /// Kind `net/routing/route-map/entries`. Access: refer.
-    public struct RoutingRouteMapEntries: BigipModel.ModelObject {
+    public struct RoutingRouteMapEntry: BigipModel.ModelObject {
         public static let kind = "net/routing/route-map/entries"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.RoutingRouteMapEntries")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.RoutingRouteMapEntry")
             self.observation = observation
         }
 
@@ -3924,14 +3924,14 @@ extension Net {
     /// net/self/fw-enforced-policy-rules.
     ///
     /// Kind `net/self/fw-enforced-policy-rules`. Access: read.
-    public struct SelfFwEnforcedPolicyRules: BigipModel.ModelObject {
+    public struct SelfFwEnforcedPolicyRule: BigipModel.ModelObject {
         public static let kind = "net/self/fw-enforced-policy-rules"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.SelfFwEnforcedPolicyRules")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.SelfFwEnforcedPolicyRule")
             self.observation = observation
         }
 
@@ -4015,14 +4015,14 @@ extension Net {
     /// net/self/fw-staged-policy-rules.
     ///
     /// Kind `net/self/fw-staged-policy-rules`. Access: read.
-    public struct SelfFwStagedPolicyRules: BigipModel.ModelObject {
+    public struct SelfFwStagedPolicyRule: BigipModel.ModelObject {
         public static let kind = "net/self/fw-staged-policy-rules"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.SelfFwStagedPolicyRules")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.SelfFwStagedPolicyRule")
             self.observation = observation
         }
 
@@ -4190,14 +4190,14 @@ extension Net {
     /// net/sfc/chain/hops.
     ///
     /// Kind `net/sfc/chain/hops`. Access: refer.
-    public struct SfcChainHops: BigipModel.ModelObject {
+    public struct SfcChainHop: BigipModel.ModelObject {
         public static let kind = "net/sfc/chain/hops"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.SfcChainHops")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.SfcChainHop")
             self.observation = observation
         }
 
@@ -5746,14 +5746,14 @@ extension Net {
     /// net/vlan/interfaces.
     ///
     /// Kind `net/vlan/interfaces`. Access: read.
-    public struct VlanInterfaces: BigipModel.ModelObject {
+    public struct VlanInterface: BigipModel.ModelObject {
         public static let kind = "net/vlan/interfaces"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.VlanInterfaces")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.VlanInterface")
             self.observation = observation
         }
 
@@ -5824,14 +5824,14 @@ extension Net {
     /// net/wccp/services.
     ///
     /// Kind `net/wccp/services`. Access: read.
-    public struct WccpServices: BigipModel.ModelObject {
+    public struct WccpService: BigipModel.ModelObject {
         public static let kind = "net/wccp/services"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.WccpServices")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Net.WccpService")
             self.observation = observation
         }
 

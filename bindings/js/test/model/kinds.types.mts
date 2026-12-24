@@ -24,7 +24,7 @@ const lab = FixtureDevice.withPool(POOL, [[WEB1, 2]]);
   const view = await device.load({ keys: [key] });
   const pool: ltm.Pool | undefined = ltm.Pool.find(view, key);
   if (pool === undefined) throw new Error("no pool");
-  const member: ltm.PoolMembers | undefined = pool.members.get(WEB1);
+  const member: ltm.PoolMember | undefined = pool.members.get(WEB1);
   const ratio: number | null | undefined = member?.ratio;
   const all: Map<string, ltm.Pool> = ltm.Pool.allIn(view);
   const kind: "ltm/pool" = pool.kind;
@@ -105,7 +105,10 @@ export function linked(view: View, server: ltm.Virtual, other: ltm.ProfileClient
   const tls: ltm.ProfileClientSsl[] = [...server.profiles.of(ltm.ProfileClientSsl)];
   const context: string | null | undefined = server.links.profiles.get("/Common/tcp")?.context;
   const monitors: ltm.MonitorTcp[] = pool?.monitor ? [...pool.monitor.monitors.of(ltm.MonitorTcp)] : [];
+  // The type names the known words of an open set, and accepts each other text.
+  const known: Extract<ltm.Virtual["mask"], string> = "any" satisfies Extract<ltm.Virtual["mask"], "any">;
+  void ((edit: ltm.VirtualEdit) => edit.set({ mask: "255.255.255.0" }).set({ mask: "any" }));
   // @ts-expect-error a virtual server has no link to a pool in its profiles
   void (() => server.profiles.of(ltm.Pool));
-  void [view, other, translation, vlans, tls, context, monitors, new SecretToken("shop-v1")];
+  void [view, other, translation, vlans, tls, context, monitors, known, new SecretToken("shop-v1")];
 }

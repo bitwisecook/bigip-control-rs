@@ -907,14 +907,14 @@ extension Gtm {
     /// gtm/listener-doh-proxy/profiles.
     ///
     /// Kind `gtm/listener-doh-proxy/profiles`. Access: refer.
-    public struct ListenerDohProxyProfiles: BigipModel.ModelObject {
+    public struct ListenerDohProxyProfile: BigipModel.ModelObject {
         public static let kind = "gtm/listener-doh-proxy/profiles"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.ListenerDohProxyProfiles")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.ListenerDohProxyProfile")
             self.observation = observation
         }
 
@@ -945,14 +945,14 @@ extension Gtm {
     /// gtm/listener-doh-server/profiles.
     ///
     /// Kind `gtm/listener-doh-server/profiles`. Access: refer.
-    public struct ListenerDohServerProfiles: BigipModel.ModelObject {
+    public struct ListenerDohServerProfile: BigipModel.ModelObject {
         public static let kind = "gtm/listener-doh-server/profiles"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.ListenerDohServerProfiles")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.ListenerDohServerProfile")
             self.observation = observation
         }
 
@@ -964,14 +964,14 @@ extension Gtm {
     /// gtm/listener/profiles.
     ///
     /// Kind `gtm/listener/profiles`. Access: read.
-    public struct ListenerProfiles: BigipModel.ModelObject {
+    public struct ListenerProfile: BigipModel.ModelObject {
         public static let kind = "gtm/listener/profiles"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.ListenerProfiles")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.ListenerProfile")
             self.observation = observation
         }
 
@@ -4251,23 +4251,23 @@ extension Gtm {
         }
 
         /// members.
-        public var members: [Swift.String: BigipModel.Gtm.PoolAMembers] {
+        public var members: [Swift.String: BigipModel.Gtm.PoolAMember] {
             BigipModel._Read.parts(
-                observation, BigipModel.Gtm.PoolAMembers.kind, BigipModel.Gtm.PoolAMembers.init(unchecked:))
+                observation, BigipModel.Gtm.PoolAMember.kind, BigipModel.Gtm.PoolAMember.init(unchecked:))
         }
     }
 
     /// gtm/pool/a/members.
     ///
     /// Kind `gtm/pool/a/members`. Access: read.
-    public struct PoolAMembers: BigipModel.ModelObject {
+    public struct PoolAMember: BigipModel.ModelObject {
         public static let kind = "gtm/pool/a/members"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.PoolAMembers")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.PoolAMember")
             self.observation = observation
         }
 
@@ -4495,23 +4495,23 @@ extension Gtm {
         }
 
         /// members.
-        public var members: [Swift.String: BigipModel.Gtm.PoolAaaaMembers] {
+        public var members: [Swift.String: BigipModel.Gtm.PoolAaaaMember] {
             BigipModel._Read.parts(
-                observation, BigipModel.Gtm.PoolAaaaMembers.kind, BigipModel.Gtm.PoolAaaaMembers.init(unchecked:))
+                observation, BigipModel.Gtm.PoolAaaaMember.kind, BigipModel.Gtm.PoolAaaaMember.init(unchecked:))
         }
     }
 
     /// gtm/pool/aaaa/members.
     ///
     /// Kind `gtm/pool/aaaa/members`. Access: read.
-    public struct PoolAaaaMembers: BigipModel.ModelObject {
+    public struct PoolAaaaMember: BigipModel.ModelObject {
         public static let kind = "gtm/pool/aaaa/members"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.PoolAaaaMembers")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.PoolAaaaMember")
             self.observation = observation
         }
 
@@ -4684,23 +4684,23 @@ extension Gtm {
         }
 
         /// members.
-        public var members: [Swift.String: BigipModel.Gtm.PoolCnameMembers] {
+        public var members: [Swift.String: BigipModel.Gtm.PoolCnameMember] {
             BigipModel._Read.parts(
-                observation, BigipModel.Gtm.PoolCnameMembers.kind, BigipModel.Gtm.PoolCnameMembers.init(unchecked:))
+                observation, BigipModel.Gtm.PoolCnameMember.kind, BigipModel.Gtm.PoolCnameMember.init(unchecked:))
         }
     }
 
     /// gtm/pool/cname/members.
     ///
     /// Kind `gtm/pool/cname/members`. Access: read.
-    public struct PoolCnameMembers: BigipModel.ModelObject {
+    public struct PoolCnameMember: BigipModel.ModelObject {
         public static let kind = "gtm/pool/cname/members"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.PoolCnameMembers")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.PoolCnameMember")
             self.observation = observation
         }
 
@@ -4748,23 +4748,23 @@ extension Gtm {
         }
 
         /// members.
-        public var members: [Swift.String: BigipModel.Gtm.PoolHttpsMembers] {
+        public var members: [Swift.String: BigipModel.Gtm.PoolHttpsMember] {
             BigipModel._Read.parts(
-                observation, BigipModel.Gtm.PoolHttpsMembers.kind, BigipModel.Gtm.PoolHttpsMembers.init(unchecked:))
+                observation, BigipModel.Gtm.PoolHttpsMember.kind, BigipModel.Gtm.PoolHttpsMember.init(unchecked:))
         }
     }
 
     /// gtm/pool/https/members.
     ///
     /// Kind `gtm/pool/https/members`. Access: read.
-    public struct PoolHttpsMembers: BigipModel.ModelObject {
+    public struct PoolHttpsMember: BigipModel.ModelObject {
         public static let kind = "gtm/pool/https/members"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.PoolHttpsMembers")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.PoolHttpsMember")
             self.observation = observation
         }
 
@@ -4939,23 +4939,23 @@ extension Gtm {
         }
 
         /// members.
-        public var members: [Swift.String: BigipModel.Gtm.PoolMxMembers] {
+        public var members: [Swift.String: BigipModel.Gtm.PoolMxMember] {
             BigipModel._Read.parts(
-                observation, BigipModel.Gtm.PoolMxMembers.kind, BigipModel.Gtm.PoolMxMembers.init(unchecked:))
+                observation, BigipModel.Gtm.PoolMxMember.kind, BigipModel.Gtm.PoolMxMember.init(unchecked:))
         }
     }
 
     /// gtm/pool/mx/members.
     ///
     /// Kind `gtm/pool/mx/members`. Access: read.
-    public struct PoolMxMembers: BigipModel.ModelObject {
+    public struct PoolMxMember: BigipModel.ModelObject {
         public static let kind = "gtm/pool/mx/members"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.PoolMxMembers")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.PoolMxMember")
             self.observation = observation
         }
 
@@ -5130,23 +5130,23 @@ extension Gtm {
         }
 
         /// members.
-        public var members: [Swift.String: BigipModel.Gtm.PoolNaptrMembers] {
+        public var members: [Swift.String: BigipModel.Gtm.PoolNaptrMember] {
             BigipModel._Read.parts(
-                observation, BigipModel.Gtm.PoolNaptrMembers.kind, BigipModel.Gtm.PoolNaptrMembers.init(unchecked:))
+                observation, BigipModel.Gtm.PoolNaptrMember.kind, BigipModel.Gtm.PoolNaptrMember.init(unchecked:))
         }
     }
 
     /// gtm/pool/naptr/members.
     ///
     /// Kind `gtm/pool/naptr/members`. Access: read.
-    public struct PoolNaptrMembers: BigipModel.ModelObject {
+    public struct PoolNaptrMember: BigipModel.ModelObject {
         public static let kind = "gtm/pool/naptr/members"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.PoolNaptrMembers")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.PoolNaptrMember")
             self.observation = observation
         }
 
@@ -5321,23 +5321,23 @@ extension Gtm {
         }
 
         /// members.
-        public var members: [Swift.String: BigipModel.Gtm.PoolSrvMembers] {
+        public var members: [Swift.String: BigipModel.Gtm.PoolSrvMember] {
             BigipModel._Read.parts(
-                observation, BigipModel.Gtm.PoolSrvMembers.kind, BigipModel.Gtm.PoolSrvMembers.init(unchecked:))
+                observation, BigipModel.Gtm.PoolSrvMember.kind, BigipModel.Gtm.PoolSrvMember.init(unchecked:))
         }
     }
 
     /// gtm/pool/srv/members.
     ///
     /// Kind `gtm/pool/srv/members`. Access: read.
-    public struct PoolSrvMembers: BigipModel.ModelObject {
+    public struct PoolSrvMember: BigipModel.ModelObject {
         public static let kind = "gtm/pool/srv/members"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.PoolSrvMembers")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.PoolSrvMember")
             self.observation = observation
         }
 
@@ -5385,23 +5385,23 @@ extension Gtm {
         }
 
         /// members.
-        public var members: [Swift.String: BigipModel.Gtm.PoolSvcbMembers] {
+        public var members: [Swift.String: BigipModel.Gtm.PoolSvcbMember] {
             BigipModel._Read.parts(
-                observation, BigipModel.Gtm.PoolSvcbMembers.kind, BigipModel.Gtm.PoolSvcbMembers.init(unchecked:))
+                observation, BigipModel.Gtm.PoolSvcbMember.kind, BigipModel.Gtm.PoolSvcbMember.init(unchecked:))
         }
     }
 
     /// gtm/pool/svcb/members.
     ///
     /// Kind `gtm/pool/svcb/members`. Access: read.
-    public struct PoolSvcbMembers: BigipModel.ModelObject {
+    public struct PoolSvcbMember: BigipModel.ModelObject {
         public static let kind = "gtm/pool/svcb/members"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.PoolSvcbMembers")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.PoolSvcbMember")
             self.observation = observation
         }
 
@@ -5484,14 +5484,14 @@ extension Gtm {
     /// gtm/prober-pool/members.
     ///
     /// Kind `gtm/prober-pool/members`. Access: read.
-    public struct ProberPoolMembers: BigipModel.ModelObject {
+    public struct ProberPoolMember: BigipModel.ModelObject {
         public static let kind = "gtm/prober-pool/members"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.ProberPoolMembers")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.ProberPoolMember")
             self.observation = observation
         }
 
@@ -5827,30 +5827,30 @@ extension Gtm {
         }
 
         /// devices.
-        public var devices: [Swift.String: BigipModel.Gtm.ServerDevices] {
+        public var devices: [Swift.String: BigipModel.Gtm.ServerDevice] {
             BigipModel._Read.parts(
-                observation, BigipModel.Gtm.ServerDevices.kind, BigipModel.Gtm.ServerDevices.init(unchecked:))
+                observation, BigipModel.Gtm.ServerDevice.kind, BigipModel.Gtm.ServerDevice.init(unchecked:))
         }
 
         /// virtual-servers.
-        public var virtualServers: [Swift.String: BigipModel.Gtm.ServerVirtualServers] {
+        public var virtualServers: [Swift.String: BigipModel.Gtm.ServerVirtualServer] {
             BigipModel._Read.parts(
-                observation, BigipModel.Gtm.ServerVirtualServers.kind,
-                BigipModel.Gtm.ServerVirtualServers.init(unchecked:))
+                observation, BigipModel.Gtm.ServerVirtualServer.kind,
+                BigipModel.Gtm.ServerVirtualServer.init(unchecked:))
         }
     }
 
     /// gtm/server/devices.
     ///
     /// Kind `gtm/server/devices`. Access: read.
-    public struct ServerDevices: BigipModel.ModelObject {
+    public struct ServerDevice: BigipModel.ModelObject {
         public static let kind = "gtm/server/devices"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.ServerDevices")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.ServerDevice")
             self.observation = observation
         }
 
@@ -5872,14 +5872,14 @@ extension Gtm {
     /// gtm/server/virtual-servers.
     ///
     /// Kind `gtm/server/virtual-servers`. Access: read.
-    public struct ServerVirtualServers: BigipModel.ModelObject {
+    public struct ServerVirtualServer: BigipModel.ModelObject {
         public static let kind = "gtm/server/virtual-servers"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.ServerVirtualServers")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.ServerVirtualServer")
             self.observation = observation
         }
 
@@ -6166,23 +6166,23 @@ extension Gtm {
         }
 
         /// pools.
-        public var pools: [Swift.String: BigipModel.Gtm.WideipAPools] {
+        public var pools: [Swift.String: BigipModel.Gtm.WideipAPool] {
             BigipModel._Read.parts(
-                observation, BigipModel.Gtm.WideipAPools.kind, BigipModel.Gtm.WideipAPools.init(unchecked:))
+                observation, BigipModel.Gtm.WideipAPool.kind, BigipModel.Gtm.WideipAPool.init(unchecked:))
         }
     }
 
     /// gtm/wideip/a/pools.
     ///
     /// Kind `gtm/wideip/a/pools`. Access: read.
-    public struct WideipAPools: BigipModel.ModelObject {
+    public struct WideipAPool: BigipModel.ModelObject {
         public static let kind = "gtm/wideip/a/pools"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.WideipAPools")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.WideipAPool")
             self.observation = observation
         }
 
@@ -6327,23 +6327,23 @@ extension Gtm {
         }
 
         /// pools.
-        public var pools: [Swift.String: BigipModel.Gtm.WideipAaaaPools] {
+        public var pools: [Swift.String: BigipModel.Gtm.WideipAaaaPool] {
             BigipModel._Read.parts(
-                observation, BigipModel.Gtm.WideipAaaaPools.kind, BigipModel.Gtm.WideipAaaaPools.init(unchecked:))
+                observation, BigipModel.Gtm.WideipAaaaPool.kind, BigipModel.Gtm.WideipAaaaPool.init(unchecked:))
         }
     }
 
     /// gtm/wideip/aaaa/pools.
     ///
     /// Kind `gtm/wideip/aaaa/pools`. Access: read.
-    public struct WideipAaaaPools: BigipModel.ModelObject {
+    public struct WideipAaaaPool: BigipModel.ModelObject {
         public static let kind = "gtm/wideip/aaaa/pools"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.WideipAaaaPools")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.WideipAaaaPool")
             self.observation = observation
         }
 
@@ -6488,23 +6488,23 @@ extension Gtm {
         }
 
         /// pools.
-        public var pools: [Swift.String: BigipModel.Gtm.WideipCnamePools] {
+        public var pools: [Swift.String: BigipModel.Gtm.WideipCnamePool] {
             BigipModel._Read.parts(
-                observation, BigipModel.Gtm.WideipCnamePools.kind, BigipModel.Gtm.WideipCnamePools.init(unchecked:))
+                observation, BigipModel.Gtm.WideipCnamePool.kind, BigipModel.Gtm.WideipCnamePool.init(unchecked:))
         }
     }
 
     /// gtm/wideip/cname/pools.
     ///
     /// Kind `gtm/wideip/cname/pools`. Access: read.
-    public struct WideipCnamePools: BigipModel.ModelObject {
+    public struct WideipCnamePool: BigipModel.ModelObject {
         public static let kind = "gtm/wideip/cname/pools"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.WideipCnamePools")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.WideipCnamePool")
             self.observation = observation
         }
 
@@ -6542,23 +6542,23 @@ extension Gtm {
         }
 
         /// pools.
-        public var pools: [Swift.String: BigipModel.Gtm.WideipHttpsPools] {
+        public var pools: [Swift.String: BigipModel.Gtm.WideipHttpsPool] {
             BigipModel._Read.parts(
-                observation, BigipModel.Gtm.WideipHttpsPools.kind, BigipModel.Gtm.WideipHttpsPools.init(unchecked:))
+                observation, BigipModel.Gtm.WideipHttpsPool.kind, BigipModel.Gtm.WideipHttpsPool.init(unchecked:))
         }
     }
 
     /// gtm/wideip/https/pools.
     ///
     /// Kind `gtm/wideip/https/pools`. Access: read.
-    public struct WideipHttpsPools: BigipModel.ModelObject {
+    public struct WideipHttpsPool: BigipModel.ModelObject {
         public static let kind = "gtm/wideip/https/pools"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.WideipHttpsPools")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.WideipHttpsPool")
             self.observation = observation
         }
 
@@ -6703,23 +6703,23 @@ extension Gtm {
         }
 
         /// pools.
-        public var pools: [Swift.String: BigipModel.Gtm.WideipMxPools] {
+        public var pools: [Swift.String: BigipModel.Gtm.WideipMxPool] {
             BigipModel._Read.parts(
-                observation, BigipModel.Gtm.WideipMxPools.kind, BigipModel.Gtm.WideipMxPools.init(unchecked:))
+                observation, BigipModel.Gtm.WideipMxPool.kind, BigipModel.Gtm.WideipMxPool.init(unchecked:))
         }
     }
 
     /// gtm/wideip/mx/pools.
     ///
     /// Kind `gtm/wideip/mx/pools`. Access: read.
-    public struct WideipMxPools: BigipModel.ModelObject {
+    public struct WideipMxPool: BigipModel.ModelObject {
         public static let kind = "gtm/wideip/mx/pools"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.WideipMxPools")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.WideipMxPool")
             self.observation = observation
         }
 
@@ -6864,23 +6864,23 @@ extension Gtm {
         }
 
         /// pools.
-        public var pools: [Swift.String: BigipModel.Gtm.WideipNaptrPools] {
+        public var pools: [Swift.String: BigipModel.Gtm.WideipNaptrPool] {
             BigipModel._Read.parts(
-                observation, BigipModel.Gtm.WideipNaptrPools.kind, BigipModel.Gtm.WideipNaptrPools.init(unchecked:))
+                observation, BigipModel.Gtm.WideipNaptrPool.kind, BigipModel.Gtm.WideipNaptrPool.init(unchecked:))
         }
     }
 
     /// gtm/wideip/naptr/pools.
     ///
     /// Kind `gtm/wideip/naptr/pools`. Access: read.
-    public struct WideipNaptrPools: BigipModel.ModelObject {
+    public struct WideipNaptrPool: BigipModel.ModelObject {
         public static let kind = "gtm/wideip/naptr/pools"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.WideipNaptrPools")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.WideipNaptrPool")
             self.observation = observation
         }
 
@@ -7025,23 +7025,23 @@ extension Gtm {
         }
 
         /// pools.
-        public var pools: [Swift.String: BigipModel.Gtm.WideipSrvPools] {
+        public var pools: [Swift.String: BigipModel.Gtm.WideipSrvPool] {
             BigipModel._Read.parts(
-                observation, BigipModel.Gtm.WideipSrvPools.kind, BigipModel.Gtm.WideipSrvPools.init(unchecked:))
+                observation, BigipModel.Gtm.WideipSrvPool.kind, BigipModel.Gtm.WideipSrvPool.init(unchecked:))
         }
     }
 
     /// gtm/wideip/srv/pools.
     ///
     /// Kind `gtm/wideip/srv/pools`. Access: read.
-    public struct WideipSrvPools: BigipModel.ModelObject {
+    public struct WideipSrvPool: BigipModel.ModelObject {
         public static let kind = "gtm/wideip/srv/pools"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.WideipSrvPools")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.WideipSrvPool")
             self.observation = observation
         }
 
@@ -7079,23 +7079,23 @@ extension Gtm {
         }
 
         /// pools.
-        public var pools: [Swift.String: BigipModel.Gtm.WideipSvcbPools] {
+        public var pools: [Swift.String: BigipModel.Gtm.WideipSvcbPool] {
             BigipModel._Read.parts(
-                observation, BigipModel.Gtm.WideipSvcbPools.kind, BigipModel.Gtm.WideipSvcbPools.init(unchecked:))
+                observation, BigipModel.Gtm.WideipSvcbPool.kind, BigipModel.Gtm.WideipSvcbPool.init(unchecked:))
         }
     }
 
     /// gtm/wideip/svcb/pools.
     ///
     /// Kind `gtm/wideip/svcb/pools`. Access: read.
-    public struct WideipSvcbPools: BigipModel.ModelObject {
+    public struct WideipSvcbPool: BigipModel.ModelObject {
         public static let kind = "gtm/wideip/svcb/pools"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.WideipSvcbPools")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Gtm.WideipSvcbPool")
             self.observation = observation
         }
 

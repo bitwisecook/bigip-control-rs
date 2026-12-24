@@ -400,24 +400,24 @@ read_kind! {
     /// security/anti-fraud/profile/rules.
     ///
     /// Kind `security/anti-fraud/profile/rules`. Access: refer.
-    AntiFraudProfileRules, "security/anti-fraud/profile/rules", Refer
+    AntiFraudProfileRule, "security/anti-fraud/profile/rules", Refer
 }
 
 read_kind! {
     /// security/anti-fraud/profile/urls.
     ///
     /// Kind `security/anti-fraud/profile/urls`. Access: refer.
-    AntiFraudProfileUrls, "security/anti-fraud/profile/urls", Refer
+    AntiFraudProfileUrl, "security/anti-fraud/profile/urls", Refer
 }
 
 read_kind! {
     /// security/anti-fraud/profile/users.
     ///
     /// Kind `security/anti-fraud/profile/users`. Access: read.
-    AntiFraudProfileUsers, "security/anti-fraud/profile/users", Read
+    AntiFraudProfileUser, "security/anti-fraud/profile/users", Read
 }
 
-impl<'v> AntiFraudProfileUsers<'v> {
+impl<'v> AntiFraudProfileUser<'v> {
     /// modes.
     ///
     /// # Errors
@@ -431,10 +431,10 @@ read_kind! {
     /// security/anti-fraud/profile/users/modes.
     ///
     /// Kind `security/anti-fraud/profile/users/modes`. Access: read.
-    AntiFraudProfileUsersModes, "security/anti-fraud/profile/users/modes", Read
+    AntiFraudProfileUserMode, "security/anti-fraud/profile/users/modes", Read
 }
 
-impl<'v> AntiFraudProfileUsersModes<'v> {
+impl<'v> AntiFraudProfileUserMode<'v> {
     /// duration.
     ///
     /// # Errors
@@ -799,7 +799,7 @@ read_kind! {
     /// security/bot-defense/class/templates.
     ///
     /// Kind `security/bot-defense/class/templates`. Access: refer.
-    BotDefenseClassTemplates, "security/bot-defense/class/templates", Refer
+    BotDefenseClassTemplate, "security/bot-defense/class/templates", Refer
 }
 
 read_kind! {
@@ -813,7 +813,7 @@ read_kind! {
     /// security/bot-defense/micro-service/classes.
     ///
     /// Kind `security/bot-defense/micro-service/classes`. Access: refer.
-    BotDefenseMicroServiceClasses, "security/bot-defense/micro-service/classes", Refer
+    BotDefenseMicroServiceClass, "security/bot-defense/micro-service/classes", Refer
 }
 
 read_kind! {
@@ -827,77 +827,77 @@ read_kind! {
     /// security/bot-defense/profile/anomaly-category-overrides.
     ///
     /// Kind `security/bot-defense/profile/anomaly-category-overrides`. Access: refer.
-    BotDefenseProfileAnomalyCategoryOverrides, "security/bot-defense/profile/anomaly-category-overrides", Refer
+    BotDefenseProfileAnomalyCategoryOverride, "security/bot-defense/profile/anomaly-category-overrides", Refer
 }
 
 read_kind! {
     /// security/bot-defense/profile/anomaly-overrides.
     ///
     /// Kind `security/bot-defense/profile/anomaly-overrides`. Access: refer.
-    BotDefenseProfileAnomalyOverrides, "security/bot-defense/profile/anomaly-overrides", Refer
+    BotDefenseProfileAnomalyOverride, "security/bot-defense/profile/anomaly-overrides", Refer
 }
 
 read_kind! {
     /// security/bot-defense/profile/class-overrides.
     ///
     /// Kind `security/bot-defense/profile/class-overrides`. Access: refer.
-    BotDefenseProfileClassOverrides, "security/bot-defense/profile/class-overrides", Refer
+    BotDefenseProfileClassOverride, "security/bot-defense/profile/class-overrides", Refer
 }
 
 read_kind! {
     /// security/bot-defense/profile/external-domains.
     ///
     /// Kind `security/bot-defense/profile/external-domains`. Access: refer.
-    BotDefenseProfileExternalDomains, "security/bot-defense/profile/external-domains", Refer
+    BotDefenseProfileExternalDomain, "security/bot-defense/profile/external-domains", Refer
 }
 
 read_kind! {
     /// security/bot-defense/profile/micro-services.
     ///
     /// Kind `security/bot-defense/profile/micro-services`. Access: refer.
-    BotDefenseProfileMicroServices, "security/bot-defense/profile/micro-services", Refer
+    BotDefenseProfileMicroService, "security/bot-defense/profile/micro-services", Refer
 }
 
 read_kind! {
     /// security/bot-defense/profile/micro-services/class-overrides.
     ///
     /// Kind `security/bot-defense/profile/micro-services/class-overrides`. Access: refer.
-    BotDefenseProfileMicroServicesClassOverrides, "security/bot-defense/profile/micro-services/class-overrides", Refer
+    BotDefenseProfileMicroServiceClassOverride, "security/bot-defense/profile/micro-services/class-overrides", Refer
 }
 
 read_kind! {
     /// security/bot-defense/profile/micro-services/urls.
     ///
     /// Kind `security/bot-defense/profile/micro-services/urls`. Access: refer.
-    BotDefenseProfileMicroServicesUrls, "security/bot-defense/profile/micro-services/urls", Refer
+    BotDefenseProfileMicroServiceUrl, "security/bot-defense/profile/micro-services/urls", Refer
 }
 
 read_kind! {
     /// security/bot-defense/profile/signature-category-overrides.
     ///
     /// Kind `security/bot-defense/profile/signature-category-overrides`. Access: refer.
-    BotDefenseProfileSignatureCategoryOverrides, "security/bot-defense/profile/signature-category-overrides", Refer
+    BotDefenseProfileSignatureCategoryOverride, "security/bot-defense/profile/signature-category-overrides", Refer
 }
 
 read_kind! {
     /// security/bot-defense/profile/signature-overrides.
     ///
     /// Kind `security/bot-defense/profile/signature-overrides`. Access: refer.
-    BotDefenseProfileSignatureOverrides, "security/bot-defense/profile/signature-overrides", Refer
+    BotDefenseProfileSignatureOverride, "security/bot-defense/profile/signature-overrides", Refer
 }
 
 read_kind! {
     /// security/bot-defense/profile/site-domains.
     ///
     /// Kind `security/bot-defense/profile/site-domains`. Access: refer.
-    BotDefenseProfileSiteDomains, "security/bot-defense/profile/site-domains", Refer
+    BotDefenseProfileSiteDomain, "security/bot-defense/profile/site-domains", Refer
 }
 
 read_kind! {
     /// security/bot-defense/profile/staged-signatures.
     ///
     /// Kind `security/bot-defense/profile/staged-signatures`. Access: refer.
-    BotDefenseProfileStagedSignatures, "security/bot-defense/profile/staged-signatures", Refer
+    BotDefenseProfileStagedSignature, "security/bot-defense/profile/staged-signatures", Refer
 }
 
 read_kind! {
@@ -946,7 +946,7 @@ read_kind! {
     /// security/cloud-services/application/parameters.
     ///
     /// Kind `security/cloud-services/application/parameters`. Access: refer.
-    CloudServicesApplicationParameters, "security/cloud-services/application/parameters", Refer
+    CloudServicesApplicationParameter, "security/cloud-services/application/parameters", Refer
 }
 
 read_kind! {
@@ -2004,7 +2004,7 @@ read_kind! {
     /// security/dos/profile/custom-signatures.
     ///
     /// Kind `security/dos/profile/custom-signatures`. Access: refer.
-    DosProfileCustomSignatures, "security/dos/profile/custom-signatures", Refer
+    DosProfileCustomSignature, "security/dos/profile/custom-signatures", Refer
 }
 
 read_kind! {
@@ -2707,7 +2707,7 @@ read_kind! {
 impl<'v> FirewallPolicy<'v> {
     /// Rules.
     #[must_use]
-    pub fn rules(&self) -> BTreeMap<&'v str, FirewallPolicyRules<'v>> {
+    pub fn rules(&self) -> BTreeMap<&'v str, FirewallPolicyRule<'v>> {
         self.0.parts()
     }
 
@@ -2752,7 +2752,7 @@ edit_kind! {
 
 impl FirewallPolicyEdit<'_> {
     /// Rules.
-    pub fn rules(&mut self) -> PartsEdit<'_, FirewallPolicyRulesEdit<'_>> {
+    pub fn rules(&mut self) -> PartsEdit<'_, FirewallPolicyRuleEdit<'_>> {
         self.0.parts("rules")
     }
 
@@ -2817,10 +2817,10 @@ read_kind! {
     /// security/firewall/policy/rules.
     ///
     /// Kind `security/firewall/policy/rules`. Access: manage.
-    FirewallPolicyRules, "security/firewall/policy/rules", Manage
+    FirewallPolicyRule, "security/firewall/policy/rules", Manage
 }
 
-impl<'v> FirewallPolicyRules<'v> {
+impl<'v> FirewallPolicyRule<'v> {
     /// Source address lists.
     ///
     /// # Errors
@@ -2945,10 +2945,10 @@ impl<'v> FirewallPolicyRules<'v> {
 edit_kind! {
     /// The changes to one `security/firewall/policy/rules` in a transaction. A `set_` method sets a field,
     /// and a `clear_` method clears it.
-    FirewallPolicyRulesEdit, "security/firewall/policy/rules"
+    FirewallPolicyRuleEdit, "security/firewall/policy/rules"
 }
 
-impl FirewallPolicyRulesEdit<'_> {
+impl FirewallPolicyRuleEdit<'_> {
     /// Sets `source-address-lists`.
     ///
     /// Source address lists.
@@ -3290,10 +3290,10 @@ read_kind! {
     /// security/firewall/rule-list/rules.
     ///
     /// Kind `security/firewall/rule-list/rules`. Access: read.
-    FirewallRuleListRules, "security/firewall/rule-list/rules", Read
+    FirewallRuleListRule, "security/firewall/rule-list/rules", Read
 }
 
-impl<'v> FirewallRuleListRules<'v> {
+impl<'v> FirewallRuleListRule<'v> {
     /// action. Default: `none`.
     ///
     /// # Errors
@@ -3618,7 +3618,7 @@ read_kind! {
     /// security/flowspec-route-injector/profile/rules.
     ///
     /// Kind `security/flowspec-route-injector/profile/rules`. Access: refer.
-    FlowspecRouteInjectorProfileRules, "security/flowspec-route-injector/profile/rules", Refer
+    FlowspecRouteInjectorProfileRule, "security/flowspec-route-injector/profile/rules", Refer
 }
 
 read_kind! {
@@ -4131,7 +4131,7 @@ read_kind! {
     /// security/log/profile/antifraud/events.
     ///
     /// Kind `security/log/profile/antifraud/events`. Access: refer.
-    LogProfileAntifraudEvents, "security/log/profile/antifraud/events", Refer
+    LogProfileAntifraudEvent, "security/log/profile/antifraud/events", Refer
 }
 
 read_kind! {
@@ -4537,10 +4537,10 @@ read_kind! {
     /// security/nat/policy/rules.
     ///
     /// Kind `security/nat/policy/rules`. Access: read.
-    NatPolicyRules, "security/nat/policy/rules", Read
+    NatPolicyRule, "security/nat/policy/rules", Read
 }
 
-impl<'v> NatPolicyRules<'v> {
+impl<'v> NatPolicyRule<'v> {
     /// app-service.
     ///
     /// # Errors
@@ -4730,7 +4730,7 @@ read_kind! {
     /// security/packet-filter/policy/rules.
     ///
     /// Kind `security/packet-filter/policy/rules`. Access: refer.
-    PacketFilterPolicyRules, "security/packet-filter/policy/rules", Refer
+    PacketFilterPolicyRule, "security/packet-filter/policy/rules", Refer
 }
 
 read_kind! {
@@ -5024,7 +5024,7 @@ read_kind! {
     /// security/scrubber/profile/scrubber-categories.
     ///
     /// Kind `security/scrubber/profile/scrubber-categories`. Access: refer.
-    ScrubberProfileScrubberCategories, "security/scrubber/profile/scrubber-categories", Refer
+    ScrubberProfileScrubberCategory, "security/scrubber/profile/scrubber-categories", Refer
 }
 
 read_kind! {
@@ -5161,10 +5161,10 @@ read_kind! {
     /// security/ssh/profile/rules.
     ///
     /// Kind `security/ssh/profile/rules`. Access: read.
-    SshProfileRules, "security/ssh/profile/rules", Read
+    SshProfileRule, "security/ssh/profile/rules", Read
 }
 
-impl<'v> SshProfileRules<'v> {
+impl<'v> SshProfileRule<'v> {
     /// app-service.
     ///
     /// # Errors

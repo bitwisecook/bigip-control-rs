@@ -35,7 +35,7 @@ class KindsTest < Minitest::Test
     assert_nil checkout.description
     assert_equal [WEB1, WEB2], checkout.members.keys.sort
     member = checkout.members[WEB1]
-    assert_kind_of Ltm::PoolMembers, member
+    assert_kind_of Ltm::PoolMember, member
     assert_equal 2, member.ratio
     assert_equal 3, checkout.members[WEB2].ratio
     assert_equal "/P/web1", member.node
@@ -56,7 +56,7 @@ class KindsTest < Minitest::Test
     assert_raises(NoMethodError) { checkout.load_balancing_mode = "ratio-member" }
     assert_raises(NoMethodError) { checkout.no_such_field }
     assert checkout.frozen?
-    [Ltm::Pool, Ltm::PoolEdit, Ltm::PoolMembers].each do |type|
+    [Ltm::Pool, Ltm::PoolEdit, Ltm::PoolMember].each do |type|
       assert_equal BasicObject, type.instance_method(:method_missing).owner, type
     end
     assert Ltm::Pool.public_method_defined?(:load_balancing_mode)

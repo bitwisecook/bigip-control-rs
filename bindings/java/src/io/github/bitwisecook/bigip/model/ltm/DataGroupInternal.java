@@ -90,7 +90,7 @@ public final class DataGroupInternal extends TypedObject {
      *
      * @return each part by its name, in order
      */
-    public Map<String, DataGroupInternalRecords> records() {
-        return readParts(DataGroupInternalRecords.KIND, DataGroupInternalRecords::new);
+    public Map<String, DataGroupInternalRecord> records() {
+        return readParts(DataGroupInternalRecord.KIND, DataGroupInternalRecord::new);
     }
 }

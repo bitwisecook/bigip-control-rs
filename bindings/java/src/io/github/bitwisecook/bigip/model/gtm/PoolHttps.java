@@ -49,7 +49,7 @@ public final class PoolHttps extends TypedObject {
      *
      * @return each part by its name, in order
      */
-    public Map<String, PoolHttpsMembers> members() {
-        return readParts(PoolHttpsMembers.KIND, PoolHttpsMembers::new);
+    public Map<String, PoolHttpsMember> members() {
+        return readParts(PoolHttpsMember.KIND, PoolHttpsMember::new);
     }
 }

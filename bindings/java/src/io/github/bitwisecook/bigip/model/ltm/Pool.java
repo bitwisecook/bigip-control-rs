@@ -122,8 +122,8 @@ public final class Pool extends TypedObject {
      *
      * @return each part by its name, in order
      */
-    public Map<String, PoolMembers> members() {
-        return readParts(PoolMembers.KIND, PoolMembers::new);
+    public Map<String, PoolMember> members() {
+        return readParts(PoolMember.KIND, PoolMember::new);
     }
 
     /**

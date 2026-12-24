@@ -32,7 +32,7 @@ use std::time::Duration;
 
 use bigip_adaptor::access::Access;
 use bigip_adaptor::files::{
-    Fetched, Transfer,
+    Fetched, Permit, Transfer,
     artefact::{self, Artefact, ArtefactRef},
 };
 use bigip_adaptor::port::{Guarantee, Unit};
@@ -52,6 +52,7 @@ use bigip_execution::{
 use bigip_object::{FieldState, ObjectRef, Observation, Value};
 use bigip_planner::{Change, Desired, Edit, FieldPath};
 use bigip_secrets::SecretResolver;
+use bigip_transport::HttpExchange;
 use serde_json::{Value as Json, json};
 
 use crate::transport::Connection;
@@ -69,6 +70,7 @@ pub use drivers::Driver;
 pub use release::{TrafficControl, TrafficScopes};
 
 pub use bigip_execution::estate::{Closure, EstateState, Phase, ReleasePolicy, SyncParticipant};
+pub use bigip_execution::{InQuestion, RunClosure, RunReview};
 pub use estate::{EstatePreview, EstateStatus, PreparedEstate};
 pub use traffic::{Cohort, EstateGuarantee, ServingPath, TrafficPlan};
 
@@ -225,6 +227,7 @@ struct Registered {
     /// The writes in parallel of this process on the appliance.
     gate: Arc<Gate>,
     connections: Vec<Connection>,
+    rest: Option<Arc<dyn HttpExchange>>,
     /// The caches in the driver of the device.
     caches: Vec<Cached>,
     /// The runs in doubt that the caches know. `None` before the first read of
@@ -318,6 +321,7 @@ impl Adaptor {
                     place: Place::Any,
                     gate: Arc::new(Gate::default()),
                     connections: entry.connections(),
+                    rest: entry.rest(),
                     caches: opened.caches,
                     doubts: Arc::default(),
                 },
@@ -373,9 +377,9 @@ impl Adaptor {
             |r| r.appliance.with_reads(reads.clone()),
         );
         // A new source keeps the gate, so the writes that run now still hold it.
-        let (gate, connections) = devices.get(authority).map_or_else(
-            || (Arc::new(Gate::default()), Vec::new()),
-            |r| (Arc::clone(&r.gate), r.connections.clone()),
+        let (gate, connections, rest) = devices.get(authority).map_or_else(
+            || (Arc::new(Gate::default()), Vec::new(), None),
+            |r| (Arc::clone(&r.gate), r.connections.clone(), r.rest.clone()),
         );
         devices.insert(
             authority.into(),
@@ -384,6 +388,7 @@ impl Adaptor {
                 place,
                 gate,
                 connections,
+                rest,
                 caches: vec![],
                 doubts: Arc::default(),
             },
@@ -480,7 +485,8 @@ impl Adaptor {
     }
 
     /// Continues each run of the journal that has no final outcome, and
-    /// removes the fences of ended runs once no late commit can use them.
+    /// removes what ended runs left on the device: their locks, and their
+    /// fences once no late commit can use them.
     ///
     /// While the device still works on a commit, it can hold the read of its
     /// transaction for about 60 seconds, so this call can take a minute or more. If
@@ -569,25 +575,45 @@ impl Adaptor {
         work(&Executor::new(self.0.store.as_ref(), &appliance).gated(&gate))
     }
 
+    /// The exchange of the first REST driver of an authority, if it has one.
+    fn rest(&self, authority: &str) -> Result<Option<Arc<dyn HttpExchange>>, Error> {
+        let devices = self
+            .0
+            .devices
+            .read()
+            .unwrap_or_else(PoisonError::into_inner);
+        let registered = devices
+            .get(authority)
+            .ok_or_else(|| no_drivers(authority))?;
+        Ok(registered.rest.clone())
+    }
+
     fn appliance_and_gate(&self, authority: &str) -> Result<(Arc<Appliance>, Arc<Gate>), Error> {
         let devices = self
             .0
             .devices
             .read()
             .unwrap_or_else(PoisonError::into_inner);
-        let registered = devices.get(authority).ok_or_else(|| {
-            Problem::new(
-                Class::NotFound,
-                "bigip.adaptor.authority",
-                format!("no drivers for {authority}"),
-            )
-        })?;
+        let registered = devices
+            .get(authority)
+            .ok_or_else(|| no_drivers(authority))?;
         Ok((
             Arc::clone(&registered.appliance),
             Arc::clone(&registered.gate),
         ))
     }
 }
+
+fn no_drivers(authority: &str) -> Problem {
+    Problem::new(
+        Class::NotFound,
+        "bigip.adaptor.authority",
+        format!("no drivers for {authority}"),
+    )
+}
+
+/// Samples and the LTM log of one device, over its REST driver.
+pub type Samples = bigip_adaptor::stats::rest::RestSamples<Arc<dyn HttpExchange>>;
 
 /// One device. Every verb for one device is on it.
 #[derive(Clone, Debug)]
@@ -614,6 +640,26 @@ impl Device {
         )?)
     }
 
+    /// Opens a reader of iRule timing, connections and the LTM log. It uses
+    /// the first REST driver of this device and its login, and each read
+    /// checks that the same member with the same build answers.
+    ///
+    /// # Errors
+    /// `unsupported`, code `bigip.connection.carrier`, for a device without a
+    /// REST driver, or a problem of the read of the identity.
+    pub fn samples(&self, call: &Call) -> Result<Samples, Error> {
+        let rest = self.adaptor.rest(&self.authority)?.ok_or_else(|| {
+            Problem::new(
+                Class::Unsupported,
+                "bigip.connection.carrier",
+                "this device has no REST driver for samples",
+            )
+            .device(&self.authority)
+        })?;
+        let samples = Samples::connect(call, rest);
+        Ok(samples.map_err(|problem| problem.device(&self.authority))?)
+    }
+
     /// Finds the catalogue file areas that this connection can read and write.
     ///
     /// # Errors
@@ -624,6 +670,8 @@ impl Device {
 
     /// Makes an artefact and reads back its size and digest. A UCS requires
     /// explicit approval to save the running configuration of all partitions.
+    /// `true` permits only this save. A [`Permit`] can also permit a UCS or an
+    /// SCF without encryption from a device in FIPS mode.
     ///
     /// # Errors
     /// The request is unqualified, the utility refused it, or readback failed.
@@ -631,10 +679,11 @@ impl Device {
         &self,
         call: &Call,
         request: &Artefact,
-        permit_save: bool,
+        permit: impl Into<Permit>,
     ) -> Result<ArtefactRef, Error> {
+        let permit = permit.into();
         let (appliance, gate) = self.adaptor.appliance_and_gate(&self.authority)?;
-        let _exclusive = if request.plan()?.saves && permit_save {
+        let _exclusive = if request.plan()?.saves && permit.save {
             let local = gate.enter_exclusive(call)?;
             let store = self.adaptor.0.store.as_ref();
             let shared = store.execution_lock(call, &self.authority, None)?;
@@ -644,7 +693,7 @@ impl Device {
         } else {
             None
         };
-        Ok(appliance.make_artefact(call, request, permit_save)?)
+        Ok(appliance.make_artefact(call, request, permit)?)
     }
 
     /// Saves the running configuration of the named partitions, so that it
@@ -724,26 +773,9 @@ impl Device {
     /// kind uses its own key function, such as [`crate::pool`].
     ///
     /// # Errors
-    /// `invalid` for a kind that is not catalogued or a name that is not a
-    /// full path. A `sys/provision` object is in no partition: its name is the
-    /// module, such as `ltm`, and the old form `/ltm` gives the same key.
+    /// The errors of [`object_key`].
     pub fn key(&self, kind: &str, path: &str) -> Result<ObjectRef, Error> {
-        let kind = bigip_object::Kind::new(kind);
-        if kind.path() == bigip_planner::baseline::PROVISION {
-            let key = ObjectRef::new(kind.clone(), path);
-            let module = bigip_planner::baseline::module(&key)
-                .ok_or_else(|| bigip_adaptor::no_module(&key))?;
-            return Ok(ObjectRef::new(kind, module));
-        }
-        if bigip_adaptor::schema().get(&kind).is_none() || !path.starts_with('/') {
-            return Err(Problem::new(
-                Class::Invalid,
-                "bigip.key.invalid",
-                format!("{} {path} is not a key of a catalogued kind", kind.path()),
-            )
-            .into());
-        }
-        Ok(ObjectRef::new(kind, path))
+        object_key(kind, path)
     }
 
     /// A transaction from the stored form of its preview, made by
@@ -2147,7 +2179,7 @@ impl Device {
         let active: Vec<RunRecord> = store
             .all()?
             .into_iter()
-            .filter(|run| run.authority == self.authority && !run.state.is_final())
+            .filter(|run| run.authority == self.authority && run.is_open())
             .collect();
         let mut claims = Vec::new();
         for key in keys {
@@ -2384,6 +2416,44 @@ fn edit_of(owner: &ObjectRef, op: &bigip_planner::Operation) -> Result<Edit, Pro
             ));
         }
     })
+}
+
+/// The modules whose objects are all in a partition. Of the WAF kinds, only
+/// the policy is: a signature and a signature set have a bare name.
+const PARTITIONED: [&str; 5] = ["apm", "gtm", "ltm", "pem", "security"];
+
+/// The key of an object of a kind that the program does not know. The only
+/// object of its kind has an empty name. No I/O.
+///
+/// # Errors
+/// `invalid` for a kind that is not catalogued, and for the name of an object
+/// in a partition that is not a full path. A `sys/provision` object is in no
+/// partition: its name is the module, such as `ltm`, and the old form `/ltm`
+/// gives the same key.
+pub fn object_key(kind: &str, name: &str) -> Result<ObjectRef, Error> {
+    let kind = bigip_object::Kind::new(kind);
+    if kind.path() == bigip_planner::baseline::PROVISION {
+        let key = ObjectRef::new(kind.clone(), name);
+        let module =
+            bigip_planner::baseline::module(&key).ok_or_else(|| bigip_adaptor::no_module(&key))?;
+        return Ok(ObjectRef::new(kind, module));
+    }
+    let path = kind.path();
+    let module = path.split('/').next().unwrap_or_default();
+    let partitioned = PARTITIONED.contains(&module) || path == "asm/policy";
+    let short = partitioned && !name.is_empty() && !name.starts_with('/');
+    if bigip_adaptor::schema().get(&kind).is_none() || short {
+        let text = format!("{path} {name} is not a key of a catalogued kind");
+        return Err(Problem::new(Class::Invalid, "bigip.key.invalid", text).into());
+    }
+    if name.is_empty() {
+        return Ok(ObjectRef {
+            parent: None,
+            kind,
+            name: None,
+        });
+    }
+    Ok(ObjectRef::new(kind, name))
 }
 
 /// The full name of a member: a short name resolves in the partition of the
@@ -3176,6 +3246,8 @@ pub struct RunStatus {
     /// to do, has `bigip.revert.gone` here when the device no longer shows an
     /// object or an entry that the reverted run made. The message names each.
     pub cause: Option<Problem>,
+    /// Who ended this run in doubt with [`Run::close`], and why.
+    pub closed: Option<RunClosure>,
 }
 
 impl From<RunRecord> for RunStatus {
@@ -3193,6 +3265,7 @@ impl From<RunRecord> for RunStatus {
             state,
             attempts: record.attempts.len(),
             cause,
+            closed: record.closed,
         }
     }
 }
@@ -3240,6 +3313,41 @@ impl Run {
     pub fn stop(&self) -> Result<RunStatus, Error> {
         self.adaptor
             .with_executor(&self.authority, |e| Ok(e.stop(&self.id)?.into()))
+    }
+
+    /// Reads what the device shows for a run in doubt that no later read can
+    /// settle: a change of an iApp service or an iApps LX block whose answer
+    /// was lost. The digest of the review is the input of [`Self::close`].
+    /// It changes nothing on the device.
+    ///
+    /// # Errors
+    /// `conflict` with `bigip.run.not-closable` for each other run, or the
+    /// problem of the read or the journal.
+    pub fn review(&self, call: &Call) -> Result<RunReview, Error> {
+        self.adaptor
+            .with_executor(&self.authority, |e| Ok(e.review(call, &self.id)?))
+    }
+
+    /// Ends a run in doubt that a person reviewed. The run no longer holds the
+    /// device and is never sent again. Its state stays `in-doubt`, because the
+    /// result is still not known. It changes nothing on the device, and gives
+    /// no owner to an object that the run made: [`Device::adopt`] does.
+    ///
+    /// # Errors
+    /// `stale` with `bigip.preview.changed` if the device shows something else
+    /// than the review; `conflict` with `bigip.lock.held` before
+    /// [`RunReview::close_after`]; `invalid` with `bigip.run.closure` without
+    /// an actor or a reason; or as [`Self::review`].
+    pub fn close(
+        &self,
+        call: &Call,
+        digest: &str,
+        actor: &str,
+        reason: &str,
+    ) -> Result<RunStatus, Error> {
+        self.adaptor.with_executor(&self.authority, |e| {
+            Ok(e.close(call, &self.id, digest, (actor, reason))?.into())
+        })
     }
 }
 

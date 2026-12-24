@@ -259,7 +259,7 @@ class ApplicationTemplate(Object):
     def state(self) -> str | None:
         """state."""
 
-class ApplicationTemplateActions(Object):
+class ApplicationTemplateAction(Object):
     """sys/application/template/actions.
 
     Kind ``sys/application/template/actions``. Access: refer.
@@ -627,7 +627,7 @@ class CryptoCertValidatorOcsp(Object):
     def trusted_responders(self) -> str | None:
         """trusted-responders."""
 
-class CryptoCertCertValidators(Object):
+class CryptoCertCertValidator(Object):
     """sys/crypto/cert/cert-validators.
 
     Kind ``sys/crypto/cert/cert-validators``. Access: refer.
@@ -1586,7 +1586,7 @@ class FileApacheSslCert(Object):
     def bundle_certificates(self) -> str | None:
         """bundle-certificates. The device sets it."""
 
-class FileApacheSslCertBundleCertificates(Object):
+class FileApacheSslCertBundleCertificate(Object):
     """sys/file/apache-ssl-cert/bundle-certificates.
 
     Kind ``sys/file/apache-ssl-cert/bundle-certificates``. Access: refer.
@@ -1992,7 +1992,7 @@ class FileSslCert(Certificate):
     def system_path(self) -> str | None:
         """System path. The device sets it."""
     @property
-    def bundle_certificates(self) -> Mapping[str, FileSslCertBundleCertificates]:
+    def bundle_certificates(self) -> Mapping[str, FileSslCertBundleCertificate]:
         """Certificates in the bundle. The device sets it."""
     @property
     def serial_number(self) -> str | None:
@@ -2196,7 +2196,7 @@ class FileSslCertEdit(Edit):
     ) -> None: ...
     def clear_cert_validators(self) -> None: ...
 
-class FileSslCertBundleCertificates(Object):
+class FileSslCertBundleCertificate(Object):
     """Certificate in a bundle.
 
     Kind ``sys/file/ssl-cert/bundle-certificates``. Access: manage.
@@ -2235,14 +2235,14 @@ class FileSslCertBundleCertificates(Object):
     @property
     def public_key(self) -> str | None:
         """Digest of the public key. The device sets it."""
-    def _edit(self) -> FileSslCertBundleCertificatesEdit: ...
+    def _edit(self) -> FileSslCertBundleCertificateEdit: ...
 
-class FileSslCertBundleCertificatesEdit(Edit):
+class FileSslCertBundleCertificateEdit(Edit):
     """The changes to one ``sys/file/ssl-cert/bundle-certificates`` in a transaction. Assign a property to set the
     field, and call its ``clear_`` method to give it its default.
     """
 
-class FileSslCertCertValidators(Object):
+class FileSslCertCertValidator(Object):
     """sys/file/ssl-cert/cert-validators.
 
     Kind ``sys/file/ssl-cert/cert-validators``. Access: refer.
@@ -2543,7 +2543,7 @@ class FileSystemSslCert(Object):
     def bundle_certificates(self) -> str | None:
         """bundle-certificates. The device sets it."""
 
-class FileSystemSslCertBundleCertificates(Object):
+class FileSystemSslCertBundleCertificate(Object):
     """sys/file/system-ssl-cert/bundle-certificates.
 
     Kind ``sys/file/system-ssl-cert/bundle-certificates``. Access: refer.
@@ -3019,7 +3019,7 @@ class IcallHandlerPerpetual(Object):
     def subscriptions(self) -> str | None:
         """subscriptions."""
 
-class IcallHandlerPerpetualSubscriptions(Object):
+class IcallHandlerPerpetualSubscription(Object):
     """sys/icall/handler/perpetual/subscriptions.
 
     Kind ``sys/icall/handler/perpetual/subscriptions``. Access: refer.
@@ -3047,7 +3047,7 @@ class IcallHandlerTriggered(Object):
     def subscriptions(self) -> str | None:
         """subscriptions."""
 
-class IcallHandlerTriggeredSubscriptions(Object):
+class IcallHandlerTriggeredSubscription(Object):
     """sys/icall/handler/triggered/subscriptions.
 
     Kind ``sys/icall/handler/triggered/subscriptions``. Access: refer.
@@ -3492,7 +3492,7 @@ class LtcfgClass(Object):
     Kind ``sys/ltcfg-class``. Access: refer.
     """
 
-class LtcfgClassFields(Object):
+class LtcfgClassField(Object):
     """sys/ltcfg-class/fields.
 
     Kind ``sys/ltcfg-class/fields``. Access: read.
@@ -3556,7 +3556,7 @@ class LtcfgInstance(Object):
     Kind ``sys/ltcfg-instance``. Access: refer.
     """
 
-class LtcfgInstanceFields(Object):
+class LtcfgInstanceField(Object):
     """sys/ltcfg-instance/fields.
 
     Kind ``sys/ltcfg-instance/fields``. Access: read.
@@ -5014,7 +5014,7 @@ __all__ = [
     "ApplicationCustomStat",
     "ApplicationService",
     "ApplicationTemplate",
-    "ApplicationTemplateActions",
+    "ApplicationTemplateAction",
     "AutoscaleGroup",
     "Availability",
     "ClassificationSignature",
@@ -5032,7 +5032,7 @@ __all__ = [
     "CryptoCaBundleManager",
     "CryptoCaBundleManagerLinks",
     "CryptoCert",
-    "CryptoCertCertValidators",
+    "CryptoCertCertValidator",
     "CryptoCertOrderManager",
     "CryptoCertValidationResponseOcsp",
     "CryptoCertValidatorCrl",
@@ -5083,7 +5083,7 @@ __all__ = [
     "Failover",
     "FeatureModule",
     "FileApacheSslCert",
-    "FileApacheSslCertBundleCertificates",
+    "FileApacheSslCertBundleCertificate",
     "FileBrowserCapabilitiesDb",
     "FileDashboardViewset",
     "FileDataGroup",
@@ -5093,9 +5093,9 @@ __all__ = [
     "FileLwtunneltbl",
     "FileRewriteRule",
     "FileSslCert",
-    "FileSslCertBundleCertificates",
-    "FileSslCertBundleCertificatesEdit",
-    "FileSslCertCertValidators",
+    "FileSslCertBundleCertificate",
+    "FileSslCertBundleCertificateEdit",
+    "FileSslCertCertValidator",
     "FileSslCertEdit",
     "FileSslCertLinks",
     "FileSslCrl",
@@ -5104,7 +5104,7 @@ __all__ = [
     "FileSslKeyAcmeProvider",
     "FileSslKeyCertOrderManager",
     "FileSystemSslCert",
-    "FileSystemSslCertBundleCertificates",
+    "FileSystemSslCertBundleCertificate",
     "FileSystemSslKey",
     "FixConnection",
     "Folder",
@@ -5123,9 +5123,9 @@ __all__ = [
     "IcallEvent",
     "IcallHandlerPeriodic",
     "IcallHandlerPerpetual",
-    "IcallHandlerPerpetualSubscriptions",
+    "IcallHandlerPerpetualSubscription",
     "IcallHandlerTriggered",
-    "IcallHandlerTriggeredSubscriptions",
+    "IcallHandlerTriggeredSubscription",
     "IcallIstatsTrigger",
     "IcallPublisher",
     "IcallScript",
@@ -5154,9 +5154,9 @@ __all__ = [
     "LogConfigPublisher",
     "LogRotate",
     "LtcfgClass",
-    "LtcfgClassFields",
+    "LtcfgClassField",
     "LtcfgInstance",
-    "LtcfgInstanceFields",
+    "LtcfgInstanceField",
     "MacAddress",
     "ManagementDhcp",
     "ManagementIp",

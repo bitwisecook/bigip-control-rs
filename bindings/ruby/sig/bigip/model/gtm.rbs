@@ -439,7 +439,7 @@ module BigIP
       # gtm/listener-doh-proxy/profiles.
       #
       # Kind <tt>gtm/listener-doh-proxy/profiles</tt>. Access: refer.
-      class ListenerDohProxyProfiles < ::BigIP::Model::KindObject
+      class ListenerDohProxyProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -455,7 +455,7 @@ module BigIP
       # gtm/listener-doh-server/profiles.
       #
       # Kind <tt>gtm/listener-doh-server/profiles</tt>. Access: refer.
-      class ListenerDohServerProfiles < ::BigIP::Model::KindObject
+      class ListenerDohServerProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -463,7 +463,7 @@ module BigIP
       # gtm/listener/profiles.
       #
       # Kind <tt>gtm/listener/profiles</tt>. Access: read.
-      class ListenerProfiles < ::BigIP::Model::KindObject
+      class ListenerProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -2242,13 +2242,13 @@ module BigIP
         def verify_member_availability: () -> String?
 
         # members.
-        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolAMembers]
+        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolAMember]
       end
 
       # gtm/pool/a/members.
       #
       # Kind <tt>gtm/pool/a/members</tt>. Access: read.
-      class PoolAMembers < ::BigIP::Model::KindObject
+      class PoolAMember < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -2369,13 +2369,13 @@ module BigIP
         def verify_member_availability: () -> String?
 
         # members.
-        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolAaaaMembers]
+        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolAaaaMember]
       end
 
       # gtm/pool/aaaa/members.
       #
       # Kind <tt>gtm/pool/aaaa/members</tt>. Access: read.
-      class PoolAaaaMembers < ::BigIP::Model::KindObject
+      class PoolAaaaMember < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -2469,13 +2469,13 @@ module BigIP
         def verify_member_availability: () -> String?
 
         # members.
-        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolCnameMembers]
+        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolCnameMember]
       end
 
       # gtm/pool/cname/members.
       #
       # Kind <tt>gtm/pool/cname/members</tt>. Access: read.
-      class PoolCnameMembers < ::BigIP::Model::KindObject
+      class PoolCnameMember < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -2500,13 +2500,13 @@ module BigIP
         ACCESS: String
 
         # members.
-        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolHttpsMembers]
+        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolHttpsMember]
       end
 
       # gtm/pool/https/members.
       #
       # Kind <tt>gtm/pool/https/members</tt>. Access: read.
-      class PoolHttpsMembers < ::BigIP::Model::KindObject
+      class PoolHttpsMember < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -2600,13 +2600,13 @@ module BigIP
         def verify_member_availability: () -> String?
 
         # members.
-        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolMxMembers]
+        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolMxMember]
       end
 
       # gtm/pool/mx/members.
       #
       # Kind <tt>gtm/pool/mx/members</tt>. Access: read.
-      class PoolMxMembers < ::BigIP::Model::KindObject
+      class PoolMxMember < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -2700,13 +2700,13 @@ module BigIP
         def verify_member_availability: () -> String?
 
         # members.
-        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolNaptrMembers]
+        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolNaptrMember]
       end
 
       # gtm/pool/naptr/members.
       #
       # Kind <tt>gtm/pool/naptr/members</tt>. Access: read.
-      class PoolNaptrMembers < ::BigIP::Model::KindObject
+      class PoolNaptrMember < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -2800,13 +2800,13 @@ module BigIP
         def verify_member_availability: () -> String?
 
         # members.
-        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolSrvMembers]
+        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolSrvMember]
       end
 
       # gtm/pool/srv/members.
       #
       # Kind <tt>gtm/pool/srv/members</tt>. Access: read.
-      class PoolSrvMembers < ::BigIP::Model::KindObject
+      class PoolSrvMember < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -2831,13 +2831,13 @@ module BigIP
         ACCESS: String
 
         # members.
-        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolSvcbMembers]
+        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolSvcbMember]
       end
 
       # gtm/pool/svcb/members.
       #
       # Kind <tt>gtm/pool/svcb/members</tt>. Access: read.
-      class PoolSvcbMembers < ::BigIP::Model::KindObject
+      class PoolSvcbMember < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -2883,7 +2883,7 @@ module BigIP
       # gtm/prober-pool/members.
       #
       # Kind <tt>gtm/prober-pool/members</tt>. Access: read.
-      class ProberPoolMembers < ::BigIP::Model::KindObject
+      class ProberPoolMember < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -3060,16 +3060,16 @@ module BigIP
         def virtual_server_discovery: () -> String?
 
         # devices.
-        def devices: () -> Hash[String, ::BigIP::Model::Gtm::ServerDevices]
+        def devices: () -> Hash[String, ::BigIP::Model::Gtm::ServerDevice]
 
         # virtual-servers.
-        def virtual_servers: () -> Hash[String, ::BigIP::Model::Gtm::ServerVirtualServers]
+        def virtual_servers: () -> Hash[String, ::BigIP::Model::Gtm::ServerVirtualServer]
       end
 
       # gtm/server/devices.
       #
       # Kind <tt>gtm/server/devices</tt>. Access: read.
-      class ServerDevices < ::BigIP::Model::KindObject
+      class ServerDevice < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -3083,7 +3083,7 @@ module BigIP
       # gtm/server/virtual-servers.
       #
       # Kind <tt>gtm/server/virtual-servers</tt>. Access: read.
-      class ServerVirtualServers < ::BigIP::Model::KindObject
+      class ServerVirtualServer < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -3229,13 +3229,13 @@ module BigIP
         def rules: () -> Array[String]?
 
         # pools.
-        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipAPools]
+        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipAPool]
       end
 
       # gtm/wideip/a/pools.
       #
       # Kind <tt>gtm/wideip/a/pools</tt>. Access: read.
-      class WideipAPools < ::BigIP::Model::KindObject
+      class WideipAPool < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -3311,13 +3311,13 @@ module BigIP
         def rules: () -> Array[String]?
 
         # pools.
-        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipAaaaPools]
+        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipAaaaPool]
       end
 
       # gtm/wideip/aaaa/pools.
       #
       # Kind <tt>gtm/wideip/aaaa/pools</tt>. Access: read.
-      class WideipAaaaPools < ::BigIP::Model::KindObject
+      class WideipAaaaPool < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -3393,13 +3393,13 @@ module BigIP
         def rules: () -> Array[String]?
 
         # pools.
-        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipCnamePools]
+        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipCnamePool]
       end
 
       # gtm/wideip/cname/pools.
       #
       # Kind <tt>gtm/wideip/cname/pools</tt>. Access: read.
-      class WideipCnamePools < ::BigIP::Model::KindObject
+      class WideipCnamePool < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -3418,13 +3418,13 @@ module BigIP
         ACCESS: String
 
         # pools.
-        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipHttpsPools]
+        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipHttpsPool]
       end
 
       # gtm/wideip/https/pools.
       #
       # Kind <tt>gtm/wideip/https/pools</tt>. Access: read.
-      class WideipHttpsPools < ::BigIP::Model::KindObject
+      class WideipHttpsPool < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -3500,13 +3500,13 @@ module BigIP
         def rules: () -> Array[String]?
 
         # pools.
-        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipMxPools]
+        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipMxPool]
       end
 
       # gtm/wideip/mx/pools.
       #
       # Kind <tt>gtm/wideip/mx/pools</tt>. Access: read.
-      class WideipMxPools < ::BigIP::Model::KindObject
+      class WideipMxPool < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -3582,13 +3582,13 @@ module BigIP
         def rules: () -> Array[String]?
 
         # pools.
-        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipNaptrPools]
+        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipNaptrPool]
       end
 
       # gtm/wideip/naptr/pools.
       #
       # Kind <tt>gtm/wideip/naptr/pools</tt>. Access: read.
-      class WideipNaptrPools < ::BigIP::Model::KindObject
+      class WideipNaptrPool < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -3664,13 +3664,13 @@ module BigIP
         def rules: () -> Array[String]?
 
         # pools.
-        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipSrvPools]
+        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipSrvPool]
       end
 
       # gtm/wideip/srv/pools.
       #
       # Kind <tt>gtm/wideip/srv/pools</tt>. Access: read.
-      class WideipSrvPools < ::BigIP::Model::KindObject
+      class WideipSrvPool < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -3689,13 +3689,13 @@ module BigIP
         ACCESS: String
 
         # pools.
-        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipSvcbPools]
+        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipSvcbPool]
       end
 
       # gtm/wideip/svcb/pools.
       #
       # Kind <tt>gtm/wideip/svcb/pools</tt>. Access: read.
-      class WideipSvcbPools < ::BigIP::Model::KindObject
+      class WideipSvcbPool < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 

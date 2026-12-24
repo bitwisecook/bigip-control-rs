@@ -977,6 +977,10 @@ impl Transactions for Ordered {
         self.first().transactions.holds(call, key, token)
     }
 
+    fn holder(&self, call: &Call, key: &ObjectRef) -> Result<Option<crate::lock::Holder>, Problem> {
+        self.first().transactions.holder(call, key)
+    }
+
     fn release_steps(&self, held: &[(ObjectRef, String)]) -> Result<Vec<Step>, Problem> {
         self.first().transactions.release_steps(held)
     }

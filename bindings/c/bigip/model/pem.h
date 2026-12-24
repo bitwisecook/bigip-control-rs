@@ -158,18 +158,18 @@ typedef struct bigip_pem_policy {
  *
  * Kind `pem/policy/rules`. Access: read.
  */
-typedef struct bigip_pem_policy_rules {
+typedef struct bigip_pem_policy_rule {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_policy_rules;
+} bigip_pem_policy_rule;
 
 /**
  * pem/policy/rules/flow-info-filters.
  *
  * Kind `pem/policy/rules/flow-info-filters`. Access: read.
  */
-typedef struct bigip_pem_policy_rules_flow_info_filters {
+typedef struct bigip_pem_policy_rule_flow_info_filter {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_policy_rules_flow_info_filters;
+} bigip_pem_policy_rule_flow_info_filter;
 
 /**
  * pem/profile/diameter-endpoint.
@@ -842,170 +842,173 @@ static inline bigip_got bigip_pem_policy_get_rules(bigip_pem_policy object, cons
 // pem/policy/rules
 
 /** The kind `pem/policy/rules`. */
-#define BIGIP_PEM_POLICY_RULES_KIND "pem/policy/rules"
+#define BIGIP_PEM_POLICY_RULE_KIND "pem/policy/rules"
 /** The access to `pem/policy/rules`: `read`. */
-#define BIGIP_PEM_POLICY_RULES_ACCESS "read"
+#define BIGIP_PEM_POLICY_RULE_ACCESS "read"
 /** True, and the object, if the observation has the kind `pem/policy/rules`. */
-static inline bool bigip_pem_policy_rules_of(const bigip_observation *observation,
-                                             bigip_pem_policy_rules *object) {
+static inline bool bigip_pem_policy_rule_of(const bigip_observation *observation,
+                                            bigip_pem_policy_rule *object) {
     return bigip_model_of(observation, "pem/policy/rules", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_pem_policy_rules_get_app_service(bigip_pem_policy_rules object,
-                                                               const char **value) {
+static inline bigip_got bigip_pem_policy_rule_get_app_service(bigip_pem_policy_rule object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** dscp-marking-downlink. Default: `64`. */
 static inline bigip_got
-bigip_pem_policy_rules_get_dscp_marking_downlink(bigip_pem_policy_rules object,
-                                                 const char **value) {
+bigip_pem_policy_rule_get_dscp_marking_downlink(bigip_pem_policy_rule object, const char **value) {
     return bigip_model_text(object.observation, "dscp-marking-downlink", value);
 }
 /** dscp-marking-uplink. Default: `64`. */
-static inline bigip_got
-bigip_pem_policy_rules_get_dscp_marking_uplink(bigip_pem_policy_rules object, const char **value) {
+static inline bigip_got bigip_pem_policy_rule_get_dscp_marking_uplink(bigip_pem_policy_rule object,
+                                                                      const char **value) {
     return bigip_model_text(object.observation, "dscp-marking-uplink", value);
 }
 /** gate-status. Default: `enabled`. */
-static inline bigip_got bigip_pem_policy_rules_get_gate_status(bigip_pem_policy_rules object,
-                                                               const char **value) {
+static inline bigip_got bigip_pem_policy_rule_get_gate_status(bigip_pem_policy_rule object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "gate-status", value);
 }
 /** intercept. */
-static inline bigip_got bigip_pem_policy_rules_get_intercept(bigip_pem_policy_rules object,
-                                                             const char **value) {
+static inline bigip_got bigip_pem_policy_rule_get_intercept(bigip_pem_policy_rule object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "intercept", value);
 }
 /** irule. */
-static inline bigip_got bigip_pem_policy_rules_get_irule(bigip_pem_policy_rules object,
-                                                         const char **value) {
+static inline bigip_got bigip_pem_policy_rule_get_irule(bigip_pem_policy_rule object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "irule", value);
 }
 /** l2-marking-downlink. Default: `8`. */
-static inline bigip_got
-bigip_pem_policy_rules_get_l2_marking_downlink(bigip_pem_policy_rules object, const char **value) {
+static inline bigip_got bigip_pem_policy_rule_get_l2_marking_downlink(bigip_pem_policy_rule object,
+                                                                      const char **value) {
     return bigip_model_text(object.observation, "l2-marking-downlink", value);
 }
 /** l2-marking-uplink. Default: `8`. */
-static inline bigip_got bigip_pem_policy_rules_get_l2_marking_uplink(bigip_pem_policy_rules object,
-                                                                     const char **value) {
+static inline bigip_got bigip_pem_policy_rule_get_l2_marking_uplink(bigip_pem_policy_rule object,
+                                                                    const char **value) {
     return bigip_model_text(object.observation, "l2-marking-uplink", value);
 }
 /** precedence. */
-static inline bigip_got bigip_pem_policy_rules_get_precedence(bigip_pem_policy_rules object,
-                                                              int64_t *value) {
+static inline bigip_got bigip_pem_policy_rule_get_precedence(bigip_pem_policy_rule object,
+                                                             int64_t *value) {
     return bigip_model_integer(object.observation, "precedence", value);
 }
 /** qos-rate-pir-downlink. */
 static inline bigip_got
-bigip_pem_policy_rules_get_qos_rate_pir_downlink(bigip_pem_policy_rules object,
-                                                 const char **value) {
+bigip_pem_policy_rule_get_qos_rate_pir_downlink(bigip_pem_policy_rule object, const char **value) {
     return bigip_model_text(object.observation, "qos-rate-pir-downlink", value);
 }
 /** qos-rate-pir-uplink. */
-static inline bigip_got
-bigip_pem_policy_rules_get_qos_rate_pir_uplink(bigip_pem_policy_rules object, const char **value) {
+static inline bigip_got bigip_pem_policy_rule_get_qos_rate_pir_uplink(bigip_pem_policy_rule object,
+                                                                      const char **value) {
     return bigip_model_text(object.observation, "qos-rate-pir-uplink", value);
 }
 /** service-chain. */
-static inline bigip_got bigip_pem_policy_rules_get_service_chain(bigip_pem_policy_rules object,
-                                                                 const char **value) {
+static inline bigip_got bigip_pem_policy_rule_get_service_chain(bigip_pem_policy_rule object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "service-chain", value);
 }
 /** tcl-filter. */
-static inline bigip_got bigip_pem_policy_rules_get_tcl_filter(bigip_pem_policy_rules object,
-                                                              const char **value) {
+static inline bigip_got bigip_pem_policy_rule_get_tcl_filter(bigip_pem_policy_rule object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "tcl-filter", value);
 }
 /** tcp-analytics-enable. Default: `disabled`. */
-static inline bigip_got
-bigip_pem_policy_rules_get_tcp_analytics_enable(bigip_pem_policy_rules object, const char **value) {
+static inline bigip_got bigip_pem_policy_rule_get_tcp_analytics_enable(bigip_pem_policy_rule object,
+                                                                       const char **value) {
     return bigip_model_text(object.observation, "tcp-analytics-enable", value);
 }
 /** tcp-optimization-downlink. */
 static inline bigip_got
-bigip_pem_policy_rules_get_tcp_optimization_downlink(bigip_pem_policy_rules object,
-                                                     const char **value) {
+bigip_pem_policy_rule_get_tcp_optimization_downlink(bigip_pem_policy_rule object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "tcp-optimization-downlink", value);
 }
 /** tcp-optimization-uplink. */
 static inline bigip_got
-bigip_pem_policy_rules_get_tcp_optimization_uplink(bigip_pem_policy_rules object,
-                                                   const char **value) {
+bigip_pem_policy_rule_get_tcp_optimization_uplink(bigip_pem_policy_rule object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "tcp-optimization-uplink", value);
 }
 /** flow-info-filters. */
-static inline bigip_got bigip_pem_policy_rules_get_flow_info_filters(bigip_pem_policy_rules object,
-                                                                     const char **value) {
+static inline bigip_got bigip_pem_policy_rule_get_flow_info_filters(bigip_pem_policy_rule object,
+                                                                    const char **value) {
     return bigip_model_text(object.observation, "flow-info-filters", value);
 }
 
 // pem/policy/rules/flow-info-filters
 
 /** The kind `pem/policy/rules/flow-info-filters`. */
-#define BIGIP_PEM_POLICY_RULES_FLOW_INFO_FILTERS_KIND "pem/policy/rules/flow-info-filters"
+#define BIGIP_PEM_POLICY_RULE_FLOW_INFO_FILTER_KIND "pem/policy/rules/flow-info-filters"
 /** The access to `pem/policy/rules/flow-info-filters`: `read`. */
-#define BIGIP_PEM_POLICY_RULES_FLOW_INFO_FILTERS_ACCESS "read"
+#define BIGIP_PEM_POLICY_RULE_FLOW_INFO_FILTER_ACCESS "read"
 /** True, and the object, if the observation has the kind `pem/policy/rules/flow-info-filters`. */
 static inline bool
-bigip_pem_policy_rules_flow_info_filters_of(const bigip_observation *observation,
-                                            bigip_pem_policy_rules_flow_info_filters *object) {
+bigip_pem_policy_rule_flow_info_filter_of(const bigip_observation *observation,
+                                          bigip_pem_policy_rule_flow_info_filter *object) {
     return bigip_model_of(observation, "pem/policy/rules/flow-info-filters", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_pem_policy_rules_flow_info_filters_get_app_service(
-    bigip_pem_policy_rules_flow_info_filters object, const char **value) {
+static inline bigip_got bigip_pem_policy_rule_flow_info_filter_get_app_service(
+    bigip_pem_policy_rule_flow_info_filter object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** dscp-code. Default: `64`. */
-static inline bigip_got bigip_pem_policy_rules_flow_info_filters_get_dscp_code(
-    bigip_pem_policy_rules_flow_info_filters object, const char **value) {
+static inline bigip_got
+bigip_pem_policy_rule_flow_info_filter_get_dscp_code(bigip_pem_policy_rule_flow_info_filter object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "dscp-code", value);
 }
 /** dst-ip-addr. */
-static inline bigip_got bigip_pem_policy_rules_flow_info_filters_get_dst_ip_addr(
-    bigip_pem_policy_rules_flow_info_filters object, const char **value) {
+static inline bigip_got bigip_pem_policy_rule_flow_info_filter_get_dst_ip_addr(
+    bigip_pem_policy_rule_flow_info_filter object, const char **value) {
     return bigip_model_text(object.observation, "dst-ip-addr", value);
 }
 /** dst-port. Default: `0`. */
-static inline bigip_got bigip_pem_policy_rules_flow_info_filters_get_dst_port(
-    bigip_pem_policy_rules_flow_info_filters object, int64_t *value) {
+static inline bigip_got
+bigip_pem_policy_rule_flow_info_filter_get_dst_port(bigip_pem_policy_rule_flow_info_filter object,
+                                                    int64_t *value) {
     return bigip_model_integer(object.observation, "dst-port", value);
 }
 /** from-vlan. */
-static inline bigip_got bigip_pem_policy_rules_flow_info_filters_get_from_vlan(
-    bigip_pem_policy_rules_flow_info_filters object, const char **value) {
+static inline bigip_got
+bigip_pem_policy_rule_flow_info_filter_get_from_vlan(bigip_pem_policy_rule_flow_info_filter object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "from-vlan", value);
 }
 /** ip-addr-type. Default: `any`. */
-static inline bigip_got bigip_pem_policy_rules_flow_info_filters_get_ip_addr_type(
-    bigip_pem_policy_rules_flow_info_filters object, const char **value) {
+static inline bigip_got bigip_pem_policy_rule_flow_info_filter_get_ip_addr_type(
+    bigip_pem_policy_rule_flow_info_filter object, const char **value) {
     return bigip_model_text(object.observation, "ip-addr-type", value);
 }
 /** l2-endpoint. Default: `disabled`. */
-static inline bigip_got bigip_pem_policy_rules_flow_info_filters_get_l2_endpoint(
-    bigip_pem_policy_rules_flow_info_filters object, const char **value) {
+static inline bigip_got bigip_pem_policy_rule_flow_info_filter_get_l2_endpoint(
+    bigip_pem_policy_rule_flow_info_filter object, const char **value) {
     return bigip_model_text(object.observation, "l2-endpoint", value);
 }
 /** operation. Default: `match`. */
-static inline bigip_got bigip_pem_policy_rules_flow_info_filters_get_operation(
-    bigip_pem_policy_rules_flow_info_filters object, const char **value) {
+static inline bigip_got
+bigip_pem_policy_rule_flow_info_filter_get_operation(bigip_pem_policy_rule_flow_info_filter object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "operation", value);
 }
 /** proto. Default: `any`. */
 static inline bigip_got
-bigip_pem_policy_rules_flow_info_filters_get_proto(bigip_pem_policy_rules_flow_info_filters object,
-                                                   const char **value) {
+bigip_pem_policy_rule_flow_info_filter_get_proto(bigip_pem_policy_rule_flow_info_filter object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "proto", value);
 }
 /** src-ip-addr. */
-static inline bigip_got bigip_pem_policy_rules_flow_info_filters_get_src_ip_addr(
-    bigip_pem_policy_rules_flow_info_filters object, const char **value) {
+static inline bigip_got bigip_pem_policy_rule_flow_info_filter_get_src_ip_addr(
+    bigip_pem_policy_rule_flow_info_filter object, const char **value) {
     return bigip_model_text(object.observation, "src-ip-addr", value);
 }
 /** src-port. Default: `0`. */
-static inline bigip_got bigip_pem_policy_rules_flow_info_filters_get_src_port(
-    bigip_pem_policy_rules_flow_info_filters object, int64_t *value) {
+static inline bigip_got
+bigip_pem_policy_rule_flow_info_filter_get_src_port(bigip_pem_policy_rule_flow_info_filter object,
+                                                    int64_t *value) {
     return bigip_model_integer(object.observation, "src-port", value);
 }
 

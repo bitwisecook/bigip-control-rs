@@ -178,7 +178,7 @@
         fields {
         }
     }
-    ListenerDohProxyProfiles {
+    ListenerDohProxyProfile {
         kind gtm/listener-doh-proxy/profiles access refer
         fields {
         }
@@ -188,12 +188,12 @@
         fields {
         }
     }
-    ListenerDohServerProfiles {
+    ListenerDohServerProfile {
         kind gtm/listener-doh-server/profiles access refer
         fields {
         }
     }
-    ListenerProfiles {
+    ListenerProfile {
         kind gtm/listener/profiles access read
         fields {
             context {context text 1 clear_context {} {}}
@@ -869,10 +869,10 @@
             ttl {ttl integer 1 clear_ttl {} {}}
             type {type text 1 clear_type {} {}}
             verify_member_availability {verify-member-availability text 1 clear_verify_member_availability {} {}}
-            members {members parts 1 clear_members ::bigip::model::gtm::PoolAMembers {}}
+            members {members parts 1 clear_members ::bigip::model::gtm::PoolAMember {}}
         }
     }
-    PoolAMembers {
+    PoolAMember {
         kind gtm/pool/a/members access read
         fields {
             member_order {member-order integer 1 clear_member_order {} {}}
@@ -916,10 +916,10 @@
             ttl {ttl integer 1 clear_ttl {} {}}
             type {type text 1 clear_type {} {}}
             verify_member_availability {verify-member-availability text 1 clear_verify_member_availability {} {}}
-            members {members parts 1 clear_members ::bigip::model::gtm::PoolAaaaMembers {}}
+            members {members parts 1 clear_members ::bigip::model::gtm::PoolAaaaMember {}}
         }
     }
-    PoolAaaaMembers {
+    PoolAaaaMember {
         kind gtm/pool/aaaa/members access read
         fields {
             member_order {member-order integer 1 clear_member_order {} {}}
@@ -954,10 +954,10 @@
             ttl {ttl integer 1 clear_ttl {} {}}
             type {type text 1 clear_type {} {}}
             verify_member_availability {verify-member-availability text 1 clear_verify_member_availability {} {}}
-            members {members parts 1 clear_members ::bigip::model::gtm::PoolCnameMembers {}}
+            members {members parts 1 clear_members ::bigip::model::gtm::PoolCnameMember {}}
         }
     }
-    PoolCnameMembers {
+    PoolCnameMember {
         kind gtm/pool/cname/members access read
         fields {
             member_order {member-order integer 1 clear_member_order {} {}}
@@ -969,10 +969,10 @@
     PoolHttps {
         kind gtm/pool/https access read
         fields {
-            members {members parts 1 clear_members ::bigip::model::gtm::PoolHttpsMembers {}}
+            members {members parts 1 clear_members ::bigip::model::gtm::PoolHttpsMember {}}
         }
     }
-    PoolHttpsMembers {
+    PoolHttpsMember {
         kind gtm/pool/https/members access read
         fields {
             member_order {member-order integer 1 clear_member_order {} {}}
@@ -1007,10 +1007,10 @@
             ttl {ttl integer 1 clear_ttl {} {}}
             type {type text 1 clear_type {} {}}
             verify_member_availability {verify-member-availability text 1 clear_verify_member_availability {} {}}
-            members {members parts 1 clear_members ::bigip::model::gtm::PoolMxMembers {}}
+            members {members parts 1 clear_members ::bigip::model::gtm::PoolMxMember {}}
         }
     }
-    PoolMxMembers {
+    PoolMxMember {
         kind gtm/pool/mx/members access read
         fields {
             member_order {member-order integer 1 clear_member_order {} {}}
@@ -1045,10 +1045,10 @@
             ttl {ttl integer 1 clear_ttl {} {}}
             type {type text 1 clear_type {} {}}
             verify_member_availability {verify-member-availability text 1 clear_verify_member_availability {} {}}
-            members {members parts 1 clear_members ::bigip::model::gtm::PoolNaptrMembers {}}
+            members {members parts 1 clear_members ::bigip::model::gtm::PoolNaptrMember {}}
         }
     }
-    PoolNaptrMembers {
+    PoolNaptrMember {
         kind gtm/pool/naptr/members access read
         fields {
             member_order {member-order integer 1 clear_member_order {} {}}
@@ -1083,10 +1083,10 @@
             ttl {ttl integer 1 clear_ttl {} {}}
             type {type text 1 clear_type {} {}}
             verify_member_availability {verify-member-availability text 1 clear_verify_member_availability {} {}}
-            members {members parts 1 clear_members ::bigip::model::gtm::PoolSrvMembers {}}
+            members {members parts 1 clear_members ::bigip::model::gtm::PoolSrvMember {}}
         }
     }
-    PoolSrvMembers {
+    PoolSrvMember {
         kind gtm/pool/srv/members access read
         fields {
             member_order {member-order integer 1 clear_member_order {} {}}
@@ -1098,10 +1098,10 @@
     PoolSvcb {
         kind gtm/pool/svcb access read
         fields {
-            members {members parts 1 clear_members ::bigip::model::gtm::PoolSvcbMembers {}}
+            members {members parts 1 clear_members ::bigip::model::gtm::PoolSvcbMember {}}
         }
     }
-    PoolSvcbMembers {
+    PoolSvcbMember {
         kind gtm/pool/svcb/members access read
         fields {
             member_order {member-order integer 1 clear_member_order {} {}}
@@ -1121,7 +1121,7 @@
             members {members structure 1 clear_members {} {}}
         }
     }
-    ProberPoolMembers {
+    ProberPoolMember {
         kind gtm/prober-pool/members access read
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
@@ -1178,18 +1178,18 @@
             prober_preference {prober-preference text 1 clear_prober_preference {} {}}
             product {product text 1 clear_product {} {}}
             virtual_server_discovery {virtual-server-discovery text 1 clear_virtual_server_discovery {} {}}
-            devices {devices parts 1 clear_devices ::bigip::model::gtm::ServerDevices {}}
-            virtual_servers {virtual-servers parts 1 clear_virtual_servers ::bigip::model::gtm::ServerVirtualServers {}}
+            devices {devices parts 1 clear_devices ::bigip::model::gtm::ServerDevice {}}
+            virtual_servers {virtual-servers parts 1 clear_virtual_servers ::bigip::model::gtm::ServerVirtualServer {}}
         }
     }
-    ServerDevices {
+    ServerDevice {
         kind gtm/server/devices access read
         fields {
             addresses {addresses text 1 clear_addresses {} {}}
             description {description text 1 clear_description {} {}}
         }
     }
-    ServerVirtualServers {
+    ServerVirtualServer {
         kind gtm/server/virtual-servers access read
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
@@ -1246,10 +1246,10 @@
             type {type text 1 clear_type {} {}}
             undefined {undefined structure 1 clear_undefined {} {}}
             rules {rules links 1 clear_rules {} {}}
-            pools {pools parts 1 clear_pools ::bigip::model::gtm::WideipAPools {}}
+            pools {pools parts 1 clear_pools ::bigip::model::gtm::WideipAPool {}}
         }
     }
-    WideipAPools {
+    WideipAPool {
         kind gtm/wideip/a/pools access read
         fields {
             order {order integer 1 clear_order {} {}}
@@ -1278,10 +1278,10 @@
             type {type text 1 clear_type {} {}}
             undefined {undefined structure 1 clear_undefined {} {}}
             rules {rules links 1 clear_rules {} {}}
-            pools {pools parts 1 clear_pools ::bigip::model::gtm::WideipAaaaPools {}}
+            pools {pools parts 1 clear_pools ::bigip::model::gtm::WideipAaaaPool {}}
         }
     }
-    WideipAaaaPools {
+    WideipAaaaPool {
         kind gtm/wideip/aaaa/pools access read
         fields {
             order {order integer 1 clear_order {} {}}
@@ -1310,10 +1310,10 @@
             type {type text 1 clear_type {} {}}
             undefined {undefined structure 1 clear_undefined {} {}}
             rules {rules links 1 clear_rules {} {}}
-            pools {pools parts 1 clear_pools ::bigip::model::gtm::WideipCnamePools {}}
+            pools {pools parts 1 clear_pools ::bigip::model::gtm::WideipCnamePool {}}
         }
     }
-    WideipCnamePools {
+    WideipCnamePool {
         kind gtm/wideip/cname/pools access read
         fields {
             order {order integer 1 clear_order {} {}}
@@ -1323,10 +1323,10 @@
     WideipHttps {
         kind gtm/wideip/https access read
         fields {
-            pools {pools parts 1 clear_pools ::bigip::model::gtm::WideipHttpsPools {}}
+            pools {pools parts 1 clear_pools ::bigip::model::gtm::WideipHttpsPool {}}
         }
     }
-    WideipHttpsPools {
+    WideipHttpsPool {
         kind gtm/wideip/https/pools access read
         fields {
             order {order integer 1 clear_order {} {}}
@@ -1355,10 +1355,10 @@
             type {type text 1 clear_type {} {}}
             undefined {undefined structure 1 clear_undefined {} {}}
             rules {rules links 1 clear_rules {} {}}
-            pools {pools parts 1 clear_pools ::bigip::model::gtm::WideipMxPools {}}
+            pools {pools parts 1 clear_pools ::bigip::model::gtm::WideipMxPool {}}
         }
     }
-    WideipMxPools {
+    WideipMxPool {
         kind gtm/wideip/mx/pools access read
         fields {
             order {order integer 1 clear_order {} {}}
@@ -1387,10 +1387,10 @@
             type {type text 1 clear_type {} {}}
             undefined {undefined structure 1 clear_undefined {} {}}
             rules {rules links 1 clear_rules {} {}}
-            pools {pools parts 1 clear_pools ::bigip::model::gtm::WideipNaptrPools {}}
+            pools {pools parts 1 clear_pools ::bigip::model::gtm::WideipNaptrPool {}}
         }
     }
-    WideipNaptrPools {
+    WideipNaptrPool {
         kind gtm/wideip/naptr/pools access read
         fields {
             order {order integer 1 clear_order {} {}}
@@ -1419,10 +1419,10 @@
             type {type text 1 clear_type {} {}}
             undefined {undefined structure 1 clear_undefined {} {}}
             rules {rules links 1 clear_rules {} {}}
-            pools {pools parts 1 clear_pools ::bigip::model::gtm::WideipSrvPools {}}
+            pools {pools parts 1 clear_pools ::bigip::model::gtm::WideipSrvPool {}}
         }
     }
-    WideipSrvPools {
+    WideipSrvPool {
         kind gtm/wideip/srv/pools access read
         fields {
             order {order integer 1 clear_order {} {}}
@@ -1432,10 +1432,10 @@
     WideipSvcb {
         kind gtm/wideip/svcb access read
         fields {
-            pools {pools parts 1 clear_pools ::bigip::model::gtm::WideipSvcbPools {}}
+            pools {pools parts 1 clear_pools ::bigip::model::gtm::WideipSvcbPool {}}
         }
     }
-    WideipSvcbPools {
+    WideipSvcbPool {
         kind gtm/wideip/svcb/pools access read
         fields {
             order {order integer 1 clear_order {} {}}

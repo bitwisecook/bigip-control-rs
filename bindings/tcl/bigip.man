@@ -306,7 +306,7 @@ set Pool ::bigip::model::ltm::Pool
 set observation [dict get [$device load -keys [list $key]] objects $key]
 puts [$Pool load_balancing_mode $observation]
 dict for {name member} [$Pool members $observation] {
-    puts "$name [::bigip::model::ltm::PoolMembers ratio $member]"
+    puts "$name [::bigip::model::ltm::PoolMember ratio $member]"
 }
 set tx [$device transaction]
 ::bigip::model::ltm::PoolEdit description $tx $key checkout

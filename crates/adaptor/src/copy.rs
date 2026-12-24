@@ -228,7 +228,7 @@ fn resolve(
 /// virtual servers of an access profile.
 #[must_use]
 pub fn user_kinds(kind: &bigip_object::Kind) -> Vec<bigip_object::Kind> {
-    if crate::codec::asm::is_waf(kind) {
+    if crate::codec::asm::is_policy(kind) {
         return vec![bigip_object::Kind::new("ltm/policy")];
     }
     match crate::cycle::cycle_of(kind) {

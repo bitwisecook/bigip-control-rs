@@ -11,10 +11,13 @@ import (
 )
 
 func ExampleAPIError() {
+	// This is the error of a call when the bridge program refuses the input.
 	var err error = &bigip.APIError{
 		Code:    "bigip.protocol.invalid-request",
 		Message: "expected a monitor expression",
 	}
+
+	// Find the refusal in the error, and use its code to select what to do.
 	var rejection *bigip.APIError
 	if errors.As(err, &rejection) {
 		fmt.Println(rejection.Code)

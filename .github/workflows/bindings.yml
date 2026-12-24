@@ -510,29 +510,29 @@ jobs:
             export BIGIP_TEST_BRIDGE="$CARGO_TARGET_DIR/debug/bigip-control-bridge"
             estate_tests='^Test(ObjectIdentityPathRespectsAuthorityName|TypedOperationsWithBridge|EstateRehearsalAndReadOnlyDrivers)$'
             go test -run "$estate_tests" ./...
-            GOTOOLCHAIN=go1.22.12 go test -run "$estate_tests" ./...
+            GOTOOLCHAIN=go1.26.12 go test -run "$estate_tests" ./...
             object_tests='^Test(AddressesKeepEveryPart|ObjectRefsAreExactKeys|ZeroObjectsAreHarmless|LinksLeadToObjects|ObjectsSayWhatUsesThem|Drafts.*|AnObjectInUseIsNotDeleted)$'
             go test -run "$object_tests" ./...
-            GOTOOLCHAIN=go1.22.12 go test -run "$object_tests" ./...
+            GOTOOLCHAIN=go1.26.12 go test -run "$object_tests" ./...
             offline_tests='^Test(Declar.*|PlanDeclaredWithBridge|.*Secret.*)$'
             go test -run "$offline_tests" ./...
-            GOTOOLCHAIN=go1.22.12 go test -run "$offline_tests" ./...
-            go test -race ./adaptor/native
-            GOTOOLCHAIN=go1.22.12 go test ./adaptor/native
-            CGO_ENABLED=0 go vet ./adaptor/native
+            GOTOOLCHAIN=go1.26.12 go test -run "$offline_tests" ./...
+            go test -race ./adaptor/native ./objects
+            GOTOOLCHAIN=go1.26.12 go test ./adaptor/native ./objects
+            CGO_ENABLED=0 go vet ./adaptor/native ./objects
           )
           (cd bindings/go && python ../../bindings/tests/test_rest_fixture.py -- go test -run '^TestVirtualRouteFixture$' -v ./driver/rest)
           (cd bindings/go && python ../../bindings/tests/test_rest_catalogue.py --jobs 4 --timeout 360 -- go run ./internal/test/restcatalogue)
-          (cd bindings/go && python ../../bindings/tests/test_rest_catalogue.py --jobs 4 --timeout 360 -- env GOTOOLCHAIN=go1.22.12 go run ./internal/test/restcatalogue)
+          (cd bindings/go && python ../../bindings/tests/test_rest_catalogue.py --jobs 4 --timeout 360 -- env GOTOOLCHAIN=go1.26.12 go run ./internal/test/restcatalogue)
           (cd bindings/go && go build -o "$RUNNER_TEMP/go-rest-https-current" ./internal/test/restcataloguehttps)
-          (cd bindings/go && GOTOOLCHAIN=go1.22.12 go build -o "$RUNNER_TEMP/go-rest-https-min" ./internal/test/restcataloguehttps)
+          (cd bindings/go && GOTOOLCHAIN=go1.26.12 go build -o "$RUNNER_TEMP/go-rest-https-min" ./internal/test/restcataloguehttps)
           python bindings/tests/test_rest_catalogue_https.py --jobs 4 --out "$RUNNER_TEMP/rest-https/go-1.27.json" -- "$RUNNER_TEMP/go-rest-https-current"
-          python bindings/tests/test_rest_catalogue_https.py --jobs 4 --out "$RUNNER_TEMP/rest-https/go-1.22.json" -- "$RUNNER_TEMP/go-rest-https-min"
+          python bindings/tests/test_rest_catalogue_https.py --jobs 4 --out "$RUNNER_TEMP/rest-https/go-1.26.json" -- "$RUNNER_TEMP/go-rest-https-min"
           (cd bindings/go && python ../../bindings/tests/test_tmsh_fixture.py "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- go test -run '^TestTmshTopologyFixture$' -v ./adaptor/native)
           (cd bindings/go && python ../../bindings/tests/test_tmsh_https.py --self-check -- go test -count=1 -run '^TestTmshTopologyFixture$' -v ./adaptor/native)
           (cd bindings/go && python ../../bindings/tests/test_tmsh_change.py -- go test -count=1 -run '^TestTmshChange$' -v ./driver/tmsh)
-          (cd bindings/go && python ../../bindings/tests/test_tmsh_https.py --self-check -- env GOTOOLCHAIN=go1.22.12 go test -count=1 -run '^TestTmshTopologyFixture$' -v ./adaptor/native)
-          (cd bindings/go && python ../../bindings/tests/test_tmsh_change.py -- env GOTOOLCHAIN=go1.22.12 go test -count=1 -run '^TestTmshChange$' -v ./driver/tmsh)
+          (cd bindings/go && python ../../bindings/tests/test_tmsh_https.py --self-check -- env GOTOOLCHAIN=go1.26.12 go test -count=1 -run '^TestTmshTopologyFixture$' -v ./adaptor/native)
+          (cd bindings/go && python ../../bindings/tests/test_tmsh_change.py -- env GOTOOLCHAIN=go1.26.12 go test -count=1 -run '^TestTmshChange$' -v ./driver/tmsh)
           cd bindings/go/examples
           python ../../../bindings/tests/test_rest_target.py -- go run ./driver/rest-target
           python ../../../bindings/tests/test_rule_timing.py -- go run ./profile/timing
@@ -543,28 +543,29 @@ jobs:
           go run ./secret/write-secret -h
           python ../../../bindings/tests/test_tmsh_change.py --example -- go run ./driver/tmsh-change
           python ../../../bindings/tests/test_driver.py -- go run ./transport/driver
-          python ../../../bindings/tests/test_rule_timing.py -- env GOTOOLCHAIN=go1.22.12 go run ./profile/timing
-          python ../../../bindings/tests/test_timing_sample.py --taxonomy-codes -- env GOTOOLCHAIN=go1.22.12 go run ./profile/sample-timing
-          python ../../../bindings/tests/test_connection_sample.py --taxonomy-codes -- env GOTOOLCHAIN=go1.22.12 go run ./profile/sample-connections
-          python ../../../bindings/tests/test_declared.py --taxonomy-codes -- env GOTOOLCHAIN=go1.22.12 go run ./driver/declared
-          python ../../../bindings/tests/test_secrets.py -- env GOTOOLCHAIN=go1.22.12 go run ./secret/secrets
-          env GOTOOLCHAIN=go1.22.12 go run ./secret/write-secret -h
-          python ../../../bindings/tests/test_tmsh_change.py --example -- env GOTOOLCHAIN=go1.22.12 go run ./driver/tmsh-change
-          python ../../../bindings/tests/test_driver.py -- env GOTOOLCHAIN=go1.22.12 go run ./transport/driver
+          python ../../../bindings/tests/test_rule_timing.py -- env GOTOOLCHAIN=go1.26.12 go run ./profile/timing
+          python ../../../bindings/tests/test_timing_sample.py --taxonomy-codes -- env GOTOOLCHAIN=go1.26.12 go run ./profile/sample-timing
+          python ../../../bindings/tests/test_connection_sample.py --taxonomy-codes -- env GOTOOLCHAIN=go1.26.12 go run ./profile/sample-connections
+          python ../../../bindings/tests/test_declared.py --taxonomy-codes -- env GOTOOLCHAIN=go1.26.12 go run ./driver/declared
+          python ../../../bindings/tests/test_secrets.py -- env GOTOOLCHAIN=go1.26.12 go run ./secret/secrets
+          env GOTOOLCHAIN=go1.26.12 go run ./secret/write-secret -h
+          python ../../../bindings/tests/test_tmsh_change.py --example -- env GOTOOLCHAIN=go1.26.12 go run ./driver/tmsh-change
+          python ../../../bindings/tests/test_driver.py -- env GOTOOLCHAIN=go1.26.12 go run ./transport/driver
           python ../../../bindings/tests/test_rest_pool_members.py --configuration -- go run ./adaptor/pool-members
-          python ../../../bindings/tests/test_rest_pool_members.py --configuration -- env GOTOOLCHAIN=go1.22.12 go run ./adaptor/pool-members
+          python ../../../bindings/tests/test_rest_pool_members.py --configuration -- env GOTOOLCHAIN=go1.26.12 go run ./adaptor/pool-members
           python ../../../bindings/tests/test_rest_monitor_timing.py -- go run ./adaptor/monitor-timing
           python ../../../bindings/tests/test_rest_virtual_configuration.py -- go run ./adaptor/virtual-configuration
-          python ../../../bindings/tests/test_rest_monitor_timing.py -- env GOTOOLCHAIN=go1.22.12 go run ./adaptor/monitor-timing
-          python ../../../bindings/tests/test_rest_virtual_configuration.py -- env GOTOOLCHAIN=go1.22.12 go run ./adaptor/virtual-configuration
+          python ../../../bindings/tests/test_rest_monitor_timing.py -- env GOTOOLCHAIN=go1.26.12 go run ./adaptor/monitor-timing
+          python ../../../bindings/tests/test_rest_virtual_configuration.py -- env GOTOOLCHAIN=go1.26.12 go run ./adaptor/virtual-configuration
           python ../../../bindings/tests/test_tmsh_https.py --virtual-configuration -- go run ./adaptor/virtual-configuration -tmsh /Tenant/App/checkout
-          python ../../../bindings/tests/test_tmsh_https.py --virtual-configuration -- env GOTOOLCHAIN=go1.22.12 go run ./adaptor/virtual-configuration -tmsh /Tenant/App/checkout
+          python ../../../bindings/tests/test_tmsh_https.py --virtual-configuration -- env GOTOOLCHAIN=go1.26.12 go run ./adaptor/virtual-configuration -tmsh /Tenant/App/checkout
           python ../../../bindings/tests/test_objects.py -- go run ./model/objects
-          python ../../../bindings/tests/test_objects.py -- env GOTOOLCHAIN=go1.22.12 go run ./model/objects
+          python ../../../bindings/tests/test_objects.py -- env GOTOOLCHAIN=go1.26.12 go run ./model/objects
           python ../../../bindings/tests/test_archive_fixture.py -- go run ./adaptor/archive
           python ../../../bindings/tests/test_rest_manual.py --language Go -- go run ./driver/inspect-rest
           python ../../../bindings/tests/test_private_ca.py -- go run ./driver/inspect-rest
-          python ../../../bindings/tests/test_rest_manual.py --language Go -- env GOTOOLCHAIN=go1.22.12 go run ./driver/inspect-rest
+          python ../../../bindings/tests/test_rest_manual.py --language Go -- env GOTOOLCHAIN=go1.26.12 go run ./driver/inspect-rest
+          go run ./adaptor/certificate-path ../../../fixtures/tls-path/backup.ucs /Shop/checkout
           go run ./adaptor/object -from ../../../fixtures/archive-objects.scf ltm/pool /Tenant/App/backend
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:

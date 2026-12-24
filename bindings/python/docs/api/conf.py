@@ -24,6 +24,17 @@ def configure_catalogue_links(app, config):
     )
 
 
+# These names are imported for type checks only. Sphinx reads the annotations at run time, and
+# without the names it takes "Object" and "Observation" as text that fits more than one class.
+def add_type_names():
+    import bigip_control
+    from bigip_control.model import _kinds
+
+    for name in ("FieldState", "Key", "Observation", "Transaction"):
+        setattr(_kinds, name, getattr(bigip_control, name))
+
+
 def setup(app):
+    add_type_names()
     app.add_config_value("bigip_manual_root", "https://bitwisecook.github.io/bigip-control-rs/", "env")
     app.connect("config-inited", configure_catalogue_links)

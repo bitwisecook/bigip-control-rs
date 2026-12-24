@@ -59,7 +59,7 @@ export type KindClass<T extends KindObject = KindObject> =
   (new (observation: ObservedObject) => T) & { readonly KIND: string };
 
 type Form = "text" | "integer" | "flag" | "address" | "endpoint" | "network" | "link" | "links" | "monitors" | "parts"
-  | "code" | "structure" | "time" | "secret";
+  | "code" | "structure" | "time" | "secret" | "list";
 
 /** The facts of a field that its form does not give. */
 interface FieldFacts {
@@ -151,6 +151,7 @@ function converted(object: ObservedObject, id: string, form: Form, facts: FieldF
       return new Date(seconds * 1000);
     }
     case "endpoint": return Endpoint.parse(textOf(value));
+    case "list": return Object.freeze([...namesOf(value)]);
     default: return textOf(value);
   }
 }
@@ -507,6 +508,9 @@ function inputOf([name, id, form, facts = NO_FACTS]: FieldRow, value: unknown): 
         : Array.isArray(value) ? value : refuse("an array");
       return items.map(item => linkText(item, name, facts.to ?? []));
     }
+    case "list":
+      return Array.isArray(value) && value.every(item => typeof item === "string") ? value
+        : refuse("an array of strings");
     case "monitors":
     case "endpoint":
       return typeof value === "string" || value instanceof Endpoint || value instanceof MonitorRule ? String(value)

@@ -70,7 +70,7 @@ import io.github.bitwisecook.bigip.model.sys.FileExternalMonitor
 import io.github.bitwisecook.bigip.model.sys.FileIfile
 import io.github.bitwisecook.bigip.model.sys.FileLwtunneltbl
 import io.github.bitwisecook.bigip.model.sys.FileSslCert
-import io.github.bitwisecook.bigip.model.sys.FileSslCertBundleCertificates
+import io.github.bitwisecook.bigip.model.sys.FileSslCertBundleCertificate
 import io.github.bitwisecook.bigip.model.sys.FileSslCertEdit
 import io.github.bitwisecook.bigip.model.sys.FileSslCrl
 import io.github.bitwisecook.bigip.model.sys.FileSslCsr
@@ -107,8 +107,8 @@ import io.github.bitwisecook.bigip.model.sys.LogConfigDestinationSplunk
 import io.github.bitwisecook.bigip.model.sys.LogConfigFilter
 import io.github.bitwisecook.bigip.model.sys.LogConfigPublisher
 import io.github.bitwisecook.bigip.model.sys.LogRotate
-import io.github.bitwisecook.bigip.model.sys.LtcfgClassFields
-import io.github.bitwisecook.bigip.model.sys.LtcfgInstanceFields
+import io.github.bitwisecook.bigip.model.sys.LtcfgClassField
+import io.github.bitwisecook.bigip.model.sys.LtcfgInstanceField
 import io.github.bitwisecook.bigip.model.sys.ManagementDhcp
 import io.github.bitwisecook.bigip.model.sys.ManagementIp
 import io.github.bitwisecook.bigip.model.sys.ManagementOvsdb
@@ -1949,7 +1949,7 @@ val FileSslCert.systemPath: String?
     get() = systemPath().orElse(null)
 
 /** Certificates in the bundle. The device sets it. */
-val FileSslCert.bundleCertificates: Map<String, FileSslCertBundleCertificates>
+val FileSslCert.bundleCertificates: Map<String, FileSslCertBundleCertificate>
     get() = bundleCertificates()
 
 /** Serial number. The device sets it. */
@@ -2148,47 +2148,47 @@ var FileSslCertEdit.certValidators: List<String>
     set(value) = setCertValidators(value)
 
 /** subject. The device sets it. */
-val FileSslCertBundleCertificates.subject: String?
+val FileSslCertBundleCertificate.subject: String?
     get() = subject().orElse(null)
 
 /** issuer. The device sets it. */
-val FileSslCertBundleCertificates.issuer: String?
+val FileSslCertBundleCertificate.issuer: String?
     get() = issuer().orElse(null)
 
 /** not-after. The device sets it. */
-val FileSslCertBundleCertificates.notAfter: Long?
+val FileSslCertBundleCertificate.notAfter: Long?
     get() = notAfter().orNull()
 
 /** key-type. The device sets it. */
-val FileSslCertBundleCertificates.keyType: String?
+val FileSslCertBundleCertificate.keyType: String?
     get() = keyType().orElse(null)
 
 /** certificate-key-size. The device sets it. */
-val FileSslCertBundleCertificates.certificateKeySize: Long?
+val FileSslCertBundleCertificate.certificateKeySize: Long?
     get() = certificateKeySize().orNull()
 
 /** certificate-key-curve-name. The device sets it. */
-val FileSslCertBundleCertificates.certificateKeyCurveName: String?
+val FileSslCertBundleCertificate.certificateKeyCurveName: String?
     get() = certificateKeyCurveName().orElse(null)
 
 /** fingerprint. The device sets it. */
-val FileSslCertBundleCertificates.fingerprint: String?
+val FileSslCertBundleCertificate.fingerprint: String?
     get() = fingerprint().orElse(null)
 
 /** Serial number. The device sets it. */
-val FileSslCertBundleCertificates.serialNumber: String?
+val FileSslCertBundleCertificate.serialNumber: String?
     get() = serialNumber().orElse(null)
 
 /** Subject alternative names. The device sets it. */
-val FileSslCertBundleCertificates.subjectAlternativeName: String?
+val FileSslCertBundleCertificate.subjectAlternativeName: String?
     get() = subjectAlternativeName().orElse(null)
 
 /** Valid from. Unit: seconds since 1970. The device sets it. */
-val FileSslCertBundleCertificates.notBefore: Long?
+val FileSslCertBundleCertificate.notBefore: Long?
     get() = notBefore().orNull()
 
 /** Digest of the public key. The device sets it. */
-val FileSslCertBundleCertificates.publicKey: String?
+val FileSslCertBundleCertificate.publicKey: String?
     get() = publicKey().orElse(null)
 
 /** app-service. */
@@ -3356,95 +3356,95 @@ val LogRotate.waInclude: String?
     get() = waInclude().orElse(null)
 
 /** app-service. */
-val LtcfgClassFields.appService: String?
+val LtcfgClassField.appService: String?
     get() = appService().orElse(null)
 
 /** appdata. */
-val LtcfgClassFields.appdata: String?
+val LtcfgClassField.appdata: String?
     get() = appdata().orElse(null)
 
 /** class-name. */
-val LtcfgClassFields.className: String?
+val LtcfgClassField.className: String?
     get() = className().orElse(null)
 
 /** cli-hints. */
-val LtcfgClassFields.cliHints: String?
+val LtcfgClassField.cliHints: String?
     get() = cliHints().orElse(null)
 
 /** clustered. Default: `yes`. */
-val LtcfgClassFields.clustered: String?
+val LtcfgClassField.clustered: String?
     get() = clustered().orElse(null)
 
 /** config-level. Default: `low`. */
-val LtcfgClassFields.configLevel: String?
+val LtcfgClassField.configLevel: String?
     get() = configLevel().orElse(null)
 
 /** configsyncd. */
-val LtcfgClassFields.configsyncd: String?
+val LtcfgClassField.configsyncd: String?
     get() = configsyncd().orElse(null)
 
 /** dbvar. */
-val LtcfgClassFields.dbvar: String?
+val LtcfgClassField.dbvar: String?
     get() = dbvar().orElse(null)
 
 /** tm-default. */
-val LtcfgClassFields.tmDefault: String?
+val LtcfgClassField.tmDefault: String?
     get() = tmDefault().orElse(null)
 
 /** display-name. */
-val LtcfgClassFields.displayName: String?
+val LtcfgClassField.displayName: String?
     get() = displayName().orElse(null)
 
 /** gui-hints. */
-val LtcfgClassFields.guiHints: String?
+val LtcfgClassField.guiHints: String?
     get() = guiHints().orElse(null)
 
 /** hidden. */
-val LtcfgClassFields.hidden: String?
+val LtcfgClassField.hidden: String?
     get() = hidden().orElse(null)
 
 /** icontrol-hints. */
-val LtcfgClassFields.icontrolHints: String?
+val LtcfgClassField.icontrolHints: String?
     get() = icontrolHints().orElse(null)
 
 /** required. */
-val LtcfgClassFields.required: String?
+val LtcfgClassField.required: String?
     get() = required().orElse(null)
 
 /** sweep. Default: `yes`. */
-val LtcfgClassFields.sweep: String?
+val LtcfgClassField.sweep: String?
     get() = sweep().orElse(null)
 
 /** type. Default: `bool`. */
-val LtcfgClassFields.type: String?
+val LtcfgClassField.type: String?
     get() = type().orElse(null)
 
 /** type-info. */
-val LtcfgClassFields.typeInfo: String?
+val LtcfgClassField.typeInfo: String?
     get() = typeInfo().orElse(null)
 
 /** app-service. */
-val LtcfgInstanceFields.appService: String?
+val LtcfgInstanceField.appService: String?
     get() = appService().orElse(null)
 
 /** class-name. */
-val LtcfgInstanceFields.className: String?
+val LtcfgInstanceField.className: String?
     get() = className().orElse(null)
 
 /** container. */
-val LtcfgInstanceFields.container: String?
+val LtcfgInstanceField.container: String?
     get() = container().orElse(null)
 
 /** instance-name. */
-val LtcfgInstanceFields.instanceName: String?
+val LtcfgInstanceField.instanceName: String?
     get() = instanceName().orElse(null)
 
 /** user-spec. Default: `yes`. */
-val LtcfgInstanceFields.userSpec: String?
+val LtcfgInstanceField.userSpec: String?
     get() = userSpec().orElse(null)
 
 /** value. */
-val LtcfgInstanceFields.value: String?
+val LtcfgInstanceField.value: String?
     get() = value().orElse(null)
 
 /** client-id. */

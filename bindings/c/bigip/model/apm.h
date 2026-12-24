@@ -158,9 +158,9 @@ typedef struct bigip_apm_aaa_oam {
  *
  * Kind `apm/aaa/oam/accessgates`. Access: refer.
  */
-typedef struct bigip_apm_aaa_oam_accessgates {
+typedef struct bigip_apm_aaa_oam_accessgate {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_apm_aaa_oam_accessgates;
+} bigip_apm_aaa_oam_accessgate;
 
 /**
  * apm/aaa/oauth-provider.
@@ -275,9 +275,9 @@ typedef struct bigip_apm_aaa_securid {
  *
  * Kind `apm/aaa/securid/config-files`. Access: refer.
  */
-typedef struct bigip_apm_aaa_securid_config_files {
+typedef struct bigip_apm_aaa_securid_config_file {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_apm_aaa_securid_config_files;
+} bigip_apm_aaa_securid_config_file;
 
 /**
  * apm/aaa/tacacsplus.
@@ -410,9 +410,9 @@ typedef struct bigip_apm_ephemeral_auth_radius_auth_client {
  *
  * Kind `apm/ephemeral-auth/radius-auth/client/host-groups`. Access: refer.
  */
-typedef struct bigip_apm_ephemeral_auth_radius_auth_client_host_groups {
+typedef struct bigip_apm_ephemeral_auth_radius_auth_client_host_group {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_apm_ephemeral_auth_radius_auth_client_host_groups;
+} bigip_apm_ephemeral_auth_radius_auth_client_host_group;
 
 /**
  * apm/ephemeral-auth/radius-auth/profile.
@@ -428,9 +428,9 @@ typedef struct bigip_apm_ephemeral_auth_radius_auth_profile {
  *
  * Kind `apm/ephemeral-auth/radius-auth/profile/clients`. Access: refer.
  */
-typedef struct bigip_apm_ephemeral_auth_radius_auth_profile_clients {
+typedef struct bigip_apm_ephemeral_auth_radius_auth_profile_client {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_apm_ephemeral_auth_radius_auth_profile_clients;
+} bigip_apm_ephemeral_auth_radius_auth_profile_client;
 
 /**
  * apm/ephemeral-auth/ssh-security-config.
@@ -536,18 +536,18 @@ typedef struct bigip_apm_oauth_jwt_config {
  *
  * Kind `apm/oauth/jwt-config/allowed-keys`. Access: refer.
  */
-typedef struct bigip_apm_oauth_jwt_config_allowed_keys {
+typedef struct bigip_apm_oauth_jwt_config_allowed_key {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_apm_oauth_jwt_config_allowed_keys;
+} bigip_apm_oauth_jwt_config_allowed_key;
 
 /**
  * apm/oauth/jwt-config/blocked-keys.
  *
  * Kind `apm/oauth/jwt-config/blocked-keys`. Access: refer.
  */
-typedef struct bigip_apm_oauth_jwt_config_blocked_keys {
+typedef struct bigip_apm_oauth_jwt_config_blocked_key {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_apm_oauth_jwt_config_blocked_keys;
+} bigip_apm_oauth_jwt_config_blocked_key;
 
 /**
  * apm/oauth/jwt-provider-list.
@@ -563,9 +563,9 @@ typedef struct bigip_apm_oauth_jwt_provider_list {
  *
  * Kind `apm/oauth/jwt-provider-list/providers`. Access: refer.
  */
-typedef struct bigip_apm_oauth_jwt_provider_list_providers {
+typedef struct bigip_apm_oauth_jwt_provider_list_provider {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_apm_oauth_jwt_provider_list_providers;
+} bigip_apm_oauth_jwt_provider_list_provider;
 
 /**
  * apm/oauth/oauth-claim.
@@ -590,36 +590,36 @@ typedef struct bigip_apm_oauth_oauth_client_app {
  *
  * Kind `apm/oauth/oauth-client-app/id-token-claims`. Access: refer.
  */
-typedef struct bigip_apm_oauth_oauth_client_app_id_token_claims {
+typedef struct bigip_apm_oauth_oauth_client_app_id_token_claim {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_apm_oauth_oauth_client_app_id_token_claims;
+} bigip_apm_oauth_oauth_client_app_id_token_claim;
 
 /**
  * apm/oauth/oauth-client-app/jwt-access-token-claims.
  *
  * Kind `apm/oauth/oauth-client-app/jwt-access-token-claims`. Access: refer.
  */
-typedef struct bigip_apm_oauth_oauth_client_app_jwt_access_token_claims {
+typedef struct bigip_apm_oauth_oauth_client_app_jwt_access_token_claim {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_apm_oauth_oauth_client_app_jwt_access_token_claims;
+} bigip_apm_oauth_oauth_client_app_jwt_access_token_claim;
 
 /**
  * apm/oauth/oauth-client-app/scopes.
  *
  * Kind `apm/oauth/oauth-client-app/scopes`. Access: refer.
  */
-typedef struct bigip_apm_oauth_oauth_client_app_scopes {
+typedef struct bigip_apm_oauth_oauth_client_app_scope {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_apm_oauth_oauth_client_app_scopes;
+} bigip_apm_oauth_oauth_client_app_scope;
 
 /**
  * apm/oauth/oauth-client-app/userinfo-claims.
  *
  * Kind `apm/oauth/oauth-client-app/userinfo-claims`. Access: refer.
  */
-typedef struct bigip_apm_oauth_oauth_client_app_userinfo_claims {
+typedef struct bigip_apm_oauth_oauth_client_app_userinfo_claim {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_apm_oauth_oauth_client_app_userinfo_claims;
+} bigip_apm_oauth_oauth_client_app_userinfo_claim;
 
 /**
  * apm/oauth/oauth-resource-server.
@@ -1017,9 +1017,9 @@ typedef struct bigip_apm_policy_agent_endpoint_check_software {
  *
  * Kind `apm/policy/agent/endpoint-check-software/items`. Access: refer.
  */
-typedef struct bigip_apm_policy_agent_endpoint_check_software_items {
+typedef struct bigip_apm_policy_agent_endpoint_check_software_item {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_apm_policy_agent_endpoint_check_software_items;
+} bigip_apm_policy_agent_endpoint_check_software_item;
 
 /**
  * apm/policy/agent/endpoint-linux-check-file.
@@ -1476,9 +1476,9 @@ typedef struct bigip_apm_policy_customization_group_set {
  *
  * Kind `apm/policy/customization-group/templates`. Access: refer.
  */
-typedef struct bigip_apm_policy_customization_group_templates {
+typedef struct bigip_apm_policy_customization_group_template {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_apm_policy_customization_group_templates;
+} bigip_apm_policy_customization_group_template;
 
 /**
  * apm/policy/customization-languages.
@@ -1592,9 +1592,9 @@ typedef struct bigip_apm_profile_access_edit {
  *
  * Kind `apm/profile/access/domain-groups`. Access: refer.
  */
-typedef struct bigip_apm_profile_access_domain_groups {
+typedef struct bigip_apm_profile_access_domain_group {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_apm_profile_access_domain_groups;
+} bigip_apm_profile_access_domain_group;
 
 /**
  * apm/profile/connectivity.
@@ -1646,72 +1646,72 @@ typedef struct bigip_apm_profile_oauth {
  *
  * Kind `apm/profile/oauth/client-apps`. Access: refer.
  */
-typedef struct bigip_apm_profile_oauth_client_apps {
+typedef struct bigip_apm_profile_oauth_client_app {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_apm_profile_oauth_client_apps;
+} bigip_apm_profile_oauth_client_app;
 
 /**
  * apm/profile/oauth/dynamic-client-scopes.
  *
  * Kind `apm/profile/oauth/dynamic-client-scopes`. Access: refer.
  */
-typedef struct bigip_apm_profile_oauth_dynamic_client_scopes {
+typedef struct bigip_apm_profile_oauth_dynamic_client_scope {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_apm_profile_oauth_dynamic_client_scopes;
+} bigip_apm_profile_oauth_dynamic_client_scope;
 
 /**
  * apm/profile/oauth/iat-client-apps.
  *
  * Kind `apm/profile/oauth/iat-client-apps`. Access: refer.
  */
-typedef struct bigip_apm_profile_oauth_iat_client_apps {
+typedef struct bigip_apm_profile_oauth_iat_client_app {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_apm_profile_oauth_iat_client_apps;
+} bigip_apm_profile_oauth_iat_client_app;
 
 /**
  * apm/profile/oauth/id-token-claims.
  *
  * Kind `apm/profile/oauth/id-token-claims`. Access: refer.
  */
-typedef struct bigip_apm_profile_oauth_id_token_claims {
+typedef struct bigip_apm_profile_oauth_id_token_claim {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_apm_profile_oauth_id_token_claims;
+} bigip_apm_profile_oauth_id_token_claim;
 
 /**
  * apm/profile/oauth/jwt-access-token-claims.
  *
  * Kind `apm/profile/oauth/jwt-access-token-claims`. Access: refer.
  */
-typedef struct bigip_apm_profile_oauth_jwt_access_token_claims {
+typedef struct bigip_apm_profile_oauth_jwt_access_token_claim {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_apm_profile_oauth_jwt_access_token_claims;
+} bigip_apm_profile_oauth_jwt_access_token_claim;
 
 /**
  * apm/profile/oauth/resource-servers.
  *
  * Kind `apm/profile/oauth/resource-servers`. Access: refer.
  */
-typedef struct bigip_apm_profile_oauth_resource_servers {
+typedef struct bigip_apm_profile_oauth_resource_server {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_apm_profile_oauth_resource_servers;
+} bigip_apm_profile_oauth_resource_server;
 
 /**
  * apm/profile/oauth/rotation-keys.
  *
  * Kind `apm/profile/oauth/rotation-keys`. Access: refer.
  */
-typedef struct bigip_apm_profile_oauth_rotation_keys {
+typedef struct bigip_apm_profile_oauth_rotation_key {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_apm_profile_oauth_rotation_keys;
+} bigip_apm_profile_oauth_rotation_key;
 
 /**
  * apm/profile/oauth/userinfo-claims.
  *
  * Kind `apm/profile/oauth/userinfo-claims`. Access: refer.
  */
-typedef struct bigip_apm_profile_oauth_userinfo_claims {
+typedef struct bigip_apm_profile_oauth_userinfo_claim {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_apm_profile_oauth_userinfo_claims;
+} bigip_apm_profile_oauth_userinfo_claim;
 
 /**
  * apm/profile/oauthplugin.
@@ -1826,9 +1826,9 @@ typedef struct bigip_apm_resource_app_tunnel {
  *
  * Kind `apm/resource/app-tunnel/apps`. Access: refer.
  */
-typedef struct bigip_apm_resource_app_tunnel_apps {
+typedef struct bigip_apm_resource_app_tunnel_app {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_apm_resource_app_tunnel_apps;
+} bigip_apm_resource_app_tunnel_app;
 
 /**
  * apm/resource/client-rate-class.
@@ -1853,9 +1853,9 @@ typedef struct bigip_apm_resource_client_traffic_classifier {
  *
  * Kind `apm/resource/client-traffic-classifier/entries`. Access: refer.
  */
-typedef struct bigip_apm_resource_client_traffic_classifier_entries {
+typedef struct bigip_apm_resource_client_traffic_classifier_entry {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_apm_resource_client_traffic_classifier_entries;
+} bigip_apm_resource_client_traffic_classifier_entry;
 
 /**
  * apm/resource/ipv6-leasepool.
@@ -1925,9 +1925,9 @@ typedef struct bigip_apm_resource_portal_access {
  *
  * Kind `apm/resource/portal-access/items`. Access: refer.
  */
-typedef struct bigip_apm_resource_portal_access_items {
+typedef struct bigip_apm_resource_portal_access_item {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_apm_resource_portal_access_items;
+} bigip_apm_resource_portal_access_item;
 
 /**
  * apm/resource/remote-desktop/citrix.
@@ -1997,9 +1997,9 @@ typedef struct bigip_apm_resource_sandbox {
  *
  * Kind `apm/resource/sandbox/files`. Access: refer.
  */
-typedef struct bigip_apm_resource_sandbox_files {
+typedef struct bigip_apm_resource_sandbox_file {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_apm_resource_sandbox_files;
+} bigip_apm_resource_sandbox_file;
 
 /**
  * apm/resource/webssh-resource.
@@ -2069,9 +2069,9 @@ typedef struct bigip_apm_saml_attribute_consuming_service {
  *
  * Kind `apm/saml/attribute-consuming-service/attributes`. Access: refer.
  */
-typedef struct bigip_apm_saml_attribute_consuming_service_attributes {
+typedef struct bigip_apm_saml_attribute_consuming_service_attribute {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_apm_saml_attribute_consuming_service_attributes;
+} bigip_apm_saml_attribute_consuming_service_attribute;
 
 /**
  * apm/saml/auth-context-class-list.
@@ -2123,9 +2123,9 @@ typedef struct bigip_apm_sso_form_basedv2 {
  *
  * Kind `apm/sso/form-basedv2/forms`. Access: refer.
  */
-typedef struct bigip_apm_sso_form_basedv2_forms {
+typedef struct bigip_apm_sso_form_basedv2_form {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_apm_sso_form_basedv2_forms;
+} bigip_apm_sso_form_basedv2_form;
 
 /**
  * apm/sso/kerberos.
@@ -2168,9 +2168,9 @@ typedef struct bigip_apm_sso_oauth_bearer {
  *
  * Kind `apm/sso/oauth-bearer/jwt-access-token-claims`. Access: refer.
  */
-typedef struct bigip_apm_sso_oauth_bearer_jwt_access_token_claims {
+typedef struct bigip_apm_sso_oauth_bearer_jwt_access_token_claim {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_apm_sso_oauth_bearer_jwt_access_token_claims;
+} bigip_apm_sso_oauth_bearer_jwt_access_token_claim;
 
 /**
  * apm/sso/saml.
@@ -2204,9 +2204,9 @@ typedef struct bigip_apm_sso_saml_sp_automation {
  *
  * Kind `apm/sso/saml-sp-automation/metadata-urls`. Access: refer.
  */
-typedef struct bigip_apm_sso_saml_sp_automation_metadata_urls {
+typedef struct bigip_apm_sso_saml_sp_automation_metadata_url {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_apm_sso_saml_sp_automation_metadata_urls;
+} bigip_apm_sso_saml_sp_automation_metadata_url;
 
 /**
  * apm/sso/saml-sp-connector.
@@ -3113,12 +3113,12 @@ static inline bigip_got bigip_apm_aaa_oam_get_accessgates(bigip_apm_aaa_oam obje
 // apm/aaa/oam/accessgates
 
 /** The kind `apm/aaa/oam/accessgates`. */
-#define BIGIP_APM_AAA_OAM_ACCESSGATES_KIND "apm/aaa/oam/accessgates"
+#define BIGIP_APM_AAA_OAM_ACCESSGATE_KIND "apm/aaa/oam/accessgates"
 /** The access to `apm/aaa/oam/accessgates`: `refer`. */
-#define BIGIP_APM_AAA_OAM_ACCESSGATES_ACCESS "refer"
+#define BIGIP_APM_AAA_OAM_ACCESSGATE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `apm/aaa/oam/accessgates`. */
-static inline bool bigip_apm_aaa_oam_accessgates_of(const bigip_observation *observation,
-                                                    bigip_apm_aaa_oam_accessgates *object) {
+static inline bool bigip_apm_aaa_oam_accessgate_of(const bigip_observation *observation,
+                                                   bigip_apm_aaa_oam_accessgate *object) {
     return bigip_model_of(observation, "apm/aaa/oam/accessgates", &object->observation);
 }
 
@@ -4137,13 +4137,12 @@ static inline bigip_got bigip_apm_aaa_securid_get_config_files(bigip_apm_aaa_sec
 // apm/aaa/securid/config-files
 
 /** The kind `apm/aaa/securid/config-files`. */
-#define BIGIP_APM_AAA_SECURID_CONFIG_FILES_KIND "apm/aaa/securid/config-files"
+#define BIGIP_APM_AAA_SECURID_CONFIG_FILE_KIND "apm/aaa/securid/config-files"
 /** The access to `apm/aaa/securid/config-files`: `refer`. */
-#define BIGIP_APM_AAA_SECURID_CONFIG_FILES_ACCESS "refer"
+#define BIGIP_APM_AAA_SECURID_CONFIG_FILE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `apm/aaa/securid/config-files`. */
-static inline bool
-bigip_apm_aaa_securid_config_files_of(const bigip_observation *observation,
-                                      bigip_apm_aaa_securid_config_files *object) {
+static inline bool bigip_apm_aaa_securid_config_file_of(const bigip_observation *observation,
+                                                        bigip_apm_aaa_securid_config_file *object) {
     return bigip_model_of(observation, "apm/aaa/securid/config-files", &object->observation);
 }
 
@@ -4679,15 +4678,15 @@ static inline bool bigip_apm_ephemeral_auth_radius_auth_client_of(
 // apm/ephemeral-auth/radius-auth/client/host-groups
 
 /** The kind `apm/ephemeral-auth/radius-auth/client/host-groups`. */
-#define BIGIP_APM_EPHEMERAL_AUTH_RADIUS_AUTH_CLIENT_HOST_GROUPS_KIND                               \
+#define BIGIP_APM_EPHEMERAL_AUTH_RADIUS_AUTH_CLIENT_HOST_GROUP_KIND                                \
     "apm/ephemeral-auth/radius-auth/client/host-groups"
 /** The access to `apm/ephemeral-auth/radius-auth/client/host-groups`: `refer`. */
-#define BIGIP_APM_EPHEMERAL_AUTH_RADIUS_AUTH_CLIENT_HOST_GROUPS_ACCESS "refer"
+#define BIGIP_APM_EPHEMERAL_AUTH_RADIUS_AUTH_CLIENT_HOST_GROUP_ACCESS "refer"
 /** True, and the object, if the observation has the kind
  * `apm/ephemeral-auth/radius-auth/client/host-groups`. */
-static inline bool bigip_apm_ephemeral_auth_radius_auth_client_host_groups_of(
+static inline bool bigip_apm_ephemeral_auth_radius_auth_client_host_group_of(
     const bigip_observation *observation,
-    bigip_apm_ephemeral_auth_radius_auth_client_host_groups *object) {
+    bigip_apm_ephemeral_auth_radius_auth_client_host_group *object) {
     return bigip_model_of(observation, "apm/ephemeral-auth/radius-auth/client/host-groups",
                           &object->observation);
 }
@@ -4709,15 +4708,15 @@ static inline bool bigip_apm_ephemeral_auth_radius_auth_profile_of(
 // apm/ephemeral-auth/radius-auth/profile/clients
 
 /** The kind `apm/ephemeral-auth/radius-auth/profile/clients`. */
-#define BIGIP_APM_EPHEMERAL_AUTH_RADIUS_AUTH_PROFILE_CLIENTS_KIND                                  \
+#define BIGIP_APM_EPHEMERAL_AUTH_RADIUS_AUTH_PROFILE_CLIENT_KIND                                   \
     "apm/ephemeral-auth/radius-auth/profile/clients"
 /** The access to `apm/ephemeral-auth/radius-auth/profile/clients`: `refer`. */
-#define BIGIP_APM_EPHEMERAL_AUTH_RADIUS_AUTH_PROFILE_CLIENTS_ACCESS "refer"
+#define BIGIP_APM_EPHEMERAL_AUTH_RADIUS_AUTH_PROFILE_CLIENT_ACCESS "refer"
 /** True, and the object, if the observation has the kind
  * `apm/ephemeral-auth/radius-auth/profile/clients`. */
-static inline bool bigip_apm_ephemeral_auth_radius_auth_profile_clients_of(
+static inline bool bigip_apm_ephemeral_auth_radius_auth_profile_client_of(
     const bigip_observation *observation,
-    bigip_apm_ephemeral_auth_radius_auth_profile_clients *object) {
+    bigip_apm_ephemeral_auth_radius_auth_profile_client *object) {
     return bigip_model_of(observation, "apm/ephemeral-auth/radius-auth/profile/clients",
                           &object->observation);
 }
@@ -5099,26 +5098,26 @@ static inline bool bigip_apm_oauth_jwt_config_of(const bigip_observation *observ
 // apm/oauth/jwt-config/allowed-keys
 
 /** The kind `apm/oauth/jwt-config/allowed-keys`. */
-#define BIGIP_APM_OAUTH_JWT_CONFIG_ALLOWED_KEYS_KIND "apm/oauth/jwt-config/allowed-keys"
+#define BIGIP_APM_OAUTH_JWT_CONFIG_ALLOWED_KEY_KIND "apm/oauth/jwt-config/allowed-keys"
 /** The access to `apm/oauth/jwt-config/allowed-keys`: `refer`. */
-#define BIGIP_APM_OAUTH_JWT_CONFIG_ALLOWED_KEYS_ACCESS "refer"
+#define BIGIP_APM_OAUTH_JWT_CONFIG_ALLOWED_KEY_ACCESS "refer"
 /** True, and the object, if the observation has the kind `apm/oauth/jwt-config/allowed-keys`. */
 static inline bool
-bigip_apm_oauth_jwt_config_allowed_keys_of(const bigip_observation *observation,
-                                           bigip_apm_oauth_jwt_config_allowed_keys *object) {
+bigip_apm_oauth_jwt_config_allowed_key_of(const bigip_observation *observation,
+                                          bigip_apm_oauth_jwt_config_allowed_key *object) {
     return bigip_model_of(observation, "apm/oauth/jwt-config/allowed-keys", &object->observation);
 }
 
 // apm/oauth/jwt-config/blocked-keys
 
 /** The kind `apm/oauth/jwt-config/blocked-keys`. */
-#define BIGIP_APM_OAUTH_JWT_CONFIG_BLOCKED_KEYS_KIND "apm/oauth/jwt-config/blocked-keys"
+#define BIGIP_APM_OAUTH_JWT_CONFIG_BLOCKED_KEY_KIND "apm/oauth/jwt-config/blocked-keys"
 /** The access to `apm/oauth/jwt-config/blocked-keys`: `refer`. */
-#define BIGIP_APM_OAUTH_JWT_CONFIG_BLOCKED_KEYS_ACCESS "refer"
+#define BIGIP_APM_OAUTH_JWT_CONFIG_BLOCKED_KEY_ACCESS "refer"
 /** True, and the object, if the observation has the kind `apm/oauth/jwt-config/blocked-keys`. */
 static inline bool
-bigip_apm_oauth_jwt_config_blocked_keys_of(const bigip_observation *observation,
-                                           bigip_apm_oauth_jwt_config_blocked_keys *object) {
+bigip_apm_oauth_jwt_config_blocked_key_of(const bigip_observation *observation,
+                                          bigip_apm_oauth_jwt_config_blocked_key *object) {
     return bigip_model_of(observation, "apm/oauth/jwt-config/blocked-keys", &object->observation);
 }
 
@@ -5137,13 +5136,14 @@ static inline bool bigip_apm_oauth_jwt_provider_list_of(const bigip_observation 
 // apm/oauth/jwt-provider-list/providers
 
 /** The kind `apm/oauth/jwt-provider-list/providers`. */
-#define BIGIP_APM_OAUTH_JWT_PROVIDER_LIST_PROVIDERS_KIND "apm/oauth/jwt-provider-list/providers"
+#define BIGIP_APM_OAUTH_JWT_PROVIDER_LIST_PROVIDER_KIND "apm/oauth/jwt-provider-list/providers"
 /** The access to `apm/oauth/jwt-provider-list/providers`: `refer`. */
-#define BIGIP_APM_OAUTH_JWT_PROVIDER_LIST_PROVIDERS_ACCESS "refer"
+#define BIGIP_APM_OAUTH_JWT_PROVIDER_LIST_PROVIDER_ACCESS "refer"
 /** True, and the object, if the observation has the kind `apm/oauth/jwt-provider-list/providers`.
  */
-static inline bool bigip_apm_oauth_jwt_provider_list_providers_of(
-    const bigip_observation *observation, bigip_apm_oauth_jwt_provider_list_providers *object) {
+static inline bool
+bigip_apm_oauth_jwt_provider_list_provider_of(const bigip_observation *observation,
+                                              bigip_apm_oauth_jwt_provider_list_provider *object) {
     return bigip_model_of(observation, "apm/oauth/jwt-provider-list/providers",
                           &object->observation);
 }
@@ -5340,15 +5340,14 @@ bigip_apm_oauth_oauth_client_app_get_scopes(bigip_apm_oauth_oauth_client_app obj
 // apm/oauth/oauth-client-app/id-token-claims
 
 /** The kind `apm/oauth/oauth-client-app/id-token-claims`. */
-#define BIGIP_APM_OAUTH_OAUTH_CLIENT_APP_ID_TOKEN_CLAIMS_KIND                                      \
+#define BIGIP_APM_OAUTH_OAUTH_CLIENT_APP_ID_TOKEN_CLAIM_KIND                                       \
     "apm/oauth/oauth-client-app/id-token-claims"
 /** The access to `apm/oauth/oauth-client-app/id-token-claims`: `refer`. */
-#define BIGIP_APM_OAUTH_OAUTH_CLIENT_APP_ID_TOKEN_CLAIMS_ACCESS "refer"
+#define BIGIP_APM_OAUTH_OAUTH_CLIENT_APP_ID_TOKEN_CLAIM_ACCESS "refer"
 /** True, and the object, if the observation has the kind
  * `apm/oauth/oauth-client-app/id-token-claims`. */
-static inline bool bigip_apm_oauth_oauth_client_app_id_token_claims_of(
-    const bigip_observation *observation,
-    bigip_apm_oauth_oauth_client_app_id_token_claims *object) {
+static inline bool bigip_apm_oauth_oauth_client_app_id_token_claim_of(
+    const bigip_observation *observation, bigip_apm_oauth_oauth_client_app_id_token_claim *object) {
     return bigip_model_of(observation, "apm/oauth/oauth-client-app/id-token-claims",
                           &object->observation);
 }
@@ -5356,15 +5355,15 @@ static inline bool bigip_apm_oauth_oauth_client_app_id_token_claims_of(
 // apm/oauth/oauth-client-app/jwt-access-token-claims
 
 /** The kind `apm/oauth/oauth-client-app/jwt-access-token-claims`. */
-#define BIGIP_APM_OAUTH_OAUTH_CLIENT_APP_JWT_ACCESS_TOKEN_CLAIMS_KIND                              \
+#define BIGIP_APM_OAUTH_OAUTH_CLIENT_APP_JWT_ACCESS_TOKEN_CLAIM_KIND                               \
     "apm/oauth/oauth-client-app/jwt-access-token-claims"
 /** The access to `apm/oauth/oauth-client-app/jwt-access-token-claims`: `refer`. */
-#define BIGIP_APM_OAUTH_OAUTH_CLIENT_APP_JWT_ACCESS_TOKEN_CLAIMS_ACCESS "refer"
+#define BIGIP_APM_OAUTH_OAUTH_CLIENT_APP_JWT_ACCESS_TOKEN_CLAIM_ACCESS "refer"
 /** True, and the object, if the observation has the kind
  * `apm/oauth/oauth-client-app/jwt-access-token-claims`. */
-static inline bool bigip_apm_oauth_oauth_client_app_jwt_access_token_claims_of(
+static inline bool bigip_apm_oauth_oauth_client_app_jwt_access_token_claim_of(
     const bigip_observation *observation,
-    bigip_apm_oauth_oauth_client_app_jwt_access_token_claims *object) {
+    bigip_apm_oauth_oauth_client_app_jwt_access_token_claim *object) {
     return bigip_model_of(observation, "apm/oauth/oauth-client-app/jwt-access-token-claims",
                           &object->observation);
 }
@@ -5372,28 +5371,27 @@ static inline bool bigip_apm_oauth_oauth_client_app_jwt_access_token_claims_of(
 // apm/oauth/oauth-client-app/scopes
 
 /** The kind `apm/oauth/oauth-client-app/scopes`. */
-#define BIGIP_APM_OAUTH_OAUTH_CLIENT_APP_SCOPES_KIND "apm/oauth/oauth-client-app/scopes"
+#define BIGIP_APM_OAUTH_OAUTH_CLIENT_APP_SCOPE_KIND "apm/oauth/oauth-client-app/scopes"
 /** The access to `apm/oauth/oauth-client-app/scopes`: `refer`. */
-#define BIGIP_APM_OAUTH_OAUTH_CLIENT_APP_SCOPES_ACCESS "refer"
+#define BIGIP_APM_OAUTH_OAUTH_CLIENT_APP_SCOPE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `apm/oauth/oauth-client-app/scopes`. */
 static inline bool
-bigip_apm_oauth_oauth_client_app_scopes_of(const bigip_observation *observation,
-                                           bigip_apm_oauth_oauth_client_app_scopes *object) {
+bigip_apm_oauth_oauth_client_app_scope_of(const bigip_observation *observation,
+                                          bigip_apm_oauth_oauth_client_app_scope *object) {
     return bigip_model_of(observation, "apm/oauth/oauth-client-app/scopes", &object->observation);
 }
 
 // apm/oauth/oauth-client-app/userinfo-claims
 
 /** The kind `apm/oauth/oauth-client-app/userinfo-claims`. */
-#define BIGIP_APM_OAUTH_OAUTH_CLIENT_APP_USERINFO_CLAIMS_KIND                                      \
+#define BIGIP_APM_OAUTH_OAUTH_CLIENT_APP_USERINFO_CLAIM_KIND                                       \
     "apm/oauth/oauth-client-app/userinfo-claims"
 /** The access to `apm/oauth/oauth-client-app/userinfo-claims`: `refer`. */
-#define BIGIP_APM_OAUTH_OAUTH_CLIENT_APP_USERINFO_CLAIMS_ACCESS "refer"
+#define BIGIP_APM_OAUTH_OAUTH_CLIENT_APP_USERINFO_CLAIM_ACCESS "refer"
 /** True, and the object, if the observation has the kind
  * `apm/oauth/oauth-client-app/userinfo-claims`. */
-static inline bool bigip_apm_oauth_oauth_client_app_userinfo_claims_of(
-    const bigip_observation *observation,
-    bigip_apm_oauth_oauth_client_app_userinfo_claims *object) {
+static inline bool bigip_apm_oauth_oauth_client_app_userinfo_claim_of(
+    const bigip_observation *observation, bigip_apm_oauth_oauth_client_app_userinfo_claim *object) {
     return bigip_model_of(observation, "apm/oauth/oauth-client-app/userinfo-claims",
                           &object->observation);
 }
@@ -7316,15 +7314,15 @@ static inline bigip_got bigip_apm_policy_agent_endpoint_check_software_get_items
 // apm/policy/agent/endpoint-check-software/items
 
 /** The kind `apm/policy/agent/endpoint-check-software/items`. */
-#define BIGIP_APM_POLICY_AGENT_ENDPOINT_CHECK_SOFTWARE_ITEMS_KIND                                  \
+#define BIGIP_APM_POLICY_AGENT_ENDPOINT_CHECK_SOFTWARE_ITEM_KIND                                   \
     "apm/policy/agent/endpoint-check-software/items"
 /** The access to `apm/policy/agent/endpoint-check-software/items`: `refer`. */
-#define BIGIP_APM_POLICY_AGENT_ENDPOINT_CHECK_SOFTWARE_ITEMS_ACCESS "refer"
+#define BIGIP_APM_POLICY_AGENT_ENDPOINT_CHECK_SOFTWARE_ITEM_ACCESS "refer"
 /** True, and the object, if the observation has the kind
  * `apm/policy/agent/endpoint-check-software/items`. */
-static inline bool bigip_apm_policy_agent_endpoint_check_software_items_of(
+static inline bool bigip_apm_policy_agent_endpoint_check_software_item_of(
     const bigip_observation *observation,
-    bigip_apm_policy_agent_endpoint_check_software_items *object) {
+    bigip_apm_policy_agent_endpoint_check_software_item *object) {
     return bigip_model_of(observation, "apm/policy/agent/endpoint-check-software/items",
                           &object->observation);
 }
@@ -9129,14 +9127,14 @@ bigip_apm_policy_customization_group_set_of(const bigip_observation *observation
 // apm/policy/customization-group/templates
 
 /** The kind `apm/policy/customization-group/templates`. */
-#define BIGIP_APM_POLICY_CUSTOMIZATION_GROUP_TEMPLATES_KIND                                        \
+#define BIGIP_APM_POLICY_CUSTOMIZATION_GROUP_TEMPLATE_KIND                                         \
     "apm/policy/customization-group/templates"
 /** The access to `apm/policy/customization-group/templates`: `refer`. */
-#define BIGIP_APM_POLICY_CUSTOMIZATION_GROUP_TEMPLATES_ACCESS "refer"
+#define BIGIP_APM_POLICY_CUSTOMIZATION_GROUP_TEMPLATE_ACCESS "refer"
 /** True, and the object, if the observation has the kind
  * `apm/policy/customization-group/templates`. */
-static inline bool bigip_apm_policy_customization_group_templates_of(
-    const bigip_observation *observation, bigip_apm_policy_customization_group_templates *object) {
+static inline bool bigip_apm_policy_customization_group_template_of(
+    const bigip_observation *observation, bigip_apm_policy_customization_group_template *object) {
     return bigip_model_of(observation, "apm/policy/customization-group/templates",
                           &object->observation);
 }
@@ -10515,13 +10513,13 @@ bigip_apm_profile_access_clear_log_settings(bigip_apm_profile_access_edit edit,
 // apm/profile/access/domain-groups
 
 /** The kind `apm/profile/access/domain-groups`. */
-#define BIGIP_APM_PROFILE_ACCESS_DOMAIN_GROUPS_KIND "apm/profile/access/domain-groups"
+#define BIGIP_APM_PROFILE_ACCESS_DOMAIN_GROUP_KIND "apm/profile/access/domain-groups"
 /** The access to `apm/profile/access/domain-groups`: `refer`. */
-#define BIGIP_APM_PROFILE_ACCESS_DOMAIN_GROUPS_ACCESS "refer"
+#define BIGIP_APM_PROFILE_ACCESS_DOMAIN_GROUP_ACCESS "refer"
 /** True, and the object, if the observation has the kind `apm/profile/access/domain-groups`. */
 static inline bool
-bigip_apm_profile_access_domain_groups_of(const bigip_observation *observation,
-                                          bigip_apm_profile_access_domain_groups *object) {
+bigip_apm_profile_access_domain_group_of(const bigip_observation *observation,
+                                         bigip_apm_profile_access_domain_group *object) {
     return bigip_model_of(observation, "apm/profile/access/domain-groups", &object->observation);
 }
 
@@ -10956,26 +10954,26 @@ static inline bigip_got bigip_apm_profile_oauth_get_resource_servers(bigip_apm_p
 // apm/profile/oauth/client-apps
 
 /** The kind `apm/profile/oauth/client-apps`. */
-#define BIGIP_APM_PROFILE_OAUTH_CLIENT_APPS_KIND "apm/profile/oauth/client-apps"
+#define BIGIP_APM_PROFILE_OAUTH_CLIENT_APP_KIND "apm/profile/oauth/client-apps"
 /** The access to `apm/profile/oauth/client-apps`: `refer`. */
-#define BIGIP_APM_PROFILE_OAUTH_CLIENT_APPS_ACCESS "refer"
+#define BIGIP_APM_PROFILE_OAUTH_CLIENT_APP_ACCESS "refer"
 /** True, and the object, if the observation has the kind `apm/profile/oauth/client-apps`. */
 static inline bool
-bigip_apm_profile_oauth_client_apps_of(const bigip_observation *observation,
-                                       bigip_apm_profile_oauth_client_apps *object) {
+bigip_apm_profile_oauth_client_app_of(const bigip_observation *observation,
+                                      bigip_apm_profile_oauth_client_app *object) {
     return bigip_model_of(observation, "apm/profile/oauth/client-apps", &object->observation);
 }
 
 // apm/profile/oauth/dynamic-client-scopes
 
 /** The kind `apm/profile/oauth/dynamic-client-scopes`. */
-#define BIGIP_APM_PROFILE_OAUTH_DYNAMIC_CLIENT_SCOPES_KIND "apm/profile/oauth/dynamic-client-scopes"
+#define BIGIP_APM_PROFILE_OAUTH_DYNAMIC_CLIENT_SCOPE_KIND "apm/profile/oauth/dynamic-client-scopes"
 /** The access to `apm/profile/oauth/dynamic-client-scopes`: `refer`. */
-#define BIGIP_APM_PROFILE_OAUTH_DYNAMIC_CLIENT_SCOPES_ACCESS "refer"
+#define BIGIP_APM_PROFILE_OAUTH_DYNAMIC_CLIENT_SCOPE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `apm/profile/oauth/dynamic-client-scopes`.
  */
-static inline bool bigip_apm_profile_oauth_dynamic_client_scopes_of(
-    const bigip_observation *observation, bigip_apm_profile_oauth_dynamic_client_scopes *object) {
+static inline bool bigip_apm_profile_oauth_dynamic_client_scope_of(
+    const bigip_observation *observation, bigip_apm_profile_oauth_dynamic_client_scope *object) {
     return bigip_model_of(observation, "apm/profile/oauth/dynamic-client-scopes",
                           &object->observation);
 }
@@ -10983,40 +10981,40 @@ static inline bool bigip_apm_profile_oauth_dynamic_client_scopes_of(
 // apm/profile/oauth/iat-client-apps
 
 /** The kind `apm/profile/oauth/iat-client-apps`. */
-#define BIGIP_APM_PROFILE_OAUTH_IAT_CLIENT_APPS_KIND "apm/profile/oauth/iat-client-apps"
+#define BIGIP_APM_PROFILE_OAUTH_IAT_CLIENT_APP_KIND "apm/profile/oauth/iat-client-apps"
 /** The access to `apm/profile/oauth/iat-client-apps`: `refer`. */
-#define BIGIP_APM_PROFILE_OAUTH_IAT_CLIENT_APPS_ACCESS "refer"
+#define BIGIP_APM_PROFILE_OAUTH_IAT_CLIENT_APP_ACCESS "refer"
 /** True, and the object, if the observation has the kind `apm/profile/oauth/iat-client-apps`. */
 static inline bool
-bigip_apm_profile_oauth_iat_client_apps_of(const bigip_observation *observation,
-                                           bigip_apm_profile_oauth_iat_client_apps *object) {
+bigip_apm_profile_oauth_iat_client_app_of(const bigip_observation *observation,
+                                          bigip_apm_profile_oauth_iat_client_app *object) {
     return bigip_model_of(observation, "apm/profile/oauth/iat-client-apps", &object->observation);
 }
 
 // apm/profile/oauth/id-token-claims
 
 /** The kind `apm/profile/oauth/id-token-claims`. */
-#define BIGIP_APM_PROFILE_OAUTH_ID_TOKEN_CLAIMS_KIND "apm/profile/oauth/id-token-claims"
+#define BIGIP_APM_PROFILE_OAUTH_ID_TOKEN_CLAIM_KIND "apm/profile/oauth/id-token-claims"
 /** The access to `apm/profile/oauth/id-token-claims`: `refer`. */
-#define BIGIP_APM_PROFILE_OAUTH_ID_TOKEN_CLAIMS_ACCESS "refer"
+#define BIGIP_APM_PROFILE_OAUTH_ID_TOKEN_CLAIM_ACCESS "refer"
 /** True, and the object, if the observation has the kind `apm/profile/oauth/id-token-claims`. */
 static inline bool
-bigip_apm_profile_oauth_id_token_claims_of(const bigip_observation *observation,
-                                           bigip_apm_profile_oauth_id_token_claims *object) {
+bigip_apm_profile_oauth_id_token_claim_of(const bigip_observation *observation,
+                                          bigip_apm_profile_oauth_id_token_claim *object) {
     return bigip_model_of(observation, "apm/profile/oauth/id-token-claims", &object->observation);
 }
 
 // apm/profile/oauth/jwt-access-token-claims
 
 /** The kind `apm/profile/oauth/jwt-access-token-claims`. */
-#define BIGIP_APM_PROFILE_OAUTH_JWT_ACCESS_TOKEN_CLAIMS_KIND                                       \
+#define BIGIP_APM_PROFILE_OAUTH_JWT_ACCESS_TOKEN_CLAIM_KIND                                        \
     "apm/profile/oauth/jwt-access-token-claims"
 /** The access to `apm/profile/oauth/jwt-access-token-claims`: `refer`. */
-#define BIGIP_APM_PROFILE_OAUTH_JWT_ACCESS_TOKEN_CLAIMS_ACCESS "refer"
+#define BIGIP_APM_PROFILE_OAUTH_JWT_ACCESS_TOKEN_CLAIM_ACCESS "refer"
 /** True, and the object, if the observation has the kind
  * `apm/profile/oauth/jwt-access-token-claims`. */
-static inline bool bigip_apm_profile_oauth_jwt_access_token_claims_of(
-    const bigip_observation *observation, bigip_apm_profile_oauth_jwt_access_token_claims *object) {
+static inline bool bigip_apm_profile_oauth_jwt_access_token_claim_of(
+    const bigip_observation *observation, bigip_apm_profile_oauth_jwt_access_token_claim *object) {
     return bigip_model_of(observation, "apm/profile/oauth/jwt-access-token-claims",
                           &object->observation);
 }
@@ -11024,39 +11022,39 @@ static inline bool bigip_apm_profile_oauth_jwt_access_token_claims_of(
 // apm/profile/oauth/resource-servers
 
 /** The kind `apm/profile/oauth/resource-servers`. */
-#define BIGIP_APM_PROFILE_OAUTH_RESOURCE_SERVERS_KIND "apm/profile/oauth/resource-servers"
+#define BIGIP_APM_PROFILE_OAUTH_RESOURCE_SERVER_KIND "apm/profile/oauth/resource-servers"
 /** The access to `apm/profile/oauth/resource-servers`: `refer`. */
-#define BIGIP_APM_PROFILE_OAUTH_RESOURCE_SERVERS_ACCESS "refer"
+#define BIGIP_APM_PROFILE_OAUTH_RESOURCE_SERVER_ACCESS "refer"
 /** True, and the object, if the observation has the kind `apm/profile/oauth/resource-servers`. */
 static inline bool
-bigip_apm_profile_oauth_resource_servers_of(const bigip_observation *observation,
-                                            bigip_apm_profile_oauth_resource_servers *object) {
+bigip_apm_profile_oauth_resource_server_of(const bigip_observation *observation,
+                                           bigip_apm_profile_oauth_resource_server *object) {
     return bigip_model_of(observation, "apm/profile/oauth/resource-servers", &object->observation);
 }
 
 // apm/profile/oauth/rotation-keys
 
 /** The kind `apm/profile/oauth/rotation-keys`. */
-#define BIGIP_APM_PROFILE_OAUTH_ROTATION_KEYS_KIND "apm/profile/oauth/rotation-keys"
+#define BIGIP_APM_PROFILE_OAUTH_ROTATION_KEY_KIND "apm/profile/oauth/rotation-keys"
 /** The access to `apm/profile/oauth/rotation-keys`: `refer`. */
-#define BIGIP_APM_PROFILE_OAUTH_ROTATION_KEYS_ACCESS "refer"
+#define BIGIP_APM_PROFILE_OAUTH_ROTATION_KEY_ACCESS "refer"
 /** True, and the object, if the observation has the kind `apm/profile/oauth/rotation-keys`. */
 static inline bool
-bigip_apm_profile_oauth_rotation_keys_of(const bigip_observation *observation,
-                                         bigip_apm_profile_oauth_rotation_keys *object) {
+bigip_apm_profile_oauth_rotation_key_of(const bigip_observation *observation,
+                                        bigip_apm_profile_oauth_rotation_key *object) {
     return bigip_model_of(observation, "apm/profile/oauth/rotation-keys", &object->observation);
 }
 
 // apm/profile/oauth/userinfo-claims
 
 /** The kind `apm/profile/oauth/userinfo-claims`. */
-#define BIGIP_APM_PROFILE_OAUTH_USERINFO_CLAIMS_KIND "apm/profile/oauth/userinfo-claims"
+#define BIGIP_APM_PROFILE_OAUTH_USERINFO_CLAIM_KIND "apm/profile/oauth/userinfo-claims"
 /** The access to `apm/profile/oauth/userinfo-claims`: `refer`. */
-#define BIGIP_APM_PROFILE_OAUTH_USERINFO_CLAIMS_ACCESS "refer"
+#define BIGIP_APM_PROFILE_OAUTH_USERINFO_CLAIM_ACCESS "refer"
 /** True, and the object, if the observation has the kind `apm/profile/oauth/userinfo-claims`. */
 static inline bool
-bigip_apm_profile_oauth_userinfo_claims_of(const bigip_observation *observation,
-                                           bigip_apm_profile_oauth_userinfo_claims *object) {
+bigip_apm_profile_oauth_userinfo_claim_of(const bigip_observation *observation,
+                                          bigip_apm_profile_oauth_userinfo_claim *object) {
     return bigip_model_of(observation, "apm/profile/oauth/userinfo-claims", &object->observation);
 }
 
@@ -11511,13 +11509,12 @@ static inline bigip_got bigip_apm_resource_app_tunnel_get_apps(bigip_apm_resourc
 // apm/resource/app-tunnel/apps
 
 /** The kind `apm/resource/app-tunnel/apps`. */
-#define BIGIP_APM_RESOURCE_APP_TUNNEL_APPS_KIND "apm/resource/app-tunnel/apps"
+#define BIGIP_APM_RESOURCE_APP_TUNNEL_APP_KIND "apm/resource/app-tunnel/apps"
 /** The access to `apm/resource/app-tunnel/apps`: `refer`. */
-#define BIGIP_APM_RESOURCE_APP_TUNNEL_APPS_ACCESS "refer"
+#define BIGIP_APM_RESOURCE_APP_TUNNEL_APP_ACCESS "refer"
 /** True, and the object, if the observation has the kind `apm/resource/app-tunnel/apps`. */
-static inline bool
-bigip_apm_resource_app_tunnel_apps_of(const bigip_observation *observation,
-                                      bigip_apm_resource_app_tunnel_apps *object) {
+static inline bool bigip_apm_resource_app_tunnel_app_of(const bigip_observation *observation,
+                                                        bigip_apm_resource_app_tunnel_app *object) {
     return bigip_model_of(observation, "apm/resource/app-tunnel/apps", &object->observation);
 }
 
@@ -11630,15 +11627,15 @@ static inline bigip_got bigip_apm_resource_client_traffic_classifier_get_entries
 // apm/resource/client-traffic-classifier/entries
 
 /** The kind `apm/resource/client-traffic-classifier/entries`. */
-#define BIGIP_APM_RESOURCE_CLIENT_TRAFFIC_CLASSIFIER_ENTRIES_KIND                                  \
+#define BIGIP_APM_RESOURCE_CLIENT_TRAFFIC_CLASSIFIER_ENTRY_KIND                                    \
     "apm/resource/client-traffic-classifier/entries"
 /** The access to `apm/resource/client-traffic-classifier/entries`: `refer`. */
-#define BIGIP_APM_RESOURCE_CLIENT_TRAFFIC_CLASSIFIER_ENTRIES_ACCESS "refer"
+#define BIGIP_APM_RESOURCE_CLIENT_TRAFFIC_CLASSIFIER_ENTRY_ACCESS "refer"
 /** True, and the object, if the observation has the kind
  * `apm/resource/client-traffic-classifier/entries`. */
-static inline bool bigip_apm_resource_client_traffic_classifier_entries_of(
+static inline bool bigip_apm_resource_client_traffic_classifier_entry_of(
     const bigip_observation *observation,
-    bigip_apm_resource_client_traffic_classifier_entries *object) {
+    bigip_apm_resource_client_traffic_classifier_entry *object) {
     return bigip_model_of(observation, "apm/resource/client-traffic-classifier/entries",
                           &object->observation);
 }
@@ -12294,13 +12291,13 @@ bigip_apm_resource_portal_access_get_items(bigip_apm_resource_portal_access obje
 // apm/resource/portal-access/items
 
 /** The kind `apm/resource/portal-access/items`. */
-#define BIGIP_APM_RESOURCE_PORTAL_ACCESS_ITEMS_KIND "apm/resource/portal-access/items"
+#define BIGIP_APM_RESOURCE_PORTAL_ACCESS_ITEM_KIND "apm/resource/portal-access/items"
 /** The access to `apm/resource/portal-access/items`: `refer`. */
-#define BIGIP_APM_RESOURCE_PORTAL_ACCESS_ITEMS_ACCESS "refer"
+#define BIGIP_APM_RESOURCE_PORTAL_ACCESS_ITEM_ACCESS "refer"
 /** True, and the object, if the observation has the kind `apm/resource/portal-access/items`. */
 static inline bool
-bigip_apm_resource_portal_access_items_of(const bigip_observation *observation,
-                                          bigip_apm_resource_portal_access_items *object) {
+bigip_apm_resource_portal_access_item_of(const bigip_observation *observation,
+                                         bigip_apm_resource_portal_access_item *object) {
     return bigip_model_of(observation, "apm/resource/portal-access/items", &object->observation);
 }
 
@@ -12901,12 +12898,12 @@ static inline bigip_got bigip_apm_resource_sandbox_get_files(bigip_apm_resource_
 // apm/resource/sandbox/files
 
 /** The kind `apm/resource/sandbox/files`. */
-#define BIGIP_APM_RESOURCE_SANDBOX_FILES_KIND "apm/resource/sandbox/files"
+#define BIGIP_APM_RESOURCE_SANDBOX_FILE_KIND "apm/resource/sandbox/files"
 /** The access to `apm/resource/sandbox/files`: `refer`. */
-#define BIGIP_APM_RESOURCE_SANDBOX_FILES_ACCESS "refer"
+#define BIGIP_APM_RESOURCE_SANDBOX_FILE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `apm/resource/sandbox/files`. */
-static inline bool bigip_apm_resource_sandbox_files_of(const bigip_observation *observation,
-                                                       bigip_apm_resource_sandbox_files *object) {
+static inline bool bigip_apm_resource_sandbox_file_of(const bigip_observation *observation,
+                                                      bigip_apm_resource_sandbox_file *object) {
     return bigip_model_of(observation, "apm/resource/sandbox/files", &object->observation);
 }
 
@@ -13258,15 +13255,15 @@ bigip_apm_saml_attribute_consuming_service_of(const bigip_observation *observati
 // apm/saml/attribute-consuming-service/attributes
 
 /** The kind `apm/saml/attribute-consuming-service/attributes`. */
-#define BIGIP_APM_SAML_ATTRIBUTE_CONSUMING_SERVICE_ATTRIBUTES_KIND                                 \
+#define BIGIP_APM_SAML_ATTRIBUTE_CONSUMING_SERVICE_ATTRIBUTE_KIND                                  \
     "apm/saml/attribute-consuming-service/attributes"
 /** The access to `apm/saml/attribute-consuming-service/attributes`: `refer`. */
-#define BIGIP_APM_SAML_ATTRIBUTE_CONSUMING_SERVICE_ATTRIBUTES_ACCESS "refer"
+#define BIGIP_APM_SAML_ATTRIBUTE_CONSUMING_SERVICE_ATTRIBUTE_ACCESS "refer"
 /** True, and the object, if the observation has the kind
  * `apm/saml/attribute-consuming-service/attributes`. */
-static inline bool bigip_apm_saml_attribute_consuming_service_attributes_of(
+static inline bool bigip_apm_saml_attribute_consuming_service_attribute_of(
     const bigip_observation *observation,
-    bigip_apm_saml_attribute_consuming_service_attributes *object) {
+    bigip_apm_saml_attribute_consuming_service_attribute *object) {
     return bigip_model_of(observation, "apm/saml/attribute-consuming-service/attributes",
                           &object->observation);
 }
@@ -13519,12 +13516,12 @@ static inline bigip_got bigip_apm_sso_form_basedv2_get_forms(bigip_apm_sso_form_
 // apm/sso/form-basedv2/forms
 
 /** The kind `apm/sso/form-basedv2/forms`. */
-#define BIGIP_APM_SSO_FORM_BASEDV2_FORMS_KIND "apm/sso/form-basedv2/forms"
+#define BIGIP_APM_SSO_FORM_BASEDV2_FORM_KIND "apm/sso/form-basedv2/forms"
 /** The access to `apm/sso/form-basedv2/forms`: `refer`. */
-#define BIGIP_APM_SSO_FORM_BASEDV2_FORMS_ACCESS "refer"
+#define BIGIP_APM_SSO_FORM_BASEDV2_FORM_ACCESS "refer"
 /** True, and the object, if the observation has the kind `apm/sso/form-basedv2/forms`. */
-static inline bool bigip_apm_sso_form_basedv2_forms_of(const bigip_observation *observation,
-                                                       bigip_apm_sso_form_basedv2_forms *object) {
+static inline bool bigip_apm_sso_form_basedv2_form_of(const bigip_observation *observation,
+                                                      bigip_apm_sso_form_basedv2_form *object) {
     return bigip_model_of(observation, "apm/sso/form-basedv2/forms", &object->observation);
 }
 
@@ -13797,15 +13794,15 @@ bigip_apm_sso_oauth_bearer_get_tm_partition(bigip_apm_sso_oauth_bearer object, c
 // apm/sso/oauth-bearer/jwt-access-token-claims
 
 /** The kind `apm/sso/oauth-bearer/jwt-access-token-claims`. */
-#define BIGIP_APM_SSO_OAUTH_BEARER_JWT_ACCESS_TOKEN_CLAIMS_KIND                                    \
+#define BIGIP_APM_SSO_OAUTH_BEARER_JWT_ACCESS_TOKEN_CLAIM_KIND                                     \
     "apm/sso/oauth-bearer/jwt-access-token-claims"
 /** The access to `apm/sso/oauth-bearer/jwt-access-token-claims`: `refer`. */
-#define BIGIP_APM_SSO_OAUTH_BEARER_JWT_ACCESS_TOKEN_CLAIMS_ACCESS "refer"
+#define BIGIP_APM_SSO_OAUTH_BEARER_JWT_ACCESS_TOKEN_CLAIM_ACCESS "refer"
 /** True, and the object, if the observation has the kind
  * `apm/sso/oauth-bearer/jwt-access-token-claims`. */
-static inline bool bigip_apm_sso_oauth_bearer_jwt_access_token_claims_of(
+static inline bool bigip_apm_sso_oauth_bearer_jwt_access_token_claim_of(
     const bigip_observation *observation,
-    bigip_apm_sso_oauth_bearer_jwt_access_token_claims *object) {
+    bigip_apm_sso_oauth_bearer_jwt_access_token_claim *object) {
     return bigip_model_of(observation, "apm/sso/oauth-bearer/jwt-access-token-claims",
                           &object->observation);
 }
@@ -14033,14 +14030,14 @@ static inline bool bigip_apm_sso_saml_sp_automation_of(const bigip_observation *
 // apm/sso/saml-sp-automation/metadata-urls
 
 /** The kind `apm/sso/saml-sp-automation/metadata-urls`. */
-#define BIGIP_APM_SSO_SAML_SP_AUTOMATION_METADATA_URLS_KIND                                        \
+#define BIGIP_APM_SSO_SAML_SP_AUTOMATION_METADATA_URL_KIND                                         \
     "apm/sso/saml-sp-automation/metadata-urls"
 /** The access to `apm/sso/saml-sp-automation/metadata-urls`: `refer`. */
-#define BIGIP_APM_SSO_SAML_SP_AUTOMATION_METADATA_URLS_ACCESS "refer"
+#define BIGIP_APM_SSO_SAML_SP_AUTOMATION_METADATA_URL_ACCESS "refer"
 /** True, and the object, if the observation has the kind
  * `apm/sso/saml-sp-automation/metadata-urls`. */
-static inline bool bigip_apm_sso_saml_sp_automation_metadata_urls_of(
-    const bigip_observation *observation, bigip_apm_sso_saml_sp_automation_metadata_urls *object) {
+static inline bool bigip_apm_sso_saml_sp_automation_metadata_url_of(
+    const bigip_observation *observation, bigip_apm_sso_saml_sp_automation_metadata_url *object) {
     return bigip_model_of(observation, "apm/sso/saml-sp-automation/metadata-urls",
                           &object->observation);
 }

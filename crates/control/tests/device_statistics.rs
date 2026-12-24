@@ -387,3 +387,49 @@ fn an_answered_tmctl_error_stops_fallback_and_the_rest_login_cannot_be_relabelle
     assert_eq!(error.problem().code, "bigip.adaptor.drivers");
     assert_eq!(shell.requests.lock().unwrap().as_slice(), [ROLE, BASH]);
 }
+
+struct Lab;
+
+impl HttpExchange for Lab {
+    fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        const LOG: &str = "/mgmt/tm/sys/log/ltm/stats?options=range,2026-12-24T15:00:05Z";
+        assert_eq!(request.method, "GET");
+        let body = match request.path.as_str() {
+            "/mgmt/tm/sys/version" => json!({"entries": {"v": {"nestedStats": {"entries": {
+                "Version": {"description": "21.1.0.4"}, "Build": {"description": "0.0.5"}
+            }}}}}),
+            "/mgmt/tm/cm/device" => json!({"items": [{"selfDevice": true, "machineId": "lab"}]}),
+            LOG => {
+                json!({"kind": "tm:sys:log:logstats", "apiRawValues": {"apiAnonymous": "record\n"}})
+            }
+            path => panic!("unexpected fixture path {path}"),
+        };
+        Ok(HttpReply {
+            status: 200,
+            headers: vec![],
+            body: serde_json::to_vec(&body).unwrap(),
+        })
+    }
+}
+
+#[test]
+fn an_open_device_gives_samples_and_the_log_with_its_rest_login() {
+    let since = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_798_124_405);
+    let call = Call::new();
+    let rest = RestDriver::new(Connection::exchange(Arc::new(Lab)));
+    let adaptor = Adaptor::open([("east", rest)], Providers::in_memory()).unwrap();
+    let device = adaptor.device("east").unwrap();
+    let samples = device.samples(&call).unwrap();
+    assert_eq!(samples.ltm_log(&call, since).unwrap(), "record\n");
+
+    let source = Arc::new(bigip_adaptor::codec::rest::RestCodec::new(Lab));
+    let entry = bigip_control::blocking::Entry::Driver(source);
+    adaptor.add_source("east", entry, bigip_control::blocking::Place::Any);
+    device.samples(&call).unwrap();
+
+    let ssh = TmshDriver::new(Connection::tmsh(Arc::new(Tmsh(AtomicUsize::new(0)))));
+    let adaptor = Adaptor::open([("west", ssh)], Providers::in_memory()).unwrap();
+    let error = adaptor.device("west").unwrap().samples(&call).unwrap_err();
+    assert_eq!(error.problem().code, "bigip.connection.carrier");
+    assert_eq!(error.problem().native.device.as_deref(), Some("west"));
+}

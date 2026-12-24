@@ -70,23 +70,23 @@
             users {users structure 1 clear_users {} {}}
         }
     }
-    AntiFraudProfileRules {
+    AntiFraudProfileRule {
         kind security/anti-fraud/profile/rules access refer
         fields {
         }
     }
-    AntiFraudProfileUrls {
+    AntiFraudProfileUrl {
         kind security/anti-fraud/profile/urls access refer
         fields {
         }
     }
-    AntiFraudProfileUsers {
+    AntiFraudProfileUser {
         kind security/anti-fraud/profile/users access read
         fields {
             modes {modes structure 1 clear_modes {} {}}
         }
     }
-    AntiFraudProfileUsersModes {
+    AntiFraudProfileUserMode {
         kind security/anti-fraud/profile/users/modes access read
         fields {
             duration {duration integer 1 clear_duration {} {}}
@@ -180,7 +180,7 @@
         fields {
         }
     }
-    BotDefenseClassTemplates {
+    BotDefenseClassTemplate {
         kind security/bot-defense/class/templates access refer
         fields {
         }
@@ -190,7 +190,7 @@
         fields {
         }
     }
-    BotDefenseMicroServiceClasses {
+    BotDefenseMicroServiceClass {
         kind security/bot-defense/micro-service/classes access refer
         fields {
         }
@@ -200,57 +200,57 @@
         fields {
         }
     }
-    BotDefenseProfileAnomalyCategoryOverrides {
+    BotDefenseProfileAnomalyCategoryOverride {
         kind security/bot-defense/profile/anomaly-category-overrides access refer
         fields {
         }
     }
-    BotDefenseProfileAnomalyOverrides {
+    BotDefenseProfileAnomalyOverride {
         kind security/bot-defense/profile/anomaly-overrides access refer
         fields {
         }
     }
-    BotDefenseProfileClassOverrides {
+    BotDefenseProfileClassOverride {
         kind security/bot-defense/profile/class-overrides access refer
         fields {
         }
     }
-    BotDefenseProfileExternalDomains {
+    BotDefenseProfileExternalDomain {
         kind security/bot-defense/profile/external-domains access refer
         fields {
         }
     }
-    BotDefenseProfileMicroServices {
+    BotDefenseProfileMicroService {
         kind security/bot-defense/profile/micro-services access refer
         fields {
         }
     }
-    BotDefenseProfileMicroServicesClassOverrides {
+    BotDefenseProfileMicroServiceClassOverride {
         kind security/bot-defense/profile/micro-services/class-overrides access refer
         fields {
         }
     }
-    BotDefenseProfileMicroServicesUrls {
+    BotDefenseProfileMicroServiceUrl {
         kind security/bot-defense/profile/micro-services/urls access refer
         fields {
         }
     }
-    BotDefenseProfileSignatureCategoryOverrides {
+    BotDefenseProfileSignatureCategoryOverride {
         kind security/bot-defense/profile/signature-category-overrides access refer
         fields {
         }
     }
-    BotDefenseProfileSignatureOverrides {
+    BotDefenseProfileSignatureOverride {
         kind security/bot-defense/profile/signature-overrides access refer
         fields {
         }
     }
-    BotDefenseProfileSiteDomains {
+    BotDefenseProfileSiteDomain {
         kind security/bot-defense/profile/site-domains access refer
         fields {
         }
     }
-    BotDefenseProfileStagedSignatures {
+    BotDefenseProfileStagedSignature {
         kind security/bot-defense/profile/staged-signatures access refer
         fields {
         }
@@ -285,7 +285,7 @@
         fields {
         }
     }
-    CloudServicesApplicationParameters {
+    CloudServicesApplicationParameter {
         kind security/cloud-services/application/parameters access refer
         fields {
         }
@@ -579,7 +579,7 @@
             url_patterns {url-patterns text 1 clear_url_patterns {} {}}
         }
     }
-    DosProfileCustomSignatures {
+    DosProfileCustomSignature {
         kind security/dos/profile/custom-signatures access refer
         fields {
         }
@@ -776,14 +776,14 @@
     FirewallPolicy {
         kind security/firewall/policy access manage
         fields {
-            rules {rules parts 1 clear_rules ::bigip::model::security::FirewallPolicyRules ::bigip::model::security::FirewallPolicyRulesEdit}
+            rules {rules parts 1 clear_rules ::bigip::model::security::FirewallPolicyRule ::bigip::model::security::FirewallPolicyRuleEdit}
             app_service {app-service text 1 clear_app_service {} {}}
             copy_from {copy-from text 1 clear_copy_from {} {}}
             description {description text 1 clear_description {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
         }
     }
-    FirewallPolicyRules {
+    FirewallPolicyRule {
         kind security/firewall/policy/rules access manage
         fields {
             source_address_lists {source-address-lists links 1 clear_source_address_lists {} {}}
@@ -830,7 +830,7 @@
             rules {rules structure 1 clear_rules {} {}}
         }
     }
-    FirewallRuleListRules {
+    FirewallRuleListRule {
         kind security/firewall/rule-list/rules access read
         fields {
             action {action text 1 clear_action {} {}}
@@ -911,7 +911,7 @@
         fields {
         }
     }
-    FlowspecRouteInjectorProfileRules {
+    FlowspecRouteInjectorProfileRule {
         kind security/flowspec-route-injector/profile/rules access refer
         fields {
         }
@@ -1059,7 +1059,7 @@
         fields {
         }
     }
-    LogProfileAntifraudEvents {
+    LogProfileAntifraudEvent {
         kind security/log/profile/antifraud/events access refer
         fields {
         }
@@ -1165,7 +1165,7 @@
             rules {rules structure 1 clear_rules {} {}}
         }
     }
-    NatPolicyRules {
+    NatPolicyRule {
         kind security/nat/policy/rules access read
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
@@ -1205,7 +1205,7 @@
         fields {
         }
     }
-    PacketFilterPolicyRules {
+    PacketFilterPolicyRule {
         kind security/packet-filter/policy/rules access refer
         fields {
         }
@@ -1415,7 +1415,7 @@
         fields {
         }
     }
-    ScrubberProfileScrubberCategories {
+    ScrubberProfileScrubberCategory {
         kind security/scrubber/profile/scrubber-categories access refer
         fields {
         }
@@ -1477,7 +1477,7 @@
             app_service {app-service text 1 clear_app_service {} {}}
         }
     }
-    SshProfileRules {
+    SshProfileRule {
         kind security/ssh/profile/rules access read
         fields {
             app_service {app-service text 1 clear_app_service {} {}}

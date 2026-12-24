@@ -916,6 +916,10 @@ impl Transactions for Watched {
         self.inner.holds(call, key, token)
     }
 
+    fn holder(&self, call: &Call, key: &ObjectRef) -> Result<Option<crate::lock::Holder>, Problem> {
+        self.inner.holder(call, key)
+    }
+
     fn release_steps(&self, held: &[(ObjectRef, String)]) -> Result<Vec<Step>, Problem> {
         self.inner.release_steps(held)
     }

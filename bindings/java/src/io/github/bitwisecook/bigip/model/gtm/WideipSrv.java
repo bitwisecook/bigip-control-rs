@@ -242,7 +242,7 @@ public final class WideipSrv extends TypedObject {
      *
      * @return each part by its name, in order
      */
-    public Map<String, WideipSrvPools> pools() {
-        return readParts(WideipSrvPools.KIND, WideipSrvPools::new);
+    public Map<String, WideipSrvPool> pools() {
+        return readParts(WideipSrvPool.KIND, WideipSrvPool::new);
     }
 }

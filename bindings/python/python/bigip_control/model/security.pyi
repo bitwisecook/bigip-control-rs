@@ -178,19 +178,19 @@ class AntiFraudProfile(Object):
     def users(self) -> str | None:
         """users."""
 
-class AntiFraudProfileRules(Object):
+class AntiFraudProfileRule(Object):
     """security/anti-fraud/profile/rules.
 
     Kind ``security/anti-fraud/profile/rules``. Access: refer.
     """
 
-class AntiFraudProfileUrls(Object):
+class AntiFraudProfileUrl(Object):
     """security/anti-fraud/profile/urls.
 
     Kind ``security/anti-fraud/profile/urls``. Access: refer.
     """
 
-class AntiFraudProfileUsers(Object):
+class AntiFraudProfileUser(Object):
     """security/anti-fraud/profile/users.
 
     Kind ``security/anti-fraud/profile/users``. Access: read.
@@ -200,7 +200,7 @@ class AntiFraudProfileUsers(Object):
     def modes(self) -> str | None:
         """modes."""
 
-class AntiFraudProfileUsersModes(Object):
+class AntiFraudProfileUserMode(Object):
     """security/anti-fraud/profile/users/modes.
 
     Kind ``security/anti-fraud/profile/users/modes``. Access: read.
@@ -390,7 +390,7 @@ class BotDefenseClass(Object):
     Kind ``security/bot-defense/class``. Access: refer.
     """
 
-class BotDefenseClassTemplates(Object):
+class BotDefenseClassTemplate(Object):
     """security/bot-defense/class/templates.
 
     Kind ``security/bot-defense/class/templates``. Access: refer.
@@ -402,7 +402,7 @@ class BotDefenseMicroService(Object):
     Kind ``security/bot-defense/micro-service``. Access: refer.
     """
 
-class BotDefenseMicroServiceClasses(Object):
+class BotDefenseMicroServiceClass(Object):
     """security/bot-defense/micro-service/classes.
 
     Kind ``security/bot-defense/micro-service/classes``. Access: refer.
@@ -414,67 +414,67 @@ class BotDefenseProfile(Object):
     Kind ``security/bot-defense/profile``. Access: refer.
     """
 
-class BotDefenseProfileAnomalyCategoryOverrides(Object):
+class BotDefenseProfileAnomalyCategoryOverride(Object):
     """security/bot-defense/profile/anomaly-category-overrides.
 
     Kind ``security/bot-defense/profile/anomaly-category-overrides``. Access: refer.
     """
 
-class BotDefenseProfileAnomalyOverrides(Object):
+class BotDefenseProfileAnomalyOverride(Object):
     """security/bot-defense/profile/anomaly-overrides.
 
     Kind ``security/bot-defense/profile/anomaly-overrides``. Access: refer.
     """
 
-class BotDefenseProfileClassOverrides(Object):
+class BotDefenseProfileClassOverride(Object):
     """security/bot-defense/profile/class-overrides.
 
     Kind ``security/bot-defense/profile/class-overrides``. Access: refer.
     """
 
-class BotDefenseProfileExternalDomains(Object):
+class BotDefenseProfileExternalDomain(Object):
     """security/bot-defense/profile/external-domains.
 
     Kind ``security/bot-defense/profile/external-domains``. Access: refer.
     """
 
-class BotDefenseProfileMicroServices(Object):
+class BotDefenseProfileMicroService(Object):
     """security/bot-defense/profile/micro-services.
 
     Kind ``security/bot-defense/profile/micro-services``. Access: refer.
     """
 
-class BotDefenseProfileMicroServicesClassOverrides(Object):
+class BotDefenseProfileMicroServiceClassOverride(Object):
     """security/bot-defense/profile/micro-services/class-overrides.
 
     Kind ``security/bot-defense/profile/micro-services/class-overrides``. Access: refer.
     """
 
-class BotDefenseProfileMicroServicesUrls(Object):
+class BotDefenseProfileMicroServiceUrl(Object):
     """security/bot-defense/profile/micro-services/urls.
 
     Kind ``security/bot-defense/profile/micro-services/urls``. Access: refer.
     """
 
-class BotDefenseProfileSignatureCategoryOverrides(Object):
+class BotDefenseProfileSignatureCategoryOverride(Object):
     """security/bot-defense/profile/signature-category-overrides.
 
     Kind ``security/bot-defense/profile/signature-category-overrides``. Access: refer.
     """
 
-class BotDefenseProfileSignatureOverrides(Object):
+class BotDefenseProfileSignatureOverride(Object):
     """security/bot-defense/profile/signature-overrides.
 
     Kind ``security/bot-defense/profile/signature-overrides``. Access: refer.
     """
 
-class BotDefenseProfileSiteDomains(Object):
+class BotDefenseProfileSiteDomain(Object):
     """security/bot-defense/profile/site-domains.
 
     Kind ``security/bot-defense/profile/site-domains``. Access: refer.
     """
 
-class BotDefenseProfileStagedSignatures(Object):
+class BotDefenseProfileStagedSignature(Object):
     """security/bot-defense/profile/staged-signatures.
 
     Kind ``security/bot-defense/profile/staged-signatures``. Access: refer.
@@ -516,7 +516,7 @@ class CloudServicesApplicationStats(Object):
     Kind ``security/cloud-services/application-stats``. Access: refer.
     """
 
-class CloudServicesApplicationParameters(Object):
+class CloudServicesApplicationParameter(Object):
     """security/cloud-services/application/parameters.
 
     Kind ``security/cloud-services/application/parameters``. Access: refer.
@@ -1051,7 +1051,7 @@ class DosProfileApplication(Object):
     def url_patterns(self) -> str | None:
         """url-patterns."""
 
-class DosProfileCustomSignatures(Object):
+class DosProfileCustomSignature(Object):
     """security/dos/profile/custom-signatures.
 
     Kind ``security/dos/profile/custom-signatures``. Access: refer.
@@ -1415,7 +1415,7 @@ class FirewallPolicy(Object):
     """
 
     @property
-    def rules(self) -> Mapping[str, FirewallPolicyRules]:
+    def rules(self) -> Mapping[str, FirewallPolicyRule]:
         """Rules."""
     @property
     def app_service(self) -> str | None:
@@ -1437,7 +1437,7 @@ class FirewallPolicyEdit(Edit):
     """
 
     @property
-    def rules(self) -> PartsEdit[FirewallPolicyRulesEdit]:
+    def rules(self) -> PartsEdit[FirewallPolicyRuleEdit]:
         """Rules."""
     @property
     def app_service(self) -> str | None:
@@ -1464,21 +1464,21 @@ class FirewallPolicyEdit(Edit):
     def tm_partition(self, value: str) -> None: ...
     def clear_tm_partition(self) -> None: ...
 
-class FirewallPolicyRulesLinks(ObjectLinks):
+class FirewallPolicyRuleLinks(ObjectLinks):
     """The state of each link of a ``security/firewall/policy/rules``."""
 
     @property
     def source_address_lists(self) -> tuple[Link[FirewallAddressList], ...]:
         """Source address lists."""
 
-class FirewallPolicyRules(Object):
+class FirewallPolicyRule(Object):
     """security/firewall/policy/rules.
 
     Kind ``security/firewall/policy/rules``. Access: manage.
     """
 
     @property
-    def links(self) -> FirewallPolicyRulesLinks:
+    def links(self) -> FirewallPolicyRuleLinks:
         """Each link of the object with its state."""
     @property
     def source_address_lists(self) -> Links[FirewallAddressList]:
@@ -1525,9 +1525,9 @@ class FirewallPolicyRules(Object):
     @property
     def virtual_server(self) -> str | None:
         """virtual-server."""
-    def _edit(self) -> FirewallPolicyRulesEdit: ...
+    def _edit(self) -> FirewallPolicyRuleEdit: ...
 
-class FirewallPolicyRulesEdit(Edit):
+class FirewallPolicyRuleEdit(Edit):
     """The changes to one ``security/firewall/policy/rules`` in a transaction. Assign a property to set the
     field, and call its ``clear_`` method to give it its default.
     """
@@ -1682,7 +1682,7 @@ class FirewallRuleList(Object):
     def rules(self) -> str | None:
         """rules."""
 
-class FirewallRuleListRules(Object):
+class FirewallRuleListRule(Object):
     """security/firewall/rule-list/rules.
 
     Kind ``security/firewall/rule-list/rules``. Access: read.
@@ -1840,7 +1840,7 @@ class FlowspecRouteInjectorProfileNeighbor(Object):
     Kind ``security/flowspec-route-injector/profile/neighbor``. Access: refer.
     """
 
-class FlowspecRouteInjectorProfileRules(Object):
+class FlowspecRouteInjectorProfileRule(Object):
     """security/flowspec-route-injector/profile/rules.
 
     Kind ``security/flowspec-route-injector/profile/rules``. Access: refer.
@@ -2116,7 +2116,7 @@ class LogProfileAntifraud(Object):
     Kind ``security/log/profile/antifraud``. Access: refer.
     """
 
-class LogProfileAntifraudEvents(Object):
+class LogProfileAntifraudEvent(Object):
     """security/log/profile/antifraud/events.
 
     Kind ``security/log/profile/antifraud/events``. Access: refer.
@@ -2318,7 +2318,7 @@ class NatPolicy(Object):
     def rules(self) -> str | None:
         """rules."""
 
-class NatPolicyRules(Object):
+class NatPolicyRule(Object):
     """security/nat/policy/rules.
 
     Kind ``security/nat/policy/rules``. Access: read.
@@ -2414,7 +2414,7 @@ class PacketFilterPolicy(Object):
     Kind ``security/packet-filter/policy``. Access: refer.
     """
 
-class PacketFilterPolicyRules(Object):
+class PacketFilterPolicyRule(Object):
     """security/packet-filter/policy/rules.
 
     Kind ``security/packet-filter/policy/rules``. Access: refer.
@@ -2666,7 +2666,7 @@ class ScrubberProfile(Object):
     Kind ``security/scrubber/profile``. Access: refer.
     """
 
-class ScrubberProfileScrubberCategories(Object):
+class ScrubberProfileScrubberCategory(Object):
     """security/scrubber/profile/scrubber-categories.
 
     Kind ``security/scrubber/profile/scrubber-categories``. Access: refer.
@@ -2755,7 +2755,7 @@ class SshProfileAuthInfo(Object):
     def app_service(self) -> str | None:
         """app-service."""
 
-class SshProfileRules(Object):
+class SshProfileRule(Object):
     """security/ssh/profile/rules.
 
     Kind ``security/ssh/profile/rules``. Access: read.
@@ -2803,10 +2803,10 @@ __all__ = [
     "AnalyticsSettings",
     "AntiFraudEngineUpdate",
     "AntiFraudProfile",
-    "AntiFraudProfileRules",
-    "AntiFraudProfileUrls",
-    "AntiFraudProfileUsers",
-    "AntiFraudProfileUsersModes",
+    "AntiFraudProfileRule",
+    "AntiFraudProfileUrl",
+    "AntiFraudProfileUser",
+    "AntiFraudProfileUserMode",
     "AntiFraudSignaturesUpdate",
     "BlacklistPublisherAllBlacklistPublisher",
     "BlacklistPublisherBlacklistPublisherStats",
@@ -2819,27 +2819,27 @@ __all__ = [
     "BotDefenseAnomalyCategory",
     "BotDefenseAsmProfile",
     "BotDefenseClass",
-    "BotDefenseClassTemplates",
+    "BotDefenseClassTemplate",
     "BotDefenseMicroService",
-    "BotDefenseMicroServiceClasses",
+    "BotDefenseMicroServiceClass",
     "BotDefenseProfile",
-    "BotDefenseProfileAnomalyCategoryOverrides",
-    "BotDefenseProfileAnomalyOverrides",
-    "BotDefenseProfileClassOverrides",
-    "BotDefenseProfileExternalDomains",
-    "BotDefenseProfileMicroServices",
-    "BotDefenseProfileMicroServicesClassOverrides",
-    "BotDefenseProfileMicroServicesUrls",
-    "BotDefenseProfileSignatureCategoryOverrides",
-    "BotDefenseProfileSignatureOverrides",
-    "BotDefenseProfileSiteDomains",
-    "BotDefenseProfileStagedSignatures",
+    "BotDefenseProfileAnomalyCategoryOverride",
+    "BotDefenseProfileAnomalyOverride",
+    "BotDefenseProfileClassOverride",
+    "BotDefenseProfileExternalDomain",
+    "BotDefenseProfileMicroService",
+    "BotDefenseProfileMicroServiceClassOverride",
+    "BotDefenseProfileMicroServiceUrl",
+    "BotDefenseProfileSignatureCategoryOverride",
+    "BotDefenseProfileSignatureOverride",
+    "BotDefenseProfileSiteDomain",
+    "BotDefenseProfileStagedSignature",
     "BotDefenseProfileWhitelist",
     "BotDefenseSignature",
     "BotDefenseSignatureCategory",
     "BotDefenseTemplate",
     "CloudServicesApplication",
-    "CloudServicesApplicationParameters",
+    "CloudServicesApplicationParameter",
     "CloudServicesApplicationStats",
     "CloudServicesAsmCloudServices",
     "CloudServicesCmd",
@@ -2880,7 +2880,7 @@ __all__ = [
     "DosNetworkWhitelist",
     "DosProfile",
     "DosProfileApplication",
-    "DosProfileCustomSignatures",
+    "DosProfileCustomSignature",
     "DosProfileDosNetwork",
     "DosProfileProtocolDns",
     "DosProfileProtocolSip",
@@ -2909,13 +2909,13 @@ __all__ = [
     "FirewallOnDemandRuleDeploy",
     "FirewallPolicy",
     "FirewallPolicyEdit",
-    "FirewallPolicyRules",
-    "FirewallPolicyRulesEdit",
-    "FirewallPolicyRulesLinks",
+    "FirewallPolicyRule",
+    "FirewallPolicyRuleEdit",
+    "FirewallPolicyRuleLinks",
     "FirewallPortList",
     "FirewallPortMisusePolicy",
     "FirewallRuleList",
-    "FirewallRuleListRules",
+    "FirewallRuleListRule",
     "FirewallRuleStat",
     "FirewallSchedule",
     "FirewallUserDomain",
@@ -2925,7 +2925,7 @@ __all__ = [
     "FlowspecRouteInjectorFlowspecAdvertisedRouteInfo",
     "FlowspecRouteInjectorProfile",
     "FlowspecRouteInjectorProfileNeighbor",
-    "FlowspecRouteInjectorProfileRules",
+    "FlowspecRouteInjectorProfileRule",
     "HttpFileType",
     "HttpMandatoryHeader",
     "HttpProfile",
@@ -2947,7 +2947,7 @@ __all__ = [
     "LogNetworkStorageField",
     "LogProfile",
     "LogProfileAntifraud",
-    "LogProfileAntifraudEvents",
+    "LogProfileAntifraudEvent",
     "LogProfileApplication",
     "LogProfileNetwork",
     "LogProfileProtocolDns",
@@ -2961,12 +2961,12 @@ __all__ = [
     "NatDestinationTranslation",
     "NatPbaDebug",
     "NatPolicy",
-    "NatPolicyRules",
+    "NatPolicyRule",
     "NatSourceTranslation",
     "NatSourceTranslationLinks",
     "PacketFilterDefaultRules",
     "PacketFilterPolicy",
-    "PacketFilterPolicyRules",
+    "PacketFilterPolicyRule",
     "PacketFilterRuleStat",
     "PresentationTmuiAttacks",
     "PresentationTmuiAutoDiscoveredProtectedObject",
@@ -3008,7 +3008,7 @@ __all__ = [
     "ScrubberDwblScrubberCategoryStats",
     "ScrubberDwblScrubberStat",
     "ScrubberProfile",
-    "ScrubberProfileScrubberCategories",
+    "ScrubberProfileScrubberCategory",
     "ScrubberProfileScrubberNetflowProtectedServer",
     "ScrubberProfileScrubberRtDomain",
     "ScrubberProfileScrubberRtDomainScrubberRdNetworkPrefix",
@@ -3020,7 +3020,7 @@ __all__ = [
     "SshCiphers",
     "SshProfile",
     "SshProfileAuthInfo",
-    "SshProfileRules",
+    "SshProfileRule",
     "SshSshpluginStats",
     "Zone",
 ]
