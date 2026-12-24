@@ -579,7 +579,7 @@ impl<X: HttpExchange> AsmCodec<X> {
                 Ok(tasks) => tasks["items"].as_array().into_iter().flatten().any(|t| {
                     t["fullPath"].as_str() == Some(copy) && !crate::codec::asm::is_final(t)
                 }),
-                Err(cause) if cause.class == Class::NotFound => false,
+                Err(cause) if bigip_driver_rest::is_absent(cause) => false,
                 Err(cause) => return in_doubt(cause.clone()),
             };
         if running {
@@ -659,7 +659,7 @@ impl<X: HttpExchange> AsmCodec<X> {
             .driver()
             .send(call, &request, crate::steps::WAF_COPY_DELETE.class)
         {
-            Err(problem) if problem.class != Class::NotFound => Err(problem),
+            Err(problem) if !bigip_driver_rest::is_absent(&problem) => Err(problem),
             _ => Ok(()),
         }
     }

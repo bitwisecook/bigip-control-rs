@@ -10,7 +10,7 @@ use std::collections::BTreeSet;
 
 use bigip_application::iapps_lx::{self as model, Block, BlockId, Lifecycle, State};
 use bigip_call::{Call, Class, Delivery, Native as NativeProblem, Problem, RetryClass};
-use bigip_driver_rest::is_no_kind;
+use bigip_driver_rest::{is_absent, is_no_kind};
 use bigip_object::{Input, ObjectRef};
 use bigip_planner::iapps_lx::{creation_name, observed_state, of_operation, update_inputs};
 use bigip_transport::{HttpExchange, HttpRequest};
@@ -102,7 +102,7 @@ impl<E: HttpExchange> RestCodec<E> {
                 }
                 Ok(Some((block, reply)))
             }
-            Err(problem) if problem.class == Class::NotFound && !is_no_kind(&problem) => Ok(None),
+            Err(problem) if is_absent(&problem) => Ok(None),
             Err(problem) => Err(safe_error(problem)),
         }
     }
