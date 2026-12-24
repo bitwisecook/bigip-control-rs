@@ -43,6 +43,11 @@ The steward recorded this on 2026-12-24, after `bigip-control-v3`. Chunk 10 star
 | A grouped retry and a grouped revert from two hosts with separate journals | Lab, with 1 and 2b | A lab row on lab1 and lab2 |
 | The Declarative API with a role other than administrator, with traffic and with a restore, and the declared engine from both hosts | Lab, with 6 | Lab rows on lab1 |
 | A failed registration of a callback releases its context one time | 5, in the same thread | A test in each binding that registers one |
+| The activation of a registration key | 3b, with the lab | A guest activates a key live. It needs a key, and James's permission for a guest to reach the licence server, because the lab stays off the internet |
+| A boot into the installed volume and the way back | 3b, with the lab | A connection offers the reboot, with one writer for it, and the lab boots lab1 or lab2 into the new volume and back |
+| A second DO writer, a second iApps LX package, and a further build of BIG-IP | 3b for DO, 4b for the other two, with the lab | Each has a lab row. DO waits for lab3, or uses lab1 or lab2 from a snapshot. The further build needs an image, and the lab first looks for one that is there |
+| The fields of the 267 settings of a WAF policy | A new thread, 2c | Each setting has a field with its codec for REST, the WAF shell and the document, or a reviewed reason why it cannot have one. It lands in parts, by page of the GUI |
+| The creation of a traffic group and its HA order | 3b, with the lab | A preview, one send, a readback and a recovery in fixtures, and a lab row on lab1 and lab2 |
 | The acceptance suite again, on the next tag | Steward and 7b | It passes on published revisions |
 | Hosts and siblings on the next tag, because `bigip-control-v3` has WB-111 | 6 and 8b | Terraform, Ansible and f5q-rs use a tag that has batch thirty-six |
 | The [questions for the owner](docs/plan.md#questions-for-the-owner) | James | James answers them. They hold only the final sign-off |
@@ -53,13 +58,7 @@ These do not hold it:
 - G9: the exclusion of DNS stays an input of the program. The SDK cannot know each client or record that uses an address, so it does not derive the exclusion. 7b writes this limit in the guide.
 - A publication to registries, which comes much later.
 
-These are open in the plan. The steward proposed to James on 2026-12-24 to leave them out of this plan as stated limits. Until James answers, they stay open, and nobody works on them:
-
-- The activation of a registration key, because the lab guests stay off the internet.
-- A boot into the installed volume and the way back, because no connection offers the reboot.
-- A second DO writer that changes the device between the preview and the send, a second iApps LX package, and further builds of BIG-IP. The first has a fixture.
-- The fields of the 267 settings of a WAF policy that the SDK does not have.
-- The creation of a traffic group and its HA order.
+James decided on 2026-12-24 at 13:17 UTC that the five items at the end of the table stay in the plan.
 
 ## Lab configuration
 

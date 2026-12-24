@@ -1975,6 +1975,60 @@ mod sync_group {
         Ok(())
     }
 
+    /// A second host has a journal of its own, so it does not see the
+    /// reservation of the first. The exact revision of the group stops it.
+    #[test]
+    #[cfg_attr(
+        not(all(fixture_config_sync, fixture_deferred_switch)),
+        ignore = "needs the config sync push and the deferred group switch"
+    )]
+    fn a_second_host_with_its_own_journal_never_writes_over_a_group_stage() -> Result<(), Error> {
+        let directory = |host: &str| {
+            Directory(
+                std::env::temp_dir().join(format!("bigip-two-hosts-{host}-{}", std::process::id())),
+            )
+        };
+        let (first, second) = (directory("first"), directory("second"));
+        let (estate, ha, peer, dns) = lab(&first.0)?;
+        let other = connect(&second.0, &ha, &peer, &dns)?;
+        // Without a DNS switch: the lock of its wide IP would stop the second host.
+        let estate = Estate::new(estate.adaptor().clone(), vec![]);
+        let other = Estate::new(other.adaptor().clone(), vec![]);
+        let call = Call::new();
+        let begin = |estate: &Estate, name: &str, ratio: i64| {
+            let mut tx = estate.transaction(name, &stage());
+            tx.policy(ReleasePolicy::Retry).sync_group(
+                "east-a",
+                audit(),
+                Some(FLOATING.into()),
+                true,
+            )?;
+            set_ratio(&mut tx, ratio)?;
+            tx.prepare(&call)
+        };
+        let ours = begin(&estate, "ours", 6)?;
+        let theirs = begin(&other, "theirs", 22)?;
+
+        ha.writer.fault("PATCH", "/mgmt/tm/transaction/", false);
+        assert!(matches!(ours.commit(&call), Err(Error::InDoubt(_))));
+        assert_eq!((ratio(&ha.writer), ha.pushes.load(SeqCst)), (6, 1));
+
+        let sent = ha.writer.state().log.len();
+        let refused = theirs.commit(&call).unwrap_err();
+        assert_eq!(refused.problem().code, "bigip.preview.changed");
+        let late = begin(&other, "late", 22).map(|_| ()).unwrap_err();
+        assert_eq!(late.problem().code, "bigip.preview.changed");
+        assert_eq!(other.recover(&call)?, []);
+        let log = ha.writer.state().log[sent..].to_vec();
+        assert!(log.iter().all(|(method, _)| method == "GET"), "{log:?}");
+        assert_eq!((ratio(&ha.writer), ha.pushes.load(SeqCst)), (6, 1));
+
+        ha.converged.store(true, SeqCst);
+        assert_eq!(estate.recover(&call)?[0].state, EstateState::Committed);
+        assert_eq!((ratio(&ha.writer), ha.pushes.load(SeqCst)), (6, 1));
+        Ok(())
+    }
+
     struct OtherGroup(Arc<AtomicU32>);
 
     impl TmshCarrier for OtherGroup {
