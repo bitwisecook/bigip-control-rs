@@ -5,6 +5,10 @@
 
 package objects
 
+import (
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
+)
+
 // Cm is an object of the kind cm.
 //
 // cm.
@@ -86,8 +90,13 @@ func (CmCert) Kind() string { return KindCmCert }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o CmCert) Ref() Ref[CmCert] { return Ref[CmCert]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o CmCert) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [CmCert.AppService] with its state.
+func (o CmCert) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o CmCert) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // CachePath returns cache-path. cache-path.
 func (o CmCert) CachePath() (string, error) { return text(o.node, "cache-path") }
@@ -137,8 +146,13 @@ func (o CmCert) LastUpdateTime() (string, error) { return text(o.node, "last-upd
 // Mode returns mode. mode. Default: 0.
 func (o CmCert) Mode() (int64, error) { return integer(o.node, "mode") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o CmCert) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [CmCert.TmPartition] with its state.
+func (o CmCert) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o CmCert) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Revision returns revision. revision. Default: 0.
 func (o CmCert) Revision() (int64, error) { return integer(o.node, "revision") }
@@ -185,6 +199,84 @@ func (CmConfigSync) Kind() string { return KindCmConfigSync }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o CmConfigSync) Ref() Ref[CmConfigSync] { return Ref[CmConfigSync]{o.NativeKey()} }
 
+// CmDeviceChassisType is a word of the method ChassisType of [CmDevice]. A device of a later version
+// can give another word.
+type CmDeviceChassisType string
+
+// The words that the catalogue has.
+const (
+	CmDeviceChassisTypeIndividual CmDeviceChassisType = "individual"
+	CmDeviceChassisTypeViprion    CmDeviceChassisType = "viprion"
+)
+
+// Known is true for a word that the catalogue has.
+func (word CmDeviceChassisType) Known() bool {
+	switch word {
+	case CmDeviceChassisTypeIndividual, CmDeviceChassisTypeViprion:
+		return true
+	}
+	return false
+}
+
+// CmDeviceFailoverState is a word of the method FailoverState of [CmDevice]. A device of a later version
+// can give another word.
+type CmDeviceFailoverState string
+
+// The words that the catalogue has.
+const (
+	CmDeviceFailoverStateActive  CmDeviceFailoverState = "active"
+	CmDeviceFailoverStateStandby CmDeviceFailoverState = "standby"
+	CmDeviceFailoverStateUnknown CmDeviceFailoverState = "unknown"
+)
+
+// Known is true for a word that the catalogue has.
+func (word CmDeviceFailoverState) Known() bool {
+	switch word {
+	case CmDeviceFailoverStateActive, CmDeviceFailoverStateStandby, CmDeviceFailoverStateUnknown:
+		return true
+	}
+	return false
+}
+
+// CmDeviceSelfDevice is a word of the method SelfDevice of [CmDevice]. A device of a later version
+// can give another word.
+type CmDeviceSelfDevice string
+
+// The words that the catalogue has.
+const (
+	CmDeviceSelfDeviceTrue  CmDeviceSelfDevice = "true"
+	CmDeviceSelfDeviceFalse CmDeviceSelfDevice = "false"
+)
+
+// Known is true for a word that the catalogue has.
+func (word CmDeviceSelfDevice) Known() bool {
+	switch word {
+	case CmDeviceSelfDeviceTrue, CmDeviceSelfDeviceFalse:
+		return true
+	}
+	return false
+}
+
+// CmDeviceMgmtUnicastMode is a word of the method MgmtUnicastMode of [CmDevice]. A device of a later version
+// can give another word.
+type CmDeviceMgmtUnicastMode string
+
+// The words that the catalogue has.
+const (
+	CmDeviceMgmtUnicastModeBoth CmDeviceMgmtUnicastMode = "both"
+	CmDeviceMgmtUnicastModeIpv4 CmDeviceMgmtUnicastMode = "ipv4"
+	CmDeviceMgmtUnicastModeIpv6 CmDeviceMgmtUnicastMode = "ipv6"
+)
+
+// Known is true for a word that the catalogue has.
+func (word CmDeviceMgmtUnicastMode) Known() bool {
+	switch word {
+	case CmDeviceMgmtUnicastModeBoth, CmDeviceMgmtUnicastModeIpv4, CmDeviceMgmtUnicastModeIpv6:
+		return true
+	}
+	return false
+}
+
 // CmDevice is an object of the kind cm/device.
 //
 // cm/device.
@@ -206,8 +298,13 @@ func (o CmDevice) ActiveModules() ([]string, error) {
 	return list(o.node, "active-modules", asWord[string])
 }
 
-// AppService returns app-service. app-service.
-func (o CmDevice) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [CmDevice.AppService] with its state.
+func (o CmDevice) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o CmDevice) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // BaseMAC returns base-mac. base-mac.
 func (o CmDevice) BaseMAC() (string, error) { return text(o.node, "base-mac") }
@@ -225,13 +322,15 @@ func (o CmDevice) Cert() (CmCert, error) { return o.CertLink().Get() }
 func (o CmDevice) ChassisID() (string, error) { return text(o.node, "chassis-id") }
 
 // ChassisType returns chassis-type. chassis-type. Default: individual.
-func (o CmDevice) ChassisType() (string, error) { return text(o.node, "chassis-type") }
+func (o CmDevice) ChassisType() (CmDeviceChassisType, error) {
+	return word[CmDeviceChassisType](o.node, "chassis-type")
+}
 
 // Comment returns comment. comment.
 func (o CmDevice) Comment() (string, error) { return text(o.node, "comment") }
 
 // ConfigsyncIP returns configsync-ip. configsync-ip.
-func (o CmDevice) ConfigsyncIP() (string, error) { return text(o.node, "configsync-ip") }
+func (o CmDevice) ConfigsyncIP() (model.Address, error) { return address(o.node, "configsync-ip") }
 
 // Contact returns contact. contact.
 func (o CmDevice) Contact() (string, error) { return text(o.node, "contact") }
@@ -243,7 +342,9 @@ func (o CmDevice) Description() (string, error) { return text(o.node, "descripti
 func (o CmDevice) Edition() (string, error) { return text(o.node, "edition") }
 
 // FailoverState returns failover-state. failover-state. Default: unknown.
-func (o CmDevice) FailoverState() (string, error) { return text(o.node, "failover-state") }
+func (o CmDevice) FailoverState() (CmDeviceFailoverState, error) {
+	return word[CmDeviceFailoverState](o.node, "failover-state")
+}
 
 // HaCapacity returns ha-capacity. ha-capacity. Default: 0.
 func (o CmDevice) HaCapacity() (int64, error) { return integer(o.node, "ha-capacity") }
@@ -264,22 +365,24 @@ func (o CmDevice) Key() (CmKey, error) { return o.KeyLink().Get() }
 func (o CmDevice) Location() (string, error) { return text(o.node, "location") }
 
 // ManagementIP returns management-ip. management-ip.
-func (o CmDevice) ManagementIP() (string, error) { return text(o.node, "management-ip") }
+func (o CmDevice) ManagementIP() (model.Address, error) { return address(o.node, "management-ip") }
 
 // MarketingName returns marketing-name. marketing-name.
 func (o CmDevice) MarketingName() (string, error) { return text(o.node, "marketing-name") }
 
 // MirrorIP returns mirror-ip. mirror-ip.
-func (o CmDevice) MirrorIP() (string, error) { return text(o.node, "mirror-ip") }
+func (o CmDevice) MirrorIP() (model.Address, error) { return address(o.node, "mirror-ip") }
 
 // MirrorSecondaryIP returns mirror-secondary-ip. mirror-secondary-ip.
-func (o CmDevice) MirrorSecondaryIP() (string, error) { return text(o.node, "mirror-secondary-ip") }
+func (o CmDevice) MirrorSecondaryIP() (model.Address, error) {
+	return address(o.node, "mirror-secondary-ip")
+}
 
 // MulticastInterface returns multicast-interface. multicast-interface.
 func (o CmDevice) MulticastInterface() (string, error) { return text(o.node, "multicast-interface") }
 
 // MulticastIP returns multicast-ip. multicast-ip.
-func (o CmDevice) MulticastIP() (string, error) { return text(o.node, "multicast-ip") }
+func (o CmDevice) MulticastIP() (model.Address, error) { return address(o.node, "multicast-ip") }
 
 // MulticastPort returns multicast-port. multicast-port.
 func (o CmDevice) MulticastPort() (int64, error) { return integer(o.node, "multicast-port") }
@@ -289,8 +392,13 @@ func (o CmDevice) OptionalModules() ([]string, error) {
 	return list(o.node, "optional-modules", asWord[string])
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o CmDevice) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [CmDevice.TmPartition] with its state.
+func (o CmDevice) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o CmDevice) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // PlatformID returns platform-id. platform-id.
 func (o CmDevice) PlatformID() (string, error) { return text(o.node, "platform-id") }
@@ -299,7 +407,9 @@ func (o CmDevice) PlatformID() (string, error) { return text(o.node, "platform-i
 func (o CmDevice) Product() (string, error) { return text(o.node, "product") }
 
 // SelfDevice returns self-device. self-device. Default: false.
-func (o CmDevice) SelfDevice() (string, error) { return text(o.node, "self-device") }
+func (o CmDevice) SelfDevice() (CmDeviceSelfDevice, error) {
+	return word[CmDeviceSelfDevice](o.node, "self-device")
+}
 
 // TimeLimitedModules returns time-limited-modules. time-limited-modules.
 func (o CmDevice) TimeLimitedModules() ([]string, error) {
@@ -318,8 +428,29 @@ func (o CmDevice) Version() (string, error) { return text(o.node, "version") }
 // AlternateIP returns alternate-ip. alternate-ip.
 func (o CmDevice) AlternateIP() (string, error) { return text(o.node, "alternate-ip") }
 
-// MgmtUnicastMode returns mgmt-unicast-mode. mgmt-unicast-mode.
-func (o CmDevice) MgmtUnicastMode() (string, error) { return text(o.node, "mgmt-unicast-mode") }
+// MgmtUnicastMode returns mgmt-unicast-mode. mgmt-unicast-mode. Default: both.
+func (o CmDevice) MgmtUnicastMode() (CmDeviceMgmtUnicastMode, error) {
+	return word[CmDeviceMgmtUnicastMode](o.node, "mgmt-unicast-mode")
+}
+
+// CmDeviceGroupType is a word of the method Type of [CmDeviceGroup]. A device of a later version
+// can give another word.
+type CmDeviceGroupType string
+
+// The words that the catalogue has.
+const (
+	CmDeviceGroupTypeSyncOnly     CmDeviceGroupType = "sync-only"
+	CmDeviceGroupTypeSyncFailover CmDeviceGroupType = "sync-failover"
+)
+
+// Known is true for a word that the catalogue has.
+func (word CmDeviceGroupType) Known() bool {
+	switch word {
+	case CmDeviceGroupTypeSyncOnly, CmDeviceGroupTypeSyncFailover:
+		return true
+	}
+	return false
+}
 
 // CmDeviceGroup is an object of the kind cm/device-group.
 //
@@ -337,20 +468,25 @@ func (CmDeviceGroup) Kind() string { return KindCmDeviceGroup }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o CmDeviceGroup) Ref() Ref[CmDeviceGroup] { return Ref[CmDeviceGroup]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o CmDeviceGroup) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [CmDeviceGroup.AppService] with its state.
+func (o CmDeviceGroup) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o CmDeviceGroup) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // ASMSync returns asm-sync. asm-sync. Default: disabled.
-func (o CmDeviceGroup) ASMSync() (string, error) { return text(o.node, "asm-sync") }
+func (o CmDeviceGroup) ASMSync() (bool, error) { return flag(o.node, "asm-sync") }
 
 // AutoSync returns auto-sync. auto-sync. Default: disabled.
-func (o CmDeviceGroup) AutoSync() (string, error) { return text(o.node, "auto-sync") }
+func (o CmDeviceGroup) AutoSync() (bool, error) { return flag(o.node, "auto-sync") }
 
 // Description returns description. description.
 func (o CmDeviceGroup) Description() (string, error) { return text(o.node, "description") }
 
 // FullLoadOnSync returns full-load-on-sync. full-load-on-sync. Default: false.
-func (o CmDeviceGroup) FullLoadOnSync() (string, error) { return text(o.node, "full-load-on-sync") }
+func (o CmDeviceGroup) FullLoadOnSync() (bool, error) { return flag(o.node, "full-load-on-sync") }
 
 // Hidden returns hidden. hidden. Default: false.
 func (o CmDeviceGroup) Hidden() (string, error) { return text(o.node, "hidden") }
@@ -361,16 +497,23 @@ func (o CmDeviceGroup) IncrementalConfigSyncSizeMax() (int64, error) {
 }
 
 // NetworkFailover returns network-failover. network-failover. Default: enabled.
-func (o CmDeviceGroup) NetworkFailover() (string, error) { return text(o.node, "network-failover") }
+func (o CmDeviceGroup) NetworkFailover() (bool, error) { return flag(o.node, "network-failover") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o CmDeviceGroup) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [CmDeviceGroup.TmPartition] with its state.
+func (o CmDeviceGroup) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o CmDeviceGroup) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // SaveOnAutoSync returns save-on-auto-sync. save-on-auto-sync. Default: false.
-func (o CmDeviceGroup) SaveOnAutoSync() (string, error) { return text(o.node, "save-on-auto-sync") }
+func (o CmDeviceGroup) SaveOnAutoSync() (bool, error) { return flag(o.node, "save-on-auto-sync") }
 
 // Type returns type. type. Default: sync-only.
-func (o CmDeviceGroup) Type() (string, error) { return text(o.node, "type") }
+func (o CmDeviceGroup) Type() (CmDeviceGroupType, error) {
+	return word[CmDeviceGroupType](o.node, "type")
+}
 
 // Devices returns devices. devices.
 func (o CmDeviceGroup) Devices() (string, error) { return text(o.node, "devices") }
@@ -412,6 +555,46 @@ func (CmFailoverStatus) Kind() string { return KindCmFailoverStatus }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o CmFailoverStatus) Ref() Ref[CmFailoverStatus] { return Ref[CmFailoverStatus]{o.NativeKey()} }
 
+// CmKeyKeyType is a word of the method KeyType of [CmKey]. A device of a later version
+// can give another word.
+type CmKeyKeyType string
+
+// The words that the catalogue has.
+const (
+	CmKeyKeyTypeRSAPrivate CmKeyKeyType = "rsa-private"
+	CmKeyKeyTypeDSAPrivate CmKeyKeyType = "dsa-private"
+)
+
+// Known is true for a word that the catalogue has.
+func (word CmKeyKeyType) Known() bool {
+	switch word {
+	case CmKeyKeyTypeRSAPrivate, CmKeyKeyTypeDSAPrivate:
+		return true
+	}
+	return false
+}
+
+// CmKeySecurityType is a word of the method SecurityType of [CmKey]. A device of a later version
+// can give another word.
+type CmKeySecurityType string
+
+// The words that the catalogue has.
+const (
+	CmKeySecurityTypeNormal   CmKeySecurityType = "normal"
+	CmKeySecurityTypeFIPS     CmKeySecurityType = "fips"
+	CmKeySecurityTypePassword CmKeySecurityType = "password"
+	CmKeySecurityTypeNethsm   CmKeySecurityType = "nethsm"
+)
+
+// Known is true for a word that the catalogue has.
+func (word CmKeySecurityType) Known() bool {
+	switch word {
+	case CmKeySecurityTypeNormal, CmKeySecurityTypeFIPS, CmKeySecurityTypePassword, CmKeySecurityTypeNethsm:
+		return true
+	}
+	return false
+}
+
 // CmKey is an object of the kind cm/key.
 //
 // cm/key.
@@ -428,8 +611,13 @@ func (CmKey) Kind() string { return KindCmKey }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o CmKey) Ref() Ref[CmKey] { return Ref[CmKey]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o CmKey) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [CmKey.AppService] with its state.
+func (o CmKey) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o CmKey) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // CachePath returns cache-path. cache-path.
 func (o CmKey) CachePath() (string, error) { return text(o.node, "cache-path") }
@@ -453,7 +641,7 @@ func (o CmKey) IsDynamic() (string, error) { return text(o.node, "is-dynamic") }
 func (o CmKey) KeySize() (int64, error) { return integer(o.node, "key-size") }
 
 // KeyType returns key-type. key-type. Default: rsa-private.
-func (o CmKey) KeyType() (string, error) { return text(o.node, "key-type") }
+func (o CmKey) KeyType() (CmKeyKeyType, error) { return word[CmKeyKeyType](o.node, "key-type") }
 
 // LastUpdateTime returns last-update-time. last-update-time.
 func (o CmKey) LastUpdateTime() (string, error) { return text(o.node, "last-update-time") }
@@ -461,14 +649,21 @@ func (o CmKey) LastUpdateTime() (string, error) { return text(o.node, "last-upda
 // Mode returns mode. mode. Default: 0.
 func (o CmKey) Mode() (int64, error) { return integer(o.node, "mode") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o CmKey) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [CmKey.TmPartition] with its state.
+func (o CmKey) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o CmKey) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Revision returns revision. revision. Default: 0.
 func (o CmKey) Revision() (int64, error) { return integer(o.node, "revision") }
 
 // SecurityType returns security-type. security-type. Default: normal.
-func (o CmKey) SecurityType() (string, error) { return text(o.node, "security-type") }
+func (o CmKey) SecurityType() (CmKeySecurityType, error) {
+	return word[CmKeySecurityType](o.node, "security-type")
+}
 
 // Size returns size. size.
 func (o CmKey) Size() (int64, error) { return integer(o.node, "size") }
@@ -555,6 +750,64 @@ func (CmSyncStatus) Kind() string { return KindCmSyncStatus }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o CmSyncStatus) Ref() Ref[CmSyncStatus] { return Ref[CmSyncStatus]{o.NativeKey()} }
 
+// CmTrafficGroupAutoFailbackEnabled is a word of the method AutoFailbackEnabled of [CmTrafficGroup]. A device of a later version
+// can give another word.
+type CmTrafficGroupAutoFailbackEnabled string
+
+// The words that the catalogue has.
+const (
+	CmTrafficGroupAutoFailbackEnabledEnabled  CmTrafficGroupAutoFailbackEnabled = "enabled"
+	CmTrafficGroupAutoFailbackEnabledDisabled CmTrafficGroupAutoFailbackEnabled = "disabled"
+	CmTrafficGroupAutoFailbackEnabledFalse    CmTrafficGroupAutoFailbackEnabled = "false"
+)
+
+// Known is true for a word that the catalogue has.
+func (word CmTrafficGroupAutoFailbackEnabled) Known() bool {
+	switch word {
+	case CmTrafficGroupAutoFailbackEnabledEnabled, CmTrafficGroupAutoFailbackEnabledDisabled, CmTrafficGroupAutoFailbackEnabledFalse:
+		return true
+	}
+	return false
+}
+
+// CmTrafficGroupFailoverMethod is a word of the method FailoverMethod of [CmTrafficGroup]. A device of a later version
+// can give another word.
+type CmTrafficGroupFailoverMethod string
+
+// The words that the catalogue has.
+const (
+	CmTrafficGroupFailoverMethodHaScore CmTrafficGroupFailoverMethod = "ha-score"
+	CmTrafficGroupFailoverMethodHaOrder CmTrafficGroupFailoverMethod = "ha-order"
+)
+
+// Known is true for a word that the catalogue has.
+func (word CmTrafficGroupFailoverMethod) Known() bool {
+	switch word {
+	case CmTrafficGroupFailoverMethodHaScore, CmTrafficGroupFailoverMethodHaOrder:
+		return true
+	}
+	return false
+}
+
+// CmTrafficGroupIsFloating is a word of the method IsFloating of [CmTrafficGroup]. A device of a later version
+// can give another word.
+type CmTrafficGroupIsFloating string
+
+// The words that the catalogue has.
+const (
+	CmTrafficGroupIsFloatingFalse CmTrafficGroupIsFloating = "false"
+	CmTrafficGroupIsFloatingTrue  CmTrafficGroupIsFloating = "true"
+)
+
+// Known is true for a word that the catalogue has.
+func (word CmTrafficGroupIsFloating) Known() bool {
+	switch word {
+	case CmTrafficGroupIsFloatingFalse, CmTrafficGroupIsFloatingTrue:
+		return true
+	}
+	return false
+}
+
 // CmTrafficGroup is an object of the kind cm/traffic-group.
 //
 // cm/traffic-group.
@@ -571,12 +824,17 @@ func (CmTrafficGroup) Kind() string { return KindCmTrafficGroup }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o CmTrafficGroup) Ref() Ref[CmTrafficGroup] { return Ref[CmTrafficGroup]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o CmTrafficGroup) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [CmTrafficGroup.AppService] with its state.
+func (o CmTrafficGroup) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o CmTrafficGroup) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // AutoFailbackEnabled returns auto-failback-enabled. auto-failback-enabled.
-func (o CmTrafficGroup) AutoFailbackEnabled() (string, error) {
-	return text(o.node, "auto-failback-enabled")
+func (o CmTrafficGroup) AutoFailbackEnabled() (CmTrafficGroupAutoFailbackEnabled, error) {
+	return word[CmTrafficGroupAutoFailbackEnabled](o.node, "auto-failback-enabled")
 }
 
 // AutoFailbackTime returns auto-failback-time. auto-failback-time. Default: 60.
@@ -591,28 +849,59 @@ func (o CmTrafficGroup) DefaultDevice() (string, error) { return text(o.node, "d
 func (o CmTrafficGroup) Description() (string, error) { return text(o.node, "description") }
 
 // FailoverMethod returns failover-method. failover-method. Default: ha-order.
-func (o CmTrafficGroup) FailoverMethod() (string, error) { return text(o.node, "failover-method") }
+func (o CmTrafficGroup) FailoverMethod() (CmTrafficGroupFailoverMethod, error) {
+	return word[CmTrafficGroupFailoverMethod](o.node, "failover-method")
+}
 
-// HaGroup returns ha-group. ha-group.
-func (o CmTrafficGroup) HaGroup() (string, error) { return text(o.node, "ha-group") }
+// HaGroupLink returns the link of [CmTrafficGroup.HaGroup] with its state.
+func (o CmTrafficGroup) HaGroupLink() Link[SysHaGroup] { return linkOf[SysHaGroup](o.node, "ha-group") }
+
+// HaGroup follows the link ha-group. ha-group.
+func (o CmTrafficGroup) HaGroup() (SysHaGroup, error) { return o.HaGroupLink().Get() }
 
 // HaLoadFactor returns ha-load-factor. ha-load-factor. Default: 1.
 func (o CmTrafficGroup) HaLoadFactor() (int64, error) { return integer(o.node, "ha-load-factor") }
 
 // IsFloating returns is-floating. is-floating. Default: true.
-func (o CmTrafficGroup) IsFloating() (string, error) { return text(o.node, "is-floating") }
+func (o CmTrafficGroup) IsFloating() (CmTrafficGroupIsFloating, error) {
+	return word[CmTrafficGroupIsFloating](o.node, "is-floating")
+}
 
 // MAC returns mac. mac.
 func (o CmTrafficGroup) MAC() (string, error) { return text(o.node, "mac") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o CmTrafficGroup) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [CmTrafficGroup.TmPartition] with its state.
+func (o CmTrafficGroup) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o CmTrafficGroup) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // UnitID returns unit-id. unit-id.
 func (o CmTrafficGroup) UnitID() (int64, error) { return integer(o.node, "unit-id") }
 
 // HaOrder follows the links ha-order. ha-order.
 func (o CmTrafficGroup) HaOrder() Links[CmDevice] { return linksOf[CmDevice](o.node, "ha-order", "") }
+
+// CmTrustDomainStatus is a word of the method Status of [CmTrustDomain]. A device of a later version
+// can give another word.
+type CmTrustDomainStatus string
+
+// The words that the catalogue has.
+const (
+	CmTrustDomainStatusInitialized CmTrustDomainStatus = "initialized"
+	CmTrustDomainStatusNotSet      CmTrustDomainStatus = "not-set"
+)
+
+// Known is true for a word that the catalogue has.
+func (word CmTrustDomainStatus) Known() bool {
+	switch word {
+	case CmTrustDomainStatusInitialized, CmTrustDomainStatusNotSet:
+		return true
+	}
+	return false
+}
 
 // CmTrustDomain is an object of the kind cm/trust-domain.
 //
@@ -630,8 +919,13 @@ func (CmTrustDomain) Kind() string { return KindCmTrustDomain }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o CmTrustDomain) Ref() Ref[CmTrustDomain] { return Ref[CmTrustDomain]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o CmTrustDomain) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [CmTrustDomain.AppService] with its state.
+func (o CmTrustDomain) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o CmTrustDomain) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // CACertLink returns the link of [CmTrustDomain.CACert] with its state.
 func (o CmTrustDomain) CACertLink() Link[CmCert] { return linkOf[CmCert](o.node, "ca-cert") }
@@ -647,8 +941,10 @@ func (o CmTrustDomain) CACertBundleLink() Link[CmCert] {
 // CACertBundle follows the link ca-cert-bundle. ca-cert-bundle.
 func (o CmTrustDomain) CACertBundle() (CmCert, error) { return o.CACertBundleLink().Get() }
 
-// CADevices returns ca-devices. ca-devices.
-func (o CmTrustDomain) CADevices() (string, error) { return text(o.node, "ca-devices") }
+// CADevices follows the links ca-devices. ca-devices.
+func (o CmTrustDomain) CADevices() Links[CmDevice] {
+	return linksOf[CmDevice](o.node, "ca-devices", "")
+}
 
 // CAKeyLink returns the link of [CmTrustDomain.CAKey] with its state.
 func (o CmTrustDomain) CAKeyLink() Link[CmKey] { return linkOf[CmKey](o.node, "ca-key") }
@@ -668,11 +964,18 @@ func (o CmTrustDomain) Md5Fingerprint() (string, error) { return text(o.node, "m
 // TmName returns tm-name. tm-name.
 func (o CmTrustDomain) TmName() (string, error) { return text(o.node, "tm-name") }
 
-// NonCADevices returns non-ca-devices. non-ca-devices.
-func (o CmTrustDomain) NonCADevices() (string, error) { return text(o.node, "non-ca-devices") }
+// NonCADevices follows the links non-ca-devices. non-ca-devices.
+func (o CmTrustDomain) NonCADevices() Links[CmDevice] {
+	return linksOf[CmDevice](o.node, "non-ca-devices", "")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o CmTrustDomain) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [CmTrustDomain.TmPartition] with its state.
+func (o CmTrustDomain) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o CmTrustDomain) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Password returns password. password.
 func (o CmTrustDomain) Password() (string, error) { return text(o.node, "password") }
@@ -690,7 +993,9 @@ func (o CmTrustDomain) Sha1Fingerprint() (string, error) { return text(o.node, "
 func (o CmTrustDomain) Signature() (string, error) { return text(o.node, "signature") }
 
 // Status returns status. status. Default: not-set.
-func (o CmTrustDomain) Status() (string, error) { return text(o.node, "status") }
+func (o CmTrustDomain) Status() (CmTrustDomainStatus, error) {
+	return word[CmTrustDomainStatus](o.node, "status")
+}
 
 // TrustGroupLink returns the link of [CmTrustDomain.TrustGroup] with its state.
 func (o CmTrustDomain) TrustGroupLink() Link[CmDeviceGroup] {
@@ -702,6 +1007,9 @@ func (o CmTrustDomain) TrustGroup() (CmDeviceGroup, error) { return o.TrustGroup
 
 // Username returns username. username.
 func (o CmTrustDomain) Username() (string, error) { return text(o.node, "username") }
+
+// Delete returns delete. delete.
+func (o CmTrustDomain) Delete() ([]string, error) { return list(o.node, "delete", asWord[string]) }
 
 // CmWatchDevicegroupDevice is an object of the kind cm/watch-devicegroup-device.
 //

@@ -1,6 +1,12 @@
 # SPDX-License-Identifier: MIT
 
-# Reads a pool and writes a secret with an exchange that uses the program curl.
+# Connect to a device with an HTTP client of your own.
+#
+# The program sends each request with curl. It counts the members of a pool, and writes the password
+# of a monitor. It changes the running configuration. Set BIGIP_HOST, BIGIP_USERNAME and
+# BIGIP_PASSWORD.
+#
+#   tclsh driver.tcl /Common/web /Common/checkout checkout-probe
 
 package require bigip::binding 2.0
 
@@ -21,6 +27,7 @@ proc curl {origin settings request} {
         lappend lines "data-raw = [quoted [dict get $request body]]"
     }
 
+    # Start curl, and send its settings to its input.
     set pipe [open {|curl --disable --silent --show-error --include --max-time 30 --config -} r+b]
     try {
         puts -nonewline $pipe [join $lines \n]
@@ -29,6 +36,7 @@ proc curl {origin settings request} {
     } finally {
         close $pipe
     }
+    # Divide the response into the status, the headers and the body.
     set end [string first \r\n\r\n $answer]
     set fields [lassign [split [string map {\r\n \n} [string range $answer 0 $end-1]] \n] first]
     set headers {}
@@ -47,25 +55,28 @@ set port [expr {[info exists ::env(BIGIP_REST_PORT)] ? $::env(BIGIP_REST_PORT) :
 set login [encoding convertto utf-8 $::env(BIGIP_USERNAME):$::env(BIGIP_PASSWORD)]
 set settings [list {user-agent = shop-release/1} "user = [quoted $login]"]
 
-# curl verifies the device certificate before sending a request.
+# Tell the library that curl checks the certificate of the device before it sends a request.
 set exchange [::bigip::Exchange new [list curl https://$host:$port $settings] -verify_tls 1]
 set exchangeConnection [::bigip::Connection exchange $exchange]
 set connection [$exchangeConnection with_account $::env(BIGIP_USERNAME)]
 $exchangeConnection destroy
+# Open a driver over the exchange. The steps after this one are the same for each connection.
 set driver [::bigip::RestDriver new $connection]
 set adaptor [::bigip::Adaptor open [dict create $host $driver] \
     -providers [dict create secrets [::bigip::EnvSecretResolver SHOP_]]]
 try {
     set device [$adaptor device $host]
-    set poolKey [$device key ltm/pool $pool]
-    set view [$device load -keys [list $poolKey]]
-    set members [dict get $view objects $poolKey parts]
-    puts "$pool has [dict size $members] members"
+    # Load the pool, and show the number of its members.
+    set view [$device load -keys [list [$device ref ltm::Pool $pool]]]
+    puts "$pool has [dict size [[$view get ltm::Pool $pool] members]] members"
+    # Write the password in a transaction. The token has the name of the secret, and not the secret.
     set tx [$device transaction]
     set token [::bigip::SecretToken new $secret]
     try {
-        $tx secret [$device key ltm/monitor/http $monitor] password $token
+        $tx secret [$device ref ltm/monitor/http $monitor] password $token
+        # BIG-IP does not give the old password, so the library cannot put it back after an error.
         $tx accept_irreversible
+        # Commit the transaction. The library finds the secret and sends it in this step.
         set outcome [$tx commit]
         puts "password of ltm/monitor/http $monitor: [expr {[$outcome committed] ? {committed} : {unchanged}}]"
     } finally {

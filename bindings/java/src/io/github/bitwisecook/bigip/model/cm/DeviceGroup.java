@@ -8,8 +8,10 @@ package io.github.bitwisecook.bigip.model.cm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -40,12 +42,25 @@ public final class DeviceGroup extends TypedObject implements Named<DeviceGroup>
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -55,8 +70,8 @@ public final class DeviceGroup extends TypedObject implements Named<DeviceGroup>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> asmSync() {
-        return readText("asm-sync");
+    public Optional<Boolean> asmSync() {
+        return readFlag("asm-sync");
     }
 
     /**
@@ -66,8 +81,8 @@ public final class DeviceGroup extends TypedObject implements Named<DeviceGroup>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> autoSync() {
-        return readText("auto-sync");
+    public Optional<Boolean> autoSync() {
+        return readFlag("auto-sync");
     }
 
     /**
@@ -88,8 +103,8 @@ public final class DeviceGroup extends TypedObject implements Named<DeviceGroup>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> fullLoadOnSync() {
-        return readText("full-load-on-sync");
+    public Optional<Boolean> fullLoadOnSync() {
+        return readFlag("full-load-on-sync");
     }
 
     /**
@@ -121,19 +136,30 @@ public final class DeviceGroup extends TypedObject implements Named<DeviceGroup>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> networkFailover() {
-        return readText("network-failover");
+    public Optional<Boolean> networkFailover() {
+        return readFlag("network-failover");
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -143,8 +169,8 @@ public final class DeviceGroup extends TypedObject implements Named<DeviceGroup>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> saveOnAutoSync() {
-        return readText("save-on-auto-sync");
+    public Optional<Boolean> saveOnAutoSync() {
+        return readFlag("save-on-auto-sync");
     }
 
     /**
@@ -154,8 +180,8 @@ public final class DeviceGroup extends TypedObject implements Named<DeviceGroup>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> type() {
-        return readText("type");
+    public Optional<Type> type() {
+        return readWord("type", Type.values());
     }
 
     /**
@@ -167,5 +193,26 @@ public final class DeviceGroup extends TypedObject implements Named<DeviceGroup>
      */
     public Optional<String> devices() {
         return readText("devices");
+    }
+
+    /** The words of <code>type</code>. */
+    public enum Type implements Word {
+        /** <code>sync-only</code>. */
+        SYNC_ONLY("sync-only"),
+        /** <code>sync-failover</code>. */
+        SYNC_FAILOVER("sync-failover"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Type(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

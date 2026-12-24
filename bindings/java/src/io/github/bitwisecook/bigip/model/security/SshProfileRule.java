@@ -8,9 +8,11 @@ package io.github.bitwisecook.bigip.model.security;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -39,12 +41,25 @@ public final class SshProfileRule extends TypedObject implements Named<SshProfil
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -65,8 +80,8 @@ public final class SshProfileRule extends TypedObject implements Named<SshProfil
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> identityGroups() {
-        return readText("identity-groups");
+    public Optional<List<String>> identityGroups() {
+        return readList("identity-groups", text -> text);
     }
 
     /**
@@ -76,8 +91,8 @@ public final class SshProfileRule extends TypedObject implements Named<SshProfil
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> identityUsers() {
-        return readText("identity-users");
+    public Optional<List<String>> identityUsers() {
+        return readList("identity-users", text -> text);
     }
 
     /**

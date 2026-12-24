@@ -9,6 +9,8 @@
  */
 
 import * as $kinds from "./_kinds.mjs";
+import type * as $auth from "./auth.mjs";
+import type * as $sys from "./sys.mjs";
 
 /**
  * ilx.
@@ -34,6 +36,10 @@ export class GlobalSettings extends $kinds.KindObject<
   static readonly ACCESS: "read";
   /** debug-port-blacklist. */
   get debugPortBlacklist(): number | null;
+  /** log-publisher. */
+  get logPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `logPublisher` gives, also if the load did not read the object. */
+  get logPublisherName(): string | null;
 }
 
 /**
@@ -59,7 +65,9 @@ export class Plugin extends $kinds.KindObject<
   static readonly KIND: "ilx/plugin";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cache-path. */
   get cachePath(): string | null;
   /** description. */
@@ -71,11 +79,17 @@ export class Plugin extends $kinds.KindObject<
   /** enabled. Default: `enabled`. */
   get enabled(): boolean | null;
   /** from-workspace. */
-  get fromWorkspace(): string | null;
+  get fromWorkspace(): Workspace | null;
+  /** The full path that `fromWorkspace` gives, also if the load did not read the object. */
+  get fromWorkspaceName(): string | null;
   /** log-publisher. Default: `/Common/local-db-publisher`. */
-  get logPublisher(): string | null;
+  get logPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `logPublisher` gives, also if the load did not read the object. */
+  get logPublisherName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** plugin-id. Default: `0`. */
   get pluginId(): number | null;
   /** revision. Default: `0`. */
@@ -99,13 +113,15 @@ export class PluginExtension extends $kinds.KindObject<
   /** allowed-route-domains. */
   get allowedRouteDomains(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** command-arguments. */
   get commandArguments(): string | null;
   /** command-options. */
   get commandOptions(): string | null;
   /** concurrency-mode. Default: `dedicated`. */
-  get concurrencyMode(): string | null;
+  get concurrencyMode(): $kinds.Word<"dedicated" | "single"> | null;
   /** data-groups. */
   get dataGroups(): string | null;
   /** debug-port-range-high. Default: `65535`. */
@@ -123,13 +139,17 @@ export class PluginExtension extends $kinds.KindObject<
   /** heartbeat-interval. Default: `15`. */
   get heartbeatInterval(): number | null;
   /** ilx-logging. Default: `disabled`. */
-  get ilxLogging(): string | null;
+  get ilxLogging(): boolean | null;
   /** max-restarts. Default: `5`. */
   get maxRestarts(): number | null;
   /** restart-interval. Default: `60`. */
   get restartInterval(): number | null;
   /** trace-level. Default: `0`. */
   get traceLevel(): number | null;
+  /** log-publisher. */
+  get logPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `logPublisher` gives, also if the load did not read the object. */
+  get logPublisherName(): string | null;
 }
 
 /**
@@ -143,9 +163,39 @@ export class Workspace extends $kinds.KindObject<
   static readonly KIND: "ilx/workspace";
   static readonly ACCESS: "read";
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** staged-directory. The device sets it. */
   get stagedDirectory(): string | null;
   /** version. */
   get version(): string | null;
+  /** archive. */
+  get archive(): string | null;
+  /** ca-file. */
+  get caFile(): $sys.FileSslCert | null;
+  /** The full path that `caFile` gives, also if the load did not read the object. */
+  get caFileName(): string | null;
+  /** certificate-verification. */
+  get certificateVerification(): boolean | null;
+  /** extension. */
+  get extension(): string | null;
+  /** file. */
+  get file(): string | null;
+  /** from-archive. */
+  get fromArchive(): string | null;
+  /** from-plugin. */
+  get fromPlugin(): Plugin | null;
+  /** The full path that `fromPlugin` gives, also if the load did not read the object. */
+  get fromPluginName(): string | null;
+  /** from-uri. */
+  get fromUri(): string | null;
+  /** from-workspace. */
+  get fromWorkspace(): Workspace | null;
+  /** The full path that `fromWorkspace` gives, also if the load did not read the object. */
+  get fromWorkspaceName(): string | null;
+  /** node-version. */
+  get nodeVersion(): string | null;
+  /** rule. */
+  get rule(): string | null;
 }

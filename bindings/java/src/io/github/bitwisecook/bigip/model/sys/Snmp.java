@@ -8,10 +8,13 @@ package io.github.bitwisecook.bigip.model.sys;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
+import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.Network;
 import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
 import java.util.Optional;
@@ -58,8 +61,8 @@ public final class Snmp extends TypedObject implements Named<Snmp> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> agentTrap() {
-        return readText("agent-trap");
+    public Optional<Boolean> agentTrap() {
+        return readFlag("agent-trap");
     }
 
     /**
@@ -80,8 +83,8 @@ public final class Snmp extends TypedObject implements Named<Snmp> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> authTrap() {
-        return readText("auth-trap");
+    public Optional<Boolean> authTrap() {
+        return readFlag("auth-trap");
     }
 
     /**
@@ -91,8 +94,8 @@ public final class Snmp extends TypedObject implements Named<Snmp> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> bigipTraps() {
-        return readText("bigip-traps");
+    public Optional<Boolean> bigipTraps() {
+        return readFlag("bigip-traps");
     }
 
     /**
@@ -120,12 +123,12 @@ public final class Snmp extends TypedObject implements Named<Snmp> {
     /**
      * l2forward-vlan.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of each link, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> l2forwardVlan() {
-        return readText("l2forward-vlan");
+    public Links<io.github.bitwisecook.bigip.model.net.Vlan> l2forwardVlan() {
+        return readLinks("l2forward-vlan", null, io.github.bitwisecook.bigip.model.net.Vlan.class);
     }
 
     /**
@@ -168,8 +171,8 @@ public final class Snmp extends TypedObject implements Named<Snmp> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> snmpv1() {
-        return readText("snmpv1");
+    public Optional<ValueOrText<Snmpv1>> snmpv1() {
+        return readOpenWord("snmpv1", Snmpv1.values());
     }
 
     /**
@@ -234,8 +237,8 @@ public final class Snmp extends TypedObject implements Named<Snmp> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> trapSource() {
-        return readText("trap-source");
+    public Optional<Address> trapSource() {
+        return readAddress("trap-source");
     }
 
     /**
@@ -269,5 +272,38 @@ public final class Snmp extends TypedObject implements Named<Snmp> {
      */
     public Optional<String> users() {
         return readText("users");
+    }
+
+    /**
+     * snmpv2.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> snmpv2() {
+        return readFlag("snmpv2");
+    }
+
+    /** The words of <code>snmpv1</code>. */
+    public enum Snmpv1 implements Word {
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        ;
+
+        private final String text;
+
+        Snmpv1(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

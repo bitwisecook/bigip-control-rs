@@ -46,7 +46,8 @@ public final class ProfileWebAccelerationEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileWebAccelerationEdit setAppService(String value) {
+    public ProfileWebAccelerationEdit setAppService(
+            Named<io.github.bitwisecook.bigip.model.sys.ApplicationService> value) {
         change("app-service", value);
         return this;
     }
@@ -67,8 +68,8 @@ public final class ProfileWebAccelerationEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileWebAccelerationEdit setApplications(String value) {
-        change("applications", value);
+    public ProfileWebAccelerationEdit setApplications(List<String> value) {
+        changeList("applications", value);
         return this;
     }
 
@@ -109,7 +110,8 @@ public final class ProfileWebAccelerationEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileWebAccelerationEdit setCacheClientCacheControlMode(String value) {
+    public ProfileWebAccelerationEdit setCacheClientCacheControlMode(
+            ProfileWebAcceleration.CacheClientCacheControlMode value) {
         change("cache-client-cache-control-mode", value);
         return this;
     }
@@ -130,8 +132,8 @@ public final class ProfileWebAccelerationEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileWebAccelerationEdit setCacheInsertAgeHeader(String value) {
-        change("cache-insert-age-header", value);
+    public ProfileWebAccelerationEdit setCacheInsertAgeHeader(boolean value) {
+        change("cache-insert-age-header", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -382,7 +384,8 @@ public final class ProfileWebAccelerationEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileWebAccelerationEdit setTmPartition(String value) {
+    public ProfileWebAccelerationEdit setTmPartition(
+            Named<io.github.bitwisecook.bigip.model.auth.Partition> value) {
         change("tm-partition", value);
         return this;
     }
@@ -394,6 +397,27 @@ public final class ProfileWebAccelerationEdit extends Edit {
      */
     public ProfileWebAccelerationEdit clearTmPartition() {
         clearField("tm-partition");
+        return this;
+    }
+
+    /**
+     * Sets: description.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileWebAccelerationEdit setDescription(String value) {
+        change("description", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>description</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileWebAccelerationEdit clearDescription() {
+        clearField("description");
         return this;
     }
 }

@@ -1,7 +1,7 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-# The device of an authority: keys, loads, statistics, transactions and ownership claims.
+# The device of an authority: refs, loads, statistics, transactions and ownership claims.
 
 # A device of an adaptor.
 oo::class create ::bigip::adaptor::Device {
@@ -9,39 +9,47 @@ oo::class create ::bigip::adaptor::Device {
 
     method authority {} {return [my Native authority]}
 
-    # The key of an object of a catalogue kind: the list {kind name}. No I/O.
-    method key {kind path} {return [my Native key $kind $path]}
+    # The ref of an object of a class or a kind: the list {kind name}. No I/O.
+    method ref {class {name {}}} {return [my Native key [::bigip::model::kind $class] $name]}
 
-    # Loads objects into a view, which is a dictionary:
+    # Loads objects, and returns a ::bigip::adaptor::View of them. The device owns the view.
     #
-    #   authority    The authority.
-    #   objects      A dictionary from each key to its observation.
-    #   differences  Each field that two drivers give with different values: a dictionary with
-    #                the key, the field, the source of the kept value, the kept value if there
-    #                is one, and others, a dictionary from each other driver to its value.
-    #   native       The view of the library, for statistics and adopt -expected.
-    #
-    # An observation is a dictionary with the key, the source, the presence (present, absent or
-    # unknown), the revision if the source gives one, the fields, the sources, the differences
-    # and the parts. Each field is a dictionary with its state (known, null, unset, unread or
-    # opaque), and the type and the value of a known field. The sources are a dictionary from
-    # each field that another driver gave to that driver. The differences are a dictionary from
-    # each field that another driver gives with a different value to a dictionary from that
-    # driver to its value; the field keeps the value of the first driver. The parts, such as the
-    # members of a pool, are a dictionary from a name to an observation.
+    #   -kinds    Every object of each of these classes or kinds, such as ltm::Virtual.
+    #   -keys     Single objects, by ref.
+    #   -follow   Links to follow, such as profiles.cert_key_chain.cert. The view then also has the
+    #             objects at the end of each link on the path.
+    #   -partial  1 keeps the load if the device refuses a kind. See the method refused of the view.
+    #   -whole    1 says that the account sees every partition, so a missing object is absent.
+    #   -timeout  The limit of the wait in milliseconds.
     method load {args} {
-        set options [::bigip::_options $args {-kind {} -keys {} -follow {} -whole 0 -timeout 0}]
-        if {![string is boolean -strict [dict get $options -whole]]} {::bigip::_invalid "-whole takes a Boolean"}
-        return [my Native load [dict get $options -kind] [dict get $options -keys] \
-            [dict get $options -follow] [dict get $options -whole] [dict get $options -timeout]]
+        set options [::bigip::_options $args \
+            {-kinds {} -keys {} -follow {} -partial 0 -whole 0 -timeout 0}]
+        foreach option {-partial -whole} {
+            if {![string is boolean -strict [dict get $options $option]]} {::bigip::_invalid "$option takes a Boolean"}
+        }
+        return [my own ::bigip::adaptor::View [my Native load \
+            [lmap name [dict get $options -kinds] {::bigip::model::kind $name}] \
+            [my Refs [dict get $options -keys]] [string map {_ -} [dict get $options -follow]] \
+            [dict get $options -whole] [dict get $options -partial] [dict get $options -timeout]]]
+    }
+
+    method Refs {objects} {
+        return [lmap object $objects {::bigip::model::_ref $object}]
     }
 
     # Joins device statistics to a view from load. Returns a dictionary with samples and diagnostics.
-    method statistics {view kind args} {
+    method statistics {view class args} {
         set options [::bigip::_options $args {-timeout 0}]
-        if {![dict exists $view native]} {::bigip::_invalid "statistics takes a view of a load"}
         package require json
-        return [::json::json2dict [my Native statistics [dict get $view native] $kind [dict get $options -timeout]]]
+        return [::json::json2dict [my Native statistics [my View $view] [::bigip::model::kind $class] \
+            [dict get $options -timeout]]]
+    }
+
+    method View {view} {
+        if {![info object isa object $view] || ![info object isa typeof $view ::bigip::adaptor::View]} {
+            ::bigip::_invalid "expected a view of a load, not $view"
+        }
+        return [$view handle]
     }
 
     # A transaction on the device. No I/O. With -owner, it changes objects for that owner, and a
@@ -70,7 +78,7 @@ oo::class create ::bigip::adaptor::Device {
     }
 
     # Records an ownership claim of each object in the journal, with no change to its fields, and
-    # returns the list of claims. All claims are written, or none. With -expected, each object
+    # returns the list of claims. A key is an object or a ref. All claims are written, or none. With -expected, each object
     # must be as that view read it. -managed lists the managed fields: none is the full object.
     #
     # A claim is a dictionary with the authority, the key, the owner, the managed fields, the
@@ -79,23 +87,19 @@ oo::class create ::bigip::adaptor::Device {
     method adopt {keys args} {
         set options [::bigip::_options $args \
             {-owner {} -managed {} -actor {} -approval {} -expected {} -timeout 0}]
-        set expected {}
-        set view [dict get $options -expected]
-        if {[dict size $view]} {
-            if {![dict exists $view native]} {::bigip::_invalid "-expected takes a view of a load"}
-            set expected [dict get $view native]
-        }
-        return [my Native adopt $keys [dict get $options -owner] [dict get $options -managed] \
+        set expected [dict get $options -expected]
+        if {$expected ne {}} {set expected [my View $expected]}
+        return [my Native adopt [my Refs $keys] [dict get $options -owner] [dict get $options -managed] \
             [dict get $options -actor] [dict get $options -approval] $expected [dict get $options -timeout]]
     }
 
     # The claim of each key, or an empty value for a key without one. Reads the journal only.
-    method claims {keys} {return [my Native claims $keys]}
+    method claims {keys} {return [my Native claims [my Refs $keys]]}
 
     # Ends the claims of an owner, and leaves the objects in place. Returns the claims that ended.
     method relinquish {keys args} {
         set options [::bigip::_options $args {-owner {} -actor {} -approval {} -timeout 0}]
-        return [my Native relinquish $keys [dict get $options -owner] [dict get $options -actor] \
+        return [my Native relinquish [my Refs $keys] [dict get $options -owner] [dict get $options -actor] \
             [dict get $options -approval] [dict get $options -timeout]]
     }
 }

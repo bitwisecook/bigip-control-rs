@@ -8,8 +8,10 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -40,12 +42,25 @@ public final class ConfigurationCaptcha extends TypedObject implements Named<Con
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -55,8 +70,8 @@ public final class ConfigurationCaptcha extends TypedObject implements Named<Con
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> captchaDataSize() {
-        return readText("captcha-data-size");
+    public Optional<CaptchaDataSize> captchaDataSize() {
+        return readWord("captcha-data-size", CaptchaDataSize.values());
     }
 
     /**
@@ -66,8 +81,8 @@ public final class ConfigurationCaptcha extends TypedObject implements Named<Con
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> captchaDataTheme() {
-        return readText("captcha-data-theme");
+    public Optional<CaptchaDataTheme> captchaDataTheme() {
+        return readWord("captcha-data-theme", CaptchaDataTheme.values());
     }
 
     /**
@@ -77,8 +92,8 @@ public final class ConfigurationCaptcha extends TypedObject implements Named<Con
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> captchaDataType() {
-        return readText("captcha-data-type");
+    public Optional<CaptchaDataType> captchaDataType() {
+        return readWord("captcha-data-type", CaptchaDataType.values());
     }
 
     /**
@@ -88,8 +103,8 @@ public final class ConfigurationCaptcha extends TypedObject implements Named<Con
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> captchaTheme() {
-        return readText("captcha-theme");
+    public Optional<CaptchaTheme> captchaTheme() {
+        return readWord("captcha-theme", CaptchaTheme.values());
     }
 
     /**
@@ -139,12 +154,23 @@ public final class ConfigurationCaptcha extends TypedObject implements Named<Con
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -165,8 +191,8 @@ public final class ConfigurationCaptcha extends TypedObject implements Named<Con
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> proceedOnVerificationError() {
-        return readText("proceed-on-verification-error");
+    public Optional<Boolean> proceedOnVerificationError() {
+        return readFlag("proceed-on-verification-error");
     }
 
     /**
@@ -209,8 +235,8 @@ public final class ConfigurationCaptcha extends TypedObject implements Named<Con
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> trackByIp() {
-        return readText("track-by-ip");
+    public Optional<Boolean> trackByIp() {
+        return readFlag("track-by-ip");
     }
 
     /**
@@ -220,8 +246,8 @@ public final class ConfigurationCaptcha extends TypedObject implements Named<Con
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> trackByUsername() {
-        return readText("track-by-username");
+    public Optional<Boolean> trackByUsername() {
+        return readFlag("track-by-username");
     }
 
     /**
@@ -233,5 +259,95 @@ public final class ConfigurationCaptcha extends TypedObject implements Named<Con
      */
     public Optional<String> verificationUrl() {
         return readText("verification-url");
+    }
+
+    /** The words of <code>captcha-data-size</code>. */
+    public enum CaptchaDataSize implements Word {
+        /** <code>data-size-compact</code>. */
+        DATA_SIZE_COMPACT("data-size-compact"),
+        /** <code>data-size-normal</code>. */
+        DATA_SIZE_NORMAL("data-size-normal"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        CaptchaDataSize(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>captcha-data-theme</code>. */
+    public enum CaptchaDataTheme implements Word {
+        /** <code>data-theme-dark</code>. */
+        DATA_THEME_DARK("data-theme-dark"),
+        /** <code>data-theme-light</code>. */
+        DATA_THEME_LIGHT("data-theme-light"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        CaptchaDataTheme(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>captcha-data-type</code>. */
+    public enum CaptchaDataType implements Word {
+        /** <code>data-type-audio</code>. */
+        DATA_TYPE_AUDIO("data-type-audio"),
+        /** <code>data-type-image</code>. */
+        DATA_TYPE_IMAGE("data-type-image"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        CaptchaDataType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>captcha-theme</code>. */
+    public enum CaptchaTheme implements Word {
+        /** <code>theme-red</code>. */
+        THEME_RED("theme-red"),
+        /** <code>theme-white</code>. */
+        THEME_WHITE("theme-white"),
+        /** <code>theme-blackglass</code>. */
+        THEME_BLACKGLASS("theme-blackglass"),
+        /** <code>theme-clean</code>. */
+        THEME_CLEAN("theme-clean"),
+        /** <code>theme-custom</code>. */
+        THEME_CUSTOM("theme-custom"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        CaptchaTheme(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

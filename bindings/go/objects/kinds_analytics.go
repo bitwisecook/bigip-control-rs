@@ -57,8 +57,8 @@ func (o AnalyticsAfmSweeperReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsAfmSweeperReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsAfmSweeperReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsAfmSweeperReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -79,13 +79,40 @@ func (o AnalyticsAfmSweeperReport) OrderBy() (string, error) { return text(o.nod
 // Range returns range. range.
 func (o AnalyticsAfmSweeperReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsAfmSweeperReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsAfmSweeperReport.SMTPConfigOverride] with its state.
+func (o AnalyticsAfmSweeperReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsAfmSweeperReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsAfmSweeperReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsAfmSweeperScheduledReportFrequency is a word of the method Frequency of [AnalyticsAfmSweeperScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsAfmSweeperScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsAfmSweeperScheduledReportFrequencyEvery6Hours  AnalyticsAfmSweeperScheduledReportFrequency = "every-6-hours"
+	AnalyticsAfmSweeperScheduledReportFrequencyEvery12Hours AnalyticsAfmSweeperScheduledReportFrequency = "every-12-hours"
+	AnalyticsAfmSweeperScheduledReportFrequencyEvery24Hours AnalyticsAfmSweeperScheduledReportFrequency = "every-24-hours"
+	AnalyticsAfmSweeperScheduledReportFrequencyEveryWeek    AnalyticsAfmSweeperScheduledReportFrequency = "every-week"
+	AnalyticsAfmSweeperScheduledReportFrequencyEveryMonth   AnalyticsAfmSweeperScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsAfmSweeperScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsAfmSweeperScheduledReportFrequencyEvery6Hours, AnalyticsAfmSweeperScheduledReportFrequencyEvery12Hours, AnalyticsAfmSweeperScheduledReportFrequencyEvery24Hours, AnalyticsAfmSweeperScheduledReportFrequencyEveryWeek, AnalyticsAfmSweeperScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsAfmSweeperScheduledReport is an object of the kind analytics/afm-sweeper/scheduled-report.
 //
@@ -107,14 +134,19 @@ func (o AnalyticsAfmSweeperScheduledReport) Ref() Ref[AnalyticsAfmSweeperSchedul
 	return Ref[AnalyticsAfmSweeperScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsAfmSweeperScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsAfmSweeperScheduledReport.AppService] with its state.
+func (o AnalyticsAfmSweeperScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsAfmSweeperScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsAfmSweeperScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsAfmSweeperScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -123,13 +155,13 @@ func (o AnalyticsAfmSweeperScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsAfmSweeperScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsAfmSweeperScheduledReport) Frequency() (AnalyticsAfmSweeperScheduledReportFrequency, error) {
+	return word[AnalyticsAfmSweeperScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsAfmSweeperScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsAfmSweeperScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -162,26 +194,51 @@ func (o AnalyticsAfmSweeperScheduledReport) NextTime() (string, error) {
 	return text(o.node, "next-time")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsAfmSweeperScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsAfmSweeperScheduledReport.TmPartition] with its state.
+func (o AnalyticsAfmSweeperScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsAfmSweeperScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsAfmSweeperScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsAfmSweeperScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsAfmSweeperScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsAfmSweeperScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsAfmSweeperScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsAfmSweeperScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsAfmSweeperScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsAfmSweeperScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsAfmSweeperScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsAfmSweeperScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsAfmSweeperScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsAPMAPIProtectionScheduledReport is an object of the kind analytics/apm-api-protection/scheduled-report.
 //
 // analytics/apm-api-protection/scheduled-report.
 //
-// Kind analytics/apm-api-protection/scheduled-report. Access: refer.
+// Kind analytics/apm-api-protection/scheduled-report. Access: read.
 type AnalyticsAPMAPIProtectionScheduledReport struct{ node }
 
 // KindAnalyticsAPMAPIProtectionScheduledReport is the kind of [AnalyticsAPMAPIProtectionScheduledReport], for a load.
@@ -195,6 +252,56 @@ func (AnalyticsAPMAPIProtectionScheduledReport) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o AnalyticsAPMAPIProtectionScheduledReport) Ref() Ref[AnalyticsAPMAPIProtectionScheduledReport] {
 	return Ref[AnalyticsAPMAPIProtectionScheduledReport]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [AnalyticsAPMAPIProtectionScheduledReport.AppService] with its state.
+func (o AnalyticsAPMAPIProtectionScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsAPMAPIProtectionScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsAPMAPIProtectionScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsAPMAPIProtectionScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsAPMAPIProtectionScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// EmailAddresses returns email-addresses. email-addresses.
+func (o AnalyticsAPMAPIProtectionScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
+}
+
+// FirstTime returns first-time. first-time.
+func (o AnalyticsAPMAPIProtectionScheduledReport) FirstTime() (string, error) {
+	return text(o.node, "first-time")
+}
+
+// Frequency returns frequency. frequency.
+func (o AnalyticsAPMAPIProtectionScheduledReport) Frequency() (string, error) {
+	return text(o.node, "frequency")
+}
+
+// IncludeTotal returns include-total. include-total. Default: disabled.
+func (o AnalyticsAPMAPIProtectionScheduledReport) IncludeTotal() (string, error) {
+	return text(o.node, "include-total")
+}
+
+// PredefinedReportName returns predefined-report-name. predefined-report-name.
+func (o AnalyticsAPMAPIProtectionScheduledReport) PredefinedReportName() (string, error) {
+	return text(o.node, "predefined-report-name")
+}
+
+// SMTPConfig returns smtp-config. smtp-config.
+func (o AnalyticsAPMAPIProtectionScheduledReport) SMTPConfig() (string, error) {
+	return text(o.node, "smtp-config")
 }
 
 // AnalyticsApplicationSecurityAnomaliesReport is an object of the kind analytics/application-security-anomalies/report.
@@ -238,13 +345,13 @@ func (o AnalyticsApplicationSecurityAnomaliesReport) DisplayedMeasure() (string,
 }
 
 // Drilldown returns drilldown. drilldown.
-func (o AnalyticsApplicationSecurityAnomaliesReport) Drilldown() (string, error) {
-	return text(o.node, "drilldown")
+func (o AnalyticsApplicationSecurityAnomaliesReport) Drilldown() ([]string, error) {
+	return list(o.node, "drilldown", asWord[string])
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsApplicationSecurityAnomaliesReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsApplicationSecurityAnomaliesReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -263,13 +370,13 @@ func (o AnalyticsApplicationSecurityAnomaliesReport) Limit() (int64, error) {
 }
 
 // Measures returns measures. measures.
-func (o AnalyticsApplicationSecurityAnomaliesReport) Measures() (string, error) {
-	return text(o.node, "measures")
+func (o AnalyticsApplicationSecurityAnomaliesReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
 }
 
 // OrderBy returns order-by. order-by.
-func (o AnalyticsApplicationSecurityAnomaliesReport) OrderBy() (string, error) {
-	return text(o.node, "order-by")
+func (o AnalyticsApplicationSecurityAnomaliesReport) OrderBy() ([]string, error) {
+	return list(o.node, "order-by", asWord[string])
 }
 
 // Range returns range. range.
@@ -277,14 +384,41 @@ func (o AnalyticsApplicationSecurityAnomaliesReport) Range() (string, error) {
 	return text(o.node, "range")
 }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsApplicationSecurityAnomaliesReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsApplicationSecurityAnomaliesReport.SMTPConfigOverride] with its state.
+func (o AnalyticsApplicationSecurityAnomaliesReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsApplicationSecurityAnomaliesReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsApplicationSecurityAnomaliesReport) ViewBy() (string, error) {
 	return text(o.node, "view-by")
+}
+
+// AnalyticsApplicationSecurityAnomaliesScheduledReportFrequency is a word of the method Frequency of [AnalyticsApplicationSecurityAnomaliesScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsApplicationSecurityAnomaliesScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsApplicationSecurityAnomaliesScheduledReportFrequencyEvery6Hours  AnalyticsApplicationSecurityAnomaliesScheduledReportFrequency = "every-6-hours"
+	AnalyticsApplicationSecurityAnomaliesScheduledReportFrequencyEvery12Hours AnalyticsApplicationSecurityAnomaliesScheduledReportFrequency = "every-12-hours"
+	AnalyticsApplicationSecurityAnomaliesScheduledReportFrequencyEvery24Hours AnalyticsApplicationSecurityAnomaliesScheduledReportFrequency = "every-24-hours"
+	AnalyticsApplicationSecurityAnomaliesScheduledReportFrequencyEveryWeek    AnalyticsApplicationSecurityAnomaliesScheduledReportFrequency = "every-week"
+	AnalyticsApplicationSecurityAnomaliesScheduledReportFrequencyEveryMonth   AnalyticsApplicationSecurityAnomaliesScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsApplicationSecurityAnomaliesScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsApplicationSecurityAnomaliesScheduledReportFrequencyEvery6Hours, AnalyticsApplicationSecurityAnomaliesScheduledReportFrequencyEvery12Hours, AnalyticsApplicationSecurityAnomaliesScheduledReportFrequencyEvery24Hours, AnalyticsApplicationSecurityAnomaliesScheduledReportFrequencyEveryWeek, AnalyticsApplicationSecurityAnomaliesScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
 }
 
 // AnalyticsApplicationSecurityAnomaliesScheduledReport is an object of the kind analytics/application-security-anomalies/scheduled-report.
@@ -307,14 +441,19 @@ func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) Ref() Ref[Analytic
 	return Ref[AnalyticsApplicationSecurityAnomaliesScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsApplicationSecurityAnomaliesScheduledReport.AppService] with its state.
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -323,13 +462,13 @@ func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) FirstTime() (strin
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) Frequency() (AnalyticsApplicationSecurityAnomaliesScheduledReportFrequency, error) {
+	return word[AnalyticsApplicationSecurityAnomaliesScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -362,19 +501,44 @@ func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) NextTime() (string
 	return text(o.node, "next-time")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsApplicationSecurityAnomaliesScheduledReport.TmPartition] with its state.
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsApplicationSecurityAnomaliesScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsApplicationSecurityAnomaliesScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsApplicationSecurityAnomaliesScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsApplicationSecurityIncidentsReport is an object of the kind analytics/application-security-incidents/report.
@@ -418,13 +582,13 @@ func (o AnalyticsApplicationSecurityIncidentsReport) DisplayedMeasure() (string,
 }
 
 // Drilldown returns drilldown. drilldown.
-func (o AnalyticsApplicationSecurityIncidentsReport) Drilldown() (string, error) {
-	return text(o.node, "drilldown")
+func (o AnalyticsApplicationSecurityIncidentsReport) Drilldown() ([]string, error) {
+	return list(o.node, "drilldown", asWord[string])
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsApplicationSecurityIncidentsReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsApplicationSecurityIncidentsReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -443,13 +607,13 @@ func (o AnalyticsApplicationSecurityIncidentsReport) Limit() (int64, error) {
 }
 
 // Measures returns measures. measures.
-func (o AnalyticsApplicationSecurityIncidentsReport) Measures() (string, error) {
-	return text(o.node, "measures")
+func (o AnalyticsApplicationSecurityIncidentsReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
 }
 
 // OrderBy returns order-by. order-by.
-func (o AnalyticsApplicationSecurityIncidentsReport) OrderBy() (string, error) {
-	return text(o.node, "order-by")
+func (o AnalyticsApplicationSecurityIncidentsReport) OrderBy() ([]string, error) {
+	return list(o.node, "order-by", asWord[string])
 }
 
 // Range returns range. range.
@@ -457,9 +621,14 @@ func (o AnalyticsApplicationSecurityIncidentsReport) Range() (string, error) {
 	return text(o.node, "range")
 }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsApplicationSecurityIncidentsReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsApplicationSecurityIncidentsReport.SMTPConfigOverride] with its state.
+func (o AnalyticsApplicationSecurityIncidentsReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsApplicationSecurityIncidentsReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -508,13 +677,13 @@ func (o AnalyticsApplicationSecurityNetworkReport) DisplayedMeasure() (string, e
 }
 
 // Drilldown returns drilldown. drilldown.
-func (o AnalyticsApplicationSecurityNetworkReport) Drilldown() (string, error) {
-	return text(o.node, "drilldown")
+func (o AnalyticsApplicationSecurityNetworkReport) Drilldown() ([]string, error) {
+	return list(o.node, "drilldown", asWord[string])
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsApplicationSecurityNetworkReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsApplicationSecurityNetworkReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -533,13 +702,13 @@ func (o AnalyticsApplicationSecurityNetworkReport) Limit() (int64, error) {
 }
 
 // Measures returns measures. measures.
-func (o AnalyticsApplicationSecurityNetworkReport) Measures() (string, error) {
-	return text(o.node, "measures")
+func (o AnalyticsApplicationSecurityNetworkReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
 }
 
 // OrderBy returns order-by. order-by.
-func (o AnalyticsApplicationSecurityNetworkReport) OrderBy() (string, error) {
-	return text(o.node, "order-by")
+func (o AnalyticsApplicationSecurityNetworkReport) OrderBy() ([]string, error) {
+	return list(o.node, "order-by", asWord[string])
 }
 
 // Range returns range. range.
@@ -547,14 +716,41 @@ func (o AnalyticsApplicationSecurityNetworkReport) Range() (string, error) {
 	return text(o.node, "range")
 }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsApplicationSecurityNetworkReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsApplicationSecurityNetworkReport.SMTPConfigOverride] with its state.
+func (o AnalyticsApplicationSecurityNetworkReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsApplicationSecurityNetworkReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsApplicationSecurityNetworkReport) ViewBy() (string, error) {
 	return text(o.node, "view-by")
+}
+
+// AnalyticsApplicationSecurityNetworkScheduledReportFrequency is a word of the method Frequency of [AnalyticsApplicationSecurityNetworkScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsApplicationSecurityNetworkScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsApplicationSecurityNetworkScheduledReportFrequencyEvery6Hours  AnalyticsApplicationSecurityNetworkScheduledReportFrequency = "every-6-hours"
+	AnalyticsApplicationSecurityNetworkScheduledReportFrequencyEvery12Hours AnalyticsApplicationSecurityNetworkScheduledReportFrequency = "every-12-hours"
+	AnalyticsApplicationSecurityNetworkScheduledReportFrequencyEvery24Hours AnalyticsApplicationSecurityNetworkScheduledReportFrequency = "every-24-hours"
+	AnalyticsApplicationSecurityNetworkScheduledReportFrequencyEveryWeek    AnalyticsApplicationSecurityNetworkScheduledReportFrequency = "every-week"
+	AnalyticsApplicationSecurityNetworkScheduledReportFrequencyEveryMonth   AnalyticsApplicationSecurityNetworkScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsApplicationSecurityNetworkScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsApplicationSecurityNetworkScheduledReportFrequencyEvery6Hours, AnalyticsApplicationSecurityNetworkScheduledReportFrequencyEvery12Hours, AnalyticsApplicationSecurityNetworkScheduledReportFrequencyEvery24Hours, AnalyticsApplicationSecurityNetworkScheduledReportFrequencyEveryWeek, AnalyticsApplicationSecurityNetworkScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
 }
 
 // AnalyticsApplicationSecurityNetworkScheduledReport is an object of the kind analytics/application-security-network/scheduled-report.
@@ -577,14 +773,19 @@ func (o AnalyticsApplicationSecurityNetworkScheduledReport) Ref() Ref[AnalyticsA
 	return Ref[AnalyticsApplicationSecurityNetworkScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsApplicationSecurityNetworkScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsApplicationSecurityNetworkScheduledReport.AppService] with its state.
+func (o AnalyticsApplicationSecurityNetworkScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsApplicationSecurityNetworkScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsApplicationSecurityNetworkScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsApplicationSecurityNetworkScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -593,13 +794,13 @@ func (o AnalyticsApplicationSecurityNetworkScheduledReport) FirstTime() (string,
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsApplicationSecurityNetworkScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsApplicationSecurityNetworkScheduledReport) Frequency() (AnalyticsApplicationSecurityNetworkScheduledReportFrequency, error) {
+	return word[AnalyticsApplicationSecurityNetworkScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsApplicationSecurityNetworkScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsApplicationSecurityNetworkScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -632,19 +833,44 @@ func (o AnalyticsApplicationSecurityNetworkScheduledReport) NextTime() (string, 
 	return text(o.node, "next-time")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsApplicationSecurityNetworkScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsApplicationSecurityNetworkScheduledReport.TmPartition] with its state.
+func (o AnalyticsApplicationSecurityNetworkScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsApplicationSecurityNetworkScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsApplicationSecurityNetworkScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsApplicationSecurityNetworkScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsApplicationSecurityNetworkScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsApplicationSecurityNetworkScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsApplicationSecurityNetworkScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsApplicationSecurityNetworkScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsApplicationSecurityNetworkScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsApplicationSecurityNetworkScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsApplicationSecurityNetworkScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsApplicationSecurityNetworkScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsApplicationSecurityNetworkScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsApplicationSecurityReport is an object of the kind analytics/application-security/report.
@@ -686,13 +912,13 @@ func (o AnalyticsApplicationSecurityReport) DisplayedMeasure() (string, error) {
 }
 
 // Drilldown returns drilldown. drilldown.
-func (o AnalyticsApplicationSecurityReport) Drilldown() (string, error) {
-	return text(o.node, "drilldown")
+func (o AnalyticsApplicationSecurityReport) Drilldown() ([]string, error) {
+	return list(o.node, "drilldown", asWord[string])
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsApplicationSecurityReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsApplicationSecurityReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -705,25 +931,52 @@ func (o AnalyticsApplicationSecurityReport) Format() (string, error) { return te
 func (o AnalyticsApplicationSecurityReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsApplicationSecurityReport) Measures() (string, error) {
-	return text(o.node, "measures")
+func (o AnalyticsApplicationSecurityReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
 }
 
 // OrderBy returns order-by. order-by.
-func (o AnalyticsApplicationSecurityReport) OrderBy() (string, error) {
-	return text(o.node, "order-by")
+func (o AnalyticsApplicationSecurityReport) OrderBy() ([]string, error) {
+	return list(o.node, "order-by", asWord[string])
 }
 
 // Range returns range. range.
 func (o AnalyticsApplicationSecurityReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsApplicationSecurityReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsApplicationSecurityReport.SMTPConfigOverride] with its state.
+func (o AnalyticsApplicationSecurityReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsApplicationSecurityReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsApplicationSecurityReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsApplicationSecurityScheduledReportFrequency is a word of the method Frequency of [AnalyticsApplicationSecurityScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsApplicationSecurityScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsApplicationSecurityScheduledReportFrequencyEvery6Hours  AnalyticsApplicationSecurityScheduledReportFrequency = "every-6-hours"
+	AnalyticsApplicationSecurityScheduledReportFrequencyEvery12Hours AnalyticsApplicationSecurityScheduledReportFrequency = "every-12-hours"
+	AnalyticsApplicationSecurityScheduledReportFrequencyEvery24Hours AnalyticsApplicationSecurityScheduledReportFrequency = "every-24-hours"
+	AnalyticsApplicationSecurityScheduledReportFrequencyEveryWeek    AnalyticsApplicationSecurityScheduledReportFrequency = "every-week"
+	AnalyticsApplicationSecurityScheduledReportFrequencyEveryMonth   AnalyticsApplicationSecurityScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsApplicationSecurityScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsApplicationSecurityScheduledReportFrequencyEvery6Hours, AnalyticsApplicationSecurityScheduledReportFrequencyEvery12Hours, AnalyticsApplicationSecurityScheduledReportFrequencyEvery24Hours, AnalyticsApplicationSecurityScheduledReportFrequencyEveryWeek, AnalyticsApplicationSecurityScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsApplicationSecurityScheduledReport is an object of the kind analytics/application-security/scheduled-report.
 //
@@ -745,14 +998,19 @@ func (o AnalyticsApplicationSecurityScheduledReport) Ref() Ref[AnalyticsApplicat
 	return Ref[AnalyticsApplicationSecurityScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsApplicationSecurityScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsApplicationSecurityScheduledReport.AppService] with its state.
+func (o AnalyticsApplicationSecurityScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsApplicationSecurityScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsApplicationSecurityScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsApplicationSecurityScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -761,13 +1019,13 @@ func (o AnalyticsApplicationSecurityScheduledReport) FirstTime() (string, error)
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsApplicationSecurityScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsApplicationSecurityScheduledReport) Frequency() (AnalyticsApplicationSecurityScheduledReportFrequency, error) {
+	return word[AnalyticsApplicationSecurityScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsApplicationSecurityScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsApplicationSecurityScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -800,19 +1058,44 @@ func (o AnalyticsApplicationSecurityScheduledReport) NextTime() (string, error) 
 	return text(o.node, "next-time")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsApplicationSecurityScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsApplicationSecurityScheduledReport.TmPartition] with its state.
+func (o AnalyticsApplicationSecurityScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsApplicationSecurityScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsApplicationSecurityScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsApplicationSecurityScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsApplicationSecurityScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsApplicationSecurityScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsApplicationSecurityScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsApplicationSecurityScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsApplicationSecurityScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsApplicationSecurityScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsApplicationSecurityScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsApplicationSecurityScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsApplicationSecurityScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsASMBypassReport is an object of the kind analytics/asm-bypass/report.
@@ -848,11 +1131,13 @@ func (o AnalyticsASMBypassReport) DisplayedMeasure() (string, error) {
 }
 
 // Drilldown returns drilldown. drilldown.
-func (o AnalyticsASMBypassReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
+func (o AnalyticsASMBypassReport) Drilldown() ([]string, error) {
+	return list(o.node, "drilldown", asWord[string])
+}
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsASMBypassReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsASMBypassReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -865,21 +1150,52 @@ func (o AnalyticsASMBypassReport) Format() (string, error) { return text(o.node,
 func (o AnalyticsASMBypassReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsASMBypassReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsASMBypassReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
 
 // OrderBy returns order-by. order-by.
-func (o AnalyticsASMBypassReport) OrderBy() (string, error) { return text(o.node, "order-by") }
+func (o AnalyticsASMBypassReport) OrderBy() ([]string, error) {
+	return list(o.node, "order-by", asWord[string])
+}
 
 // Range returns range. range.
 func (o AnalyticsASMBypassReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsASMBypassReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsASMBypassReport.SMTPConfigOverride] with its state.
+func (o AnalyticsASMBypassReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsASMBypassReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsASMBypassReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsASMBypassScheduledReportFrequency is a word of the method Frequency of [AnalyticsASMBypassScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsASMBypassScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsASMBypassScheduledReportFrequencyEvery6Hours  AnalyticsASMBypassScheduledReportFrequency = "every-6-hours"
+	AnalyticsASMBypassScheduledReportFrequencyEvery12Hours AnalyticsASMBypassScheduledReportFrequency = "every-12-hours"
+	AnalyticsASMBypassScheduledReportFrequencyEvery24Hours AnalyticsASMBypassScheduledReportFrequency = "every-24-hours"
+	AnalyticsASMBypassScheduledReportFrequencyEveryWeek    AnalyticsASMBypassScheduledReportFrequency = "every-week"
+	AnalyticsASMBypassScheduledReportFrequencyEveryMonth   AnalyticsASMBypassScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsASMBypassScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsASMBypassScheduledReportFrequencyEvery6Hours, AnalyticsASMBypassScheduledReportFrequencyEvery12Hours, AnalyticsASMBypassScheduledReportFrequencyEvery24Hours, AnalyticsASMBypassScheduledReportFrequencyEveryWeek, AnalyticsASMBypassScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsASMBypassScheduledReport is an object of the kind analytics/asm-bypass/scheduled-report.
 //
@@ -899,14 +1215,19 @@ func (o AnalyticsASMBypassScheduledReport) Ref() Ref[AnalyticsASMBypassScheduled
 	return Ref[AnalyticsASMBypassScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsASMBypassScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsASMBypassScheduledReport.AppService] with its state.
+func (o AnalyticsASMBypassScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsASMBypassScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsASMBypassScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsASMBypassScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -915,13 +1236,13 @@ func (o AnalyticsASMBypassScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsASMBypassScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsASMBypassScheduledReport) Frequency() (AnalyticsASMBypassScheduledReportFrequency, error) {
+	return word[AnalyticsASMBypassScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsASMBypassScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsASMBypassScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -954,19 +1275,44 @@ func (o AnalyticsASMBypassScheduledReport) NextTime() (string, error) {
 	return text(o.node, "next-time")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsASMBypassScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsASMBypassScheduledReport.TmPartition] with its state.
+func (o AnalyticsASMBypassScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsASMBypassScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsASMBypassScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsASMBypassScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsASMBypassScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsASMBypassScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsASMBypassScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsASMBypassScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsASMBypassScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsASMBypassScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsASMBypassScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsASMBypassScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsASMBypassScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsASMCPUReport is an object of the kind analytics/asm-cpu/report.
@@ -1002,11 +1348,13 @@ func (o AnalyticsASMCPUReport) DisplayedMeasure() (string, error) {
 }
 
 // Drilldown returns drilldown. drilldown.
-func (o AnalyticsASMCPUReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
+func (o AnalyticsASMCPUReport) Drilldown() ([]string, error) {
+	return list(o.node, "drilldown", asWord[string])
+}
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsASMCPUReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsASMCPUReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -1019,21 +1367,52 @@ func (o AnalyticsASMCPUReport) Format() (string, error) { return text(o.node, "f
 func (o AnalyticsASMCPUReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsASMCPUReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsASMCPUReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
 
 // OrderBy returns order-by. order-by.
-func (o AnalyticsASMCPUReport) OrderBy() (string, error) { return text(o.node, "order-by") }
+func (o AnalyticsASMCPUReport) OrderBy() ([]string, error) {
+	return list(o.node, "order-by", asWord[string])
+}
 
 // Range returns range. range.
 func (o AnalyticsASMCPUReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsASMCPUReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsASMCPUReport.SMTPConfigOverride] with its state.
+func (o AnalyticsASMCPUReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsASMCPUReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsASMCPUReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsASMCPUScheduledReportFrequency is a word of the method Frequency of [AnalyticsASMCPUScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsASMCPUScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsASMCPUScheduledReportFrequencyEvery6Hours  AnalyticsASMCPUScheduledReportFrequency = "every-6-hours"
+	AnalyticsASMCPUScheduledReportFrequencyEvery12Hours AnalyticsASMCPUScheduledReportFrequency = "every-12-hours"
+	AnalyticsASMCPUScheduledReportFrequencyEvery24Hours AnalyticsASMCPUScheduledReportFrequency = "every-24-hours"
+	AnalyticsASMCPUScheduledReportFrequencyEveryWeek    AnalyticsASMCPUScheduledReportFrequency = "every-week"
+	AnalyticsASMCPUScheduledReportFrequencyEveryMonth   AnalyticsASMCPUScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsASMCPUScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsASMCPUScheduledReportFrequencyEvery6Hours, AnalyticsASMCPUScheduledReportFrequencyEvery12Hours, AnalyticsASMCPUScheduledReportFrequencyEvery24Hours, AnalyticsASMCPUScheduledReportFrequencyEveryWeek, AnalyticsASMCPUScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsASMCPUScheduledReport is an object of the kind analytics/asm-cpu/scheduled-report.
 //
@@ -1053,14 +1432,19 @@ func (o AnalyticsASMCPUScheduledReport) Ref() Ref[AnalyticsASMCPUScheduledReport
 	return Ref[AnalyticsASMCPUScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsASMCPUScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsASMCPUScheduledReport.AppService] with its state.
+func (o AnalyticsASMCPUScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsASMCPUScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsASMCPUScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsASMCPUScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -1069,11 +1453,13 @@ func (o AnalyticsASMCPUScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsASMCPUScheduledReport) Frequency() (string, error) { return text(o.node, "frequency") }
+func (o AnalyticsASMCPUScheduledReport) Frequency() (AnalyticsASMCPUScheduledReportFrequency, error) {
+	return word[AnalyticsASMCPUScheduledReportFrequency](o.node, "frequency")
+}
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsASMCPUScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsASMCPUScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -1104,19 +1490,44 @@ func (o AnalyticsASMCPUScheduledReport) ModuleName() (string, error) {
 // NextTime returns next-time. next-time.
 func (o AnalyticsASMCPUScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsASMCPUScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsASMCPUScheduledReport.TmPartition] with its state.
+func (o AnalyticsASMCPUScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsASMCPUScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsASMCPUScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsASMCPUScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsASMCPUScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsASMCPUScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsASMCPUScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsASMCPUScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsASMCPUScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsASMCPUScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsASMCPUScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsASMCPUScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsASMCPUScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsASMEnforcedEntitiesReport is an object of the kind analytics/asm-enforced-entities/report.
@@ -1158,13 +1569,13 @@ func (o AnalyticsASMEnforcedEntitiesReport) DisplayedMeasure() (string, error) {
 }
 
 // Drilldown returns drilldown. drilldown.
-func (o AnalyticsASMEnforcedEntitiesReport) Drilldown() (string, error) {
-	return text(o.node, "drilldown")
+func (o AnalyticsASMEnforcedEntitiesReport) Drilldown() ([]string, error) {
+	return list(o.node, "drilldown", asWord[string])
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsASMEnforcedEntitiesReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsASMEnforcedEntitiesReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -1177,21 +1588,26 @@ func (o AnalyticsASMEnforcedEntitiesReport) Format() (string, error) { return te
 func (o AnalyticsASMEnforcedEntitiesReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsASMEnforcedEntitiesReport) Measures() (string, error) {
-	return text(o.node, "measures")
+func (o AnalyticsASMEnforcedEntitiesReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
 }
 
 // OrderBy returns order-by. order-by.
-func (o AnalyticsASMEnforcedEntitiesReport) OrderBy() (string, error) {
-	return text(o.node, "order-by")
+func (o AnalyticsASMEnforcedEntitiesReport) OrderBy() ([]string, error) {
+	return list(o.node, "order-by", asWord[string])
 }
 
 // Range returns range. range.
 func (o AnalyticsASMEnforcedEntitiesReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsASMEnforcedEntitiesReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsASMEnforcedEntitiesReport.SMTPConfigOverride] with its state.
+func (o AnalyticsASMEnforcedEntitiesReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsASMEnforcedEntitiesReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -1238,13 +1654,13 @@ func (o AnalyticsASMLearningSuggestionsReport) DisplayedMeasure() (string, error
 }
 
 // Drilldown returns drilldown. drilldown.
-func (o AnalyticsASMLearningSuggestionsReport) Drilldown() (string, error) {
-	return text(o.node, "drilldown")
+func (o AnalyticsASMLearningSuggestionsReport) Drilldown() ([]string, error) {
+	return list(o.node, "drilldown", asWord[string])
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsASMLearningSuggestionsReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsASMLearningSuggestionsReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -1261,21 +1677,26 @@ func (o AnalyticsASMLearningSuggestionsReport) Limit() (int64, error) {
 }
 
 // Measures returns measures. measures.
-func (o AnalyticsASMLearningSuggestionsReport) Measures() (string, error) {
-	return text(o.node, "measures")
+func (o AnalyticsASMLearningSuggestionsReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
 }
 
 // OrderBy returns order-by. order-by.
-func (o AnalyticsASMLearningSuggestionsReport) OrderBy() (string, error) {
-	return text(o.node, "order-by")
+func (o AnalyticsASMLearningSuggestionsReport) OrderBy() ([]string, error) {
+	return list(o.node, "order-by", asWord[string])
 }
 
 // Range returns range. range.
 func (o AnalyticsASMLearningSuggestionsReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsASMLearningSuggestionsReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsASMLearningSuggestionsReport.SMTPConfigOverride] with its state.
+func (o AnalyticsASMLearningSuggestionsReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsASMLearningSuggestionsReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -1316,11 +1737,13 @@ func (o AnalyticsASMMemoryReport) DisplayedMeasure() (string, error) {
 }
 
 // Drilldown returns drilldown. drilldown.
-func (o AnalyticsASMMemoryReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
+func (o AnalyticsASMMemoryReport) Drilldown() ([]string, error) {
+	return list(o.node, "drilldown", asWord[string])
+}
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsASMMemoryReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsASMMemoryReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -1333,21 +1756,52 @@ func (o AnalyticsASMMemoryReport) Format() (string, error) { return text(o.node,
 func (o AnalyticsASMMemoryReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsASMMemoryReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsASMMemoryReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
 
 // OrderBy returns order-by. order-by.
-func (o AnalyticsASMMemoryReport) OrderBy() (string, error) { return text(o.node, "order-by") }
+func (o AnalyticsASMMemoryReport) OrderBy() ([]string, error) {
+	return list(o.node, "order-by", asWord[string])
+}
 
 // Range returns range. range.
 func (o AnalyticsASMMemoryReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsASMMemoryReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsASMMemoryReport.SMTPConfigOverride] with its state.
+func (o AnalyticsASMMemoryReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsASMMemoryReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsASMMemoryReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsASMMemoryScheduledReportFrequency is a word of the method Frequency of [AnalyticsASMMemoryScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsASMMemoryScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsASMMemoryScheduledReportFrequencyEvery6Hours  AnalyticsASMMemoryScheduledReportFrequency = "every-6-hours"
+	AnalyticsASMMemoryScheduledReportFrequencyEvery12Hours AnalyticsASMMemoryScheduledReportFrequency = "every-12-hours"
+	AnalyticsASMMemoryScheduledReportFrequencyEvery24Hours AnalyticsASMMemoryScheduledReportFrequency = "every-24-hours"
+	AnalyticsASMMemoryScheduledReportFrequencyEveryWeek    AnalyticsASMMemoryScheduledReportFrequency = "every-week"
+	AnalyticsASMMemoryScheduledReportFrequencyEveryMonth   AnalyticsASMMemoryScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsASMMemoryScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsASMMemoryScheduledReportFrequencyEvery6Hours, AnalyticsASMMemoryScheduledReportFrequencyEvery12Hours, AnalyticsASMMemoryScheduledReportFrequencyEvery24Hours, AnalyticsASMMemoryScheduledReportFrequencyEveryWeek, AnalyticsASMMemoryScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsASMMemoryScheduledReport is an object of the kind analytics/asm-memory/scheduled-report.
 //
@@ -1367,14 +1821,19 @@ func (o AnalyticsASMMemoryScheduledReport) Ref() Ref[AnalyticsASMMemoryScheduled
 	return Ref[AnalyticsASMMemoryScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsASMMemoryScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsASMMemoryScheduledReport.AppService] with its state.
+func (o AnalyticsASMMemoryScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsASMMemoryScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsASMMemoryScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsASMMemoryScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -1383,13 +1842,13 @@ func (o AnalyticsASMMemoryScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsASMMemoryScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsASMMemoryScheduledReport) Frequency() (AnalyticsASMMemoryScheduledReportFrequency, error) {
+	return word[AnalyticsASMMemoryScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsASMMemoryScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsASMMemoryScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -1422,19 +1881,44 @@ func (o AnalyticsASMMemoryScheduledReport) NextTime() (string, error) {
 	return text(o.node, "next-time")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsASMMemoryScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsASMMemoryScheduledReport.TmPartition] with its state.
+func (o AnalyticsASMMemoryScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsASMMemoryScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsASMMemoryScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsASMMemoryScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsASMMemoryScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsASMMemoryScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsASMMemoryScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsASMMemoryScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsASMMemoryScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsASMMemoryScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsASMMemoryScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsASMMemoryScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsASMMemoryScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsASMPolicyChangesReport is an object of the kind analytics/asm-policy-changes/report.
@@ -1474,13 +1958,13 @@ func (o AnalyticsASMPolicyChangesReport) DisplayedMeasure() (string, error) {
 }
 
 // Drilldown returns drilldown. drilldown.
-func (o AnalyticsASMPolicyChangesReport) Drilldown() (string, error) {
-	return text(o.node, "drilldown")
+func (o AnalyticsASMPolicyChangesReport) Drilldown() ([]string, error) {
+	return list(o.node, "drilldown", asWord[string])
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsASMPolicyChangesReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsASMPolicyChangesReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -1493,17 +1977,26 @@ func (o AnalyticsASMPolicyChangesReport) Format() (string, error) { return text(
 func (o AnalyticsASMPolicyChangesReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsASMPolicyChangesReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsASMPolicyChangesReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
 
 // OrderBy returns order-by. order-by.
-func (o AnalyticsASMPolicyChangesReport) OrderBy() (string, error) { return text(o.node, "order-by") }
+func (o AnalyticsASMPolicyChangesReport) OrderBy() ([]string, error) {
+	return list(o.node, "order-by", asWord[string])
+}
 
 // Range returns range. range.
 func (o AnalyticsASMPolicyChangesReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsASMPolicyChangesReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsASMPolicyChangesReport.SMTPConfigOverride] with its state.
+func (o AnalyticsASMPolicyChangesReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsASMPolicyChangesReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -1513,7 +2006,7 @@ func (o AnalyticsASMPolicyChangesReport) ViewBy() (string, error) { return text(
 //
 // analytics/asm-violation/report.
 //
-// Kind analytics/asm-violation/report. Access: refer.
+// Kind analytics/asm-violation/report. Access: read.
 type AnalyticsASMViolationReport struct{ node }
 
 // KindAnalyticsASMViolationReport is the kind of [AnalyticsASMViolationReport], for a load.
@@ -1527,11 +2020,94 @@ func (o AnalyticsASMViolationReport) Ref() Ref[AnalyticsASMViolationReport] {
 	return Ref[AnalyticsASMViolationReport]{o.NativeKey()}
 }
 
+// Device returns device. device.
+func (o AnalyticsASMViolationReport) Device() (string, error) { return text(o.node, "device") }
+
+// DeviceGroup returns device-group. device-group.
+func (o AnalyticsASMViolationReport) DeviceGroup() (string, error) {
+	return text(o.node, "device-group")
+}
+
+// DeviceList returns device-list. device-list.
+func (o AnalyticsASMViolationReport) DeviceList() (string, error) { return text(o.node, "device-list") }
+
+// DisplayedMeasure returns displayed-measure. displayed-measure.
+func (o AnalyticsASMViolationReport) DisplayedMeasure() (string, error) {
+	return text(o.node, "displayed-measure")
+}
+
+// Drilldown returns drilldown. drilldown.
+func (o AnalyticsASMViolationReport) Drilldown() ([]string, error) {
+	return list(o.node, "drilldown", asWord[string])
+}
+
+// EmailAddresses returns email-addresses. email-addresses.
+func (o AnalyticsASMViolationReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
+}
+
+// File returns file. file.
+func (o AnalyticsASMViolationReport) File() (string, error) { return text(o.node, "file") }
+
+// Format returns format. format.
+func (o AnalyticsASMViolationReport) Format() (string, error) { return text(o.node, "format") }
+
+// Limit returns limit. limit. Default: 0.
+func (o AnalyticsASMViolationReport) Limit() (int64, error) { return integer(o.node, "limit") }
+
+// Measures returns measures. measures.
+func (o AnalyticsASMViolationReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// OrderBy returns order-by. order-by.
+func (o AnalyticsASMViolationReport) OrderBy() ([]string, error) {
+	return list(o.node, "order-by", asWord[string])
+}
+
+// Range returns range. range.
+func (o AnalyticsASMViolationReport) Range() (string, error) { return text(o.node, "range") }
+
+// SMTPConfigOverrideLink returns the link of [AnalyticsASMViolationReport.SMTPConfigOverride] with its state.
+func (o AnalyticsASMViolationReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsASMViolationReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsASMViolationReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsASMViolationScheduledReportFrequency is a word of the method Frequency of [AnalyticsASMViolationScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsASMViolationScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsASMViolationScheduledReportFrequencyEvery6Hours  AnalyticsASMViolationScheduledReportFrequency = "every-6-hours"
+	AnalyticsASMViolationScheduledReportFrequencyEvery12Hours AnalyticsASMViolationScheduledReportFrequency = "every-12-hours"
+	AnalyticsASMViolationScheduledReportFrequencyEvery24Hours AnalyticsASMViolationScheduledReportFrequency = "every-24-hours"
+	AnalyticsASMViolationScheduledReportFrequencyEveryWeek    AnalyticsASMViolationScheduledReportFrequency = "every-week"
+	AnalyticsASMViolationScheduledReportFrequencyEveryMonth   AnalyticsASMViolationScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsASMViolationScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsASMViolationScheduledReportFrequencyEvery6Hours, AnalyticsASMViolationScheduledReportFrequencyEvery12Hours, AnalyticsASMViolationScheduledReportFrequencyEvery24Hours, AnalyticsASMViolationScheduledReportFrequencyEveryWeek, AnalyticsASMViolationScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
+
 // AnalyticsASMViolationScheduledReport is an object of the kind analytics/asm-violation/scheduled-report.
 //
 // analytics/asm-violation/scheduled-report.
 //
-// Kind analytics/asm-violation/scheduled-report. Access: refer.
+// Kind analytics/asm-violation/scheduled-report. Access: read.
 type AnalyticsASMViolationScheduledReport struct{ node }
 
 // KindAnalyticsASMViolationScheduledReport is the kind of [AnalyticsASMViolationScheduledReport], for a load.
@@ -1547,11 +2123,61 @@ func (o AnalyticsASMViolationScheduledReport) Ref() Ref[AnalyticsASMViolationSch
 	return Ref[AnalyticsASMViolationScheduledReport]{o.NativeKey()}
 }
 
+// AppServiceLink returns the link of [AnalyticsASMViolationScheduledReport.AppService] with its state.
+func (o AnalyticsASMViolationScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsASMViolationScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsASMViolationScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsASMViolationScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsASMViolationScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// FirstTime returns first-time. first-time.
+func (o AnalyticsASMViolationScheduledReport) FirstTime() (string, error) {
+	return text(o.node, "first-time")
+}
+
+// Frequency returns frequency. frequency.
+func (o AnalyticsASMViolationScheduledReport) Frequency() (AnalyticsASMViolationScheduledReportFrequency, error) {
+	return word[AnalyticsASMViolationScheduledReportFrequency](o.node, "frequency")
+}
+
+// IncludeTotal returns include-total. include-total. Default: disabled.
+func (o AnalyticsASMViolationScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
+}
+
+// PredefinedReportName returns predefined-report-name. predefined-report-name.
+func (o AnalyticsASMViolationScheduledReport) PredefinedReportName() (string, error) {
+	return text(o.node, "predefined-report-name")
+}
+
+// SMTPConfigLink returns the link of [AnalyticsASMViolationScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsASMViolationScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsASMViolationScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
 // AnalyticsBotDefenseEventReport is an object of the kind analytics/bot-defense-event/report.
 //
 // analytics/bot-defense-event/report.
 //
-// Kind analytics/bot-defense-event/report. Access: refer.
+// Kind analytics/bot-defense-event/report. Access: read.
 type AnalyticsBotDefenseEventReport struct{ node }
 
 // KindAnalyticsBotDefenseEventReport is the kind of [AnalyticsBotDefenseEventReport], for a load.
@@ -1564,6 +2190,69 @@ func (AnalyticsBotDefenseEventReport) Kind() string { return KindAnalyticsBotDef
 func (o AnalyticsBotDefenseEventReport) Ref() Ref[AnalyticsBotDefenseEventReport] {
 	return Ref[AnalyticsBotDefenseEventReport]{o.NativeKey()}
 }
+
+// Device returns device. device.
+func (o AnalyticsBotDefenseEventReport) Device() (string, error) { return text(o.node, "device") }
+
+// DeviceGroup returns device-group. device-group.
+func (o AnalyticsBotDefenseEventReport) DeviceGroup() (string, error) {
+	return text(o.node, "device-group")
+}
+
+// DeviceList returns device-list. device-list.
+func (o AnalyticsBotDefenseEventReport) DeviceList() (string, error) {
+	return text(o.node, "device-list")
+}
+
+// DisplayedMeasure returns displayed-measure. displayed-measure.
+func (o AnalyticsBotDefenseEventReport) DisplayedMeasure() (string, error) {
+	return text(o.node, "displayed-measure")
+}
+
+// Drilldown returns drilldown. drilldown.
+func (o AnalyticsBotDefenseEventReport) Drilldown() ([]string, error) {
+	return list(o.node, "drilldown", asWord[string])
+}
+
+// EmailAddresses returns email-addresses. email-addresses.
+func (o AnalyticsBotDefenseEventReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
+}
+
+// File returns file. file.
+func (o AnalyticsBotDefenseEventReport) File() (string, error) { return text(o.node, "file") }
+
+// Format returns format. format.
+func (o AnalyticsBotDefenseEventReport) Format() (string, error) { return text(o.node, "format") }
+
+// Limit returns limit. limit. Default: 0.
+func (o AnalyticsBotDefenseEventReport) Limit() (int64, error) { return integer(o.node, "limit") }
+
+// Measures returns measures. measures.
+func (o AnalyticsBotDefenseEventReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// OrderBy returns order-by. order-by.
+func (o AnalyticsBotDefenseEventReport) OrderBy() ([]string, error) {
+	return list(o.node, "order-by", asWord[string])
+}
+
+// Range returns range. range.
+func (o AnalyticsBotDefenseEventReport) Range() (string, error) { return text(o.node, "range") }
+
+// SMTPConfigOverrideLink returns the link of [AnalyticsBotDefenseEventReport.SMTPConfigOverride] with its state.
+func (o AnalyticsBotDefenseEventReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsBotDefenseEventReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsBotDefenseEventReport) ViewBy() (string, error) { return text(o.node, "view-by") }
 
 // AnalyticsCPUPerVipReport is an object of the kind analytics/cpu-per-vip/report.
 //
@@ -1616,10 +2305,14 @@ func (o AnalyticsCPUReport) DisplayedMeasure() (string, error) {
 }
 
 // Drilldown returns drilldown. drilldown.
-func (o AnalyticsCPUReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
+func (o AnalyticsCPUReport) Drilldown() ([]string, error) {
+	return list(o.node, "drilldown", asWord[string])
+}
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsCPUReport) EmailAddresses() (string, error) { return text(o.node, "email-addresses") }
+func (o AnalyticsCPUReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
+}
 
 // File returns file. file.
 func (o AnalyticsCPUReport) File() (string, error) { return text(o.node, "file") }
@@ -1631,21 +2324,52 @@ func (o AnalyticsCPUReport) Format() (string, error) { return text(o.node, "form
 func (o AnalyticsCPUReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsCPUReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsCPUReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
 
 // OrderBy returns order-by. order-by.
-func (o AnalyticsCPUReport) OrderBy() (string, error) { return text(o.node, "order-by") }
+func (o AnalyticsCPUReport) OrderBy() ([]string, error) {
+	return list(o.node, "order-by", asWord[string])
+}
 
 // Range returns range. range.
 func (o AnalyticsCPUReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsCPUReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsCPUReport.SMTPConfigOverride] with its state.
+func (o AnalyticsCPUReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsCPUReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsCPUReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsCPUScheduledReportFrequency is a word of the method Frequency of [AnalyticsCPUScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsCPUScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsCPUScheduledReportFrequencyEvery6Hours  AnalyticsCPUScheduledReportFrequency = "every-6-hours"
+	AnalyticsCPUScheduledReportFrequencyEvery12Hours AnalyticsCPUScheduledReportFrequency = "every-12-hours"
+	AnalyticsCPUScheduledReportFrequencyEvery24Hours AnalyticsCPUScheduledReportFrequency = "every-24-hours"
+	AnalyticsCPUScheduledReportFrequencyEveryWeek    AnalyticsCPUScheduledReportFrequency = "every-week"
+	AnalyticsCPUScheduledReportFrequencyEveryMonth   AnalyticsCPUScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsCPUScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsCPUScheduledReportFrequencyEvery6Hours, AnalyticsCPUScheduledReportFrequencyEvery12Hours, AnalyticsCPUScheduledReportFrequencyEvery24Hours, AnalyticsCPUScheduledReportFrequencyEveryWeek, AnalyticsCPUScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsCPUScheduledReport is an object of the kind analytics/cpu/scheduled-report.
 //
@@ -1665,23 +2389,32 @@ func (o AnalyticsCPUScheduledReport) Ref() Ref[AnalyticsCPUScheduledReport] {
 	return Ref[AnalyticsCPUScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsCPUScheduledReport) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [AnalyticsCPUScheduledReport.AppService] with its state.
+func (o AnalyticsCPUScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsCPUScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsCPUScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsCPUScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
 func (o AnalyticsCPUScheduledReport) FirstTime() (string, error) { return text(o.node, "first-time") }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsCPUScheduledReport) Frequency() (string, error) { return text(o.node, "frequency") }
+func (o AnalyticsCPUScheduledReport) Frequency() (AnalyticsCPUScheduledReportFrequency, error) {
+	return word[AnalyticsCPUScheduledReportFrequency](o.node, "frequency")
+}
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsCPUScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsCPUScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -1710,18 +2443,45 @@ func (o AnalyticsCPUScheduledReport) ModuleName() (string, error) { return text(
 // NextTime returns next-time. next-time.
 func (o AnalyticsCPUScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsCPUScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsCPUScheduledReport.TmPartition] with its state.
+func (o AnalyticsCPUScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsCPUScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsCPUScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsCPUScheduledReport) SMTPConfig() (string, error) { return text(o.node, "smtp-config") }
+// PredefinedReportNameLink returns the link of [AnalyticsCPUScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsCPUScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsCPUScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsCPUScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsCPUScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsCPUScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsCPUScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsCPUScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsCPUScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
 
 // AnalyticsDeviceTrafficReport is an object of the kind analytics/device-traffic/report.
 //
@@ -1741,11 +2501,33 @@ func (o AnalyticsDeviceTrafficReport) Ref() Ref[AnalyticsDeviceTrafficReport] {
 	return Ref[AnalyticsDeviceTrafficReport]{o.NativeKey()}
 }
 
+// AnalyticsDeviceTrafficScheduledReportFrequency is a word of the method Frequency of [AnalyticsDeviceTrafficScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsDeviceTrafficScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDeviceTrafficScheduledReportFrequencyEvery6Hours  AnalyticsDeviceTrafficScheduledReportFrequency = "every-6-hours"
+	AnalyticsDeviceTrafficScheduledReportFrequencyEvery12Hours AnalyticsDeviceTrafficScheduledReportFrequency = "every-12-hours"
+	AnalyticsDeviceTrafficScheduledReportFrequencyEvery24Hours AnalyticsDeviceTrafficScheduledReportFrequency = "every-24-hours"
+	AnalyticsDeviceTrafficScheduledReportFrequencyEveryWeek    AnalyticsDeviceTrafficScheduledReportFrequency = "every-week"
+	AnalyticsDeviceTrafficScheduledReportFrequencyEveryMonth   AnalyticsDeviceTrafficScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDeviceTrafficScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsDeviceTrafficScheduledReportFrequencyEvery6Hours, AnalyticsDeviceTrafficScheduledReportFrequencyEvery12Hours, AnalyticsDeviceTrafficScheduledReportFrequencyEvery24Hours, AnalyticsDeviceTrafficScheduledReportFrequencyEveryWeek, AnalyticsDeviceTrafficScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
+
 // AnalyticsDeviceTrafficScheduledReport is an object of the kind analytics/device-traffic/scheduled-report.
 //
 // analytics/device-traffic/scheduled-report.
 //
-// Kind analytics/device-traffic/scheduled-report. Access: refer.
+// Kind analytics/device-traffic/scheduled-report. Access: read.
 type AnalyticsDeviceTrafficScheduledReport struct{ node }
 
 // KindAnalyticsDeviceTrafficScheduledReport is the kind of [AnalyticsDeviceTrafficScheduledReport], for a load.
@@ -1759,6 +2541,46 @@ func (AnalyticsDeviceTrafficScheduledReport) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o AnalyticsDeviceTrafficScheduledReport) Ref() Ref[AnalyticsDeviceTrafficScheduledReport] {
 	return Ref[AnalyticsDeviceTrafficScheduledReport]{o.NativeKey()}
+}
+
+// DeviceGroupLink returns the link of [AnalyticsDeviceTrafficScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsDeviceTrafficScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsDeviceTrafficScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// FirstTime returns first-time. first-time.
+func (o AnalyticsDeviceTrafficScheduledReport) FirstTime() (string, error) {
+	return text(o.node, "first-time")
+}
+
+// Frequency returns frequency. frequency.
+func (o AnalyticsDeviceTrafficScheduledReport) Frequency() (AnalyticsDeviceTrafficScheduledReportFrequency, error) {
+	return word[AnalyticsDeviceTrafficScheduledReportFrequency](o.node, "frequency")
+}
+
+// IncludeTotal returns include-total. include-total.
+func (o AnalyticsDeviceTrafficScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
+}
+
+// PredefinedReportName returns predefined-report-name. predefined-report-name.
+func (o AnalyticsDeviceTrafficScheduledReport) PredefinedReportName() (string, error) {
+	return text(o.node, "predefined-report-name")
+}
+
+// SMTPConfigLink returns the link of [AnalyticsDeviceTrafficScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsDeviceTrafficScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsDeviceTrafficScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
 }
 
 // AnalyticsDiskInfoReport is an object of the kind analytics/disk-info/report.
@@ -1794,11 +2616,13 @@ func (o AnalyticsDiskInfoReport) DisplayedMeasure() (string, error) {
 }
 
 // Drilldown returns drilldown. drilldown.
-func (o AnalyticsDiskInfoReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
+func (o AnalyticsDiskInfoReport) Drilldown() ([]string, error) {
+	return list(o.node, "drilldown", asWord[string])
+}
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsDiskInfoReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsDiskInfoReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -1811,21 +2635,52 @@ func (o AnalyticsDiskInfoReport) Format() (string, error) { return text(o.node, 
 func (o AnalyticsDiskInfoReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsDiskInfoReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsDiskInfoReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
 
 // OrderBy returns order-by. order-by.
-func (o AnalyticsDiskInfoReport) OrderBy() (string, error) { return text(o.node, "order-by") }
+func (o AnalyticsDiskInfoReport) OrderBy() ([]string, error) {
+	return list(o.node, "order-by", asWord[string])
+}
 
 // Range returns range. range.
 func (o AnalyticsDiskInfoReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsDiskInfoReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsDiskInfoReport.SMTPConfigOverride] with its state.
+func (o AnalyticsDiskInfoReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsDiskInfoReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsDiskInfoReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsDiskInfoScheduledReportFrequency is a word of the method Frequency of [AnalyticsDiskInfoScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsDiskInfoScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDiskInfoScheduledReportFrequencyEvery6Hours  AnalyticsDiskInfoScheduledReportFrequency = "every-6-hours"
+	AnalyticsDiskInfoScheduledReportFrequencyEvery12Hours AnalyticsDiskInfoScheduledReportFrequency = "every-12-hours"
+	AnalyticsDiskInfoScheduledReportFrequencyEvery24Hours AnalyticsDiskInfoScheduledReportFrequency = "every-24-hours"
+	AnalyticsDiskInfoScheduledReportFrequencyEveryWeek    AnalyticsDiskInfoScheduledReportFrequency = "every-week"
+	AnalyticsDiskInfoScheduledReportFrequencyEveryMonth   AnalyticsDiskInfoScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDiskInfoScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsDiskInfoScheduledReportFrequencyEvery6Hours, AnalyticsDiskInfoScheduledReportFrequencyEvery12Hours, AnalyticsDiskInfoScheduledReportFrequencyEvery24Hours, AnalyticsDiskInfoScheduledReportFrequencyEveryWeek, AnalyticsDiskInfoScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsDiskInfoScheduledReport is an object of the kind analytics/disk-info/scheduled-report.
 //
@@ -1845,14 +2700,19 @@ func (o AnalyticsDiskInfoScheduledReport) Ref() Ref[AnalyticsDiskInfoScheduledRe
 	return Ref[AnalyticsDiskInfoScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsDiskInfoScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsDiskInfoScheduledReport.AppService] with its state.
+func (o AnalyticsDiskInfoScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsDiskInfoScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsDiskInfoScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsDiskInfoScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -1861,13 +2721,13 @@ func (o AnalyticsDiskInfoScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsDiskInfoScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsDiskInfoScheduledReport) Frequency() (AnalyticsDiskInfoScheduledReportFrequency, error) {
+	return word[AnalyticsDiskInfoScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsDiskInfoScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsDiskInfoScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -1900,19 +2760,44 @@ func (o AnalyticsDiskInfoScheduledReport) NextTime() (string, error) {
 	return text(o.node, "next-time")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsDiskInfoScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsDiskInfoScheduledReport.TmPartition] with its state.
+func (o AnalyticsDiskInfoScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsDiskInfoScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsDiskInfoScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsDiskInfoScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsDiskInfoScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsDiskInfoScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsDiskInfoScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsDiskInfoScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsDiskInfoScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsDiskInfoScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsDiskInfoScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsDiskInfoScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsDiskInfoScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsDNSCacheResolverReport is an object of the kind analytics/dns-cache-resolver/report.
@@ -1957,8 +2842,8 @@ func (o AnalyticsDNSCacheResolverReport) Drilldown() (string, error) {
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsDNSCacheResolverReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsDNSCacheResolverReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -1979,9 +2864,14 @@ func (o AnalyticsDNSCacheResolverReport) OrderBy() (string, error) { return text
 // Range returns range. range.
 func (o AnalyticsDNSCacheResolverReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsDNSCacheResolverReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsDNSCacheResolverReport.SMTPConfigOverride] with its state.
+func (o AnalyticsDNSCacheResolverReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsDNSCacheResolverReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -2023,8 +2913,8 @@ func (o AnalyticsDNSDosReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsDNSDosReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsDNSDosReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsDNSDosReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -2045,9 +2935,14 @@ func (o AnalyticsDNSDosReport) OrderBy() (string, error) { return text(o.node, "
 // Range returns range. range.
 func (o AnalyticsDNSDosReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsDNSDosReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsDNSDosReport.SMTPConfigOverride] with its state.
+func (o AnalyticsDNSDosReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsDNSDosReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -2089,8 +2984,8 @@ func (o AnalyticsDNSProfileReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsDNSProfileReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsDNSProfileReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsDNSProfileReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -2111,9 +3006,14 @@ func (o AnalyticsDNSProfileReport) OrderBy() (string, error) { return text(o.nod
 // Range returns range. range.
 func (o AnalyticsDNSProfileReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsDNSProfileReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsDNSProfileReport.SMTPConfigOverride] with its state.
+func (o AnalyticsDNSProfileReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsDNSProfileReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -2157,8 +3057,8 @@ func (o AnalyticsDNSProtocolReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsDNSProtocolReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsDNSProtocolReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsDNSProtocolReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -2179,19 +3079,46 @@ func (o AnalyticsDNSProtocolReport) OrderBy() (string, error) { return text(o.no
 // Range returns range. range.
 func (o AnalyticsDNSProtocolReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsDNSProtocolReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsDNSProtocolReport.SMTPConfigOverride] with its state.
+func (o AnalyticsDNSProtocolReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsDNSProtocolReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsDNSProtocolReport) ViewBy() (string, error) { return text(o.node, "view-by") }
 
+// AnalyticsDNSProtocolScheduledReportFrequency is a word of the method Frequency of [AnalyticsDNSProtocolScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsDNSProtocolScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDNSProtocolScheduledReportFrequencyEvery6Hours  AnalyticsDNSProtocolScheduledReportFrequency = "every-6-hours"
+	AnalyticsDNSProtocolScheduledReportFrequencyEvery12Hours AnalyticsDNSProtocolScheduledReportFrequency = "every-12-hours"
+	AnalyticsDNSProtocolScheduledReportFrequencyEvery24Hours AnalyticsDNSProtocolScheduledReportFrequency = "every-24-hours"
+	AnalyticsDNSProtocolScheduledReportFrequencyEveryWeek    AnalyticsDNSProtocolScheduledReportFrequency = "every-week"
+	AnalyticsDNSProtocolScheduledReportFrequencyEveryMonth   AnalyticsDNSProtocolScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDNSProtocolScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsDNSProtocolScheduledReportFrequencyEvery6Hours, AnalyticsDNSProtocolScheduledReportFrequencyEvery12Hours, AnalyticsDNSProtocolScheduledReportFrequencyEvery24Hours, AnalyticsDNSProtocolScheduledReportFrequencyEveryWeek, AnalyticsDNSProtocolScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
+
 // AnalyticsDNSProtocolScheduledReport is an object of the kind analytics/dns-protocol/scheduled-report.
 //
 // analytics/dns-protocol/scheduled-report.
 //
-// Kind analytics/dns-protocol/scheduled-report. Access: refer.
+// Kind analytics/dns-protocol/scheduled-report. Access: read.
 type AnalyticsDNSProtocolScheduledReport struct{ node }
 
 // KindAnalyticsDNSProtocolScheduledReport is the kind of [AnalyticsDNSProtocolScheduledReport], for a load.
@@ -2205,6 +3132,46 @@ func (AnalyticsDNSProtocolScheduledReport) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o AnalyticsDNSProtocolScheduledReport) Ref() Ref[AnalyticsDNSProtocolScheduledReport] {
 	return Ref[AnalyticsDNSProtocolScheduledReport]{o.NativeKey()}
+}
+
+// DeviceGroupLink returns the link of [AnalyticsDNSProtocolScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsDNSProtocolScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsDNSProtocolScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// FirstTime returns first-time. first-time.
+func (o AnalyticsDNSProtocolScheduledReport) FirstTime() (string, error) {
+	return text(o.node, "first-time")
+}
+
+// Frequency returns frequency. frequency.
+func (o AnalyticsDNSProtocolScheduledReport) Frequency() (AnalyticsDNSProtocolScheduledReportFrequency, error) {
+	return word[AnalyticsDNSProtocolScheduledReportFrequency](o.node, "frequency")
+}
+
+// IncludeTotal returns include-total. include-total.
+func (o AnalyticsDNSProtocolScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
+}
+
+// PredefinedReportName returns predefined-report-name. predefined-report-name.
+func (o AnalyticsDNSProtocolScheduledReport) PredefinedReportName() (string, error) {
+	return text(o.node, "predefined-report-name")
+}
+
+// SMTPConfigLink returns the link of [AnalyticsDNSProtocolScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsDNSProtocolScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsDNSProtocolScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
 }
 
 // AnalyticsDNSRpzReport is an object of the kind analytics/dns-rpz/report.
@@ -2261,7 +3228,9 @@ func (o AnalyticsDNSReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsDNSReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsDNSReport) EmailAddresses() (string, error) { return text(o.node, "email-addresses") }
+func (o AnalyticsDNSReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
+}
 
 // File returns file. file.
 func (o AnalyticsDNSReport) File() (string, error) { return text(o.node, "file") }
@@ -2281,13 +3250,40 @@ func (o AnalyticsDNSReport) OrderBy() (string, error) { return text(o.node, "ord
 // Range returns range. range.
 func (o AnalyticsDNSReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsDNSReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsDNSReport.SMTPConfigOverride] with its state.
+func (o AnalyticsDNSReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsDNSReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsDNSReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsDNSScheduledReportFrequency is a word of the method Frequency of [AnalyticsDNSScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsDNSScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDNSScheduledReportFrequencyEvery6Hours  AnalyticsDNSScheduledReportFrequency = "every-6-hours"
+	AnalyticsDNSScheduledReportFrequencyEvery12Hours AnalyticsDNSScheduledReportFrequency = "every-12-hours"
+	AnalyticsDNSScheduledReportFrequencyEvery24Hours AnalyticsDNSScheduledReportFrequency = "every-24-hours"
+	AnalyticsDNSScheduledReportFrequencyEveryWeek    AnalyticsDNSScheduledReportFrequency = "every-week"
+	AnalyticsDNSScheduledReportFrequencyEveryMonth   AnalyticsDNSScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDNSScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsDNSScheduledReportFrequencyEvery6Hours, AnalyticsDNSScheduledReportFrequencyEvery12Hours, AnalyticsDNSScheduledReportFrequencyEvery24Hours, AnalyticsDNSScheduledReportFrequencyEveryWeek, AnalyticsDNSScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsDNSScheduledReport is an object of the kind analytics/dns/scheduled-report.
 //
@@ -2307,23 +3303,32 @@ func (o AnalyticsDNSScheduledReport) Ref() Ref[AnalyticsDNSScheduledReport] {
 	return Ref[AnalyticsDNSScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsDNSScheduledReport) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [AnalyticsDNSScheduledReport.AppService] with its state.
+func (o AnalyticsDNSScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsDNSScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsDNSScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsDNSScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
 func (o AnalyticsDNSScheduledReport) FirstTime() (string, error) { return text(o.node, "first-time") }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsDNSScheduledReport) Frequency() (string, error) { return text(o.node, "frequency") }
+func (o AnalyticsDNSScheduledReport) Frequency() (AnalyticsDNSScheduledReportFrequency, error) {
+	return word[AnalyticsDNSScheduledReportFrequency](o.node, "frequency")
+}
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsDNSScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsDNSScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -2352,18 +3357,45 @@ func (o AnalyticsDNSScheduledReport) ModuleName() (string, error) { return text(
 // NextTime returns next-time. next-time.
 func (o AnalyticsDNSScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsDNSScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsDNSScheduledReport.TmPartition] with its state.
+func (o AnalyticsDNSScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsDNSScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsDNSScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsDNSScheduledReport) SMTPConfig() (string, error) { return text(o.node, "smtp-config") }
+// PredefinedReportNameLink returns the link of [AnalyticsDNSScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsDNSScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsDNSScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsDNSScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsDNSScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsDNSScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsDNSScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsDNSScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsDNSScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
 
 // AnalyticsDosL3Report is an object of the kind analytics/dos-l3/report.
 //
@@ -2401,8 +3433,8 @@ func (o AnalyticsDosL3Report) DisplayedMeasure() (string, error) {
 func (o AnalyticsDosL3Report) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsDosL3Report) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsDosL3Report) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -2423,13 +3455,40 @@ func (o AnalyticsDosL3Report) OrderBy() (string, error) { return text(o.node, "o
 // Range returns range. range.
 func (o AnalyticsDosL3Report) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsDosL3Report) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsDosL3Report.SMTPConfigOverride] with its state.
+func (o AnalyticsDosL3Report) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsDosL3Report) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsDosL3Report) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsDosL3ScheduledReportFrequency is a word of the method Frequency of [AnalyticsDosL3ScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsDosL3ScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDosL3ScheduledReportFrequencyEvery6Hours  AnalyticsDosL3ScheduledReportFrequency = "every-6-hours"
+	AnalyticsDosL3ScheduledReportFrequencyEvery12Hours AnalyticsDosL3ScheduledReportFrequency = "every-12-hours"
+	AnalyticsDosL3ScheduledReportFrequencyEvery24Hours AnalyticsDosL3ScheduledReportFrequency = "every-24-hours"
+	AnalyticsDosL3ScheduledReportFrequencyEveryWeek    AnalyticsDosL3ScheduledReportFrequency = "every-week"
+	AnalyticsDosL3ScheduledReportFrequencyEveryMonth   AnalyticsDosL3ScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDosL3ScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsDosL3ScheduledReportFrequencyEvery6Hours, AnalyticsDosL3ScheduledReportFrequencyEvery12Hours, AnalyticsDosL3ScheduledReportFrequencyEvery24Hours, AnalyticsDosL3ScheduledReportFrequencyEveryWeek, AnalyticsDosL3ScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsDosL3ScheduledReport is an object of the kind analytics/dos-l3/scheduled-report.
 //
@@ -2449,25 +3508,32 @@ func (o AnalyticsDosL3ScheduledReport) Ref() Ref[AnalyticsDosL3ScheduledReport] 
 	return Ref[AnalyticsDosL3ScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsDosL3ScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsDosL3ScheduledReport.AppService] with its state.
+func (o AnalyticsDosL3ScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsDosL3ScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsDosL3ScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsDosL3ScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
 func (o AnalyticsDosL3ScheduledReport) FirstTime() (string, error) { return text(o.node, "first-time") }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsDosL3ScheduledReport) Frequency() (string, error) { return text(o.node, "frequency") }
+func (o AnalyticsDosL3ScheduledReport) Frequency() (AnalyticsDosL3ScheduledReportFrequency, error) {
+	return word[AnalyticsDosL3ScheduledReportFrequency](o.node, "frequency")
+}
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsDosL3ScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsDosL3ScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -2498,19 +3564,44 @@ func (o AnalyticsDosL3ScheduledReport) ModuleName() (string, error) {
 // NextTime returns next-time. next-time.
 func (o AnalyticsDosL3ScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsDosL3ScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsDosL3ScheduledReport.TmPartition] with its state.
+func (o AnalyticsDosL3ScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsDosL3ScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsDosL3ScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsDosL3ScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsDosL3ScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsDosL3ScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsDosL3ScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsDosL3ScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsDosL3ScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsDosL3ScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsDosL3ScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsDosL3ScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsDosL3ScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsDosL7Report is an object of the kind analytics/dos-l7/report.
@@ -2546,11 +3637,13 @@ func (o AnalyticsDosL7Report) DisplayedMeasure() (string, error) {
 }
 
 // Drilldown returns drilldown. drilldown.
-func (o AnalyticsDosL7Report) Drilldown() (string, error) { return text(o.node, "drilldown") }
+func (o AnalyticsDosL7Report) Drilldown() ([]string, error) {
+	return list(o.node, "drilldown", asWord[string])
+}
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsDosL7Report) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsDosL7Report) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -2563,17 +3656,26 @@ func (o AnalyticsDosL7Report) Format() (string, error) { return text(o.node, "fo
 func (o AnalyticsDosL7Report) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsDosL7Report) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsDosL7Report) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
 
 // OrderBy returns order-by. order-by.
-func (o AnalyticsDosL7Report) OrderBy() (string, error) { return text(o.node, "order-by") }
+func (o AnalyticsDosL7Report) OrderBy() ([]string, error) {
+	return list(o.node, "order-by", asWord[string])
+}
 
 // Range returns range. range.
 func (o AnalyticsDosL7Report) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsDosL7Report) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsDosL7Report.SMTPConfigOverride] with its state.
+func (o AnalyticsDosL7Report) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsDosL7Report) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -2616,11 +3718,13 @@ func (o AnalyticsDosVisAttacksReport) DisplayedMeasure() (string, error) {
 }
 
 // Drilldown returns drilldown. drilldown.
-func (o AnalyticsDosVisAttacksReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
+func (o AnalyticsDosVisAttacksReport) Drilldown() ([]string, error) {
+	return list(o.node, "drilldown", asWord[string])
+}
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsDosVisAttacksReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsDosVisAttacksReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -2633,17 +3737,26 @@ func (o AnalyticsDosVisAttacksReport) Format() (string, error) { return text(o.n
 func (o AnalyticsDosVisAttacksReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsDosVisAttacksReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsDosVisAttacksReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
 
 // OrderBy returns order-by. order-by.
-func (o AnalyticsDosVisAttacksReport) OrderBy() (string, error) { return text(o.node, "order-by") }
+func (o AnalyticsDosVisAttacksReport) OrderBy() ([]string, error) {
+	return list(o.node, "order-by", asWord[string])
+}
 
 // Range returns range. range.
 func (o AnalyticsDosVisAttacksReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsDosVisAttacksReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsDosVisAttacksReport.SMTPConfigOverride] with its state.
+func (o AnalyticsDosVisAttacksReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsDosVisAttacksReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -2684,11 +3797,13 @@ func (o AnalyticsDosVisCommonReport) DisplayedMeasure() (string, error) {
 }
 
 // Drilldown returns drilldown. drilldown.
-func (o AnalyticsDosVisCommonReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
+func (o AnalyticsDosVisCommonReport) Drilldown() ([]string, error) {
+	return list(o.node, "drilldown", asWord[string])
+}
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsDosVisCommonReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsDosVisCommonReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -2701,17 +3816,26 @@ func (o AnalyticsDosVisCommonReport) Format() (string, error) { return text(o.no
 func (o AnalyticsDosVisCommonReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsDosVisCommonReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsDosVisCommonReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
 
 // OrderBy returns order-by. order-by.
-func (o AnalyticsDosVisCommonReport) OrderBy() (string, error) { return text(o.node, "order-by") }
+func (o AnalyticsDosVisCommonReport) OrderBy() ([]string, error) {
+	return list(o.node, "order-by", asWord[string])
+}
 
 // Range returns range. range.
 func (o AnalyticsDosVisCommonReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsDosVisCommonReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsDosVisCommonReport.SMTPConfigOverride] with its state.
+func (o AnalyticsDosVisCommonReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsDosVisCommonReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -2750,11 +3874,13 @@ func (o AnalyticsDosVisVipsReport) DisplayedMeasure() (string, error) {
 }
 
 // Drilldown returns drilldown. drilldown.
-func (o AnalyticsDosVisVipsReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
+func (o AnalyticsDosVisVipsReport) Drilldown() ([]string, error) {
+	return list(o.node, "drilldown", asWord[string])
+}
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsDosVisVipsReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsDosVisVipsReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -2767,17 +3893,26 @@ func (o AnalyticsDosVisVipsReport) Format() (string, error) { return text(o.node
 func (o AnalyticsDosVisVipsReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsDosVisVipsReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsDosVisVipsReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
 
 // OrderBy returns order-by. order-by.
-func (o AnalyticsDosVisVipsReport) OrderBy() (string, error) { return text(o.node, "order-by") }
+func (o AnalyticsDosVisVipsReport) OrderBy() ([]string, error) {
+	return list(o.node, "order-by", asWord[string])
+}
 
 // Range returns range. range.
 func (o AnalyticsDosVisVipsReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsDosVisVipsReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsDosVisVipsReport.SMTPConfigOverride] with its state.
+func (o AnalyticsDosVisVipsReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsDosVisVipsReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -2801,11 +3936,33 @@ func (o AnalyticsFwNATReport) Ref() Ref[AnalyticsFwNATReport] {
 	return Ref[AnalyticsFwNATReport]{o.NativeKey()}
 }
 
+// AnalyticsFwNATScheduledReportFrequency is a word of the method Frequency of [AnalyticsFwNATScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsFwNATScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsFwNATScheduledReportFrequencyEvery6Hours  AnalyticsFwNATScheduledReportFrequency = "every-6-hours"
+	AnalyticsFwNATScheduledReportFrequencyEvery12Hours AnalyticsFwNATScheduledReportFrequency = "every-12-hours"
+	AnalyticsFwNATScheduledReportFrequencyEvery24Hours AnalyticsFwNATScheduledReportFrequency = "every-24-hours"
+	AnalyticsFwNATScheduledReportFrequencyEveryWeek    AnalyticsFwNATScheduledReportFrequency = "every-week"
+	AnalyticsFwNATScheduledReportFrequencyEveryMonth   AnalyticsFwNATScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsFwNATScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsFwNATScheduledReportFrequencyEvery6Hours, AnalyticsFwNATScheduledReportFrequencyEvery12Hours, AnalyticsFwNATScheduledReportFrequencyEvery24Hours, AnalyticsFwNATScheduledReportFrequencyEveryWeek, AnalyticsFwNATScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
+
 // AnalyticsFwNATScheduledReport is an object of the kind analytics/fw-nat/scheduled-report.
 //
 // analytics/fw-nat/scheduled-report.
 //
-// Kind analytics/fw-nat/scheduled-report. Access: refer.
+// Kind analytics/fw-nat/scheduled-report. Access: read.
 type AnalyticsFwNATScheduledReport struct{ node }
 
 // KindAnalyticsFwNATScheduledReport is the kind of [AnalyticsFwNATScheduledReport], for a load.
@@ -2817,6 +3974,44 @@ func (AnalyticsFwNATScheduledReport) Kind() string { return KindAnalyticsFwNATSc
 // Ref returns the name of the object with its kind, which needs no view.
 func (o AnalyticsFwNATScheduledReport) Ref() Ref[AnalyticsFwNATScheduledReport] {
 	return Ref[AnalyticsFwNATScheduledReport]{o.NativeKey()}
+}
+
+// DeviceGroupLink returns the link of [AnalyticsFwNATScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsFwNATScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsFwNATScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// FirstTime returns first-time. first-time.
+func (o AnalyticsFwNATScheduledReport) FirstTime() (string, error) { return text(o.node, "first-time") }
+
+// Frequency returns frequency. frequency.
+func (o AnalyticsFwNATScheduledReport) Frequency() (AnalyticsFwNATScheduledReportFrequency, error) {
+	return word[AnalyticsFwNATScheduledReportFrequency](o.node, "frequency")
+}
+
+// IncludeTotal returns include-total. include-total.
+func (o AnalyticsFwNATScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
+}
+
+// PredefinedReportName returns predefined-report-name. predefined-report-name.
+func (o AnalyticsFwNATScheduledReport) PredefinedReportName() (string, error) {
+	return text(o.node, "predefined-report-name")
+}
+
+// SMTPConfigLink returns the link of [AnalyticsFwNATScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsFwNATScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsFwNATScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
 }
 
 // AnalyticsGlobalSettings is an object of the kind analytics/global-settings.
@@ -2866,8 +4061,15 @@ func (o AnalyticsGlobalSettings) ExternalLoggingPublisher() (string, error) {
 // TmName returns tm-name. tm-name.
 func (o AnalyticsGlobalSettings) TmName() (string, error) { return text(o.node, "tm-name") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsGlobalSettings) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [AnalyticsGlobalSettings.TmPartition] with its state.
+func (o AnalyticsGlobalSettings) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsGlobalSettings) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // UseEcm returns use-ecm. use-ecm. Default: disabled.
 func (o AnalyticsGlobalSettings) UseEcm() (string, error) { return text(o.node, "use-ecm") }
@@ -2878,25 +4080,33 @@ func (o AnalyticsGlobalSettings) UseHsl() (string, error) { return text(o.node, 
 // UseOffbox returns use-offbox. use-offbox. Default: disabled.
 func (o AnalyticsGlobalSettings) UseOffbox() (string, error) { return text(o.node, "use-offbox") }
 
-// EnableBigiqConfiguration returns enable-bigiq-configuration. enable-bigiq-configuration.
+// EnableBigiqConfiguration returns enable-bigiq-configuration. enable-bigiq-configuration. Default: disabled.
 func (o AnalyticsGlobalSettings) EnableBigiqConfiguration() (string, error) {
 	return text(o.node, "enable-bigiq-configuration")
 }
 
-// OffboxProtocol returns offbox-protocol. offbox-protocol.
+// OffboxProtocol returns offbox-protocol. offbox-protocol. Default: none.
 func (o AnalyticsGlobalSettings) OffboxProtocol() (string, error) {
 	return text(o.node, "offbox-protocol")
 }
 
-// OffboxTCPPort returns offbox-tcp-port. offbox-tcp-port.
+// OffboxTCPAddresses returns offbox-tcp-addresses. offbox-tcp-addresses.
+func (o AnalyticsGlobalSettings) OffboxTCPAddresses() ([]string, error) {
+	return list(o.node, "offbox-tcp-addresses", asWord[string])
+}
+
+// OffboxTCPPort returns offbox-tcp-port. offbox-tcp-port. Default: 0.
 func (o AnalyticsGlobalSettings) OffboxTCPPort() (int64, error) {
 	return integer(o.node, "offbox-tcp-port")
 }
 
-// TenantID returns tenant-id. tenant-id.
+// SourceID returns source-id. source-id.
+func (o AnalyticsGlobalSettings) SourceID() (string, error) { return text(o.node, "source-id") }
+
+// TenantID returns tenant-id. tenant-id. Default: default.
 func (o AnalyticsGlobalSettings) TenantID() (string, error) { return text(o.node, "tenant-id") }
 
-// TriggerConfigurationUpdate returns trigger-configuration-update. trigger-configuration-update.
+// TriggerConfigurationUpdate returns trigger-configuration-update. trigger-configuration-update. Default: disabled.
 func (o AnalyticsGlobalSettings) TriggerConfigurationUpdate() (string, error) {
 	return text(o.node, "trigger-configuration-update")
 }
@@ -2937,8 +4147,8 @@ func (o AnalyticsGTMWideipReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsGTMWideipReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsGTMWideipReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsGTMWideipReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -2959,9 +4169,14 @@ func (o AnalyticsGTMWideipReport) OrderBy() (string, error) { return text(o.node
 // Range returns range. range.
 func (o AnalyticsGTMWideipReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsGTMWideipReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsGTMWideipReport.SMTPConfigOverride] with its state.
+func (o AnalyticsGTMWideipReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsGTMWideipReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -2985,8 +4200,15 @@ func (o AnalyticsGUIWidget) Ref() Ref[AnalyticsGUIWidget] {
 	return Ref[AnalyticsGUIWidget]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsGUIWidget) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [AnalyticsGUIWidget.AppService] with its state.
+func (o AnalyticsGUIWidget) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsGUIWidget) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // CentReportDestinationID returns cent-report-destination-id. cent-report-destination-id.
 func (o AnalyticsGUIWidget) CentReportDestinationID() (string, error) {
@@ -3070,10 +4292,14 @@ func (o AnalyticsHTTPReport) DisplayedMeasure() (string, error) {
 }
 
 // Drilldown returns drilldown. drilldown.
-func (o AnalyticsHTTPReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
+func (o AnalyticsHTTPReport) Drilldown() ([]string, error) {
+	return list(o.node, "drilldown", asWord[string])
+}
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsHTTPReport) EmailAddresses() (string, error) { return text(o.node, "email-addresses") }
+func (o AnalyticsHTTPReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
+}
 
 // File returns file. file.
 func (o AnalyticsHTTPReport) File() (string, error) { return text(o.node, "file") }
@@ -3085,21 +4311,52 @@ func (o AnalyticsHTTPReport) Format() (string, error) { return text(o.node, "for
 func (o AnalyticsHTTPReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsHTTPReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsHTTPReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
 
 // OrderBy returns order-by. order-by.
-func (o AnalyticsHTTPReport) OrderBy() (string, error) { return text(o.node, "order-by") }
+func (o AnalyticsHTTPReport) OrderBy() ([]string, error) {
+	return list(o.node, "order-by", asWord[string])
+}
 
 // Range returns range. range.
 func (o AnalyticsHTTPReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsHTTPReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsHTTPReport.SMTPConfigOverride] with its state.
+func (o AnalyticsHTTPReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsHTTPReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsHTTPReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsHTTPScheduledReportFrequency is a word of the method Frequency of [AnalyticsHTTPScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsHTTPScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsHTTPScheduledReportFrequencyEvery6Hours  AnalyticsHTTPScheduledReportFrequency = "every-6-hours"
+	AnalyticsHTTPScheduledReportFrequencyEvery12Hours AnalyticsHTTPScheduledReportFrequency = "every-12-hours"
+	AnalyticsHTTPScheduledReportFrequencyEvery24Hours AnalyticsHTTPScheduledReportFrequency = "every-24-hours"
+	AnalyticsHTTPScheduledReportFrequencyEveryWeek    AnalyticsHTTPScheduledReportFrequency = "every-week"
+	AnalyticsHTTPScheduledReportFrequencyEveryMonth   AnalyticsHTTPScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsHTTPScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsHTTPScheduledReportFrequencyEvery6Hours, AnalyticsHTTPScheduledReportFrequencyEvery12Hours, AnalyticsHTTPScheduledReportFrequencyEvery24Hours, AnalyticsHTTPScheduledReportFrequencyEveryWeek, AnalyticsHTTPScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsHTTPScheduledReport is an object of the kind analytics/http/scheduled-report.
 //
@@ -3119,25 +4376,32 @@ func (o AnalyticsHTTPScheduledReport) Ref() Ref[AnalyticsHTTPScheduledReport] {
 	return Ref[AnalyticsHTTPScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsHTTPScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsHTTPScheduledReport.AppService] with its state.
+func (o AnalyticsHTTPScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsHTTPScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsHTTPScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsHTTPScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
 func (o AnalyticsHTTPScheduledReport) FirstTime() (string, error) { return text(o.node, "first-time") }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsHTTPScheduledReport) Frequency() (string, error) { return text(o.node, "frequency") }
+func (o AnalyticsHTTPScheduledReport) Frequency() (AnalyticsHTTPScheduledReportFrequency, error) {
+	return word[AnalyticsHTTPScheduledReportFrequency](o.node, "frequency")
+}
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsHTTPScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsHTTPScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -3168,19 +4432,44 @@ func (o AnalyticsHTTPScheduledReport) ModuleName() (string, error) {
 // NextTime returns next-time. next-time.
 func (o AnalyticsHTTPScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsHTTPScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsHTTPScheduledReport.TmPartition] with its state.
+func (o AnalyticsHTTPScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsHTTPScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsHTTPScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsHTTPScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsHTTPScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsHTTPScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsHTTPScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsHTTPScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsHTTPScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsHTTPScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsHTTPScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsHTTPScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsHTTPScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsIPIntelligenceReport is an object of the kind analytics/ip-intelligence/report.
@@ -3223,8 +4512,8 @@ func (o AnalyticsIPIntelligenceReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsIPIntelligenceReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsIPIntelligenceReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsIPIntelligenceReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -3245,13 +4534,40 @@ func (o AnalyticsIPIntelligenceReport) OrderBy() (string, error) { return text(o
 // Range returns range. range.
 func (o AnalyticsIPIntelligenceReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsIPIntelligenceReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsIPIntelligenceReport.SMTPConfigOverride] with its state.
+func (o AnalyticsIPIntelligenceReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsIPIntelligenceReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsIPIntelligenceReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsIPIntelligenceScheduledReportFrequency is a word of the method Frequency of [AnalyticsIPIntelligenceScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsIPIntelligenceScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsIPIntelligenceScheduledReportFrequencyEvery6Hours  AnalyticsIPIntelligenceScheduledReportFrequency = "every-6-hours"
+	AnalyticsIPIntelligenceScheduledReportFrequencyEvery12Hours AnalyticsIPIntelligenceScheduledReportFrequency = "every-12-hours"
+	AnalyticsIPIntelligenceScheduledReportFrequencyEvery24Hours AnalyticsIPIntelligenceScheduledReportFrequency = "every-24-hours"
+	AnalyticsIPIntelligenceScheduledReportFrequencyEveryWeek    AnalyticsIPIntelligenceScheduledReportFrequency = "every-week"
+	AnalyticsIPIntelligenceScheduledReportFrequencyEveryMonth   AnalyticsIPIntelligenceScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsIPIntelligenceScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsIPIntelligenceScheduledReportFrequencyEvery6Hours, AnalyticsIPIntelligenceScheduledReportFrequencyEvery12Hours, AnalyticsIPIntelligenceScheduledReportFrequencyEvery24Hours, AnalyticsIPIntelligenceScheduledReportFrequencyEveryWeek, AnalyticsIPIntelligenceScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsIPIntelligenceScheduledReport is an object of the kind analytics/ip-intelligence/scheduled-report.
 //
@@ -3273,14 +4589,19 @@ func (o AnalyticsIPIntelligenceScheduledReport) Ref() Ref[AnalyticsIPIntelligenc
 	return Ref[AnalyticsIPIntelligenceScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsIPIntelligenceScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsIPIntelligenceScheduledReport.AppService] with its state.
+func (o AnalyticsIPIntelligenceScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsIPIntelligenceScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsIPIntelligenceScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsIPIntelligenceScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -3289,13 +4610,13 @@ func (o AnalyticsIPIntelligenceScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsIPIntelligenceScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsIPIntelligenceScheduledReport) Frequency() (AnalyticsIPIntelligenceScheduledReportFrequency, error) {
+	return word[AnalyticsIPIntelligenceScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsIPIntelligenceScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsIPIntelligenceScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -3328,19 +4649,44 @@ func (o AnalyticsIPIntelligenceScheduledReport) NextTime() (string, error) {
 	return text(o.node, "next-time")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsIPIntelligenceScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsIPIntelligenceScheduledReport.TmPartition] with its state.
+func (o AnalyticsIPIntelligenceScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsIPIntelligenceScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsIPIntelligenceScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsIPIntelligenceScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsIPIntelligenceScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsIPIntelligenceScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsIPIntelligenceScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsIPIntelligenceScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsIPIntelligenceScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsIPIntelligenceScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsIPIntelligenceScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsIPIntelligenceScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsIPIntelligenceScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsIPLayerReport is an object of the kind analytics/ip-layer/report.
@@ -3379,8 +4725,8 @@ func (o AnalyticsIPLayerReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsIPLayerReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsIPLayerReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsIPLayerReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -3401,13 +4747,40 @@ func (o AnalyticsIPLayerReport) OrderBy() (string, error) { return text(o.node, 
 // Range returns range. range.
 func (o AnalyticsIPLayerReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsIPLayerReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsIPLayerReport.SMTPConfigOverride] with its state.
+func (o AnalyticsIPLayerReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsIPLayerReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsIPLayerReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsIPLayerScheduledReportFrequency is a word of the method Frequency of [AnalyticsIPLayerScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsIPLayerScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsIPLayerScheduledReportFrequencyEvery6Hours  AnalyticsIPLayerScheduledReportFrequency = "every-6-hours"
+	AnalyticsIPLayerScheduledReportFrequencyEvery12Hours AnalyticsIPLayerScheduledReportFrequency = "every-12-hours"
+	AnalyticsIPLayerScheduledReportFrequencyEvery24Hours AnalyticsIPLayerScheduledReportFrequency = "every-24-hours"
+	AnalyticsIPLayerScheduledReportFrequencyEveryWeek    AnalyticsIPLayerScheduledReportFrequency = "every-week"
+	AnalyticsIPLayerScheduledReportFrequencyEveryMonth   AnalyticsIPLayerScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsIPLayerScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsIPLayerScheduledReportFrequencyEvery6Hours, AnalyticsIPLayerScheduledReportFrequencyEvery12Hours, AnalyticsIPLayerScheduledReportFrequencyEvery24Hours, AnalyticsIPLayerScheduledReportFrequencyEveryWeek, AnalyticsIPLayerScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsIPLayerScheduledReport is an object of the kind analytics/ip-layer/scheduled-report.
 //
@@ -3427,14 +4800,19 @@ func (o AnalyticsIPLayerScheduledReport) Ref() Ref[AnalyticsIPLayerScheduledRepo
 	return Ref[AnalyticsIPLayerScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsIPLayerScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsIPLayerScheduledReport.AppService] with its state.
+func (o AnalyticsIPLayerScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsIPLayerScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsIPLayerScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsIPLayerScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -3443,13 +4821,13 @@ func (o AnalyticsIPLayerScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsIPLayerScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsIPLayerScheduledReport) Frequency() (AnalyticsIPLayerScheduledReportFrequency, error) {
+	return word[AnalyticsIPLayerScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsIPLayerScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsIPLayerScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -3480,19 +4858,44 @@ func (o AnalyticsIPLayerScheduledReport) ModuleName() (string, error) {
 // NextTime returns next-time. next-time.
 func (o AnalyticsIPLayerScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsIPLayerScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsIPLayerScheduledReport.TmPartition] with its state.
+func (o AnalyticsIPLayerScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsIPLayerScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsIPLayerScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsIPLayerScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsIPLayerScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsIPLayerScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsIPLayerScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsIPLayerScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsIPLayerScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsIPLayerScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsIPLayerScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsIPLayerScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsIPLayerScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsLSNPoolReport is an object of the kind analytics/lsn-pool/report.
@@ -3531,8 +4934,8 @@ func (o AnalyticsLSNPoolReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsLSNPoolReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsLSNPoolReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsLSNPoolReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -3553,13 +4956,40 @@ func (o AnalyticsLSNPoolReport) OrderBy() (string, error) { return text(o.node, 
 // Range returns range. range.
 func (o AnalyticsLSNPoolReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsLSNPoolReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsLSNPoolReport.SMTPConfigOverride] with its state.
+func (o AnalyticsLSNPoolReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsLSNPoolReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsLSNPoolReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsLSNPoolScheduledReportFrequency is a word of the method Frequency of [AnalyticsLSNPoolScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsLSNPoolScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsLSNPoolScheduledReportFrequencyEvery6Hours  AnalyticsLSNPoolScheduledReportFrequency = "every-6-hours"
+	AnalyticsLSNPoolScheduledReportFrequencyEvery12Hours AnalyticsLSNPoolScheduledReportFrequency = "every-12-hours"
+	AnalyticsLSNPoolScheduledReportFrequencyEvery24Hours AnalyticsLSNPoolScheduledReportFrequency = "every-24-hours"
+	AnalyticsLSNPoolScheduledReportFrequencyEveryWeek    AnalyticsLSNPoolScheduledReportFrequency = "every-week"
+	AnalyticsLSNPoolScheduledReportFrequencyEveryMonth   AnalyticsLSNPoolScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsLSNPoolScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsLSNPoolScheduledReportFrequencyEvery6Hours, AnalyticsLSNPoolScheduledReportFrequencyEvery12Hours, AnalyticsLSNPoolScheduledReportFrequencyEvery24Hours, AnalyticsLSNPoolScheduledReportFrequencyEveryWeek, AnalyticsLSNPoolScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsLSNPoolScheduledReport is an object of the kind analytics/lsn-pool/scheduled-report.
 //
@@ -3579,14 +5009,19 @@ func (o AnalyticsLSNPoolScheduledReport) Ref() Ref[AnalyticsLSNPoolScheduledRepo
 	return Ref[AnalyticsLSNPoolScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsLSNPoolScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsLSNPoolScheduledReport.AppService] with its state.
+func (o AnalyticsLSNPoolScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsLSNPoolScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsLSNPoolScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsLSNPoolScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -3595,13 +5030,13 @@ func (o AnalyticsLSNPoolScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsLSNPoolScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsLSNPoolScheduledReport) Frequency() (AnalyticsLSNPoolScheduledReportFrequency, error) {
+	return word[AnalyticsLSNPoolScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsLSNPoolScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsLSNPoolScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -3632,19 +5067,44 @@ func (o AnalyticsLSNPoolScheduledReport) ModuleName() (string, error) {
 // NextTime returns next-time. next-time.
 func (o AnalyticsLSNPoolScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsLSNPoolScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsLSNPoolScheduledReport.TmPartition] with its state.
+func (o AnalyticsLSNPoolScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsLSNPoolScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsLSNPoolScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsLSNPoolScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsLSNPoolScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsLSNPoolScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsLSNPoolScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsLSNPoolScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsLSNPoolScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsLSNPoolScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsLSNPoolScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsLSNPoolScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsLSNPoolScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsMemoryPerProcessReport is an object of the kind analytics/memory-per-process/report.
@@ -3698,11 +5158,13 @@ func (o AnalyticsMemoryReport) DisplayedMeasure() (string, error) {
 }
 
 // Drilldown returns drilldown. drilldown.
-func (o AnalyticsMemoryReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
+func (o AnalyticsMemoryReport) Drilldown() ([]string, error) {
+	return list(o.node, "drilldown", asWord[string])
+}
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsMemoryReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsMemoryReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -3715,21 +5177,52 @@ func (o AnalyticsMemoryReport) Format() (string, error) { return text(o.node, "f
 func (o AnalyticsMemoryReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsMemoryReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsMemoryReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
 
 // OrderBy returns order-by. order-by.
-func (o AnalyticsMemoryReport) OrderBy() (string, error) { return text(o.node, "order-by") }
+func (o AnalyticsMemoryReport) OrderBy() ([]string, error) {
+	return list(o.node, "order-by", asWord[string])
+}
 
 // Range returns range. range.
 func (o AnalyticsMemoryReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsMemoryReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsMemoryReport.SMTPConfigOverride] with its state.
+func (o AnalyticsMemoryReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsMemoryReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsMemoryReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsMemoryScheduledReportFrequency is a word of the method Frequency of [AnalyticsMemoryScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsMemoryScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsMemoryScheduledReportFrequencyEvery6Hours  AnalyticsMemoryScheduledReportFrequency = "every-6-hours"
+	AnalyticsMemoryScheduledReportFrequencyEvery12Hours AnalyticsMemoryScheduledReportFrequency = "every-12-hours"
+	AnalyticsMemoryScheduledReportFrequencyEvery24Hours AnalyticsMemoryScheduledReportFrequency = "every-24-hours"
+	AnalyticsMemoryScheduledReportFrequencyEveryWeek    AnalyticsMemoryScheduledReportFrequency = "every-week"
+	AnalyticsMemoryScheduledReportFrequencyEveryMonth   AnalyticsMemoryScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsMemoryScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsMemoryScheduledReportFrequencyEvery6Hours, AnalyticsMemoryScheduledReportFrequencyEvery12Hours, AnalyticsMemoryScheduledReportFrequencyEvery24Hours, AnalyticsMemoryScheduledReportFrequencyEveryWeek, AnalyticsMemoryScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsMemoryScheduledReport is an object of the kind analytics/memory/scheduled-report.
 //
@@ -3749,14 +5242,19 @@ func (o AnalyticsMemoryScheduledReport) Ref() Ref[AnalyticsMemoryScheduledReport
 	return Ref[AnalyticsMemoryScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsMemoryScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsMemoryScheduledReport.AppService] with its state.
+func (o AnalyticsMemoryScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsMemoryScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsMemoryScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsMemoryScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -3765,11 +5263,13 @@ func (o AnalyticsMemoryScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsMemoryScheduledReport) Frequency() (string, error) { return text(o.node, "frequency") }
+func (o AnalyticsMemoryScheduledReport) Frequency() (AnalyticsMemoryScheduledReportFrequency, error) {
+	return word[AnalyticsMemoryScheduledReportFrequency](o.node, "frequency")
+}
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsMemoryScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsMemoryScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -3800,19 +5300,44 @@ func (o AnalyticsMemoryScheduledReport) ModuleName() (string, error) {
 // NextTime returns next-time. next-time.
 func (o AnalyticsMemoryScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsMemoryScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsMemoryScheduledReport.TmPartition] with its state.
+func (o AnalyticsMemoryScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsMemoryScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsMemoryScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsMemoryScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsMemoryScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsMemoryScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsMemoryScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsMemoryScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsMemoryScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsMemoryScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsMemoryScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsMemoryScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsMemoryScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsNetworkReport is an object of the kind analytics/network/report.
@@ -3851,8 +5376,8 @@ func (o AnalyticsNetworkReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsNetworkReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsNetworkReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsNetworkReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -3873,13 +5398,40 @@ func (o AnalyticsNetworkReport) OrderBy() (string, error) { return text(o.node, 
 // Range returns range. range.
 func (o AnalyticsNetworkReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsNetworkReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsNetworkReport.SMTPConfigOverride] with its state.
+func (o AnalyticsNetworkReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsNetworkReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsNetworkReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsNetworkScheduledReportFrequency is a word of the method Frequency of [AnalyticsNetworkScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsNetworkScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsNetworkScheduledReportFrequencyEvery6Hours  AnalyticsNetworkScheduledReportFrequency = "every-6-hours"
+	AnalyticsNetworkScheduledReportFrequencyEvery12Hours AnalyticsNetworkScheduledReportFrequency = "every-12-hours"
+	AnalyticsNetworkScheduledReportFrequencyEvery24Hours AnalyticsNetworkScheduledReportFrequency = "every-24-hours"
+	AnalyticsNetworkScheduledReportFrequencyEveryWeek    AnalyticsNetworkScheduledReportFrequency = "every-week"
+	AnalyticsNetworkScheduledReportFrequencyEveryMonth   AnalyticsNetworkScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsNetworkScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsNetworkScheduledReportFrequencyEvery6Hours, AnalyticsNetworkScheduledReportFrequencyEvery12Hours, AnalyticsNetworkScheduledReportFrequencyEvery24Hours, AnalyticsNetworkScheduledReportFrequencyEveryWeek, AnalyticsNetworkScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsNetworkScheduledReport is an object of the kind analytics/network/scheduled-report.
 //
@@ -3899,14 +5451,19 @@ func (o AnalyticsNetworkScheduledReport) Ref() Ref[AnalyticsNetworkScheduledRepo
 	return Ref[AnalyticsNetworkScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsNetworkScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsNetworkScheduledReport.AppService] with its state.
+func (o AnalyticsNetworkScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsNetworkScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsNetworkScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsNetworkScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -3915,13 +5472,13 @@ func (o AnalyticsNetworkScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsNetworkScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsNetworkScheduledReport) Frequency() (AnalyticsNetworkScheduledReportFrequency, error) {
+	return word[AnalyticsNetworkScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsNetworkScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsNetworkScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -3952,19 +5509,44 @@ func (o AnalyticsNetworkScheduledReport) ModuleName() (string, error) {
 // NextTime returns next-time. next-time.
 func (o AnalyticsNetworkScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsNetworkScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsNetworkScheduledReport.TmPartition] with its state.
+func (o AnalyticsNetworkScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsNetworkScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsNetworkScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsNetworkScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsNetworkScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsNetworkScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsNetworkScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsNetworkScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsNetworkScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsNetworkScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsNetworkScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsNetworkScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsNetworkScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsNetworkStaleRules is an object of the kind analytics/network/stale-rules.
@@ -4040,7 +5622,9 @@ func (o AnalyticsPEMReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsPEMReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsPEMReport) EmailAddresses() (string, error) { return text(o.node, "email-addresses") }
+func (o AnalyticsPEMReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
+}
 
 // File returns file. file.
 func (o AnalyticsPEMReport) File() (string, error) { return text(o.node, "file") }
@@ -4060,13 +5644,40 @@ func (o AnalyticsPEMReport) OrderBy() (string, error) { return text(o.node, "ord
 // Range returns range. range.
 func (o AnalyticsPEMReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsPEMReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsPEMReport.SMTPConfigOverride] with its state.
+func (o AnalyticsPEMReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsPEMReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsPEMReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsPEMScheduledReportFrequency is a word of the method Frequency of [AnalyticsPEMScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsPEMScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsPEMScheduledReportFrequencyEvery6Hours  AnalyticsPEMScheduledReportFrequency = "every-6-hours"
+	AnalyticsPEMScheduledReportFrequencyEvery12Hours AnalyticsPEMScheduledReportFrequency = "every-12-hours"
+	AnalyticsPEMScheduledReportFrequencyEvery24Hours AnalyticsPEMScheduledReportFrequency = "every-24-hours"
+	AnalyticsPEMScheduledReportFrequencyEveryWeek    AnalyticsPEMScheduledReportFrequency = "every-week"
+	AnalyticsPEMScheduledReportFrequencyEveryMonth   AnalyticsPEMScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsPEMScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsPEMScheduledReportFrequencyEvery6Hours, AnalyticsPEMScheduledReportFrequencyEvery12Hours, AnalyticsPEMScheduledReportFrequencyEvery24Hours, AnalyticsPEMScheduledReportFrequencyEveryWeek, AnalyticsPEMScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsPEMScheduledReport is an object of the kind analytics/pem/scheduled-report.
 //
@@ -4086,23 +5697,32 @@ func (o AnalyticsPEMScheduledReport) Ref() Ref[AnalyticsPEMScheduledReport] {
 	return Ref[AnalyticsPEMScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsPEMScheduledReport) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [AnalyticsPEMScheduledReport.AppService] with its state.
+func (o AnalyticsPEMScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsPEMScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsPEMScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsPEMScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
 func (o AnalyticsPEMScheduledReport) FirstTime() (string, error) { return text(o.node, "first-time") }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsPEMScheduledReport) Frequency() (string, error) { return text(o.node, "frequency") }
+func (o AnalyticsPEMScheduledReport) Frequency() (AnalyticsPEMScheduledReportFrequency, error) {
+	return word[AnalyticsPEMScheduledReportFrequency](o.node, "frequency")
+}
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsPEMScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsPEMScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -4131,18 +5751,45 @@ func (o AnalyticsPEMScheduledReport) ModuleName() (string, error) { return text(
 // NextTime returns next-time. next-time.
 func (o AnalyticsPEMScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsPEMScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsPEMScheduledReport.TmPartition] with its state.
+func (o AnalyticsPEMScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsPEMScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsPEMScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsPEMScheduledReport) SMTPConfig() (string, error) { return text(o.node, "smtp-config") }
+// PredefinedReportNameLink returns the link of [AnalyticsPEMScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsPEMScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsPEMScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsPEMScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsPEMScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsPEMScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsPEMScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsPEMScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsPEMScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
 
 // AnalyticsPoolTrafficReport is an object of the kind analytics/pool-traffic/report.
 //
@@ -4182,8 +5829,8 @@ func (o AnalyticsPoolTrafficReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsPoolTrafficReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsPoolTrafficReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsPoolTrafficReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -4204,13 +5851,40 @@ func (o AnalyticsPoolTrafficReport) OrderBy() (string, error) { return text(o.no
 // Range returns range. range.
 func (o AnalyticsPoolTrafficReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsPoolTrafficReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsPoolTrafficReport.SMTPConfigOverride] with its state.
+func (o AnalyticsPoolTrafficReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsPoolTrafficReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsPoolTrafficReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsPoolTrafficScheduledReportFrequency is a word of the method Frequency of [AnalyticsPoolTrafficScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsPoolTrafficScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsPoolTrafficScheduledReportFrequencyEvery6Hours  AnalyticsPoolTrafficScheduledReportFrequency = "every-6-hours"
+	AnalyticsPoolTrafficScheduledReportFrequencyEvery12Hours AnalyticsPoolTrafficScheduledReportFrequency = "every-12-hours"
+	AnalyticsPoolTrafficScheduledReportFrequencyEvery24Hours AnalyticsPoolTrafficScheduledReportFrequency = "every-24-hours"
+	AnalyticsPoolTrafficScheduledReportFrequencyEveryWeek    AnalyticsPoolTrafficScheduledReportFrequency = "every-week"
+	AnalyticsPoolTrafficScheduledReportFrequencyEveryMonth   AnalyticsPoolTrafficScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsPoolTrafficScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsPoolTrafficScheduledReportFrequencyEvery6Hours, AnalyticsPoolTrafficScheduledReportFrequencyEvery12Hours, AnalyticsPoolTrafficScheduledReportFrequencyEvery24Hours, AnalyticsPoolTrafficScheduledReportFrequencyEveryWeek, AnalyticsPoolTrafficScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsPoolTrafficScheduledReport is an object of the kind analytics/pool-traffic/scheduled-report.
 //
@@ -4232,14 +5906,19 @@ func (o AnalyticsPoolTrafficScheduledReport) Ref() Ref[AnalyticsPoolTrafficSched
 	return Ref[AnalyticsPoolTrafficScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsPoolTrafficScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsPoolTrafficScheduledReport.AppService] with its state.
+func (o AnalyticsPoolTrafficScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsPoolTrafficScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsPoolTrafficScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsPoolTrafficScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -4248,13 +5927,13 @@ func (o AnalyticsPoolTrafficScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsPoolTrafficScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsPoolTrafficScheduledReport) Frequency() (AnalyticsPoolTrafficScheduledReportFrequency, error) {
+	return word[AnalyticsPoolTrafficScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsPoolTrafficScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsPoolTrafficScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -4287,19 +5966,44 @@ func (o AnalyticsPoolTrafficScheduledReport) NextTime() (string, error) {
 	return text(o.node, "next-time")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsPoolTrafficScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsPoolTrafficScheduledReport.TmPartition] with its state.
+func (o AnalyticsPoolTrafficScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsPoolTrafficScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsPoolTrafficScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsPoolTrafficScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsPoolTrafficScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsPoolTrafficScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsPoolTrafficScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsPoolTrafficScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsPoolTrafficScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsPoolTrafficScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsPoolTrafficScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsPoolTrafficScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsPoolTrafficScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsPredefinedReport is an object of the kind analytics/predefined-report.
@@ -4325,8 +6029,15 @@ func (o AnalyticsPredefinedReport) AbsoluteTimeRange() (string, error) {
 	return text(o.node, "absolute-time-range")
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsPredefinedReport) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [AnalyticsPredefinedReport.AppService] with its state.
+func (o AnalyticsPredefinedReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsPredefinedReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o AnalyticsPredefinedReport) Description() (string, error) { return text(o.node, "description") }
@@ -4369,8 +6080,15 @@ func (o AnalyticsPredefinedReport) ModuleName() (string, error) { return text(o.
 // OrderBy returns order-by. order-by.
 func (o AnalyticsPredefinedReport) OrderBy() (string, error) { return text(o.node, "order-by") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsPredefinedReport) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [AnalyticsPredefinedReport.TmPartition] with its state.
+func (o AnalyticsPredefinedReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsPredefinedReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // RelativeTimeRange returns relative-time-range. relative-time-range. Default: 0.
 func (o AnalyticsPredefinedReport) RelativeTimeRange() (int64, error) {
@@ -4419,8 +6137,8 @@ func (o AnalyticsProcCPUReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsProcCPUReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsProcCPUReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsProcCPUReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -4441,13 +6159,40 @@ func (o AnalyticsProcCPUReport) OrderBy() (string, error) { return text(o.node, 
 // Range returns range. range.
 func (o AnalyticsProcCPUReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsProcCPUReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsProcCPUReport.SMTPConfigOverride] with its state.
+func (o AnalyticsProcCPUReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsProcCPUReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsProcCPUReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsProcCPUScheduledReportFrequency is a word of the method Frequency of [AnalyticsProcCPUScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsProcCPUScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsProcCPUScheduledReportFrequencyEvery6Hours  AnalyticsProcCPUScheduledReportFrequency = "every-6-hours"
+	AnalyticsProcCPUScheduledReportFrequencyEvery12Hours AnalyticsProcCPUScheduledReportFrequency = "every-12-hours"
+	AnalyticsProcCPUScheduledReportFrequencyEvery24Hours AnalyticsProcCPUScheduledReportFrequency = "every-24-hours"
+	AnalyticsProcCPUScheduledReportFrequencyEveryWeek    AnalyticsProcCPUScheduledReportFrequency = "every-week"
+	AnalyticsProcCPUScheduledReportFrequencyEveryMonth   AnalyticsProcCPUScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsProcCPUScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsProcCPUScheduledReportFrequencyEvery6Hours, AnalyticsProcCPUScheduledReportFrequencyEvery12Hours, AnalyticsProcCPUScheduledReportFrequencyEvery24Hours, AnalyticsProcCPUScheduledReportFrequencyEveryWeek, AnalyticsProcCPUScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsProcCPUScheduledReport is an object of the kind analytics/proc-cpu/scheduled-report.
 //
@@ -4467,14 +6212,19 @@ func (o AnalyticsProcCPUScheduledReport) Ref() Ref[AnalyticsProcCPUScheduledRepo
 	return Ref[AnalyticsProcCPUScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsProcCPUScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsProcCPUScheduledReport.AppService] with its state.
+func (o AnalyticsProcCPUScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsProcCPUScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsProcCPUScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsProcCPUScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -4483,13 +6233,13 @@ func (o AnalyticsProcCPUScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsProcCPUScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsProcCPUScheduledReport) Frequency() (AnalyticsProcCPUScheduledReportFrequency, error) {
+	return word[AnalyticsProcCPUScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsProcCPUScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsProcCPUScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -4520,19 +6270,44 @@ func (o AnalyticsProcCPUScheduledReport) ModuleName() (string, error) {
 // NextTime returns next-time. next-time.
 func (o AnalyticsProcCPUScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsProcCPUScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsProcCPUScheduledReport.TmPartition] with its state.
+func (o AnalyticsProcCPUScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsProcCPUScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsProcCPUScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsProcCPUScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsProcCPUScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsProcCPUScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsProcCPUScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsProcCPUScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsProcCPUScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsProcCPUScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsProcCPUScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsProcCPUScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsProcCPUScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsProtocolInspectionReport is an object of the kind analytics/protocol-inspection/report.
@@ -4597,8 +6372,8 @@ func (o AnalyticsProtocolSecurityHTTPReport) Drilldown() (string, error) {
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsProtocolSecurityHTTPReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsProtocolSecurityHTTPReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -4623,13 +6398,40 @@ func (o AnalyticsProtocolSecurityHTTPReport) OrderBy() (string, error) {
 // Range returns range. range.
 func (o AnalyticsProtocolSecurityHTTPReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsProtocolSecurityHTTPReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsProtocolSecurityHTTPReport.SMTPConfigOverride] with its state.
+func (o AnalyticsProtocolSecurityHTTPReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsProtocolSecurityHTTPReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsProtocolSecurityHTTPReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsProtocolSecurityHTTPScheduledReportFrequency is a word of the method Frequency of [AnalyticsProtocolSecurityHTTPScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsProtocolSecurityHTTPScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsProtocolSecurityHTTPScheduledReportFrequencyEvery6Hours  AnalyticsProtocolSecurityHTTPScheduledReportFrequency = "every-6-hours"
+	AnalyticsProtocolSecurityHTTPScheduledReportFrequencyEvery12Hours AnalyticsProtocolSecurityHTTPScheduledReportFrequency = "every-12-hours"
+	AnalyticsProtocolSecurityHTTPScheduledReportFrequencyEvery24Hours AnalyticsProtocolSecurityHTTPScheduledReportFrequency = "every-24-hours"
+	AnalyticsProtocolSecurityHTTPScheduledReportFrequencyEveryWeek    AnalyticsProtocolSecurityHTTPScheduledReportFrequency = "every-week"
+	AnalyticsProtocolSecurityHTTPScheduledReportFrequencyEveryMonth   AnalyticsProtocolSecurityHTTPScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsProtocolSecurityHTTPScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsProtocolSecurityHTTPScheduledReportFrequencyEvery6Hours, AnalyticsProtocolSecurityHTTPScheduledReportFrequencyEvery12Hours, AnalyticsProtocolSecurityHTTPScheduledReportFrequencyEvery24Hours, AnalyticsProtocolSecurityHTTPScheduledReportFrequencyEveryWeek, AnalyticsProtocolSecurityHTTPScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsProtocolSecurityHTTPScheduledReport is an object of the kind analytics/protocol-security-http/scheduled-report.
 //
@@ -4651,14 +6453,19 @@ func (o AnalyticsProtocolSecurityHTTPScheduledReport) Ref() Ref[AnalyticsProtoco
 	return Ref[AnalyticsProtocolSecurityHTTPScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsProtocolSecurityHTTPScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsProtocolSecurityHTTPScheduledReport.AppService] with its state.
+func (o AnalyticsProtocolSecurityHTTPScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsProtocolSecurityHTTPScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsProtocolSecurityHTTPScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsProtocolSecurityHTTPScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -4667,13 +6474,13 @@ func (o AnalyticsProtocolSecurityHTTPScheduledReport) FirstTime() (string, error
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsProtocolSecurityHTTPScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsProtocolSecurityHTTPScheduledReport) Frequency() (AnalyticsProtocolSecurityHTTPScheduledReportFrequency, error) {
+	return word[AnalyticsProtocolSecurityHTTPScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsProtocolSecurityHTTPScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsProtocolSecurityHTTPScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -4706,19 +6513,44 @@ func (o AnalyticsProtocolSecurityHTTPScheduledReport) NextTime() (string, error)
 	return text(o.node, "next-time")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsProtocolSecurityHTTPScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsProtocolSecurityHTTPScheduledReport.TmPartition] with its state.
+func (o AnalyticsProtocolSecurityHTTPScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsProtocolSecurityHTTPScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsProtocolSecurityHTTPScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsProtocolSecurityHTTPScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsProtocolSecurityHTTPScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsProtocolSecurityHTTPScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsProtocolSecurityHTTPScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsProtocolSecurityHTTPScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsProtocolSecurityHTTPScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsProtocolSecurityHTTPScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsProtocolSecurityHTTPScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsProtocolSecurityHTTPScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsProtocolSecurityHTTPScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsProtocolSecurityReport is an object of the kind analytics/protocol-security/report.
@@ -4758,13 +6590,13 @@ func (o AnalyticsProtocolSecurityReport) DisplayedMeasure() (string, error) {
 }
 
 // Drilldown returns drilldown. drilldown.
-func (o AnalyticsProtocolSecurityReport) Drilldown() (string, error) {
-	return text(o.node, "drilldown")
+func (o AnalyticsProtocolSecurityReport) Drilldown() ([]string, error) {
+	return list(o.node, "drilldown", asWord[string])
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsProtocolSecurityReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsProtocolSecurityReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -4777,21 +6609,52 @@ func (o AnalyticsProtocolSecurityReport) Format() (string, error) { return text(
 func (o AnalyticsProtocolSecurityReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsProtocolSecurityReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsProtocolSecurityReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
 
 // OrderBy returns order-by. order-by.
-func (o AnalyticsProtocolSecurityReport) OrderBy() (string, error) { return text(o.node, "order-by") }
+func (o AnalyticsProtocolSecurityReport) OrderBy() ([]string, error) {
+	return list(o.node, "order-by", asWord[string])
+}
 
 // Range returns range. range.
 func (o AnalyticsProtocolSecurityReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsProtocolSecurityReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsProtocolSecurityReport.SMTPConfigOverride] with its state.
+func (o AnalyticsProtocolSecurityReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsProtocolSecurityReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsProtocolSecurityReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsProtocolSecurityScheduledReportFrequency is a word of the method Frequency of [AnalyticsProtocolSecurityScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsProtocolSecurityScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsProtocolSecurityScheduledReportFrequencyEvery6Hours  AnalyticsProtocolSecurityScheduledReportFrequency = "every-6-hours"
+	AnalyticsProtocolSecurityScheduledReportFrequencyEvery12Hours AnalyticsProtocolSecurityScheduledReportFrequency = "every-12-hours"
+	AnalyticsProtocolSecurityScheduledReportFrequencyEvery24Hours AnalyticsProtocolSecurityScheduledReportFrequency = "every-24-hours"
+	AnalyticsProtocolSecurityScheduledReportFrequencyEveryWeek    AnalyticsProtocolSecurityScheduledReportFrequency = "every-week"
+	AnalyticsProtocolSecurityScheduledReportFrequencyEveryMonth   AnalyticsProtocolSecurityScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsProtocolSecurityScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsProtocolSecurityScheduledReportFrequencyEvery6Hours, AnalyticsProtocolSecurityScheduledReportFrequencyEvery12Hours, AnalyticsProtocolSecurityScheduledReportFrequencyEvery24Hours, AnalyticsProtocolSecurityScheduledReportFrequencyEveryWeek, AnalyticsProtocolSecurityScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsProtocolSecurityScheduledReport is an object of the kind analytics/protocol-security/scheduled-report.
 //
@@ -4813,14 +6676,19 @@ func (o AnalyticsProtocolSecurityScheduledReport) Ref() Ref[AnalyticsProtocolSec
 	return Ref[AnalyticsProtocolSecurityScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsProtocolSecurityScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsProtocolSecurityScheduledReport.AppService] with its state.
+func (o AnalyticsProtocolSecurityScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsProtocolSecurityScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsProtocolSecurityScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsProtocolSecurityScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -4829,13 +6697,13 @@ func (o AnalyticsProtocolSecurityScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsProtocolSecurityScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsProtocolSecurityScheduledReport) Frequency() (AnalyticsProtocolSecurityScheduledReportFrequency, error) {
+	return word[AnalyticsProtocolSecurityScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsProtocolSecurityScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsProtocolSecurityScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -4868,19 +6736,44 @@ func (o AnalyticsProtocolSecurityScheduledReport) NextTime() (string, error) {
 	return text(o.node, "next-time")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsProtocolSecurityScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsProtocolSecurityScheduledReport.TmPartition] with its state.
+func (o AnalyticsProtocolSecurityScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsProtocolSecurityScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsProtocolSecurityScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsProtocolSecurityScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsProtocolSecurityScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsProtocolSecurityScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsProtocolSecurityScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsProtocolSecurityScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsProtocolSecurityScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsProtocolSecurityScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsProtocolSecurityScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsProtocolSecurityScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsProtocolSecurityScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsReport is an object of the kind analytics/report.
@@ -4912,10 +6805,14 @@ func (o AnalyticsReport) DeviceList() (string, error) { return text(o.node, "dev
 func (o AnalyticsReport) DisplayedMeasure() (string, error) { return text(o.node, "displayed-measure") }
 
 // Drilldown returns drilldown. drilldown.
-func (o AnalyticsReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
+func (o AnalyticsReport) Drilldown() ([]string, error) {
+	return list(o.node, "drilldown", asWord[string])
+}
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsReport) EmailAddresses() (string, error) { return text(o.node, "email-addresses") }
+func (o AnalyticsReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
+}
 
 // File returns file. file.
 func (o AnalyticsReport) File() (string, error) { return text(o.node, "file") }
@@ -4927,17 +6824,24 @@ func (o AnalyticsReport) Format() (string, error) { return text(o.node, "format"
 func (o AnalyticsReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
 
 // OrderBy returns order-by. order-by.
-func (o AnalyticsReport) OrderBy() (string, error) { return text(o.node, "order-by") }
+func (o AnalyticsReport) OrderBy() ([]string, error) { return list(o.node, "order-by", asWord[string]) }
 
 // Range returns range. range.
 func (o AnalyticsReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsReport.SMTPConfigOverride] with its state.
+func (o AnalyticsReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -4979,8 +6883,8 @@ func (o AnalyticsSIPDosReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsSIPDosReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsSIPDosReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsSIPDosReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -5001,13 +6905,40 @@ func (o AnalyticsSIPDosReport) OrderBy() (string, error) { return text(o.node, "
 // Range returns range. range.
 func (o AnalyticsSIPDosReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsSIPDosReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsSIPDosReport.SMTPConfigOverride] with its state.
+func (o AnalyticsSIPDosReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsSIPDosReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsSIPDosReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsSIPDosScheduledReportFrequency is a word of the method Frequency of [AnalyticsSIPDosScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsSIPDosScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSIPDosScheduledReportFrequencyEvery6Hours  AnalyticsSIPDosScheduledReportFrequency = "every-6-hours"
+	AnalyticsSIPDosScheduledReportFrequencyEvery12Hours AnalyticsSIPDosScheduledReportFrequency = "every-12-hours"
+	AnalyticsSIPDosScheduledReportFrequencyEvery24Hours AnalyticsSIPDosScheduledReportFrequency = "every-24-hours"
+	AnalyticsSIPDosScheduledReportFrequencyEveryWeek    AnalyticsSIPDosScheduledReportFrequency = "every-week"
+	AnalyticsSIPDosScheduledReportFrequencyEveryMonth   AnalyticsSIPDosScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSIPDosScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsSIPDosScheduledReportFrequencyEvery6Hours, AnalyticsSIPDosScheduledReportFrequencyEvery12Hours, AnalyticsSIPDosScheduledReportFrequencyEvery24Hours, AnalyticsSIPDosScheduledReportFrequencyEveryWeek, AnalyticsSIPDosScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsSIPDosScheduledReport is an object of the kind analytics/sip-dos/scheduled-report.
 //
@@ -5027,14 +6958,19 @@ func (o AnalyticsSIPDosScheduledReport) Ref() Ref[AnalyticsSIPDosScheduledReport
 	return Ref[AnalyticsSIPDosScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsSIPDosScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsSIPDosScheduledReport.AppService] with its state.
+func (o AnalyticsSIPDosScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsSIPDosScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsSIPDosScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsSIPDosScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -5043,11 +6979,13 @@ func (o AnalyticsSIPDosScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsSIPDosScheduledReport) Frequency() (string, error) { return text(o.node, "frequency") }
+func (o AnalyticsSIPDosScheduledReport) Frequency() (AnalyticsSIPDosScheduledReportFrequency, error) {
+	return word[AnalyticsSIPDosScheduledReportFrequency](o.node, "frequency")
+}
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsSIPDosScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsSIPDosScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -5078,19 +7016,44 @@ func (o AnalyticsSIPDosScheduledReport) ModuleName() (string, error) {
 // NextTime returns next-time. next-time.
 func (o AnalyticsSIPDosScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsSIPDosScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsSIPDosScheduledReport.TmPartition] with its state.
+func (o AnalyticsSIPDosScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsSIPDosScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsSIPDosScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsSIPDosScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsSIPDosScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsSIPDosScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsSIPDosScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsSIPDosScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsSIPDosScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsSIPDosScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsSIPDosScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsSIPDosScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsSIPDosScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsSIPReport is an object of the kind analytics/sip/report.
@@ -5129,7 +7092,9 @@ func (o AnalyticsSIPReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsSIPReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsSIPReport) EmailAddresses() (string, error) { return text(o.node, "email-addresses") }
+func (o AnalyticsSIPReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
+}
 
 // File returns file. file.
 func (o AnalyticsSIPReport) File() (string, error) { return text(o.node, "file") }
@@ -5149,13 +7114,40 @@ func (o AnalyticsSIPReport) OrderBy() (string, error) { return text(o.node, "ord
 // Range returns range. range.
 func (o AnalyticsSIPReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsSIPReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsSIPReport.SMTPConfigOverride] with its state.
+func (o AnalyticsSIPReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsSIPReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsSIPReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsSIPScheduledReportFrequency is a word of the method Frequency of [AnalyticsSIPScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsSIPScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSIPScheduledReportFrequencyEvery6Hours  AnalyticsSIPScheduledReportFrequency = "every-6-hours"
+	AnalyticsSIPScheduledReportFrequencyEvery12Hours AnalyticsSIPScheduledReportFrequency = "every-12-hours"
+	AnalyticsSIPScheduledReportFrequencyEvery24Hours AnalyticsSIPScheduledReportFrequency = "every-24-hours"
+	AnalyticsSIPScheduledReportFrequencyEveryWeek    AnalyticsSIPScheduledReportFrequency = "every-week"
+	AnalyticsSIPScheduledReportFrequencyEveryMonth   AnalyticsSIPScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSIPScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsSIPScheduledReportFrequencyEvery6Hours, AnalyticsSIPScheduledReportFrequencyEvery12Hours, AnalyticsSIPScheduledReportFrequencyEvery24Hours, AnalyticsSIPScheduledReportFrequencyEveryWeek, AnalyticsSIPScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsSIPScheduledReport is an object of the kind analytics/sip/scheduled-report.
 //
@@ -5175,23 +7167,32 @@ func (o AnalyticsSIPScheduledReport) Ref() Ref[AnalyticsSIPScheduledReport] {
 	return Ref[AnalyticsSIPScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsSIPScheduledReport) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [AnalyticsSIPScheduledReport.AppService] with its state.
+func (o AnalyticsSIPScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsSIPScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsSIPScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsSIPScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
 func (o AnalyticsSIPScheduledReport) FirstTime() (string, error) { return text(o.node, "first-time") }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsSIPScheduledReport) Frequency() (string, error) { return text(o.node, "frequency") }
+func (o AnalyticsSIPScheduledReport) Frequency() (AnalyticsSIPScheduledReportFrequency, error) {
+	return word[AnalyticsSIPScheduledReportFrequency](o.node, "frequency")
+}
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsSIPScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsSIPScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -5220,18 +7221,45 @@ func (o AnalyticsSIPScheduledReport) ModuleName() (string, error) { return text(
 // NextTime returns next-time. next-time.
 func (o AnalyticsSIPScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsSIPScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsSIPScheduledReport.TmPartition] with its state.
+func (o AnalyticsSIPScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsSIPScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsSIPScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsSIPScheduledReport) SMTPConfig() (string, error) { return text(o.node, "smtp-config") }
+// PredefinedReportNameLink returns the link of [AnalyticsSIPScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsSIPScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsSIPScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsSIPScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsSIPScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsSIPScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsSIPScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsSIPScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsSIPScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
 
 // AnalyticsSSLOrchestratorServiceVirtualReport is an object of the kind analytics/ssl-orchestrator-service-virtual/report.
 //
@@ -5253,11 +7281,33 @@ func (o AnalyticsSSLOrchestratorServiceVirtualReport) Ref() Ref[AnalyticsSSLOrch
 	return Ref[AnalyticsSSLOrchestratorServiceVirtualReport]{o.NativeKey()}
 }
 
+// AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequency is a word of the method Frequency of [AnalyticsSSLOrchestratorServiceVirtualScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequencyEvery6Hours  AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequency = "every-6-hours"
+	AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequencyEvery12Hours AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequency = "every-12-hours"
+	AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequencyEvery24Hours AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequency = "every-24-hours"
+	AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequencyEveryWeek    AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequency = "every-week"
+	AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequencyEveryMonth   AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequencyEvery6Hours, AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequencyEvery12Hours, AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequencyEvery24Hours, AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequencyEveryWeek, AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
+
 // AnalyticsSSLOrchestratorServiceVirtualScheduledReport is an object of the kind analytics/ssl-orchestrator-service-virtual/scheduled-report.
 //
 // analytics/ssl-orchestrator-service-virtual/scheduled-report.
 //
-// Kind analytics/ssl-orchestrator-service-virtual/scheduled-report. Access: refer.
+// Kind analytics/ssl-orchestrator-service-virtual/scheduled-report. Access: read.
 type AnalyticsSSLOrchestratorServiceVirtualScheduledReport struct{ node }
 
 // KindAnalyticsSSLOrchestratorServiceVirtualScheduledReport is the kind of [AnalyticsSSLOrchestratorServiceVirtualScheduledReport], for a load.
@@ -5271,6 +7321,46 @@ func (AnalyticsSSLOrchestratorServiceVirtualScheduledReport) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReport) Ref() Ref[AnalyticsSSLOrchestratorServiceVirtualScheduledReport] {
 	return Ref[AnalyticsSSLOrchestratorServiceVirtualScheduledReport]{o.NativeKey()}
+}
+
+// DeviceGroupLink returns the link of [AnalyticsSSLOrchestratorServiceVirtualScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// FirstTime returns first-time. first-time.
+func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReport) FirstTime() (string, error) {
+	return text(o.node, "first-time")
+}
+
+// Frequency returns frequency. frequency.
+func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReport) Frequency() (AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequency, error) {
+	return word[AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequency](o.node, "frequency")
+}
+
+// IncludeTotal returns include-total. include-total.
+func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
+}
+
+// PredefinedReportName returns predefined-report-name. predefined-report-name.
+func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReport) PredefinedReportName() (string, error) {
+	return text(o.node, "predefined-report-name")
+}
+
+// SMTPConfigLink returns the link of [AnalyticsSSLOrchestratorServiceVirtualScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
 }
 
 // AnalyticsSSLOrchestratorReport is an object of the kind analytics/ssl-orchestrator/report.
@@ -5313,8 +7403,8 @@ func (o AnalyticsSSLOrchestratorReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsSSLOrchestratorReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsSSLOrchestratorReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsSSLOrchestratorReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -5335,13 +7425,40 @@ func (o AnalyticsSSLOrchestratorReport) OrderBy() (string, error) { return text(
 // Range returns range. range.
 func (o AnalyticsSSLOrchestratorReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsSSLOrchestratorReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsSSLOrchestratorReport.SMTPConfigOverride] with its state.
+func (o AnalyticsSSLOrchestratorReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsSSLOrchestratorReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsSSLOrchestratorReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsSSLOrchestratorScheduledReportFrequency is a word of the method Frequency of [AnalyticsSSLOrchestratorScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsSSLOrchestratorScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSSLOrchestratorScheduledReportFrequencyEvery6Hours  AnalyticsSSLOrchestratorScheduledReportFrequency = "every-6-hours"
+	AnalyticsSSLOrchestratorScheduledReportFrequencyEvery12Hours AnalyticsSSLOrchestratorScheduledReportFrequency = "every-12-hours"
+	AnalyticsSSLOrchestratorScheduledReportFrequencyEvery24Hours AnalyticsSSLOrchestratorScheduledReportFrequency = "every-24-hours"
+	AnalyticsSSLOrchestratorScheduledReportFrequencyEveryWeek    AnalyticsSSLOrchestratorScheduledReportFrequency = "every-week"
+	AnalyticsSSLOrchestratorScheduledReportFrequencyEveryMonth   AnalyticsSSLOrchestratorScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSSLOrchestratorScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsSSLOrchestratorScheduledReportFrequencyEvery6Hours, AnalyticsSSLOrchestratorScheduledReportFrequencyEvery12Hours, AnalyticsSSLOrchestratorScheduledReportFrequencyEvery24Hours, AnalyticsSSLOrchestratorScheduledReportFrequencyEveryWeek, AnalyticsSSLOrchestratorScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsSSLOrchestratorScheduledReport is an object of the kind analytics/ssl-orchestrator/scheduled-report.
 //
@@ -5363,14 +7480,19 @@ func (o AnalyticsSSLOrchestratorScheduledReport) Ref() Ref[AnalyticsSSLOrchestra
 	return Ref[AnalyticsSSLOrchestratorScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsSSLOrchestratorScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsSSLOrchestratorScheduledReport.AppService] with its state.
+func (o AnalyticsSSLOrchestratorScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsSSLOrchestratorScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsSSLOrchestratorScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsSSLOrchestratorScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -5379,13 +7501,13 @@ func (o AnalyticsSSLOrchestratorScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsSSLOrchestratorScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsSSLOrchestratorScheduledReport) Frequency() (AnalyticsSSLOrchestratorScheduledReportFrequency, error) {
+	return word[AnalyticsSSLOrchestratorScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsSSLOrchestratorScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsSSLOrchestratorScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -5418,19 +7540,44 @@ func (o AnalyticsSSLOrchestratorScheduledReport) NextTime() (string, error) {
 	return text(o.node, "next-time")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsSSLOrchestratorScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsSSLOrchestratorScheduledReport.TmPartition] with its state.
+func (o AnalyticsSSLOrchestratorScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsSSLOrchestratorScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsSSLOrchestratorScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsSSLOrchestratorScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsSSLOrchestratorScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsSSLOrchestratorScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsSSLOrchestratorScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsSSLOrchestratorScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsSSLOrchestratorScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsSSLOrchestratorScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsSSLOrchestratorScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsSSLOrchestratorScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsSSLOrchestratorScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsSwgBlockedReport is an object of the kind analytics/swg-blocked/report.
@@ -5466,11 +7613,13 @@ func (o AnalyticsSwgBlockedReport) DisplayedMeasure() (string, error) {
 }
 
 // Drilldown returns drilldown. drilldown.
-func (o AnalyticsSwgBlockedReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
+func (o AnalyticsSwgBlockedReport) Drilldown() ([]string, error) {
+	return list(o.node, "drilldown", asWord[string])
+}
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsSwgBlockedReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsSwgBlockedReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -5483,21 +7632,52 @@ func (o AnalyticsSwgBlockedReport) Format() (string, error) { return text(o.node
 func (o AnalyticsSwgBlockedReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsSwgBlockedReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsSwgBlockedReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
 
 // OrderBy returns order-by. order-by.
-func (o AnalyticsSwgBlockedReport) OrderBy() (string, error) { return text(o.node, "order-by") }
+func (o AnalyticsSwgBlockedReport) OrderBy() ([]string, error) {
+	return list(o.node, "order-by", asWord[string])
+}
 
 // Range returns range. range.
 func (o AnalyticsSwgBlockedReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsSwgBlockedReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsSwgBlockedReport.SMTPConfigOverride] with its state.
+func (o AnalyticsSwgBlockedReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsSwgBlockedReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsSwgBlockedReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsSwgBlockedScheduledReportFrequency is a word of the method Frequency of [AnalyticsSwgBlockedScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsSwgBlockedScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSwgBlockedScheduledReportFrequencyEvery6Hours  AnalyticsSwgBlockedScheduledReportFrequency = "every-6-hours"
+	AnalyticsSwgBlockedScheduledReportFrequencyEvery12Hours AnalyticsSwgBlockedScheduledReportFrequency = "every-12-hours"
+	AnalyticsSwgBlockedScheduledReportFrequencyEvery24Hours AnalyticsSwgBlockedScheduledReportFrequency = "every-24-hours"
+	AnalyticsSwgBlockedScheduledReportFrequencyEveryWeek    AnalyticsSwgBlockedScheduledReportFrequency = "every-week"
+	AnalyticsSwgBlockedScheduledReportFrequencyEveryMonth   AnalyticsSwgBlockedScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSwgBlockedScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsSwgBlockedScheduledReportFrequencyEvery6Hours, AnalyticsSwgBlockedScheduledReportFrequencyEvery12Hours, AnalyticsSwgBlockedScheduledReportFrequencyEvery24Hours, AnalyticsSwgBlockedScheduledReportFrequencyEveryWeek, AnalyticsSwgBlockedScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsSwgBlockedScheduledReport is an object of the kind analytics/swg-blocked/scheduled-report.
 //
@@ -5519,14 +7699,19 @@ func (o AnalyticsSwgBlockedScheduledReport) Ref() Ref[AnalyticsSwgBlockedSchedul
 	return Ref[AnalyticsSwgBlockedScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsSwgBlockedScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsSwgBlockedScheduledReport.AppService] with its state.
+func (o AnalyticsSwgBlockedScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsSwgBlockedScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsSwgBlockedScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsSwgBlockedScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -5535,13 +7720,13 @@ func (o AnalyticsSwgBlockedScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsSwgBlockedScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsSwgBlockedScheduledReport) Frequency() (AnalyticsSwgBlockedScheduledReportFrequency, error) {
+	return word[AnalyticsSwgBlockedScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsSwgBlockedScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsSwgBlockedScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -5574,19 +7759,44 @@ func (o AnalyticsSwgBlockedScheduledReport) NextTime() (string, error) {
 	return text(o.node, "next-time")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsSwgBlockedScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsSwgBlockedScheduledReport.TmPartition] with its state.
+func (o AnalyticsSwgBlockedScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsSwgBlockedScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsSwgBlockedScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsSwgBlockedScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsSwgBlockedScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsSwgBlockedScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsSwgBlockedScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsSwgBlockedScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsSwgBlockedScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsSwgBlockedScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsSwgBlockedScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsSwgBlockedScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsSwgBlockedScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsSwgReport is an object of the kind analytics/swg/report.
@@ -5622,10 +7832,14 @@ func (o AnalyticsSwgReport) DisplayedMeasure() (string, error) {
 }
 
 // Drilldown returns drilldown. drilldown.
-func (o AnalyticsSwgReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
+func (o AnalyticsSwgReport) Drilldown() ([]string, error) {
+	return list(o.node, "drilldown", asWord[string])
+}
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsSwgReport) EmailAddresses() (string, error) { return text(o.node, "email-addresses") }
+func (o AnalyticsSwgReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
+}
 
 // File returns file. file.
 func (o AnalyticsSwgReport) File() (string, error) { return text(o.node, "file") }
@@ -5637,21 +7851,52 @@ func (o AnalyticsSwgReport) Format() (string, error) { return text(o.node, "form
 func (o AnalyticsSwgReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsSwgReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsSwgReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
 
 // OrderBy returns order-by. order-by.
-func (o AnalyticsSwgReport) OrderBy() (string, error) { return text(o.node, "order-by") }
+func (o AnalyticsSwgReport) OrderBy() ([]string, error) {
+	return list(o.node, "order-by", asWord[string])
+}
 
 // Range returns range. range.
 func (o AnalyticsSwgReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsSwgReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsSwgReport.SMTPConfigOverride] with its state.
+func (o AnalyticsSwgReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsSwgReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsSwgReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsSwgScheduledReportFrequency is a word of the method Frequency of [AnalyticsSwgScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsSwgScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSwgScheduledReportFrequencyEvery6Hours  AnalyticsSwgScheduledReportFrequency = "every-6-hours"
+	AnalyticsSwgScheduledReportFrequencyEvery12Hours AnalyticsSwgScheduledReportFrequency = "every-12-hours"
+	AnalyticsSwgScheduledReportFrequencyEvery24Hours AnalyticsSwgScheduledReportFrequency = "every-24-hours"
+	AnalyticsSwgScheduledReportFrequencyEveryWeek    AnalyticsSwgScheduledReportFrequency = "every-week"
+	AnalyticsSwgScheduledReportFrequencyEveryMonth   AnalyticsSwgScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSwgScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsSwgScheduledReportFrequencyEvery6Hours, AnalyticsSwgScheduledReportFrequencyEvery12Hours, AnalyticsSwgScheduledReportFrequencyEvery24Hours, AnalyticsSwgScheduledReportFrequencyEveryWeek, AnalyticsSwgScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsSwgScheduledReport is an object of the kind analytics/swg/scheduled-report.
 //
@@ -5671,23 +7916,32 @@ func (o AnalyticsSwgScheduledReport) Ref() Ref[AnalyticsSwgScheduledReport] {
 	return Ref[AnalyticsSwgScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsSwgScheduledReport) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [AnalyticsSwgScheduledReport.AppService] with its state.
+func (o AnalyticsSwgScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsSwgScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsSwgScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsSwgScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
 func (o AnalyticsSwgScheduledReport) FirstTime() (string, error) { return text(o.node, "first-time") }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsSwgScheduledReport) Frequency() (string, error) { return text(o.node, "frequency") }
+func (o AnalyticsSwgScheduledReport) Frequency() (AnalyticsSwgScheduledReportFrequency, error) {
+	return word[AnalyticsSwgScheduledReportFrequency](o.node, "frequency")
+}
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsSwgScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsSwgScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -5716,18 +7970,45 @@ func (o AnalyticsSwgScheduledReport) ModuleName() (string, error) { return text(
 // NextTime returns next-time. next-time.
 func (o AnalyticsSwgScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsSwgScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsSwgScheduledReport.TmPartition] with its state.
+func (o AnalyticsSwgScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsSwgScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsSwgScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsSwgScheduledReport) SMTPConfig() (string, error) { return text(o.node, "smtp-config") }
+// PredefinedReportNameLink returns the link of [AnalyticsSwgScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsSwgScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsSwgScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsSwgScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsSwgScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsSwgScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsSwgScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsSwgScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsSwgScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
 
 // AnalyticsSystemMonitorReport is an object of the kind analytics/system-monitor/report.
 //
@@ -5766,11 +8047,13 @@ func (o AnalyticsSystemMonitorReport) DisplayedMeasure() (string, error) {
 }
 
 // Drilldown returns drilldown. drilldown.
-func (o AnalyticsSystemMonitorReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
+func (o AnalyticsSystemMonitorReport) Drilldown() ([]string, error) {
+	return list(o.node, "drilldown", asWord[string])
+}
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsSystemMonitorReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsSystemMonitorReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -5783,17 +8066,26 @@ func (o AnalyticsSystemMonitorReport) Format() (string, error) { return text(o.n
 func (o AnalyticsSystemMonitorReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsSystemMonitorReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsSystemMonitorReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
 
 // OrderBy returns order-by. order-by.
-func (o AnalyticsSystemMonitorReport) OrderBy() (string, error) { return text(o.node, "order-by") }
+func (o AnalyticsSystemMonitorReport) OrderBy() ([]string, error) {
+	return list(o.node, "order-by", asWord[string])
+}
 
 // Range returns range. range.
 func (o AnalyticsSystemMonitorReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsSystemMonitorReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsSystemMonitorReport.SMTPConfigOverride] with its state.
+func (o AnalyticsSystemMonitorReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsSystemMonitorReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -5837,8 +8129,8 @@ func (o AnalyticsTCPAnalyticsReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsTCPAnalyticsReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsTCPAnalyticsReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsTCPAnalyticsReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -5859,13 +8151,40 @@ func (o AnalyticsTCPAnalyticsReport) OrderBy() (string, error) { return text(o.n
 // Range returns range. range.
 func (o AnalyticsTCPAnalyticsReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsTCPAnalyticsReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsTCPAnalyticsReport.SMTPConfigOverride] with its state.
+func (o AnalyticsTCPAnalyticsReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsTCPAnalyticsReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsTCPAnalyticsReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsTCPAnalyticsScheduledReportFrequency is a word of the method Frequency of [AnalyticsTCPAnalyticsScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsTCPAnalyticsScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsTCPAnalyticsScheduledReportFrequencyEvery6Hours  AnalyticsTCPAnalyticsScheduledReportFrequency = "every-6-hours"
+	AnalyticsTCPAnalyticsScheduledReportFrequencyEvery12Hours AnalyticsTCPAnalyticsScheduledReportFrequency = "every-12-hours"
+	AnalyticsTCPAnalyticsScheduledReportFrequencyEvery24Hours AnalyticsTCPAnalyticsScheduledReportFrequency = "every-24-hours"
+	AnalyticsTCPAnalyticsScheduledReportFrequencyEveryWeek    AnalyticsTCPAnalyticsScheduledReportFrequency = "every-week"
+	AnalyticsTCPAnalyticsScheduledReportFrequencyEveryMonth   AnalyticsTCPAnalyticsScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsTCPAnalyticsScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsTCPAnalyticsScheduledReportFrequencyEvery6Hours, AnalyticsTCPAnalyticsScheduledReportFrequencyEvery12Hours, AnalyticsTCPAnalyticsScheduledReportFrequencyEvery24Hours, AnalyticsTCPAnalyticsScheduledReportFrequencyEveryWeek, AnalyticsTCPAnalyticsScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsTCPAnalyticsScheduledReport is an object of the kind analytics/tcp-analytics/scheduled-report.
 //
@@ -5887,14 +8206,19 @@ func (o AnalyticsTCPAnalyticsScheduledReport) Ref() Ref[AnalyticsTCPAnalyticsSch
 	return Ref[AnalyticsTCPAnalyticsScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsTCPAnalyticsScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsTCPAnalyticsScheduledReport.AppService] with its state.
+func (o AnalyticsTCPAnalyticsScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsTCPAnalyticsScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsTCPAnalyticsScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsTCPAnalyticsScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -5903,13 +8227,13 @@ func (o AnalyticsTCPAnalyticsScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsTCPAnalyticsScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsTCPAnalyticsScheduledReport) Frequency() (AnalyticsTCPAnalyticsScheduledReportFrequency, error) {
+	return word[AnalyticsTCPAnalyticsScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsTCPAnalyticsScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsTCPAnalyticsScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -5942,19 +8266,44 @@ func (o AnalyticsTCPAnalyticsScheduledReport) NextTime() (string, error) {
 	return text(o.node, "next-time")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsTCPAnalyticsScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsTCPAnalyticsScheduledReport.TmPartition] with its state.
+func (o AnalyticsTCPAnalyticsScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsTCPAnalyticsScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsTCPAnalyticsScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsTCPAnalyticsScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsTCPAnalyticsScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsTCPAnalyticsScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsTCPAnalyticsScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsTCPAnalyticsScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsTCPAnalyticsScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsTCPAnalyticsScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsTCPAnalyticsScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsTCPAnalyticsScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsTCPAnalyticsScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsTCPReport is an object of the kind analytics/tcp/report.
@@ -5990,10 +8339,14 @@ func (o AnalyticsTCPReport) DisplayedMeasure() (string, error) {
 }
 
 // Drilldown returns drilldown. drilldown.
-func (o AnalyticsTCPReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
+func (o AnalyticsTCPReport) Drilldown() ([]string, error) {
+	return list(o.node, "drilldown", asWord[string])
+}
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsTCPReport) EmailAddresses() (string, error) { return text(o.node, "email-addresses") }
+func (o AnalyticsTCPReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
+}
 
 // File returns file. file.
 func (o AnalyticsTCPReport) File() (string, error) { return text(o.node, "file") }
@@ -6005,21 +8358,52 @@ func (o AnalyticsTCPReport) Format() (string, error) { return text(o.node, "form
 func (o AnalyticsTCPReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsTCPReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsTCPReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
 
 // OrderBy returns order-by. order-by.
-func (o AnalyticsTCPReport) OrderBy() (string, error) { return text(o.node, "order-by") }
+func (o AnalyticsTCPReport) OrderBy() ([]string, error) {
+	return list(o.node, "order-by", asWord[string])
+}
 
 // Range returns range. range.
 func (o AnalyticsTCPReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsTCPReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsTCPReport.SMTPConfigOverride] with its state.
+func (o AnalyticsTCPReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsTCPReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsTCPReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsTCPScheduledReportFrequency is a word of the method Frequency of [AnalyticsTCPScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsTCPScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsTCPScheduledReportFrequencyEvery6Hours  AnalyticsTCPScheduledReportFrequency = "every-6-hours"
+	AnalyticsTCPScheduledReportFrequencyEvery12Hours AnalyticsTCPScheduledReportFrequency = "every-12-hours"
+	AnalyticsTCPScheduledReportFrequencyEvery24Hours AnalyticsTCPScheduledReportFrequency = "every-24-hours"
+	AnalyticsTCPScheduledReportFrequencyEveryWeek    AnalyticsTCPScheduledReportFrequency = "every-week"
+	AnalyticsTCPScheduledReportFrequencyEveryMonth   AnalyticsTCPScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsTCPScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsTCPScheduledReportFrequencyEvery6Hours, AnalyticsTCPScheduledReportFrequencyEvery12Hours, AnalyticsTCPScheduledReportFrequencyEvery24Hours, AnalyticsTCPScheduledReportFrequencyEveryWeek, AnalyticsTCPScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsTCPScheduledReport is an object of the kind analytics/tcp/scheduled-report.
 //
@@ -6039,23 +8423,32 @@ func (o AnalyticsTCPScheduledReport) Ref() Ref[AnalyticsTCPScheduledReport] {
 	return Ref[AnalyticsTCPScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsTCPScheduledReport) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [AnalyticsTCPScheduledReport.AppService] with its state.
+func (o AnalyticsTCPScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsTCPScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsTCPScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsTCPScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
 func (o AnalyticsTCPScheduledReport) FirstTime() (string, error) { return text(o.node, "first-time") }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsTCPScheduledReport) Frequency() (string, error) { return text(o.node, "frequency") }
+func (o AnalyticsTCPScheduledReport) Frequency() (AnalyticsTCPScheduledReportFrequency, error) {
+	return word[AnalyticsTCPScheduledReportFrequency](o.node, "frequency")
+}
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsTCPScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsTCPScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -6084,18 +8477,45 @@ func (o AnalyticsTCPScheduledReport) ModuleName() (string, error) { return text(
 // NextTime returns next-time. next-time.
 func (o AnalyticsTCPScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsTCPScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsTCPScheduledReport.TmPartition] with its state.
+func (o AnalyticsTCPScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsTCPScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsTCPScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsTCPScheduledReport) SMTPConfig() (string, error) { return text(o.node, "smtp-config") }
+// PredefinedReportNameLink returns the link of [AnalyticsTCPScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsTCPScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsTCPScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsTCPScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsTCPScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsTCPScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsTCPScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsTCPScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsTCPScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
 
 // AnalyticsTMMDNSZoneReport is an object of the kind analytics/tmm-dns-zone/report.
 //
@@ -6133,8 +8553,8 @@ func (o AnalyticsTMMDNSZoneReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsTMMDNSZoneReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsTMMDNSZoneReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsTMMDNSZoneReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -6155,9 +8575,14 @@ func (o AnalyticsTMMDNSZoneReport) OrderBy() (string, error) { return text(o.nod
 // Range returns range. range.
 func (o AnalyticsTMMDNSZoneReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsTMMDNSZoneReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsTMMDNSZoneReport.SMTPConfigOverride] with its state.
+func (o AnalyticsTMMDNSZoneReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsTMMDNSZoneReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -6202,13 +8627,13 @@ func (o AnalyticsTrafficClassificationReport) DisplayedMeasure() (string, error)
 }
 
 // Drilldown returns drilldown. drilldown.
-func (o AnalyticsTrafficClassificationReport) Drilldown() (string, error) {
-	return text(o.node, "drilldown")
+func (o AnalyticsTrafficClassificationReport) Drilldown() ([]string, error) {
+	return list(o.node, "drilldown", asWord[string])
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsTrafficClassificationReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsTrafficClassificationReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -6221,26 +8646,53 @@ func (o AnalyticsTrafficClassificationReport) Format() (string, error) { return 
 func (o AnalyticsTrafficClassificationReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsTrafficClassificationReport) Measures() (string, error) {
-	return text(o.node, "measures")
+func (o AnalyticsTrafficClassificationReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
 }
 
 // OrderBy returns order-by. order-by.
-func (o AnalyticsTrafficClassificationReport) OrderBy() (string, error) {
-	return text(o.node, "order-by")
+func (o AnalyticsTrafficClassificationReport) OrderBy() ([]string, error) {
+	return list(o.node, "order-by", asWord[string])
 }
 
 // Range returns range. range.
 func (o AnalyticsTrafficClassificationReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsTrafficClassificationReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsTrafficClassificationReport.SMTPConfigOverride] with its state.
+func (o AnalyticsTrafficClassificationReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsTrafficClassificationReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsTrafficClassificationReport) ViewBy() (string, error) {
 	return text(o.node, "view-by")
+}
+
+// AnalyticsTrafficClassificationScheduledReportFrequency is a word of the method Frequency of [AnalyticsTrafficClassificationScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsTrafficClassificationScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsTrafficClassificationScheduledReportFrequencyEvery6Hours  AnalyticsTrafficClassificationScheduledReportFrequency = "every-6-hours"
+	AnalyticsTrafficClassificationScheduledReportFrequencyEvery12Hours AnalyticsTrafficClassificationScheduledReportFrequency = "every-12-hours"
+	AnalyticsTrafficClassificationScheduledReportFrequencyEvery24Hours AnalyticsTrafficClassificationScheduledReportFrequency = "every-24-hours"
+	AnalyticsTrafficClassificationScheduledReportFrequencyEveryWeek    AnalyticsTrafficClassificationScheduledReportFrequency = "every-week"
+	AnalyticsTrafficClassificationScheduledReportFrequencyEveryMonth   AnalyticsTrafficClassificationScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsTrafficClassificationScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsTrafficClassificationScheduledReportFrequencyEvery6Hours, AnalyticsTrafficClassificationScheduledReportFrequencyEvery12Hours, AnalyticsTrafficClassificationScheduledReportFrequencyEvery24Hours, AnalyticsTrafficClassificationScheduledReportFrequencyEveryWeek, AnalyticsTrafficClassificationScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
 }
 
 // AnalyticsTrafficClassificationScheduledReport is an object of the kind analytics/traffic-classification/scheduled-report.
@@ -6263,14 +8715,19 @@ func (o AnalyticsTrafficClassificationScheduledReport) Ref() Ref[AnalyticsTraffi
 	return Ref[AnalyticsTrafficClassificationScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsTrafficClassificationScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsTrafficClassificationScheduledReport.AppService] with its state.
+func (o AnalyticsTrafficClassificationScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsTrafficClassificationScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsTrafficClassificationScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsTrafficClassificationScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -6279,13 +8736,13 @@ func (o AnalyticsTrafficClassificationScheduledReport) FirstTime() (string, erro
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsTrafficClassificationScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsTrafficClassificationScheduledReport) Frequency() (AnalyticsTrafficClassificationScheduledReportFrequency, error) {
+	return word[AnalyticsTrafficClassificationScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsTrafficClassificationScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsTrafficClassificationScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -6318,19 +8775,44 @@ func (o AnalyticsTrafficClassificationScheduledReport) NextTime() (string, error
 	return text(o.node, "next-time")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsTrafficClassificationScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsTrafficClassificationScheduledReport.TmPartition] with its state.
+func (o AnalyticsTrafficClassificationScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsTrafficClassificationScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsTrafficClassificationScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsTrafficClassificationScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsTrafficClassificationScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsTrafficClassificationScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsTrafficClassificationScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsTrafficClassificationScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsTrafficClassificationScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsTrafficClassificationScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsTrafficClassificationScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsTrafficClassificationScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsTrafficClassificationScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsUDPReport is an object of the kind analytics/udp/report.
@@ -6369,7 +8851,9 @@ func (o AnalyticsUDPReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsUDPReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsUDPReport) EmailAddresses() (string, error) { return text(o.node, "email-addresses") }
+func (o AnalyticsUDPReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
+}
 
 // File returns file. file.
 func (o AnalyticsUDPReport) File() (string, error) { return text(o.node, "file") }
@@ -6389,13 +8873,40 @@ func (o AnalyticsUDPReport) OrderBy() (string, error) { return text(o.node, "ord
 // Range returns range. range.
 func (o AnalyticsUDPReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsUDPReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsUDPReport.SMTPConfigOverride] with its state.
+func (o AnalyticsUDPReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsUDPReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsUDPReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsUDPScheduledReportFrequency is a word of the method Frequency of [AnalyticsUDPScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsUDPScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsUDPScheduledReportFrequencyEvery6Hours  AnalyticsUDPScheduledReportFrequency = "every-6-hours"
+	AnalyticsUDPScheduledReportFrequencyEvery12Hours AnalyticsUDPScheduledReportFrequency = "every-12-hours"
+	AnalyticsUDPScheduledReportFrequencyEvery24Hours AnalyticsUDPScheduledReportFrequency = "every-24-hours"
+	AnalyticsUDPScheduledReportFrequencyEveryWeek    AnalyticsUDPScheduledReportFrequency = "every-week"
+	AnalyticsUDPScheduledReportFrequencyEveryMonth   AnalyticsUDPScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsUDPScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsUDPScheduledReportFrequencyEvery6Hours, AnalyticsUDPScheduledReportFrequencyEvery12Hours, AnalyticsUDPScheduledReportFrequencyEvery24Hours, AnalyticsUDPScheduledReportFrequencyEveryWeek, AnalyticsUDPScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsUDPScheduledReport is an object of the kind analytics/udp/scheduled-report.
 //
@@ -6415,23 +8926,32 @@ func (o AnalyticsUDPScheduledReport) Ref() Ref[AnalyticsUDPScheduledReport] {
 	return Ref[AnalyticsUDPScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsUDPScheduledReport) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [AnalyticsUDPScheduledReport.AppService] with its state.
+func (o AnalyticsUDPScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsUDPScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsUDPScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsUDPScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
 func (o AnalyticsUDPScheduledReport) FirstTime() (string, error) { return text(o.node, "first-time") }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsUDPScheduledReport) Frequency() (string, error) { return text(o.node, "frequency") }
+func (o AnalyticsUDPScheduledReport) Frequency() (AnalyticsUDPScheduledReportFrequency, error) {
+	return word[AnalyticsUDPScheduledReportFrequency](o.node, "frequency")
+}
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsUDPScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsUDPScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -6460,24 +8980,51 @@ func (o AnalyticsUDPScheduledReport) ModuleName() (string, error) { return text(
 // NextTime returns next-time. next-time.
 func (o AnalyticsUDPScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsUDPScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsUDPScheduledReport.TmPartition] with its state.
+func (o AnalyticsUDPScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsUDPScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsUDPScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsUDPScheduledReport) SMTPConfig() (string, error) { return text(o.node, "smtp-config") }
+// PredefinedReportNameLink returns the link of [AnalyticsUDPScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsUDPScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsUDPScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsUDPScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsUDPScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsUDPScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsUDPScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsUDPScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsUDPScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
 
 // AnalyticsURIType is an object of the kind analytics/uri-type.
 //
 // analytics/uri-type.
 //
-// Kind analytics/uri-type. Access: refer.
+// Kind analytics/uri-type. Access: read.
 type AnalyticsURIType struct{ node }
 
 // KindAnalyticsURIType is the kind of [AnalyticsURIType], for a load.
@@ -6488,6 +9035,21 @@ func (AnalyticsURIType) Kind() string { return KindAnalyticsURIType }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o AnalyticsURIType) Ref() Ref[AnalyticsURIType] { return Ref[AnalyticsURIType]{o.NativeKey()} }
+
+// AppServiceLink returns the link of [AnalyticsURIType.AppService] with its state.
+func (o AnalyticsURIType) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsURIType) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// FileExtensions returns file-extensions. file-extensions.
+func (o AnalyticsURIType) FileExtensions() ([]string, error) {
+	return list(o.node, "file-extensions", asWord[string])
+}
 
 // AnalyticsVcmpReport is an object of the kind analytics/vcmp/report.
 //
@@ -6525,7 +9087,9 @@ func (o AnalyticsVcmpReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsVcmpReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsVcmpReport) EmailAddresses() (string, error) { return text(o.node, "email-addresses") }
+func (o AnalyticsVcmpReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
+}
 
 // File returns file. file.
 func (o AnalyticsVcmpReport) File() (string, error) { return text(o.node, "file") }
@@ -6545,13 +9109,40 @@ func (o AnalyticsVcmpReport) OrderBy() (string, error) { return text(o.node, "or
 // Range returns range. range.
 func (o AnalyticsVcmpReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsVcmpReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsVcmpReport.SMTPConfigOverride] with its state.
+func (o AnalyticsVcmpReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsVcmpReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsVcmpReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsVcmpScheduledReportFrequency is a word of the method Frequency of [AnalyticsVcmpScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsVcmpScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsVcmpScheduledReportFrequencyEvery6Hours  AnalyticsVcmpScheduledReportFrequency = "every-6-hours"
+	AnalyticsVcmpScheduledReportFrequencyEvery12Hours AnalyticsVcmpScheduledReportFrequency = "every-12-hours"
+	AnalyticsVcmpScheduledReportFrequencyEvery24Hours AnalyticsVcmpScheduledReportFrequency = "every-24-hours"
+	AnalyticsVcmpScheduledReportFrequencyEveryWeek    AnalyticsVcmpScheduledReportFrequency = "every-week"
+	AnalyticsVcmpScheduledReportFrequencyEveryMonth   AnalyticsVcmpScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsVcmpScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsVcmpScheduledReportFrequencyEvery6Hours, AnalyticsVcmpScheduledReportFrequencyEvery12Hours, AnalyticsVcmpScheduledReportFrequencyEvery24Hours, AnalyticsVcmpScheduledReportFrequencyEveryWeek, AnalyticsVcmpScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsVcmpScheduledReport is an object of the kind analytics/vcmp/scheduled-report.
 //
@@ -6571,25 +9162,32 @@ func (o AnalyticsVcmpScheduledReport) Ref() Ref[AnalyticsVcmpScheduledReport] {
 	return Ref[AnalyticsVcmpScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsVcmpScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsVcmpScheduledReport.AppService] with its state.
+func (o AnalyticsVcmpScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsVcmpScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsVcmpScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsVcmpScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
 func (o AnalyticsVcmpScheduledReport) FirstTime() (string, error) { return text(o.node, "first-time") }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsVcmpScheduledReport) Frequency() (string, error) { return text(o.node, "frequency") }
+func (o AnalyticsVcmpScheduledReport) Frequency() (AnalyticsVcmpScheduledReportFrequency, error) {
+	return word[AnalyticsVcmpScheduledReportFrequency](o.node, "frequency")
+}
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsVcmpScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsVcmpScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -6620,19 +9218,44 @@ func (o AnalyticsVcmpScheduledReport) ModuleName() (string, error) {
 // NextTime returns next-time. next-time.
 func (o AnalyticsVcmpScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsVcmpScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsVcmpScheduledReport.TmPartition] with its state.
+func (o AnalyticsVcmpScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsVcmpScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsVcmpScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsVcmpScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsVcmpScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsVcmpScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsVcmpScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsVcmpScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsVcmpScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsVcmpScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsVcmpScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsVcmpScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsVcmpScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsVirtualReport is an object of the kind analytics/virtual/report.
@@ -6668,11 +9291,13 @@ func (o AnalyticsVirtualReport) DisplayedMeasure() (string, error) {
 }
 
 // Drilldown returns drilldown. drilldown.
-func (o AnalyticsVirtualReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
+func (o AnalyticsVirtualReport) Drilldown() ([]string, error) {
+	return list(o.node, "drilldown", asWord[string])
+}
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsVirtualReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsVirtualReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -6685,21 +9310,52 @@ func (o AnalyticsVirtualReport) Format() (string, error) { return text(o.node, "
 func (o AnalyticsVirtualReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsVirtualReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsVirtualReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
 
 // OrderBy returns order-by. order-by.
-func (o AnalyticsVirtualReport) OrderBy() (string, error) { return text(o.node, "order-by") }
+func (o AnalyticsVirtualReport) OrderBy() ([]string, error) {
+	return list(o.node, "order-by", asWord[string])
+}
 
 // Range returns range. range.
 func (o AnalyticsVirtualReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsVirtualReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsVirtualReport.SMTPConfigOverride] with its state.
+func (o AnalyticsVirtualReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsVirtualReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsVirtualReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsVirtualScheduledReportFrequency is a word of the method Frequency of [AnalyticsVirtualScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsVirtualScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsVirtualScheduledReportFrequencyEvery6Hours  AnalyticsVirtualScheduledReportFrequency = "every-6-hours"
+	AnalyticsVirtualScheduledReportFrequencyEvery12Hours AnalyticsVirtualScheduledReportFrequency = "every-12-hours"
+	AnalyticsVirtualScheduledReportFrequencyEvery24Hours AnalyticsVirtualScheduledReportFrequency = "every-24-hours"
+	AnalyticsVirtualScheduledReportFrequencyEveryWeek    AnalyticsVirtualScheduledReportFrequency = "every-week"
+	AnalyticsVirtualScheduledReportFrequencyEveryMonth   AnalyticsVirtualScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsVirtualScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsVirtualScheduledReportFrequencyEvery6Hours, AnalyticsVirtualScheduledReportFrequencyEvery12Hours, AnalyticsVirtualScheduledReportFrequencyEvery24Hours, AnalyticsVirtualScheduledReportFrequencyEveryWeek, AnalyticsVirtualScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsVirtualScheduledReport is an object of the kind analytics/virtual/scheduled-report.
 //
@@ -6719,14 +9375,19 @@ func (o AnalyticsVirtualScheduledReport) Ref() Ref[AnalyticsVirtualScheduledRepo
 	return Ref[AnalyticsVirtualScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsVirtualScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsVirtualScheduledReport.AppService] with its state.
+func (o AnalyticsVirtualScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsVirtualScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsVirtualScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsVirtualScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -6735,13 +9396,13 @@ func (o AnalyticsVirtualScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsVirtualScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsVirtualScheduledReport) Frequency() (AnalyticsVirtualScheduledReportFrequency, error) {
+	return word[AnalyticsVirtualScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsVirtualScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsVirtualScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -6772,17 +9433,42 @@ func (o AnalyticsVirtualScheduledReport) ModuleName() (string, error) {
 // NextTime returns next-time. next-time.
 func (o AnalyticsVirtualScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsVirtualScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsVirtualScheduledReport.TmPartition] with its state.
+func (o AnalyticsVirtualScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsVirtualScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsVirtualScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsVirtualScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsVirtualScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsVirtualScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsVirtualScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsVirtualScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsVirtualScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsVirtualScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsVirtualScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsVirtualScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsVirtualScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }

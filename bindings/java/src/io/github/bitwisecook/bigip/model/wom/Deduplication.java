@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -55,8 +56,8 @@ public final class Deduplication extends TypedObject implements Named<Deduplicat
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> codec() {
-        return readText("codec");
+    public Optional<Codec> codec() {
+        return readWord("codec", Codec.values());
     }
 
     /**
@@ -123,5 +124,26 @@ public final class Deduplication extends TypedObject implements Named<Deduplicat
      */
     public OptionalLong maxEndpointCount() {
         return readInteger("max-endpoint-count");
+    }
+
+    /** The words of <code>codec</code>. */
+    public enum Codec implements Word {
+        /** <code>sdd-v2</code>. */
+        SDD_V2("sdd-v2"),
+        /** <code>sdd-v3</code>. */
+        SDD_V3("sdd-v3"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Codec(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

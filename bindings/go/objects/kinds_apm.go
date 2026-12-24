@@ -7,6 +7,7 @@ package objects
 
 import (
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
 )
 
 // APM is an object of the kind apm.
@@ -24,6 +25,27 @@ func (APM) Kind() string { return KindAPM }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APM) Ref() Ref[APM] { return Ref[APM]{o.NativeKey()} }
+
+// APMAAAActiveDirectoryCleanupCache is a word of the method CleanupCache of [APMAAAActiveDirectory]. A device of a later version
+// can give another word.
+type APMAAAActiveDirectoryCleanupCache string
+
+// The words that the catalogue has.
+const (
+	APMAAAActiveDirectoryCleanupCachePso      APMAAAActiveDirectoryCleanupCache = "pso"
+	APMAAAActiveDirectoryCleanupCacheGroup    APMAAAActiveDirectoryCleanupCache = "group"
+	APMAAAActiveDirectoryCleanupCacheKerberos APMAAAActiveDirectoryCleanupCache = "kerberos"
+	APMAAAActiveDirectoryCleanupCacheNone     APMAAAActiveDirectoryCleanupCache = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAAActiveDirectoryCleanupCache) Known() bool {
+	switch word {
+	case APMAAAActiveDirectoryCleanupCachePso, APMAAAActiveDirectoryCleanupCacheGroup, APMAAAActiveDirectoryCleanupCacheKerberos, APMAAAActiveDirectoryCleanupCacheNone:
+		return true
+	}
+	return false
+}
 
 // APMAAAActiveDirectory is an object of the kind apm/aaa/active-directory.
 //
@@ -51,11 +73,20 @@ func (o APMAAAActiveDirectory) AdminEncryptedPassword() (string, error) {
 // AdminName returns admin-name. admin-name.
 func (o APMAAAActiveDirectory) AdminName() (string, error) { return text(o.node, "admin-name") }
 
-// AppService returns app-service. app-service.
-func (o APMAAAActiveDirectory) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMAAAActiveDirectory.AppService] with its state.
+func (o APMAAAActiveDirectory) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMAAAActiveDirectory) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // CleanupCache returns cleanup-cache. cleanup-cache. Default: none.
-func (o APMAAAActiveDirectory) CleanupCache() (string, error) { return text(o.node, "cleanup-cache") }
+func (o APMAAAActiveDirectory) CleanupCache() (APMAAAActiveDirectoryCleanupCache, error) {
+	return word[APMAAAActiveDirectoryCleanupCache](o.node, "cleanup-cache")
+}
 
 // Description returns description. description.
 func (o APMAAAActiveDirectory) Description() (string, error) { return text(o.node, "description") }
@@ -79,18 +110,26 @@ func (o APMAAAActiveDirectory) KdcLockoutDuration() (int64, error) {
 }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMAAAActiveDirectory) LocationSpecific() (string, error) {
-	return text(o.node, "location-specific")
+func (o APMAAAActiveDirectory) LocationSpecific() (bool, error) {
+	return flag(o.node, "location-specific")
 }
 
 // Padata returns padata. padata. Default: none.
 func (o APMAAAActiveDirectory) Padata() (string, error) { return text(o.node, "padata") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMAAAActiveDirectory) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMAAAActiveDirectory.TmPartition] with its state.
+func (o APMAAAActiveDirectory) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
 
-// Pool returns pool. pool.
-func (o APMAAAActiveDirectory) Pool() (string, error) { return text(o.node, "pool") }
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMAAAActiveDirectory) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// PoolLink returns the link of [APMAAAActiveDirectory.Pool] with its state.
+func (o APMAAAActiveDirectory) PoolLink() Link[LTMPool] { return linkOf[LTMPool](o.node, "pool") }
+
+// Pool follows the link pool. pool.
+func (o APMAAAActiveDirectory) Pool() (LTMPool, error) { return o.PoolLink().Get() }
 
 // PsoCacheTTL returns pso-cache-ttl. pso-cache-ttl. Default: 30.
 func (o APMAAAActiveDirectory) PsoCacheTTL() (int64, error) { return integer(o.node, "pso-cache-ttl") }
@@ -100,6 +139,17 @@ func (o APMAAAActiveDirectory) Timeout() (int64, error) { return integer(o.node,
 
 // UsePool returns use-pool. use-pool. Default: enabled.
 func (o APMAAAActiveDirectory) UsePool() (string, error) { return text(o.node, "use-pool") }
+
+// KdcValidation returns kdc-validation. kdc-validation. Default: disabled.
+func (o APMAAAActiveDirectory) KdcValidation() (string, error) { return text(o.node, "kdc-validation") }
+
+// KeytabFileObj returns keytab-file-obj. keytab-file-obj.
+func (o APMAAAActiveDirectory) KeytabFileObj() (string, error) {
+	return text(o.node, "keytab-file-obj")
+}
+
+// ServiceName returns service-name. service-name.
+func (o APMAAAActiveDirectory) ServiceName() (string, error) { return text(o.node, "service-name") }
 
 // APMAAAActiveDirectoryTrustedDomains is an object of the kind apm/aaa/active-directory-trusted-domains.
 //
@@ -121,9 +171,14 @@ func (o APMAAAActiveDirectoryTrustedDomains) Ref() Ref[APMAAAActiveDirectoryTrus
 	return Ref[APMAAAActiveDirectoryTrustedDomains]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMAAAActiveDirectoryTrustedDomains) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMAAAActiveDirectoryTrustedDomains.AppService] with its state.
+func (o APMAAAActiveDirectoryTrustedDomains) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMAAAActiveDirectoryTrustedDomains) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // Description returns description. description.
@@ -131,9 +186,14 @@ func (o APMAAAActiveDirectoryTrustedDomains) Description() (string, error) {
 	return text(o.node, "description")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMAAAActiveDirectoryTrustedDomains) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMAAAActiveDirectoryTrustedDomains.TmPartition] with its state.
+func (o APMAAAActiveDirectoryTrustedDomains) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMAAAActiveDirectoryTrustedDomains) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // RootDomain returns root-domain. root-domain.
@@ -163,52 +223,89 @@ func (APMAAACrldp) Kind() string { return KindAPMAAACrldp }
 func (o APMAAACrldp) Ref() Ref[APMAAACrldp] { return Ref[APMAAACrldp]{o.NativeKey()} }
 
 // Address returns address. address.
-func (o APMAAACrldp) Address() (string, error) { return text(o.node, "address") }
+func (o APMAAACrldp) Address() (model.Address, error) { return address(o.node, "address") }
 
 // AllowNullcrl returns allow-nullcrl. allow-nullcrl. Default: false.
-func (o APMAAACrldp) AllowNullcrl() (string, error) { return text(o.node, "allow-nullcrl") }
+func (o APMAAACrldp) AllowNullcrl() (bool, error) { return flag(o.node, "allow-nullcrl") }
 
-// AppService returns app-service. app-service.
-func (o APMAAACrldp) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMAAACrldp.AppService] with its state.
+func (o APMAAACrldp) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMAAACrldp) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // BaseDn returns base-dn. base-dn.
 func (o APMAAACrldp) BaseDn() (string, error) { return text(o.node, "base-dn") }
 
 // CacheExpire returns cache-expire. cache-expire. Default: 86400.
-func (o APMAAACrldp) CacheExpire() (int64, error) { return integer(o.node, "cache-expire") }
+func (o APMAAACrldp) CacheExpire() (Number, error) { return number(o.node, "cache-expire") }
 
 // ConnectionTimeout returns connection-timeout. connection-timeout. Default: 15.
-func (o APMAAACrldp) ConnectionTimeout() (int64, error) { return integer(o.node, "connection-timeout") }
+func (o APMAAACrldp) ConnectionTimeout() (Number, error) { return number(o.node, "connection-timeout") }
 
 // Description returns description. description.
 func (o APMAAACrldp) Description() (string, error) { return text(o.node, "description") }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMAAACrldp) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
+func (o APMAAACrldp) LocationSpecific() (bool, error) { return flag(o.node, "location-specific") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMAAACrldp) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMAAACrldp.TmPartition] with its state.
+func (o APMAAACrldp) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
 
-// Pool returns pool. pool.
-func (o APMAAACrldp) Pool() (string, error) { return text(o.node, "pool") }
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMAAACrldp) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// PoolLink returns the link of [APMAAACrldp.Pool] with its state.
+func (o APMAAACrldp) PoolLink() Link[LTMPool] { return linkOf[LTMPool](o.node, "pool") }
+
+// Pool follows the link pool. pool.
+func (o APMAAACrldp) Pool() (LTMPool, error) { return o.PoolLink().Get() }
 
 // Port returns port. port. Default: 389.
-func (o APMAAACrldp) Port() (int64, error) { return integer(o.node, "port") }
+func (o APMAAACrldp) Port() (Number, error) { return number(o.node, "port") }
 
 // ReverseDn returns reverse-dn. reverse-dn. Default: false.
-func (o APMAAACrldp) ReverseDn() (string, error) { return text(o.node, "reverse-dn") }
+func (o APMAAACrldp) ReverseDn() (bool, error) { return flag(o.node, "reverse-dn") }
 
 // UpdateInterval returns update-interval. update-interval. Default: 0.
 func (o APMAAACrldp) UpdateInterval() (int64, error) { return integer(o.node, "update-interval") }
 
 // UseIssuer returns use-issuer. use-issuer. Default: false.
-func (o APMAAACrldp) UseIssuer() (string, error) { return text(o.node, "use-issuer") }
+func (o APMAAACrldp) UseIssuer() (bool, error) { return flag(o.node, "use-issuer") }
 
 // UsePool returns use-pool. use-pool. Default: enabled.
-func (o APMAAACrldp) UsePool() (string, error) { return text(o.node, "use-pool") }
+func (o APMAAACrldp) UsePool() (bool, error) { return flag(o.node, "use-pool") }
 
 // VerifySig returns verify-sig. verify-sig. Default: true.
-func (o APMAAACrldp) VerifySig() (string, error) { return text(o.node, "verify-sig") }
+func (o APMAAACrldp) VerifySig() (bool, error) { return flag(o.node, "verify-sig") }
+
+// MaxCacheSize returns max-cache-size. max-cache-size. Default: 0.
+func (o APMAAACrldp) MaxCacheSize() (int64, error) { return integer(o.node, "max-cache-size") }
+
+// APMAAAEndpointManagementSystemType is a word of the method Type of [APMAAAEndpointManagementSystem]. A device of a later version
+// can give another word.
+type APMAAAEndpointManagementSystemType string
+
+// The words that the catalogue has.
+const (
+	APMAAAEndpointManagementSystemTypeAirwatch APMAAAEndpointManagementSystemType = "airwatch"
+	APMAAAEndpointManagementSystemTypeMaas360  APMAAAEndpointManagementSystemType = "maas360"
+	APMAAAEndpointManagementSystemTypeMsIntune APMAAAEndpointManagementSystemType = "ms-intune"
+	APMAAAEndpointManagementSystemTypeNone     APMAAAEndpointManagementSystemType = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAAEndpointManagementSystemType) Known() bool {
+	switch word {
+	case APMAAAEndpointManagementSystemTypeAirwatch, APMAAAEndpointManagementSystemTypeMaas360, APMAAAEndpointManagementSystemTypeMsIntune, APMAAAEndpointManagementSystemTypeNone:
+		return true
+	}
+	return false
+}
 
 // APMAAAEndpointManagementSystem is an object of the kind apm/aaa/endpoint-management-system.
 //
@@ -233,9 +330,14 @@ func (o APMAAAEndpointManagementSystem) AccessKey() (string, error) {
 	return text(o.node, "access-key")
 }
 
-// AppService returns app-service. app-service.
-func (o APMAAAEndpointManagementSystem) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMAAAEndpointManagementSystem.AppService] with its state.
+func (o APMAAAEndpointManagementSystem) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMAAAEndpointManagementSystem) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // AppVersion returns app-version. app-version.
@@ -261,20 +363,32 @@ func (o APMAAAEndpointManagementSystem) Description() (string, error) {
 // Fqdn returns fqdn. fqdn.
 func (o APMAAAEndpointManagementSystem) Fqdn() (string, error) { return text(o.node, "fqdn") }
 
-// Localdb returns localdb. localdb.
-func (o APMAAAEndpointManagementSystem) Localdb() (string, error) { return text(o.node, "localdb") }
+// LocaldbLink returns the link of [APMAAAEndpointManagementSystem.Localdb] with its state.
+func (o APMAAAEndpointManagementSystem) LocaldbLink() Link[APMAAALocaldb] {
+	return linkOf[APMAAALocaldb](o.node, "localdb")
+}
+
+// Localdb follows the link localdb. localdb.
+func (o APMAAAEndpointManagementSystem) Localdb() (APMAAALocaldb, error) {
+	return o.LocaldbLink().Get()
+}
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMAAAEndpointManagementSystem) LocationSpecific() (string, error) {
-	return text(o.node, "location-specific")
+func (o APMAAAEndpointManagementSystem) LocationSpecific() (bool, error) {
+	return flag(o.node, "location-specific")
 }
 
 // MdmToken returns mdm-token. mdm-token.
 func (o APMAAAEndpointManagementSystem) MdmToken() (string, error) { return text(o.node, "mdm-token") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMAAAEndpointManagementSystem) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMAAAEndpointManagementSystem.TmPartition] with its state.
+func (o APMAAAEndpointManagementSystem) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMAAAEndpointManagementSystem) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // Password returns password. password.
@@ -283,33 +397,106 @@ func (o APMAAAEndpointManagementSystem) Password() (string, error) { return text
 // Platform returns platform. platform.
 func (o APMAAAEndpointManagementSystem) Platform() (string, error) { return text(o.node, "platform") }
 
-// Pool returns pool. pool.
-func (o APMAAAEndpointManagementSystem) Pool() (string, error) { return text(o.node, "pool") }
+// PoolLink returns the link of [APMAAAEndpointManagementSystem.Pool] with its state.
+func (o APMAAAEndpointManagementSystem) PoolLink() Link[LTMPool] {
+	return linkOf[LTMPool](o.node, "pool")
+}
+
+// Pool follows the link pool. pool.
+func (o APMAAAEndpointManagementSystem) Pool() (LTMPool, error) { return o.PoolLink().Get() }
 
 // Port returns port. port. Default: 443.
 func (o APMAAAEndpointManagementSystem) Port() (int64, error) { return integer(o.node, "port") }
 
-// ServersslProfile returns serverssl-profile. serverssl-profile.
-func (o APMAAAEndpointManagementSystem) ServersslProfile() (string, error) {
-	return text(o.node, "serverssl-profile")
+// ServersslProfileLink returns the link of [APMAAAEndpointManagementSystem.ServersslProfile] with its state.
+func (o APMAAAEndpointManagementSystem) ServersslProfileLink() Link[LTMProfileServerSSL] {
+	return linkOf[LTMProfileServerSSL](o.node, "serverssl-profile")
+}
+
+// ServersslProfile follows the link serverssl-profile. serverssl-profile.
+func (o APMAAAEndpointManagementSystem) ServersslProfile() (LTMProfileServerSSL, error) {
+	return o.ServersslProfileLink().Get()
 }
 
 // SyncInterval returns sync-interval. sync-interval. Default: 240.
-func (o APMAAAEndpointManagementSystem) SyncInterval() (int64, error) {
-	return integer(o.node, "sync-interval")
+func (o APMAAAEndpointManagementSystem) SyncInterval() (Number, error) {
+	return number(o.node, "sync-interval")
 }
 
 // Type returns type. type. Default: none.
-func (o APMAAAEndpointManagementSystem) Type() (string, error) { return text(o.node, "type") }
+func (o APMAAAEndpointManagementSystem) Type() (APMAAAEndpointManagementSystemType, error) {
+	return word[APMAAAEndpointManagementSystemType](o.node, "type")
+}
 
 // Username returns username. username.
 func (o APMAAAEndpointManagementSystem) Username() (string, error) { return text(o.node, "username") }
+
+// AuthURL returns auth-url. auth-url.
+func (o APMAAAEndpointManagementSystem) AuthURL() (string, error) { return text(o.node, "auth-url") }
+
+// ClientID returns client-id. client-id.
+func (o APMAAAEndpointManagementSystem) ClientID() (string, error) { return text(o.node, "client-id") }
+
+// DNSResolverLink returns the link of [APMAAAEndpointManagementSystem.DNSResolver] with its state.
+func (o APMAAAEndpointManagementSystem) DNSResolverLink() Link[NetDNSResolver] {
+	return linkOf[NetDNSResolver](o.node, "dns-resolver")
+}
+
+// DNSResolver follows the link dns-resolver. dns-resolver.
+func (o APMAAAEndpointManagementSystem) DNSResolver() (NetDNSResolver, error) {
+	return o.DNSResolverLink().Get()
+}
+
+// GraphURL returns graph-url. graph-url.
+func (o APMAAAEndpointManagementSystem) GraphURL() (string, error) { return text(o.node, "graph-url") }
+
+// TenantID returns tenant-id. tenant-id.
+func (o APMAAAEndpointManagementSystem) TenantID() (string, error) { return text(o.node, "tenant-id") }
+
+// APMAAAF5MfaConfigurationPermittedDevicesTypes is a word of the method PermittedDevicesTypes of [APMAAAF5MfaConfiguration]. A device of a later version
+// can give another word.
+type APMAAAF5MfaConfigurationPermittedDevicesTypes string
+
+// The words that the catalogue has.
+const (
+	APMAAAF5MfaConfigurationPermittedDevicesTypesMobile APMAAAF5MfaConfigurationPermittedDevicesTypes = "mobile"
+	APMAAAF5MfaConfigurationPermittedDevicesTypesTotp   APMAAAF5MfaConfigurationPermittedDevicesTypes = "totp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAAF5MfaConfigurationPermittedDevicesTypes) Known() bool {
+	switch word {
+	case APMAAAF5MfaConfigurationPermittedDevicesTypesMobile, APMAAAF5MfaConfigurationPermittedDevicesTypesTotp:
+		return true
+	}
+	return false
+}
+
+// APMAAAF5MfaConfigurationRequireBiometric is a word of the method RequireBiometric of [APMAAAF5MfaConfiguration]. A device of a later version
+// can give another word.
+type APMAAAF5MfaConfigurationRequireBiometric string
+
+// The words that the catalogue has.
+const (
+	APMAAAF5MfaConfigurationRequireBiometricTrue  APMAAAF5MfaConfigurationRequireBiometric = "true"
+	APMAAAF5MfaConfigurationRequireBiometricFalse APMAAAF5MfaConfigurationRequireBiometric = "false"
+	APMAAAF5MfaConfigurationRequireBiometricNone  APMAAAF5MfaConfigurationRequireBiometric = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAAF5MfaConfigurationRequireBiometric) Known() bool {
+	switch word {
+	case APMAAAF5MfaConfigurationRequireBiometricTrue, APMAAAF5MfaConfigurationRequireBiometricFalse, APMAAAF5MfaConfigurationRequireBiometricNone:
+		return true
+	}
+	return false
+}
 
 // APMAAAF5MfaConfiguration is an object of the kind apm/aaa/f5-mfa-configuration.
 //
 // apm/aaa/f5-mfa-configuration.
 //
-// Kind apm/aaa/f5-mfa-configuration. Access: refer.
+// Kind apm/aaa/f5-mfa-configuration. Access: read.
 type APMAAAF5MfaConfiguration struct{ node }
 
 // KindAPMAAAF5MfaConfiguration is the kind of [APMAAAF5MfaConfiguration], for a load.
@@ -323,11 +510,51 @@ func (o APMAAAF5MfaConfiguration) Ref() Ref[APMAAAF5MfaConfiguration] {
 	return Ref[APMAAAF5MfaConfiguration]{o.NativeKey()}
 }
 
+// AppServiceLink returns the link of [APMAAAF5MfaConfiguration.AppService] with its state.
+func (o APMAAAF5MfaConfiguration) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMAAAF5MfaConfiguration) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// F5ServiceConnectorLink returns the link of [APMAAAF5MfaConfiguration.F5ServiceConnector] with its state.
+func (o APMAAAF5MfaConfiguration) F5ServiceConnectorLink() Link[APMAAAF5ServiceConnector] {
+	return linkOf[APMAAAF5ServiceConnector](o.node, "f5-service-connector")
+}
+
+// F5ServiceConnector follows the link f5-service-connector. f5-service-connector.
+func (o APMAAAF5MfaConfiguration) F5ServiceConnector() (APMAAAF5ServiceConnector, error) {
+	return o.F5ServiceConnectorLink().Get()
+}
+
+// MaxMobileDevicesPerUser returns max-mobile-devices-per-user. max-mobile-devices-per-user. Default: 1.
+func (o APMAAAF5MfaConfiguration) MaxMobileDevicesPerUser() (Number, error) {
+	return number(o.node, "max-mobile-devices-per-user")
+}
+
+// PermittedDevicesTypes returns permitted-devices-types. permitted-devices-types.
+func (o APMAAAF5MfaConfiguration) PermittedDevicesTypes() ([]APMAAAF5MfaConfigurationPermittedDevicesTypes, error) {
+	return list(o.node, "permitted-devices-types", asWord[APMAAAF5MfaConfigurationPermittedDevicesTypes])
+}
+
+// RegistrationSmsTemplate returns registration-sms-template. registration-sms-template.
+func (o APMAAAF5MfaConfiguration) RegistrationSmsTemplate() (string, error) {
+	return text(o.node, "registration-sms-template")
+}
+
+// RequireBiometric returns require-biometric. require-biometric. Default: false.
+func (o APMAAAF5MfaConfiguration) RequireBiometric() (APMAAAF5MfaConfigurationRequireBiometric, error) {
+	return word[APMAAAF5MfaConfigurationRequireBiometric](o.node, "require-biometric")
+}
+
 // APMAAAF5ServiceConnector is an object of the kind apm/aaa/f5-service-connector.
 //
 // apm/aaa/f5-service-connector.
 //
-// Kind apm/aaa/f5-service-connector. Access: refer.
+// Kind apm/aaa/f5-service-connector. Access: read.
 type APMAAAF5ServiceConnector struct{ node }
 
 // KindAPMAAAF5ServiceConnector is the kind of [APMAAAF5ServiceConnector], for a load.
@@ -339,6 +566,84 @@ func (APMAAAF5ServiceConnector) Kind() string { return KindAPMAAAF5ServiceConnec
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMAAAF5ServiceConnector) Ref() Ref[APMAAAF5ServiceConnector] {
 	return Ref[APMAAAF5ServiceConnector]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMAAAF5ServiceConnector.AppService] with its state.
+func (o APMAAAF5ServiceConnector) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMAAAF5ServiceConnector) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// CustomerID returns customer-id. customer-id.
+func (o APMAAAF5ServiceConnector) CustomerID() (string, error) { return text(o.node, "customer-id") }
+
+// CustomerKey returns customer-key. customer-key.
+func (o APMAAAF5ServiceConnector) CustomerKey() (string, error) { return text(o.node, "customer-key") }
+
+// DNSResolverLink returns the link of [APMAAAF5ServiceConnector.DNSResolver] with its state.
+func (o APMAAAF5ServiceConnector) DNSResolverLink() Link[NetDNSResolver] {
+	return linkOf[NetDNSResolver](o.node, "dns-resolver")
+}
+
+// DNSResolver follows the link dns-resolver. dns-resolver.
+func (o APMAAAF5ServiceConnector) DNSResolver() (NetDNSResolver, error) {
+	return o.DNSResolverLink().Get()
+}
+
+// ServersslProfileLink returns the link of [APMAAAF5ServiceConnector.ServersslProfile] with its state.
+func (o APMAAAF5ServiceConnector) ServersslProfileLink() Link[LTMProfileServerSSL] {
+	return linkOf[LTMProfileServerSSL](o.node, "serverssl-profile")
+}
+
+// ServersslProfile follows the link serverssl-profile. serverssl-profile.
+func (o APMAAAF5ServiceConnector) ServersslProfile() (LTMProfileServerSSL, error) {
+	return o.ServersslProfileLink().Get()
+}
+
+// ServiceURL returns service-url. service-url.
+func (o APMAAAF5ServiceConnector) ServiceURL() (string, error) { return text(o.node, "service-url") }
+
+// APMAAAHTTPFormMethod is a word of the method FormMethod of [APMAAAHTTP]. A device of a later version
+// can give another word.
+type APMAAAHTTPFormMethod string
+
+// The words that the catalogue has.
+const (
+	APMAAAHTTPFormMethodGet  APMAAAHTTPFormMethod = "get"
+	APMAAAHTTPFormMethodPost APMAAAHTTPFormMethod = "post"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAAHTTPFormMethod) Known() bool {
+	switch word {
+	case APMAAAHTTPFormMethodGet, APMAAAHTTPFormMethodPost:
+		return true
+	}
+	return false
+}
+
+// APMAAAHTTPSuccessMatchType is a word of the method SuccessMatchType of [APMAAAHTTP]. A device of a later version
+// can give another word.
+type APMAAAHTTPSuccessMatchType string
+
+// The words that the catalogue has.
+const (
+	APMAAAHTTPSuccessMatchTypeURL         APMAAAHTTPSuccessMatchType = "url"
+	APMAAAHTTPSuccessMatchTypeCookie      APMAAAHTTPSuccessMatchType = "cookie"
+	APMAAAHTTPSuccessMatchTypeExactCookie APMAAAHTTPSuccessMatchType = "exact-cookie"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAAHTTPSuccessMatchType) Known() bool {
+	switch word {
+	case APMAAAHTTPSuccessMatchTypeURL, APMAAAHTTPSuccessMatchTypeCookie, APMAAAHTTPSuccessMatchTypeExactCookie:
+		return true
+	}
+	return false
 }
 
 // APMAAAHTTP is an object of the kind apm/aaa/http.
@@ -357,8 +662,13 @@ func (APMAAAHTTP) Kind() string { return KindAPMAAAHTTP }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMAAAHTTP) Ref() Ref[APMAAAHTTP] { return Ref[APMAAAHTTP]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o APMAAAHTTP) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMAAAHTTP.AppService] with its state.
+func (o APMAAAHTTP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMAAAHTTP) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // AuthType returns auth-type. auth-type. Default: last.
 func (o APMAAAHTTP) AuthType() (string, error) { return text(o.node, "auth-type") }
@@ -382,7 +692,9 @@ func (o APMAAAHTTP) FormAction() (string, error) { return text(o.node, "form-act
 func (o APMAAAHTTP) FormFields() (string, error) { return text(o.node, "form-fields") }
 
 // FormMethod returns form-method. form-method. Default: post.
-func (o APMAAAHTTP) FormMethod() (string, error) { return text(o.node, "form-method") }
+func (o APMAAAHTTP) FormMethod() (APMAAAHTTPFormMethod, error) {
+	return word[APMAAAHTTPFormMethod](o.node, "form-method")
+}
 
 // FormPassword returns form-password. form-password.
 func (o APMAAAHTTP) FormPassword() (string, error) { return text(o.node, "form-password") }
@@ -391,25 +703,41 @@ func (o APMAAAHTTP) FormPassword() (string, error) { return text(o.node, "form-p
 func (o APMAAAHTTP) FormUsername() (string, error) { return text(o.node, "form-username") }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMAAAHTTP) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
+func (o APMAAAHTTP) LocationSpecific() (bool, error) { return flag(o.node, "location-specific") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMAAAHTTP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMAAAHTTP.TmPartition] with its state.
+func (o APMAAAHTTP) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMAAAHTTP) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // StartURI returns start-uri. start-uri.
 func (o APMAAAHTTP) StartURI() (string, error) { return text(o.node, "start-uri") }
 
 // SuccessMatchType returns success-match-type. success-match-type. Default: url.
-func (o APMAAAHTTP) SuccessMatchType() (string, error) { return text(o.node, "success-match-type") }
+func (o APMAAAHTTP) SuccessMatchType() (APMAAAHTTPSuccessMatchType, error) {
+	return word[APMAAAHTTPSuccessMatchType](o.node, "success-match-type")
+}
 
 // SuccessMatchValue returns success-match-value. success-match-value.
 func (o APMAAAHTTP) SuccessMatchValue() (string, error) { return text(o.node, "success-match-value") }
+
+// ConnectionTimeout returns connection-timeout. connection-timeout. Default: 10.
+func (o APMAAAHTTP) ConnectionTimeout() (int64, error) { return integer(o.node, "connection-timeout") }
+
+// FormParams returns form-params. form-params.
+func (o APMAAAHTTP) FormParams() (string, error) { return text(o.node, "form-params") }
+
+// RequestTimeout returns request-timeout. request-timeout. Default: 60.
+func (o APMAAAHTTP) RequestTimeout() (int64, error) { return integer(o.node, "request-timeout") }
 
 // APMAAAHTTPConnectorRequest is an object of the kind apm/aaa/http-connector-request.
 //
 // apm/aaa/http-connector-request.
 //
-// Kind apm/aaa/http-connector-request. Access: refer.
+// Kind apm/aaa/http-connector-request. Access: read.
 type APMAAAHTTPConnectorRequest struct{ node }
 
 // KindAPMAAAHTTPConnectorRequest is the kind of [APMAAAHTTPConnectorRequest], for a load.
@@ -423,11 +751,68 @@ func (o APMAAAHTTPConnectorRequest) Ref() Ref[APMAAAHTTPConnectorRequest] {
 	return Ref[APMAAAHTTPConnectorRequest]{o.NativeKey()}
 }
 
+// AppServiceLink returns the link of [APMAAAHTTPConnectorRequest.AppService] with its state.
+func (o APMAAAHTTPConnectorRequest) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMAAAHTTPConnectorRequest) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Auth returns auth. auth. Default: none.
+func (o APMAAAHTTPConnectorRequest) Auth() (string, error) { return text(o.node, "auth") }
+
+// Method returns method. method.
+func (o APMAAAHTTPConnectorRequest) Method() (string, error) { return text(o.node, "method") }
+
+// RequestBody returns request-body. request-body.
+func (o APMAAAHTTPConnectorRequest) RequestBody() (string, error) {
+	return text(o.node, "request-body")
+}
+
+// RequestHeaders returns request-headers. request-headers.
+func (o APMAAAHTTPConnectorRequest) RequestHeaders() (string, error) {
+	return text(o.node, "request-headers")
+}
+
+// ResponseAction returns response-action. response-action. Default: ignore.
+func (o APMAAAHTTPConnectorRequest) ResponseAction() (string, error) {
+	return text(o.node, "response-action")
+}
+
+// ResponseHeaders returns response-headers. response-headers.
+func (o APMAAAHTTPConnectorRequest) ResponseHeaders() (string, error) {
+	return text(o.node, "response-headers")
+}
+
+// SecureVariables returns secure-variables. secure-variables.
+func (o APMAAAHTTPConnectorRequest) SecureVariables() ([]string, error) {
+	return list(o.node, "secure-variables", asWord[string])
+}
+
+// TransportLink returns the link of [APMAAAHTTPConnectorRequest.Transport] with its state.
+func (o APMAAAHTTPConnectorRequest) TransportLink() Link[APMAAAHTTPConnectorTransport] {
+	return linkOf[APMAAAHTTPConnectorTransport](o.node, "transport")
+}
+
+// Transport follows the link transport. transport.
+func (o APMAAAHTTPConnectorRequest) Transport() (APMAAAHTTPConnectorTransport, error) {
+	return o.TransportLink().Get()
+}
+
+// URL returns url. url.
+func (o APMAAAHTTPConnectorRequest) URL() (string, error) { return text(o.node, "url") }
+
+// Username returns username. username.
+func (o APMAAAHTTPConnectorRequest) Username() (string, error) { return text(o.node, "username") }
+
 // APMAAAHTTPConnectorTransport is an object of the kind apm/aaa/http-connector-transport.
 //
 // apm/aaa/http-connector-transport.
 //
-// Kind apm/aaa/http-connector-transport. Access: refer.
+// Kind apm/aaa/http-connector-transport. Access: read.
 type APMAAAHTTPConnectorTransport struct{ node }
 
 // KindAPMAAAHTTPConnectorTransport is the kind of [APMAAAHTTPConnectorTransport], for a load.
@@ -440,6 +825,47 @@ func (APMAAAHTTPConnectorTransport) Kind() string { return KindAPMAAAHTTPConnect
 func (o APMAAAHTTPConnectorTransport) Ref() Ref[APMAAAHTTPConnectorTransport] {
 	return Ref[APMAAAHTTPConnectorTransport]{o.NativeKey()}
 }
+
+// AppServiceLink returns the link of [APMAAAHTTPConnectorTransport.AppService] with its state.
+func (o APMAAAHTTPConnectorTransport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMAAAHTTPConnectorTransport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// DNSResolverLink returns the link of [APMAAAHTTPConnectorTransport.DNSResolver] with its state.
+func (o APMAAAHTTPConnectorTransport) DNSResolverLink() Link[NetDNSResolver] {
+	return linkOf[NetDNSResolver](o.node, "dns-resolver")
+}
+
+// DNSResolver follows the link dns-resolver. dns-resolver.
+func (o APMAAAHTTPConnectorTransport) DNSResolver() (NetDNSResolver, error) {
+	return o.DNSResolverLink().Get()
+}
+
+// MaxResponseSize returns max-response-size. max-response-size. Default: 32768.
+func (o APMAAAHTTPConnectorTransport) MaxResponseSize() (int64, error) {
+	return integer(o.node, "max-response-size")
+}
+
+// SSLProfileLink returns the link of [APMAAAHTTPConnectorTransport.SSLProfile] with its state.
+func (o APMAAAHTTPConnectorTransport) SSLProfileLink() Link[LTMProfileServerSSL] {
+	return linkOf[LTMProfileServerSSL](o.node, "ssl-profile")
+}
+
+// SSLProfile follows the link ssl-profile. ssl-profile.
+func (o APMAAAHTTPConnectorTransport) SSLProfile() (LTMProfileServerSSL, error) {
+	return o.SSLProfileLink().Get()
+}
+
+// TargetVs returns target-vs. target-vs.
+func (o APMAAAHTTPConnectorTransport) TargetVs() (string, error) { return text(o.node, "target-vs") }
+
+// Timeout returns timeout. timeout. Default: 5.
+func (o APMAAAHTTPConnectorTransport) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // APMAAAKerberos is an object of the kind apm/aaa/kerberos.
 //
@@ -457,23 +883,46 @@ func (APMAAAKerberos) Kind() string { return KindAPMAAAKerberos }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMAAAKerberos) Ref() Ref[APMAAAKerberos] { return Ref[APMAAAKerberos]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o APMAAAKerberos) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMAAAKerberos.AppService] with its state.
+func (o APMAAAKerberos) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMAAAKerberos) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // AuthRealm returns auth-realm. auth-realm.
 func (o APMAAAKerberos) AuthRealm() (string, error) { return text(o.node, "auth-realm") }
 
-// KeytabFileObj returns keytab-file-obj. keytab-file-obj.
-func (o APMAAAKerberos) KeytabFileObj() (string, error) { return text(o.node, "keytab-file-obj") }
+// KeytabFileObjLink returns the link of [APMAAAKerberos.KeytabFileObj] with its state.
+func (o APMAAAKerberos) KeytabFileObjLink() Link[APMAAAKerberosKeytabFile] {
+	return linkOf[APMAAAKerberosKeytabFile](o.node, "keytab-file-obj")
+}
+
+// KeytabFileObj follows the link keytab-file-obj. keytab-file-obj.
+func (o APMAAAKerberos) KeytabFileObj() (APMAAAKerberosKeytabFile, error) {
+	return o.KeytabFileObjLink().Get()
+}
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMAAAKerberos) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
+func (o APMAAAKerberos) LocationSpecific() (bool, error) { return flag(o.node, "location-specific") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMAAAKerberos) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMAAAKerberos.TmPartition] with its state.
+func (o APMAAAKerberos) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMAAAKerberos) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // ServiceName returns service-name. service-name.
 func (o APMAAAKerberos) ServiceName() (string, error) { return text(o.node, "service-name") }
+
+// Spn returns spn. spn.
+func (o APMAAAKerberos) Spn() (string, error) { return text(o.node, "spn") }
+
+// SpnFormat returns spn-format. spn-format. Default: host-based-service.
+func (o APMAAAKerberos) SpnFormat() (string, error) { return text(o.node, "spn-format") }
 
 // APMAAAKerberosKeytabFile is an object of the kind apm/aaa/kerberos-keytab-file.
 //
@@ -493,8 +942,15 @@ func (o APMAAAKerberosKeytabFile) Ref() Ref[APMAAAKerberosKeytabFile] {
 	return Ref[APMAAAKerberosKeytabFile]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMAAAKerberosKeytabFile) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMAAAKerberosKeytabFile.AppService] with its state.
+func (o APMAAAKerberosKeytabFile) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMAAAKerberosKeytabFile) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // CachePath returns cache-path. cache-path.
 func (o APMAAAKerberosKeytabFile) CachePath() (string, error) { return text(o.node, "cache-path") }
@@ -519,8 +975,15 @@ func (o APMAAAKerberosKeytabFile) LocalPath() (string, error) { return text(o.no
 // Mode returns mode. mode. Default: 0.
 func (o APMAAAKerberosKeytabFile) Mode() (int64, error) { return integer(o.node, "mode") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMAAAKerberosKeytabFile) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMAAAKerberosKeytabFile.TmPartition] with its state.
+func (o APMAAAKerberosKeytabFile) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMAAAKerberosKeytabFile) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // Revision returns revision. revision. Default: 0.
 func (o APMAAAKerberosKeytabFile) Revision() (int64, error) { return integer(o.node, "revision") }
@@ -536,6 +999,19 @@ func (o APMAAAKerberosKeytabFile) SystemPath() (string, error) { return text(o.n
 
 // UpdatedBy returns updated-by. updated-by.
 func (o APMAAAKerberosKeytabFile) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+
+// CAFileLink returns the link of [APMAAAKerberosKeytabFile.CAFile] with its state.
+func (o APMAAAKerberosKeytabFile) CAFileLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "ca-file")
+}
+
+// CAFile follows the link ca-file. ca-file.
+func (o APMAAAKerberosKeytabFile) CAFile() (SysFileSSLCert, error) { return o.CAFileLink().Get() }
+
+// CertificateVerification returns certificate-verification. certificate-verification.
+func (o APMAAAKerberosKeytabFile) CertificateVerification() (bool, error) {
+	return flag(o.node, "certificate-verification")
+}
 
 // APMAAALDAP is an object of the kind apm/aaa/ldap.
 //
@@ -554,7 +1030,7 @@ func (APMAAALDAP) Kind() string { return KindAPMAAALDAP }
 func (o APMAAALDAP) Ref() Ref[APMAAALDAP] { return Ref[APMAAALDAP]{o.NativeKey()} }
 
 // Address returns address. address.
-func (o APMAAALDAP) Address() (string, error) { return text(o.node, "address") }
+func (o APMAAALDAP) Address() (model.Address, error) { return address(o.node, "address") }
 
 // AdminDn returns admin-dn. admin-dn.
 func (o APMAAALDAP) AdminDn() (string, error) { return text(o.node, "admin-dn") }
@@ -564,8 +1040,13 @@ func (o APMAAALDAP) AdminEncryptedPassword() (string, error) {
 	return text(o.node, "admin-encrypted-password")
 }
 
-// AppService returns app-service. app-service.
-func (o APMAAALDAP) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMAAALDAP.AppService] with its state.
+func (o APMAAALDAP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMAAALDAP) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // BaseDn returns base-dn. base-dn.
 func (o APMAAALDAP) BaseDn() (string, error) { return text(o.node, "base-dn") }
@@ -580,28 +1061,43 @@ func (o APMAAALDAP) Description() (string, error) { return text(o.node, "descrip
 func (o APMAAALDAP) GroupCacheTTL() (int64, error) { return integer(o.node, "group-cache-ttl") }
 
 // IsLDAPs returns is-ldaps. is-ldaps. Default: false.
-func (o APMAAALDAP) IsLDAPs() (string, error) { return text(o.node, "is-ldaps") }
+func (o APMAAALDAP) IsLDAPs() (bool, error) { return flag(o.node, "is-ldaps") }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMAAALDAP) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
+func (o APMAAALDAP) LocationSpecific() (bool, error) { return flag(o.node, "location-specific") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMAAALDAP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMAAALDAP.TmPartition] with its state.
+func (o APMAAALDAP) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
 
-// Pool returns pool. pool.
-func (o APMAAALDAP) Pool() (string, error) { return text(o.node, "pool") }
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMAAALDAP) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// PoolLink returns the link of [APMAAALDAP.Pool] with its state.
+func (o APMAAALDAP) PoolLink() Link[LTMPool] { return linkOf[LTMPool](o.node, "pool") }
+
+// Pool follows the link pool. pool.
+func (o APMAAALDAP) Pool() (LTMPool, error) { return o.PoolLink().Get() }
 
 // Port returns port. port. Default: 389.
 func (o APMAAALDAP) Port() (int64, error) { return integer(o.node, "port") }
 
-// ServersslProfile returns serverssl-profile. serverssl-profile.
-func (o APMAAALDAP) ServersslProfile() (string, error) { return text(o.node, "serverssl-profile") }
+// ServersslProfileLink returns the link of [APMAAALDAP.ServersslProfile] with its state.
+func (o APMAAALDAP) ServersslProfileLink() Link[LTMProfileServerSSL] {
+	return linkOf[LTMProfileServerSSL](o.node, "serverssl-profile")
+}
+
+// ServersslProfile follows the link serverssl-profile. serverssl-profile.
+func (o APMAAALDAP) ServersslProfile() (LTMProfileServerSSL, error) {
+	return o.ServersslProfileLink().Get()
+}
 
 // Timeout returns timeout. timeout. Default: 15.
 func (o APMAAALDAP) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // UsePool returns use-pool. use-pool. Default: enabled.
-func (o APMAAALDAP) UsePool() (string, error) { return text(o.node, "use-pool") }
+func (o APMAAALDAP) UsePool() (bool, error) { return flag(o.node, "use-pool") }
 
 // APMAAALocaldb is an object of the kind apm/aaa/localdb.
 //
@@ -619,8 +1115,13 @@ func (APMAAALocaldb) Kind() string { return KindAPMAAALocaldb }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMAAALocaldb) Ref() Ref[APMAAALocaldb] { return Ref[APMAAALocaldb]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o APMAAALocaldb) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMAAALocaldb.AppService] with its state.
+func (o APMAAALocaldb) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMAAALocaldb) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // AutoDynamicRemoveInterval returns auto-dynamic-remove-interval. auto-dynamic-remove-interval. Default: 1800.
 func (o APMAAALocaldb) AutoDynamicRemoveInterval() (int64, error) {
@@ -635,8 +1136,52 @@ func (o APMAAALocaldb) AutoUnlockInterval() (int64, error) {
 // LockoutThreshold returns lockout-threshold. lockout-threshold. Default: 3.
 func (o APMAAALocaldb) LockoutThreshold() (int64, error) { return integer(o.node, "lockout-threshold") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMAAALocaldb) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMAAALocaldb.TmPartition] with its state.
+func (o APMAAALocaldb) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMAAALocaldb) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// APMAAAOAMAction is a word of the method Action of [APMAAAOAM]. A device of a later version
+// can give another word.
+type APMAAAOAMAction string
+
+// The words that the catalogue has.
+const (
+	APMAAAOAMActionConfigAccessgate APMAAAOAMAction = "config-accessgate"
+	APMAAAOAMActionNoop             APMAAAOAMAction = "noop"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAAOAMAction) Known() bool {
+	switch word {
+	case APMAAAOAMActionConfigAccessgate, APMAAAOAMActionNoop:
+		return true
+	}
+	return false
+}
+
+// APMAAAOAMTransportSecurityMode is a word of the method TransportSecurityMode of [APMAAAOAM]. A device of a later version
+// can give another word.
+type APMAAAOAMTransportSecurityMode string
+
+// The words that the catalogue has.
+const (
+	APMAAAOAMTransportSecurityModeCert   APMAAAOAMTransportSecurityMode = "cert"
+	APMAAAOAMTransportSecurityModeOpen   APMAAAOAMTransportSecurityMode = "open"
+	APMAAAOAMTransportSecurityModeSimple APMAAAOAMTransportSecurityMode = "simple"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAAOAMTransportSecurityMode) Known() bool {
+	switch word {
+	case APMAAAOAMTransportSecurityModeCert, APMAAAOAMTransportSecurityModeOpen, APMAAAOAMTransportSecurityModeSimple:
+		return true
+	}
+	return false
+}
 
 // APMAAAOAM is an object of the kind apm/aaa/oam.
 //
@@ -679,7 +1224,7 @@ func (o APMAAAOAM) AccessgateEncryptedPassword() (string, error) {
 func (o APMAAAOAM) AccessgateName() (string, error) { return text(o.node, "accessgate-name") }
 
 // Action returns action. action. Default: noop.
-func (o APMAAAOAM) Action() (string, error) { return text(o.node, "action") }
+func (o APMAAAOAM) Action() (APMAAAOAMAction, error) { return word[APMAAAOAMAction](o.node, "action") }
 
 // AdminID returns admin-id. admin-id.
 func (o APMAAAOAM) AdminID() (string, error) { return text(o.node, "admin-id") }
@@ -687,14 +1232,19 @@ func (o APMAAAOAM) AdminID() (string, error) { return text(o.node, "admin-id") }
 // AdminPassword returns admin-password. admin-password.
 func (o APMAAAOAM) AdminPassword() (string, error) { return text(o.node, "admin-password") }
 
-// AppService returns app-service. app-service.
-func (o APMAAAOAM) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMAAAOAM.AppService] with its state.
+func (o APMAAAOAM) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMAAAOAM) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Description returns description. description.
 func (o APMAAAOAM) Description() (string, error) { return text(o.node, "description") }
 
 // Enable returns enable. enable. Default: true.
-func (o APMAAAOAM) Enable() (string, error) { return text(o.node, "enable") }
+func (o APMAAAOAM) Enable() (bool, error) { return flag(o.node, "enable") }
 
 // GlobalAccessProtocolPassphrase returns global-access-protocol-passphrase. global-access-protocol-passphrase.
 func (o APMAAAOAM) GlobalAccessProtocolPassphrase() (string, error) {
@@ -702,14 +1252,19 @@ func (o APMAAAOAM) GlobalAccessProtocolPassphrase() (string, error) {
 }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMAAAOAM) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
+func (o APMAAAOAM) LocationSpecific() (bool, error) { return flag(o.node, "location-specific") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMAAAOAM) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMAAAOAM.TmPartition] with its state.
+func (o APMAAAOAM) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMAAAOAM) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // TransportSecurityMode returns transport-security-mode. transport-security-mode. Default: open.
-func (o APMAAAOAM) TransportSecurityMode() (string, error) {
-	return text(o.node, "transport-security-mode")
+func (o APMAAAOAM) TransportSecurityMode() (APMAAAOAMTransportSecurityMode, error) {
+	return word[APMAAAOAMTransportSecurityMode](o.node, "transport-security-mode")
 }
 
 // Accessgates returns accessgates. accessgates.
@@ -733,6 +1288,70 @@ func (o APMAAAOAMAccessgate) Ref() Ref[APMAAAOAMAccessgate] {
 	return Ref[APMAAAOAMAccessgate]{o.NativeKey()}
 }
 
+// APMAAAOauthProviderType is a word of the method Type of [APMAAAOauthProvider]. A device of a later version
+// can give another word.
+type APMAAAOauthProviderType string
+
+// The words that the catalogue has.
+const (
+	APMAAAOauthProviderTypeCustom              APMAAAOauthProviderType = "custom"
+	APMAAAOauthProviderTypeF5                  APMAAAOauthProviderType = "f5"
+	APMAAAOauthProviderTypeFacebook            APMAAAOauthProviderType = "facebook"
+	APMAAAOauthProviderTypeGoogle              APMAAAOauthProviderType = "google"
+	APMAAAOauthProviderTypePing                APMAAAOauthProviderType = "ping"
+	APMAAAOauthProviderTypeAzureAd             APMAAAOauthProviderType = "azure-ad"
+	APMAAAOauthProviderTypeAzureAdB2c          APMAAAOauthProviderType = "azure-ad-b2c"
+	APMAAAOauthProviderTypeMsIdentityPlatform2 APMAAAOauthProviderType = "ms-identity-platform2"
+	APMAAAOauthProviderTypeOkta                APMAAAOauthProviderType = "okta"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAAOauthProviderType) Known() bool {
+	switch word {
+	case APMAAAOauthProviderTypeCustom, APMAAAOauthProviderTypeF5, APMAAAOauthProviderTypeFacebook, APMAAAOauthProviderTypeGoogle, APMAAAOauthProviderTypePing, APMAAAOauthProviderTypeAzureAd, APMAAAOauthProviderTypeAzureAdB2c, APMAAAOauthProviderTypeMsIdentityPlatform2, APMAAAOauthProviderTypeOkta:
+		return true
+	}
+	return false
+}
+
+// APMAAAOauthProviderIgnoreExpiredCert is a word of the method IgnoreExpiredCert of [APMAAAOauthProvider]. A device of a later version
+// can give another word.
+type APMAAAOauthProviderIgnoreExpiredCert string
+
+// The words that the catalogue has.
+const (
+	APMAAAOauthProviderIgnoreExpiredCertTrue  APMAAAOauthProviderIgnoreExpiredCert = "true"
+	APMAAAOauthProviderIgnoreExpiredCertFalse APMAAAOauthProviderIgnoreExpiredCert = "false"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAAOauthProviderIgnoreExpiredCert) Known() bool {
+	switch word {
+	case APMAAAOauthProviderIgnoreExpiredCertTrue, APMAAAOauthProviderIgnoreExpiredCertFalse:
+		return true
+	}
+	return false
+}
+
+// APMAAAOauthProviderUseAutoJWTConfig is a word of the method UseAutoJWTConfig of [APMAAAOauthProvider]. A device of a later version
+// can give another word.
+type APMAAAOauthProviderUseAutoJWTConfig string
+
+// The words that the catalogue has.
+const (
+	APMAAAOauthProviderUseAutoJWTConfigTrue  APMAAAOauthProviderUseAutoJWTConfig = "true"
+	APMAAAOauthProviderUseAutoJWTConfigFalse APMAAAOauthProviderUseAutoJWTConfig = "false"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAAOauthProviderUseAutoJWTConfig) Known() bool {
+	switch word {
+	case APMAAAOauthProviderUseAutoJWTConfigTrue, APMAAAOauthProviderUseAutoJWTConfigFalse:
+		return true
+	}
+	return false
+}
+
 // APMAAAOauthProvider is an object of the kind apm/aaa/oauth-provider.
 //
 // apm/aaa/oauth-provider.
@@ -751,8 +1370,15 @@ func (o APMAAAOauthProvider) Ref() Ref[APMAAAOauthProvider] {
 	return Ref[APMAAAOauthProvider]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMAAAOauthProvider) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMAAAOauthProvider.AppService] with its state.
+func (o APMAAAOauthProvider) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMAAAOauthProvider) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // AuthenticationURI returns authentication-uri. authentication-uri.
 func (o APMAAAOauthProvider) AuthenticationURI() (string, error) {
@@ -762,8 +1388,13 @@ func (o APMAAAOauthProvider) AuthenticationURI() (string, error) {
 // Description returns description. description.
 func (o APMAAAOauthProvider) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMAAAOauthProvider) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMAAAOauthProvider.TmPartition] with its state.
+func (o APMAAAOauthProvider) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMAAAOauthProvider) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // TokenURI returns token-uri. token-uri.
 func (o APMAAAOauthProvider) TokenURI() (string, error) { return text(o.node, "token-uri") }
@@ -774,24 +1405,36 @@ func (o APMAAAOauthProvider) TokenValidationScopeURI() (string, error) {
 }
 
 // Type returns type. type. Default: f5.
-func (o APMAAAOauthProvider) Type() (string, error) { return text(o.node, "type") }
+func (o APMAAAOauthProvider) Type() (APMAAAOauthProviderType, error) {
+	return word[APMAAAOauthProviderType](o.node, "type")
+}
 
-// AllowSelfSignedJwkCert returns allow-self-signed-jwk-cert. allow-self-signed-jwk-cert.
+// AllowSelfSignedJwkCert returns allow-self-signed-jwk-cert. allow-self-signed-jwk-cert. Default: yes.
 func (o APMAAAOauthProvider) AllowSelfSignedJwkCert() (string, error) {
 	return text(o.node, "allow-self-signed-jwk-cert")
 }
 
-// DiscoveryInterval returns discovery-interval. discovery-interval.
+// AutoJWTConfigNameLink returns the link of [APMAAAOauthProvider.AutoJWTConfigName] with its state.
+func (o APMAAAOauthProvider) AutoJWTConfigNameLink() Link[APMOauthJWTConfig] {
+	return linkOf[APMOauthJWTConfig](o.node, "auto-jwt-config-name")
+}
+
+// AutoJWTConfigName follows the link auto-jwt-config-name. auto-jwt-config-name.
+func (o APMAAAOauthProvider) AutoJWTConfigName() (APMOauthJWTConfig, error) {
+	return o.AutoJWTConfigNameLink().Get()
+}
+
+// DiscoveryInterval returns discovery-interval. discovery-interval. Default: 0.
 func (o APMAAAOauthProvider) DiscoveryInterval() (int64, error) {
 	return integer(o.node, "discovery-interval")
 }
 
-// IgnoreExpiredCert returns ignore-expired-cert. ignore-expired-cert.
-func (o APMAAAOauthProvider) IgnoreExpiredCert() (string, error) {
-	return text(o.node, "ignore-expired-cert")
+// IgnoreExpiredCert returns ignore-expired-cert. ignore-expired-cert. Default: false.
+func (o APMAAAOauthProvider) IgnoreExpiredCert() (APMAAAOauthProviderIgnoreExpiredCert, error) {
+	return word[APMAAAOauthProviderIgnoreExpiredCert](o.node, "ignore-expired-cert")
 }
 
-// Introspect returns introspect. introspect.
+// Introspect returns introspect. introspect. Default: undefined.
 func (o APMAAAOauthProvider) Introspect() (string, error) { return text(o.node, "introspect") }
 
 // LastDiscoveryTime returns last-discovery-time. last-discovery-time.
@@ -799,12 +1442,22 @@ func (o APMAAAOauthProvider) LastDiscoveryTime() (string, error) {
 	return text(o.node, "last-discovery-time")
 }
 
-// MaxJSONNestingLayers returns max-json-nesting-layers. max-json-nesting-layers.
+// ManualJWTConfigNameLink returns the link of [APMAAAOauthProvider.ManualJWTConfigName] with its state.
+func (o APMAAAOauthProvider) ManualJWTConfigNameLink() Link[APMOauthJWTConfig] {
+	return linkOf[APMOauthJWTConfig](o.node, "manual-jwt-config-name")
+}
+
+// ManualJWTConfigName follows the link manual-jwt-config-name. manual-jwt-config-name.
+func (o APMAAAOauthProvider) ManualJWTConfigName() (APMOauthJWTConfig, error) {
+	return o.ManualJWTConfigNameLink().Get()
+}
+
+// MaxJSONNestingLayers returns max-json-nesting-layers. max-json-nesting-layers. Default: 8.
 func (o APMAAAOauthProvider) MaxJSONNestingLayers() (int64, error) {
 	return integer(o.node, "max-json-nesting-layers")
 }
 
-// MaxResponseSize returns max-response-size. max-response-size.
+// MaxResponseSize returns max-response-size. max-response-size. Default: 131072.
 func (o APMAAAOauthProvider) MaxResponseSize() (int64, error) {
 	return integer(o.node, "max-response-size")
 }
@@ -812,19 +1465,48 @@ func (o APMAAAOauthProvider) MaxResponseSize() (int64, error) {
 // OpenidCfgURI returns openid-cfg-uri. openid-cfg-uri.
 func (o APMAAAOauthProvider) OpenidCfgURI() (string, error) { return text(o.node, "openid-cfg-uri") }
 
-// SaveJSONPayload returns save-json-payload. save-json-payload.
-func (o APMAAAOauthProvider) SaveJSONPayload() (string, error) {
-	return text(o.node, "save-json-payload")
+// SaveJSONPayload returns save-json-payload. save-json-payload. Default: disabled.
+func (o APMAAAOauthProvider) SaveJSONPayload() (bool, error) {
+	return flag(o.node, "save-json-payload")
 }
 
-// UseAutoJWTConfig returns use-auto-jwt-config. use-auto-jwt-config.
-func (o APMAAAOauthProvider) UseAutoJWTConfig() (string, error) {
-	return text(o.node, "use-auto-jwt-config")
+// TrustedCABundleLink returns the link of [APMAAAOauthProvider.TrustedCABundle] with its state.
+func (o APMAAAOauthProvider) TrustedCABundleLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "trusted-ca-bundle")
+}
+
+// TrustedCABundle follows the link trusted-ca-bundle. trusted-ca-bundle.
+func (o APMAAAOauthProvider) TrustedCABundle() (SysFileSSLCert, error) {
+	return o.TrustedCABundleLink().Get()
+}
+
+// UseAutoJWTConfig returns use-auto-jwt-config. use-auto-jwt-config. Default: true.
+func (o APMAAAOauthProvider) UseAutoJWTConfig() (APMAAAOauthProviderUseAutoJWTConfig, error) {
+	return word[APMAAAOauthProviderUseAutoJWTConfig](o.node, "use-auto-jwt-config")
 }
 
 // UserinfoRequestURI returns userinfo-request-uri. userinfo-request-uri.
 func (o APMAAAOauthProvider) UserinfoRequestURI() (string, error) {
 	return text(o.node, "userinfo-request-uri")
+}
+
+// APMAAAOauthRequestMethod is a word of the method Method of [APMAAAOauthRequest]. A device of a later version
+// can give another word.
+type APMAAAOauthRequestMethod string
+
+// The words that the catalogue has.
+const (
+	APMAAAOauthRequestMethodGet  APMAAAOauthRequestMethod = "get"
+	APMAAAOauthRequestMethodPost APMAAAOauthRequestMethod = "post"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAAOauthRequestMethod) Known() bool {
+	switch word {
+	case APMAAAOauthRequestMethodGet, APMAAAOauthRequestMethodPost:
+		return true
+	}
+	return false
 }
 
 // APMAAAOauthRequest is an object of the kind apm/aaa/oauth-request.
@@ -845,23 +1527,57 @@ func (o APMAAAOauthRequest) Ref() Ref[APMAAAOauthRequest] {
 	return Ref[APMAAAOauthRequest]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMAAAOauthRequest) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMAAAOauthRequest.AppService] with its state.
+func (o APMAAAOauthRequest) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMAAAOauthRequest) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o APMAAAOauthRequest) Description() (string, error) { return text(o.node, "description") }
 
 // Method returns method. method. Default: post.
-func (o APMAAAOauthRequest) Method() (string, error) { return text(o.node, "method") }
+func (o APMAAAOauthRequest) Method() (APMAAAOauthRequestMethod, error) {
+	return word[APMAAAOauthRequestMethod](o.node, "method")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMAAAOauthRequest) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMAAAOauthRequest.TmPartition] with its state.
+func (o APMAAAOauthRequest) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMAAAOauthRequest) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Type returns type. type. Default: scope-data-request.
 func (o APMAAAOauthRequest) Type() (string, error) { return text(o.node, "type") }
 
 // URI returns uri. uri.
 func (o APMAAAOauthRequest) URI() (string, error) { return text(o.node, "uri") }
+
+// APMAAAOauthServerMode is a word of the method Mode of [APMAAAOauthServer]. A device of a later version
+// can give another word.
+type APMAAAOauthServerMode string
+
+// The words that the catalogue has.
+const (
+	APMAAAOauthServerModeClient   APMAAAOauthServerMode = "client"
+	APMAAAOauthServerModeRs       APMAAAOauthServerMode = "rs"
+	APMAAAOauthServerModeClientRs APMAAAOauthServerMode = "client-rs"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAAOauthServerMode) Known() bool {
+	switch word {
+	case APMAAAOauthServerModeClient, APMAAAOauthServerModeRs, APMAAAOauthServerModeClientRs:
+		return true
+	}
+	return false
+}
 
 // APMAAAOauthServer is an object of the kind apm/aaa/oauth-server.
 //
@@ -879,8 +1595,15 @@ func (APMAAAOauthServer) Kind() string { return KindAPMAAAOauthServer }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMAAAOauthServer) Ref() Ref[APMAAAOauthServer] { return Ref[APMAAAOauthServer]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o APMAAAOauthServer) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMAAAOauthServer.AppService] with its state.
+func (o APMAAAOauthServer) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMAAAOauthServer) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // ClientID returns client-id. client-id.
 func (o APMAAAOauthServer) ClientID() (string, error) { return text(o.node, "client-id") }
@@ -888,24 +1611,48 @@ func (o APMAAAOauthServer) ClientID() (string, error) { return text(o.node, "cli
 // ClientSecret returns client-secret. client-secret.
 func (o APMAAAOauthServer) ClientSecret() (string, error) { return text(o.node, "client-secret") }
 
-// ClientServersslProfileName returns client-serverssl-profile-name. client-serverssl-profile-name.
-func (o APMAAAOauthServer) ClientServersslProfileName() (string, error) {
-	return text(o.node, "client-serverssl-profile-name")
+// ClientServersslProfileNameLink returns the link of [APMAAAOauthServer.ClientServersslProfileName] with its state.
+func (o APMAAAOauthServer) ClientServersslProfileNameLink() Link[LTMProfileServerSSL] {
+	return linkOf[LTMProfileServerSSL](o.node, "client-serverssl-profile-name")
 }
 
-// DNSResolverName returns dns-resolver-name. dns-resolver-name.
-func (o APMAAAOauthServer) DNSResolverName() (string, error) {
-	return text(o.node, "dns-resolver-name")
+// ClientServersslProfileName follows the link client-serverssl-profile-name. client-serverssl-profile-name.
+func (o APMAAAOauthServer) ClientServersslProfileName() (LTMProfileServerSSL, error) {
+	return o.ClientServersslProfileNameLink().Get()
+}
+
+// DNSResolverNameLink returns the link of [APMAAAOauthServer.DNSResolverName] with its state.
+func (o APMAAAOauthServer) DNSResolverNameLink() Link[NetDNSResolver] {
+	return linkOf[NetDNSResolver](o.node, "dns-resolver-name")
+}
+
+// DNSResolverName follows the link dns-resolver-name. dns-resolver-name.
+func (o APMAAAOauthServer) DNSResolverName() (NetDNSResolver, error) {
+	return o.DNSResolverNameLink().Get()
 }
 
 // Mode returns mode. mode. Default: client.
-func (o APMAAAOauthServer) Mode() (string, error) { return text(o.node, "mode") }
+func (o APMAAAOauthServer) Mode() (APMAAAOauthServerMode, error) {
+	return word[APMAAAOauthServerMode](o.node, "mode")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMAAAOauthServer) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMAAAOauthServer.TmPartition] with its state.
+func (o APMAAAOauthServer) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
 
-// ProviderName returns provider-name. provider-name.
-func (o APMAAAOauthServer) ProviderName() (string, error) { return text(o.node, "provider-name") }
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMAAAOauthServer) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// ProviderNameLink returns the link of [APMAAAOauthServer.ProviderName] with its state.
+func (o APMAAAOauthServer) ProviderNameLink() Link[APMAAAOauthProvider] {
+	return linkOf[APMAAAOauthProvider](o.node, "provider-name")
+}
+
+// ProviderName follows the link provider-name. provider-name.
+func (o APMAAAOauthServer) ProviderName() (APMAAAOauthProvider, error) {
+	return o.ProviderNameLink().Get()
+}
 
 // ResourceServerID returns resource-server-id. resource-server-id.
 func (o APMAAAOauthServer) ResourceServerID() (string, error) {
@@ -917,18 +1664,67 @@ func (o APMAAAOauthServer) ResourceServerSecret() (string, error) {
 	return text(o.node, "resource-server-secret")
 }
 
-// ResourceServersslProfileName returns resource-serverssl-profile-name. resource-serverssl-profile-name.
-func (o APMAAAOauthServer) ResourceServersslProfileName() (string, error) {
-	return text(o.node, "resource-serverssl-profile-name")
+// ResourceServersslProfileNameLink returns the link of [APMAAAOauthServer.ResourceServersslProfileName] with its state.
+func (o APMAAAOauthServer) ResourceServersslProfileNameLink() Link[LTMProfileServerSSL] {
+	return linkOf[LTMProfileServerSSL](o.node, "resource-serverssl-profile-name")
+}
+
+// ResourceServersslProfileName follows the link resource-serverssl-profile-name. resource-serverssl-profile-name.
+func (o APMAAAOauthServer) ResourceServersslProfileName() (LTMProfileServerSSL, error) {
+	return o.ResourceServersslProfileNameLink().Get()
 }
 
 // TokenValidationInterval returns token-validation-interval. token-validation-interval. Default: 60.
-func (o APMAAAOauthServer) TokenValidationInterval() (int64, error) {
-	return integer(o.node, "token-validation-interval")
+func (o APMAAAOauthServer) TokenValidationInterval() (Number, error) {
+	return number(o.node, "token-validation-interval")
 }
 
 // Rules follows the links rules. rules.
 func (o APMAAAOauthServer) Rules() Links[LTMRule] { return linksOf[LTMRule](o.node, "rules", "") }
+
+// ClientJweKey returns client-jwe-key. client-jwe-key.
+func (o APMAAAOauthServer) ClientJweKey() (string, error) { return text(o.node, "client-jwe-key") }
+
+// RouteDomain returns route-domain. route-domain.
+func (o APMAAAOauthServer) RouteDomain() (string, error) { return text(o.node, "route-domain") }
+
+// APMAAAOCSPCertIDDigest is a word of the method CertIDDigest of [APMAAAOCSP]. A device of a later version
+// can give another word.
+type APMAAAOCSPCertIDDigest string
+
+// The words that the catalogue has.
+const (
+	APMAAAOCSPCertIDDigestSha1 APMAAAOCSPCertIDDigest = "sha1"
+	APMAAAOCSPCertIDDigestMd5  APMAAAOCSPCertIDDigest = "md5"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAAOCSPCertIDDigest) Known() bool {
+	switch word {
+	case APMAAAOCSPCertIDDigestSha1, APMAAAOCSPCertIDDigestMd5:
+		return true
+	}
+	return false
+}
+
+// APMAAAOCSPSignDigest is a word of the method SignDigest of [APMAAAOCSP]. A device of a later version
+// can give another word.
+type APMAAAOCSPSignDigest string
+
+// The words that the catalogue has.
+const (
+	APMAAAOCSPSignDigestSha1 APMAAAOCSPSignDigest = "sha1"
+	APMAAAOCSPSignDigestMd5  APMAAAOCSPSignDigest = "md5"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAAOCSPSignDigest) Known() bool {
+	switch word {
+	case APMAAAOCSPSignDigestSha1, APMAAAOCSPSignDigestMd5:
+		return true
+	}
+	return false
+}
 
 // APMAAAOCSP is an object of the kind apm/aaa/ocsp.
 //
@@ -947,94 +1743,138 @@ func (APMAAAOCSP) Kind() string { return KindAPMAAAOCSP }
 func (o APMAAAOCSP) Ref() Ref[APMAAAOCSP] { return Ref[APMAAAOCSP]{o.NativeKey()} }
 
 // AllowCerts returns allow-certs. allow-certs. Default: true.
-func (o APMAAAOCSP) AllowCerts() (string, error) { return text(o.node, "allow-certs") }
+func (o APMAAAOCSP) AllowCerts() (bool, error) { return flag(o.node, "allow-certs") }
 
-// AppService returns app-service. app-service.
-func (o APMAAAOCSP) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMAAAOCSP.AppService] with its state.
+func (o APMAAAOCSP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// CAFile returns ca-file. ca-file.
-func (o APMAAAOCSP) CAFile() (string, error) { return text(o.node, "ca-file") }
+// AppService follows the link app-service. app-service.
+func (o APMAAAOCSP) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// CAFileLink returns the link of [APMAAAOCSP.CAFile] with its state.
+func (o APMAAAOCSP) CAFileLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "ca-file")
+}
+
+// CAFile follows the link ca-file. ca-file.
+func (o APMAAAOCSP) CAFile() (SysFileSSLCert, error) { return o.CAFileLink().Get() }
 
 // CAPath returns ca-path. ca-path.
 func (o APMAAAOCSP) CAPath() (string, error) { return text(o.node, "ca-path") }
 
 // CertIDDigest returns cert-id-digest. cert-id-digest. Default: sha1.
-func (o APMAAAOCSP) CertIDDigest() (string, error) { return text(o.node, "cert-id-digest") }
+func (o APMAAAOCSP) CertIDDigest() (APMAAAOCSPCertIDDigest, error) {
+	return word[APMAAAOCSPCertIDDigest](o.node, "cert-id-digest")
+}
 
 // Chain returns chain. chain. Default: true.
-func (o APMAAAOCSP) Chain() (string, error) { return text(o.node, "chain") }
+func (o APMAAAOCSP) Chain() (bool, error) { return flag(o.node, "chain") }
 
 // CheckCerts returns check-certs. check-certs. Default: true.
-func (o APMAAAOCSP) CheckCerts() (string, error) { return text(o.node, "check-certs") }
+func (o APMAAAOCSP) CheckCerts() (bool, error) { return flag(o.node, "check-certs") }
 
 // Description returns description. description.
 func (o APMAAAOCSP) Description() (string, error) { return text(o.node, "description") }
 
 // ExplicitOCSP returns explicit-ocsp. explicit-ocsp. Default: true.
-func (o APMAAAOCSP) ExplicitOCSP() (string, error) { return text(o.node, "explicit-ocsp") }
+func (o APMAAAOCSP) ExplicitOCSP() (bool, error) { return flag(o.node, "explicit-ocsp") }
 
 // IgnoreAia returns ignore-aia. ignore-aia. Default: false.
-func (o APMAAAOCSP) IgnoreAia() (string, error) { return text(o.node, "ignore-aia") }
+func (o APMAAAOCSP) IgnoreAia() (bool, error) { return flag(o.node, "ignore-aia") }
 
 // Intern returns intern. intern. Default: true.
-func (o APMAAAOCSP) Intern() (string, error) { return text(o.node, "intern") }
+func (o APMAAAOCSP) Intern() (bool, error) { return flag(o.node, "intern") }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMAAAOCSP) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
+func (o APMAAAOCSP) LocationSpecific() (bool, error) { return flag(o.node, "location-specific") }
 
 // Nonce returns nonce. nonce. Default: true.
-func (o APMAAAOCSP) Nonce() (string, error) { return text(o.node, "nonce") }
+func (o APMAAAOCSP) Nonce() (bool, error) { return flag(o.node, "nonce") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMAAAOCSP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMAAAOCSP.TmPartition] with its state.
+func (o APMAAAOCSP) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMAAAOCSP) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // SignDigest returns sign-digest. sign-digest. Default: sha1.
-func (o APMAAAOCSP) SignDigest() (string, error) { return text(o.node, "sign-digest") }
+func (o APMAAAOCSP) SignDigest() (APMAAAOCSPSignDigest, error) {
+	return word[APMAAAOCSPSignDigest](o.node, "sign-digest")
+}
 
-// SignKey returns sign-key. sign-key.
-func (o APMAAAOCSP) SignKey() (string, error) { return text(o.node, "sign-key") }
+// SignKeyLink returns the link of [APMAAAOCSP.SignKey] with its state.
+func (o APMAAAOCSP) SignKeyLink() Link[SysFileSSLKey] {
+	return linkOf[SysFileSSLKey](o.node, "sign-key")
+}
+
+// SignKey follows the link sign-key. sign-key.
+func (o APMAAAOCSP) SignKey() (SysFileSSLKey, error) { return o.SignKeyLink().Get() }
 
 // SignKeyPassphrase returns sign-key-passphrase. sign-key-passphrase.
 func (o APMAAAOCSP) SignKeyPassphrase() (string, error) { return text(o.node, "sign-key-passphrase") }
 
-// SignOther returns sign-other. sign-other.
-func (o APMAAAOCSP) SignOther() (string, error) { return text(o.node, "sign-other") }
+// SignOtherLink returns the link of [APMAAAOCSP.SignOther] with its state.
+func (o APMAAAOCSP) SignOtherLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "sign-other")
+}
 
-// Signer returns signer. signer.
-func (o APMAAAOCSP) Signer() (string, error) { return text(o.node, "signer") }
+// SignOther follows the link sign-other. sign-other.
+func (o APMAAAOCSP) SignOther() (SysFileSSLCert, error) { return o.SignOtherLink().Get() }
+
+// SignerLink returns the link of [APMAAAOCSP.Signer] with its state.
+func (o APMAAAOCSP) SignerLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "signer")
+}
+
+// Signer follows the link signer. signer.
+func (o APMAAAOCSP) Signer() (SysFileSSLCert, error) { return o.SignerLink().Get() }
 
 // StatusAge returns status-age. status-age. Default: 0.
 func (o APMAAAOCSP) StatusAge() (int64, error) { return integer(o.node, "status-age") }
 
 // TrustOther returns trust-other. trust-other. Default: false.
-func (o APMAAAOCSP) TrustOther() (string, error) { return text(o.node, "trust-other") }
+func (o APMAAAOCSP) TrustOther() (bool, error) { return flag(o.node, "trust-other") }
 
 // URL returns url. url.
 func (o APMAAAOCSP) URL() (string, error) { return text(o.node, "url") }
 
-// VaFile returns va-file. va-file.
-func (o APMAAAOCSP) VaFile() (string, error) { return text(o.node, "va-file") }
+// VaFileLink returns the link of [APMAAAOCSP.VaFile] with its state.
+func (o APMAAAOCSP) VaFileLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "va-file")
+}
+
+// VaFile follows the link va-file. va-file.
+func (o APMAAAOCSP) VaFile() (SysFileSSLCert, error) { return o.VaFileLink().Get() }
 
 // ValidityPeriod returns validity-period. validity-period. Default: 300.
 func (o APMAAAOCSP) ValidityPeriod() (int64, error) { return integer(o.node, "validity-period") }
 
 // Verify returns verify. verify. Default: true.
-func (o APMAAAOCSP) Verify() (string, error) { return text(o.node, "verify") }
+func (o APMAAAOCSP) Verify() (bool, error) { return flag(o.node, "verify") }
 
 // VerifyCert returns verify-cert. verify-cert. Default: true.
-func (o APMAAAOCSP) VerifyCert() (string, error) { return text(o.node, "verify-cert") }
+func (o APMAAAOCSP) VerifyCert() (bool, error) { return flag(o.node, "verify-cert") }
 
-// VerifyOther returns verify-other. verify-other.
-func (o APMAAAOCSP) VerifyOther() (string, error) { return text(o.node, "verify-other") }
+// VerifyOtherLink returns the link of [APMAAAOCSP.VerifyOther] with its state.
+func (o APMAAAOCSP) VerifyOtherLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "verify-other")
+}
+
+// VerifyOther follows the link verify-other. verify-other.
+func (o APMAAAOCSP) VerifyOther() (SysFileSSLCert, error) { return o.VerifyOtherLink().Get() }
 
 // VerifySig returns verify-sig. verify-sig. Default: true.
-func (o APMAAAOCSP) VerifySig() (string, error) { return text(o.node, "verify-sig") }
+func (o APMAAAOCSP) VerifySig() (bool, error) { return flag(o.node, "verify-sig") }
 
 // APMAAAOktaConnector is an object of the kind apm/aaa/okta-connector.
 //
 // apm/aaa/okta-connector.
 //
-// Kind apm/aaa/okta-connector. Access: refer.
+// Kind apm/aaa/okta-connector. Access: read.
 type APMAAAOktaConnector struct{ node }
 
 // KindAPMAAAOktaConnector is the kind of [APMAAAOktaConnector], for a load.
@@ -1047,6 +1887,22 @@ func (APMAAAOktaConnector) Kind() string { return KindAPMAAAOktaConnector }
 func (o APMAAAOktaConnector) Ref() Ref[APMAAAOktaConnector] {
 	return Ref[APMAAAOktaConnector]{o.NativeKey()}
 }
+
+// AppServiceLink returns the link of [APMAAAOktaConnector.AppService] with its state.
+func (o APMAAAOktaConnector) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMAAAOktaConnector) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Domain returns domain. domain.
+func (o APMAAAOktaConnector) Domain() (string, error) { return text(o.node, "domain") }
+
+// Transport returns transport. transport.
+func (o APMAAAOktaConnector) Transport() (string, error) { return text(o.node, "transport") }
 
 // APMAAAPingAccessPropertiesFile is an object of the kind apm/aaa/ping-access-properties-file.
 //
@@ -1066,9 +1922,14 @@ func (o APMAAAPingAccessPropertiesFile) Ref() Ref[APMAAAPingAccessPropertiesFile
 	return Ref[APMAAAPingAccessPropertiesFile]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMAAAPingAccessPropertiesFile) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMAAAPingAccessPropertiesFile.AppService] with its state.
+func (o APMAAAPingAccessPropertiesFile) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMAAAPingAccessPropertiesFile) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // CachePath returns cache-path. cache-path.
@@ -1102,9 +1963,14 @@ func (o APMAAAPingAccessPropertiesFile) LocalPath() (string, error) {
 // Mode returns mode. mode. Default: 0.
 func (o APMAAAPingAccessPropertiesFile) Mode() (int64, error) { return integer(o.node, "mode") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMAAAPingAccessPropertiesFile) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMAAAPingAccessPropertiesFile.TmPartition] with its state.
+func (o APMAAAPingAccessPropertiesFile) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMAAAPingAccessPropertiesFile) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // Revision returns revision. revision. Default: 0.
@@ -1128,6 +1994,55 @@ func (o APMAAAPingAccessPropertiesFile) UpdatedBy() (string, error) {
 	return text(o.node, "updated-by")
 }
 
+// APMAAARadiusMode is a word of the method Mode of [APMAAARadius]. A device of a later version
+// can give another word.
+type APMAAARadiusMode string
+
+// The words that the catalogue has.
+const (
+	APMAAARadiusModeAcct APMAAARadiusMode = "acct"
+	APMAAARadiusModeAuth APMAAARadiusMode = "auth"
+	APMAAARadiusModeBoth APMAAARadiusMode = "both"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAARadiusMode) Known() bool {
+	switch word {
+	case APMAAARadiusModeAcct, APMAAARadiusModeAuth, APMAAARadiusModeBoth:
+		return true
+	}
+	return false
+}
+
+// APMAAARadiusServiceType is a word of the method ServiceType of [APMAAARadius]. A device of a later version
+// can give another word.
+type APMAAARadiusServiceType string
+
+// The words that the catalogue has.
+const (
+	APMAAARadiusServiceTypeDefault                APMAAARadiusServiceType = "default"
+	APMAAARadiusServiceTypeLogin                  APMAAARadiusServiceType = "login"
+	APMAAARadiusServiceTypeFramed                 APMAAARadiusServiceType = "framed"
+	APMAAARadiusServiceTypeCallbackLogin          APMAAARadiusServiceType = "callback-login"
+	APMAAARadiusServiceTypeCallbackFramed         APMAAARadiusServiceType = "callback-framed"
+	APMAAARadiusServiceTypeOutbound               APMAAARadiusServiceType = "outbound"
+	APMAAARadiusServiceTypeAdministrative         APMAAARadiusServiceType = "administrative"
+	APMAAARadiusServiceTypeNasPrompt              APMAAARadiusServiceType = "nas-prompt"
+	APMAAARadiusServiceTypeAuthenticateOnly       APMAAARadiusServiceType = "authenticate-only"
+	APMAAARadiusServiceTypeCallbackNasPrompt      APMAAARadiusServiceType = "callback-nas-prompt"
+	APMAAARadiusServiceTypeCallCheck              APMAAARadiusServiceType = "call-check"
+	APMAAARadiusServiceTypeCallbackAdministrative APMAAARadiusServiceType = "callback-administrative"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAARadiusServiceType) Known() bool {
+	switch word {
+	case APMAAARadiusServiceTypeDefault, APMAAARadiusServiceTypeLogin, APMAAARadiusServiceTypeFramed, APMAAARadiusServiceTypeCallbackLogin, APMAAARadiusServiceTypeCallbackFramed, APMAAARadiusServiceTypeOutbound, APMAAARadiusServiceTypeAdministrative, APMAAARadiusServiceTypeNasPrompt, APMAAARadiusServiceTypeAuthenticateOnly, APMAAARadiusServiceTypeCallbackNasPrompt, APMAAARadiusServiceTypeCallCheck, APMAAARadiusServiceTypeCallbackAdministrative:
+		return true
+	}
+	return false
+}
+
 // APMAAARadius is an object of the kind apm/aaa/radius.
 //
 // apm/aaa/radius.
@@ -1148,10 +2063,15 @@ func (o APMAAARadius) Ref() Ref[APMAAARadius] { return Ref[APMAAARadius]{o.Nativ
 func (o APMAAARadius) AcctPort() (int64, error) { return integer(o.node, "acct-port") }
 
 // Address returns address. address.
-func (o APMAAARadius) Address() (string, error) { return text(o.node, "address") }
+func (o APMAAARadius) Address() (model.Address, error) { return address(o.node, "address") }
 
-// AppService returns app-service. app-service.
-func (o APMAAARadius) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMAAARadius.AppService] with its state.
+func (o APMAAARadius) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMAAARadius) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // AuthPort returns auth-port. auth-port. Default: 1812.
 func (o APMAAARadius) AuthPort() (int64, error) { return integer(o.node, "auth-port") }
@@ -1160,25 +2080,35 @@ func (o APMAAARadius) AuthPort() (int64, error) { return integer(o.node, "auth-p
 func (o APMAAARadius) Description() (string, error) { return text(o.node, "description") }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMAAARadius) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
+func (o APMAAARadius) LocationSpecific() (bool, error) { return flag(o.node, "location-specific") }
 
 // Mode returns mode. mode. Default: auth.
-func (o APMAAARadius) Mode() (string, error) { return text(o.node, "mode") }
+func (o APMAAARadius) Mode() (APMAAARadiusMode, error) { return word[APMAAARadiusMode](o.node, "mode") }
 
 // NasIdentifier returns nas-identifier. nas-identifier.
 func (o APMAAARadius) NasIdentifier() (string, error) { return text(o.node, "nas-identifier") }
 
 // NasIPAddress returns nas-ip-address. nas-ip-address.
-func (o APMAAARadius) NasIPAddress() (string, error) { return text(o.node, "nas-ip-address") }
+func (o APMAAARadius) NasIPAddress() (model.Address, error) { return address(o.node, "nas-ip-address") }
 
 // NasIpv6Address returns nas-ipv6-address. nas-ipv6-address.
-func (o APMAAARadius) NasIpv6Address() (string, error) { return text(o.node, "nas-ipv6-address") }
+func (o APMAAARadius) NasIpv6Address() (model.Address, error) {
+	return address(o.node, "nas-ipv6-address")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMAAARadius) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMAAARadius.TmPartition] with its state.
+func (o APMAAARadius) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
 
-// Pool returns pool. pool.
-func (o APMAAARadius) Pool() (string, error) { return text(o.node, "pool") }
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMAAARadius) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// PoolLink returns the link of [APMAAARadius.Pool] with its state.
+func (o APMAAARadius) PoolLink() Link[LTMPool] { return linkOf[LTMPool](o.node, "pool") }
+
+// Pool follows the link pool. pool.
+func (o APMAAARadius) Pool() (LTMPool, error) { return o.PoolLink().Get() }
 
 // RadiusCharset returns radius-charset. radius-charset. Default: cp1252.
 func (o APMAAARadius) RadiusCharset() (string, error) { return text(o.node, "radius-charset") }
@@ -1190,13 +2120,15 @@ func (o APMAAARadius) Retries() (int64, error) { return integer(o.node, "retries
 func (o APMAAARadius) Secret() (string, error) { return text(o.node, "secret") }
 
 // ServiceType returns service-type. service-type. Default: default.
-func (o APMAAARadius) ServiceType() (string, error) { return text(o.node, "service-type") }
+func (o APMAAARadius) ServiceType() (APMAAARadiusServiceType, error) {
+	return word[APMAAARadiusServiceType](o.node, "service-type")
+}
 
 // Timeout returns timeout. timeout. Default: 5.
 func (o APMAAARadius) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // UsePool returns use-pool. use-pool. Default: enabled.
-func (o APMAAARadius) UsePool() (string, error) { return text(o.node, "use-pool") }
+func (o APMAAARadius) UsePool() (bool, error) { return flag(o.node, "use-pool") }
 
 // APMAAARSAAa is an object of the kind apm/aaa/rsa-aa.
 //
@@ -1214,8 +2146,13 @@ func (APMAAARSAAa) Kind() string { return KindAPMAAARSAAa }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMAAARSAAa) Ref() Ref[APMAAARSAAa] { return Ref[APMAAARSAAa]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o APMAAARSAAa) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMAAARSAAa.AppService] with its state.
+func (o APMAAARSAAa) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMAAARSAAa) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // CallerID returns caller-id. caller-id.
 func (o APMAAARSAAa) CallerID() (string, error) { return text(o.node, "caller-id") }
@@ -1229,11 +2166,94 @@ func (o APMAAARSAAa) Description() (string, error) { return text(o.node, "descri
 // Organization returns organization. organization.
 func (o APMAAARSAAa) Organization() (string, error) { return text(o.node, "organization") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMAAARSAAa) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMAAARSAAa.TmPartition] with its state.
+func (o APMAAARSAAa) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMAAARSAAa) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // SoapEndpointURL returns soap-endpoint-url. soap-endpoint-url.
 func (o APMAAARSAAa) SoapEndpointURL() (string, error) { return text(o.node, "soap-endpoint-url") }
+
+// APMAAASAMLAssertionConsumerBinding is a word of the method AssertionConsumerBinding of [APMAAASAML]. A device of a later version
+// can give another word.
+type APMAAASAMLAssertionConsumerBinding string
+
+// The words that the catalogue has.
+const (
+	APMAAASAMLAssertionConsumerBindingHTTPArtifact APMAAASAMLAssertionConsumerBinding = "http-artifact"
+	APMAAASAMLAssertionConsumerBindingHTTPPost     APMAAASAMLAssertionConsumerBinding = "http-post"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAASAMLAssertionConsumerBinding) Known() bool {
+	switch word {
+	case APMAAASAMLAssertionConsumerBindingHTTPArtifact, APMAAASAMLAssertionConsumerBindingHTTPPost:
+		return true
+	}
+	return false
+}
+
+// APMAAASAMLAuthContextComparisonMethod is a word of the method AuthContextComparisonMethod of [APMAAASAML]. A device of a later version
+// can give another word.
+type APMAAASAMLAuthContextComparisonMethod string
+
+// The words that the catalogue has.
+const (
+	APMAAASAMLAuthContextComparisonMethodBetter  APMAAASAMLAuthContextComparisonMethod = "better"
+	APMAAASAMLAuthContextComparisonMethodExact   APMAAASAMLAuthContextComparisonMethod = "exact"
+	APMAAASAMLAuthContextComparisonMethodMaximum APMAAASAMLAuthContextComparisonMethod = "maximum"
+	APMAAASAMLAuthContextComparisonMethodMinimum APMAAASAMLAuthContextComparisonMethod = "minimum"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAASAMLAuthContextComparisonMethod) Known() bool {
+	switch word {
+	case APMAAASAMLAuthContextComparisonMethodBetter, APMAAASAMLAuthContextComparisonMethodExact, APMAAASAMLAuthContextComparisonMethodMaximum, APMAAASAMLAuthContextComparisonMethodMinimum:
+		return true
+	}
+	return false
+}
+
+// APMAAASAMLExportMetadata is a word of the method ExportMetadata of [APMAAASAML]. A device of a later version
+// can give another word.
+type APMAAASAMLExportMetadata string
+
+// The words that the catalogue has.
+const (
+	APMAAASAMLExportMetadataNoSigning   APMAAASAMLExportMetadata = "no-signing"
+	APMAAASAMLExportMetadataWithSigning APMAAASAMLExportMetadata = "with-signing"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAASAMLExportMetadata) Known() bool {
+	switch word {
+	case APMAAASAMLExportMetadataNoSigning, APMAAASAMLExportMetadataWithSigning:
+		return true
+	}
+	return false
+}
+
+// APMAAASAMLSpScheme is a word of the method SpScheme of [APMAAASAML]. A device of a later version
+// can give another word.
+type APMAAASAMLSpScheme string
+
+// The words that the catalogue has.
+const (
+	APMAAASAMLSpSchemeHTTP  APMAAASAMLSpScheme = "http"
+	APMAAASAMLSpSchemeHTTPS APMAAASAMLSpScheme = "https"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAASAMLSpScheme) Known() bool {
+	switch word {
+	case APMAAASAMLSpSchemeHTTP, APMAAASAMLSpSchemeHTTPS:
+		return true
+	}
+	return false
+}
 
 // APMAAASAML is an object of the kind apm/aaa/saml.
 //
@@ -1251,31 +2271,48 @@ func (APMAAASAML) Kind() string { return KindAPMAAASAML }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMAAASAML) Ref() Ref[APMAAASAML] { return Ref[APMAAASAML]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o APMAAASAML) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMAAASAML.AppService] with its state.
+func (o APMAAASAML) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// ArtifactResolutionServiceName returns artifact-resolution-service-name. artifact-resolution-service-name.
-func (o APMAAASAML) ArtifactResolutionServiceName() (string, error) {
-	return text(o.node, "artifact-resolution-service-name")
+// AppService follows the link app-service. app-service.
+func (o APMAAASAML) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// ArtifactResolutionServiceNameLink returns the link of [APMAAASAML.ArtifactResolutionServiceName] with its state.
+func (o APMAAASAML) ArtifactResolutionServiceNameLink() Link[APMSAMLArtifactResolutionService] {
+	return linkOf[APMSAMLArtifactResolutionService](o.node, "artifact-resolution-service-name")
+}
+
+// ArtifactResolutionServiceName follows the link artifact-resolution-service-name. artifact-resolution-service-name.
+func (o APMAAASAML) ArtifactResolutionServiceName() (APMSAMLArtifactResolutionService, error) {
+	return o.ArtifactResolutionServiceNameLink().Get()
 }
 
 // AssertionConsumerBinding returns assertion-consumer-binding. assertion-consumer-binding. Default: http-post.
-func (o APMAAASAML) AssertionConsumerBinding() (string, error) {
-	return text(o.node, "assertion-consumer-binding")
+func (o APMAAASAML) AssertionConsumerBinding() (APMAAASAMLAssertionConsumerBinding, error) {
+	return word[APMAAASAMLAssertionConsumerBinding](o.node, "assertion-consumer-binding")
 }
 
-// AuthContextClassList returns auth-context-class-list. auth-context-class-list.
-func (o APMAAASAML) AuthContextClassList() (string, error) {
-	return text(o.node, "auth-context-class-list")
+// AuthContextClassListLink returns the link of [APMAAASAML.AuthContextClassList] with its state.
+func (o APMAAASAML) AuthContextClassListLink() Link[APMSAMLAuthContextClassList] {
+	return linkOf[APMSAMLAuthContextClassList](o.node, "auth-context-class-list")
+}
+
+// AuthContextClassList follows the link auth-context-class-list. auth-context-class-list.
+func (o APMAAASAML) AuthContextClassList() (APMSAMLAuthContextClassList, error) {
+	return o.AuthContextClassListLink().Get()
 }
 
 // AuthContextComparisonMethod returns auth-context-comparison-method. auth-context-comparison-method. Default: exact.
-func (o APMAAASAML) AuthContextComparisonMethod() (string, error) {
-	return text(o.node, "auth-context-comparison-method")
+func (o APMAAASAML) AuthContextComparisonMethod() (APMAAASAMLAuthContextComparisonMethod, error) {
+	return word[APMAAASAMLAuthContextComparisonMethod](o.node, "auth-context-comparison-method")
 }
 
 // AuthContextMethods returns auth-context-methods. auth-context-methods.
-func (o APMAAASAML) AuthContextMethods() (string, error) { return text(o.node, "auth-context-methods") }
+func (o APMAAASAML) AuthContextMethods() ([]string, error) {
+	return list(o.node, "auth-context-methods", asWord[string])
+}
 
 // Description returns description. description.
 func (o APMAAASAML) Description() (string, error) { return text(o.node, "description") }
@@ -1284,31 +2321,43 @@ func (o APMAAASAML) Description() (string, error) { return text(o.node, "descrip
 func (o APMAAASAML) EntityID() (string, error) { return text(o.node, "entity-id") }
 
 // ExportMetadata returns export-metadata. export-metadata.
-func (o APMAAASAML) ExportMetadata() (string, error) { return text(o.node, "export-metadata") }
+func (o APMAAASAML) ExportMetadata() (APMAAASAMLExportMetadata, error) {
+	return word[APMAAASAMLExportMetadata](o.node, "export-metadata")
+}
 
 // ForceAuthn returns force-authn. force-authn. Default: false.
-func (o APMAAASAML) ForceAuthn() (string, error) { return text(o.node, "force-authn") }
+func (o APMAAASAML) ForceAuthn() (bool, error) { return flag(o.node, "force-authn") }
 
 // IsAuthnRequestSigned returns is-authn-request-signed. is-authn-request-signed. Default: false.
-func (o APMAAASAML) IsAuthnRequestSigned() (string, error) {
-	return text(o.node, "is-authn-request-signed")
+func (o APMAAASAML) IsAuthnRequestSigned() (bool, error) {
+	return flag(o.node, "is-authn-request-signed")
 }
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
-func (o APMAAASAML) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
+func (o APMAAASAML) LocationSpecific() (bool, error) { return flag(o.node, "location-specific") }
 
-// MetadataCert returns metadata-cert. metadata-cert.
-func (o APMAAASAML) MetadataCert() (string, error) { return text(o.node, "metadata-cert") }
+// MetadataCertLink returns the link of [APMAAASAML.MetadataCert] with its state.
+func (o APMAAASAML) MetadataCertLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "metadata-cert")
+}
+
+// MetadataCert follows the link metadata-cert. metadata-cert.
+func (o APMAAASAML) MetadataCert() (SysFileSSLCert, error) { return o.MetadataCertLink().Get() }
 
 // MetadataFile returns metadata-file. metadata-file.
 func (o APMAAASAML) MetadataFile() (string, error) { return text(o.node, "metadata-file") }
 
-// MetadataSignkey returns metadata-signkey. metadata-signkey.
-func (o APMAAASAML) MetadataSignkey() (string, error) { return text(o.node, "metadata-signkey") }
+// MetadataSignkeyLink returns the link of [APMAAASAML.MetadataSignkey] with its state.
+func (o APMAAASAML) MetadataSignkeyLink() Link[SysFileSSLKey] {
+	return linkOf[SysFileSSLKey](o.node, "metadata-signkey")
+}
+
+// MetadataSignkey follows the link metadata-signkey. metadata-signkey.
+func (o APMAAASAML) MetadataSignkey() (SysFileSSLKey, error) { return o.MetadataSignkeyLink().Get() }
 
 // NameIDPolicyAllowCreate returns name-id-policy-allow-create. name-id-policy-allow-create. Default: true.
-func (o APMAAASAML) NameIDPolicyAllowCreate() (string, error) {
-	return text(o.node, "name-id-policy-allow-create")
+func (o APMAAASAML) NameIDPolicyAllowCreate() (bool, error) {
+	return flag(o.node, "name-id-policy-allow-create")
 }
 
 // NameIDPolicyFormat returns name-id-policy-format. name-id-policy-format.
@@ -1321,14 +2370,24 @@ func (o APMAAASAML) NameIDPolicySpNameQualifier() (string, error) {
 	return text(o.node, "name-id-policy-sp-name-qualifier")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMAAASAML) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMAAASAML.TmPartition] with its state.
+func (o APMAAASAML) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMAAASAML) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // RelayState returns relay-state. relay-state.
 func (o APMAAASAML) RelayState() (string, error) { return text(o.node, "relay-state") }
 
-// SpCertificate returns sp-certificate. sp-certificate.
-func (o APMAAASAML) SpCertificate() (string, error) { return text(o.node, "sp-certificate") }
+// SpCertificateLink returns the link of [APMAAASAML.SpCertificate] with its state.
+func (o APMAAASAML) SpCertificateLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "sp-certificate")
+}
+
+// SpCertificate follows the link sp-certificate. sp-certificate.
+func (o APMAAASAML) SpCertificate() (SysFileSSLCert, error) { return o.SpCertificateLink().Get() }
 
 // SpDecryptionCert returns sp-decryption-cert. sp-decryption-cert.
 func (o APMAAASAML) SpDecryptionCert() (string, error) { return text(o.node, "sp-decryption-cert") }
@@ -1340,20 +2399,38 @@ func (o APMAAASAML) SpDecryptionKey() (string, error) { return text(o.node, "sp-
 func (o APMAAASAML) SpHost() (string, error) { return text(o.node, "sp-host") }
 
 // SpScheme returns sp-scheme. sp-scheme. Default: https.
-func (o APMAAASAML) SpScheme() (string, error) { return text(o.node, "sp-scheme") }
+func (o APMAAASAML) SpScheme() (APMAAASAMLSpScheme, error) {
+	return word[APMAAASAMLSpScheme](o.node, "sp-scheme")
+}
 
-// SpSignkey returns sp-signkey. sp-signkey.
-func (o APMAAASAML) SpSignkey() (string, error) { return text(o.node, "sp-signkey") }
+// SpSignkeyLink returns the link of [APMAAASAML.SpSignkey] with its state.
+func (o APMAAASAML) SpSignkeyLink() Link[SysFileSSLKey] {
+	return linkOf[SysFileSSLKey](o.node, "sp-signkey")
+}
+
+// SpSignkey follows the link sp-signkey. sp-signkey.
+func (o APMAAASAML) SpSignkey() (SysFileSSLKey, error) { return o.SpSignkeyLink().Get() }
 
 // WantAssertionEncrypted returns want-assertion-encrypted. want-assertion-encrypted. Default: false.
-func (o APMAAASAML) WantAssertionEncrypted() (string, error) {
-	return text(o.node, "want-assertion-encrypted")
+func (o APMAAASAML) WantAssertionEncrypted() (bool, error) {
+	return flag(o.node, "want-assertion-encrypted")
 }
 
 // WantAssertionSigned returns want-assertion-signed. want-assertion-signed. Default: true.
-func (o APMAAASAML) WantAssertionSigned() (string, error) {
-	return text(o.node, "want-assertion-signed")
+func (o APMAAASAML) WantAssertionSigned() (bool, error) { return flag(o.node, "want-assertion-signed") }
+
+// DefaultAttributeConsumingServiceLink returns the link of [APMAAASAML.DefaultAttributeConsumingService] with its state.
+func (o APMAAASAML) DefaultAttributeConsumingServiceLink() Link[APMSAMLAttributeConsumingService] {
+	return linkOf[APMSAMLAttributeConsumingService](o.node, "default-attribute-consuming-service")
 }
+
+// DefaultAttributeConsumingService follows the link default-attribute-consuming-service. default-attribute-consuming-service.
+func (o APMAAASAML) DefaultAttributeConsumingService() (APMSAMLAttributeConsumingService, error) {
+	return o.DefaultAttributeConsumingServiceLink().Get()
+}
+
+// ProviderName returns provider-name. provider-name.
+func (o APMAAASAML) ProviderName() (string, error) { return text(o.node, "provider-name") }
 
 // APMAAASAMLIdpAutomation is an object of the kind apm/aaa/saml-idp-automation.
 //
@@ -1373,13 +2450,25 @@ func (o APMAAASAMLIdpAutomation) Ref() Ref[APMAAASAMLIdpAutomation] {
 	return Ref[APMAAASAMLIdpAutomation]{o.NativeKey()}
 }
 
-// AAASAMLServer returns aaa-saml-server. aaa-saml-server.
-func (o APMAAASAMLIdpAutomation) AAASAMLServer() (string, error) {
-	return text(o.node, "aaa-saml-server")
+// AAASAMLServerLink returns the link of [APMAAASAMLIdpAutomation.AAASAMLServer] with its state.
+func (o APMAAASAMLIdpAutomation) AAASAMLServerLink() Link[APMAAASAML] {
+	return linkOf[APMAAASAML](o.node, "aaa-saml-server")
 }
 
-// AppService returns app-service. app-service.
-func (o APMAAASAMLIdpAutomation) AppService() (string, error) { return text(o.node, "app-service") }
+// AAASAMLServer follows the link aaa-saml-server. aaa-saml-server.
+func (o APMAAASAMLIdpAutomation) AAASAMLServer() (APMAAASAML, error) {
+	return o.AAASAMLServerLink().Get()
+}
+
+// AppServiceLink returns the link of [APMAAASAMLIdpAutomation.AppService] with its state.
+func (o APMAAASAMLIdpAutomation) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMAAASAMLIdpAutomation) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o APMAAASAMLIdpAutomation) Description() (string, error) { return text(o.node, "description") }
@@ -1403,10 +2492,57 @@ func (o APMAAASAMLIdpAutomation) MetadataMatchingTag() (string, error) {
 }
 
 // MetadataURLs returns metadata-urls. metadata-urls.
-func (o APMAAASAMLIdpAutomation) MetadataURLs() (string, error) { return text(o.node, "metadata-urls") }
+func (o APMAAASAMLIdpAutomation) MetadataURLs() ([]string, error) {
+	return list(o.node, "metadata-urls", asWord[string])
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMAAASAMLIdpAutomation) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMAAASAMLIdpAutomation.TmPartition] with its state.
+func (o APMAAASAMLIdpAutomation) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMAAASAMLIdpAutomation) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
+
+// APMAAASAMLIdpConnectorIdentityLocation is a word of the method IdentityLocation of [APMAAASAMLIdpConnector]. A device of a later version
+// can give another word.
+type APMAAASAMLIdpConnectorIdentityLocation string
+
+// The words that the catalogue has.
+const (
+	APMAAASAMLIdpConnectorIdentityLocationAttribute APMAAASAMLIdpConnectorIdentityLocation = "attribute"
+	APMAAASAMLIdpConnectorIdentityLocationSubject   APMAAASAMLIdpConnectorIdentityLocation = "subject"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAASAMLIdpConnectorIdentityLocation) Known() bool {
+	switch word {
+	case APMAAASAMLIdpConnectorIdentityLocationAttribute, APMAAASAMLIdpConnectorIdentityLocationSubject:
+		return true
+	}
+	return false
+}
+
+// APMAAASAMLIdpConnectorSSOBinding is a word of the method SSOBinding of [APMAAASAMLIdpConnector]. A device of a later version
+// can give another word.
+type APMAAASAMLIdpConnectorSSOBinding string
+
+// The words that the catalogue has.
+const (
+	APMAAASAMLIdpConnectorSSOBindingHTTPPost     APMAAASAMLIdpConnectorSSOBinding = "http-post"
+	APMAAASAMLIdpConnectorSSOBindingHTTPRedirect APMAAASAMLIdpConnectorSSOBinding = "http-redirect"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAASAMLIdpConnectorSSOBinding) Known() bool {
+	switch word {
+	case APMAAASAMLIdpConnectorSSOBindingHTTPPost, APMAAASAMLIdpConnectorSSOBindingHTTPRedirect:
+		return true
+	}
+	return false
+}
 
 // APMAAASAMLIdpConnector is an object of the kind apm/aaa/saml-idp-connector.
 //
@@ -1426,12 +2562,19 @@ func (o APMAAASAMLIdpConnector) Ref() Ref[APMAAASAMLIdpConnector] {
 	return Ref[APMAAASAMLIdpConnector]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMAAASAMLIdpConnector) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMAAASAMLIdpConnector.AppService] with its state.
+func (o APMAAASAMLIdpConnector) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMAAASAMLIdpConnector) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // ArtifactResolutionServiceAddr returns artifact-resolution-service-addr. artifact-resolution-service-addr.
-func (o APMAAASAMLIdpConnector) ArtifactResolutionServiceAddr() (string, error) {
-	return text(o.node, "artifact-resolution-service-addr")
+func (o APMAAASAMLIdpConnector) ArtifactResolutionServiceAddr() (model.Address, error) {
+	return address(o.node, "artifact-resolution-service-addr")
 }
 
 // ArtifactResolutionServicePort returns artifact-resolution-service-port. artifact-resolution-service-port.
@@ -1471,8 +2614,8 @@ func (o APMAAASAMLIdpConnector) EncryptArtifactResolutionRq() (string, error) {
 func (o APMAAASAMLIdpConnector) EntityID() (string, error) { return text(o.node, "entity-id") }
 
 // IdentityLocation returns identity-location. identity-location. Default: subject.
-func (o APMAAASAMLIdpConnector) IdentityLocation() (string, error) {
-	return text(o.node, "identity-location")
+func (o APMAAASAMLIdpConnector) IdentityLocation() (APMAAASAMLIdpConnectorIdentityLocation, error) {
+	return word[APMAAASAMLIdpConnectorIdentityLocation](o.node, "identity-location")
 }
 
 // IdentityLocationAttribute returns identity-location-attribute. identity-location-attribute.
@@ -1480,9 +2623,14 @@ func (o APMAAASAMLIdpConnector) IdentityLocationAttribute() (string, error) {
 	return text(o.node, "identity-location-attribute")
 }
 
-// IdpCertificate returns idp-certificate. idp-certificate.
-func (o APMAAASAMLIdpConnector) IdpCertificate() (string, error) {
-	return text(o.node, "idp-certificate")
+// IdpCertificateLink returns the link of [APMAAASAMLIdpConnector.IdpCertificate] with its state.
+func (o APMAAASAMLIdpConnector) IdpCertificateLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "idp-certificate")
+}
+
+// IdpCertificate follows the link idp-certificate. idp-certificate.
+func (o APMAAASAMLIdpConnector) IdpCertificate() (SysFileSSLCert, error) {
+	return o.IdpCertificateLink().Get()
 }
 
 // ImportMetadata returns import-metadata. import-metadata.
@@ -1491,29 +2639,48 @@ func (o APMAAASAMLIdpConnector) ImportMetadata() (string, error) {
 }
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
-func (o APMAAASAMLIdpConnector) LocationSpecific() (string, error) {
-	return text(o.node, "location-specific")
+func (o APMAAASAMLIdpConnector) LocationSpecific() (bool, error) {
+	return flag(o.node, "location-specific")
 }
 
-// MetadataCert returns metadata-cert. metadata-cert.
-func (o APMAAASAMLIdpConnector) MetadataCert() (string, error) { return text(o.node, "metadata-cert") }
+// MetadataCertLink returns the link of [APMAAASAMLIdpConnector.MetadataCert] with its state.
+func (o APMAAASAMLIdpConnector) MetadataCertLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "metadata-cert")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMAAASAMLIdpConnector) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// MetadataCert follows the link metadata-cert. metadata-cert.
+func (o APMAAASAMLIdpConnector) MetadataCert() (SysFileSSLCert, error) {
+	return o.MetadataCertLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMAAASAMLIdpConnector.TmPartition] with its state.
+func (o APMAAASAMLIdpConnector) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMAAASAMLIdpConnector) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // SecondaryIdpCertificate returns secondary-idp-certificate. secondary-idp-certificate.
 func (o APMAAASAMLIdpConnector) SecondaryIdpCertificate() (string, error) {
 	return text(o.node, "secondary-idp-certificate")
 }
 
-// ServersslProfileName returns serverssl-profile-name. serverssl-profile-name.
-func (o APMAAASAMLIdpConnector) ServersslProfileName() (string, error) {
-	return text(o.node, "serverssl-profile-name")
+// ServersslProfileNameLink returns the link of [APMAAASAMLIdpConnector.ServersslProfileName] with its state.
+func (o APMAAASAMLIdpConnector) ServersslProfileNameLink() Link[LTMProfileServerSSL] {
+	return linkOf[LTMProfileServerSSL](o.node, "serverssl-profile-name")
+}
+
+// ServersslProfileName follows the link serverssl-profile-name. serverssl-profile-name.
+func (o APMAAASAMLIdpConnector) ServersslProfileName() (LTMProfileServerSSL, error) {
+	return o.ServersslProfileNameLink().Get()
 }
 
 // SignArtifactResolutionRq returns sign-artifact-resolution-rq. sign-artifact-resolution-rq. Default: false.
-func (o APMAAASAMLIdpConnector) SignArtifactResolutionRq() (string, error) {
-	return text(o.node, "sign-artifact-resolution-rq")
+func (o APMAAASAMLIdpConnector) SignArtifactResolutionRq() (bool, error) {
+	return flag(o.node, "sign-artifact-resolution-rq")
 }
 
 // SignatureType returns signature-type. signature-type. Default: rsa-sha1.
@@ -1537,19 +2704,26 @@ func (o APMAAASAMLIdpConnector) SingleLogoutURI() (string, error) {
 }
 
 // SSOBinding returns sso-binding. sso-binding. Default: http-post.
-func (o APMAAASAMLIdpConnector) SSOBinding() (string, error) { return text(o.node, "sso-binding") }
+func (o APMAAASAMLIdpConnector) SSOBinding() (APMAAASAMLIdpConnectorSSOBinding, error) {
+	return word[APMAAASAMLIdpConnectorSSOBinding](o.node, "sso-binding")
+}
 
 // SSOURI returns sso-uri. sso-uri.
 func (o APMAAASAMLIdpConnector) SSOURI() (string, error) { return text(o.node, "sso-uri") }
 
 // WantAuthnRequestSigned returns want-authn-request-signed. want-authn-request-signed. Default: false.
-func (o APMAAASAMLIdpConnector) WantAuthnRequestSigned() (string, error) {
-	return text(o.node, "want-authn-request-signed")
+func (o APMAAASAMLIdpConnector) WantAuthnRequestSigned() (bool, error) {
+	return flag(o.node, "want-authn-request-signed")
 }
 
 // WantDetachedSignature returns want-detached-signature. want-detached-signature. Default: false.
-func (o APMAAASAMLIdpConnector) WantDetachedSignature() (string, error) {
-	return text(o.node, "want-detached-signature")
+func (o APMAAASAMLIdpConnector) WantDetachedSignature() (bool, error) {
+	return flag(o.node, "want-detached-signature")
+}
+
+// NameQualifier returns name-qualifier. name-qualifier.
+func (o APMAAASAMLIdpConnector) NameQualifier() (string, error) {
+	return text(o.node, "name-qualifier")
 }
 
 // APMAAASecurid is an object of the kind apm/aaa/securid.
@@ -1568,20 +2742,30 @@ func (APMAAASecurid) Kind() string { return KindAPMAAASecurid }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMAAASecurid) Ref() Ref[APMAAASecurid] { return Ref[APMAAASecurid]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o APMAAASecurid) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMAAASecurid.AppService] with its state.
+func (o APMAAASecurid) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMAAASecurid) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Description returns description. description.
 func (o APMAAASecurid) Description() (string, error) { return text(o.node, "description") }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMAAASecurid) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
+func (o APMAAASecurid) LocationSpecific() (bool, error) { return flag(o.node, "location-specific") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMAAASecurid) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMAAASecurid.TmPartition] with its state.
+func (o APMAAASecurid) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMAAASecurid) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // SourceIP returns source-ip. source-ip.
-func (o APMAAASecurid) SourceIP() (string, error) { return text(o.node, "source-ip") }
+func (o APMAAASecurid) SourceIP() (model.Address, error) { return address(o.node, "source-ip") }
 
 // ConfigFiles returns config-files. config-files.
 func (o APMAAASecurid) ConfigFiles() (string, error) { return text(o.node, "config-files") }
@@ -1604,6 +2788,135 @@ func (o APMAAASecuridConfigFile) Ref() Ref[APMAAASecuridConfigFile] {
 	return Ref[APMAAASecuridConfigFile]{o.NativeKey()}
 }
 
+// APMAAATacacsplusAuthService is a word of the method AuthService of [APMAAATacacsplus]. A device of a later version
+// can give another word.
+type APMAAATacacsplusAuthService string
+
+// The words that the catalogue has.
+const (
+	APMAAATacacsplusAuthServiceArap    APMAAATacacsplusAuthService = "arap"
+	APMAAATacacsplusAuthServiceEnable  APMAAATacacsplusAuthService = "enable"
+	APMAAATacacsplusAuthServiceFwproxy APMAAATacacsplusAuthService = "fwproxy"
+	APMAAATacacsplusAuthServiceLogin   APMAAATacacsplusAuthService = "login"
+	APMAAATacacsplusAuthServiceNasi    APMAAATacacsplusAuthService = "nasi"
+	APMAAATacacsplusAuthServiceNone    APMAAATacacsplusAuthService = "none"
+	APMAAATacacsplusAuthServicePPP     APMAAATacacsplusAuthService = "ppp"
+	APMAAATacacsplusAuthServicePt      APMAAATacacsplusAuthService = "pt"
+	APMAAATacacsplusAuthServiceRcmd    APMAAATacacsplusAuthService = "rcmd"
+	APMAAATacacsplusAuthServiceX25     APMAAATacacsplusAuthService = "x25"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAATacacsplusAuthService) Known() bool {
+	switch word {
+	case APMAAATacacsplusAuthServiceArap, APMAAATacacsplusAuthServiceEnable, APMAAATacacsplusAuthServiceFwproxy, APMAAATacacsplusAuthServiceLogin, APMAAATacacsplusAuthServiceNasi, APMAAATacacsplusAuthServiceNone, APMAAATacacsplusAuthServicePPP, APMAAATacacsplusAuthServicePt, APMAAATacacsplusAuthServiceRcmd, APMAAATacacsplusAuthServiceX25:
+		return true
+	}
+	return false
+}
+
+// APMAAATacacsplusAuthType is a word of the method AuthType of [APMAAATacacsplus]. A device of a later version
+// can give another word.
+type APMAAATacacsplusAuthType string
+
+// The words that the catalogue has.
+const (
+	APMAAATacacsplusAuthTypeArap   APMAAATacacsplusAuthType = "arap"
+	APMAAATacacsplusAuthTypeAscii  APMAAATacacsplusAuthType = "ascii"
+	APMAAATacacsplusAuthTypeChap   APMAAATacacsplusAuthType = "chap"
+	APMAAATacacsplusAuthTypeMschap APMAAATacacsplusAuthType = "mschap"
+	APMAAATacacsplusAuthTypePap    APMAAATacacsplusAuthType = "pap"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAATacacsplusAuthType) Known() bool {
+	switch word {
+	case APMAAATacacsplusAuthTypeArap, APMAAATacacsplusAuthTypeAscii, APMAAATacacsplusAuthTypeChap, APMAAATacacsplusAuthTypeMschap, APMAAATacacsplusAuthTypePap:
+		return true
+	}
+	return false
+}
+
+// APMAAATacacsplusPrivLvl is a word of the method PrivLvl of [APMAAATacacsplus]. A device of a later version
+// can give another word.
+type APMAAATacacsplusPrivLvl string
+
+// The words that the catalogue has.
+const (
+	APMAAATacacsplusPrivLvlMax  APMAAATacacsplusPrivLvl = "max"
+	APMAAATacacsplusPrivLvlMin  APMAAATacacsplusPrivLvl = "min"
+	APMAAATacacsplusPrivLvlUser APMAAATacacsplusPrivLvl = "user"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAATacacsplusPrivLvl) Known() bool {
+	switch word {
+	case APMAAATacacsplusPrivLvlMax, APMAAATacacsplusPrivLvlMin, APMAAATacacsplusPrivLvlUser:
+		return true
+	}
+	return false
+}
+
+// APMAAATacacsplusProtocol is a word of the method Protocol of [APMAAATacacsplus]. A device of a later version
+// can give another word.
+type APMAAATacacsplusProtocol string
+
+// The words that the catalogue has.
+const (
+	APMAAATacacsplusProtocolAtalk   APMAAATacacsplusProtocol = "atalk"
+	APMAAATacacsplusProtocolDeccp   APMAAATacacsplusProtocol = "deccp"
+	APMAAATacacsplusProtocolFTP     APMAAATacacsplusProtocol = "ftp"
+	APMAAATacacsplusProtocolHTTP    APMAAATacacsplusProtocol = "http"
+	APMAAATacacsplusProtocolIP      APMAAATacacsplusProtocol = "ip"
+	APMAAATacacsplusProtocolIpx     APMAAATacacsplusProtocol = "ipx"
+	APMAAATacacsplusProtocolLat     APMAAATacacsplusProtocol = "lat"
+	APMAAATacacsplusProtocolLcp     APMAAATacacsplusProtocol = "lcp"
+	APMAAATacacsplusProtocolOsicp   APMAAATacacsplusProtocol = "osicp"
+	APMAAATacacsplusProtocolPad     APMAAATacacsplusProtocol = "pad"
+	APMAAATacacsplusProtocolRlogin  APMAAATacacsplusProtocol = "rlogin"
+	APMAAATacacsplusProtocolTelnet  APMAAATacacsplusProtocol = "telnet"
+	APMAAATacacsplusProtocolTn3270  APMAAATacacsplusProtocol = "tn3270"
+	APMAAATacacsplusProtocolUnknown APMAAATacacsplusProtocol = "unknown"
+	APMAAATacacsplusProtocolVines   APMAAATacacsplusProtocol = "vines"
+	APMAAATacacsplusProtocolVpdn    APMAAATacacsplusProtocol = "vpdn"
+	APMAAATacacsplusProtocolXremote APMAAATacacsplusProtocol = "xremote"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAATacacsplusProtocol) Known() bool {
+	switch word {
+	case APMAAATacacsplusProtocolAtalk, APMAAATacacsplusProtocolDeccp, APMAAATacacsplusProtocolFTP, APMAAATacacsplusProtocolHTTP, APMAAATacacsplusProtocolIP, APMAAATacacsplusProtocolIpx, APMAAATacacsplusProtocolLat, APMAAATacacsplusProtocolLcp, APMAAATacacsplusProtocolOsicp, APMAAATacacsplusProtocolPad, APMAAATacacsplusProtocolRlogin, APMAAATacacsplusProtocolTelnet, APMAAATacacsplusProtocolTn3270, APMAAATacacsplusProtocolUnknown, APMAAATacacsplusProtocolVines, APMAAATacacsplusProtocolVpdn, APMAAATacacsplusProtocolXremote:
+		return true
+	}
+	return false
+}
+
+// APMAAATacacsplusService is a word of the method Service of [APMAAATacacsplus]. A device of a later version
+// can give another word.
+type APMAAATacacsplusService string
+
+// The words that the catalogue has.
+const (
+	APMAAATacacsplusServiceNone       APMAAATacacsplusService = "none"
+	APMAAATacacsplusServiceArap       APMAAATacacsplusService = "arap"
+	APMAAATacacsplusServiceConnection APMAAATacacsplusService = "connection"
+	APMAAATacacsplusServiceFirewall   APMAAATacacsplusService = "firewall"
+	APMAAATacacsplusServicePPP        APMAAATacacsplusService = "ppp"
+	APMAAATacacsplusServiceShell      APMAAATacacsplusService = "shell"
+	APMAAATacacsplusServiceSlip       APMAAATacacsplusService = "slip"
+	APMAAATacacsplusServiceSystem     APMAAATacacsplusService = "system"
+	APMAAATacacsplusServiceTtyDaemon  APMAAATacacsplusService = "tty-daemon"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAATacacsplusService) Known() bool {
+	switch word {
+	case APMAAATacacsplusServiceNone, APMAAATacacsplusServiceArap, APMAAATacacsplusServiceConnection, APMAAATacacsplusServiceFirewall, APMAAATacacsplusServicePPP, APMAAATacacsplusServiceShell, APMAAATacacsplusServiceSlip, APMAAATacacsplusServiceSystem, APMAAATacacsplusServiceTtyDaemon:
+		return true
+	}
+	return false
+}
+
 // APMAAATacacsplus is an object of the kind apm/aaa/tacacsplus.
 //
 // apm/aaa/tacacsplus.
@@ -1621,48 +2934,71 @@ func (APMAAATacacsplus) Kind() string { return KindAPMAAATacacsplus }
 func (o APMAAATacacsplus) Ref() Ref[APMAAATacacsplus] { return Ref[APMAAATacacsplus]{o.NativeKey()} }
 
 // Address returns address. address.
-func (o APMAAATacacsplus) Address() (string, error) { return text(o.node, "address") }
+func (o APMAAATacacsplus) Address() (model.Address, error) { return address(o.node, "address") }
 
-// AppService returns app-service. app-service.
-func (o APMAAATacacsplus) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMAAATacacsplus.AppService] with its state.
+func (o APMAAATacacsplus) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMAAATacacsplus) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // AuthService returns auth-service. auth-service. Default: ppp.
-func (o APMAAATacacsplus) AuthService() (string, error) { return text(o.node, "auth-service") }
+func (o APMAAATacacsplus) AuthService() (APMAAATacacsplusAuthService, error) {
+	return word[APMAAATacacsplusAuthService](o.node, "auth-service")
+}
 
 // AuthType returns auth-type. auth-type. Default: pap.
-func (o APMAAATacacsplus) AuthType() (string, error) { return text(o.node, "auth-type") }
+func (o APMAAATacacsplus) AuthType() (APMAAATacacsplusAuthType, error) {
+	return word[APMAAATacacsplusAuthType](o.node, "auth-type")
+}
 
 // Description returns description. description.
 func (o APMAAATacacsplus) Description() (string, error) { return text(o.node, "description") }
 
 // Encrypt returns encrypt. encrypt. Default: enabled.
-func (o APMAAATacacsplus) Encrypt() (string, error) { return text(o.node, "encrypt") }
+func (o APMAAATacacsplus) Encrypt() (bool, error) { return flag(o.node, "encrypt") }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMAAATacacsplus) LocationSpecific() (string, error) {
-	return text(o.node, "location-specific")
+func (o APMAAATacacsplus) LocationSpecific() (bool, error) { return flag(o.node, "location-specific") }
+
+// TmPartitionLink returns the link of [APMAAATacacsplus.TmPartition] with its state.
+func (o APMAAATacacsplus) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMAAATacacsplus) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMAAATacacsplus) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
-// Pool returns pool. pool.
-func (o APMAAATacacsplus) Pool() (string, error) { return text(o.node, "pool") }
+// PoolLink returns the link of [APMAAATacacsplus.Pool] with its state.
+func (o APMAAATacacsplus) PoolLink() Link[LTMPool] { return linkOf[LTMPool](o.node, "pool") }
+
+// Pool follows the link pool. pool.
+func (o APMAAATacacsplus) Pool() (LTMPool, error) { return o.PoolLink().Get() }
 
 // Port returns port. port. Default: 49.
 func (o APMAAATacacsplus) Port() (int64, error) { return integer(o.node, "port") }
 
 // PrivLvl returns priv-lvl. priv-lvl. Default: min.
-func (o APMAAATacacsplus) PrivLvl() (string, error) { return text(o.node, "priv-lvl") }
+func (o APMAAATacacsplus) PrivLvl() (APMAAATacacsplusPrivLvl, error) {
+	return word[APMAAATacacsplusPrivLvl](o.node, "priv-lvl")
+}
 
 // Protocol returns protocol. protocol. Default: unknown.
-func (o APMAAATacacsplus) Protocol() (string, error) { return text(o.node, "protocol") }
+func (o APMAAATacacsplus) Protocol() (APMAAATacacsplusProtocol, error) {
+	return word[APMAAATacacsplusProtocol](o.node, "protocol")
+}
 
 // Secret returns secret. secret.
 func (o APMAAATacacsplus) Secret() (string, error) { return text(o.node, "secret") }
 
 // Service returns service. service. Default: none.
-func (o APMAAATacacsplus) Service() (string, error) { return text(o.node, "service") }
+func (o APMAAATacacsplus) Service() (APMAAATacacsplusService, error) {
+	return word[APMAAATacacsplusService](o.node, "service")
+}
 
 // UsePool returns use-pool. use-pool. Default: enabled.
 func (o APMAAATacacsplus) UsePool() (string, error) { return text(o.node, "use-pool") }
@@ -1689,6 +3025,25 @@ func (o APMAccessInfo) ClientIP() (string, error) { return text(o.node, "client-
 // LogonUser returns logon-user. logon-user. The device sets it.
 func (o APMAccessInfo) LogonUser() (string, error) { return text(o.node, "logon-user") }
 
+// APMACLType is a word of the method Type of [APMACL]. A device of a later version
+// can give another word.
+type APMACLType string
+
+// The words that the catalogue has.
+const (
+	APMACLTypeDynamic APMACLType = "dynamic"
+	APMACLTypeStatic  APMACLType = "static"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMACLType) Known() bool {
+	switch word {
+	case APMACLTypeDynamic, APMACLTypeStatic:
+		return true
+	}
+	return false
+}
+
 // APMACL is an object of the kind apm/acl.
 //
 // apm/acl.
@@ -1708,26 +3063,36 @@ func (o APMACL) Ref() Ref[APMACL] { return Ref[APMACL]{o.NativeKey()} }
 // ACLOrder returns acl-order. acl-order. Default: 0.
 func (o APMACL) ACLOrder() (int64, error) { return integer(o.node, "acl-order") }
 
-// AppService returns app-service. app-service.
-func (o APMACL) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMACL.AppService] with its state.
+func (o APMACL) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMACL) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Description returns description. description.
 func (o APMACL) Description() (string, error) { return text(o.node, "description") }
 
 // Entries returns entries. entries.
-func (o APMACL) Entries() (string, error) { return text(o.node, "entries") }
+func (o APMACL) Entries() ([]string, error) { return list(o.node, "entries", asWord[string]) }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMACL) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
+func (o APMACL) LocationSpecific() (bool, error) { return flag(o.node, "location-specific") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMACL) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMACL.TmPartition] with its state.
+func (o APMACL) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMACL) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // PathMatchCase returns path-match-case. path-match-case. Default: true.
-func (o APMACL) PathMatchCase() (string, error) { return text(o.node, "path-match-case") }
+func (o APMACL) PathMatchCase() (bool, error) { return flag(o.node, "path-match-case") }
 
 // Type returns type. type. Default: static.
-func (o APMACL) Type() (string, error) { return text(o.node, "type") }
+func (o APMACL) Type() (APMACLType, error) { return word[APMACLType](o.node, "type") }
 
 // APMAPMAvrConfig is an object of the kind apm/apm-avr-config.
 //
@@ -1745,17 +3110,27 @@ func (APMAPMAvrConfig) Kind() string { return KindAPMAPMAvrConfig }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMAPMAvrConfig) Ref() Ref[APMAPMAvrConfig] { return Ref[APMAPMAvrConfig]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o APMAPMAvrConfig) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMAPMAvrConfig.AppService] with its state.
+func (o APMAPMAvrConfig) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMAPMAvrConfig) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // AvrCollectData returns avr-collect-data. avr-collect-data. Default: true.
-func (o APMAPMAvrConfig) AvrCollectData() (string, error) { return text(o.node, "avr-collect-data") }
+func (o APMAPMAvrConfig) AvrCollectData() (bool, error) { return flag(o.node, "avr-collect-data") }
 
 // AvrSampling returns avr-sampling. avr-sampling. Default: true.
-func (o APMAPMAvrConfig) AvrSampling() (string, error) { return text(o.node, "avr-sampling") }
+func (o APMAPMAvrConfig) AvrSampling() (bool, error) { return flag(o.node, "avr-sampling") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMAPMAvrConfig) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMAPMAvrConfig.TmPartition] with its state.
+func (o APMAPMAvrConfig) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMAPMAvrConfig) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // APMApplication is an object of the kind apm/application.
 //
@@ -1784,8 +3159,13 @@ func (o APMApplication) AppFamily() (APMApplicationFamily, error) { return o.App
 // AppFamilyID returns app-family-id. app-family-id.
 func (o APMApplication) AppFamilyID() (int64, error) { return integer(o.node, "app-family-id") }
 
-// AppService returns app-service. app-service.
-func (o APMApplication) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMApplication.AppService] with its state.
+func (o APMApplication) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMApplication) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // DefaultAction returns default-action. default-action. Default: block.
 func (o APMApplication) DefaultAction() (string, error) { return text(o.node, "default-action") }
@@ -1796,8 +3176,13 @@ func (o APMApplication) Description() (string, error) { return text(o.node, "des
 // ID returns id. id.
 func (o APMApplication) ID() (int64, error) { return integer(o.node, "id") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMApplication) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMApplication.TmPartition] with its state.
+func (o APMApplication) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMApplication) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // APMApplicationFamily is an object of the kind apm/application-family.
 //
@@ -1817,8 +3202,15 @@ func (o APMApplicationFamily) Ref() Ref[APMApplicationFamily] {
 	return Ref[APMApplicationFamily]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMApplicationFamily) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMApplicationFamily.AppService] with its state.
+func (o APMApplicationFamily) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMApplicationFamily) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o APMApplicationFamily) Description() (string, error) { return text(o.node, "description") }
@@ -1826,8 +3218,13 @@ func (o APMApplicationFamily) Description() (string, error) { return text(o.node
 // ID returns id. id.
 func (o APMApplicationFamily) ID() (int64, error) { return integer(o.node, "id") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMApplicationFamily) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMApplicationFamily.TmPartition] with its state.
+func (o APMApplicationFamily) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMApplicationFamily) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // APMApplicationFilter is an object of the kind apm/application-filter.
 //
@@ -1847,17 +3244,24 @@ func (o APMApplicationFilter) Ref() Ref[APMApplicationFilter] {
 	return Ref[APMApplicationFilter]{o.NativeKey()}
 }
 
-// AllowedApplications returns allowed-applications. allowed-applications.
-func (o APMApplicationFilter) AllowedApplications() (string, error) {
-	return text(o.node, "allowed-applications")
+// AllowedApplications follows the links allowed-applications. allowed-applications.
+func (o APMApplicationFilter) AllowedApplications() Links[APMApplication] {
+	return linksOf[APMApplication](o.node, "allowed-applications", "")
 }
 
-// AppService returns app-service. app-service.
-func (o APMApplicationFilter) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMApplicationFilter.AppService] with its state.
+func (o APMApplicationFilter) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// BlockedApplications returns blocked-applications. blocked-applications.
-func (o APMApplicationFilter) BlockedApplications() (string, error) {
-	return text(o.node, "blocked-applications")
+// AppService follows the link app-service. app-service.
+func (o APMApplicationFilter) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// BlockedApplications follows the links blocked-applications. blocked-applications.
+func (o APMApplicationFilter) BlockedApplications() Links[APMApplication] {
+	return linksOf[APMApplication](o.node, "blocked-applications", "")
 }
 
 // Description returns description. description.
@@ -1873,8 +3277,13 @@ func (o APMApplicationFilter) IntBlockedApplications() (int64, error) {
 	return integer(o.node, "int-blocked-applications")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMApplicationFilter) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMApplicationFilter.TmPartition] with its state.
+func (o APMApplicationFilter) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMApplicationFilter) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // APMClientPackaging is an object of the kind apm/client-packaging.
 //
@@ -1894,11 +3303,23 @@ func (o APMClientPackaging) Ref() Ref[APMClientPackaging] {
 	return Ref[APMClientPackaging]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMClientPackaging) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMClientPackaging.AppService] with its state.
+func (o APMClientPackaging) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMClientPackaging) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// AppService follows the link app-service. app-service.
+func (o APMClientPackaging) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMClientPackaging.TmPartition] with its state.
+func (o APMClientPackaging) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMClientPackaging) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // APMClientImage is an object of the kind apm/client/image.
 //
@@ -1928,6 +3349,85 @@ func (o APMClientImage) FileSize() (string, error) { return text(o.node, "file-s
 // LastModified returns last-modified. last-modified.
 func (o APMClientImage) LastModified() (string, error) { return text(o.node, "last-modified") }
 
+// APMConfigurationCaptchaCaptchaDataSize is a word of the method CaptchaDataSize of [APMConfigurationCaptcha]. A device of a later version
+// can give another word.
+type APMConfigurationCaptchaCaptchaDataSize string
+
+// The words that the catalogue has.
+const (
+	APMConfigurationCaptchaCaptchaDataSizeDataSizeCompact APMConfigurationCaptchaCaptchaDataSize = "data-size-compact"
+	APMConfigurationCaptchaCaptchaDataSizeDataSizeNormal  APMConfigurationCaptchaCaptchaDataSize = "data-size-normal"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMConfigurationCaptchaCaptchaDataSize) Known() bool {
+	switch word {
+	case APMConfigurationCaptchaCaptchaDataSizeDataSizeCompact, APMConfigurationCaptchaCaptchaDataSizeDataSizeNormal:
+		return true
+	}
+	return false
+}
+
+// APMConfigurationCaptchaCaptchaDataTheme is a word of the method CaptchaDataTheme of [APMConfigurationCaptcha]. A device of a later version
+// can give another word.
+type APMConfigurationCaptchaCaptchaDataTheme string
+
+// The words that the catalogue has.
+const (
+	APMConfigurationCaptchaCaptchaDataThemeDataThemeDark  APMConfigurationCaptchaCaptchaDataTheme = "data-theme-dark"
+	APMConfigurationCaptchaCaptchaDataThemeDataThemeLight APMConfigurationCaptchaCaptchaDataTheme = "data-theme-light"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMConfigurationCaptchaCaptchaDataTheme) Known() bool {
+	switch word {
+	case APMConfigurationCaptchaCaptchaDataThemeDataThemeDark, APMConfigurationCaptchaCaptchaDataThemeDataThemeLight:
+		return true
+	}
+	return false
+}
+
+// APMConfigurationCaptchaCaptchaDataType is a word of the method CaptchaDataType of [APMConfigurationCaptcha]. A device of a later version
+// can give another word.
+type APMConfigurationCaptchaCaptchaDataType string
+
+// The words that the catalogue has.
+const (
+	APMConfigurationCaptchaCaptchaDataTypeDataTypeAudio APMConfigurationCaptchaCaptchaDataType = "data-type-audio"
+	APMConfigurationCaptchaCaptchaDataTypeDataTypeImage APMConfigurationCaptchaCaptchaDataType = "data-type-image"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMConfigurationCaptchaCaptchaDataType) Known() bool {
+	switch word {
+	case APMConfigurationCaptchaCaptchaDataTypeDataTypeAudio, APMConfigurationCaptchaCaptchaDataTypeDataTypeImage:
+		return true
+	}
+	return false
+}
+
+// APMConfigurationCaptchaCaptchaTheme is a word of the method CaptchaTheme of [APMConfigurationCaptcha]. A device of a later version
+// can give another word.
+type APMConfigurationCaptchaCaptchaTheme string
+
+// The words that the catalogue has.
+const (
+	APMConfigurationCaptchaCaptchaThemeThemeRed        APMConfigurationCaptchaCaptchaTheme = "theme-red"
+	APMConfigurationCaptchaCaptchaThemeThemeWhite      APMConfigurationCaptchaCaptchaTheme = "theme-white"
+	APMConfigurationCaptchaCaptchaThemeThemeBlackglass APMConfigurationCaptchaCaptchaTheme = "theme-blackglass"
+	APMConfigurationCaptchaCaptchaThemeThemeClean      APMConfigurationCaptchaCaptchaTheme = "theme-clean"
+	APMConfigurationCaptchaCaptchaThemeThemeCustom     APMConfigurationCaptchaCaptchaTheme = "theme-custom"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMConfigurationCaptchaCaptchaTheme) Known() bool {
+	switch word {
+	case APMConfigurationCaptchaCaptchaThemeThemeRed, APMConfigurationCaptchaCaptchaThemeThemeWhite, APMConfigurationCaptchaCaptchaThemeThemeBlackglass, APMConfigurationCaptchaCaptchaThemeThemeClean, APMConfigurationCaptchaCaptchaThemeThemeCustom:
+		return true
+	}
+	return false
+}
+
 // APMConfigurationCaptcha is an object of the kind apm/configuration/captcha.
 //
 // apm/configuration/captcha.
@@ -1946,26 +3446,35 @@ func (o APMConfigurationCaptcha) Ref() Ref[APMConfigurationCaptcha] {
 	return Ref[APMConfigurationCaptcha]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMConfigurationCaptcha) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMConfigurationCaptcha.AppService] with its state.
+func (o APMConfigurationCaptcha) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMConfigurationCaptcha) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // CaptchaDataSize returns captcha-data-size. captcha-data-size. Default: data-size-normal.
-func (o APMConfigurationCaptcha) CaptchaDataSize() (string, error) {
-	return text(o.node, "captcha-data-size")
+func (o APMConfigurationCaptcha) CaptchaDataSize() (APMConfigurationCaptchaCaptchaDataSize, error) {
+	return word[APMConfigurationCaptchaCaptchaDataSize](o.node, "captcha-data-size")
 }
 
 // CaptchaDataTheme returns captcha-data-theme. captcha-data-theme. Default: data-theme-light.
-func (o APMConfigurationCaptcha) CaptchaDataTheme() (string, error) {
-	return text(o.node, "captcha-data-theme")
+func (o APMConfigurationCaptcha) CaptchaDataTheme() (APMConfigurationCaptchaCaptchaDataTheme, error) {
+	return word[APMConfigurationCaptchaCaptchaDataTheme](o.node, "captcha-data-theme")
 }
 
 // CaptchaDataType returns captcha-data-type. captcha-data-type. Default: data-type-image.
-func (o APMConfigurationCaptcha) CaptchaDataType() (string, error) {
-	return text(o.node, "captcha-data-type")
+func (o APMConfigurationCaptcha) CaptchaDataType() (APMConfigurationCaptchaCaptchaDataType, error) {
+	return word[APMConfigurationCaptchaCaptchaDataType](o.node, "captcha-data-type")
 }
 
 // CaptchaTheme returns captcha-theme. captcha-theme. Default: theme-red.
-func (o APMConfigurationCaptcha) CaptchaTheme() (string, error) { return text(o.node, "captcha-theme") }
+func (o APMConfigurationCaptcha) CaptchaTheme() (APMConfigurationCaptchaCaptchaTheme, error) {
+	return word[APMConfigurationCaptchaCaptchaTheme](o.node, "captcha-theme")
+}
 
 // ChallengeURL returns challenge-url. challenge-url. Default: www.google.com/recaptcha/api.js.
 func (o APMConfigurationCaptcha) ChallengeURL() (string, error) { return text(o.node, "challenge-url") }
@@ -1981,15 +3490,22 @@ func (o APMConfigurationCaptcha) ExpositionThreshold() (int64, error) {
 // NoscriptURL returns noscript-url. noscript-url. Default: www.google.com/recaptcha/api/fallback.
 func (o APMConfigurationCaptcha) NoscriptURL() (string, error) { return text(o.node, "noscript-url") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMConfigurationCaptcha) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMConfigurationCaptcha.TmPartition] with its state.
+func (o APMConfigurationCaptcha) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMConfigurationCaptcha) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // PrivateKey returns private-key. private-key.
 func (o APMConfigurationCaptcha) PrivateKey() (string, error) { return text(o.node, "private-key") }
 
 // ProceedOnVerificationError returns proceed-on-verification-error. proceed-on-verification-error. Default: true.
-func (o APMConfigurationCaptcha) ProceedOnVerificationError() (string, error) {
-	return text(o.node, "proceed-on-verification-error")
+func (o APMConfigurationCaptcha) ProceedOnVerificationError() (bool, error) {
+	return flag(o.node, "proceed-on-verification-error")
 }
 
 // PublicKey returns public-key. public-key.
@@ -2002,11 +3518,11 @@ func (o APMConfigurationCaptcha) Secret() (string, error) { return text(o.node, 
 func (o APMConfigurationCaptcha) SiteKey() (string, error) { return text(o.node, "site-key") }
 
 // TrackByIP returns track-by-ip. track-by-ip. Default: true.
-func (o APMConfigurationCaptcha) TrackByIP() (string, error) { return text(o.node, "track-by-ip") }
+func (o APMConfigurationCaptcha) TrackByIP() (bool, error) { return flag(o.node, "track-by-ip") }
 
 // TrackByUsername returns track-by-username. track-by-username. Default: true.
-func (o APMConfigurationCaptcha) TrackByUsername() (string, error) {
-	return text(o.node, "track-by-username")
+func (o APMConfigurationCaptcha) TrackByUsername() (bool, error) {
+	return flag(o.node, "track-by-username")
 }
 
 // VerificationURL returns verification-url. verification-url. Default: www.google.com/recaptcha/api/siteverify.
@@ -2018,7 +3534,7 @@ func (o APMConfigurationCaptcha) VerificationURL() (string, error) {
 //
 // apm/ephemeral-auth/access-config.
 //
-// Kind apm/ephemeral-auth/access-config. Access: refer.
+// Kind apm/ephemeral-auth/access-config. Access: read.
 type APMEphemeralAuthAccessConfig struct{ node }
 
 // KindAPMEphemeralAuthAccessConfig is the kind of [APMEphemeralAuthAccessConfig], for a load.
@@ -2032,11 +3548,76 @@ func (o APMEphemeralAuthAccessConfig) Ref() Ref[APMEphemeralAuthAccessConfig] {
 	return Ref[APMEphemeralAuthAccessConfig]{o.NativeKey()}
 }
 
+// AppServiceLink returns the link of [APMEphemeralAuthAccessConfig.AppService] with its state.
+func (o APMEphemeralAuthAccessConfig) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMEphemeralAuthAccessConfig) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o APMEphemeralAuthAccessConfig) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// EphemeralAuthAuthConfig returns ephemeral-auth-auth-config. ephemeral-auth-auth-config.
+func (o APMEphemeralAuthAccessConfig) EphemeralAuthAuthConfig() (string, error) {
+	return text(o.node, "ephemeral-auth-auth-config")
+}
+
+// EphemeralAuthSSHSecurityConfig returns ephemeral-auth-ssh-security-config. ephemeral-auth-ssh-security-config.
+func (o APMEphemeralAuthAccessConfig) EphemeralAuthSSHSecurityConfig() (string, error) {
+	return text(o.node, "ephemeral-auth-ssh-security-config")
+}
+
+// MaxLength returns max-length. max-length. Default: 9.
+func (o APMEphemeralAuthAccessConfig) MaxLength() (int64, error) {
+	return integer(o.node, "max-length")
+}
+
+// MinDigits returns min-digits. min-digits. Default: 1.
+func (o APMEphemeralAuthAccessConfig) MinDigits() (int64, error) {
+	return integer(o.node, "min-digits")
+}
+
+// MinLength returns min-length. min-length. Default: 9.
+func (o APMEphemeralAuthAccessConfig) MinLength() (int64, error) {
+	return integer(o.node, "min-length")
+}
+
+// MinLowerChars returns min-lower-chars. min-lower-chars. Default: 1.
+func (o APMEphemeralAuthAccessConfig) MinLowerChars() (int64, error) {
+	return integer(o.node, "min-lower-chars")
+}
+
+// MinSpecialChars returns min-special-chars. min-special-chars. Default: 1.
+func (o APMEphemeralAuthAccessConfig) MinSpecialChars() (int64, error) {
+	return integer(o.node, "min-special-chars")
+}
+
+// MinUpperChars returns min-upper-chars. min-upper-chars. Default: 1.
+func (o APMEphemeralAuthAccessConfig) MinUpperChars() (int64, error) {
+	return integer(o.node, "min-upper-chars")
+}
+
+// SpecialChars returns special-chars. special-chars.
+func (o APMEphemeralAuthAccessConfig) SpecialChars() (string, error) {
+	return text(o.node, "special-chars")
+}
+
+// UserLDAPDnSessVar returns user-ldap-dn-sess-var. user-ldap-dn-sess-var.
+func (o APMEphemeralAuthAccessConfig) UserLDAPDnSessVar() (string, error) {
+	return text(o.node, "user-ldap-dn-sess-var")
+}
+
 // APMEphemeralAuthAuthConfig is an object of the kind apm/ephemeral-auth/auth-config.
 //
 // apm/ephemeral-auth/auth-config.
 //
-// Kind apm/ephemeral-auth/auth-config. Access: refer.
+// Kind apm/ephemeral-auth/auth-config. Access: read.
 type APMEphemeralAuthAuthConfig struct{ node }
 
 // KindAPMEphemeralAuthAuthConfig is the kind of [APMEphemeralAuthAuthConfig], for a load.
@@ -2050,11 +3631,42 @@ func (o APMEphemeralAuthAuthConfig) Ref() Ref[APMEphemeralAuthAuthConfig] {
 	return Ref[APMEphemeralAuthAuthConfig]{o.NativeKey()}
 }
 
+// AppServiceLink returns the link of [APMEphemeralAuthAuthConfig.AppService] with its state.
+func (o APMEphemeralAuthAuthConfig) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMEphemeralAuthAuthConfig) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o APMEphemeralAuthAuthConfig) Description() (string, error) { return text(o.node, "description") }
+
+// EnforceLDAPAuth returns enforce-ldap-auth. enforce-ldap-auth. Default: true.
+func (o APMEphemeralAuthAuthConfig) EnforceLDAPAuth() (string, error) {
+	return text(o.node, "enforce-ldap-auth")
+}
+
+// EnforceRadiusAuth returns enforce-radius-auth. enforce-radius-auth. Default: false.
+func (o APMEphemeralAuthAuthConfig) EnforceRadiusAuth() (string, error) {
+	return text(o.node, "enforce-radius-auth")
+}
+
+// Expiry returns expiry. expiry. Default: 5.
+func (o APMEphemeralAuthAuthConfig) Expiry() (int64, error) { return integer(o.node, "expiry") }
+
+// OneTimeUsage returns one-time-usage. one-time-usage. Default: false.
+func (o APMEphemeralAuthAuthConfig) OneTimeUsage() (string, error) {
+	return text(o.node, "one-time-usage")
+}
+
 // APMEphemeralAuthLDAPAuthProfile is an object of the kind apm/ephemeral-auth/ldap-auth/profile.
 //
 // apm/ephemeral-auth/ldap-auth/profile.
 //
-// Kind apm/ephemeral-auth/ldap-auth/profile. Access: refer.
+// Kind apm/ephemeral-auth/ldap-auth/profile. Access: read.
 type APMEphemeralAuthLDAPAuthProfile struct{ node }
 
 // KindAPMEphemeralAuthLDAPAuthProfile is the kind of [APMEphemeralAuthLDAPAuthProfile], for a load.
@@ -2068,11 +3680,51 @@ func (o APMEphemeralAuthLDAPAuthProfile) Ref() Ref[APMEphemeralAuthLDAPAuthProfi
 	return Ref[APMEphemeralAuthLDAPAuthProfile]{o.NativeKey()}
 }
 
+// AppServiceLink returns the link of [APMEphemeralAuthLDAPAuthProfile.AppService] with its state.
+func (o APMEphemeralAuthLDAPAuthProfile) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMEphemeralAuthLDAPAuthProfile) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// BypassUserList returns bypass-user-list. bypass-user-list.
+func (o APMEphemeralAuthLDAPAuthProfile) BypassUserList() ([]string, error) {
+	return list(o.node, "bypass-user-list", asWord[string])
+}
+
+// DefaultsFromLink returns the link of [APMEphemeralAuthLDAPAuthProfile.DefaultsFrom] with its state.
+func (o APMEphemeralAuthLDAPAuthProfile) DefaultsFromLink() Link[APMEphemeralAuthLDAPAuthProfile] {
+	return linkOf[APMEphemeralAuthLDAPAuthProfile](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o APMEphemeralAuthLDAPAuthProfile) DefaultsFrom() (APMEphemeralAuthLDAPAuthProfile, error) {
+	return o.DefaultsFromLink().Get()
+}
+
+// DenyUserList returns deny-user-list. deny-user-list.
+func (o APMEphemeralAuthLDAPAuthProfile) DenyUserList() ([]string, error) {
+	return list(o.node, "deny-user-list", asWord[string])
+}
+
+// Description returns description. description.
+func (o APMEphemeralAuthLDAPAuthProfile) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// ProxyUserDn returns proxy-user-dn. proxy-user-dn.
+func (o APMEphemeralAuthLDAPAuthProfile) ProxyUserDn() (string, error) {
+	return text(o.node, "proxy-user-dn")
+}
+
 // APMEphemeralAuthRadiusAuthClient is an object of the kind apm/ephemeral-auth/radius-auth/client.
 //
 // apm/ephemeral-auth/radius-auth/client.
 //
-// Kind apm/ephemeral-auth/radius-auth/client. Access: refer.
+// Kind apm/ephemeral-auth/radius-auth/client. Access: read.
 type APMEphemeralAuthRadiusAuthClient struct{ node }
 
 // KindAPMEphemeralAuthRadiusAuthClient is the kind of [APMEphemeralAuthRadiusAuthClient], for a load.
@@ -2084,6 +3736,29 @@ func (APMEphemeralAuthRadiusAuthClient) Kind() string { return KindAPMEphemeralA
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMEphemeralAuthRadiusAuthClient) Ref() Ref[APMEphemeralAuthRadiusAuthClient] {
 	return Ref[APMEphemeralAuthRadiusAuthClient]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMEphemeralAuthRadiusAuthClient.AppService] with its state.
+func (o APMEphemeralAuthRadiusAuthClient) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMEphemeralAuthRadiusAuthClient) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o APMEphemeralAuthRadiusAuthClient) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NasIP returns nas-ip. nas-ip. Default: any6.
+func (o APMEphemeralAuthRadiusAuthClient) NasIP() (string, error) { return text(o.node, "nas-ip") }
+
+// VendorName returns vendor-name. vendor-name. Default: cisco.
+func (o APMEphemeralAuthRadiusAuthClient) VendorName() (string, error) {
+	return text(o.node, "vendor-name")
 }
 
 // APMEphemeralAuthRadiusAuthClientHostGroup is an object of the kind apm/ephemeral-auth/radius-auth/client/host-groups.
@@ -2124,9 +3799,44 @@ func (o APMEphemeralAuthRadiusAuthProfile) Ref() Ref[APMEphemeralAuthRadiusAuthP
 	return Ref[APMEphemeralAuthRadiusAuthProfile]{o.NativeKey()}
 }
 
+// AppServiceLink returns the link of [APMEphemeralAuthRadiusAuthProfile.AppService] with its state.
+func (o APMEphemeralAuthRadiusAuthProfile) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMEphemeralAuthRadiusAuthProfile) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// BypassUserList returns bypass-user-list. bypass-user-list.
+func (o APMEphemeralAuthRadiusAuthProfile) BypassUserList() ([]string, error) {
+	return list(o.node, "bypass-user-list", asWord[string])
+}
+
 // Clients returns the parts clients. clients.
 func (o APMEphemeralAuthRadiusAuthProfile) Clients() (Parts[APMEphemeralAuthRadiusAuthProfileClient], error) {
 	return partsOf[APMEphemeralAuthRadiusAuthProfileClient](o.node, "clients")
+}
+
+// DefaultsFromLink returns the link of [APMEphemeralAuthRadiusAuthProfile.DefaultsFrom] with its state.
+func (o APMEphemeralAuthRadiusAuthProfile) DefaultsFromLink() Link[APMEphemeralAuthRadiusAuthProfile] {
+	return linkOf[APMEphemeralAuthRadiusAuthProfile](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o APMEphemeralAuthRadiusAuthProfile) DefaultsFrom() (APMEphemeralAuthRadiusAuthProfile, error) {
+	return o.DefaultsFromLink().Get()
+}
+
+// DenyUserList returns deny-user-list. deny-user-list.
+func (o APMEphemeralAuthRadiusAuthProfile) DenyUserList() ([]string, error) {
+	return list(o.node, "deny-user-list", asWord[string])
+}
+
+// Description returns description. description.
+func (o APMEphemeralAuthRadiusAuthProfile) Description() (string, error) {
+	return text(o.node, "description")
 }
 
 // EnableRadiusAttributes returns enable-radius-attributes. enable-radius-attributes.
@@ -2163,7 +3873,7 @@ func (o APMEphemeralAuthRadiusAuthProfileClient) Ref() Ref[APMEphemeralAuthRadiu
 //
 // apm/ephemeral-auth/ssh-security-config.
 //
-// Kind apm/ephemeral-auth/ssh-security-config. Access: refer.
+// Kind apm/ephemeral-auth/ssh-security-config. Access: read.
 type APMEphemeralAuthSSHSecurityConfig struct{ node }
 
 // KindAPMEphemeralAuthSSHSecurityConfig is the kind of [APMEphemeralAuthSSHSecurityConfig], for a load.
@@ -2175,6 +3885,21 @@ func (APMEphemeralAuthSSHSecurityConfig) Kind() string { return KindAPMEphemeral
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMEphemeralAuthSSHSecurityConfig) Ref() Ref[APMEphemeralAuthSSHSecurityConfig] {
 	return Ref[APMEphemeralAuthSSHSecurityConfig]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMEphemeralAuthSSHSecurityConfig.AppService] with its state.
+func (o APMEphemeralAuthSSHSecurityConfig) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMEphemeralAuthSSHSecurityConfig) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o APMEphemeralAuthSSHSecurityConfig) Description() (string, error) {
+	return text(o.node, "description")
 }
 
 // APMEpsecEpsecPackage is an object of the kind apm/epsec/epsec-package.
@@ -2195,8 +3920,15 @@ func (o APMEpsecEpsecPackage) Ref() Ref[APMEpsecEpsecPackage] {
 	return Ref[APMEpsecEpsecPackage]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMEpsecEpsecPackage) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMEpsecEpsecPackage.AppService] with its state.
+func (o APMEpsecEpsecPackage) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMEpsecEpsecPackage) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // CachePath returns cache-path. cache-path.
 func (o APMEpsecEpsecPackage) CachePath() (string, error) { return text(o.node, "cache-path") }
@@ -2210,8 +3942,13 @@ func (o APMEpsecEpsecPackage) CreateTime() (string, error) { return text(o.node,
 // CreatedBy returns created-by. created-by.
 func (o APMEpsecEpsecPackage) CreatedBy() (string, error) { return text(o.node, "created-by") }
 
-// DeviceGroup returns device-group. device-group.
-func (o APMEpsecEpsecPackage) DeviceGroup() (string, error) { return text(o.node, "device-group") }
+// DeviceGroupLink returns the link of [APMEpsecEpsecPackage.DeviceGroup] with its state.
+func (o APMEpsecEpsecPackage) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o APMEpsecEpsecPackage) DeviceGroup() (CmDeviceGroup, error) { return o.DeviceGroupLink().Get() }
 
 // LastUpdateTime returns last-update-time. last-update-time.
 func (o APMEpsecEpsecPackage) LastUpdateTime() (string, error) {
@@ -2227,8 +3964,13 @@ func (o APMEpsecEpsecPackage) Mode() (int64, error) { return integer(o.node, "mo
 // OesisVersion returns oesis-version. oesis-version.
 func (o APMEpsecEpsecPackage) OesisVersion() (string, error) { return text(o.node, "oesis-version") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMEpsecEpsecPackage) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMEpsecEpsecPackage.TmPartition] with its state.
+func (o APMEpsecEpsecPackage) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMEpsecEpsecPackage) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Revision returns revision. revision. Default: 0.
 func (o APMEpsecEpsecPackage) Revision() (int64, error) { return integer(o.node, "revision") }
@@ -2244,6 +3986,9 @@ func (o APMEpsecEpsecPackage) UpdatedBy() (string, error) { return text(o.node, 
 
 // Version returns version. version.
 func (o APMEpsecEpsecPackage) Version() (string, error) { return text(o.node, "version") }
+
+// Server returns server. server.
+func (o APMEpsecEpsecPackage) Server() (string, error) { return text(o.node, "server") }
 
 // APMEpsecSoftwareStatus is an object of the kind apm/epsec/software-status.
 //
@@ -2263,14 +4008,21 @@ func (o APMEpsecSoftwareStatus) Ref() Ref[APMEpsecSoftwareStatus] {
 	return Ref[APMEpsecSoftwareStatus]{o.NativeKey()}
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMEpsecSoftwareStatus) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMEpsecSoftwareStatus.TmPartition] with its state.
+func (o APMEpsecSoftwareStatus) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMEpsecSoftwareStatus) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // APMKerberosKerberosAuth is an object of the kind apm/kerberos/kerberos-auth.
 //
 // apm/kerberos/kerberos-auth.
 //
-// Kind apm/kerberos/kerberos-auth. Access: refer.
+// Kind apm/kerberos/kerberos-auth. Access: read.
 type APMKerberosKerberosAuth struct{ node }
 
 // KindAPMKerberosKerberosAuth is the kind of [APMKerberosKerberosAuth], for a load.
@@ -2282,6 +4034,36 @@ func (APMKerberosKerberosAuth) Kind() string { return KindAPMKerberosKerberosAut
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMKerberosKerberosAuth) Ref() Ref[APMKerberosKerberosAuth] {
 	return Ref[APMKerberosKerberosAuth]{o.NativeKey()}
+}
+
+// AAAKerberosServer returns aaa-kerberos-server. aaa-kerberos-server.
+func (o APMKerberosKerberosAuth) AAAKerberosServer() (string, error) {
+	return text(o.node, "aaa-kerberos-server")
+}
+
+// AppServiceLink returns the link of [APMKerberosKerberosAuth.AppService] with its state.
+func (o APMKerberosKerberosAuth) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMKerberosKerberosAuth) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// ExtractGroupSids returns extract-group-sids. extract-group-sids. Default: false.
+func (o APMKerberosKerberosAuth) ExtractGroupSids() (string, error) {
+	return text(o.node, "extract-group-sids")
+}
+
+// GroupSidsSessVar returns group-sids-sess-var. group-sids-sess-var.
+func (o APMKerberosKerberosAuth) GroupSidsSessVar() (string, error) {
+	return text(o.node, "group-sids-sess-var")
+}
+
+// MaxLogonAttempt returns max-logon-attempt. max-logon-attempt. Default: 3.
+func (o APMKerberosKerberosAuth) MaxLogonAttempt() (int64, error) {
+	return integer(o.node, "max-logon-attempt")
 }
 
 // APMLicense is an object of the kind apm/license.
@@ -2316,14 +4098,24 @@ func (APMLogSetting) Kind() string { return KindAPMLogSetting }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMLogSetting) Ref() Ref[APMLogSetting] { return Ref[APMLogSetting]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o APMLogSetting) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMLogSetting.AppService] with its state.
+func (o APMLogSetting) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMLogSetting) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Description returns description. description.
 func (o APMLogSetting) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMLogSetting) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMLogSetting.TmPartition] with its state.
+func (o APMLogSetting) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMLogSetting) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // APMNtlmMachineAccount is an object of the kind apm/ntlm/machine-account.
 //
@@ -2356,8 +4148,15 @@ func (o APMNtlmMachineAccount) AdministratorPassword() (string, error) {
 	return text(o.node, "administrator-password")
 }
 
-// AppService returns app-service. app-service.
-func (o APMNtlmMachineAccount) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMNtlmMachineAccount.AppService] with its state.
+func (o APMNtlmMachineAccount) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMNtlmMachineAccount) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // DomainControllerFqdn returns domain-controller-fqdn. domain-controller-fqdn.
 func (o APMNtlmMachineAccount) DomainControllerFqdn() (string, error) {
@@ -2387,8 +4186,13 @@ func (o APMNtlmMachineAccount) NetbiosDomainName() (string, error) {
 	return text(o.node, "netbios-domain-name")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMNtlmMachineAccount) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMNtlmMachineAccount.TmPartition] with its state.
+func (o APMNtlmMachineAccount) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMNtlmMachineAccount) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // APMNtlmNtlmAuth is an object of the kind apm/ntlm/ntlm-auth.
 //
@@ -2406,22 +4210,61 @@ func (APMNtlmNtlmAuth) Kind() string { return KindAPMNtlmNtlmAuth }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMNtlmNtlmAuth) Ref() Ref[APMNtlmNtlmAuth] { return Ref[APMNtlmNtlmAuth]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o APMNtlmNtlmAuth) AppService() (string, error) { return text(o.node, "app-service") }
-
-// DcFqdnList returns dc-fqdn-list. dc-fqdn-list.
-func (o APMNtlmNtlmAuth) DcFqdnList() (string, error) { return text(o.node, "dc-fqdn-list") }
-
-// MachineAccountName returns machine-account-name. machine-account-name.
-func (o APMNtlmNtlmAuth) MachineAccountName() (string, error) {
-	return text(o.node, "machine-account-name")
+// AppServiceLink returns the link of [APMNtlmNtlmAuth.AppService] with its state.
+func (o APMNtlmNtlmAuth) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMNtlmNtlmAuth) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// AppService follows the link app-service. app-service.
+func (o APMNtlmNtlmAuth) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// DcFqdnList returns dc-fqdn-list. dc-fqdn-list.
+func (o APMNtlmNtlmAuth) DcFqdnList() ([]string, error) {
+	return list(o.node, "dc-fqdn-list", asWord[string])
+}
+
+// MachineAccountNameLink returns the link of [APMNtlmNtlmAuth.MachineAccountName] with its state.
+func (o APMNtlmNtlmAuth) MachineAccountNameLink() Link[APMNtlmMachineAccount] {
+	return linkOf[APMNtlmMachineAccount](o.node, "machine-account-name")
+}
+
+// MachineAccountName follows the link machine-account-name. machine-account-name.
+func (o APMNtlmNtlmAuth) MachineAccountName() (APMNtlmMachineAccount, error) {
+	return o.MachineAccountNameLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMNtlmNtlmAuth.TmPartition] with its state.
+func (o APMNtlmNtlmAuth) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMNtlmNtlmAuth) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // ServiceID returns service-id. service-id.
 func (o APMNtlmNtlmAuth) ServiceID() (int64, error) { return integer(o.node, "service-id") }
+
+// APMOauthDBInstancePurgeFrequency is a word of the method PurgeFrequency of [APMOauthDBInstance]. A device of a later version
+// can give another word.
+type APMOauthDBInstancePurgeFrequency string
+
+// The words that the catalogue has.
+const (
+	APMOauthDBInstancePurgeFrequencyDaily   APMOauthDBInstancePurgeFrequency = "daily"
+	APMOauthDBInstancePurgeFrequencyHourly  APMOauthDBInstancePurgeFrequency = "hourly"
+	APMOauthDBInstancePurgeFrequencyMonthly APMOauthDBInstancePurgeFrequency = "monthly"
+	APMOauthDBInstancePurgeFrequencyNever   APMOauthDBInstancePurgeFrequency = "never"
+	APMOauthDBInstancePurgeFrequencyWeekly  APMOauthDBInstancePurgeFrequency = "weekly"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMOauthDBInstancePurgeFrequency) Known() bool {
+	switch word {
+	case APMOauthDBInstancePurgeFrequencyDaily, APMOauthDBInstancePurgeFrequencyHourly, APMOauthDBInstancePurgeFrequencyMonthly, APMOauthDBInstancePurgeFrequencyNever, APMOauthDBInstancePurgeFrequencyWeekly:
+		return true
+	}
+	return false
+}
 
 // APMOauthDBInstance is an object of the kind apm/oauth/db-instance.
 //
@@ -2441,17 +4284,31 @@ func (o APMOauthDBInstance) Ref() Ref[APMOauthDBInstance] {
 	return Ref[APMOauthDBInstance]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMOauthDBInstance) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMOauthDBInstance.AppService] with its state.
+func (o APMOauthDBInstance) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMOauthDBInstance) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o APMOauthDBInstance) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMOauthDBInstance) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMOauthDBInstance.TmPartition] with its state.
+func (o APMOauthDBInstance) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMOauthDBInstance) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // PurgeFrequency returns purge-frequency. purge-frequency. Default: daily.
-func (o APMOauthDBInstance) PurgeFrequency() (string, error) { return text(o.node, "purge-frequency") }
+func (o APMOauthDBInstance) PurgeFrequency() (APMOauthDBInstancePurgeFrequency, error) {
+	return word[APMOauthDBInstancePurgeFrequency](o.node, "purge-frequency")
+}
 
 // PurgeNow returns purge-now. purge-now.
 func (o APMOauthDBInstance) PurgeNow() (bool, error) { return flag(o.node, "purge-now") }
@@ -2459,11 +4316,57 @@ func (o APMOauthDBInstance) PurgeNow() (bool, error) { return flag(o.node, "purg
 // PurgeTime returns purge-time. purge-time. Default: 02:00.
 func (o APMOauthDBInstance) PurgeTime() (string, error) { return text(o.node, "purge-time") }
 
+// APMOauthJwkConfigAlgType is a word of the method AlgType of [APMOauthJwkConfig]. A device of a later version
+// can give another word.
+type APMOauthJwkConfigAlgType string
+
+// The words that the catalogue has.
+const (
+	APMOauthJwkConfigAlgTypeNone  APMOauthJwkConfigAlgType = "none"
+	APMOauthJwkConfigAlgTypeHs256 APMOauthJwkConfigAlgType = "HS256"
+	APMOauthJwkConfigAlgTypeHs384 APMOauthJwkConfigAlgType = "HS384"
+	APMOauthJwkConfigAlgTypeHs512 APMOauthJwkConfigAlgType = "HS512"
+	APMOauthJwkConfigAlgTypeRs256 APMOauthJwkConfigAlgType = "RS256"
+	APMOauthJwkConfigAlgTypeRs384 APMOauthJwkConfigAlgType = "RS384"
+	APMOauthJwkConfigAlgTypeRs512 APMOauthJwkConfigAlgType = "RS512"
+	APMOauthJwkConfigAlgTypeEs256 APMOauthJwkConfigAlgType = "ES256"
+	APMOauthJwkConfigAlgTypeEs384 APMOauthJwkConfigAlgType = "ES384"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMOauthJwkConfigAlgType) Known() bool {
+	switch word {
+	case APMOauthJwkConfigAlgTypeNone, APMOauthJwkConfigAlgTypeHs256, APMOauthJwkConfigAlgTypeHs384, APMOauthJwkConfigAlgTypeHs512, APMOauthJwkConfigAlgTypeRs256, APMOauthJwkConfigAlgTypeRs384, APMOauthJwkConfigAlgTypeRs512, APMOauthJwkConfigAlgTypeEs256, APMOauthJwkConfigAlgTypeEs384:
+		return true
+	}
+	return false
+}
+
+// APMOauthJwkConfigKeyType is a word of the method KeyType of [APMOauthJwkConfig]. A device of a later version
+// can give another word.
+type APMOauthJwkConfigKeyType string
+
+// The words that the catalogue has.
+const (
+	APMOauthJwkConfigKeyTypeRSA           APMOauthJwkConfigKeyType = "rsa"
+	APMOauthJwkConfigKeyTypeOctet         APMOauthJwkConfigKeyType = "octet"
+	APMOauthJwkConfigKeyTypeEllipticCurve APMOauthJwkConfigKeyType = "elliptic-curve"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMOauthJwkConfigKeyType) Known() bool {
+	switch word {
+	case APMOauthJwkConfigKeyTypeRSA, APMOauthJwkConfigKeyTypeOctet, APMOauthJwkConfigKeyTypeEllipticCurve:
+		return true
+	}
+	return false
+}
+
 // APMOauthJwkConfig is an object of the kind apm/oauth/jwk-config.
 //
 // apm/oauth/jwk-config.
 //
-// Kind apm/oauth/jwk-config. Access: refer.
+// Kind apm/oauth/jwk-config. Access: read.
 type APMOauthJwkConfig struct{ node }
 
 // KindAPMOauthJwkConfig is the kind of [APMOauthJwkConfig], for a load.
@@ -2475,11 +4378,199 @@ func (APMOauthJwkConfig) Kind() string { return KindAPMOauthJwkConfig }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMOauthJwkConfig) Ref() Ref[APMOauthJwkConfig] { return Ref[APMOauthJwkConfig]{o.NativeKey()} }
 
+// AlgType returns alg-type. alg-type. Default: none.
+func (o APMOauthJwkConfig) AlgType() (APMOauthJwkConfigAlgType, error) {
+	return word[APMOauthJwkConfigAlgType](o.node, "alg-type")
+}
+
+// AppServiceLink returns the link of [APMOauthJwkConfig.AppService] with its state.
+func (o APMOauthJwkConfig) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMOauthJwkConfig) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// AutoGenerated returns auto-generated. auto-generated. Default: false.
+func (o APMOauthJwkConfig) AutoGenerated() (string, error) { return text(o.node, "auto-generated") }
+
+// CertLink returns the link of [APMOauthJwkConfig.Cert] with its state.
+func (o APMOauthJwkConfig) CertLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "cert")
+}
+
+// Cert follows the link cert. cert.
+func (o APMOauthJwkConfig) Cert() (SysFileSSLCert, error) { return o.CertLink().Get() }
+
+// CertChainLink returns the link of [APMOauthJwkConfig.CertChain] with its state.
+func (o APMOauthJwkConfig) CertChainLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "cert-chain")
+}
+
+// CertChain follows the link cert-chain. cert-chain.
+func (o APMOauthJwkConfig) CertChain() (SysFileSSLCert, error) { return o.CertChainLink().Get() }
+
+// CertKeyLink returns the link of [APMOauthJwkConfig.CertKey] with its state.
+func (o APMOauthJwkConfig) CertKeyLink() Link[SysFileSSLKey] {
+	return linkOf[SysFileSSLKey](o.node, "cert-key")
+}
+
+// CertKey follows the link cert-key. cert-key.
+func (o APMOauthJwkConfig) CertKey() (SysFileSSLKey, error) { return o.CertKeyLink().Get() }
+
+// CertThumbprintSha1 returns cert-thumbprint-sha1. cert-thumbprint-sha1.
+func (o APMOauthJwkConfig) CertThumbprintSha1() (string, error) {
+	return text(o.node, "cert-thumbprint-sha1")
+}
+
+// CertThumbprintSha256 returns cert-thumbprint-sha256. cert-thumbprint-sha256.
+func (o APMOauthJwkConfig) CertThumbprintSha256() (string, error) {
+	return text(o.node, "cert-thumbprint-sha256")
+}
+
+// ContentEncryptionAlgorithm returns content-encryption-algorithm. content-encryption-algorithm. Default: a128gcm.
+func (o APMOauthJwkConfig) ContentEncryptionAlgorithm() (string, error) {
+	return text(o.node, "content-encryption-algorithm")
+}
+
+// Curve returns curve. curve.
+func (o APMOauthJwkConfig) Curve() (string, error) { return text(o.node, "curve") }
+
+// IncludeX5c returns include-x5c. include-x5c. Default: no.
+func (o APMOauthJwkConfig) IncludeX5c() (string, error) { return text(o.node, "include-x5c") }
+
+// JwkConfig returns jwk-config. jwk-config.
+func (o APMOauthJwkConfig) JwkConfig() (string, error) { return text(o.node, "jwk-config") }
+
+// JWTType returns jwt-type. jwt-type. Default: jws.
+func (o APMOauthJwkConfig) JWTType() (string, error) { return text(o.node, "jwt-type") }
+
+// KeyEncryptionAlgorithm returns key-encryption-algorithm. key-encryption-algorithm. Default: rsa-oaep.
+func (o APMOauthJwkConfig) KeyEncryptionAlgorithm() (string, error) {
+	return text(o.node, "key-encryption-algorithm")
+}
+
+// KeyID returns key-id. key-id.
+func (o APMOauthJwkConfig) KeyID() (string, error) { return text(o.node, "key-id") }
+
+// KeyType returns key-type. key-type. Default: rsa.
+func (o APMOauthJwkConfig) KeyType() (APMOauthJwkConfigKeyType, error) {
+	return word[APMOauthJwkConfigKeyType](o.node, "key-type")
+}
+
+// KeyUse returns key-use. key-use. Default: signing.
+func (o APMOauthJwkConfig) KeyUse() (string, error) { return text(o.node, "key-use") }
+
+// Modulus returns modulus. modulus.
+func (o APMOauthJwkConfig) Modulus() (string, error) { return text(o.node, "modulus") }
+
+// PublicExponent returns public-exponent. public-exponent.
+func (o APMOauthJwkConfig) PublicExponent() (string, error) { return text(o.node, "public-exponent") }
+
+// UseClientSecret returns use-client-secret. use-client-secret.
+func (o APMOauthJwkConfig) UseClientSecret() (bool, error) { return flag(o.node, "use-client-secret") }
+
+// XCoordinate returns x-coordinate. x-coordinate.
+func (o APMOauthJwkConfig) XCoordinate() (string, error) { return text(o.node, "x-coordinate") }
+
+// YCoordinate returns y-coordinate. y-coordinate.
+func (o APMOauthJwkConfig) YCoordinate() (string, error) { return text(o.node, "y-coordinate") }
+
+// APMOauthJWTConfigAllowedSigningAlgorithms is a word of the method AllowedSigningAlgorithms of [APMOauthJWTConfig]. A device of a later version
+// can give another word.
+type APMOauthJWTConfigAllowedSigningAlgorithms string
+
+// The words that the catalogue has.
+const (
+	APMOauthJWTConfigAllowedSigningAlgorithmsHs256 APMOauthJWTConfigAllowedSigningAlgorithms = "HS256"
+	APMOauthJWTConfigAllowedSigningAlgorithmsHs384 APMOauthJWTConfigAllowedSigningAlgorithms = "HS384"
+	APMOauthJWTConfigAllowedSigningAlgorithmsHs512 APMOauthJWTConfigAllowedSigningAlgorithms = "HS512"
+	APMOauthJWTConfigAllowedSigningAlgorithmsRs256 APMOauthJWTConfigAllowedSigningAlgorithms = "RS256"
+	APMOauthJWTConfigAllowedSigningAlgorithmsRs384 APMOauthJWTConfigAllowedSigningAlgorithms = "RS384"
+	APMOauthJWTConfigAllowedSigningAlgorithmsRs512 APMOauthJWTConfigAllowedSigningAlgorithms = "RS512"
+	APMOauthJWTConfigAllowedSigningAlgorithmsEs256 APMOauthJWTConfigAllowedSigningAlgorithms = "ES256"
+	APMOauthJWTConfigAllowedSigningAlgorithmsEs384 APMOauthJWTConfigAllowedSigningAlgorithms = "ES384"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMOauthJWTConfigAllowedSigningAlgorithms) Known() bool {
+	switch word {
+	case APMOauthJWTConfigAllowedSigningAlgorithmsHs256, APMOauthJWTConfigAllowedSigningAlgorithmsHs384, APMOauthJWTConfigAllowedSigningAlgorithmsHs512, APMOauthJWTConfigAllowedSigningAlgorithmsRs256, APMOauthJWTConfigAllowedSigningAlgorithmsRs384, APMOauthJWTConfigAllowedSigningAlgorithmsRs512, APMOauthJWTConfigAllowedSigningAlgorithmsEs256, APMOauthJWTConfigAllowedSigningAlgorithmsEs384:
+		return true
+	}
+	return false
+}
+
+// APMOauthJWTConfigAutoGenerated is a word of the method AutoGenerated of [APMOauthJWTConfig]. A device of a later version
+// can give another word.
+type APMOauthJWTConfigAutoGenerated string
+
+// The words that the catalogue has.
+const (
+	APMOauthJWTConfigAutoGeneratedTrue  APMOauthJWTConfigAutoGenerated = "true"
+	APMOauthJWTConfigAutoGeneratedFalse APMOauthJWTConfigAutoGenerated = "false"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMOauthJWTConfigAutoGenerated) Known() bool {
+	switch word {
+	case APMOauthJWTConfigAutoGeneratedTrue, APMOauthJWTConfigAutoGeneratedFalse:
+		return true
+	}
+	return false
+}
+
+// APMOauthJWTConfigBlockedSigningAlgorithms is a word of the method BlockedSigningAlgorithms of [APMOauthJWTConfig]. A device of a later version
+// can give another word.
+type APMOauthJWTConfigBlockedSigningAlgorithms string
+
+// The words that the catalogue has.
+const (
+	APMOauthJWTConfigBlockedSigningAlgorithmsHs256 APMOauthJWTConfigBlockedSigningAlgorithms = "HS256"
+	APMOauthJWTConfigBlockedSigningAlgorithmsHs384 APMOauthJWTConfigBlockedSigningAlgorithms = "HS384"
+	APMOauthJWTConfigBlockedSigningAlgorithmsHs512 APMOauthJWTConfigBlockedSigningAlgorithms = "HS512"
+	APMOauthJWTConfigBlockedSigningAlgorithmsRs256 APMOauthJWTConfigBlockedSigningAlgorithms = "RS256"
+	APMOauthJWTConfigBlockedSigningAlgorithmsRs384 APMOauthJWTConfigBlockedSigningAlgorithms = "RS384"
+	APMOauthJWTConfigBlockedSigningAlgorithmsRs512 APMOauthJWTConfigBlockedSigningAlgorithms = "RS512"
+	APMOauthJWTConfigBlockedSigningAlgorithmsEs256 APMOauthJWTConfigBlockedSigningAlgorithms = "ES256"
+	APMOauthJWTConfigBlockedSigningAlgorithmsEs384 APMOauthJWTConfigBlockedSigningAlgorithms = "ES384"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMOauthJWTConfigBlockedSigningAlgorithms) Known() bool {
+	switch word {
+	case APMOauthJWTConfigBlockedSigningAlgorithmsHs256, APMOauthJWTConfigBlockedSigningAlgorithmsHs384, APMOauthJWTConfigBlockedSigningAlgorithmsHs512, APMOauthJWTConfigBlockedSigningAlgorithmsRs256, APMOauthJWTConfigBlockedSigningAlgorithmsRs384, APMOauthJWTConfigBlockedSigningAlgorithmsRs512, APMOauthJWTConfigBlockedSigningAlgorithmsEs256, APMOauthJWTConfigBlockedSigningAlgorithmsEs384:
+		return true
+	}
+	return false
+}
+
+// APMOauthJWTConfigUseJWTProviderListSettings is a word of the method UseJWTProviderListSettings of [APMOauthJWTConfig]. A device of a later version
+// can give another word.
+type APMOauthJWTConfigUseJWTProviderListSettings string
+
+// The words that the catalogue has.
+const (
+	APMOauthJWTConfigUseJWTProviderListSettingsTrue  APMOauthJWTConfigUseJWTProviderListSettings = "true"
+	APMOauthJWTConfigUseJWTProviderListSettingsFalse APMOauthJWTConfigUseJWTProviderListSettings = "false"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMOauthJWTConfigUseJWTProviderListSettings) Known() bool {
+	switch word {
+	case APMOauthJWTConfigUseJWTProviderListSettingsTrue, APMOauthJWTConfigUseJWTProviderListSettingsFalse:
+		return true
+	}
+	return false
+}
+
 // APMOauthJWTConfig is an object of the kind apm/oauth/jwt-config.
 //
 // apm/oauth/jwt-config.
 //
-// Kind apm/oauth/jwt-config. Access: refer.
+// Kind apm/oauth/jwt-config. Access: read.
 type APMOauthJWTConfig struct{ node }
 
 // KindAPMOauthJWTConfig is the kind of [APMOauthJWTConfig], for a load.
@@ -2490,6 +4581,65 @@ func (APMOauthJWTConfig) Kind() string { return KindAPMOauthJWTConfig }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMOauthJWTConfig) Ref() Ref[APMOauthJWTConfig] { return Ref[APMOauthJWTConfig]{o.NativeKey()} }
+
+// AccessTokenExpiresIn returns access-token-expires-in. access-token-expires-in. Default: 0.
+func (o APMOauthJWTConfig) AccessTokenExpiresIn() (int64, error) {
+	return integer(o.node, "access-token-expires-in")
+}
+
+// AllowedKeys returns the parts allowed-keys. allowed-keys.
+func (o APMOauthJWTConfig) AllowedKeys() (Parts[APMOauthJWTConfigAllowedKey], error) {
+	return partsOf[APMOauthJWTConfigAllowedKey](o.node, "allowed-keys")
+}
+
+// AllowedSigningAlgorithms returns allowed-signing-algorithms. allowed-signing-algorithms.
+func (o APMOauthJWTConfig) AllowedSigningAlgorithms() ([]APMOauthJWTConfigAllowedSigningAlgorithms, error) {
+	return list(o.node, "allowed-signing-algorithms", asWord[APMOauthJWTConfigAllowedSigningAlgorithms])
+}
+
+// AppServiceLink returns the link of [APMOauthJWTConfig.AppService] with its state.
+func (o APMOauthJWTConfig) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMOauthJWTConfig) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Audience returns audience. audience.
+func (o APMOauthJWTConfig) Audience() ([]string, error) {
+	return list(o.node, "audience", asWord[string])
+}
+
+// AutoGenerated returns auto-generated. auto-generated. Default: false.
+func (o APMOauthJWTConfig) AutoGenerated() (APMOauthJWTConfigAutoGenerated, error) {
+	return word[APMOauthJWTConfigAutoGenerated](o.node, "auto-generated")
+}
+
+// BlockedKeys returns the parts blocked-keys. blocked-keys.
+func (o APMOauthJWTConfig) BlockedKeys() (Parts[APMOauthJWTConfigBlockedKey], error) {
+	return partsOf[APMOauthJWTConfigBlockedKey](o.node, "blocked-keys")
+}
+
+// BlockedSigningAlgorithms returns blocked-signing-algorithms. blocked-signing-algorithms.
+func (o APMOauthJWTConfig) BlockedSigningAlgorithms() ([]APMOauthJWTConfigBlockedSigningAlgorithms, error) {
+	return list(o.node, "blocked-signing-algorithms", asWord[APMOauthJWTConfigBlockedSigningAlgorithms])
+}
+
+// Issuer returns issuer. issuer.
+func (o APMOauthJWTConfig) Issuer() (string, error) { return text(o.node, "issuer") }
+
+// JwksURI returns jwks-uri. jwks-uri.
+func (o APMOauthJWTConfig) JwksURI() (string, error) { return text(o.node, "jwks-uri") }
+
+// JWTConfig returns jwt-config. jwt-config.
+func (o APMOauthJWTConfig) JWTConfig() (string, error) { return text(o.node, "jwt-config") }
+
+// UseJWTProviderListSettings returns use-jwt-provider-list-settings. use-jwt-provider-list-settings. Default: true.
+func (o APMOauthJWTConfig) UseJWTProviderListSettings() (APMOauthJWTConfigUseJWTProviderListSettings, error) {
+	return word[APMOauthJWTConfigUseJWTProviderListSettings](o.node, "use-jwt-provider-list-settings")
+}
 
 // APMOauthJWTConfigAllowedKey is an object of the kind apm/oauth/jwt-config/allowed-keys.
 //
@@ -2531,7 +4681,7 @@ func (o APMOauthJWTConfigBlockedKey) Ref() Ref[APMOauthJWTConfigBlockedKey] {
 //
 // apm/oauth/jwt-provider-list.
 //
-// Kind apm/oauth/jwt-provider-list. Access: refer.
+// Kind apm/oauth/jwt-provider-list. Access: read.
 type APMOauthJWTProviderList struct{ node }
 
 // KindAPMOauthJWTProviderList is the kind of [APMOauthJWTProviderList], for a load.
@@ -2543,6 +4693,31 @@ func (APMOauthJWTProviderList) Kind() string { return KindAPMOauthJWTProviderLis
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMOauthJWTProviderList) Ref() Ref[APMOauthJWTProviderList] {
 	return Ref[APMOauthJWTProviderList]{o.NativeKey()}
+}
+
+// AccessTokenExpiresIn returns access-token-expires-in. access-token-expires-in. Default: 0.
+func (o APMOauthJWTProviderList) AccessTokenExpiresIn() (int64, error) {
+	return integer(o.node, "access-token-expires-in")
+}
+
+// AppServiceLink returns the link of [APMOauthJWTProviderList.AppService] with its state.
+func (o APMOauthJWTProviderList) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMOauthJWTProviderList) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// JWTProviderList returns jwt-provider-list. jwt-provider-list.
+func (o APMOauthJWTProviderList) JWTProviderList() (string, error) {
+	return text(o.node, "jwt-provider-list")
+}
+
+// Providers returns the parts providers. providers.
+func (o APMOauthJWTProviderList) Providers() (Parts[APMOauthJWTProviderListProvider], error) {
+	return partsOf[APMOauthJWTProviderListProvider](o.node, "providers")
 }
 
 // APMOauthJWTProviderListProvider is an object of the kind apm/oauth/jwt-provider-list/providers.
@@ -2567,7 +4742,7 @@ func (o APMOauthJWTProviderListProvider) Ref() Ref[APMOauthJWTProviderListProvid
 //
 // apm/oauth/oauth-claim.
 //
-// Kind apm/oauth/oauth-claim. Access: refer.
+// Kind apm/oauth/oauth-claim. Access: read.
 type APMOauthOauthClaim struct{ node }
 
 // KindAPMOauthOauthClaim is the kind of [APMOauthOauthClaim], for a load.
@@ -2579,6 +4754,50 @@ func (APMOauthOauthClaim) Kind() string { return KindAPMOauthOauthClaim }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMOauthOauthClaim) Ref() Ref[APMOauthOauthClaim] {
 	return Ref[APMOauthOauthClaim]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMOauthOauthClaim.AppService] with its state.
+func (o APMOauthOauthClaim) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMOauthOauthClaim) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// ClaimDescription returns claim-description. claim-description.
+func (o APMOauthOauthClaim) ClaimDescription() (string, error) {
+	return text(o.node, "claim-description")
+}
+
+// ClaimName returns claim-name. claim-name.
+func (o APMOauthOauthClaim) ClaimName() (string, error) { return text(o.node, "claim-name") }
+
+// ClaimType returns claim-type. claim-type. Default: string.
+func (o APMOauthOauthClaim) ClaimType() (string, error) { return text(o.node, "claim-type") }
+
+// ClaimValue returns claim-value. claim-value.
+func (o APMOauthOauthClaim) ClaimValue() (string, error) { return text(o.node, "claim-value") }
+
+// APMOauthOauthClientAppAuthType is a word of the method AuthType of [APMOauthOauthClientApp]. A device of a later version
+// can give another word.
+type APMOauthOauthClientAppAuthType string
+
+// The words that the catalogue has.
+const (
+	APMOauthOauthClientAppAuthTypeNone        APMOauthOauthClientAppAuthType = "none"
+	APMOauthOauthClientAppAuthTypeSecret      APMOauthOauthClientAppAuthType = "secret"
+	APMOauthOauthClientAppAuthTypeCertificate APMOauthOauthClientAppAuthType = "certificate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMOauthOauthClientAppAuthType) Known() bool {
+	switch word {
+	case APMOauthOauthClientAppAuthTypeNone, APMOauthOauthClientAppAuthTypeSecret, APMOauthOauthClientAppAuthTypeCertificate:
+		return true
+	}
+	return false
 }
 
 // APMOauthOauthClientApp is an object of the kind apm/oauth/oauth-client-app.
@@ -2612,8 +4831,15 @@ func (o APMOauthOauthClientApp) AppDescription() (string, error) {
 // AppName returns app-name. app-name.
 func (o APMOauthOauthClientApp) AppName() (string, error) { return text(o.node, "app-name") }
 
-// AppService returns app-service. app-service.
-func (o APMOauthOauthClientApp) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMOauthOauthClientApp.AppService] with its state.
+func (o APMOauthOauthClientApp) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMOauthOauthClientApp) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // AuthCodeLifetime returns auth-code-lifetime. auth-code-lifetime. Default: 5.
 func (o APMOauthOauthClientApp) AuthCodeLifetime() (int64, error) {
@@ -2621,7 +4847,9 @@ func (o APMOauthOauthClientApp) AuthCodeLifetime() (int64, error) {
 }
 
 // AuthType returns auth-type. auth-type. Default: secret.
-func (o APMOauthOauthClientApp) AuthType() (string, error) { return text(o.node, "auth-type") }
+func (o APMOauthOauthClientApp) AuthType() (APMOauthOauthClientAppAuthType, error) {
+	return word[APMOauthOauthClientAppAuthType](o.node, "auth-type")
+}
 
 // ClientCertDn returns client-cert-dn. client-cert-dn.
 func (o APMOauthOauthClientApp) ClientCertDn() (string, error) { return text(o.node, "client-cert-dn") }
@@ -2635,35 +4863,47 @@ func (o APMOauthOauthClientApp) ClientSecret() (string, error) { return text(o.n
 // Contact returns contact. contact.
 func (o APMOauthOauthClientApp) Contact() (string, error) { return text(o.node, "contact") }
 
-// CustomizationGroup returns customization-group. customization-group.
-func (o APMOauthOauthClientApp) CustomizationGroup() (string, error) {
-	return text(o.node, "customization-group")
+// CustomizationGroupLink returns the link of [APMOauthOauthClientApp.CustomizationGroup] with its state.
+func (o APMOauthOauthClientApp) CustomizationGroupLink() Link[APMPolicyCustomizationGroup] {
+	return linkOf[APMPolicyCustomizationGroup](o.node, "customization-group")
+}
+
+// CustomizationGroup follows the link customization-group. customization-group.
+func (o APMOauthOauthClientApp) CustomizationGroup() (APMPolicyCustomizationGroup, error) {
+	return o.CustomizationGroupLink().Get()
 }
 
 // GenerateRefreshToken returns generate-refresh-token. generate-refresh-token. Default: true.
-func (o APMOauthOauthClientApp) GenerateRefreshToken() (string, error) {
-	return text(o.node, "generate-refresh-token")
+func (o APMOauthOauthClientApp) GenerateRefreshToken() (bool, error) {
+	return flag(o.node, "generate-refresh-token")
 }
 
 // GrantCode returns grant-code. grant-code. Default: disabled.
-func (o APMOauthOauthClientApp) GrantCode() (string, error) { return text(o.node, "grant-code") }
+func (o APMOauthOauthClientApp) GrantCode() (bool, error) { return flag(o.node, "grant-code") }
 
 // GrantPassword returns grant-password. grant-password. Default: disabled.
-func (o APMOauthOauthClientApp) GrantPassword() (string, error) {
-	return text(o.node, "grant-password")
-}
+func (o APMOauthOauthClientApp) GrantPassword() (bool, error) { return flag(o.node, "grant-password") }
 
 // GrantToken returns grant-token. grant-token. Default: disabled.
-func (o APMOauthOauthClientApp) GrantToken() (string, error) { return text(o.node, "grant-token") }
+func (o APMOauthOauthClientApp) GrantToken() (bool, error) { return flag(o.node, "grant-token") }
 
 // LogoURL returns logo-url. logo-url.
 func (o APMOauthOauthClientApp) LogoURL() (string, error) { return text(o.node, "logo-url") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMOauthOauthClientApp) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMOauthOauthClientApp.TmPartition] with its state.
+func (o APMOauthOauthClientApp) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMOauthOauthClientApp) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // RedirectURIs returns redirect-uris. redirect-uris.
-func (o APMOauthOauthClientApp) RedirectURIs() (string, error) { return text(o.node, "redirect-uris") }
+func (o APMOauthOauthClientApp) RedirectURIs() ([]string, error) {
+	return list(o.node, "redirect-uris", asWord[string])
+}
 
 // RefreshTokenLifetime returns refresh-token-lifetime. refresh-token-lifetime. Default: 480.
 func (o APMOauthOauthClientApp) RefreshTokenLifetime() (int64, error) {
@@ -2681,13 +4921,13 @@ func (o APMOauthOauthClientApp) RegenerateClientSecret() (bool, error) {
 }
 
 // ReuseAccessToken returns reuse-access-token. reuse-access-token. Default: false.
-func (o APMOauthOauthClientApp) ReuseAccessToken() (string, error) {
-	return text(o.node, "reuse-access-token")
+func (o APMOauthOauthClientApp) ReuseAccessToken() (bool, error) {
+	return flag(o.node, "reuse-access-token")
 }
 
 // ReuseRefreshToken returns reuse-refresh-token. reuse-refresh-token. Default: false.
-func (o APMOauthOauthClientApp) ReuseRefreshToken() (string, error) {
-	return text(o.node, "reuse-refresh-token")
+func (o APMOauthOauthClientApp) ReuseRefreshToken() (bool, error) {
+	return flag(o.node, "reuse-refresh-token")
 }
 
 // ShadowClientID returns shadow-client-id. shadow-client-id.
@@ -2701,8 +4941,8 @@ func (o APMOauthOauthClientApp) ShadowClientSecret() (string, error) {
 }
 
 // UseProfileTokenMgmtSettings returns use-profile-token-mgmt-settings. use-profile-token-mgmt-settings. Default: true.
-func (o APMOauthOauthClientApp) UseProfileTokenMgmtSettings() (string, error) {
-	return text(o.node, "use-profile-token-mgmt-settings")
+func (o APMOauthOauthClientApp) UseProfileTokenMgmtSettings() (bool, error) {
+	return flag(o.node, "use-profile-token-mgmt-settings")
 }
 
 // WebsiteURL returns website-url. website-url.
@@ -2711,6 +4951,71 @@ func (o APMOauthOauthClientApp) WebsiteURL() (string, error) { return text(o.nod
 // Scopes follows the links scopes. scopes.
 func (o APMOauthOauthClientApp) Scopes() Links[APMOauthOauthScope] {
 	return linksOf[APMOauthOauthScope](o.node, "scopes", "")
+}
+
+// AllowPlainCodeChallenge returns allow-plain-code-challenge. allow-plain-code-challenge. Default: enabled.
+func (o APMOauthOauthClientApp) AllowPlainCodeChallenge() (bool, error) {
+	return flag(o.node, "allow-plain-code-challenge")
+}
+
+// Audience returns audience. audience.
+func (o APMOauthOauthClientApp) Audience() ([]string, error) {
+	return list(o.node, "audience", asWord[string])
+}
+
+// GenerateJWTRefreshToken returns generate-jwt-refresh-token. generate-jwt-refresh-token.
+func (o APMOauthOauthClientApp) GenerateJWTRefreshToken() (bool, error) {
+	return flag(o.node, "generate-jwt-refresh-token")
+}
+
+// IDTokenClaims returns the parts id-token-claims. id-token-claims.
+func (o APMOauthOauthClientApp) IDTokenClaims() (Parts[APMOauthOauthClientAppIDTokenClaim], error) {
+	return partsOf[APMOauthOauthClientAppIDTokenClaim](o.node, "id-token-claims")
+}
+
+// IDTokenLifetime returns id-token-lifetime. id-token-lifetime. Default: 5.
+func (o APMOauthOauthClientApp) IDTokenLifetime() (int64, error) {
+	return integer(o.node, "id-token-lifetime")
+}
+
+// JWTAccessTokenClaims returns the parts jwt-access-token-claims. jwt-access-token-claims.
+func (o APMOauthOauthClientApp) JWTAccessTokenClaims() (Parts[APMOauthOauthClientAppJWTAccessTokenClaim], error) {
+	return partsOf[APMOauthOauthClientAppJWTAccessTokenClaim](o.node, "jwt-access-token-claims")
+}
+
+// JWTAccessTokenLifetime returns jwt-access-token-lifetime. jwt-access-token-lifetime. Default: 5.
+func (o APMOauthOauthClientApp) JWTAccessTokenLifetime() (int64, error) {
+	return integer(o.node, "jwt-access-token-lifetime")
+}
+
+// JWTRefreshTokenLifetime returns jwt-refresh-token-lifetime. jwt-refresh-token-lifetime. Default: 60.
+func (o APMOauthOauthClientApp) JWTRefreshTokenLifetime() (int64, error) {
+	return integer(o.node, "jwt-refresh-token-lifetime")
+}
+
+// OpenidConnect returns openid-connect. openid-connect. Default: disabled.
+func (o APMOauthOauthClientApp) OpenidConnect() (bool, error) { return flag(o.node, "openid-connect") }
+
+// PolicyURL returns policy-url. policy-url.
+func (o APMOauthOauthClientApp) PolicyURL() (string, error) { return text(o.node, "policy-url") }
+
+// RequirePkce returns require-pkce. require-pkce. Default: disabled.
+func (o APMOauthOauthClientApp) RequirePkce() (bool, error) { return flag(o.node, "require-pkce") }
+
+// SoftwareID returns software-id. software-id.
+func (o APMOauthOauthClientApp) SoftwareID() (string, error) { return text(o.node, "software-id") }
+
+// SoftwareVersion returns software-version. software-version.
+func (o APMOauthOauthClientApp) SoftwareVersion() (string, error) {
+	return text(o.node, "software-version")
+}
+
+// TosURL returns tos-url. tos-url.
+func (o APMOauthOauthClientApp) TosURL() (string, error) { return text(o.node, "tos-url") }
+
+// UserinfoClaims returns the parts userinfo-claims. userinfo-claims.
+func (o APMOauthOauthClientApp) UserinfoClaims() (Parts[APMOauthOauthClientAppUserinfoClaim], error) {
+	return partsOf[APMOauthOauthClientAppUserinfoClaim](o.node, "userinfo-claims")
 }
 
 // APMOauthOauthClientAppIDTokenClaim is an object of the kind apm/oauth/oauth-client-app/id-token-claims.
@@ -2791,6 +5096,26 @@ func (o APMOauthOauthClientAppUserinfoClaim) Ref() Ref[APMOauthOauthClientAppUse
 	return Ref[APMOauthOauthClientAppUserinfoClaim]{o.NativeKey()}
 }
 
+// APMOauthOauthResourceServerAuthType is a word of the method AuthType of [APMOauthOauthResourceServer]. A device of a later version
+// can give another word.
+type APMOauthOauthResourceServerAuthType string
+
+// The words that the catalogue has.
+const (
+	APMOauthOauthResourceServerAuthTypeNone        APMOauthOauthResourceServerAuthType = "none"
+	APMOauthOauthResourceServerAuthTypeSecret      APMOauthOauthResourceServerAuthType = "secret"
+	APMOauthOauthResourceServerAuthTypeCertificate APMOauthOauthResourceServerAuthType = "certificate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMOauthOauthResourceServerAuthType) Known() bool {
+	switch word {
+	case APMOauthOauthResourceServerAuthTypeNone, APMOauthOauthResourceServerAuthTypeSecret, APMOauthOauthResourceServerAuthTypeCertificate:
+		return true
+	}
+	return false
+}
+
 // APMOauthOauthResourceServer is an object of the kind apm/oauth/oauth-resource-server.
 //
 // apm/oauth/oauth-resource-server.
@@ -2809,20 +5134,34 @@ func (o APMOauthOauthResourceServer) Ref() Ref[APMOauthOauthResourceServer] {
 	return Ref[APMOauthOauthResourceServer]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMOauthOauthResourceServer) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMOauthOauthResourceServer.AppService] with its state.
+func (o APMOauthOauthResourceServer) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMOauthOauthResourceServer) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // AuthType returns auth-type. auth-type. Default: certificate.
-func (o APMOauthOauthResourceServer) AuthType() (string, error) { return text(o.node, "auth-type") }
+func (o APMOauthOauthResourceServer) AuthType() (APMOauthOauthResourceServerAuthType, error) {
+	return word[APMOauthOauthResourceServerAuthType](o.node, "auth-type")
+}
 
 // Description returns description. description.
 func (o APMOauthOauthResourceServer) Description() (string, error) {
 	return text(o.node, "description")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMOauthOauthResourceServer) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMOauthOauthResourceServer.TmPartition] with its state.
+func (o APMOauthOauthResourceServer) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMOauthOauthResourceServer) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // RegenerateResourceServerSecret returns regenerate-resource-server-secret. regenerate-resource-server-secret.
@@ -2873,16 +5212,33 @@ func (o APMOauthOauthScope) Ref() Ref[APMOauthOauthScope] {
 	return Ref[APMOauthOauthScope]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMOauthOauthScope) AppService() (string, error) { return text(o.node, "app-service") }
-
-// CustomizationGroup returns customization-group. customization-group.
-func (o APMOauthOauthScope) CustomizationGroup() (string, error) {
-	return text(o.node, "customization-group")
+// AppServiceLink returns the link of [APMOauthOauthScope.AppService] with its state.
+func (o APMOauthOauthScope) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMOauthOauthScope) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// AppService follows the link app-service. app-service.
+func (o APMOauthOauthScope) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// CustomizationGroupLink returns the link of [APMOauthOauthScope.CustomizationGroup] with its state.
+func (o APMOauthOauthScope) CustomizationGroupLink() Link[APMPolicyCustomizationGroup] {
+	return linkOf[APMPolicyCustomizationGroup](o.node, "customization-group")
+}
+
+// CustomizationGroup follows the link customization-group. customization-group.
+func (o APMOauthOauthScope) CustomizationGroup() (APMPolicyCustomizationGroup, error) {
+	return o.CustomizationGroupLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMOauthOauthScope.TmPartition] with its state.
+func (o APMOauthOauthScope) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMOauthOauthScope) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // ScopeDescription returns scope-description. scope-description.
 func (o APMOauthOauthScope) ScopeDescription() (string, error) {
@@ -2915,6 +5271,26 @@ func (o APMOauthPurgedEntries) Ref() Ref[APMOauthPurgedEntries] {
 
 // DBInstance returns db-instance. db-instance. The device sets it.
 func (o APMOauthPurgedEntries) DBInstance() (string, error) { return text(o.node, "db-instance") }
+
+// APMOauthTokenDetailsGrantType is a word of the method GrantType of [APMOauthTokenDetails]. A device of a later version
+// can give another word.
+type APMOauthTokenDetailsGrantType string
+
+// The words that the catalogue has.
+const (
+	APMOauthTokenDetailsGrantTypeRopc     APMOauthTokenDetailsGrantType = "ropc"
+	APMOauthTokenDetailsGrantTypeImplicit APMOauthTokenDetailsGrantType = "implicit"
+	APMOauthTokenDetailsGrantTypeAuthCode APMOauthTokenDetailsGrantType = "auth-code"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMOauthTokenDetailsGrantType) Known() bool {
+	switch word {
+	case APMOauthTokenDetailsGrantTypeRopc, APMOauthTokenDetailsGrantTypeImplicit, APMOauthTokenDetailsGrantTypeAuthCode:
+		return true
+	}
+	return false
+}
 
 // APMOauthTokenDetails is an object of the kind apm/oauth/token-details.
 //
@@ -2959,7 +5335,9 @@ func (o APMOauthTokenDetails) ClientID() (string, error) { return text(o.node, "
 func (o APMOauthTokenDetails) DBInstance() (string, error) { return text(o.node, "db-instance") }
 
 // GrantType returns grant-type. grant-type.
-func (o APMOauthTokenDetails) GrantType() (string, error) { return text(o.node, "grant-type") }
+func (o APMOauthTokenDetails) GrantType() (APMOauthTokenDetailsGrantType, error) {
+	return word[APMOauthTokenDetailsGrantType](o.node, "grant-type")
+}
 
 // Offset returns offset. offset. Default: 0. The device sets it.
 func (o APMOauthTokenDetails) Offset() (int64, error) { return integer(o.node, "offset") }
@@ -3031,19 +5409,33 @@ func (o APMPolicyAccessPolicy) DefaultEnding() (APMPolicyPolicyItem, error) {
 // Caption returns caption. Caption.
 func (o APMPolicyAccessPolicy) Caption() (string, error) { return text(o.node, "caption") }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAccessPolicy) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMPolicyAccessPolicy.AppService] with its state.
+func (o APMPolicyAccessPolicy) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAccessPolicy) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Macros returns macros. macros.
-func (o APMPolicyAccessPolicy) Macros() (string, error) { return text(o.node, "macros") }
+func (o APMPolicyAccessPolicy) Macros() ([]string, error) {
+	return list(o.node, "macros", asWord[string])
+}
 
 // MaxMacroLoopCount returns max-macro-loop-count. max-macro-loop-count. Default: 1.
 func (o APMPolicyAccessPolicy) MaxMacroLoopCount() (int64, error) {
 	return integer(o.node, "max-macro-loop-count")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAccessPolicy) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMPolicyAccessPolicy.TmPartition] with its state.
+func (o APMPolicyAccessPolicy) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAccessPolicy) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Type returns type. type. Default: access-policy.
 func (o APMPolicyAccessPolicy) Type() (string, error) { return text(o.node, "type") }
@@ -3107,8 +5499,8 @@ func (e APMPolicyAccessPolicyEdit) ClearCaption() APMPolicyAccessPolicyEdit {
 }
 
 // SetAppService sets app-service. app-service.
-func (e APMPolicyAccessPolicyEdit) SetAppService(value string) APMPolicyAccessPolicyEdit {
-	e.set("app-service", native.Text(value))
+func (e APMPolicyAccessPolicyEdit) SetAppService(target Named[SysApplicationService]) APMPolicyAccessPolicyEdit {
+	linkTo(e.edit, "app-service", target)
 	return e
 }
 
@@ -3119,8 +5511,8 @@ func (e APMPolicyAccessPolicyEdit) ClearAppService() APMPolicyAccessPolicyEdit {
 }
 
 // SetMacros sets macros. macros.
-func (e APMPolicyAccessPolicyEdit) SetMacros(value string) APMPolicyAccessPolicyEdit {
-	e.set("macros", native.Text(value))
+func (e APMPolicyAccessPolicyEdit) SetMacros(values ...string) APMPolicyAccessPolicyEdit {
+	setList(e.edit, "macros", values, textValue)
 	return e
 }
 
@@ -3143,8 +5535,8 @@ func (e APMPolicyAccessPolicyEdit) ClearMaxMacroLoopCount() APMPolicyAccessPolic
 }
 
 // SetTmPartition sets tm-partition. tm-partition.
-func (e APMPolicyAccessPolicyEdit) SetTmPartition(value string) APMPolicyAccessPolicyEdit {
-	e.set("tm-partition", native.Text(value))
+func (e APMPolicyAccessPolicyEdit) SetTmPartition(target Named[AuthPartition]) APMPolicyAccessPolicyEdit {
+	linkTo(e.edit, "tm-partition", target)
 	return e
 }
 
@@ -3166,6 +5558,26 @@ func (e APMPolicyAccessPolicyEdit) ClearType() APMPolicyAccessPolicyEdit {
 	return e
 }
 
+// APMPolicyAgentAAAActiveDirectoryType is a word of the method Type of [APMPolicyAgentAAAActiveDirectory]. A device of a later version
+// can give another word.
+type APMPolicyAgentAAAActiveDirectoryType string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentAAAActiveDirectoryTypeQuery APMPolicyAgentAAAActiveDirectoryType = "query"
+	APMPolicyAgentAAAActiveDirectoryTypeAuth  APMPolicyAgentAAAActiveDirectoryType = "auth"
+	APMPolicyAgentAAAActiveDirectoryTypeLast  APMPolicyAgentAAAActiveDirectoryType = "last"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentAAAActiveDirectoryType) Known() bool {
+	switch word {
+	case APMPolicyAgentAAAActiveDirectoryTypeQuery, APMPolicyAgentAAAActiveDirectoryTypeAuth, APMPolicyAgentAAAActiveDirectoryTypeLast:
+		return true
+	}
+	return false
+}
+
 // APMPolicyAgentAAAActiveDirectory is an object of the kind apm/policy/agent/aaa-active-directory.
 //
 // apm/policy/agent/aaa-active-directory.
@@ -3184,9 +5596,14 @@ func (o APMPolicyAgentAAAActiveDirectory) Ref() Ref[APMPolicyAgentAAAActiveDirec
 	return Ref[APMPolicyAgentAAAActiveDirectory]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentAAAActiveDirectory) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMPolicyAgentAAAActiveDirectory.AppService] with its state.
+func (o APMPolicyAgentAAAActiveDirectory) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentAAAActiveDirectory) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // AuthMaxLogonAttempt returns auth-max-logon-attempt. auth-max-logon-attempt. Default: 3.
@@ -3195,8 +5612,8 @@ func (o APMPolicyAgentAAAActiveDirectory) AuthMaxLogonAttempt() (int64, error) {
 }
 
 // FetchNestedGroups returns fetch-nested-groups. fetch-nested-groups. Default: false.
-func (o APMPolicyAgentAAAActiveDirectory) FetchNestedGroups() (string, error) {
-	return text(o.node, "fetch-nested-groups")
+func (o APMPolicyAgentAAAActiveDirectory) FetchNestedGroups() (bool, error) {
+	return flag(o.node, "fetch-nested-groups")
 }
 
 // FetchPrimaryGroup returns fetch-primary-group. fetch-primary-group. Default: false.
@@ -3205,16 +5622,21 @@ func (o APMPolicyAgentAAAActiveDirectory) FetchPrimaryGroup() (string, error) {
 }
 
 // Hints returns hints. hints. Default: false.
-func (o APMPolicyAgentAAAActiveDirectory) Hints() (string, error) { return text(o.node, "hints") }
+func (o APMPolicyAgentAAAActiveDirectory) Hints() (bool, error) { return flag(o.node, "hints") }
 
 // MaxPwdResetAttempt returns max-pwd-reset-attempt. max-pwd-reset-attempt. Default: 3.
 func (o APMPolicyAgentAAAActiveDirectory) MaxPwdResetAttempt() (int64, error) {
 	return integer(o.node, "max-pwd-reset-attempt")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAAAActiveDirectory) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMPolicyAgentAAAActiveDirectory.TmPartition] with its state.
+func (o APMPolicyAgentAAAActiveDirectory) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentAAAActiveDirectory) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // PwdComplexityCheck returns pwd-complexity-check. pwd-complexity-check. Default: false.
@@ -3228,8 +5650,8 @@ func (o APMPolicyAgentAAAActiveDirectory) PwdExpiryWarnDays() (int64, error) {
 }
 
 // QueryAttrname returns query-attrname. query-attrname.
-func (o APMPolicyAgentAAAActiveDirectory) QueryAttrname() (string, error) {
-	return text(o.node, "query-attrname")
+func (o APMPolicyAgentAAAActiveDirectory) QueryAttrname() ([]string, error) {
+	return list(o.node, "query-attrname", asWord[string])
 }
 
 // QueryFilter returns query-filter. query-filter.
@@ -3237,12 +5659,19 @@ func (o APMPolicyAgentAAAActiveDirectory) QueryFilter() (string, error) {
 	return text(o.node, "query-filter")
 }
 
-// Server returns server. server.
-func (o APMPolicyAgentAAAActiveDirectory) Server() (string, error) { return text(o.node, "server") }
+// ServerLink returns the link of [APMPolicyAgentAAAActiveDirectory.Server] with its state.
+func (o APMPolicyAgentAAAActiveDirectory) ServerLink() Link[APMAAAActiveDirectory] {
+	return linkOf[APMAAAActiveDirectory](o.node, "server")
+}
+
+// Server follows the link server. server.
+func (o APMPolicyAgentAAAActiveDirectory) Server() (APMAAAActiveDirectory, error) {
+	return o.ServerLink().Get()
+}
 
 // ShowExtendedError returns show-extended-error. show-extended-error. Default: false.
-func (o APMPolicyAgentAAAActiveDirectory) ShowExtendedError() (string, error) {
-	return text(o.node, "show-extended-error")
+func (o APMPolicyAgentAAAActiveDirectory) ShowExtendedError() (bool, error) {
+	return flag(o.node, "show-extended-error")
 }
 
 // TrustedDomains returns trusted-domains. trusted-domains.
@@ -3251,10 +5680,46 @@ func (o APMPolicyAgentAAAActiveDirectory) TrustedDomains() (string, error) {
 }
 
 // Type returns type. type. Default: last.
-func (o APMPolicyAgentAAAActiveDirectory) Type() (string, error) { return text(o.node, "type") }
+func (o APMPolicyAgentAAAActiveDirectory) Type() (APMPolicyAgentAAAActiveDirectoryType, error) {
+	return word[APMPolicyAgentAAAActiveDirectoryType](o.node, "type")
+}
 
 // Upn returns upn. upn. Default: false.
-func (o APMPolicyAgentAAAActiveDirectory) Upn() (string, error) { return text(o.node, "upn") }
+func (o APMPolicyAgentAAAActiveDirectory) Upn() (bool, error) { return flag(o.node, "upn") }
+
+// FetchPrimaryGroups returns fetch-primary-groups. fetch-primary-groups.
+func (o APMPolicyAgentAAAActiveDirectory) FetchPrimaryGroups() (bool, error) {
+	return flag(o.node, "fetch-primary-groups")
+}
+
+// GroupNamesSessVar returns group-names-sess-var. group-names-sess-var.
+func (o APMPolicyAgentAAAActiveDirectory) GroupNamesSessVar() (string, error) {
+	return text(o.node, "group-names-sess-var")
+}
+
+// GroupSidsSessVar returns group-sids-sess-var. group-sids-sess-var.
+func (o APMPolicyAgentAAAActiveDirectory) GroupSidsSessVar() (string, error) {
+	return text(o.node, "group-sids-sess-var")
+}
+
+// APMPolicyAgentAAAClientCertMode is a word of the method Mode of [APMPolicyAgentAAAClientCert]. A device of a later version
+// can give another word.
+type APMPolicyAgentAAAClientCertMode string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentAAAClientCertModeRequest APMPolicyAgentAAAClientCertMode = "request"
+	APMPolicyAgentAAAClientCertModeRequire APMPolicyAgentAAAClientCertMode = "require"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentAAAClientCertMode) Known() bool {
+	switch word {
+	case APMPolicyAgentAAAClientCertModeRequest, APMPolicyAgentAAAClientCertModeRequire:
+		return true
+	}
+	return false
+}
 
 // APMPolicyAgentAAAClientCert is an object of the kind apm/policy/agent/aaa-client-cert.
 //
@@ -3274,15 +5739,29 @@ func (o APMPolicyAgentAAAClientCert) Ref() Ref[APMPolicyAgentAAAClientCert] {
 	return Ref[APMPolicyAgentAAAClientCert]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentAAAClientCert) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMPolicyAgentAAAClientCert.AppService] with its state.
+func (o APMPolicyAgentAAAClientCert) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentAAAClientCert) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Mode returns mode. mode. Default: request.
-func (o APMPolicyAgentAAAClientCert) Mode() (string, error) { return text(o.node, "mode") }
+func (o APMPolicyAgentAAAClientCert) Mode() (APMPolicyAgentAAAClientCertMode, error) {
+	return word[APMPolicyAgentAAAClientCertMode](o.node, "mode")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAAAClientCert) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMPolicyAgentAAAClientCert.TmPartition] with its state.
+func (o APMPolicyAgentAAAClientCert) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentAAAClientCert) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // APMPolicyAgentAAACrldp is an object of the kind apm/policy/agent/aaa-crldp.
@@ -3303,20 +5782,39 @@ func (o APMPolicyAgentAAACrldp) Ref() Ref[APMPolicyAgentAAACrldp] {
 	return Ref[APMPolicyAgentAAACrldp]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentAAACrldp) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMPolicyAgentAAACrldp.AppService] with its state.
+func (o APMPolicyAgentAAACrldp) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAAACrldp) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentAAACrldp) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
-// Server returns server. server.
-func (o APMPolicyAgentAAACrldp) Server() (string, error) { return text(o.node, "server") }
+// TmPartitionLink returns the link of [APMPolicyAgentAAACrldp.TmPartition] with its state.
+func (o APMPolicyAgentAAACrldp) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentAAACrldp) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
+
+// ServerLink returns the link of [APMPolicyAgentAAACrldp.Server] with its state.
+func (o APMPolicyAgentAAACrldp) ServerLink() Link[APMAAACrldp] {
+	return linkOf[APMAAACrldp](o.node, "server")
+}
+
+// Server follows the link server. server.
+func (o APMPolicyAgentAAACrldp) Server() (APMAAACrldp, error) { return o.ServerLink().Get() }
 
 // APMPolicyAgentAAAF5MfaDeviceRegistration is an object of the kind apm/policy/agent/aaa-f5-mfa-device-registration.
 //
 // apm/policy/agent/aaa-f5-mfa-device-registration.
 //
-// Kind apm/policy/agent/aaa-f5-mfa-device-registration. Access: refer.
+// Kind apm/policy/agent/aaa-f5-mfa-device-registration. Access: read.
 type APMPolicyAgentAAAF5MfaDeviceRegistration struct{ node }
 
 // KindAPMPolicyAgentAAAF5MfaDeviceRegistration is the kind of [APMPolicyAgentAAAF5MfaDeviceRegistration], for a load.
@@ -3332,11 +5830,36 @@ func (o APMPolicyAgentAAAF5MfaDeviceRegistration) Ref() Ref[APMPolicyAgentAAAF5M
 	return Ref[APMPolicyAgentAAAF5MfaDeviceRegistration]{o.NativeKey()}
 }
 
+// AppServiceLink returns the link of [APMPolicyAgentAAAF5MfaDeviceRegistration.AppService] with its state.
+func (o APMPolicyAgentAAAF5MfaDeviceRegistration) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentAAAF5MfaDeviceRegistration) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// CustomizationGroupLink returns the link of [APMPolicyAgentAAAF5MfaDeviceRegistration.CustomizationGroup] with its state.
+func (o APMPolicyAgentAAAF5MfaDeviceRegistration) CustomizationGroupLink() Link[APMPolicyCustomizationGroup] {
+	return linkOf[APMPolicyCustomizationGroup](o.node, "customization-group")
+}
+
+// CustomizationGroup follows the link customization-group. customization-group.
+func (o APMPolicyAgentAAAF5MfaDeviceRegistration) CustomizationGroup() (APMPolicyCustomizationGroup, error) {
+	return o.CustomizationGroupLink().Get()
+}
+
+// F5MfaConfiguration returns f5-mfa-configuration. f5-mfa-configuration.
+func (o APMPolicyAgentAAAF5MfaDeviceRegistration) F5MfaConfiguration() (string, error) {
+	return text(o.node, "f5-mfa-configuration")
+}
+
 // APMPolicyAgentAAAF5MfaUserVerification is an object of the kind apm/policy/agent/aaa-f5-mfa-user-verification.
 //
 // apm/policy/agent/aaa-f5-mfa-user-verification.
 //
-// Kind apm/policy/agent/aaa-f5-mfa-user-verification. Access: refer.
+// Kind apm/policy/agent/aaa-f5-mfa-user-verification. Access: read.
 type APMPolicyAgentAAAF5MfaUserVerification struct{ node }
 
 // KindAPMPolicyAgentAAAF5MfaUserVerification is the kind of [APMPolicyAgentAAAF5MfaUserVerification], for a load.
@@ -3350,6 +5873,31 @@ func (APMPolicyAgentAAAF5MfaUserVerification) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMPolicyAgentAAAF5MfaUserVerification) Ref() Ref[APMPolicyAgentAAAF5MfaUserVerification] {
 	return Ref[APMPolicyAgentAAAF5MfaUserVerification]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMPolicyAgentAAAF5MfaUserVerification.AppService] with its state.
+func (o APMPolicyAgentAAAF5MfaUserVerification) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentAAAF5MfaUserVerification) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// CustomizationGroupLink returns the link of [APMPolicyAgentAAAF5MfaUserVerification.CustomizationGroup] with its state.
+func (o APMPolicyAgentAAAF5MfaUserVerification) CustomizationGroupLink() Link[APMPolicyCustomizationGroup] {
+	return linkOf[APMPolicyCustomizationGroup](o.node, "customization-group")
+}
+
+// CustomizationGroup follows the link customization-group. customization-group.
+func (o APMPolicyAgentAAAF5MfaUserVerification) CustomizationGroup() (APMPolicyCustomizationGroup, error) {
+	return o.CustomizationGroupLink().Get()
+}
+
+// F5MfaConfiguration returns f5-mfa-configuration. f5-mfa-configuration.
+func (o APMPolicyAgentAAAF5MfaUserVerification) F5MfaConfiguration() (string, error) {
+	return text(o.node, "f5-mfa-configuration")
 }
 
 // APMPolicyAgentAAAHTTP is an object of the kind apm/policy/agent/aaa-http.
@@ -3370,19 +5918,36 @@ func (o APMPolicyAgentAAAHTTP) Ref() Ref[APMPolicyAgentAAAHTTP] {
 	return Ref[APMPolicyAgentAAAHTTP]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentAAAHTTP) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMPolicyAgentAAAHTTP.AppService] with its state.
+func (o APMPolicyAgentAAAHTTP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentAAAHTTP) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // MaxLogonAttempt returns max-logon-attempt. max-logon-attempt. Default: 3.
 func (o APMPolicyAgentAAAHTTP) MaxLogonAttempt() (int64, error) {
 	return integer(o.node, "max-logon-attempt")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAAAHTTP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMPolicyAgentAAAHTTP.TmPartition] with its state.
+func (o APMPolicyAgentAAAHTTP) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
 
-// Server returns server. server.
-func (o APMPolicyAgentAAAHTTP) Server() (string, error) { return text(o.node, "server") }
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentAAAHTTP) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// ServerLink returns the link of [APMPolicyAgentAAAHTTP.Server] with its state.
+func (o APMPolicyAgentAAAHTTP) ServerLink() Link[APMAAAHTTP] {
+	return linkOf[APMAAAHTTP](o.node, "server")
+}
+
+// Server follows the link server. server.
+func (o APMPolicyAgentAAAHTTP) Server() (APMAAAHTTP, error) { return o.ServerLink().Get() }
 
 // APMPolicyAgentAAAIdentity is an object of the kind apm/policy/agent/aaa-identity.
 //
@@ -3402,11 +5967,107 @@ func (o APMPolicyAgentAAAIdentity) Ref() Ref[APMPolicyAgentAAAIdentity] {
 	return Ref[APMPolicyAgentAAAIdentity]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentAAAIdentity) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMPolicyAgentAAAIdentity.AppService] with its state.
+func (o APMPolicyAgentAAAIdentity) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAAAIdentity) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentAAAIdentity) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMPolicyAgentAAAIdentity.TmPartition] with its state.
+func (o APMPolicyAgentAAAIdentity) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentAAAIdentity) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
+
+// APMPolicyAgentAAALDAPGroupMemberScope is a word of the method GroupMemberScope of [APMPolicyAgentAAALDAP]. A device of a later version
+// can give another word.
+type APMPolicyAgentAAALDAPGroupMemberScope string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentAAALDAPGroupMemberScopeNone   APMPolicyAgentAAALDAPGroupMemberScope = "none"
+	APMPolicyAgentAAALDAPGroupMemberScopeDirect APMPolicyAgentAAALDAPGroupMemberScope = "direct"
+	APMPolicyAgentAAALDAPGroupMemberScopeAll    APMPolicyAgentAAALDAPGroupMemberScope = "all"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentAAALDAPGroupMemberScope) Known() bool {
+	switch word {
+	case APMPolicyAgentAAALDAPGroupMemberScopeNone, APMPolicyAgentAAALDAPGroupMemberScopeDirect, APMPolicyAgentAAALDAPGroupMemberScopeAll:
+		return true
+	}
+	return false
+}
+
+// APMPolicyAgentAAALDAPGroupMembershipScope is a word of the method GroupMembershipScope of [APMPolicyAgentAAALDAP]. A device of a later version
+// can give another word.
+type APMPolicyAgentAAALDAPGroupMembershipScope string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentAAALDAPGroupMembershipScopeNone   APMPolicyAgentAAALDAPGroupMembershipScope = "none"
+	APMPolicyAgentAAALDAPGroupMembershipScopeDirect APMPolicyAgentAAALDAPGroupMembershipScope = "direct"
+	APMPolicyAgentAAALDAPGroupMembershipScopeAll    APMPolicyAgentAAALDAPGroupMembershipScope = "all"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentAAALDAPGroupMembershipScope) Known() bool {
+	switch word {
+	case APMPolicyAgentAAALDAPGroupMembershipScopeNone, APMPolicyAgentAAALDAPGroupMembershipScopeDirect, APMPolicyAgentAAALDAPGroupMembershipScopeAll:
+		return true
+	}
+	return false
+}
+
+// APMPolicyAgentAAALDAPModifyType is a word of the method ModifyType of [APMPolicyAgentAAALDAP]. A device of a later version
+// can give another word.
+type APMPolicyAgentAAALDAPModifyType string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentAAALDAPModifyTypeAdd        APMPolicyAgentAAALDAPModifyType = "add"
+	APMPolicyAgentAAALDAPModifyTypeModify     APMPolicyAgentAAALDAPModifyType = "modify"
+	APMPolicyAgentAAALDAPModifyTypeDelete     APMPolicyAgentAAALDAPModifyType = "delete"
+	APMPolicyAgentAAALDAPModifyTypeModifyLast APMPolicyAgentAAALDAPModifyType = "modify-last"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentAAALDAPModifyType) Known() bool {
+	switch word {
+	case APMPolicyAgentAAALDAPModifyTypeAdd, APMPolicyAgentAAALDAPModifyTypeModify, APMPolicyAgentAAALDAPModifyTypeDelete, APMPolicyAgentAAALDAPModifyTypeModifyLast:
+		return true
+	}
+	return false
+}
+
+// APMPolicyAgentAAALDAPType is a word of the method Type of [APMPolicyAgentAAALDAP]. A device of a later version
+// can give another word.
+type APMPolicyAgentAAALDAPType string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentAAALDAPTypeQuery  APMPolicyAgentAAALDAPType = "query"
+	APMPolicyAgentAAALDAPTypeAuth   APMPolicyAgentAAALDAPType = "auth"
+	APMPolicyAgentAAALDAPTypeModify APMPolicyAgentAAALDAPType = "modify"
+	APMPolicyAgentAAALDAPTypeLast   APMPolicyAgentAAALDAPType = "last"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentAAALDAPType) Known() bool {
+	switch word {
+	case APMPolicyAgentAAALDAPTypeQuery, APMPolicyAgentAAALDAPTypeAuth, APMPolicyAgentAAALDAPTypeModify, APMPolicyAgentAAALDAPTypeLast:
+		return true
+	}
+	return false
+}
 
 // APMPolicyAgentAAALDAP is an object of the kind apm/policy/agent/aaa-ldap.
 //
@@ -3426,23 +6087,32 @@ func (o APMPolicyAgentAAALDAP) Ref() Ref[APMPolicyAgentAAALDAP] {
 	return Ref[APMPolicyAgentAAALDAP]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentAAALDAP) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMPolicyAgentAAALDAP.AppService] with its state.
+func (o APMPolicyAgentAAALDAP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentAAALDAP) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // AttrName returns attr-name. attr-name.
-func (o APMPolicyAgentAAALDAP) AttrName() (string, error) { return text(o.node, "attr-name") }
+func (o APMPolicyAgentAAALDAP) AttrName() ([]string, error) {
+	return list(o.node, "attr-name", asWord[string])
+}
 
 // Filter returns filter. filter.
 func (o APMPolicyAgentAAALDAP) Filter() (string, error) { return text(o.node, "filter") }
 
 // GroupMemberScope returns group-member-scope. group-member-scope. Default: none.
-func (o APMPolicyAgentAAALDAP) GroupMemberScope() (string, error) {
-	return text(o.node, "group-member-scope")
+func (o APMPolicyAgentAAALDAP) GroupMemberScope() (APMPolicyAgentAAALDAPGroupMemberScope, error) {
+	return word[APMPolicyAgentAAALDAPGroupMemberScope](o.node, "group-member-scope")
 }
 
 // GroupMembershipScope returns group-membership-scope. group-membership-scope. Default: none.
-func (o APMPolicyAgentAAALDAP) GroupMembershipScope() (string, error) {
-	return text(o.node, "group-membership-scope")
+func (o APMPolicyAgentAAALDAP) GroupMembershipScope() (APMPolicyAgentAAALDAPGroupMembershipScope, error) {
+	return word[APMPolicyAgentAAALDAPGroupMembershipScope](o.node, "group-membership-scope")
 }
 
 // MaxLogonAttempt returns max-logon-attempt. max-logon-attempt. Default: 3.
@@ -3456,10 +6126,17 @@ func (o APMPolicyAgentAAALDAP) MaxPwdResetAttempt() (int64, error) {
 }
 
 // ModifyType returns modify-type. modify-type. Default: add.
-func (o APMPolicyAgentAAALDAP) ModifyType() (string, error) { return text(o.node, "modify-type") }
+func (o APMPolicyAgentAAALDAP) ModifyType() (APMPolicyAgentAAALDAPModifyType, error) {
+	return word[APMPolicyAgentAAALDAPModifyType](o.node, "modify-type")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAAALDAP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMPolicyAgentAAALDAP.TmPartition] with its state.
+func (o APMPolicyAgentAAALDAP) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentAAALDAP) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // PwdComplexityCheck returns pwd-complexity-check. pwd-complexity-check. Default: false.
 func (o APMPolicyAgentAAALDAP) PwdComplexityCheck() (string, error) {
@@ -3469,16 +6146,23 @@ func (o APMPolicyAgentAAALDAP) PwdComplexityCheck() (string, error) {
 // SearchDn returns search-dn. search-dn.
 func (o APMPolicyAgentAAALDAP) SearchDn() (string, error) { return text(o.node, "search-dn") }
 
-// Server returns server. server.
-func (o APMPolicyAgentAAALDAP) Server() (string, error) { return text(o.node, "server") }
+// ServerLink returns the link of [APMPolicyAgentAAALDAP.Server] with its state.
+func (o APMPolicyAgentAAALDAP) ServerLink() Link[APMAAALDAP] {
+	return linkOf[APMAAALDAP](o.node, "server")
+}
+
+// Server follows the link server. server.
+func (o APMPolicyAgentAAALDAP) Server() (APMAAALDAP, error) { return o.ServerLink().Get() }
 
 // ShowExtendedError returns show-extended-error. show-extended-error. Default: false.
-func (o APMPolicyAgentAAALDAP) ShowExtendedError() (string, error) {
-	return text(o.node, "show-extended-error")
+func (o APMPolicyAgentAAALDAP) ShowExtendedError() (bool, error) {
+	return flag(o.node, "show-extended-error")
 }
 
 // Type returns type. type. Default: last.
-func (o APMPolicyAgentAAALDAP) Type() (string, error) { return text(o.node, "type") }
+func (o APMPolicyAgentAAALDAP) Type() (APMPolicyAgentAAALDAPType, error) {
+	return word[APMPolicyAgentAAALDAPType](o.node, "type")
+}
 
 // UserDn returns user-dn. user-dn.
 func (o APMPolicyAgentAAALDAP) UserDn() (string, error) { return text(o.node, "user-dn") }
@@ -3501,12 +6185,24 @@ func (o APMPolicyAgentAAALocaldb) Ref() Ref[APMPolicyAgentAAALocaldb] {
 	return Ref[APMPolicyAgentAAALocaldb]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentAAALocaldb) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMPolicyAgentAAALocaldb.AppService] with its state.
+func (o APMPolicyAgentAAALocaldb) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// LocaldbInstance returns localdb-instance. localdb-instance.
-func (o APMPolicyAgentAAALocaldb) LocaldbInstance() (string, error) {
-	return text(o.node, "localdb-instance")
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentAAALocaldb) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// LocaldbInstanceLink returns the link of [APMPolicyAgentAAALocaldb.LocaldbInstance] with its state.
+func (o APMPolicyAgentAAALocaldb) LocaldbInstanceLink() Link[APMAAALocaldb] {
+	return linkOf[APMAAALocaldb](o.node, "localdb-instance")
+}
+
+// LocaldbInstance follows the link localdb-instance. localdb-instance.
+func (o APMPolicyAgentAAALocaldb) LocaldbInstance() (APMAAALocaldb, error) {
+	return o.LocaldbInstanceLink().Get()
 }
 
 // MaxLogonAttempt returns max-logon-attempt. max-logon-attempt. Default: 3.
@@ -3514,8 +6210,15 @@ func (o APMPolicyAgentAAALocaldb) MaxLogonAttempt() (int64, error) {
 	return integer(o.node, "max-logon-attempt")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAAALocaldb) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMPolicyAgentAAALocaldb.TmPartition] with its state.
+func (o APMPolicyAgentAAALocaldb) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentAAALocaldb) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // APMPolicyAgentAAAMadm is an object of the kind apm/policy/agent/aaa-madm.
 //
@@ -3535,11 +6238,23 @@ func (o APMPolicyAgentAAAMadm) Ref() Ref[APMPolicyAgentAAAMadm] {
 	return Ref[APMPolicyAgentAAAMadm]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentAAAMadm) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMPolicyAgentAAAMadm.AppService] with its state.
+func (o APMPolicyAgentAAAMadm) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAAAMadm) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentAAAMadm) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMPolicyAgentAAAMadm.TmPartition] with its state.
+func (o APMPolicyAgentAAAMadm) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentAAAMadm) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Server returns server. server.
 func (o APMPolicyAgentAAAMadm) Server() (string, error) { return text(o.node, "server") }
@@ -3564,9 +6279,14 @@ func (o APMPolicyAgentAAAManagedEndpointNotification) Ref() Ref[APMPolicyAgentAA
 	return Ref[APMPolicyAgentAAAManagedEndpointNotification]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentAAAManagedEndpointNotification) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMPolicyAgentAAAManagedEndpointNotification.AppService] with its state.
+func (o APMPolicyAgentAAAManagedEndpointNotification) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentAAAManagedEndpointNotification) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // Message returns message. message.
@@ -3579,9 +6299,14 @@ func (o APMPolicyAgentAAAManagedEndpointNotification) MessageTitle() (string, er
 	return text(o.node, "message-title")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAAAManagedEndpointNotification) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMPolicyAgentAAAManagedEndpointNotification.TmPartition] with its state.
+func (o APMPolicyAgentAAAManagedEndpointNotification) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentAAAManagedEndpointNotification) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // Server returns server. server.
@@ -3609,9 +6334,14 @@ func (o APMPolicyAgentAAAManagedEndpointQuery) Ref() Ref[APMPolicyAgentAAAManage
 	return Ref[APMPolicyAgentAAAManagedEndpointQuery]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentAAAManagedEndpointQuery) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMPolicyAgentAAAManagedEndpointQuery.AppService] with its state.
+func (o APMPolicyAgentAAAManagedEndpointQuery) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentAAAManagedEndpointQuery) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // AppsInfo returns apps-info. apps-info. Default: false.
@@ -3629,9 +6359,14 @@ func (o APMPolicyAgentAAAManagedEndpointQuery) NetworkInfo() (string, error) {
 	return text(o.node, "network-info")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAAAManagedEndpointQuery) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMPolicyAgentAAAManagedEndpointQuery.TmPartition] with its state.
+func (o APMPolicyAgentAAAManagedEndpointQuery) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentAAAManagedEndpointQuery) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // SecurityInfo returns security-info. security-info. Default: false.
@@ -3669,19 +6404,48 @@ func (o APMPolicyAgentAAAManagedEndpointStatus) Ref() Ref[APMPolicyAgentAAAManag
 	return Ref[APMPolicyAgentAAAManagedEndpointStatus]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentAAAManagedEndpointStatus) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMPolicyAgentAAAManagedEndpointStatus.AppService] with its state.
+func (o APMPolicyAgentAAAManagedEndpointStatus) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAAAManagedEndpointStatus) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentAAAManagedEndpointStatus) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMPolicyAgentAAAManagedEndpointStatus.TmPartition] with its state.
+func (o APMPolicyAgentAAAManagedEndpointStatus) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentAAAManagedEndpointStatus) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // Server returns server. server.
 func (o APMPolicyAgentAAAManagedEndpointStatus) Server() (string, error) {
 	return text(o.node, "server")
+}
+
+// APMPolicyAgentAAAOauthType is a word of the method Type of [APMPolicyAgentAAAOauth]. A device of a later version
+// can give another word.
+type APMPolicyAgentAAAOauthType string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentAAAOauthTypeClient APMPolicyAgentAAAOauthType = "client"
+	APMPolicyAgentAAAOauthTypeScope  APMPolicyAgentAAAOauthType = "scope"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentAAAOauthType) Known() bool {
+	switch word {
+	case APMPolicyAgentAAAOauthTypeClient, APMPolicyAgentAAAOauthTypeScope:
+		return true
+	}
+	return false
 }
 
 // APMPolicyAgentAAAOauth is an object of the kind apm/policy/agent/aaa-oauth.
@@ -3702,19 +6466,38 @@ func (o APMPolicyAgentAAAOauth) Ref() Ref[APMPolicyAgentAAAOauth] {
 	return Ref[APMPolicyAgentAAAOauth]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentAAAOauth) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMPolicyAgentAAAOauth.AppService] with its state.
+func (o APMPolicyAgentAAAOauth) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// AuthRedirectRequest returns auth-redirect-request. auth-redirect-request.
-func (o APMPolicyAgentAAAOauth) AuthRedirectRequest() (string, error) {
-	return text(o.node, "auth-redirect-request")
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentAAAOauth) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// AuthRedirectRequestLink returns the link of [APMPolicyAgentAAAOauth.AuthRedirectRequest] with its state.
+func (o APMPolicyAgentAAAOauth) AuthRedirectRequestLink() Link[APMAAAOauthRequest] {
+	return linkOf[APMAAAOauthRequest](o.node, "auth-redirect-request")
+}
+
+// AuthRedirectRequest follows the link auth-redirect-request. auth-redirect-request.
+func (o APMPolicyAgentAAAOauth) AuthRedirectRequest() (APMAAAOauthRequest, error) {
+	return o.AuthRedirectRequestLink().Get()
 }
 
 // GrantType returns grant-type. grant-type. Default: authorization-code.
 func (o APMPolicyAgentAAAOauth) GrantType() (string, error) { return text(o.node, "grant-type") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAAAOauth) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMPolicyAgentAAAOauth.TmPartition] with its state.
+func (o APMPolicyAgentAAAOauth) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentAAAOauth) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // RedirectionURI returns redirection-uri. redirection-uri. Default: https://%{session.server.network.name}/oauth/client/redirect.
 func (o APMPolicyAgentAAAOauth) RedirectionURI() (string, error) {
@@ -3724,23 +6507,107 @@ func (o APMPolicyAgentAAAOauth) RedirectionURI() (string, error) {
 // Scope returns scope. scope.
 func (o APMPolicyAgentAAAOauth) Scope() (string, error) { return text(o.node, "scope") }
 
-// Server returns server. server.
-func (o APMPolicyAgentAAAOauth) Server() (string, error) { return text(o.node, "server") }
-
-// TokenRefreshRequest returns token-refresh-request. token-refresh-request.
-func (o APMPolicyAgentAAAOauth) TokenRefreshRequest() (string, error) {
-	return text(o.node, "token-refresh-request")
+// ServerLink returns the link of [APMPolicyAgentAAAOauth.Server] with its state.
+func (o APMPolicyAgentAAAOauth) ServerLink() Link[APMAAAOauthServer] {
+	return linkOf[APMAAAOauthServer](o.node, "server")
 }
 
-// TokenRequest returns token-request. token-request.
-func (o APMPolicyAgentAAAOauth) TokenRequest() (string, error) { return text(o.node, "token-request") }
+// Server follows the link server. server.
+func (o APMPolicyAgentAAAOauth) Server() (APMAAAOauthServer, error) { return o.ServerLink().Get() }
+
+// TokenRefreshRequestLink returns the link of [APMPolicyAgentAAAOauth.TokenRefreshRequest] with its state.
+func (o APMPolicyAgentAAAOauth) TokenRefreshRequestLink() Link[APMAAAOauthRequest] {
+	return linkOf[APMAAAOauthRequest](o.node, "token-refresh-request")
+}
+
+// TokenRefreshRequest follows the link token-refresh-request. token-refresh-request.
+func (o APMPolicyAgentAAAOauth) TokenRefreshRequest() (APMAAAOauthRequest, error) {
+	return o.TokenRefreshRequestLink().Get()
+}
+
+// TokenRequestLink returns the link of [APMPolicyAgentAAAOauth.TokenRequest] with its state.
+func (o APMPolicyAgentAAAOauth) TokenRequestLink() Link[APMAAAOauthRequest] {
+	return linkOf[APMAAAOauthRequest](o.node, "token-request")
+}
+
+// TokenRequest follows the link token-request. token-request.
+func (o APMPolicyAgentAAAOauth) TokenRequest() (APMAAAOauthRequest, error) {
+	return o.TokenRequestLink().Get()
+}
 
 // Type returns type. type. Default: client.
-func (o APMPolicyAgentAAAOauth) Type() (string, error) { return text(o.node, "type") }
+func (o APMPolicyAgentAAAOauth) Type() (APMPolicyAgentAAAOauthType, error) {
+	return word[APMPolicyAgentAAAOauthType](o.node, "type")
+}
 
-// ValidationScopesRequest returns validation-scopes-request. validation-scopes-request.
-func (o APMPolicyAgentAAAOauth) ValidationScopesRequest() (string, error) {
-	return text(o.node, "validation-scopes-request")
+// ValidationScopesRequestLink returns the link of [APMPolicyAgentAAAOauth.ValidationScopesRequest] with its state.
+func (o APMPolicyAgentAAAOauth) ValidationScopesRequestLink() Link[APMAAAOauthRequest] {
+	return linkOf[APMAAAOauthRequest](o.node, "validation-scopes-request")
+}
+
+// ValidationScopesRequest follows the link validation-scopes-request. validation-scopes-request.
+func (o APMPolicyAgentAAAOauth) ValidationScopesRequest() (APMAAAOauthRequest, error) {
+	return o.ValidationScopesRequestLink().Get()
+}
+
+// Dynamicserver returns dynamicserver. dynamicserver.
+func (o APMPolicyAgentAAAOauth) Dynamicserver() (string, error) { return text(o.node, "dynamicserver") }
+
+// JWTProviderList returns jwt-provider-list. jwt-provider-list.
+func (o APMPolicyAgentAAAOauth) JWTProviderList() (string, error) {
+	return text(o.node, "jwt-provider-list")
+}
+
+// OpenidConnect returns openid-connect. openid-connect. Default: disabled.
+func (o APMPolicyAgentAAAOauth) OpenidConnect() (string, error) {
+	return text(o.node, "openid-connect")
+}
+
+// OpenidFlowType returns openid-flow-type. openid-flow-type. Default: code.
+func (o APMPolicyAgentAAAOauth) OpenidFlowType() (string, error) {
+	return text(o.node, "openid-flow-type")
+}
+
+// OpenidHybridResponseType returns openid-hybrid-response-type. openid-hybrid-response-type. Default: code-idtoken.
+func (o APMPolicyAgentAAAOauth) OpenidHybridResponseType() (string, error) {
+	return text(o.node, "openid-hybrid-response-type")
+}
+
+// OpenidUserinfoRequest returns openid-userinfo-request. openid-userinfo-request.
+func (o APMPolicyAgentAAAOauth) OpenidUserinfoRequest() (string, error) {
+	return text(o.node, "openid-userinfo-request")
+}
+
+// Response returns response. response.
+func (o APMPolicyAgentAAAOauth) Response() (string, error) { return text(o.node, "response") }
+
+// TokenValidationMode returns token-validation-mode. token-validation-mode. Default: external.
+func (o APMPolicyAgentAAAOauth) TokenValidationMode() (string, error) {
+	return text(o.node, "token-validation-mode")
+}
+
+// UsingDynamicServer returns using-dynamic-server. using-dynamic-server. Default: disabled.
+func (o APMPolicyAgentAAAOauth) UsingDynamicServer() (string, error) {
+	return text(o.node, "using-dynamic-server")
+}
+
+// APMPolicyAgentAAAOCSPCertificateType is a word of the method CertificateType of [APMPolicyAgentAAAOCSP]. A device of a later version
+// can give another word.
+type APMPolicyAgentAAAOCSPCertificateType string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentAAAOCSPCertificateTypeUser    APMPolicyAgentAAAOCSPCertificateType = "user"
+	APMPolicyAgentAAAOCSPCertificateTypeMachine APMPolicyAgentAAAOCSPCertificateType = "machine"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentAAAOCSPCertificateType) Known() bool {
+	switch word {
+	case APMPolicyAgentAAAOCSPCertificateTypeUser, APMPolicyAgentAAAOCSPCertificateTypeMachine:
+		return true
+	}
+	return false
 }
 
 // APMPolicyAgentAAAOCSP is an object of the kind apm/policy/agent/aaa-ocsp.
@@ -3761,19 +6628,38 @@ func (o APMPolicyAgentAAAOCSP) Ref() Ref[APMPolicyAgentAAAOCSP] {
 	return Ref[APMPolicyAgentAAAOCSP]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentAAAOCSP) AppService() (string, error) { return text(o.node, "app-service") }
-
-// CertificateType returns certificate-type. certificate-type. Default: user.
-func (o APMPolicyAgentAAAOCSP) CertificateType() (string, error) {
-	return text(o.node, "certificate-type")
+// AppServiceLink returns the link of [APMPolicyAgentAAAOCSP.AppService] with its state.
+func (o APMPolicyAgentAAAOCSP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
 }
 
-// OCSPResponder returns ocsp-responder. ocsp-responder.
-func (o APMPolicyAgentAAAOCSP) OCSPResponder() (string, error) { return text(o.node, "ocsp-responder") }
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentAAAOCSP) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAAAOCSP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// CertificateType returns certificate-type. certificate-type. Default: user.
+func (o APMPolicyAgentAAAOCSP) CertificateType() (APMPolicyAgentAAAOCSPCertificateType, error) {
+	return word[APMPolicyAgentAAAOCSPCertificateType](o.node, "certificate-type")
+}
+
+// OCSPResponderLink returns the link of [APMPolicyAgentAAAOCSP.OCSPResponder] with its state.
+func (o APMPolicyAgentAAAOCSP) OCSPResponderLink() Link[APMAAAOCSP] {
+	return linkOf[APMAAAOCSP](o.node, "ocsp-responder")
+}
+
+// OCSPResponder follows the link ocsp-responder. ocsp-responder.
+func (o APMPolicyAgentAAAOCSP) OCSPResponder() (APMAAAOCSP, error) {
+	return o.OCSPResponderLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMPolicyAgentAAAOCSP.TmPartition] with its state.
+func (o APMPolicyAgentAAAOCSP) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentAAAOCSP) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // APMPolicyAgentAAARadius is an object of the kind apm/policy/agent/aaa-radius.
 //
@@ -3793,23 +6679,47 @@ func (o APMPolicyAgentAAARadius) Ref() Ref[APMPolicyAgentAAARadius] {
 	return Ref[APMPolicyAgentAAARadius]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentAAARadius) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMPolicyAgentAAARadius.AppService] with its state.
+func (o APMPolicyAgentAAARadius) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentAAARadius) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // MaxLogonAttempt returns max-logon-attempt. max-logon-attempt. Default: 3.
 func (o APMPolicyAgentAAARadius) MaxLogonAttempt() (int64, error) {
 	return integer(o.node, "max-logon-attempt")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAAARadius) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMPolicyAgentAAARadius.TmPartition] with its state.
+func (o APMPolicyAgentAAARadius) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
 
-// Server returns server. server.
-func (o APMPolicyAgentAAARadius) Server() (string, error) { return text(o.node, "server") }
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentAAARadius) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
+
+// ServerLink returns the link of [APMPolicyAgentAAARadius.Server] with its state.
+func (o APMPolicyAgentAAARadius) ServerLink() Link[APMAAARadius] {
+	return linkOf[APMAAARadius](o.node, "server")
+}
+
+// Server follows the link server. server.
+func (o APMPolicyAgentAAARadius) Server() (APMAAARadius, error) { return o.ServerLink().Get() }
 
 // ShowExtendedError returns show-extended-error. show-extended-error. Default: false.
-func (o APMPolicyAgentAAARadius) ShowExtendedError() (string, error) {
-	return text(o.node, "show-extended-error")
+func (o APMPolicyAgentAAARadius) ShowExtendedError() (bool, error) {
+	return flag(o.node, "show-extended-error")
+}
+
+// UsernameSource returns username-source. username-source.
+func (o APMPolicyAgentAAARadius) UsernameSource() (string, error) {
+	return text(o.node, "username-source")
 }
 
 // APMPolicyAgentAAARSAAa is an object of the kind apm/policy/agent/aaa-rsa-aa.
@@ -3835,8 +6745,15 @@ func (o APMPolicyAgentAAARSAAa) AnswerComplexityCheck() (string, error) {
 	return text(o.node, "answer-complexity-check")
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentAAARSAAa) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMPolicyAgentAAARSAAa.AppService] with its state.
+func (o APMPolicyAgentAAARSAAa) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentAAARSAAa) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // DeviceAuthOption returns device-auth-option. device-auth-option. Default: nobind.
 func (o APMPolicyAgentAAARSAAa) DeviceAuthOption() (string, error) {
@@ -3901,8 +6818,15 @@ func (o APMPolicyAgentAAARSAAa) OutOfBandPhoneMinPhoneNum() (int64, error) {
 	return integer(o.node, "out-of-band-phone-min-phone-num")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAAARSAAa) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMPolicyAgentAAARSAAa.TmPartition] with its state.
+func (o APMPolicyAgentAAARSAAa) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentAAARSAAa) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // SecurityQuestion returns security-question. security-question. Default: true.
 func (o APMPolicyAgentAAARSAAa) SecurityQuestion() (string, error) {
@@ -3975,14 +6899,54 @@ func (o APMPolicyAgentAAASAML) Ref() Ref[APMPolicyAgentAAASAML] {
 	return Ref[APMPolicyAgentAAASAML]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentAAASAML) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMPolicyAgentAAASAML.AppService] with its state.
+func (o APMPolicyAgentAAASAML) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAAASAML) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentAAASAML) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
-// Server returns server. server.
-func (o APMPolicyAgentAAASAML) Server() (string, error) { return text(o.node, "server") }
+// TmPartitionLink returns the link of [APMPolicyAgentAAASAML.TmPartition] with its state.
+func (o APMPolicyAgentAAASAML) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentAAASAML) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// ServerLink returns the link of [APMPolicyAgentAAASAML.Server] with its state.
+func (o APMPolicyAgentAAASAML) ServerLink() Link[APMAAASAML] {
+	return linkOf[APMAAASAML](o.node, "server")
+}
+
+// Server follows the link server. server.
+func (o APMPolicyAgentAAASAML) Server() (APMAAASAML, error) { return o.ServerLink().Get() }
+
+// AttrConsumingServiceSessionVar returns attr-consuming-service-session-var. attr-consuming-service-session-var.
+func (o APMPolicyAgentAAASAML) AttrConsumingServiceSessionVar() (string, error) {
+	return text(o.node, "attr-consuming-service-session-var")
+}
+
+// AttributeConsumingServiceLink returns the link of [APMPolicyAgentAAASAML.AttributeConsumingService] with its state.
+func (o APMPolicyAgentAAASAML) AttributeConsumingServiceLink() Link[APMSAMLAttributeConsumingService] {
+	return linkOf[APMSAMLAttributeConsumingService](o.node, "attribute-consuming-service")
+}
+
+// AttributeConsumingService follows the link attribute-consuming-service. attribute-consuming-service.
+func (o APMPolicyAgentAAASAML) AttributeConsumingService() (APMSAMLAttributeConsumingService, error) {
+	return o.AttributeConsumingServiceLink().Get()
+}
+
+// ForceAuthn returns force-authn. force-authn. Default: use-aaa-server-setting.
+func (o APMPolicyAgentAAASAML) ForceAuthn() (string, error) { return text(o.node, "force-authn") }
+
+// ForceAuthnSessionVar returns force-authn-session-var. force-authn-session-var.
+func (o APMPolicyAgentAAASAML) ForceAuthnSessionVar() (string, error) {
+	return text(o.node, "force-authn-session-var")
+}
 
 // APMPolicyAgentAAASecurid is an object of the kind apm/policy/agent/aaa-securid.
 //
@@ -4002,23 +6966,47 @@ func (o APMPolicyAgentAAASecurid) Ref() Ref[APMPolicyAgentAAASecurid] {
 	return Ref[APMPolicyAgentAAASecurid]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentAAASecurid) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMPolicyAgentAAASecurid.AppService] with its state.
+func (o APMPolicyAgentAAASecurid) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentAAASecurid) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // MaxLogonAttempt returns max-logon-attempt. max-logon-attempt. Default: 3.
 func (o APMPolicyAgentAAASecurid) MaxLogonAttempt() (int64, error) {
 	return integer(o.node, "max-logon-attempt")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAAASecurid) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMPolicyAgentAAASecurid.TmPartition] with its state.
+func (o APMPolicyAgentAAASecurid) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
 
-// Server returns server. server.
-func (o APMPolicyAgentAAASecurid) Server() (string, error) { return text(o.node, "server") }
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentAAASecurid) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
+
+// ServerLink returns the link of [APMPolicyAgentAAASecurid.Server] with its state.
+func (o APMPolicyAgentAAASecurid) ServerLink() Link[APMAAASecurid] {
+	return linkOf[APMAAASecurid](o.node, "server")
+}
+
+// Server follows the link server. server.
+func (o APMPolicyAgentAAASecurid) Server() (APMAAASecurid, error) { return o.ServerLink().Get() }
 
 // ShowExtendedError returns show-extended-error. show-extended-error. Default: false.
-func (o APMPolicyAgentAAASecurid) ShowExtendedError() (string, error) {
-	return text(o.node, "show-extended-error")
+func (o APMPolicyAgentAAASecurid) ShowExtendedError() (bool, error) {
+	return flag(o.node, "show-extended-error")
+}
+
+// UsernameSource returns username-source. username-source.
+func (o APMPolicyAgentAAASecurid) UsernameSource() (string, error) {
+	return text(o.node, "username-source")
 }
 
 // APMPolicyAgentAcctRadius is an object of the kind apm/policy/agent/acct-radius.
@@ -4039,14 +7027,38 @@ func (o APMPolicyAgentAcctRadius) Ref() Ref[APMPolicyAgentAcctRadius] {
 	return Ref[APMPolicyAgentAcctRadius]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentAcctRadius) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMPolicyAgentAcctRadius.AppService] with its state.
+func (o APMPolicyAgentAcctRadius) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAcctRadius) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentAcctRadius) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
-// Server returns server. server.
-func (o APMPolicyAgentAcctRadius) Server() (string, error) { return text(o.node, "server") }
+// TmPartitionLink returns the link of [APMPolicyAgentAcctRadius.TmPartition] with its state.
+func (o APMPolicyAgentAcctRadius) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentAcctRadius) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
+
+// ServerLink returns the link of [APMPolicyAgentAcctRadius.Server] with its state.
+func (o APMPolicyAgentAcctRadius) ServerLink() Link[APMAAARadius] {
+	return linkOf[APMAAARadius](o.node, "server")
+}
+
+// Server follows the link server. server.
+func (o APMPolicyAgentAcctRadius) Server() (APMAAARadius, error) { return o.ServerLink().Get() }
+
+// UsernameSource returns username-source. username-source.
+func (o APMPolicyAgentAcctRadius) UsernameSource() (string, error) {
+	return text(o.node, "username-source")
+}
 
 // APMPolicyAgentAcctTacacsplus is an object of the kind apm/policy/agent/acct-tacacsplus.
 //
@@ -4066,24 +7078,39 @@ func (o APMPolicyAgentAcctTacacsplus) Ref() Ref[APMPolicyAgentAcctTacacsplus] {
 	return Ref[APMPolicyAgentAcctTacacsplus]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentAcctTacacsplus) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMPolicyAgentAcctTacacsplus.AppService] with its state.
+func (o APMPolicyAgentAcctTacacsplus) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAcctTacacsplus) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentAcctTacacsplus) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
-// Server returns server. server.
-func (o APMPolicyAgentAcctTacacsplus) Server() (string, error) { return text(o.node, "server") }
+// TmPartitionLink returns the link of [APMPolicyAgentAcctTacacsplus.TmPartition] with its state.
+func (o APMPolicyAgentAcctTacacsplus) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentAcctTacacsplus) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
+
+// ServerLink returns the link of [APMPolicyAgentAcctTacacsplus.Server] with its state.
+func (o APMPolicyAgentAcctTacacsplus) ServerLink() Link[APMAAATacacsplus] {
+	return linkOf[APMAAATacacsplus](o.node, "server")
+}
+
+// Server follows the link server. server.
+func (o APMPolicyAgentAcctTacacsplus) Server() (APMAAATacacsplus, error) { return o.ServerLink().Get() }
 
 // APMPolicyAgentAPIAuthentication is an object of the kind apm/policy/agent/api-authentication.
 //
 // apm/policy/agent/api-authentication.
 //
-// Kind apm/policy/agent/api-authentication. Access: refer.
+// Kind apm/policy/agent/api-authentication. Access: read.
 type APMPolicyAgentAPIAuthentication struct{ node }
 
 // KindAPMPolicyAgentAPIAuthentication is the kind of [APMPolicyAgentAPIAuthentication], for a load.
@@ -4097,11 +7124,21 @@ func (o APMPolicyAgentAPIAuthentication) Ref() Ref[APMPolicyAgentAPIAuthenticati
 	return Ref[APMPolicyAgentAPIAuthentication]{o.NativeKey()}
 }
 
+// AppServiceLink returns the link of [APMPolicyAgentAPIAuthentication.AppService] with its state.
+func (o APMPolicyAgentAPIAuthentication) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentAPIAuthentication) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
 // APMPolicyAgentAPIRateLimiting is an object of the kind apm/policy/agent/api-rate-limiting.
 //
 // apm/policy/agent/api-rate-limiting.
 //
-// Kind apm/policy/agent/api-rate-limiting. Access: refer.
+// Kind apm/policy/agent/api-rate-limiting. Access: read.
 type APMPolicyAgentAPIRateLimiting struct{ node }
 
 // KindAPMPolicyAgentAPIRateLimiting is the kind of [APMPolicyAgentAPIRateLimiting], for a load.
@@ -4115,11 +7152,39 @@ func (o APMPolicyAgentAPIRateLimiting) Ref() Ref[APMPolicyAgentAPIRateLimiting] 
 	return Ref[APMPolicyAgentAPIRateLimiting]{o.NativeKey()}
 }
 
+// AppServiceLink returns the link of [APMPolicyAgentAPIRateLimiting.AppService] with its state.
+func (o APMPolicyAgentAPIRateLimiting) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentAPIRateLimiting) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// EnableBlacklist returns enable-blacklist. enable-blacklist. Default: enabled.
+func (o APMPolicyAgentAPIRateLimiting) EnableBlacklist() (string, error) {
+	return text(o.node, "enable-blacklist")
+}
+
+// EnableWhitelist returns enable-whitelist. enable-whitelist. Default: disabled.
+func (o APMPolicyAgentAPIRateLimiting) EnableWhitelist() (string, error) {
+	return text(o.node, "enable-whitelist")
+}
+
+// RateLimitingConfigs returns rate-limiting-configs. rate-limiting-configs.
+func (o APMPolicyAgentAPIRateLimiting) RateLimitingConfigs() ([]string, error) {
+	return list(o.node, "rate-limiting-configs", asWord[string])
+}
+
+// Response returns response. response.
+func (o APMPolicyAgentAPIRateLimiting) Response() (string, error) { return text(o.node, "response") }
+
 // APMPolicyAgentAPIServerSelection is an object of the kind apm/policy/agent/api-server-selection.
 //
 // apm/policy/agent/api-server-selection.
 //
-// Kind apm/policy/agent/api-server-selection. Access: refer.
+// Kind apm/policy/agent/api-server-selection. Access: read.
 type APMPolicyAgentAPIServerSelection struct{ node }
 
 // KindAPMPolicyAgentAPIServerSelection is the kind of [APMPolicyAgentAPIServerSelection], for a load.
@@ -4131,6 +7196,26 @@ func (APMPolicyAgentAPIServerSelection) Kind() string { return KindAPMPolicyAgen
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMPolicyAgentAPIServerSelection) Ref() Ref[APMPolicyAgentAPIServerSelection] {
 	return Ref[APMPolicyAgentAPIServerSelection]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMPolicyAgentAPIServerSelection.AppService] with its state.
+func (o APMPolicyAgentAPIServerSelection) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentAPIServerSelection) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// ServerLink returns the link of [APMPolicyAgentAPIServerSelection.Server] with its state.
+func (o APMPolicyAgentAPIServerSelection) ServerLink() Link[APIProtectionServer] {
+	return linkOf[APIProtectionServer](o.node, "server")
+}
+
+// Server follows the link server. server.
+func (o APMPolicyAgentAPIServerSelection) Server() (APIProtectionServer, error) {
+	return o.ServerLink().Get()
 }
 
 // APMPolicyAgentApplicationFilterLookup is an object of the kind apm/policy/agent/application-filter-lookup.
@@ -4153,9 +7238,14 @@ func (o APMPolicyAgentApplicationFilterLookup) Ref() Ref[APMPolicyAgentApplicati
 	return Ref[APMPolicyAgentApplicationFilterLookup]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentApplicationFilterLookup) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMPolicyAgentApplicationFilterLookup.AppService] with its state.
+func (o APMPolicyAgentApplicationFilterLookup) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentApplicationFilterLookup) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // FilterName returns filter-name. filter-name.
@@ -4163,9 +7253,14 @@ func (o APMPolicyAgentApplicationFilterLookup) FilterName() (string, error) {
 	return text(o.node, "filter-name")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentApplicationFilterLookup) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMPolicyAgentApplicationFilterLookup.TmPartition] with its state.
+func (o APMPolicyAgentApplicationFilterLookup) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentApplicationFilterLookup) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // APMPolicyAgentApplicationLookup is an object of the kind apm/policy/agent/application-lookup.
@@ -4186,14 +7281,24 @@ func (o APMPolicyAgentApplicationLookup) Ref() Ref[APMPolicyAgentApplicationLook
 	return Ref[APMPolicyAgentApplicationLookup]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentApplicationLookup) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMPolicyAgentApplicationLookup.AppService] with its state.
+func (o APMPolicyAgentApplicationLookup) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentApplicationLookup) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentApplicationLookup) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMPolicyAgentApplicationLookup.TmPartition] with its state.
+func (o APMPolicyAgentApplicationLookup) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentApplicationLookup) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // APMPolicyAgentCategoryLookup is an object of the kind apm/policy/agent/category-lookup.
@@ -4214,9 +7319,14 @@ func (o APMPolicyAgentCategoryLookup) Ref() Ref[APMPolicyAgentCategoryLookup] {
 	return Ref[APMPolicyAgentCategoryLookup]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentCategoryLookup) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMPolicyAgentCategoryLookup.AppService] with its state.
+func (o APMPolicyAgentCategoryLookup) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentCategoryLookup) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // Input returns input. input. Default: sni.
@@ -4227,9 +7337,14 @@ func (o APMPolicyAgentCategoryLookup) LookupType() (string, error) {
 	return text(o.node, "lookup-type")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentCategoryLookup) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMPolicyAgentCategoryLookup.TmPartition] with its state.
+func (o APMPolicyAgentCategoryLookup) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentCategoryLookup) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // ResetOnFailure returns reset-on-failure. reset-on-failure. Default: enable.
@@ -4242,11 +7357,14 @@ func (o APMPolicyAgentCategoryLookup) SafeSearch() (string, error) {
 	return text(o.node, "safe-search")
 }
 
+// Type returns type. type. Default: standard.
+func (o APMPolicyAgentCategoryLookup) Type() (string, error) { return text(o.node, "type") }
+
 // APMPolicyAgentClientInformation is an object of the kind apm/policy/agent/client-information.
 //
 // apm/policy/agent/client-information.
 //
-// Kind apm/policy/agent/client-information. Access: refer.
+// Kind apm/policy/agent/client-information. Access: read.
 type APMPolicyAgentClientInformation struct{ node }
 
 // KindAPMPolicyAgentClientInformation is the kind of [APMPolicyAgentClientInformation], for a load.
@@ -4259,6 +7377,29 @@ func (APMPolicyAgentClientInformation) Kind() string { return KindAPMPolicyAgent
 func (o APMPolicyAgentClientInformation) Ref() Ref[APMPolicyAgentClientInformation] {
 	return Ref[APMPolicyAgentClientInformation]{o.NativeKey()}
 }
+
+// AllowUnsignedClientInfo returns allow-unsigned-client-info. allow-unsigned-client-info. Default: false.
+func (o APMPolicyAgentClientInformation) AllowUnsignedClientInfo() (string, error) {
+	return text(o.node, "allow-unsigned-client-info")
+}
+
+// AppServiceLink returns the link of [APMPolicyAgentClientInformation.AppService] with its state.
+func (o APMPolicyAgentClientInformation) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentClientInformation) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// CertificateFile returns certificate-file. certificate-file.
+func (o APMPolicyAgentClientInformation) CertificateFile() (string, error) {
+	return text(o.node, "certificate-file")
+}
+
+// Type returns type. type. Default: standard.
+func (o APMPolicyAgentClientInformation) Type() (string, error) { return text(o.node, "type") }
 
 // APMPolicyAgentDecisionBox is an object of the kind apm/policy/agent/decision-box.
 //
@@ -4278,16 +7419,35 @@ func (o APMPolicyAgentDecisionBox) Ref() Ref[APMPolicyAgentDecisionBox] {
 	return Ref[APMPolicyAgentDecisionBox]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentDecisionBox) AppService() (string, error) { return text(o.node, "app-service") }
-
-// CustomizationGroup returns customization-group. customization-group.
-func (o APMPolicyAgentDecisionBox) CustomizationGroup() (string, error) {
-	return text(o.node, "customization-group")
+// AppServiceLink returns the link of [APMPolicyAgentDecisionBox.AppService] with its state.
+func (o APMPolicyAgentDecisionBox) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentDecisionBox) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentDecisionBox) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// CustomizationGroupLink returns the link of [APMPolicyAgentDecisionBox.CustomizationGroup] with its state.
+func (o APMPolicyAgentDecisionBox) CustomizationGroupLink() Link[APMPolicyCustomizationGroup] {
+	return linkOf[APMPolicyCustomizationGroup](o.node, "customization-group")
+}
+
+// CustomizationGroup follows the link customization-group. customization-group.
+func (o APMPolicyAgentDecisionBox) CustomizationGroup() (APMPolicyCustomizationGroup, error) {
+	return o.CustomizationGroupLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMPolicyAgentDecisionBox.TmPartition] with its state.
+func (o APMPolicyAgentDecisionBox) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentDecisionBox) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // Type returns type. type. Default: decision-box.
 func (o APMPolicyAgentDecisionBox) Type() (string, error) { return text(o.node, "type") }
@@ -4310,11 +7470,25 @@ func (o APMPolicyAgentDynamicACL) Ref() Ref[APMPolicyAgentDynamicACL] {
 	return Ref[APMPolicyAgentDynamicACL]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentDynamicACL) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMPolicyAgentDynamicACL.AppService] with its state.
+func (o APMPolicyAgentDynamicACL) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentDynamicACL) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentDynamicACL) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMPolicyAgentDynamicACL.TmPartition] with its state.
+func (o APMPolicyAgentDynamicACL) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentDynamicACL) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // APMPolicyAgentEmail is an object of the kind apm/policy/agent/email.
 //
@@ -4334,8 +7508,15 @@ func (o APMPolicyAgentEmail) Ref() Ref[APMPolicyAgentEmail] {
 	return Ref[APMPolicyAgentEmail]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentEmail) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMPolicyAgentEmail.AppService] with its state.
+func (o APMPolicyAgentEmail) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentEmail) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // EmailBody returns email-body. email-body.
 func (o APMPolicyAgentEmail) EmailBody() (string, error) { return text(o.node, "email-body") }
@@ -4352,8 +7533,13 @@ func (o APMPolicyAgentEmail) EmailRcpt() (string, error) { return text(o.node, "
 // EmailSubject returns email-subject. email-subject.
 func (o APMPolicyAgentEmail) EmailSubject() (string, error) { return text(o.node, "email-subject") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentEmail) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMPolicyAgentEmail.TmPartition] with its state.
+func (o APMPolicyAgentEmail) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentEmail) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // SMTPConfigName returns smtp-config-name. smtp-config-name.
 func (o APMPolicyAgentEmail) SMTPConfigName() (string, error) {
@@ -4364,7 +7550,7 @@ func (o APMPolicyAgentEmail) SMTPConfigName() (string, error) {
 //
 // apm/policy/agent/ending-abort.
 //
-// Kind apm/policy/agent/ending-abort. Access: refer.
+// Kind apm/policy/agent/ending-abort. Access: read.
 type APMPolicyAgentEndingAbort struct{ node }
 
 // KindAPMPolicyAgentEndingAbort is the kind of [APMPolicyAgentEndingAbort], for a load.
@@ -4376,6 +7562,16 @@ func (APMPolicyAgentEndingAbort) Kind() string { return KindAPMPolicyAgentEnding
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMPolicyAgentEndingAbort) Ref() Ref[APMPolicyAgentEndingAbort] {
 	return Ref[APMPolicyAgentEndingAbort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMPolicyAgentEndingAbort.AppService] with its state.
+func (o APMPolicyAgentEndingAbort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentEndingAbort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // APMPolicyAgentEndingAllow is an object of the kind apm/policy/agent/ending-allow.
@@ -4396,11 +7592,25 @@ func (o APMPolicyAgentEndingAllow) Ref() Ref[APMPolicyAgentEndingAllow] {
 	return Ref[APMPolicyAgentEndingAllow]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentEndingAllow) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMPolicyAgentEndingAllow.AppService] with its state.
+func (o APMPolicyAgentEndingAllow) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentEndingAllow) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentEndingAllow) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMPolicyAgentEndingAllow.TmPartition] with its state.
+func (o APMPolicyAgentEndingAllow) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentEndingAllow) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // APMPolicyAgentEndingDeny is an object of the kind apm/policy/agent/ending-deny.
 //
@@ -4420,8 +7630,15 @@ func (o APMPolicyAgentEndingDeny) Ref() Ref[APMPolicyAgentEndingDeny] {
 	return Ref[APMPolicyAgentEndingDeny]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentEndingDeny) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMPolicyAgentEndingDeny.AppService] with its state.
+func (o APMPolicyAgentEndingDeny) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentEndingDeny) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // CustomizationGroupLink returns the link of [APMPolicyAgentEndingDeny.CustomizationGroup] with its state.
 func (o APMPolicyAgentEndingDeny) CustomizationGroupLink() Link[APMPolicyCustomizationGroup] {
@@ -4433,8 +7650,15 @@ func (o APMPolicyAgentEndingDeny) CustomizationGroup() (APMPolicyCustomizationGr
 	return o.CustomizationGroupLink().Get()
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentEndingDeny) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMPolicyAgentEndingDeny.TmPartition] with its state.
+func (o APMPolicyAgentEndingDeny) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentEndingDeny) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // APMPolicyAgentEndingRedirect is an object of the kind apm/policy/agent/ending-redirect.
 //
@@ -4454,19 +7678,29 @@ func (o APMPolicyAgentEndingRedirect) Ref() Ref[APMPolicyAgentEndingRedirect] {
 	return Ref[APMPolicyAgentEndingRedirect]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentEndingRedirect) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMPolicyAgentEndingRedirect.AppService] with its state.
+func (o APMPolicyAgentEndingRedirect) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentEndingRedirect) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // CloseSession returns close-session. close-session. Default: true.
-func (o APMPolicyAgentEndingRedirect) CloseSession() (string, error) {
-	return text(o.node, "close-session")
+func (o APMPolicyAgentEndingRedirect) CloseSession() (bool, error) {
+	return flag(o.node, "close-session")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentEndingRedirect) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMPolicyAgentEndingRedirect.TmPartition] with its state.
+func (o APMPolicyAgentEndingRedirect) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentEndingRedirect) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // URL returns url. url.
@@ -4490,12 +7724,46 @@ func (o APMPolicyAgentEndingReject) Ref() Ref[APMPolicyAgentEndingReject] {
 	return Ref[APMPolicyAgentEndingReject]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentEndingReject) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMPolicyAgentEndingReject.AppService] with its state.
+func (o APMPolicyAgentEndingReject) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentEndingReject) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentEndingReject) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMPolicyAgentEndingReject.TmPartition] with its state.
+func (o APMPolicyAgentEndingReject) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentEndingReject) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
+
+// Response returns response. response.
+func (o APMPolicyAgentEndingReject) Response() (string, error) { return text(o.node, "response") }
+
+// APMPolicyAgentEndpointCheckMachineCertStoreLocation is a word of the method StoreLocation of [APMPolicyAgentEndpointCheckMachineCert]. A device of a later version
+// can give another word.
+type APMPolicyAgentEndpointCheckMachineCertStoreLocation string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentEndpointCheckMachineCertStoreLocationMachine APMPolicyAgentEndpointCheckMachineCertStoreLocation = "machine"
+	APMPolicyAgentEndpointCheckMachineCertStoreLocationUser    APMPolicyAgentEndpointCheckMachineCertStoreLocation = "user"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentEndpointCheckMachineCertStoreLocation) Known() bool {
+	switch word {
+	case APMPolicyAgentEndpointCheckMachineCertStoreLocationMachine, APMPolicyAgentEndpointCheckMachineCertStoreLocationUser:
+		return true
+	}
+	return false
 }
 
 // APMPolicyAgentEndpointCheckMachineCert is an object of the kind apm/policy/agent/endpoint-check-machine-cert.
@@ -4519,18 +7787,28 @@ func (o APMPolicyAgentEndpointCheckMachineCert) Ref() Ref[APMPolicyAgentEndpoint
 }
 
 // AllowElevation returns allow-elevation. allow-elevation. Default: true.
-func (o APMPolicyAgentEndpointCheckMachineCert) AllowElevation() (string, error) {
-	return text(o.node, "allow-elevation")
+func (o APMPolicyAgentEndpointCheckMachineCert) AllowElevation() (bool, error) {
+	return flag(o.node, "allow-elevation")
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentEndpointCheckMachineCert) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMPolicyAgentEndpointCheckMachineCert.AppService] with its state.
+func (o APMPolicyAgentEndpointCheckMachineCert) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
 }
 
-// CAProfileName returns ca-profile-name. ca-profile-name.
-func (o APMPolicyAgentEndpointCheckMachineCert) CAProfileName() (string, error) {
-	return text(o.node, "ca-profile-name")
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentEndpointCheckMachineCert) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// CAProfileNameLink returns the link of [APMPolicyAgentEndpointCheckMachineCert.CAProfileName] with its state.
+func (o APMPolicyAgentEndpointCheckMachineCert) CAProfileNameLink() Link[LTMProfileCertificateAuthority] {
+	return linkOf[LTMProfileCertificateAuthority](o.node, "ca-profile-name")
+}
+
+// CAProfileName follows the link ca-profile-name. ca-profile-name.
+func (o APMPolicyAgentEndpointCheckMachineCert) CAProfileName() (LTMProfileCertificateAuthority, error) {
+	return o.CAProfileNameLink().Get()
 }
 
 // Issuer returns issuer. issuer.
@@ -4538,19 +7816,29 @@ func (o APMPolicyAgentEndpointCheckMachineCert) Issuer() (string, error) {
 	return text(o.node, "issuer")
 }
 
-// OCSPResponderName returns ocsp-responder-name. ocsp-responder-name.
-func (o APMPolicyAgentEndpointCheckMachineCert) OCSPResponderName() (string, error) {
-	return text(o.node, "ocsp-responder-name")
+// OCSPResponderNameLink returns the link of [APMPolicyAgentEndpointCheckMachineCert.OCSPResponderName] with its state.
+func (o APMPolicyAgentEndpointCheckMachineCert) OCSPResponderNameLink() Link[LTMAuthOCSPResponder] {
+	return linkOf[LTMAuthOCSPResponder](o.node, "ocsp-responder-name")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentEndpointCheckMachineCert) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// OCSPResponderName follows the link ocsp-responder-name. ocsp-responder-name.
+func (o APMPolicyAgentEndpointCheckMachineCert) OCSPResponderName() (LTMAuthOCSPResponder, error) {
+	return o.OCSPResponderNameLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMPolicyAgentEndpointCheckMachineCert.TmPartition] with its state.
+func (o APMPolicyAgentEndpointCheckMachineCert) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentEndpointCheckMachineCert) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // SaveCert returns save-cert. save-cert. Default: false.
-func (o APMPolicyAgentEndpointCheckMachineCert) SaveCert() (string, error) {
-	return text(o.node, "save-cert")
+func (o APMPolicyAgentEndpointCheckMachineCert) SaveCert() (bool, error) {
+	return flag(o.node, "save-cert")
 }
 
 // SerialNumber returns serial-number. serial-number.
@@ -4559,8 +7847,8 @@ func (o APMPolicyAgentEndpointCheckMachineCert) SerialNumber() (string, error) {
 }
 
 // StoreLocation returns store-location. store-location. Default: machine.
-func (o APMPolicyAgentEndpointCheckMachineCert) StoreLocation() (string, error) {
-	return text(o.node, "store-location")
+func (o APMPolicyAgentEndpointCheckMachineCert) StoreLocation() (APMPolicyAgentEndpointCheckMachineCertStoreLocation, error) {
+	return word[APMPolicyAgentEndpointCheckMachineCertStoreLocation](o.node, "store-location")
 }
 
 // StoreName returns store-name. store-name.
@@ -4576,6 +7864,50 @@ func (o APMPolicyAgentEndpointCheckMachineCert) SubjectAltName() (string, error)
 // SubjectMatchFqdn returns subject-match-fqdn. subject-match-fqdn. Default: false.
 func (o APMPolicyAgentEndpointCheckMachineCert) SubjectMatchFqdn() (string, error) {
 	return text(o.node, "subject-match-fqdn")
+}
+
+// APMPolicyAgentEndpointCheckSoftwareCheckListType is a word of the method CheckListType of [APMPolicyAgentEndpointCheckSoftware]. A device of a later version
+// can give another word.
+type APMPolicyAgentEndpointCheckSoftwareCheckListType string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentEndpointCheckSoftwareCheckListTypeRequired APMPolicyAgentEndpointCheckSoftwareCheckListType = "required"
+	APMPolicyAgentEndpointCheckSoftwareCheckListTypeAllow    APMPolicyAgentEndpointCheckSoftwareCheckListType = "allow"
+	APMPolicyAgentEndpointCheckSoftwareCheckListTypeDeny     APMPolicyAgentEndpointCheckSoftwareCheckListType = "deny"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentEndpointCheckSoftwareCheckListType) Known() bool {
+	switch word {
+	case APMPolicyAgentEndpointCheckSoftwareCheckListTypeRequired, APMPolicyAgentEndpointCheckSoftwareCheckListTypeAllow, APMPolicyAgentEndpointCheckSoftwareCheckListTypeDeny:
+		return true
+	}
+	return false
+}
+
+// APMPolicyAgentEndpointCheckSoftwareType is a word of the method Type of [APMPolicyAgentEndpointCheckSoftware]. A device of a later version
+// can give another word.
+type APMPolicyAgentEndpointCheckSoftwareType string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentEndpointCheckSoftwareTypeAntivirus          APMPolicyAgentEndpointCheckSoftwareType = "antivirus"
+	APMPolicyAgentEndpointCheckSoftwareTypeFirewall           APMPolicyAgentEndpointCheckSoftwareType = "firewall"
+	APMPolicyAgentEndpointCheckSoftwareTypePatchManagement    APMPolicyAgentEndpointCheckSoftwareType = "patch-management"
+	APMPolicyAgentEndpointCheckSoftwareTypeAntispyware        APMPolicyAgentEndpointCheckSoftwareType = "antispyware"
+	APMPolicyAgentEndpointCheckSoftwareTypePeerToPeer         APMPolicyAgentEndpointCheckSoftwareType = "peer-to-peer"
+	APMPolicyAgentEndpointCheckSoftwareTypeHardDiskEncryption APMPolicyAgentEndpointCheckSoftwareType = "hard-disk-encryption"
+	APMPolicyAgentEndpointCheckSoftwareTypeHealthAgent        APMPolicyAgentEndpointCheckSoftwareType = "health-agent"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentEndpointCheckSoftwareType) Known() bool {
+	switch word {
+	case APMPolicyAgentEndpointCheckSoftwareTypeAntivirus, APMPolicyAgentEndpointCheckSoftwareTypeFirewall, APMPolicyAgentEndpointCheckSoftwareTypePatchManagement, APMPolicyAgentEndpointCheckSoftwareTypeAntispyware, APMPolicyAgentEndpointCheckSoftwareTypePeerToPeer, APMPolicyAgentEndpointCheckSoftwareTypeHardDiskEncryption, APMPolicyAgentEndpointCheckSoftwareTypeHealthAgent:
+		return true
+	}
+	return false
 }
 
 // APMPolicyAgentEndpointCheckSoftware is an object of the kind apm/policy/agent/endpoint-check-software.
@@ -4598,33 +7930,43 @@ func (o APMPolicyAgentEndpointCheckSoftware) Ref() Ref[APMPolicyAgentEndpointChe
 	return Ref[APMPolicyAgentEndpointCheckSoftware]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentEndpointCheckSoftware) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMPolicyAgentEndpointCheckSoftware.AppService] with its state.
+func (o APMPolicyAgentEndpointCheckSoftware) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentEndpointCheckSoftware) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // CheckListType returns check-list-type. check-list-type. Default: required.
-func (o APMPolicyAgentEndpointCheckSoftware) CheckListType() (string, error) {
-	return text(o.node, "check-list-type")
+func (o APMPolicyAgentEndpointCheckSoftware) CheckListType() (APMPolicyAgentEndpointCheckSoftwareCheckListType, error) {
+	return word[APMPolicyAgentEndpointCheckSoftwareCheckListType](o.node, "check-list-type")
 }
 
 // Collect returns collect. collect. Default: true.
-func (o APMPolicyAgentEndpointCheckSoftware) Collect() (string, error) {
-	return text(o.node, "collect")
-}
+func (o APMPolicyAgentEndpointCheckSoftware) Collect() (bool, error) { return flag(o.node, "collect") }
 
 // ContinuousCheck returns continuous-check. continuous-check. Default: false.
-func (o APMPolicyAgentEndpointCheckSoftware) ContinuousCheck() (string, error) {
-	return text(o.node, "continuous-check")
+func (o APMPolicyAgentEndpointCheckSoftware) ContinuousCheck() (bool, error) {
+	return flag(o.node, "continuous-check")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentEndpointCheckSoftware) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMPolicyAgentEndpointCheckSoftware.TmPartition] with its state.
+func (o APMPolicyAgentEndpointCheckSoftware) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentEndpointCheckSoftware) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // Type returns type. type. Default: antivirus.
-func (o APMPolicyAgentEndpointCheckSoftware) Type() (string, error) { return text(o.node, "type") }
+func (o APMPolicyAgentEndpointCheckSoftware) Type() (APMPolicyAgentEndpointCheckSoftwareType, error) {
+	return word[APMPolicyAgentEndpointCheckSoftwareType](o.node, "type")
+}
 
 // Items returns items. items.
 func (o APMPolicyAgentEndpointCheckSoftware) Items() (string, error) { return text(o.node, "items") }
@@ -4669,22 +8011,34 @@ func (o APMPolicyAgentEndpointLinuxCheckFile) Ref() Ref[APMPolicyAgentEndpointLi
 	return Ref[APMPolicyAgentEndpointLinuxCheckFile]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentEndpointLinuxCheckFile) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMPolicyAgentEndpointLinuxCheckFile.AppService] with its state.
+func (o APMPolicyAgentEndpointLinuxCheckFile) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentEndpointLinuxCheckFile) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // ContinuousCheck returns continuous-check. continuous-check. Default: false.
-func (o APMPolicyAgentEndpointLinuxCheckFile) ContinuousCheck() (string, error) {
-	return text(o.node, "continuous-check")
+func (o APMPolicyAgentEndpointLinuxCheckFile) ContinuousCheck() (bool, error) {
+	return flag(o.node, "continuous-check")
 }
 
 // Files returns files. files.
-func (o APMPolicyAgentEndpointLinuxCheckFile) Files() (string, error) { return text(o.node, "files") }
+func (o APMPolicyAgentEndpointLinuxCheckFile) Files() ([]string, error) {
+	return list(o.node, "files", asWord[string])
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentEndpointLinuxCheckFile) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMPolicyAgentEndpointLinuxCheckFile.TmPartition] with its state.
+func (o APMPolicyAgentEndpointLinuxCheckFile) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentEndpointLinuxCheckFile) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // APMPolicyAgentEndpointLinuxCheckProcess is an object of the kind apm/policy/agent/endpoint-linux-check-process.
@@ -4707,14 +8061,19 @@ func (o APMPolicyAgentEndpointLinuxCheckProcess) Ref() Ref[APMPolicyAgentEndpoin
 	return Ref[APMPolicyAgentEndpointLinuxCheckProcess]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentEndpointLinuxCheckProcess) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMPolicyAgentEndpointLinuxCheckProcess.AppService] with its state.
+func (o APMPolicyAgentEndpointLinuxCheckProcess) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentEndpointLinuxCheckProcess) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // ContinuousCheck returns continuous-check. continuous-check. Default: false.
-func (o APMPolicyAgentEndpointLinuxCheckProcess) ContinuousCheck() (string, error) {
-	return text(o.node, "continuous-check")
+func (o APMPolicyAgentEndpointLinuxCheckProcess) ContinuousCheck() (bool, error) {
+	return flag(o.node, "continuous-check")
 }
 
 // Expression returns expression. expression.
@@ -4722,9 +8081,14 @@ func (o APMPolicyAgentEndpointLinuxCheckProcess) Expression() (string, error) {
 	return text(o.node, "expression")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentEndpointLinuxCheckProcess) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMPolicyAgentEndpointLinuxCheckProcess.TmPartition] with its state.
+func (o APMPolicyAgentEndpointLinuxCheckProcess) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentEndpointLinuxCheckProcess) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // APMPolicyAgentEndpointMACCheckFile is an object of the kind apm/policy/agent/endpoint-mac-check-file.
@@ -4747,22 +8111,34 @@ func (o APMPolicyAgentEndpointMACCheckFile) Ref() Ref[APMPolicyAgentEndpointMACC
 	return Ref[APMPolicyAgentEndpointMACCheckFile]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentEndpointMACCheckFile) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMPolicyAgentEndpointMACCheckFile.AppService] with its state.
+func (o APMPolicyAgentEndpointMACCheckFile) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentEndpointMACCheckFile) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // ContinuousCheck returns continuous-check. continuous-check. Default: false.
-func (o APMPolicyAgentEndpointMACCheckFile) ContinuousCheck() (string, error) {
-	return text(o.node, "continuous-check")
+func (o APMPolicyAgentEndpointMACCheckFile) ContinuousCheck() (bool, error) {
+	return flag(o.node, "continuous-check")
 }
 
 // Files returns files. files.
-func (o APMPolicyAgentEndpointMACCheckFile) Files() (string, error) { return text(o.node, "files") }
+func (o APMPolicyAgentEndpointMACCheckFile) Files() ([]string, error) {
+	return list(o.node, "files", asWord[string])
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentEndpointMACCheckFile) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMPolicyAgentEndpointMACCheckFile.TmPartition] with its state.
+func (o APMPolicyAgentEndpointMACCheckFile) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentEndpointMACCheckFile) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // APMPolicyAgentEndpointMACCheckProcess is an object of the kind apm/policy/agent/endpoint-mac-check-process.
@@ -4785,14 +8161,19 @@ func (o APMPolicyAgentEndpointMACCheckProcess) Ref() Ref[APMPolicyAgentEndpointM
 	return Ref[APMPolicyAgentEndpointMACCheckProcess]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentEndpointMACCheckProcess) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMPolicyAgentEndpointMACCheckProcess.AppService] with its state.
+func (o APMPolicyAgentEndpointMACCheckProcess) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentEndpointMACCheckProcess) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // ContinuousCheck returns continuous-check. continuous-check. Default: false.
-func (o APMPolicyAgentEndpointMACCheckProcess) ContinuousCheck() (string, error) {
-	return text(o.node, "continuous-check")
+func (o APMPolicyAgentEndpointMACCheckProcess) ContinuousCheck() (bool, error) {
+	return flag(o.node, "continuous-check")
 }
 
 // Expression returns expression. expression.
@@ -4800,9 +8181,14 @@ func (o APMPolicyAgentEndpointMACCheckProcess) Expression() (string, error) {
 	return text(o.node, "expression")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentEndpointMACCheckProcess) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMPolicyAgentEndpointMACCheckProcess.TmPartition] with its state.
+func (o APMPolicyAgentEndpointMACCheckProcess) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentEndpointMACCheckProcess) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // APMPolicyAgentEndpointMachineInfo is an object of the kind apm/policy/agent/endpoint-machine-info.
@@ -4823,14 +8209,65 @@ func (o APMPolicyAgentEndpointMachineInfo) Ref() Ref[APMPolicyAgentEndpointMachi
 	return Ref[APMPolicyAgentEndpointMachineInfo]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentEndpointMachineInfo) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMPolicyAgentEndpointMachineInfo.AppService] with its state.
+func (o APMPolicyAgentEndpointMachineInfo) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentEndpointMachineInfo) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentEndpointMachineInfo) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMPolicyAgentEndpointMachineInfo.TmPartition] with its state.
+func (o APMPolicyAgentEndpointMachineInfo) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentEndpointMachineInfo) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
+
+// APMPolicyAgentEndpointWindowsBrowserCacheCleanerCacheCleanType is a word of the method CacheCleanType of [APMPolicyAgentEndpointWindowsBrowserCacheCleaner]. A device of a later version
+// can give another word.
+type APMPolicyAgentEndpointWindowsBrowserCacheCleanerCacheCleanType string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentEndpointWindowsBrowserCacheCleanerCacheCleanTypeAll               APMPolicyAgentEndpointWindowsBrowserCacheCleanerCacheCleanType = "all"
+	APMPolicyAgentEndpointWindowsBrowserCacheCleanerCacheCleanTypeAllExceptCSSJs    APMPolicyAgentEndpointWindowsBrowserCacheCleanerCacheCleanType = "all-except-css-js"
+	APMPolicyAgentEndpointWindowsBrowserCacheCleanerCacheCleanTypeAllExceptImgCSSJs APMPolicyAgentEndpointWindowsBrowserCacheCleanerCacheCleanType = "all-except-img-css-js"
+	APMPolicyAgentEndpointWindowsBrowserCacheCleanerCacheCleanTypeNone              APMPolicyAgentEndpointWindowsBrowserCacheCleanerCacheCleanType = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentEndpointWindowsBrowserCacheCleanerCacheCleanType) Known() bool {
+	switch word {
+	case APMPolicyAgentEndpointWindowsBrowserCacheCleanerCacheCleanTypeAll, APMPolicyAgentEndpointWindowsBrowserCacheCleanerCacheCleanTypeAllExceptCSSJs, APMPolicyAgentEndpointWindowsBrowserCacheCleanerCacheCleanTypeAllExceptImgCSSJs, APMPolicyAgentEndpointWindowsBrowserCacheCleanerCacheCleanTypeNone:
+		return true
+	}
+	return false
+}
+
+// APMPolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtop is a word of the method MonitorWebtop of [APMPolicyAgentEndpointWindowsBrowserCacheCleaner]. A device of a later version
+// can give another word.
+type APMPolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtop string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtopEnable  APMPolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtop = "enable"
+	APMPolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtopDisable APMPolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtop = "disable"
+	APMPolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtopFalse   APMPolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtop = "false"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtop) Known() bool {
+	switch word {
+	case APMPolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtopEnable, APMPolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtopDisable, APMPolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtopFalse:
+		return true
+	}
+	return false
 }
 
 // APMPolicyAgentEndpointWindowsBrowserCacheCleaner is an object of the kind apm/policy/agent/endpoint-windows-browser-cache-cleaner.
@@ -4853,24 +8290,29 @@ func (o APMPolicyAgentEndpointWindowsBrowserCacheCleaner) Ref() Ref[APMPolicyAge
 	return Ref[APMPolicyAgentEndpointWindowsBrowserCacheCleaner]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentEndpointWindowsBrowserCacheCleaner) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMPolicyAgentEndpointWindowsBrowserCacheCleaner.AppService] with its state.
+func (o APMPolicyAgentEndpointWindowsBrowserCacheCleaner) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentEndpointWindowsBrowserCacheCleaner) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // CacheCleanType returns cache-clean-type. cache-clean-type. Default: all.
-func (o APMPolicyAgentEndpointWindowsBrowserCacheCleaner) CacheCleanType() (string, error) {
-	return text(o.node, "cache-clean-type")
+func (o APMPolicyAgentEndpointWindowsBrowserCacheCleaner) CacheCleanType() (APMPolicyAgentEndpointWindowsBrowserCacheCleanerCacheCleanType, error) {
+	return word[APMPolicyAgentEndpointWindowsBrowserCacheCleanerCacheCleanType](o.node, "cache-clean-type")
 }
 
 // CleanPasswords returns clean-passwords. clean-passwords. Default: false.
-func (o APMPolicyAgentEndpointWindowsBrowserCacheCleaner) CleanPasswords() (string, error) {
-	return text(o.node, "clean-passwords")
+func (o APMPolicyAgentEndpointWindowsBrowserCacheCleaner) CleanPasswords() (bool, error) {
+	return flag(o.node, "clean-passwords")
 }
 
 // EmptyRecycleBin returns empty-recycle-bin. empty-recycle-bin. Default: false.
-func (o APMPolicyAgentEndpointWindowsBrowserCacheCleaner) EmptyRecycleBin() (string, error) {
-	return text(o.node, "empty-recycle-bin")
+func (o APMPolicyAgentEndpointWindowsBrowserCacheCleaner) EmptyRecycleBin() (bool, error) {
+	return flag(o.node, "empty-recycle-bin")
 }
 
 // EmptyTempFolder returns empty-temp-folder. empty-temp-folder. Default: false.
@@ -4889,18 +8331,23 @@ func (o APMPolicyAgentEndpointWindowsBrowserCacheCleaner) IdleTimeoutScreenLock(
 }
 
 // MonitorWebtop returns monitor-webtop. monitor-webtop. Default: false.
-func (o APMPolicyAgentEndpointWindowsBrowserCacheCleaner) MonitorWebtop() (string, error) {
-	return text(o.node, "monitor-webtop")
+func (o APMPolicyAgentEndpointWindowsBrowserCacheCleaner) MonitorWebtop() (APMPolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtop, error) {
+	return word[APMPolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtop](o.node, "monitor-webtop")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentEndpointWindowsBrowserCacheCleaner) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMPolicyAgentEndpointWindowsBrowserCacheCleaner.TmPartition] with its state.
+func (o APMPolicyAgentEndpointWindowsBrowserCacheCleaner) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentEndpointWindowsBrowserCacheCleaner) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // RemoveConnectionEntry returns remove-connection-entry. remove-connection-entry. Default: false.
-func (o APMPolicyAgentEndpointWindowsBrowserCacheCleaner) RemoveConnectionEntry() (string, error) {
-	return text(o.node, "remove-connection-entry")
+func (o APMPolicyAgentEndpointWindowsBrowserCacheCleaner) RemoveConnectionEntry() (bool, error) {
+	return flag(o.node, "remove-connection-entry")
 }
 
 // APMPolicyAgentEndpointWindowsCheckFile is an object of the kind apm/policy/agent/endpoint-windows-check-file.
@@ -4923,22 +8370,34 @@ func (o APMPolicyAgentEndpointWindowsCheckFile) Ref() Ref[APMPolicyAgentEndpoint
 	return Ref[APMPolicyAgentEndpointWindowsCheckFile]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentEndpointWindowsCheckFile) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMPolicyAgentEndpointWindowsCheckFile.AppService] with its state.
+func (o APMPolicyAgentEndpointWindowsCheckFile) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentEndpointWindowsCheckFile) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // ContinuousCheck returns continuous-check. continuous-check. Default: false.
-func (o APMPolicyAgentEndpointWindowsCheckFile) ContinuousCheck() (string, error) {
-	return text(o.node, "continuous-check")
+func (o APMPolicyAgentEndpointWindowsCheckFile) ContinuousCheck() (bool, error) {
+	return flag(o.node, "continuous-check")
 }
 
 // Files returns files. files.
-func (o APMPolicyAgentEndpointWindowsCheckFile) Files() (string, error) { return text(o.node, "files") }
+func (o APMPolicyAgentEndpointWindowsCheckFile) Files() ([]string, error) {
+	return list(o.node, "files", asWord[string])
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentEndpointWindowsCheckFile) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMPolicyAgentEndpointWindowsCheckFile.TmPartition] with its state.
+func (o APMPolicyAgentEndpointWindowsCheckFile) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentEndpointWindowsCheckFile) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // APMPolicyAgentEndpointWindowsCheckProcess is an object of the kind apm/policy/agent/endpoint-windows-check-process.
@@ -4961,14 +8420,19 @@ func (o APMPolicyAgentEndpointWindowsCheckProcess) Ref() Ref[APMPolicyAgentEndpo
 	return Ref[APMPolicyAgentEndpointWindowsCheckProcess]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentEndpointWindowsCheckProcess) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMPolicyAgentEndpointWindowsCheckProcess.AppService] with its state.
+func (o APMPolicyAgentEndpointWindowsCheckProcess) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentEndpointWindowsCheckProcess) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // ContinuousCheck returns continuous-check. continuous-check. Default: false.
-func (o APMPolicyAgentEndpointWindowsCheckProcess) ContinuousCheck() (string, error) {
-	return text(o.node, "continuous-check")
+func (o APMPolicyAgentEndpointWindowsCheckProcess) ContinuousCheck() (bool, error) {
+	return flag(o.node, "continuous-check")
 }
 
 // Expression returns expression. expression.
@@ -4976,9 +8440,14 @@ func (o APMPolicyAgentEndpointWindowsCheckProcess) Expression() (string, error) 
 	return text(o.node, "expression")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentEndpointWindowsCheckProcess) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMPolicyAgentEndpointWindowsCheckProcess.TmPartition] with its state.
+func (o APMPolicyAgentEndpointWindowsCheckProcess) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentEndpointWindowsCheckProcess) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // APMPolicyAgentEndpointWindowsCheckRegistry is an object of the kind apm/policy/agent/endpoint-windows-check-registry.
@@ -5001,14 +8470,19 @@ func (o APMPolicyAgentEndpointWindowsCheckRegistry) Ref() Ref[APMPolicyAgentEndp
 	return Ref[APMPolicyAgentEndpointWindowsCheckRegistry]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentEndpointWindowsCheckRegistry) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMPolicyAgentEndpointWindowsCheckRegistry.AppService] with its state.
+func (o APMPolicyAgentEndpointWindowsCheckRegistry) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentEndpointWindowsCheckRegistry) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // ContinuousCheck returns continuous-check. continuous-check. Default: false.
-func (o APMPolicyAgentEndpointWindowsCheckRegistry) ContinuousCheck() (string, error) {
-	return text(o.node, "continuous-check")
+func (o APMPolicyAgentEndpointWindowsCheckRegistry) ContinuousCheck() (bool, error) {
+	return flag(o.node, "continuous-check")
 }
 
 // Expression returns expression. expression.
@@ -5016,16 +8490,21 @@ func (o APMPolicyAgentEndpointWindowsCheckRegistry) Expression() (string, error)
 	return text(o.node, "expression")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentEndpointWindowsCheckRegistry) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMPolicyAgentEndpointWindowsCheckRegistry.TmPartition] with its state.
+func (o APMPolicyAgentEndpointWindowsCheckRegistry) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentEndpointWindowsCheckRegistry) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // APMPolicyAgentEndpointWindowsGroupPolicy is an object of the kind apm/policy/agent/endpoint-windows-group-policy.
 //
 // apm/policy/agent/endpoint-windows-group-policy.
 //
-// Kind apm/policy/agent/endpoint-windows-group-policy. Access: refer.
+// Kind apm/policy/agent/endpoint-windows-group-policy. Access: read.
 type APMPolicyAgentEndpointWindowsGroupPolicy struct{ node }
 
 // KindAPMPolicyAgentEndpointWindowsGroupPolicy is the kind of [APMPolicyAgentEndpointWindowsGroupPolicy], for a load.
@@ -5039,6 +8518,21 @@ func (APMPolicyAgentEndpointWindowsGroupPolicy) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMPolicyAgentEndpointWindowsGroupPolicy) Ref() Ref[APMPolicyAgentEndpointWindowsGroupPolicy] {
 	return Ref[APMPolicyAgentEndpointWindowsGroupPolicy]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMPolicyAgentEndpointWindowsGroupPolicy.AppService] with its state.
+func (o APMPolicyAgentEndpointWindowsGroupPolicy) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentEndpointWindowsGroupPolicy) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// PolicyFile returns policy-file. policy-file.
+func (o APMPolicyAgentEndpointWindowsGroupPolicy) PolicyFile() ([]string, error) {
+	return list(o.node, "policy-file", asWord[string])
 }
 
 // APMPolicyAgentEndpointWindowsInfoOs is an object of the kind apm/policy/agent/endpoint-windows-info-os.
@@ -5061,14 +8555,44 @@ func (o APMPolicyAgentEndpointWindowsInfoOs) Ref() Ref[APMPolicyAgentEndpointWin
 	return Ref[APMPolicyAgentEndpointWindowsInfoOs]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentEndpointWindowsInfoOs) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMPolicyAgentEndpointWindowsInfoOs.AppService] with its state.
+func (o APMPolicyAgentEndpointWindowsInfoOs) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentEndpointWindowsInfoOs) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentEndpointWindowsInfoOs) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMPolicyAgentEndpointWindowsInfoOs.TmPartition] with its state.
+func (o APMPolicyAgentEndpointWindowsInfoOs) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentEndpointWindowsInfoOs) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
+
+// APMPolicyAgentEndpointWindowsProtectedWorkspaceUsbFlashAccess is a word of the method UsbFlashAccess of [APMPolicyAgentEndpointWindowsProtectedWorkspace]. A device of a later version
+// can give another word.
+type APMPolicyAgentEndpointWindowsProtectedWorkspaceUsbFlashAccess string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentEndpointWindowsProtectedWorkspaceUsbFlashAccessAll     APMPolicyAgentEndpointWindowsProtectedWorkspaceUsbFlashAccess = "all"
+	APMPolicyAgentEndpointWindowsProtectedWorkspaceUsbFlashAccessIronkey APMPolicyAgentEndpointWindowsProtectedWorkspaceUsbFlashAccess = "ironkey"
+	APMPolicyAgentEndpointWindowsProtectedWorkspaceUsbFlashAccessNone    APMPolicyAgentEndpointWindowsProtectedWorkspaceUsbFlashAccess = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentEndpointWindowsProtectedWorkspaceUsbFlashAccess) Known() bool {
+	switch word {
+	case APMPolicyAgentEndpointWindowsProtectedWorkspaceUsbFlashAccessAll, APMPolicyAgentEndpointWindowsProtectedWorkspaceUsbFlashAccessIronkey, APMPolicyAgentEndpointWindowsProtectedWorkspaceUsbFlashAccessNone:
+		return true
+	}
+	return false
 }
 
 // APMPolicyAgentEndpointWindowsProtectedWorkspace is an object of the kind apm/policy/agent/endpoint-windows-protected-workspace.
@@ -5092,28 +8616,33 @@ func (o APMPolicyAgentEndpointWindowsProtectedWorkspace) Ref() Ref[APMPolicyAgen
 }
 
 // AllowBurnCid returns allow-burn-cid. allow-burn-cid. Default: false.
-func (o APMPolicyAgentEndpointWindowsProtectedWorkspace) AllowBurnCid() (string, error) {
-	return text(o.node, "allow-burn-cid")
+func (o APMPolicyAgentEndpointWindowsProtectedWorkspace) AllowBurnCid() (bool, error) {
+	return flag(o.node, "allow-burn-cid")
 }
 
 // AllowPrinterUse returns allow-printer-use. allow-printer-use. Default: true.
-func (o APMPolicyAgentEndpointWindowsProtectedWorkspace) AllowPrinterUse() (string, error) {
-	return text(o.node, "allow-printer-use")
+func (o APMPolicyAgentEndpointWindowsProtectedWorkspace) AllowPrinterUse() (bool, error) {
+	return flag(o.node, "allow-printer-use")
 }
 
 // AllowUserSwitch returns allow-user-switch. allow-user-switch. Default: true.
-func (o APMPolicyAgentEndpointWindowsProtectedWorkspace) AllowUserSwitch() (string, error) {
-	return text(o.node, "allow-user-switch")
+func (o APMPolicyAgentEndpointWindowsProtectedWorkspace) AllowUserSwitch() (bool, error) {
+	return flag(o.node, "allow-user-switch")
 }
 
 // AllowedNetworkShares returns allowed-network-shares. allowed-network-shares.
-func (o APMPolicyAgentEndpointWindowsProtectedWorkspace) AllowedNetworkShares() (string, error) {
-	return text(o.node, "allowed-network-shares")
+func (o APMPolicyAgentEndpointWindowsProtectedWorkspace) AllowedNetworkShares() ([]string, error) {
+	return list(o.node, "allowed-network-shares", asWord[string])
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentEndpointWindowsProtectedWorkspace) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMPolicyAgentEndpointWindowsProtectedWorkspace.AppService] with its state.
+func (o APMPolicyAgentEndpointWindowsProtectedWorkspace) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentEndpointWindowsProtectedWorkspace) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // CleanMemoryOnExit returns clean-memory-on-exit. clean-memory-on-exit. Default: false.
@@ -5122,13 +8651,18 @@ func (o APMPolicyAgentEndpointWindowsProtectedWorkspace) CleanMemoryOnExit() (st
 }
 
 // CloseGoogleDesktopSearch returns close-google-desktop-search. close-google-desktop-search. Default: true.
-func (o APMPolicyAgentEndpointWindowsProtectedWorkspace) CloseGoogleDesktopSearch() (string, error) {
-	return text(o.node, "close-google-desktop-search")
+func (o APMPolicyAgentEndpointWindowsProtectedWorkspace) CloseGoogleDesktopSearch() (bool, error) {
+	return flag(o.node, "close-google-desktop-search")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentEndpointWindowsProtectedWorkspace) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMPolicyAgentEndpointWindowsProtectedWorkspace.TmPartition] with its state.
+func (o APMPolicyAgentEndpointWindowsProtectedWorkspace) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentEndpointWindowsProtectedWorkspace) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // ServerGroupName returns server-group-name. server-group-name.
@@ -5152,15 +8686,15 @@ func (o APMPolicyAgentEndpointWindowsProtectedWorkspace) StoragePersistence() (s
 }
 
 // UsbFlashAccess returns usb-flash-access. usb-flash-access. Default: none.
-func (o APMPolicyAgentEndpointWindowsProtectedWorkspace) UsbFlashAccess() (string, error) {
-	return text(o.node, "usb-flash-access")
+func (o APMPolicyAgentEndpointWindowsProtectedWorkspace) UsbFlashAccess() (APMPolicyAgentEndpointWindowsProtectedWorkspaceUsbFlashAccess, error) {
+	return word[APMPolicyAgentEndpointWindowsProtectedWorkspaceUsbFlashAccess](o.node, "usb-flash-access")
 }
 
 // APMPolicyAgentEventWait is an object of the kind apm/policy/agent/event-wait.
 //
 // apm/policy/agent/event-wait.
 //
-// Kind apm/policy/agent/event-wait. Access: refer.
+// Kind apm/policy/agent/event-wait. Access: read.
 type APMPolicyAgentEventWait struct{ node }
 
 // KindAPMPolicyAgentEventWait is the kind of [APMPolicyAgentEventWait], for a load.
@@ -5173,6 +8707,19 @@ func (APMPolicyAgentEventWait) Kind() string { return KindAPMPolicyAgentEventWai
 func (o APMPolicyAgentEventWait) Ref() Ref[APMPolicyAgentEventWait] {
 	return Ref[APMPolicyAgentEventWait]{o.NativeKey()}
 }
+
+// AppServiceLink returns the link of [APMPolicyAgentEventWait.AppService] with its state.
+func (o APMPolicyAgentEventWait) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentEventWait) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// EventName returns event-name. event-name. Default: ssl-client-hello.
+func (o APMPolicyAgentEventWait) EventName() (string, error) { return text(o.node, "event-name") }
 
 // APMPolicyAgentExternalLogonPage is an object of the kind apm/policy/agent/external-logon-page.
 //
@@ -5192,19 +8739,29 @@ func (o APMPolicyAgentExternalLogonPage) Ref() Ref[APMPolicyAgentExternalLogonPa
 	return Ref[APMPolicyAgentExternalLogonPage]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentExternalLogonPage) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMPolicyAgentExternalLogonPage.AppService] with its state.
+func (o APMPolicyAgentExternalLogonPage) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentExternalLogonPage) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentExternalLogonPage) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMPolicyAgentExternalLogonPage.TmPartition] with its state.
+func (o APMPolicyAgentExternalLogonPage) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentExternalLogonPage) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // SplitUsername returns split-username. split-username. Default: false.
-func (o APMPolicyAgentExternalLogonPage) SplitUsername() (string, error) {
-	return text(o.node, "split-username")
+func (o APMPolicyAgentExternalLogonPage) SplitUsername() (bool, error) {
+	return flag(o.node, "split-username")
 }
 
 // URI returns uri. uri.
@@ -5214,7 +8771,7 @@ func (o APMPolicyAgentExternalLogonPage) URI() (string, error) { return text(o.n
 //
 // apm/policy/agent/http-connector.
 //
-// Kind apm/policy/agent/http-connector. Access: refer.
+// Kind apm/policy/agent/http-connector. Access: read.
 type APMPolicyAgentHTTPConnector struct{ node }
 
 // KindAPMPolicyAgentHTTPConnector is the kind of [APMPolicyAgentHTTPConnector], for a load.
@@ -5226,6 +8783,21 @@ func (APMPolicyAgentHTTPConnector) Kind() string { return KindAPMPolicyAgentHTTP
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMPolicyAgentHTTPConnector) Ref() Ref[APMPolicyAgentHTTPConnector] {
 	return Ref[APMPolicyAgentHTTPConnector]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMPolicyAgentHTTPConnector.AppService] with its state.
+func (o APMPolicyAgentHTTPConnector) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentHTTPConnector) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// RequestName returns request-name. request-name.
+func (o APMPolicyAgentHTTPConnector) RequestName() (string, error) {
+	return text(o.node, "request-name")
 }
 
 // APMPolicyAgentHTTPHeaderModify is an object of the kind apm/policy/agent/http-header-modify.
@@ -5246,21 +8818,31 @@ func (o APMPolicyAgentHTTPHeaderModify) Ref() Ref[APMPolicyAgentHTTPHeaderModify
 	return Ref[APMPolicyAgentHTTPHeaderModify]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentHTTPHeaderModify) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMPolicyAgentHTTPHeaderModify.AppService] with its state.
+func (o APMPolicyAgentHTTPHeaderModify) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentHTTPHeaderModify) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentHTTPHeaderModify) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMPolicyAgentHTTPHeaderModify.TmPartition] with its state.
+func (o APMPolicyAgentHTTPHeaderModify) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentHTTPHeaderModify) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // APMPolicyAgentIPGeolocationLookup is an object of the kind apm/policy/agent/ip-geolocation-lookup.
 //
 // apm/policy/agent/ip-geolocation-lookup.
 //
-// Kind apm/policy/agent/ip-geolocation-lookup. Access: refer.
+// Kind apm/policy/agent/ip-geolocation-lookup. Access: read.
 type APMPolicyAgentIPGeolocationLookup struct{ node }
 
 // KindAPMPolicyAgentIPGeolocationLookup is the kind of [APMPolicyAgentIPGeolocationLookup], for a load.
@@ -5274,11 +8856,29 @@ func (o APMPolicyAgentIPGeolocationLookup) Ref() Ref[APMPolicyAgentIPGeolocation
 	return Ref[APMPolicyAgentIPGeolocationLookup]{o.NativeKey()}
 }
 
+// AppServiceLink returns the link of [APMPolicyAgentIPGeolocationLookup.AppService] with its state.
+func (o APMPolicyAgentIPGeolocationLookup) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentIPGeolocationLookup) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Input returns input. input. Default: client.
+func (o APMPolicyAgentIPGeolocationLookup) Input() (string, error) { return text(o.node, "input") }
+
+// ResetOnFailure returns reset-on-failure. reset-on-failure. Default: enable.
+func (o APMPolicyAgentIPGeolocationLookup) ResetOnFailure() (string, error) {
+	return text(o.node, "reset-on-failure")
+}
+
 // APMPolicyAgentIPReputationLookup is an object of the kind apm/policy/agent/ip-reputation-lookup.
 //
 // apm/policy/agent/ip-reputation-lookup.
 //
-// Kind apm/policy/agent/ip-reputation-lookup. Access: refer.
+// Kind apm/policy/agent/ip-reputation-lookup. Access: read.
 type APMPolicyAgentIPReputationLookup struct{ node }
 
 // KindAPMPolicyAgentIPReputationLookup is the kind of [APMPolicyAgentIPReputationLookup], for a load.
@@ -5290,6 +8890,24 @@ func (APMPolicyAgentIPReputationLookup) Kind() string { return KindAPMPolicyAgen
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMPolicyAgentIPReputationLookup) Ref() Ref[APMPolicyAgentIPReputationLookup] {
 	return Ref[APMPolicyAgentIPReputationLookup]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMPolicyAgentIPReputationLookup.AppService] with its state.
+func (o APMPolicyAgentIPReputationLookup) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentIPReputationLookup) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Input returns input. input. Default: client.
+func (o APMPolicyAgentIPReputationLookup) Input() (string, error) { return text(o.node, "input") }
+
+// ResetOnFailure returns reset-on-failure. reset-on-failure. Default: enable.
+func (o APMPolicyAgentIPReputationLookup) ResetOnFailure() (string, error) {
+	return text(o.node, "reset-on-failure")
 }
 
 // APMPolicyAgentIruleEvent is an object of the kind apm/policy/agent/irule-event.
@@ -5310,14 +8928,31 @@ func (o APMPolicyAgentIruleEvent) Ref() Ref[APMPolicyAgentIruleEvent] {
 	return Ref[APMPolicyAgentIruleEvent]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentIruleEvent) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMPolicyAgentIruleEvent.AppService] with its state.
+func (o APMPolicyAgentIruleEvent) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentIruleEvent) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // ID returns id. id.
 func (o APMPolicyAgentIruleEvent) ID() (string, error) { return text(o.node, "id") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentIruleEvent) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMPolicyAgentIruleEvent.TmPartition] with its state.
+func (o APMPolicyAgentIruleEvent) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentIruleEvent) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
+
+// ExpectData returns expect-data. expect-data. Default: http.
+func (o APMPolicyAgentIruleEvent) ExpectData() (string, error) { return text(o.node, "expect-data") }
 
 // APMPolicyAgentKerberos is an object of the kind apm/policy/agent/kerberos.
 //
@@ -5337,26 +8972,45 @@ func (o APMPolicyAgentKerberos) Ref() Ref[APMPolicyAgentKerberos] {
 	return Ref[APMPolicyAgentKerberos]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentKerberos) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMPolicyAgentKerberos.AppService] with its state.
+func (o APMPolicyAgentKerberos) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentKerberos) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // MaxLogonAttempt returns max-logon-attempt. max-logon-attempt. Default: 3.
 func (o APMPolicyAgentKerberos) MaxLogonAttempt() (int64, error) {
 	return integer(o.node, "max-logon-attempt")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentKerberos) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMPolicyAgentKerberos.TmPartition] with its state.
+func (o APMPolicyAgentKerberos) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentKerberos) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // RequestBasedAuth returns request-based-auth. request-based-auth. Default: true.
 func (o APMPolicyAgentKerberos) RequestBasedAuth() (string, error) {
 	return text(o.node, "request-based-auth")
 }
 
-// Server returns server. server.
-func (o APMPolicyAgentKerberos) Server() (string, error) { return text(o.node, "server") }
+// ServerLink returns the link of [APMPolicyAgentKerberos.Server] with its state.
+func (o APMPolicyAgentKerberos) ServerLink() Link[APMAAAKerberos] {
+	return linkOf[APMAAAKerberos](o.node, "server")
+}
 
-// ExtractGroupSids returns extract-group-sids. extract-group-sids.
+// Server follows the link server. server.
+func (o APMPolicyAgentKerberos) Server() (APMAAAKerberos, error) { return o.ServerLink().Get() }
+
+// ExtractGroupSids returns extract-group-sids. extract-group-sids. Default: false.
 func (o APMPolicyAgentKerberos) ExtractGroupSids() (string, error) {
 	return text(o.node, "extract-group-sids")
 }
@@ -5370,7 +9024,7 @@ func (o APMPolicyAgentKerberos) GroupSidsSessVar() (string, error) {
 //
 // apm/policy/agent/l7-protocol-lookup.
 //
-// Kind apm/policy/agent/l7-protocol-lookup. Access: refer.
+// Kind apm/policy/agent/l7-protocol-lookup. Access: read.
 type APMPolicyAgentL7ProtocolLookup struct{ node }
 
 // KindAPMPolicyAgentL7ProtocolLookup is the kind of [APMPolicyAgentL7ProtocolLookup], for a load.
@@ -5382,6 +9036,16 @@ func (APMPolicyAgentL7ProtocolLookup) Kind() string { return KindAPMPolicyAgentL
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMPolicyAgentL7ProtocolLookup) Ref() Ref[APMPolicyAgentL7ProtocolLookup] {
 	return Ref[APMPolicyAgentL7ProtocolLookup]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMPolicyAgentL7ProtocolLookup.AppService] with its state.
+func (o APMPolicyAgentL7ProtocolLookup) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentL7ProtocolLookup) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // APMPolicyAgentLocaldb is an object of the kind apm/policy/agent/localdb.
@@ -5407,16 +9071,33 @@ func (o APMPolicyAgentLocaldb) AllowCreateUser() (string, error) {
 	return text(o.node, "allow-create-user")
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentLocaldb) AppService() (string, error) { return text(o.node, "app-service") }
-
-// LocaldbInstance returns localdb-instance. localdb-instance.
-func (o APMPolicyAgentLocaldb) LocaldbInstance() (string, error) {
-	return text(o.node, "localdb-instance")
+// AppServiceLink returns the link of [APMPolicyAgentLocaldb.AppService] with its state.
+func (o APMPolicyAgentLocaldb) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentLocaldb) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentLocaldb) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// LocaldbInstanceLink returns the link of [APMPolicyAgentLocaldb.LocaldbInstance] with its state.
+func (o APMPolicyAgentLocaldb) LocaldbInstanceLink() Link[APMAAALocaldb] {
+	return linkOf[APMAAALocaldb](o.node, "localdb-instance")
+}
+
+// LocaldbInstance follows the link localdb-instance. localdb-instance.
+func (o APMPolicyAgentLocaldb) LocaldbInstance() (APMAAALocaldb, error) {
+	return o.LocaldbInstanceLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMPolicyAgentLocaldb.TmPartition] with its state.
+func (o APMPolicyAgentLocaldb) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentLocaldb) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // UserName returns user-name. user-name. Default: session.logon.last.username.
 func (o APMPolicyAgentLocaldb) UserName() (string, error) { return text(o.node, "user-name") }
@@ -5439,17 +9120,128 @@ func (o APMPolicyAgentLogging) Ref() Ref[APMPolicyAgentLogging] {
 	return Ref[APMPolicyAgentLogging]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentLogging) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMPolicyAgentLogging.AppService] with its state.
+func (o APMPolicyAgentLogging) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentLogging) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // LogMessage returns log-message. log-message.
 func (o APMPolicyAgentLogging) LogMessage() (string, error) { return text(o.node, "log-message") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentLogging) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMPolicyAgentLogging.TmPartition] with its state.
+func (o APMPolicyAgentLogging) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentLogging) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Variables returns variables. variables.
-func (o APMPolicyAgentLogging) Variables() (string, error) { return text(o.node, "variables") }
+func (o APMPolicyAgentLogging) Variables() ([]string, error) {
+	return list(o.node, "variables", asWord[string])
+}
+
+// APMPolicyAgentLogonPageFieldType3 is a word of the method FieldType3 of [APMPolicyAgentLogonPage]. A device of a later version
+// can give another word.
+type APMPolicyAgentLogonPageFieldType3 string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentLogonPageFieldType3Checkbox APMPolicyAgentLogonPageFieldType3 = "checkbox"
+	APMPolicyAgentLogonPageFieldType3None     APMPolicyAgentLogonPageFieldType3 = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentLogonPageFieldType3) Known() bool {
+	switch word {
+	case APMPolicyAgentLogonPageFieldType3Checkbox, APMPolicyAgentLogonPageFieldType3None:
+		return true
+	}
+	return false
+}
+
+// APMPolicyAgentLogonPageFieldType4 is a word of the method FieldType4 of [APMPolicyAgentLogonPage]. A device of a later version
+// can give another word.
+type APMPolicyAgentLogonPageFieldType4 string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentLogonPageFieldType4Checkbox APMPolicyAgentLogonPageFieldType4 = "checkbox"
+	APMPolicyAgentLogonPageFieldType4None     APMPolicyAgentLogonPageFieldType4 = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentLogonPageFieldType4) Known() bool {
+	switch word {
+	case APMPolicyAgentLogonPageFieldType4Checkbox, APMPolicyAgentLogonPageFieldType4None:
+		return true
+	}
+	return false
+}
+
+// APMPolicyAgentLogonPageFieldType5 is a word of the method FieldType5 of [APMPolicyAgentLogonPage]. A device of a later version
+// can give another word.
+type APMPolicyAgentLogonPageFieldType5 string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentLogonPageFieldType5Checkbox APMPolicyAgentLogonPageFieldType5 = "checkbox"
+	APMPolicyAgentLogonPageFieldType5None     APMPolicyAgentLogonPageFieldType5 = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentLogonPageFieldType5) Known() bool {
+	switch word {
+	case APMPolicyAgentLogonPageFieldType5Checkbox, APMPolicyAgentLogonPageFieldType5None:
+		return true
+	}
+	return false
+}
+
+// APMPolicyAgentLogonPageHTTP401AuthLevel is a word of the method HTTP401AuthLevel of [APMPolicyAgentLogonPage]. A device of a later version
+// can give another word.
+type APMPolicyAgentLogonPageHTTP401AuthLevel string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentLogonPageHTTP401AuthLevelBasic          APMPolicyAgentLogonPageHTTP401AuthLevel = "basic"
+	APMPolicyAgentLogonPageHTTP401AuthLevelBasicNegotiate APMPolicyAgentLogonPageHTTP401AuthLevel = "basic-negotiate"
+	APMPolicyAgentLogonPageHTTP401AuthLevelNegotiate      APMPolicyAgentLogonPageHTTP401AuthLevel = "negotiate"
+	APMPolicyAgentLogonPageHTTP401AuthLevelNone           APMPolicyAgentLogonPageHTTP401AuthLevel = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentLogonPageHTTP401AuthLevel) Known() bool {
+	switch word {
+	case APMPolicyAgentLogonPageHTTP401AuthLevelBasic, APMPolicyAgentLogonPageHTTP401AuthLevelBasicNegotiate, APMPolicyAgentLogonPageHTTP401AuthLevelNegotiate, APMPolicyAgentLogonPageHTTP401AuthLevelNone:
+		return true
+	}
+	return false
+}
+
+// APMPolicyAgentLogonPageType is a word of the method Type of [APMPolicyAgentLogonPage]. A device of a later version
+// can give another word.
+type APMPolicyAgentLogonPageType string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentLogonPageTypeN401      APMPolicyAgentLogonPageType = "401"
+	APMPolicyAgentLogonPageTypeFormBased APMPolicyAgentLogonPageType = "form-based"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentLogonPageType) Known() bool {
+	switch word {
+	case APMPolicyAgentLogonPageTypeN401, APMPolicyAgentLogonPageTypeFormBased:
+		return true
+	}
+	return false
+}
 
 // APMPolicyAgentLogonPage is an object of the kind apm/policy/agent/logon-page.
 //
@@ -5469,13 +9261,25 @@ func (o APMPolicyAgentLogonPage) Ref() Ref[APMPolicyAgentLogonPage] {
 	return Ref[APMPolicyAgentLogonPage]{o.NativeKey()}
 }
 
-// AAACaptchaConfiguration returns aaa-captcha-configuration. aaa-captcha-configuration.
-func (o APMPolicyAgentLogonPage) AAACaptchaConfiguration() (string, error) {
-	return text(o.node, "aaa-captcha-configuration")
+// AAACaptchaConfigurationLink returns the link of [APMPolicyAgentLogonPage.AAACaptchaConfiguration] with its state.
+func (o APMPolicyAgentLogonPage) AAACaptchaConfigurationLink() Link[APMConfigurationCaptcha] {
+	return linkOf[APMConfigurationCaptcha](o.node, "aaa-captcha-configuration")
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentLogonPage) AppService() (string, error) { return text(o.node, "app-service") }
+// AAACaptchaConfiguration follows the link aaa-captcha-configuration. aaa-captcha-configuration.
+func (o APMPolicyAgentLogonPage) AAACaptchaConfiguration() (APMConfigurationCaptcha, error) {
+	return o.AAACaptchaConfigurationLink().Get()
+}
+
+// AppServiceLink returns the link of [APMPolicyAgentLogonPage.AppService] with its state.
+func (o APMPolicyAgentLogonPage) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentLogonPage) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // BasicAuthRealm returns basic-auth-realm. basic-auth-realm.
 func (o APMPolicyAgentLogonPage) BasicAuthRealm() (string, error) {
@@ -5488,82 +9292,100 @@ func (o APMPolicyAgentLogonPage) CitrixClientAuthType() (string, error) {
 }
 
 // CleanSessVar1 returns clean-sess-var1. clean-sess-var1. Default: false.
-func (o APMPolicyAgentLogonPage) CleanSessVar1() (string, error) {
-	return text(o.node, "clean-sess-var1")
+func (o APMPolicyAgentLogonPage) CleanSessVar1() (bool, error) {
+	return flag(o.node, "clean-sess-var1")
 }
 
 // CleanSessVar2 returns clean-sess-var2. clean-sess-var2. Default: false.
-func (o APMPolicyAgentLogonPage) CleanSessVar2() (string, error) {
-	return text(o.node, "clean-sess-var2")
+func (o APMPolicyAgentLogonPage) CleanSessVar2() (bool, error) {
+	return flag(o.node, "clean-sess-var2")
 }
 
 // CleanSessVar3 returns clean-sess-var3. clean-sess-var3. Default: false.
-func (o APMPolicyAgentLogonPage) CleanSessVar3() (string, error) {
-	return text(o.node, "clean-sess-var3")
+func (o APMPolicyAgentLogonPage) CleanSessVar3() (bool, error) {
+	return flag(o.node, "clean-sess-var3")
 }
 
 // CleanSessVar4 returns clean-sess-var4. clean-sess-var4. Default: false.
-func (o APMPolicyAgentLogonPage) CleanSessVar4() (string, error) {
-	return text(o.node, "clean-sess-var4")
+func (o APMPolicyAgentLogonPage) CleanSessVar4() (bool, error) {
+	return flag(o.node, "clean-sess-var4")
 }
 
 // CleanSessVar5 returns clean-sess-var5. clean-sess-var5. Default: false.
-func (o APMPolicyAgentLogonPage) CleanSessVar5() (string, error) {
-	return text(o.node, "clean-sess-var5")
+func (o APMPolicyAgentLogonPage) CleanSessVar5() (bool, error) {
+	return flag(o.node, "clean-sess-var5")
 }
 
-// CustomizationGroup returns customization-group. customization-group.
-func (o APMPolicyAgentLogonPage) CustomizationGroup() (string, error) {
-	return text(o.node, "customization-group")
+// CustomizationGroupLink returns the link of [APMPolicyAgentLogonPage.CustomizationGroup] with its state.
+func (o APMPolicyAgentLogonPage) CustomizationGroupLink() Link[APMPolicyCustomizationGroup] {
+	return linkOf[APMPolicyCustomizationGroup](o.node, "customization-group")
+}
+
+// CustomizationGroup follows the link customization-group. customization-group.
+func (o APMPolicyAgentLogonPage) CustomizationGroup() (APMPolicyCustomizationGroup, error) {
+	return o.CustomizationGroupLink().Get()
 }
 
 // FieldModifiable1 returns field-modifiable1. field-modifiable1. Default: true.
-func (o APMPolicyAgentLogonPage) FieldModifiable1() (string, error) {
-	return text(o.node, "field-modifiable1")
+func (o APMPolicyAgentLogonPage) FieldModifiable1() (bool, error) {
+	return flag(o.node, "field-modifiable1")
 }
 
 // FieldModifiable2 returns field-modifiable2. field-modifiable2. Default: true.
-func (o APMPolicyAgentLogonPage) FieldModifiable2() (string, error) {
-	return text(o.node, "field-modifiable2")
+func (o APMPolicyAgentLogonPage) FieldModifiable2() (bool, error) {
+	return flag(o.node, "field-modifiable2")
 }
 
 // FieldModifiable3 returns field-modifiable3. field-modifiable3. Default: true.
-func (o APMPolicyAgentLogonPage) FieldModifiable3() (string, error) {
-	return text(o.node, "field-modifiable3")
+func (o APMPolicyAgentLogonPage) FieldModifiable3() (bool, error) {
+	return flag(o.node, "field-modifiable3")
 }
 
 // FieldModifiable4 returns field-modifiable4. field-modifiable4. Default: true.
-func (o APMPolicyAgentLogonPage) FieldModifiable4() (string, error) {
-	return text(o.node, "field-modifiable4")
+func (o APMPolicyAgentLogonPage) FieldModifiable4() (bool, error) {
+	return flag(o.node, "field-modifiable4")
 }
 
 // FieldModifiable5 returns field-modifiable5. field-modifiable5. Default: true.
-func (o APMPolicyAgentLogonPage) FieldModifiable5() (string, error) {
-	return text(o.node, "field-modifiable5")
+func (o APMPolicyAgentLogonPage) FieldModifiable5() (bool, error) {
+	return flag(o.node, "field-modifiable5")
 }
 
 // FieldType2 returns field-type2. field-type2. Default: password.
 func (o APMPolicyAgentLogonPage) FieldType2() (string, error) { return text(o.node, "field-type2") }
 
 // FieldType3 returns field-type3. field-type3. Default: none.
-func (o APMPolicyAgentLogonPage) FieldType3() (string, error) { return text(o.node, "field-type3") }
+func (o APMPolicyAgentLogonPage) FieldType3() (APMPolicyAgentLogonPageFieldType3, error) {
+	return word[APMPolicyAgentLogonPageFieldType3](o.node, "field-type3")
+}
 
 // FieldType4 returns field-type4. field-type4. Default: none.
-func (o APMPolicyAgentLogonPage) FieldType4() (string, error) { return text(o.node, "field-type4") }
+func (o APMPolicyAgentLogonPage) FieldType4() (APMPolicyAgentLogonPageFieldType4, error) {
+	return word[APMPolicyAgentLogonPageFieldType4](o.node, "field-type4")
+}
 
 // FieldType5 returns field-type5. field-type5. Default: none.
-func (o APMPolicyAgentLogonPage) FieldType5() (string, error) { return text(o.node, "field-type5") }
+func (o APMPolicyAgentLogonPage) FieldType5() (APMPolicyAgentLogonPageFieldType5, error) {
+	return word[APMPolicyAgentLogonPageFieldType5](o.node, "field-type5")
+}
 
 // Fieldtype1 returns fieldtype1. fieldtype1. Default: text.
 func (o APMPolicyAgentLogonPage) Fieldtype1() (string, error) { return text(o.node, "fieldtype1") }
 
 // HTTP401AuthLevel returns http-401-auth-level. http-401-auth-level. Default: none.
-func (o APMPolicyAgentLogonPage) HTTP401AuthLevel() (string, error) {
-	return text(o.node, "http-401-auth-level")
+func (o APMPolicyAgentLogonPage) HTTP401AuthLevel() (APMPolicyAgentLogonPageHTTP401AuthLevel, error) {
+	return word[APMPolicyAgentLogonPageHTTP401AuthLevel](o.node, "http-401-auth-level")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentLogonPage) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMPolicyAgentLogonPage.TmPartition] with its state.
+func (o APMPolicyAgentLogonPage) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentLogonPage) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // PostVarName1 returns post-var-name1. post-var-name1. Default: username.
 func (o APMPolicyAgentLogonPage) PostVarName1() (string, error) {
@@ -5641,12 +9463,12 @@ func (o APMPolicyAgentLogonPage) SessVarName5() (string, error) {
 }
 
 // SplitUsername returns split-username. split-username. Default: false.
-func (o APMPolicyAgentLogonPage) SplitUsername() (string, error) {
-	return text(o.node, "split-username")
-}
+func (o APMPolicyAgentLogonPage) SplitUsername() (bool, error) { return flag(o.node, "split-username") }
 
 // Type returns type. type. Default: form-based.
-func (o APMPolicyAgentLogonPage) Type() (string, error) { return text(o.node, "type") }
+func (o APMPolicyAgentLogonPage) Type() (APMPolicyAgentLogonPageType, error) {
+	return word[APMPolicyAgentLogonPageType](o.node, "type")
+}
 
 // VmwareViewAuthLabel returns vmware-view-auth-label. vmware-view-auth-label.
 func (o APMPolicyAgentLogonPage) VmwareViewAuthLabel() (string, error) {
@@ -5661,6 +9483,36 @@ func (o APMPolicyAgentLogonPage) VmwareViewDomains() (string, error) {
 // VmwareViewLogonScreen returns vmware-view-logon-screen. vmware-view-logon-screen. Default: windows-password.
 func (o APMPolicyAgentLogonPage) VmwareViewLogonScreen() (string, error) {
 	return text(o.node, "vmware-view-logon-screen")
+}
+
+// AAAKerberosServer returns aaa-kerberos-server. aaa-kerberos-server.
+func (o APMPolicyAgentLogonPage) AAAKerberosServer() (string, error) {
+	return text(o.node, "aaa-kerberos-server")
+}
+
+// SessionVarName1 returns session-var-name1. session-var-name1.
+func (o APMPolicyAgentLogonPage) SessionVarName1() (Number, error) {
+	return number(o.node, "session-var-name1")
+}
+
+// SessionVarName2 returns session-var-name2. session-var-name2.
+func (o APMPolicyAgentLogonPage) SessionVarName2() (Number, error) {
+	return number(o.node, "session-var-name2")
+}
+
+// SessionVarName3 returns session-var-name3. session-var-name3.
+func (o APMPolicyAgentLogonPage) SessionVarName3() (Number, error) {
+	return number(o.node, "session-var-name3")
+}
+
+// SessionVarName4 returns session-var-name4. session-var-name4.
+func (o APMPolicyAgentLogonPage) SessionVarName4() (Number, error) {
+	return number(o.node, "session-var-name4")
+}
+
+// SessionVarName5 returns session-var-name5. session-var-name5.
+func (o APMPolicyAgentLogonPage) SessionVarName5() (Number, error) {
+	return number(o.node, "session-var-name5")
 }
 
 // APMPolicyAgentMessageBox is an object of the kind apm/policy/agent/message-box.
@@ -5681,16 +9533,35 @@ func (o APMPolicyAgentMessageBox) Ref() Ref[APMPolicyAgentMessageBox] {
 	return Ref[APMPolicyAgentMessageBox]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentMessageBox) AppService() (string, error) { return text(o.node, "app-service") }
-
-// CustomizationGroup returns customization-group. customization-group.
-func (o APMPolicyAgentMessageBox) CustomizationGroup() (string, error) {
-	return text(o.node, "customization-group")
+// AppServiceLink returns the link of [APMPolicyAgentMessageBox.AppService] with its state.
+func (o APMPolicyAgentMessageBox) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentMessageBox) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentMessageBox) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// CustomizationGroupLink returns the link of [APMPolicyAgentMessageBox.CustomizationGroup] with its state.
+func (o APMPolicyAgentMessageBox) CustomizationGroupLink() Link[APMPolicyCustomizationGroup] {
+	return linkOf[APMPolicyCustomizationGroup](o.node, "customization-group")
+}
+
+// CustomizationGroup follows the link customization-group. customization-group.
+func (o APMPolicyAgentMessageBox) CustomizationGroup() (APMPolicyCustomizationGroup, error) {
+	return o.CustomizationGroupLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMPolicyAgentMessageBox.TmPartition] with its state.
+func (o APMPolicyAgentMessageBox) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentMessageBox) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // APMPolicyAgentOAM is an object of the kind apm/policy/agent/oam.
 //
@@ -5711,23 +9582,38 @@ func (o APMPolicyAgentOAM) Ref() Ref[APMPolicyAgentOAM] { return Ref[APMPolicyAg
 // Action returns action. action. Default: auth.
 func (o APMPolicyAgentOAM) Action() (string, error) { return text(o.node, "action") }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentOAM) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMPolicyAgentOAM.AppService] with its state.
+func (o APMPolicyAgentOAM) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentOAM) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // MaxLogonAttempt returns max-logon-attempt. max-logon-attempt. Default: 3.
 func (o APMPolicyAgentOAM) MaxLogonAttempt() (int64, error) {
 	return integer(o.node, "max-logon-attempt")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentOAM) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMPolicyAgentOAM.TmPartition] with its state.
+func (o APMPolicyAgentOAM) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
 
-// Server returns server. server.
-func (o APMPolicyAgentOAM) Server() (string, error) { return text(o.node, "server") }
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentOAM) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// ServerLink returns the link of [APMPolicyAgentOAM.Server] with its state.
+func (o APMPolicyAgentOAM) ServerLink() Link[APMAAAOAM] { return linkOf[APMAAAOAM](o.node, "server") }
+
+// Server follows the link server. server.
+func (o APMPolicyAgentOAM) Server() (APMAAAOAM, error) { return o.ServerLink().Get() }
 
 // ShowExtendedError returns show-extended-error. show-extended-error. Default: false.
-func (o APMPolicyAgentOAM) ShowExtendedError() (string, error) {
-	return text(o.node, "show-extended-error")
+func (o APMPolicyAgentOAM) ShowExtendedError() (bool, error) {
+	return flag(o.node, "show-extended-error")
 }
 
 // URL returns url. url.
@@ -5751,27 +9637,54 @@ func (o APMPolicyAgentOauthAuthz) Ref() Ref[APMPolicyAgentOauthAuthz] {
 	return Ref[APMPolicyAgentOauthAuthz]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentOauthAuthz) AppService() (string, error) { return text(o.node, "app-service") }
-
-// CustomizationGroup returns customization-group. customization-group.
-func (o APMPolicyAgentOauthAuthz) CustomizationGroup() (string, error) {
-	return text(o.node, "customization-group")
+// AppServiceLink returns the link of [APMPolicyAgentOauthAuthz.AppService] with its state.
+func (o APMPolicyAgentOauthAuthz) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentOauthAuthz) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentOauthAuthz) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// CustomizationGroupLink returns the link of [APMPolicyAgentOauthAuthz.CustomizationGroup] with its state.
+func (o APMPolicyAgentOauthAuthz) CustomizationGroupLink() Link[APMPolicyCustomizationGroup] {
+	return linkOf[APMPolicyCustomizationGroup](o.node, "customization-group")
+}
+
+// CustomizationGroup follows the link customization-group. customization-group.
+func (o APMPolicyAgentOauthAuthz) CustomizationGroup() (APMPolicyCustomizationGroup, error) {
+	return o.CustomizationGroupLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMPolicyAgentOauthAuthz.TmPartition] with its state.
+func (o APMPolicyAgentOauthAuthz) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentOauthAuthz) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // PromptForAuthorization returns prompt-for-authorization. prompt-for-authorization. Default: true.
-func (o APMPolicyAgentOauthAuthz) PromptForAuthorization() (string, error) {
-	return text(o.node, "prompt-for-authorization")
+func (o APMPolicyAgentOauthAuthz) PromptForAuthorization() (bool, error) {
+	return flag(o.node, "prompt-for-authorization")
 }
+
+// Audience returns audience. audience.
+func (o APMPolicyAgentOauthAuthz) Audience() ([]string, error) {
+	return list(o.node, "audience", asWord[string])
+}
+
+// Subject returns subject. subject.
+func (o APMPolicyAgentOauthAuthz) Subject() (string, error) { return text(o.node, "subject") }
 
 // APMPolicyAgentOktaMfa is an object of the kind apm/policy/agent/okta-mfa.
 //
 // apm/policy/agent/okta-mfa.
 //
-// Kind apm/policy/agent/okta-mfa. Access: refer.
+// Kind apm/policy/agent/okta-mfa. Access: read.
 type APMPolicyAgentOktaMfa struct{ node }
 
 // KindAPMPolicyAgentOktaMfa is the kind of [APMPolicyAgentOktaMfa], for a load.
@@ -5783,6 +9696,29 @@ func (APMPolicyAgentOktaMfa) Kind() string { return KindAPMPolicyAgentOktaMfa }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMPolicyAgentOktaMfa) Ref() Ref[APMPolicyAgentOktaMfa] {
 	return Ref[APMPolicyAgentOktaMfa]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMPolicyAgentOktaMfa.AppService] with its state.
+func (o APMPolicyAgentOktaMfa) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentOktaMfa) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Connector returns connector. connector.
+func (o APMPolicyAgentOktaMfa) Connector() (string, error) { return text(o.node, "connector") }
+
+// CustomizationGroupLink returns the link of [APMPolicyAgentOktaMfa.CustomizationGroup] with its state.
+func (o APMPolicyAgentOktaMfa) CustomizationGroupLink() Link[APMPolicyCustomizationGroup] {
+	return linkOf[APMPolicyCustomizationGroup](o.node, "customization-group")
+}
+
+// CustomizationGroup follows the link customization-group. customization-group.
+func (o APMPolicyAgentOktaMfa) CustomizationGroup() (APMPolicyCustomizationGroup, error) {
+	return o.CustomizationGroupLink().Get()
 }
 
 // APMPolicyAgentOtpGenerate is an object of the kind apm/policy/agent/otp-generate.
@@ -5803,8 +9739,15 @@ func (o APMPolicyAgentOtpGenerate) Ref() Ref[APMPolicyAgentOtpGenerate] {
 	return Ref[APMPolicyAgentOtpGenerate]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentOtpGenerate) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMPolicyAgentOtpGenerate.AppService] with its state.
+func (o APMPolicyAgentOtpGenerate) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentOtpGenerate) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // OtpLength returns otp-length. otp-length. Default: 6.
 func (o APMPolicyAgentOtpGenerate) OtpLength() (int64, error) { return integer(o.node, "otp-length") }
@@ -5812,8 +9755,15 @@ func (o APMPolicyAgentOtpGenerate) OtpLength() (int64, error) { return integer(o
 // OtpTimeout returns otp-timeout. otp-timeout. Default: 300.
 func (o APMPolicyAgentOtpGenerate) OtpTimeout() (int64, error) { return integer(o.node, "otp-timeout") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentOtpGenerate) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMPolicyAgentOtpGenerate.TmPartition] with its state.
+func (o APMPolicyAgentOtpGenerate) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentOtpGenerate) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // APMPolicyAgentOtpVerify is an object of the kind apm/policy/agent/otp-verify.
 //
@@ -5833,16 +9783,33 @@ func (o APMPolicyAgentOtpVerify) Ref() Ref[APMPolicyAgentOtpVerify] {
 	return Ref[APMPolicyAgentOtpVerify]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentOtpVerify) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMPolicyAgentOtpVerify.AppService] with its state.
+func (o APMPolicyAgentOtpVerify) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentOtpVerify) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // MaxLogonAttempt returns max-logon-attempt. max-logon-attempt. Default: 3.
 func (o APMPolicyAgentOtpVerify) MaxLogonAttempt() (int64, error) {
 	return integer(o.node, "max-logon-attempt")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentOtpVerify) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMPolicyAgentOtpVerify.TmPartition] with its state.
+func (o APMPolicyAgentOtpVerify) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentOtpVerify) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
+
+// OtpSource returns otp-source. otp-source.
+func (o APMPolicyAgentOtpVerify) OtpSource() (string, error) { return text(o.node, "otp-source") }
 
 // APMPolicyAgentProtocolLookup is an object of the kind apm/policy/agent/protocol-lookup.
 //
@@ -5862,14 +9829,24 @@ func (o APMPolicyAgentProtocolLookup) Ref() Ref[APMPolicyAgentProtocolLookup] {
 	return Ref[APMPolicyAgentProtocolLookup]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentProtocolLookup) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMPolicyAgentProtocolLookup.AppService] with its state.
+func (o APMPolicyAgentProtocolLookup) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentProtocolLookup) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentProtocolLookup) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMPolicyAgentProtocolLookup.TmPartition] with its state.
+func (o APMPolicyAgentProtocolLookup) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentProtocolLookup) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // APMPolicyAgentProxySelect is an object of the kind apm/policy/agent/proxy-select.
@@ -5890,17 +9867,34 @@ func (o APMPolicyAgentProxySelect) Ref() Ref[APMPolicyAgentProxySelect] {
 	return Ref[APMPolicyAgentProxySelect]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentProxySelect) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMPolicyAgentProxySelect.AppService] with its state.
+func (o APMPolicyAgentProxySelect) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentProxySelect) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentProxySelect) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMPolicyAgentProxySelect.TmPartition] with its state.
+func (o APMPolicyAgentProxySelect) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentProxySelect) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // Password returns password. password.
 func (o APMPolicyAgentProxySelect) Password() (string, error) { return text(o.node, "password") }
 
-// Pool returns pool. pool.
-func (o APMPolicyAgentProxySelect) Pool() (string, error) { return text(o.node, "pool") }
+// PoolLink returns the link of [APMPolicyAgentProxySelect.Pool] with its state.
+func (o APMPolicyAgentProxySelect) PoolLink() Link[LTMPool] { return linkOf[LTMPool](o.node, "pool") }
+
+// Pool follows the link pool. pool.
+func (o APMPolicyAgentProxySelect) Pool() (LTMPool, error) { return o.PoolLink().Get() }
 
 // UpstreamProxyMode returns upstream-proxy-mode. upstream-proxy-mode. Default: explicit.
 func (o APMPolicyAgentProxySelect) UpstreamProxyMode() (string, error) {
@@ -5910,11 +9904,16 @@ func (o APMPolicyAgentProxySelect) UpstreamProxyMode() (string, error) {
 // Username returns username. username.
 func (o APMPolicyAgentProxySelect) Username() (string, error) { return text(o.node, "username") }
 
+// HeaderEntries returns header-entries. header-entries.
+func (o APMPolicyAgentProxySelect) HeaderEntries() ([]string, error) {
+	return list(o.node, "header-entries", asWord[string])
+}
+
 // APMPolicyAgentRequestClassification is an object of the kind apm/policy/agent/request-classification.
 //
 // apm/policy/agent/request-classification.
 //
-// Kind apm/policy/agent/request-classification. Access: refer.
+// Kind apm/policy/agent/request-classification. Access: read.
 type APMPolicyAgentRequestClassification struct{ node }
 
 // KindAPMPolicyAgentRequestClassification is the kind of [APMPolicyAgentRequestClassification], for a load.
@@ -5928,6 +9927,37 @@ func (APMPolicyAgentRequestClassification) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMPolicyAgentRequestClassification) Ref() Ref[APMPolicyAgentRequestClassification] {
 	return Ref[APMPolicyAgentRequestClassification]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMPolicyAgentRequestClassification.AppService] with its state.
+func (o APMPolicyAgentRequestClassification) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentRequestClassification) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// APMPolicyAgentResourceAssignType is a word of the method Type of [APMPolicyAgentResourceAssign]. A device of a later version
+// can give another word.
+type APMPolicyAgentResourceAssignType string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentResourceAssignTypeACLs                 APMPolicyAgentResourceAssignType = "acls"
+	APMPolicyAgentResourceAssignTypeGeneral              APMPolicyAgentResourceAssignType = "general"
+	APMPolicyAgentResourceAssignTypeResources            APMPolicyAgentResourceAssignType = "resources"
+	APMPolicyAgentResourceAssignTypeWebtopAndWebtopLinks APMPolicyAgentResourceAssignType = "webtop-and-webtop-links"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentResourceAssignType) Known() bool {
+	switch word {
+	case APMPolicyAgentResourceAssignTypeACLs, APMPolicyAgentResourceAssignTypeGeneral, APMPolicyAgentResourceAssignTypeResources, APMPolicyAgentResourceAssignTypeWebtopAndWebtopLinks:
+		return true
+	}
+	return false
 }
 
 // APMPolicyAgentResourceAssign is an object of the kind apm/policy/agent/resource-assign.
@@ -5948,21 +9978,35 @@ func (o APMPolicyAgentResourceAssign) Ref() Ref[APMPolicyAgentResourceAssign] {
 	return Ref[APMPolicyAgentResourceAssign]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentResourceAssign) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMPolicyAgentResourceAssign.AppService] with its state.
+func (o APMPolicyAgentResourceAssign) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentResourceAssign) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentResourceAssign) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMPolicyAgentResourceAssign.TmPartition] with its state.
+func (o APMPolicyAgentResourceAssign) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentResourceAssign) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // Rules returns rules. rules.
-func (o APMPolicyAgentResourceAssign) Rules() (string, error) { return text(o.node, "rules") }
+func (o APMPolicyAgentResourceAssign) Rules() ([]string, error) {
+	return list(o.node, "rules", asWord[string])
+}
 
 // Type returns type. type. Default: general.
-func (o APMPolicyAgentResourceAssign) Type() (string, error) { return text(o.node, "type") }
+func (o APMPolicyAgentResourceAssign) Type() (APMPolicyAgentResourceAssignType, error) {
+	return word[APMPolicyAgentResourceAssignType](o.node, "type")
+}
 
 // APMPolicyAgentResponseAnalytics is an object of the kind apm/policy/agent/response-analytics.
 //
@@ -5992,19 +10036,29 @@ func (o APMPolicyAgentResponseAnalytics) AnalyticsMaxBufferTime() (int64, error)
 	return integer(o.node, "analytics-max-buffer-time")
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentResponseAnalytics) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMPolicyAgentResponseAnalytics.AppService] with its state.
+func (o APMPolicyAgentResponseAnalytics) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentResponseAnalytics) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // ExcludedContentTypes returns excluded-content-types. excluded-content-types.
-func (o APMPolicyAgentResponseAnalytics) ExcludedContentTypes() (string, error) {
-	return text(o.node, "excluded-content-types")
+func (o APMPolicyAgentResponseAnalytics) ExcludedContentTypes() ([]string, error) {
+	return list(o.node, "excluded-content-types", asWord[string])
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentResponseAnalytics) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMPolicyAgentResponseAnalytics.TmPartition] with its state.
+func (o APMPolicyAgentResponseAnalytics) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentResponseAnalytics) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // ResetOnFailure returns reset-on-failure. reset-on-failure. Default: enable.
@@ -6019,7 +10073,7 @@ func (o APMPolicyAgentResponseAnalytics) Type() (string, error) { return text(o.
 //
 // apm/policy/agent/response-selection.
 //
-// Kind apm/policy/agent/response-selection. Access: refer.
+// Kind apm/policy/agent/response-selection. Access: read.
 type APMPolicyAgentResponseSelection struct{ node }
 
 // KindAPMPolicyAgentResponseSelection is the kind of [APMPolicyAgentResponseSelection], for a load.
@@ -6031,6 +10085,45 @@ func (APMPolicyAgentResponseSelection) Kind() string { return KindAPMPolicyAgent
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMPolicyAgentResponseSelection) Ref() Ref[APMPolicyAgentResponseSelection] {
 	return Ref[APMPolicyAgentResponseSelection]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMPolicyAgentResponseSelection.AppService] with its state.
+func (o APMPolicyAgentResponseSelection) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentResponseSelection) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// ResponseLink returns the link of [APMPolicyAgentResponseSelection.Response] with its state.
+func (o APMPolicyAgentResponseSelection) ResponseLink() Link[APIProtectionResponse] {
+	return linkOf[APIProtectionResponse](o.node, "response")
+}
+
+// Response follows the link response. response.
+func (o APMPolicyAgentResponseSelection) Response() (APIProtectionResponse, error) {
+	return o.ResponseLink().Get()
+}
+
+// APMPolicyAgentRouteDomainSelectionSNAT is a word of the method SNAT of [APMPolicyAgentRouteDomainSelection]. A device of a later version
+// can give another word.
+type APMPolicyAgentRouteDomainSelectionSNAT string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentRouteDomainSelectionSNATAutomap APMPolicyAgentRouteDomainSelectionSNAT = "automap"
+	APMPolicyAgentRouteDomainSelectionSNATNone    APMPolicyAgentRouteDomainSelectionSNAT = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentRouteDomainSelectionSNAT) Known() bool {
+	switch word {
+	case APMPolicyAgentRouteDomainSelectionSNATAutomap, APMPolicyAgentRouteDomainSelectionSNATNone:
+		return true
+	}
+	return false
 }
 
 // APMPolicyAgentRouteDomainSelection is an object of the kind apm/policy/agent/route-domain-selection.
@@ -6053,39 +10146,56 @@ func (o APMPolicyAgentRouteDomainSelection) Ref() Ref[APMPolicyAgentRouteDomainS
 	return Ref[APMPolicyAgentRouteDomainSelection]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentRouteDomainSelection) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMPolicyAgentRouteDomainSelection.AppService] with its state.
+func (o APMPolicyAgentRouteDomainSelection) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentRouteDomainSelection) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMPolicyAgentRouteDomainSelection) LocationSpecific() (string, error) {
-	return text(o.node, "location-specific")
+func (o APMPolicyAgentRouteDomainSelection) LocationSpecific() (bool, error) {
+	return flag(o.node, "location-specific")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentRouteDomainSelection) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMPolicyAgentRouteDomainSelection.TmPartition] with its state.
+func (o APMPolicyAgentRouteDomainSelection) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentRouteDomainSelection) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // RouteDomain returns route-domain. route-domain.
-func (o APMPolicyAgentRouteDomainSelection) RouteDomain() (string, error) {
-	return text(o.node, "route-domain")
+func (o APMPolicyAgentRouteDomainSelection) RouteDomain() (Number, error) {
+	return number(o.node, "route-domain")
 }
 
 // SNAT returns snat. snat. Default: automap.
-func (o APMPolicyAgentRouteDomainSelection) SNAT() (string, error) { return text(o.node, "snat") }
+func (o APMPolicyAgentRouteDomainSelection) SNAT() (APMPolicyAgentRouteDomainSelectionSNAT, error) {
+	return word[APMPolicyAgentRouteDomainSelectionSNAT](o.node, "snat")
+}
 
-// Snatpool returns snatpool. snatpool.
-func (o APMPolicyAgentRouteDomainSelection) Snatpool() (string, error) {
-	return text(o.node, "snatpool")
+// SnatpoolLink returns the link of [APMPolicyAgentRouteDomainSelection.Snatpool] with its state.
+func (o APMPolicyAgentRouteDomainSelection) SnatpoolLink() Link[LTMSnatpool] {
+	return linkOf[LTMSnatpool](o.node, "snatpool")
+}
+
+// Snatpool follows the link snatpool. snatpool.
+func (o APMPolicyAgentRouteDomainSelection) Snatpool() (LTMSnatpool, error) {
+	return o.SnatpoolLink().Get()
 }
 
 // APMPolicyAgentServerCertResponseControl is an object of the kind apm/policy/agent/server-cert-response-control.
 //
 // apm/policy/agent/server-cert-response-control.
 //
-// Kind apm/policy/agent/server-cert-response-control. Access: refer.
+// Kind apm/policy/agent/server-cert-response-control. Access: read.
 type APMPolicyAgentServerCertResponseControl struct{ node }
 
 // KindAPMPolicyAgentServerCertResponseControl is the kind of [APMPolicyAgentServerCertResponseControl], for a load.
@@ -6101,11 +10211,26 @@ func (o APMPolicyAgentServerCertResponseControl) Ref() Ref[APMPolicyAgentServerC
 	return Ref[APMPolicyAgentServerCertResponseControl]{o.NativeKey()}
 }
 
+// Action returns action. action. Default: ignore.
+func (o APMPolicyAgentServerCertResponseControl) Action() (string, error) {
+	return text(o.node, "action")
+}
+
+// AppServiceLink returns the link of [APMPolicyAgentServerCertResponseControl.AppService] with its state.
+func (o APMPolicyAgentServerCertResponseControl) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentServerCertResponseControl) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
 // APMPolicyAgentServerCertStatus is an object of the kind apm/policy/agent/server-cert-status.
 //
 // apm/policy/agent/server-cert-status.
 //
-// Kind apm/policy/agent/server-cert-status. Access: refer.
+// Kind apm/policy/agent/server-cert-status. Access: read.
 type APMPolicyAgentServerCertStatus struct{ node }
 
 // KindAPMPolicyAgentServerCertStatus is the kind of [APMPolicyAgentServerCertStatus], for a load.
@@ -6119,11 +10244,21 @@ func (o APMPolicyAgentServerCertStatus) Ref() Ref[APMPolicyAgentServerCertStatus
 	return Ref[APMPolicyAgentServerCertStatus]{o.NativeKey()}
 }
 
+// AppServiceLink returns the link of [APMPolicyAgentServerCertStatus.AppService] with its state.
+func (o APMPolicyAgentServerCertStatus) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentServerCertStatus) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
 // APMPolicyAgentServiceConnect is an object of the kind apm/policy/agent/service-connect.
 //
 // apm/policy/agent/service-connect.
 //
-// Kind apm/policy/agent/service-connect. Access: refer.
+// Kind apm/policy/agent/service-connect. Access: read.
 type APMPolicyAgentServiceConnect struct{ node }
 
 // KindAPMPolicyAgentServiceConnect is the kind of [APMPolicyAgentServiceConnect], for a load.
@@ -6137,11 +10272,26 @@ func (o APMPolicyAgentServiceConnect) Ref() Ref[APMPolicyAgentServiceConnect] {
 	return Ref[APMPolicyAgentServiceConnect]{o.NativeKey()}
 }
 
+// AppServiceLink returns the link of [APMPolicyAgentServiceConnect.AppService] with its state.
+func (o APMPolicyAgentServiceConnect) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentServiceConnect) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// ConnectorProfile returns connector-profile. connector-profile.
+func (o APMPolicyAgentServiceConnect) ConnectorProfile() (string, error) {
+	return text(o.node, "connector-profile")
+}
+
 // APMPolicyAgentSessionCheck is an object of the kind apm/policy/agent/session-check.
 //
 // apm/policy/agent/session-check.
 //
-// Kind apm/policy/agent/session-check. Access: refer.
+// Kind apm/policy/agent/session-check. Access: read.
 type APMPolicyAgentSessionCheck struct{ node }
 
 // KindAPMPolicyAgentSessionCheck is the kind of [APMPolicyAgentSessionCheck], for a load.
@@ -6153,6 +10303,16 @@ func (APMPolicyAgentSessionCheck) Kind() string { return KindAPMPolicyAgentSessi
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMPolicyAgentSessionCheck) Ref() Ref[APMPolicyAgentSessionCheck] {
 	return Ref[APMPolicyAgentSessionCheck]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMPolicyAgentSessionCheck.AppService] with its state.
+func (o APMPolicyAgentSessionCheck) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentSessionCheck) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // APMPolicyAgentSSLBypassLookup is an object of the kind apm/policy/agent/ssl-bypass-lookup.
@@ -6173,14 +10333,24 @@ func (o APMPolicyAgentSSLBypassLookup) Ref() Ref[APMPolicyAgentSSLBypassLookup] 
 	return Ref[APMPolicyAgentSSLBypassLookup]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentSSLBypassLookup) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMPolicyAgentSSLBypassLookup.AppService] with its state.
+func (o APMPolicyAgentSSLBypassLookup) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentSSLBypassLookup) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentSSLBypassLookup) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMPolicyAgentSSLBypassLookup.TmPartition] with its state.
+func (o APMPolicyAgentSSLBypassLookup) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentSSLBypassLookup) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // APMPolicyAgentSSLBypassSet is an object of the kind apm/policy/agent/ssl-bypass-set.
@@ -6204,19 +10374,41 @@ func (o APMPolicyAgentSSLBypassSet) Ref() Ref[APMPolicyAgentSSLBypassSet] {
 // Action returns action. action. Default: bypass.
 func (o APMPolicyAgentSSLBypassSet) Action() (string, error) { return text(o.node, "action") }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentSSLBypassSet) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMPolicyAgentSSLBypassSet.AppService] with its state.
+func (o APMPolicyAgentSSLBypassSet) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentSSLBypassSet) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentSSLBypassSet) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMPolicyAgentSSLBypassSet.TmPartition] with its state.
+func (o APMPolicyAgentSSLBypassSet) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentSSLBypassSet) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
+
+// BypassOnSSLClientHello returns bypass-on-ssl-client-hello. bypass-on-ssl-client-hello. Default: false.
+func (o APMPolicyAgentSSLBypassSet) BypassOnSSLClientHello() (string, error) {
+	return text(o.node, "bypass-on-ssl-client-hello")
+}
+
+// IncompleteAction returns incomplete-action. incomplete-action. Default: default.
+func (o APMPolicyAgentSSLBypassSet) IncompleteAction() (string, error) {
+	return text(o.node, "incomplete-action")
 }
 
 // APMPolicyAgentSSLCheck is an object of the kind apm/policy/agent/ssl-check.
 //
 // apm/policy/agent/ssl-check.
 //
-// Kind apm/policy/agent/ssl-check. Access: refer.
+// Kind apm/policy/agent/ssl-check. Access: read.
 type APMPolicyAgentSSLCheck struct{ node }
 
 // KindAPMPolicyAgentSSLCheck is the kind of [APMPolicyAgentSSLCheck], for a load.
@@ -6228,6 +10420,16 @@ func (APMPolicyAgentSSLCheck) Kind() string { return KindAPMPolicyAgentSSLCheck 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMPolicyAgentSSLCheck) Ref() Ref[APMPolicyAgentSSLCheck] {
 	return Ref[APMPolicyAgentSSLCheck]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMPolicyAgentSSLCheck.AppService] with its state.
+func (o APMPolicyAgentSSLCheck) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentSSLCheck) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // APMPolicyAgentSSOConfigurationSelect is an object of the kind apm/policy/agent/sso-configuration-select.
@@ -6250,14 +10452,24 @@ func (o APMPolicyAgentSSOConfigurationSelect) Ref() Ref[APMPolicyAgentSSOConfigu
 	return Ref[APMPolicyAgentSSOConfigurationSelect]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentSSOConfigurationSelect) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMPolicyAgentSSOConfigurationSelect.AppService] with its state.
+func (o APMPolicyAgentSSOConfigurationSelect) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentSSOConfigurationSelect) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentSSOConfigurationSelect) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMPolicyAgentSSOConfigurationSelect.TmPartition] with its state.
+func (o APMPolicyAgentSSOConfigurationSelect) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentSSOConfigurationSelect) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // SSOName returns sso-name. sso-name.
@@ -6283,19 +10495,38 @@ func (o APMPolicyAgentTacacsplus) Ref() Ref[APMPolicyAgentTacacsplus] {
 	return Ref[APMPolicyAgentTacacsplus]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentTacacsplus) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMPolicyAgentTacacsplus.AppService] with its state.
+func (o APMPolicyAgentTacacsplus) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentTacacsplus) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // MaxLogonAttempt returns max-logon-attempt. max-logon-attempt. Default: 3.
 func (o APMPolicyAgentTacacsplus) MaxLogonAttempt() (int64, error) {
 	return integer(o.node, "max-logon-attempt")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentTacacsplus) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMPolicyAgentTacacsplus.TmPartition] with its state.
+func (o APMPolicyAgentTacacsplus) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
 
-// Server returns server. server.
-func (o APMPolicyAgentTacacsplus) Server() (string, error) { return text(o.node, "server") }
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentTacacsplus) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
+
+// ServerLink returns the link of [APMPolicyAgentTacacsplus.Server] with its state.
+func (o APMPolicyAgentTacacsplus) ServerLink() Link[APMAAATacacsplus] {
+	return linkOf[APMAAATacacsplus](o.node, "server")
+}
+
+// Server follows the link server. server.
+func (o APMPolicyAgentTacacsplus) Server() (APMAAATacacsplus, error) { return o.ServerLink().Get() }
 
 // APMPolicyAgentURLFilterLookup is an object of the kind apm/policy/agent/url-filter-lookup.
 //
@@ -6315,9 +10546,14 @@ func (o APMPolicyAgentURLFilterLookup) Ref() Ref[APMPolicyAgentURLFilterLookup] 
 	return Ref[APMPolicyAgentURLFilterLookup]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentURLFilterLookup) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMPolicyAgentURLFilterLookup.AppService] with its state.
+func (o APMPolicyAgentURLFilterLookup) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentURLFilterLookup) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // FilterName returns filter-name. filter-name.
@@ -6325,9 +10561,36 @@ func (o APMPolicyAgentURLFilterLookup) FilterName() (string, error) {
 	return text(o.node, "filter-name")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentURLFilterLookup) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMPolicyAgentURLFilterLookup.TmPartition] with its state.
+func (o APMPolicyAgentURLFilterLookup) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentURLFilterLookup) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
+
+// APMPolicyAgentVariableAssignType is a word of the method Type of [APMPolicyAgentVariableAssign]. A device of a later version
+// can give another word.
+type APMPolicyAgentVariableAssignType string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentVariableAssignTypeCitrixSmartAccess APMPolicyAgentVariableAssignType = "citrix-smart-access"
+	APMPolicyAgentVariableAssignTypeGeneral           APMPolicyAgentVariableAssignType = "general"
+	APMPolicyAgentVariableAssignTypeIntranetWebtop    APMPolicyAgentVariableAssignType = "intranet-webtop"
+	APMPolicyAgentVariableAssignTypeSSOCredMapping    APMPolicyAgentVariableAssignType = "sso-cred-mapping"
+	APMPolicyAgentVariableAssignTypeVirtualKeyboard   APMPolicyAgentVariableAssignType = "virtual-keyboard"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentVariableAssignType) Known() bool {
+	switch word {
+	case APMPolicyAgentVariableAssignTypeCitrixSmartAccess, APMPolicyAgentVariableAssignTypeGeneral, APMPolicyAgentVariableAssignTypeIntranetWebtop, APMPolicyAgentVariableAssignTypeSSOCredMapping, APMPolicyAgentVariableAssignTypeVirtualKeyboard:
+		return true
+	}
+	return false
 }
 
 // APMPolicyAgentVariableAssign is an object of the kind apm/policy/agent/variable-assign.
@@ -6348,21 +10611,35 @@ func (o APMPolicyAgentVariableAssign) Ref() Ref[APMPolicyAgentVariableAssign] {
 	return Ref[APMPolicyAgentVariableAssign]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyAgentVariableAssign) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMPolicyAgentVariableAssign.AppService] with its state.
+func (o APMPolicyAgentVariableAssign) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentVariableAssign) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentVariableAssign) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMPolicyAgentVariableAssign.TmPartition] with its state.
+func (o APMPolicyAgentVariableAssign) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyAgentVariableAssign) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // Type returns type. type. Default: general.
-func (o APMPolicyAgentVariableAssign) Type() (string, error) { return text(o.node, "type") }
+func (o APMPolicyAgentVariableAssign) Type() (APMPolicyAgentVariableAssignType, error) {
+	return word[APMPolicyAgentVariableAssignType](o.node, "type")
+}
 
 // Variables returns variables. variables.
-func (o APMPolicyAgentVariableAssign) Variables() (string, error) { return text(o.node, "variables") }
+func (o APMPolicyAgentVariableAssign) Variables() ([]string, error) {
+	return list(o.node, "variables", asWord[string])
+}
 
 // APMPolicyCustomizationGroup is an object of the kind apm/policy/customization-group.
 //
@@ -6382,8 +10659,15 @@ func (o APMPolicyCustomizationGroup) Ref() Ref[APMPolicyCustomizationGroup] {
 	return Ref[APMPolicyCustomizationGroup]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyCustomizationGroup) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMPolicyCustomizationGroup.AppService] with its state.
+func (o APMPolicyCustomizationGroup) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyCustomizationGroup) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // CachePath returns cache-path. cache-path.
 func (o APMPolicyCustomizationGroup) CachePath() (string, error) { return text(o.node, "cache-path") }
@@ -6408,9 +10692,14 @@ func (o APMPolicyCustomizationGroup) LocalPath() (string, error) { return text(o
 // Mode returns mode. mode. Default: 0.
 func (o APMPolicyCustomizationGroup) Mode() (int64, error) { return integer(o.node, "mode") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyCustomizationGroup) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMPolicyCustomizationGroup.TmPartition] with its state.
+func (o APMPolicyCustomizationGroup) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyCustomizationGroup) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // Revision returns revision. revision. Default: 0.
@@ -6442,7 +10731,7 @@ func (o APMPolicyCustomizationGroup) Source() (APMPolicyCustomizationSource, err
 //
 // apm/policy/customization-group-set.
 //
-// Kind apm/policy/customization-group-set. Access: refer.
+// Kind apm/policy/customization-group-set. Access: read.
 type APMPolicyCustomizationGroupSet struct{ node }
 
 // KindAPMPolicyCustomizationGroupSet is the kind of [APMPolicyCustomizationGroupSet], for a load.
@@ -6454,6 +10743,59 @@ func (APMPolicyCustomizationGroupSet) Kind() string { return KindAPMPolicyCustom
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMPolicyCustomizationGroupSet) Ref() Ref[APMPolicyCustomizationGroupSet] {
 	return Ref[APMPolicyCustomizationGroupSet]{o.NativeKey()}
+}
+
+// AcceptLanguages returns accept-languages. accept-languages.
+func (o APMPolicyCustomizationGroupSet) AcceptLanguages() ([]string, error) {
+	return list(o.node, "accept-languages", asWord[string])
+}
+
+// AccessPolicy returns access-policy. access-policy.
+func (o APMPolicyCustomizationGroupSet) AccessPolicy() (string, error) {
+	return text(o.node, "access-policy")
+}
+
+// AppServiceLink returns the link of [APMPolicyCustomizationGroupSet.AppService] with its state.
+func (o APMPolicyCustomizationGroupSet) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyCustomizationGroupSet) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// CustomizationGroupLink returns the link of [APMPolicyCustomizationGroupSet.CustomizationGroup] with its state.
+func (o APMPolicyCustomizationGroupSet) CustomizationGroupLink() Link[APMPolicyCustomizationGroup] {
+	return linkOf[APMPolicyCustomizationGroup](o.node, "customization-group")
+}
+
+// CustomizationGroup follows the link customization-group. customization-group.
+func (o APMPolicyCustomizationGroupSet) CustomizationGroup() (APMPolicyCustomizationGroup, error) {
+	return o.CustomizationGroupLink().Get()
+}
+
+// DefaultLanguage returns default-language. default-language.
+func (o APMPolicyCustomizationGroupSet) DefaultLanguage() (string, error) {
+	return text(o.node, "default-language")
+}
+
+// EpsGroup returns eps-group. eps-group.
+func (o APMPolicyCustomizationGroupSet) EpsGroup() (string, error) { return text(o.node, "eps-group") }
+
+// ErrormapGroup returns errormap-group. errormap-group.
+func (o APMPolicyCustomizationGroupSet) ErrormapGroup() (string, error) {
+	return text(o.node, "errormap-group")
+}
+
+// FrameworkInstallationGroup returns framework-installation-group. framework-installation-group.
+func (o APMPolicyCustomizationGroupSet) FrameworkInstallationGroup() (string, error) {
+	return text(o.node, "framework-installation-group")
+}
+
+// GeneralUIGroup returns general-ui-group. general-ui-group.
+func (o APMPolicyCustomizationGroupSet) GeneralUIGroup() (string, error) {
+	return text(o.node, "general-ui-group")
 }
 
 // APMPolicyCustomizationGroupTemplate is an object of the kind apm/policy/customization-group/templates.
@@ -6499,16 +10841,21 @@ func (o APMPolicyCustomizationLanguages) Available() (string, error) {
 	return text(o.node, "available")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyCustomizationLanguages) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMPolicyCustomizationLanguages.TmPartition] with its state.
+func (o APMPolicyCustomizationLanguages) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyCustomizationLanguages) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // APMPolicyCustomizationSource is an object of the kind apm/policy/customization-source.
 //
 // apm/policy/customization-source.
 //
-// Kind apm/policy/customization-source. Access: refer.
+// Kind apm/policy/customization-source. Access: read.
 type APMPolicyCustomizationSource struct{ node }
 
 // KindAPMPolicyCustomizationSource is the kind of [APMPolicyCustomizationSource], for a load.
@@ -6520,6 +10867,16 @@ func (APMPolicyCustomizationSource) Kind() string { return KindAPMPolicyCustomiz
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMPolicyCustomizationSource) Ref() Ref[APMPolicyCustomizationSource] {
 	return Ref[APMPolicyCustomizationSource]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMPolicyCustomizationSource.AppService] with its state.
+func (o APMPolicyCustomizationSource) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyCustomizationSource) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // APMPolicyImageFile is an object of the kind apm/policy/image-file.
@@ -6540,8 +10897,15 @@ func (o APMPolicyImageFile) Ref() Ref[APMPolicyImageFile] {
 	return Ref[APMPolicyImageFile]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyImageFile) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMPolicyImageFile.AppService] with its state.
+func (o APMPolicyImageFile) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyImageFile) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // CachePath returns cache-path. cache-path.
 func (o APMPolicyImageFile) CachePath() (string, error) { return text(o.node, "cache-path") }
@@ -6567,8 +10931,13 @@ func (o APMPolicyImageFile) LocalPath() (string, error) { return text(o.node, "l
 // Mode returns mode. mode. Default: 0.
 func (o APMPolicyImageFile) Mode() (int64, error) { return integer(o.node, "mode") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyImageFile) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMPolicyImageFile.TmPartition] with its state.
+func (o APMPolicyImageFile) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyImageFile) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Revision returns revision. revision. Default: 0.
 func (o APMPolicyImageFile) Revision() (int64, error) { return integer(o.node, "revision") }
@@ -6615,8 +10984,15 @@ func (o APMPolicyPolicyItem) ItemType() (string, error) { return text(o.node, "i
 // Agents follows the links agents. Agents.
 func (o APMPolicyPolicyItem) Agents() Links[Object] { return linksOf[Object](o.node, "agents", "") }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyPolicyItem) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMPolicyPolicyItem.AppService] with its state.
+func (o APMPolicyPolicyItem) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyPolicyItem) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Loop returns loop. loop. Default: false.
 func (o APMPolicyPolicyItem) Loop() (string, error) { return text(o.node, "loop") }
@@ -6624,8 +11000,13 @@ func (o APMPolicyPolicyItem) Loop() (string, error) { return text(o.node, "loop"
 // Macro returns macro. macro.
 func (o APMPolicyPolicyItem) Macro() (string, error) { return text(o.node, "macro") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyPolicyItem) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMPolicyPolicyItem.TmPartition] with its state.
+func (o APMPolicyPolicyItem) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyPolicyItem) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Rules returns rules. rules.
 func (o APMPolicyPolicyItem) Rules() (string, error) { return text(o.node, "rules") }
@@ -6689,8 +11070,8 @@ func (e APMPolicyPolicyItemEdit) ClearAgents() APMPolicyPolicyItemEdit {
 }
 
 // SetAppService sets app-service. app-service.
-func (e APMPolicyPolicyItemEdit) SetAppService(value string) APMPolicyPolicyItemEdit {
-	e.set("app-service", native.Text(value))
+func (e APMPolicyPolicyItemEdit) SetAppService(target Named[SysApplicationService]) APMPolicyPolicyItemEdit {
+	linkTo(e.edit, "app-service", target)
 	return e
 }
 
@@ -6725,8 +11106,8 @@ func (e APMPolicyPolicyItemEdit) ClearMacro() APMPolicyPolicyItemEdit {
 }
 
 // SetTmPartition sets tm-partition. tm-partition.
-func (e APMPolicyPolicyItemEdit) SetTmPartition(value string) APMPolicyPolicyItemEdit {
-	e.set("tm-partition", native.Text(value))
+func (e APMPolicyPolicyItemEdit) SetTmPartition(target Named[AuthPartition]) APMPolicyPolicyItemEdit {
+	linkTo(e.edit, "tm-partition", target)
 	return e
 }
 
@@ -6782,11 +11163,23 @@ func (o APMPolicyPsyncData) HasLocationSpecific() (string, error) {
 	return text(o.node, "has-location-specific")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyPsyncData) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMPolicyPsyncData.TmPartition] with its state.
+func (o APMPolicyPsyncData) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
 
-// PsyncDataFile returns psync-data-file. psync-data-file.
-func (o APMPolicyPsyncData) PsyncDataFile() (string, error) { return text(o.node, "psync-data-file") }
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyPsyncData) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// PsyncDataFileLink returns the link of [APMPolicyPsyncData.PsyncDataFile] with its state.
+func (o APMPolicyPsyncData) PsyncDataFileLink() Link[APMPolicyPsyncDataFile] {
+	return linkOf[APMPolicyPsyncDataFile](o.node, "psync-data-file")
+}
+
+// PsyncDataFile follows the link psync-data-file. psync-data-file.
+func (o APMPolicyPsyncData) PsyncDataFile() (APMPolicyPsyncDataFile, error) {
+	return o.PsyncDataFileLink().Get()
+}
 
 // PsyncObjdefFile returns psync-objdef-file. psync-objdef-file.
 func (o APMPolicyPsyncData) PsyncObjdefFile() (string, error) {
@@ -6822,8 +11215,15 @@ func (o APMPolicyPsyncDataFile) Ref() Ref[APMPolicyPsyncDataFile] {
 	return Ref[APMPolicyPsyncDataFile]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMPolicyPsyncDataFile) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMPolicyPsyncDataFile.AppService] with its state.
+func (o APMPolicyPsyncDataFile) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyPsyncDataFile) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // CachePath returns cache-path. cache-path.
 func (o APMPolicyPsyncDataFile) CachePath() (string, error) { return text(o.node, "cache-path") }
@@ -6848,8 +11248,15 @@ func (o APMPolicyPsyncDataFile) LocalPath() (string, error) { return text(o.node
 // Mode returns mode. mode. Default: 0.
 func (o APMPolicyPsyncDataFile) Mode() (int64, error) { return integer(o.node, "mode") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyPsyncDataFile) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMPolicyPsyncDataFile.TmPartition] with its state.
+func (o APMPolicyPsyncDataFile) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyPsyncDataFile) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // Revision returns revision. revision. Default: 0.
 func (o APMPolicyPsyncDataFile) Revision() (int64, error) { return integer(o.node, "revision") }
@@ -6878,14 +11285,24 @@ func (o APMPolicyPsyncDynamicResource) Ref() Ref[APMPolicyPsyncDynamicResource] 
 	return Ref[APMPolicyPsyncDynamicResource]{o.NativeKey()}
 }
 
-// AccessProfile returns access-profile. access-profile.
-func (o APMPolicyPsyncDynamicResource) AccessProfile() (string, error) {
-	return text(o.node, "access-profile")
+// AccessProfileLink returns the link of [APMPolicyPsyncDynamicResource.AccessProfile] with its state.
+func (o APMPolicyPsyncDynamicResource) AccessProfileLink() Link[APMProfileAccess] {
+	return linkOf[APMProfileAccess](o.node, "access-profile")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyPsyncDynamicResource) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// AccessProfile follows the link access-profile. access-profile.
+func (o APMPolicyPsyncDynamicResource) AccessProfile() (APMProfileAccess, error) {
+	return o.AccessProfileLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMPolicyPsyncDynamicResource.TmPartition] with its state.
+func (o APMPolicyPsyncDynamicResource) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyPsyncDynamicResource) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // ResourceName returns resource-name. resource-name.
@@ -6926,16 +11343,26 @@ func (o APMPolicyPsyncHistory) CreateTime() (string, error) { return text(o.node
 func (o APMPolicyPsyncHistory) DeviceGroup() (string, error) { return text(o.node, "device-group") }
 
 // LsoDefFalseObjList returns lso-def-false-obj-list. lso-def-false-obj-list.
-func (o APMPolicyPsyncHistory) LsoDefFalseObjList() (string, error) {
-	return text(o.node, "lso-def-false-obj-list")
+func (o APMPolicyPsyncHistory) LsoDefFalseObjList() ([]string, error) {
+	return list(o.node, "lso-def-false-obj-list", asWord[string])
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyPsyncHistory) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMPolicyPsyncHistory.TmPartition] with its state.
+func (o APMPolicyPsyncHistory) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
 
-// PsyncDataFile returns psync-data-file. psync-data-file.
-func (o APMPolicyPsyncHistory) PsyncDataFile() (string, error) {
-	return text(o.node, "psync-data-file")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyPsyncHistory) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// PsyncDataFileLink returns the link of [APMPolicyPsyncHistory.PsyncDataFile] with its state.
+func (o APMPolicyPsyncHistory) PsyncDataFileLink() Link[APMPolicyPsyncDataFile] {
+	return linkOf[APMPolicyPsyncDataFile](o.node, "psync-data-file")
+}
+
+// PsyncDataFile follows the link psync-data-file. psync-data-file.
+func (o APMPolicyPsyncHistory) PsyncDataFile() (APMPolicyPsyncDataFile, error) {
+	return o.PsyncDataFileLink().Get()
 }
 
 // PsyncObjdefFile returns psync-objdef-file. psync-objdef-file.
@@ -6989,8 +11416,13 @@ func (o APMPolicyPsyncStatus) AccessProfile() (string, error) { return text(o.no
 // CreateTime returns create-time. create-time.
 func (o APMPolicyPsyncStatus) CreateTime() (string, error) { return text(o.node, "create-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyPsyncStatus) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMPolicyPsyncStatus.TmPartition] with its state.
+func (o APMPolicyPsyncStatus) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMPolicyPsyncStatus) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // SourceDevice returns source-device. source-device.
 func (o APMPolicyPsyncStatus) SourceDevice() (string, error) { return text(o.node, "source-device") }
@@ -7025,6 +11457,112 @@ func (APMPolicyWindowsGroupPolicyFile) Kind() string { return KindAPMPolicyWindo
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMPolicyWindowsGroupPolicyFile) Ref() Ref[APMPolicyWindowsGroupPolicyFile] {
 	return Ref[APMPolicyWindowsGroupPolicyFile]{o.NativeKey()}
+}
+
+// APMProfileAccessDomainMode is a word of the method DomainMode of [APMProfileAccess]. A device of a later version
+// can give another word.
+type APMProfileAccessDomainMode string
+
+// The words that the catalogue has.
+const (
+	APMProfileAccessDomainModeSingleDomain APMProfileAccessDomainMode = "single-domain"
+	APMProfileAccessDomainModeMultiDomain  APMProfileAccessDomainMode = "multi-domain"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileAccessDomainMode) Known() bool {
+	switch word {
+	case APMProfileAccessDomainModeSingleDomain, APMProfileAccessDomainModeMultiDomain:
+		return true
+	}
+	return false
+}
+
+// APMProfileAccessGenerationAction is a word of the method GenerationAction of [APMProfileAccess]. A device of a later version
+// can give another word.
+type APMProfileAccessGenerationAction string
+
+// The words that the catalogue has.
+const (
+	APMProfileAccessGenerationActionIncrement APMProfileAccessGenerationAction = "increment"
+	APMProfileAccessGenerationActionNoop      APMProfileAccessGenerationAction = "noop"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileAccessGenerationAction) Known() bool {
+	switch word {
+	case APMProfileAccessGenerationActionIncrement, APMProfileAccessGenerationActionNoop:
+		return true
+	}
+	return false
+}
+
+// APMProfileAccessScope is a word of the method Scope of [APMProfileAccess]. A device of a later version
+// can give another word.
+type APMProfileAccessScope string
+
+// The words that the catalogue has.
+const (
+	APMProfileAccessScopeProfileObject APMProfileAccessScope = "profile"
+	APMProfileAccessScopeVirtualServer APMProfileAccessScope = "virtual-server"
+	APMProfileAccessScopeGlobal        APMProfileAccessScope = "global"
+	APMProfileAccessScopeNamed         APMProfileAccessScope = "named"
+	APMProfileAccessScopePublic        APMProfileAccessScope = "public"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileAccessScope) Known() bool {
+	switch word {
+	case APMProfileAccessScopeProfileObject, APMProfileAccessScopeVirtualServer, APMProfileAccessScopeGlobal, APMProfileAccessScopeNamed, APMProfileAccessScopePublic:
+		return true
+	}
+	return false
+}
+
+// APMProfileAccessType is a word of the method Type of [APMProfileAccess]. A device of a later version
+// can give another word.
+type APMProfileAccessType string
+
+// The words that the catalogue has.
+const (
+	APMProfileAccessTypeAll                  APMProfileAccessType = "all"
+	APMProfileAccessTypeIdentityService      APMProfileAccessType = "identity-service"
+	APMProfileAccessTypeLTMAPM               APMProfileAccessType = "ltm-apm"
+	APMProfileAccessTypeOauthResourceServer  APMProfileAccessType = "oauth-resource-server"
+	APMProfileAccessTypeRdgRap               APMProfileAccessType = "rdg-rap"
+	APMProfileAccessTypeSSLVPN               APMProfileAccessType = "ssl-vpn"
+	APMProfileAccessTypeSSO                  APMProfileAccessType = "sso"
+	APMProfileAccessTypeSwgExplicit          APMProfileAccessType = "swg-explicit"
+	APMProfileAccessTypeSwgTransparent       APMProfileAccessType = "swg-transparent"
+	APMProfileAccessTypeSystemAuthentication APMProfileAccessType = "system-authentication"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileAccessType) Known() bool {
+	switch word {
+	case APMProfileAccessTypeAll, APMProfileAccessTypeIdentityService, APMProfileAccessTypeLTMAPM, APMProfileAccessTypeOauthResourceServer, APMProfileAccessTypeRdgRap, APMProfileAccessTypeSSLVPN, APMProfileAccessTypeSSO, APMProfileAccessTypeSwgExplicit, APMProfileAccessTypeSwgTransparent, APMProfileAccessTypeSystemAuthentication:
+		return true
+	}
+	return false
+}
+
+// APMProfileAccessUserIdentityMethod is a word of the method UserIdentityMethod of [APMProfileAccess]. A device of a later version
+// can give another word.
+type APMProfileAccessUserIdentityMethod string
+
+// The words that the catalogue has.
+const (
+	APMProfileAccessUserIdentityMethodHTTP      APMProfileAccessUserIdentityMethod = "http"
+	APMProfileAccessUserIdentityMethodIPAddress APMProfileAccessUserIdentityMethod = "ip-address"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileAccessUserIdentityMethod) Known() bool {
+	switch word {
+	case APMProfileAccessUserIdentityMethodHTTP, APMProfileAccessUserIdentityMethodIPAddress:
+		return true
+	}
+	return false
 }
 
 // APMProfileAccess is an object of the kind apm/profile/access.
@@ -7072,10 +11610,19 @@ func (o APMProfileAccess) MaxSessionTimeout() (int64, error) {
 }
 
 // AcceptLanguages returns accept-languages. accept-languages.
-func (o APMProfileAccess) AcceptLanguages() (string, error) { return text(o.node, "accept-languages") }
+func (o APMProfileAccess) AcceptLanguages() ([]string, error) {
+	return list(o.node, "accept-languages", asWord[string])
+}
 
-// AppService returns app-service. app-service.
-func (o APMProfileAccess) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMProfileAccess.AppService] with its state.
+func (o APMProfileAccess) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMProfileAccess) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // CustomizationGroupLink returns the link of [APMProfileAccess.CustomizationGroup] with its state.
 func (o APMProfileAccess) CustomizationGroupLink() Link[APMPolicyCustomizationGroup] {
@@ -7102,7 +11649,9 @@ func (o APMProfileAccess) DefaultsFrom() (APMProfileAccess, error) { return o.De
 func (o APMProfileAccess) DomainCookie() (string, error) { return text(o.node, "domain-cookie") }
 
 // DomainMode returns domain-mode. domain-mode. Default: single-domain.
-func (o APMProfileAccess) DomainMode() (string, error) { return text(o.node, "domain-mode") }
+func (o APMProfileAccess) DomainMode() (APMProfileAccessDomainMode, error) {
+	return word[APMProfileAccessDomainMode](o.node, "domain-mode")
+}
 
 // EpsGroupLink returns the link of [APMProfileAccess.EpsGroup] with its state.
 func (o APMProfileAccess) EpsGroupLink() Link[APMPolicyCustomizationGroup] {
@@ -7124,8 +11673,15 @@ func (o APMProfileAccess) ErrormapGroup() (APMPolicyCustomizationGroup, error) {
 	return o.ErrormapGroupLink().Get()
 }
 
-// ExchangeProfile returns exchange-profile. exchange-profile.
-func (o APMProfileAccess) ExchangeProfile() (string, error) { return text(o.node, "exchange-profile") }
+// ExchangeProfileLink returns the link of [APMProfileAccess.ExchangeProfile] with its state.
+func (o APMProfileAccess) ExchangeProfileLink() Link[APMProfileExchange] {
+	return linkOf[APMProfileExchange](o.node, "exchange-profile")
+}
+
+// ExchangeProfile follows the link exchange-profile. exchange-profile.
+func (o APMProfileAccess) ExchangeProfile() (APMProfileExchange, error) {
+	return o.ExchangeProfileLink().Get()
+}
 
 // FrameworkInstallationGroupLink returns the link of [APMProfileAccess.FrameworkInstallationGroup] with its state.
 func (o APMProfileAccess) FrameworkInstallationGroupLink() Link[APMPolicyCustomizationGroup] {
@@ -7148,16 +11704,16 @@ func (o APMProfileAccess) GeneralUIGroup() (APMPolicyCustomizationGroup, error) 
 }
 
 // GenerationAction returns generation-action. generation-action. Default: noop.
-func (o APMProfileAccess) GenerationAction() (string, error) {
-	return text(o.node, "generation-action")
+func (o APMProfileAccess) GenerationAction() (APMProfileAccessGenerationAction, error) {
+	return word[APMProfileAccessGenerationAction](o.node, "generation-action")
 }
 
 // HttponlyCookie returns httponly-cookie. httponly-cookie. Default: false.
-func (o APMProfileAccess) HttponlyCookie() (string, error) { return text(o.node, "httponly-cookie") }
+func (o APMProfileAccess) HttponlyCookie() (bool, error) { return flag(o.node, "httponly-cookie") }
 
 // LogoutURIInclude returns logout-uri-include. logout-uri-include.
-func (o APMProfileAccess) LogoutURIInclude() (string, error) {
-	return text(o.node, "logout-uri-include")
+func (o APMProfileAccess) LogoutURIInclude() ([]string, error) {
+	return list(o.node, "logout-uri-include", asWord[string])
 }
 
 // LogoutURITimeout returns logout-uri-timeout. logout-uri-timeout. Default: 5.
@@ -7166,13 +11722,13 @@ func (o APMProfileAccess) LogoutURITimeout() (int64, error) {
 }
 
 // MaxConcurrentSessions returns max-concurrent-sessions. max-concurrent-sessions. Default: 0.
-func (o APMProfileAccess) MaxConcurrentSessions() (int64, error) {
-	return integer(o.node, "max-concurrent-sessions")
+func (o APMProfileAccess) MaxConcurrentSessions() (Number, error) {
+	return number(o.node, "max-concurrent-sessions")
 }
 
 // MaxConcurrentUsers returns max-concurrent-users. max-concurrent-users. Default: 0.
-func (o APMProfileAccess) MaxConcurrentUsers() (int64, error) {
-	return integer(o.node, "max-concurrent-users")
+func (o APMProfileAccess) MaxConcurrentUsers() (Number, error) {
+	return number(o.node, "max-concurrent-users")
 }
 
 // MaxFailureDelay returns max-failure-delay. max-failure-delay. Default: 5.
@@ -7181,8 +11737,8 @@ func (o APMProfileAccess) MaxFailureDelay() (int64, error) {
 }
 
 // MaxInProgressSessions returns max-in-progress-sessions. max-in-progress-sessions. Default: 128.
-func (o APMProfileAccess) MaxInProgressSessions() (int64, error) {
-	return integer(o.node, "max-in-progress-sessions")
+func (o APMProfileAccess) MaxInProgressSessions() (Number, error) {
+	return number(o.node, "max-in-progress-sessions")
 }
 
 // MinFailureDelay returns min-failure-delay. min-failure-delay. Default: 2.
@@ -7195,19 +11751,32 @@ func (o APMProfileAccess) ModifiedSinceLastPolicySync() (string, error) {
 	return text(o.node, "modified-since-last-policy-sync")
 }
 
-// NtlmAuthName returns ntlm-auth-name. ntlm-auth-name.
-func (o APMProfileAccess) NtlmAuthName() (string, error) { return text(o.node, "ntlm-auth-name") }
+// NtlmAuthNameLink returns the link of [APMProfileAccess.NtlmAuthName] with its state.
+func (o APMProfileAccess) NtlmAuthNameLink() Link[APMNtlmNtlmAuth] {
+	return linkOf[APMNtlmNtlmAuth](o.node, "ntlm-auth-name")
+}
 
-// OauthProfile returns oauth-profile. oauth-profile.
-func (o APMProfileAccess) OauthProfile() (string, error) { return text(o.node, "oauth-profile") }
+// NtlmAuthName follows the link ntlm-auth-name. ntlm-auth-name.
+func (o APMProfileAccess) NtlmAuthName() (APMNtlmNtlmAuth, error) { return o.NtlmAuthNameLink().Get() }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMProfileAccess) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// OauthProfileLink returns the link of [APMProfileAccess.OauthProfile] with its state.
+func (o APMProfileAccess) OauthProfileLink() Link[APMProfileOauth] {
+	return linkOf[APMProfileOauth](o.node, "oauth-profile")
+}
+
+// OauthProfile follows the link oauth-profile. oauth-profile.
+func (o APMProfileAccess) OauthProfile() (APMProfileOauth, error) { return o.OauthProfileLink().Get() }
+
+// TmPartitionLink returns the link of [APMProfileAccess.TmPartition] with its state.
+func (o APMProfileAccess) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMProfileAccess) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // PersistentCookie returns persistent-cookie. persistent-cookie. Default: false.
-func (o APMProfileAccess) PersistentCookie() (string, error) {
-	return text(o.node, "persistent-cookie")
-}
+func (o APMProfileAccess) PersistentCookie() (bool, error) { return flag(o.node, "persistent-cookie") }
 
 // PrimaryAuthService returns primary-auth-service. primary-auth-service.
 func (o APMProfileAccess) PrimaryAuthService() (string, error) {
@@ -7215,30 +11784,37 @@ func (o APMProfileAccess) PrimaryAuthService() (string, error) {
 }
 
 // RestrictToSingleClientIP returns restrict-to-single-client-ip. restrict-to-single-client-ip. Default: false.
-func (o APMProfileAccess) RestrictToSingleClientIP() (string, error) {
-	return text(o.node, "restrict-to-single-client-ip")
+func (o APMProfileAccess) RestrictToSingleClientIP() (bool, error) {
+	return flag(o.node, "restrict-to-single-client-ip")
 }
 
 // Scope returns scope. scope. Default: profile.
-func (o APMProfileAccess) Scope() (string, error) { return text(o.node, "scope") }
+func (o APMProfileAccess) Scope() (APMProfileAccessScope, error) {
+	return word[APMProfileAccessScope](o.node, "scope")
+}
 
 // SecureCookie returns secure-cookie. secure-cookie. Default: true.
-func (o APMProfileAccess) SecureCookie() (string, error) { return text(o.node, "secure-cookie") }
+func (o APMProfileAccess) SecureCookie() (bool, error) { return flag(o.node, "secure-cookie") }
 
-// SSOName returns sso-name. sso-name.
-func (o APMProfileAccess) SSOName() (string, error) { return text(o.node, "sso-name") }
+// SSONameLink returns the link of [APMProfileAccess.SSOName] with its state.
+func (o APMProfileAccess) SSONameLink() Link[Object] { return linkOf[Object](o.node, "sso-name") }
+
+// SSOName follows the link sso-name. sso-name.
+func (o APMProfileAccess) SSOName() (Object, error) { return o.SSONameLink().Get() }
 
 // Type returns type. type. Default: all.
-func (o APMProfileAccess) Type() (string, error) { return text(o.node, "type") }
+func (o APMProfileAccess) Type() (APMProfileAccessType, error) {
+	return word[APMProfileAccessType](o.node, "type")
+}
 
 // UseHTTP503OnError returns use-http-503-on-error. use-http-503-on-error. Default: false.
-func (o APMProfileAccess) UseHTTP503OnError() (string, error) {
-	return text(o.node, "use-http-503-on-error")
+func (o APMProfileAccess) UseHTTP503OnError() (bool, error) {
+	return flag(o.node, "use-http-503-on-error")
 }
 
 // UserIdentityMethod returns user-identity-method. user-identity-method. Default: http.
-func (o APMProfileAccess) UserIdentityMethod() (string, error) {
-	return text(o.node, "user-identity-method")
+func (o APMProfileAccess) UserIdentityMethod() (APMProfileAccessUserIdentityMethod, error) {
+	return word[APMProfileAccessUserIdentityMethod](o.node, "user-identity-method")
 }
 
 // DomainGroups returns domain-groups. domain-groups.
@@ -7308,8 +11884,8 @@ func (e APMProfileAccessEdit) ClearMaxSessionTimeout() APMProfileAccessEdit {
 }
 
 // SetAcceptLanguages sets accept-languages. accept-languages.
-func (e APMProfileAccessEdit) SetAcceptLanguages(value string) APMProfileAccessEdit {
-	e.set("accept-languages", native.Text(value))
+func (e APMProfileAccessEdit) SetAcceptLanguages(values ...string) APMProfileAccessEdit {
+	setList(e.edit, "accept-languages", values, textValue)
 	return e
 }
 
@@ -7320,8 +11896,8 @@ func (e APMProfileAccessEdit) ClearAcceptLanguages() APMProfileAccessEdit {
 }
 
 // SetAppService sets app-service. app-service.
-func (e APMProfileAccessEdit) SetAppService(value string) APMProfileAccessEdit {
-	e.set("app-service", native.Text(value))
+func (e APMProfileAccessEdit) SetAppService(target Named[SysApplicationService]) APMProfileAccessEdit {
+	linkTo(e.edit, "app-service", target)
 	return e
 }
 
@@ -7380,8 +11956,8 @@ func (e APMProfileAccessEdit) ClearDomainCookie() APMProfileAccessEdit {
 }
 
 // SetDomainMode sets domain-mode. domain-mode. Default: single-domain.
-func (e APMProfileAccessEdit) SetDomainMode(value string) APMProfileAccessEdit {
-	e.set("domain-mode", native.Text(value))
+func (e APMProfileAccessEdit) SetDomainMode(value APMProfileAccessDomainMode) APMProfileAccessEdit {
+	e.word("domain-mode", string(value), value.Known())
 	return e
 }
 
@@ -7416,8 +11992,8 @@ func (e APMProfileAccessEdit) ClearErrormapGroup() APMProfileAccessEdit {
 }
 
 // SetExchangeProfile sets exchange-profile. exchange-profile.
-func (e APMProfileAccessEdit) SetExchangeProfile(value string) APMProfileAccessEdit {
-	e.set("exchange-profile", native.Text(value))
+func (e APMProfileAccessEdit) SetExchangeProfile(target Named[APMProfileExchange]) APMProfileAccessEdit {
+	linkTo(e.edit, "exchange-profile", target)
 	return e
 }
 
@@ -7452,8 +12028,8 @@ func (e APMProfileAccessEdit) ClearGeneralUIGroup() APMProfileAccessEdit {
 }
 
 // SetGenerationAction sets generation-action. generation-action. Default: noop.
-func (e APMProfileAccessEdit) SetGenerationAction(value string) APMProfileAccessEdit {
-	e.set("generation-action", native.Text(value))
+func (e APMProfileAccessEdit) SetGenerationAction(value APMProfileAccessGenerationAction) APMProfileAccessEdit {
+	e.set("generation-action", native.Text(string(value)))
 	return e
 }
 
@@ -7464,8 +12040,8 @@ func (e APMProfileAccessEdit) ClearGenerationAction() APMProfileAccessEdit {
 }
 
 // SetHttponlyCookie sets httponly-cookie. httponly-cookie. Default: false.
-func (e APMProfileAccessEdit) SetHttponlyCookie(value string) APMProfileAccessEdit {
-	e.set("httponly-cookie", native.Text(value))
+func (e APMProfileAccessEdit) SetHttponlyCookie(value bool) APMProfileAccessEdit {
+	e.toggle("httponly-cookie", value, "true", "false")
 	return e
 }
 
@@ -7476,8 +12052,8 @@ func (e APMProfileAccessEdit) ClearHttponlyCookie() APMProfileAccessEdit {
 }
 
 // SetLogoutURIInclude sets logout-uri-include. logout-uri-include.
-func (e APMProfileAccessEdit) SetLogoutURIInclude(value string) APMProfileAccessEdit {
-	e.set("logout-uri-include", native.Text(value))
+func (e APMProfileAccessEdit) SetLogoutURIInclude(values ...string) APMProfileAccessEdit {
+	setList(e.edit, "logout-uri-include", values, textValue)
 	return e
 }
 
@@ -7500,8 +12076,8 @@ func (e APMProfileAccessEdit) ClearLogoutURITimeout() APMProfileAccessEdit {
 }
 
 // SetMaxConcurrentSessions sets max-concurrent-sessions. max-concurrent-sessions. Default: 0.
-func (e APMProfileAccessEdit) SetMaxConcurrentSessions(value int64) APMProfileAccessEdit {
-	e.set("max-concurrent-sessions", native.Integer(value))
+func (e APMProfileAccessEdit) SetMaxConcurrentSessions(value Number) APMProfileAccessEdit {
+	e.number("max-concurrent-sessions", value)
 	return e
 }
 
@@ -7512,8 +12088,8 @@ func (e APMProfileAccessEdit) ClearMaxConcurrentSessions() APMProfileAccessEdit 
 }
 
 // SetMaxConcurrentUsers sets max-concurrent-users. max-concurrent-users. Default: 0.
-func (e APMProfileAccessEdit) SetMaxConcurrentUsers(value int64) APMProfileAccessEdit {
-	e.set("max-concurrent-users", native.Integer(value))
+func (e APMProfileAccessEdit) SetMaxConcurrentUsers(value Number) APMProfileAccessEdit {
+	e.number("max-concurrent-users", value)
 	return e
 }
 
@@ -7536,8 +12112,8 @@ func (e APMProfileAccessEdit) ClearMaxFailureDelay() APMProfileAccessEdit {
 }
 
 // SetMaxInProgressSessions sets max-in-progress-sessions. max-in-progress-sessions. Default: 128.
-func (e APMProfileAccessEdit) SetMaxInProgressSessions(value int64) APMProfileAccessEdit {
-	e.set("max-in-progress-sessions", native.Integer(value))
+func (e APMProfileAccessEdit) SetMaxInProgressSessions(value Number) APMProfileAccessEdit {
+	e.number("max-in-progress-sessions", value)
 	return e
 }
 
@@ -7572,8 +12148,8 @@ func (e APMProfileAccessEdit) ClearModifiedSinceLastPolicySync() APMProfileAcces
 }
 
 // SetNtlmAuthName sets ntlm-auth-name. ntlm-auth-name.
-func (e APMProfileAccessEdit) SetNtlmAuthName(value string) APMProfileAccessEdit {
-	e.set("ntlm-auth-name", native.Text(value))
+func (e APMProfileAccessEdit) SetNtlmAuthName(target Named[APMNtlmNtlmAuth]) APMProfileAccessEdit {
+	linkTo(e.edit, "ntlm-auth-name", target)
 	return e
 }
 
@@ -7584,8 +12160,8 @@ func (e APMProfileAccessEdit) ClearNtlmAuthName() APMProfileAccessEdit {
 }
 
 // SetOauthProfile sets oauth-profile. oauth-profile.
-func (e APMProfileAccessEdit) SetOauthProfile(value string) APMProfileAccessEdit {
-	e.set("oauth-profile", native.Text(value))
+func (e APMProfileAccessEdit) SetOauthProfile(target Named[APMProfileOauth]) APMProfileAccessEdit {
+	linkTo(e.edit, "oauth-profile", target)
 	return e
 }
 
@@ -7596,8 +12172,8 @@ func (e APMProfileAccessEdit) ClearOauthProfile() APMProfileAccessEdit {
 }
 
 // SetTmPartition sets tm-partition. tm-partition.
-func (e APMProfileAccessEdit) SetTmPartition(value string) APMProfileAccessEdit {
-	e.set("tm-partition", native.Text(value))
+func (e APMProfileAccessEdit) SetTmPartition(target Named[AuthPartition]) APMProfileAccessEdit {
+	linkTo(e.edit, "tm-partition", target)
 	return e
 }
 
@@ -7608,8 +12184,8 @@ func (e APMProfileAccessEdit) ClearTmPartition() APMProfileAccessEdit {
 }
 
 // SetPersistentCookie sets persistent-cookie. persistent-cookie. Default: false.
-func (e APMProfileAccessEdit) SetPersistentCookie(value string) APMProfileAccessEdit {
-	e.set("persistent-cookie", native.Text(value))
+func (e APMProfileAccessEdit) SetPersistentCookie(value bool) APMProfileAccessEdit {
+	e.toggle("persistent-cookie", value, "true", "false")
 	return e
 }
 
@@ -7632,8 +12208,8 @@ func (e APMProfileAccessEdit) ClearPrimaryAuthService() APMProfileAccessEdit {
 }
 
 // SetRestrictToSingleClientIP sets restrict-to-single-client-ip. restrict-to-single-client-ip. Default: false.
-func (e APMProfileAccessEdit) SetRestrictToSingleClientIP(value string) APMProfileAccessEdit {
-	e.set("restrict-to-single-client-ip", native.Text(value))
+func (e APMProfileAccessEdit) SetRestrictToSingleClientIP(value bool) APMProfileAccessEdit {
+	e.toggle("restrict-to-single-client-ip", value, "true", "false")
 	return e
 }
 
@@ -7644,8 +12220,8 @@ func (e APMProfileAccessEdit) ClearRestrictToSingleClientIP() APMProfileAccessEd
 }
 
 // SetScope sets scope. scope. Default: profile.
-func (e APMProfileAccessEdit) SetScope(value string) APMProfileAccessEdit {
-	e.set("scope", native.Text(value))
+func (e APMProfileAccessEdit) SetScope(value APMProfileAccessScope) APMProfileAccessEdit {
+	e.word("scope", string(value), value.Known())
 	return e
 }
 
@@ -7656,8 +12232,8 @@ func (e APMProfileAccessEdit) ClearScope() APMProfileAccessEdit {
 }
 
 // SetSecureCookie sets secure-cookie. secure-cookie. Default: true.
-func (e APMProfileAccessEdit) SetSecureCookie(value string) APMProfileAccessEdit {
-	e.set("secure-cookie", native.Text(value))
+func (e APMProfileAccessEdit) SetSecureCookie(value bool) APMProfileAccessEdit {
+	e.toggle("secure-cookie", value, "true", "false")
 	return e
 }
 
@@ -7668,8 +12244,8 @@ func (e APMProfileAccessEdit) ClearSecureCookie() APMProfileAccessEdit {
 }
 
 // SetSSOName sets sso-name. sso-name.
-func (e APMProfileAccessEdit) SetSSOName(value string) APMProfileAccessEdit {
-	e.set("sso-name", native.Text(value))
+func (e APMProfileAccessEdit) SetSSOName(target Target) APMProfileAccessEdit {
+	e.link("sso-name", target, "apm/sso/basic", "apm/sso/form-based", "apm/sso/form-basedv2", "apm/sso/kerberos", "apm/sso/ntlmv1", "apm/sso/ntlmv2", "apm/sso/oauth-bearer", "apm/sso/saml", "apm/sso/saml-resource", "apm/sso/saml-sp-automation", "apm/sso/saml-sp-connector")
 	return e
 }
 
@@ -7680,8 +12256,8 @@ func (e APMProfileAccessEdit) ClearSSOName() APMProfileAccessEdit {
 }
 
 // SetType sets type. type. Default: all.
-func (e APMProfileAccessEdit) SetType(value string) APMProfileAccessEdit {
-	e.set("type", native.Text(value))
+func (e APMProfileAccessEdit) SetType(value APMProfileAccessType) APMProfileAccessEdit {
+	e.set("type", native.Text(string(value)))
 	return e
 }
 
@@ -7692,8 +12268,8 @@ func (e APMProfileAccessEdit) ClearType() APMProfileAccessEdit {
 }
 
 // SetUseHTTP503OnError sets use-http-503-on-error. use-http-503-on-error. Default: false.
-func (e APMProfileAccessEdit) SetUseHTTP503OnError(value string) APMProfileAccessEdit {
-	e.set("use-http-503-on-error", native.Text(value))
+func (e APMProfileAccessEdit) SetUseHTTP503OnError(value bool) APMProfileAccessEdit {
+	e.toggle("use-http-503-on-error", value, "true", "false")
 	return e
 }
 
@@ -7704,8 +12280,8 @@ func (e APMProfileAccessEdit) ClearUseHTTP503OnError() APMProfileAccessEdit {
 }
 
 // SetUserIdentityMethod sets user-identity-method. user-identity-method. Default: http.
-func (e APMProfileAccessEdit) SetUserIdentityMethod(value string) APMProfileAccessEdit {
-	e.set("user-identity-method", native.Text(value))
+func (e APMProfileAccessEdit) SetUserIdentityMethod(value APMProfileAccessUserIdentityMethod) APMProfileAccessEdit {
+	e.set("user-identity-method", native.Text(string(value)))
 	return e
 }
 
@@ -7776,12 +12352,19 @@ func (o APMProfileConnectivity) Ref() Ref[APMProfileConnectivity] {
 }
 
 // AdaptiveCompression returns adaptive-compression. adaptive-compression. Default: enabled.
-func (o APMProfileConnectivity) AdaptiveCompression() (string, error) {
-	return text(o.node, "adaptive-compression")
+func (o APMProfileConnectivity) AdaptiveCompression() (bool, error) {
+	return flag(o.node, "adaptive-compression")
 }
 
-// AppService returns app-service. app-service.
-func (o APMProfileConnectivity) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMProfileConnectivity.AppService] with its state.
+func (o APMProfileConnectivity) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMProfileConnectivity) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // CitrixClientBundleLink returns the link of [APMProfileConnectivity.CitrixClientBundle] with its state.
 func (o APMProfileConnectivity) CitrixClientBundleLink() Link[APMResourceRemoteDesktopCitrixClientBundle] {
@@ -7799,8 +12382,8 @@ func (o APMProfileConnectivity) CompressBufferSize() (int64, error) {
 }
 
 // CompressCPUSaver returns compress-cpu-saver. compress-cpu-saver. Default: true.
-func (o APMProfileConnectivity) CompressCPUSaver() (string, error) {
-	return text(o.node, "compress-cpu-saver")
+func (o APMProfileConnectivity) CompressCPUSaver() (bool, error) {
+	return flag(o.node, "compress-cpu-saver")
 }
 
 // CompressCPUSaverHigh returns compress-cpu-saver-high. compress-cpu-saver-high. Default: 90.
@@ -7829,8 +12412,8 @@ func (o APMProfileConnectivity) CompressGzipWindowSize() (int64, error) {
 }
 
 // CompressIngress returns compress-ingress. compress-ingress. Default: false.
-func (o APMProfileConnectivity) CompressIngress() (string, error) {
-	return text(o.node, "compress-ingress")
+func (o APMProfileConnectivity) CompressIngress() (bool, error) {
+	return flag(o.node, "compress-ingress")
 }
 
 // CompressPreferredMethod returns compress-preferred-method. compress-preferred-method. Default: zlib.
@@ -7839,20 +12422,32 @@ func (o APMProfileConnectivity) CompressPreferredMethod() (string, error) {
 }
 
 // Compression returns compression. compression. Default: enabled.
-func (o APMProfileConnectivity) Compression() (string, error) { return text(o.node, "compression") }
+func (o APMProfileConnectivity) Compression() (bool, error) { return flag(o.node, "compression") }
 
 // CompressionCodecs returns compression-codecs. compression-codecs.
 func (o APMProfileConnectivity) CompressionCodecs() ([]string, error) {
 	return list(o.node, "compression-codecs", asWord[string])
 }
 
-// CustomizationGroup returns customization-group. customization-group.
-func (o APMProfileConnectivity) CustomizationGroup() (string, error) {
-	return text(o.node, "customization-group")
+// CustomizationGroupLink returns the link of [APMProfileConnectivity.CustomizationGroup] with its state.
+func (o APMProfileConnectivity) CustomizationGroupLink() Link[APMPolicyCustomizationGroup] {
+	return linkOf[APMPolicyCustomizationGroup](o.node, "customization-group")
 }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o APMProfileConnectivity) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// CustomizationGroup follows the link customization-group. customization-group.
+func (o APMProfileConnectivity) CustomizationGroup() (APMPolicyCustomizationGroup, error) {
+	return o.CustomizationGroupLink().Get()
+}
+
+// DefaultsFromLink returns the link of [APMProfileConnectivity.DefaultsFrom] with its state.
+func (o APMProfileConnectivity) DefaultsFromLink() Link[APMProfileConnectivity] {
+	return linkOf[APMProfileConnectivity](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o APMProfileConnectivity) DefaultsFrom() (APMProfileConnectivity, error) {
+	return o.DefaultsFromLink().Get()
+}
 
 // DeflateCompressionLevel returns deflate-compression-level. deflate-compression-level. Default: 1.
 func (o APMProfileConnectivity) DeflateCompressionLevel() (int64, error) {
@@ -7866,15 +12461,29 @@ func (o APMProfileConnectivity) Description() (string, error) { return text(o.no
 func (o APMProfileConnectivity) FecName() (string, error) { return text(o.node, "fec-name") }
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
-func (o APMProfileConnectivity) LocationSpecific() (string, error) {
-	return text(o.node, "location-specific")
+func (o APMProfileConnectivity) LocationSpecific() (bool, error) {
+	return flag(o.node, "location-specific")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMProfileConnectivity) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMProfileConnectivity.TmPartition] with its state.
+func (o APMProfileConnectivity) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
 
-// TunnelName returns tunnel-name. tunnel-name.
-func (o APMProfileConnectivity) TunnelName() (string, error) { return text(o.node, "tunnel-name") }
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMProfileConnectivity) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
+
+// TunnelNameLink returns the link of [APMProfileConnectivity.TunnelName] with its state.
+func (o APMProfileConnectivity) TunnelNameLink() Link[NetTunnelsTunnel] {
+	return linkOf[NetTunnelsTunnel](o.node, "tunnel-name")
+}
+
+// TunnelName follows the link tunnel-name. tunnel-name.
+func (o APMProfileConnectivity) TunnelName() (NetTunnelsTunnel, error) {
+	return o.TunnelNameLink().Get()
+}
 
 // ClientPolicy returns client-policy. client-policy.
 func (o APMProfileConnectivity) ClientPolicy() (string, error) { return text(o.node, "client-policy") }
@@ -7888,6 +12497,9 @@ func (o APMProfileConnectivity) AllowTLSFallback() (string, error) {
 func (o APMProfileConnectivity) APMClientsLogLevel() (string, error) {
 	return text(o.node, "apm-clients-log-level")
 }
+
+// From returns from. from.
+func (o APMProfileConnectivity) From() (string, error) { return text(o.node, "from") }
 
 // VPNProfileType returns vpn-profile-type. vpn-profile-type.
 func (o APMProfileConnectivity) VPNProfileType() (string, error) {
@@ -7935,11 +12547,121 @@ func (APMProfileEca) Kind() string { return KindAPMProfileEca }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMProfileEca) Ref() Ref[APMProfileEca] { return Ref[APMProfileEca]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o APMProfileEca) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMProfileEca.AppService] with its state.
+func (o APMProfileEca) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMProfileEca) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// AppService follows the link app-service. app-service.
+func (o APMProfileEca) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// TmPartitionLink returns the link of [APMProfileEca.TmPartition] with its state.
+func (o APMProfileEca) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMProfileEca) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// APMProfileExchangeActiveSyncAuthType is a word of the method ActiveSyncAuthType of [APMProfileExchange]. A device of a later version
+// can give another word.
+type APMProfileExchangeActiveSyncAuthType string
+
+// The words that the catalogue has.
+const (
+	APMProfileExchangeActiveSyncAuthTypeBasic     APMProfileExchangeActiveSyncAuthType = "basic"
+	APMProfileExchangeActiveSyncAuthTypeNtlm      APMProfileExchangeActiveSyncAuthType = "ntlm"
+	APMProfileExchangeActiveSyncAuthTypeBasicNtlm APMProfileExchangeActiveSyncAuthType = "basic-ntlm"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileExchangeActiveSyncAuthType) Known() bool {
+	switch word {
+	case APMProfileExchangeActiveSyncAuthTypeBasic, APMProfileExchangeActiveSyncAuthTypeNtlm, APMProfileExchangeActiveSyncAuthTypeBasicNtlm:
+		return true
+	}
+	return false
+}
+
+// APMProfileExchangeAutoDiscoverAuthType is a word of the method AutoDiscoverAuthType of [APMProfileExchange]. A device of a later version
+// can give another word.
+type APMProfileExchangeAutoDiscoverAuthType string
+
+// The words that the catalogue has.
+const (
+	APMProfileExchangeAutoDiscoverAuthTypeBasic     APMProfileExchangeAutoDiscoverAuthType = "basic"
+	APMProfileExchangeAutoDiscoverAuthTypeNtlm      APMProfileExchangeAutoDiscoverAuthType = "ntlm"
+	APMProfileExchangeAutoDiscoverAuthTypeBasicNtlm APMProfileExchangeAutoDiscoverAuthType = "basic-ntlm"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileExchangeAutoDiscoverAuthType) Known() bool {
+	switch word {
+	case APMProfileExchangeAutoDiscoverAuthTypeBasic, APMProfileExchangeAutoDiscoverAuthTypeNtlm, APMProfileExchangeAutoDiscoverAuthTypeBasicNtlm:
+		return true
+	}
+	return false
+}
+
+// APMProfileExchangeOfflineAddressBookAuthType is a word of the method OfflineAddressBookAuthType of [APMProfileExchange]. A device of a later version
+// can give another word.
+type APMProfileExchangeOfflineAddressBookAuthType string
+
+// The words that the catalogue has.
+const (
+	APMProfileExchangeOfflineAddressBookAuthTypeBasic     APMProfileExchangeOfflineAddressBookAuthType = "basic"
+	APMProfileExchangeOfflineAddressBookAuthTypeNtlm      APMProfileExchangeOfflineAddressBookAuthType = "ntlm"
+	APMProfileExchangeOfflineAddressBookAuthTypeBasicNtlm APMProfileExchangeOfflineAddressBookAuthType = "basic-ntlm"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileExchangeOfflineAddressBookAuthType) Known() bool {
+	switch word {
+	case APMProfileExchangeOfflineAddressBookAuthTypeBasic, APMProfileExchangeOfflineAddressBookAuthTypeNtlm, APMProfileExchangeOfflineAddressBookAuthTypeBasicNtlm:
+		return true
+	}
+	return false
+}
+
+// APMProfileExchangeRPCOverHTTPAuthType is a word of the method RPCOverHTTPAuthType of [APMProfileExchange]. A device of a later version
+// can give another word.
+type APMProfileExchangeRPCOverHTTPAuthType string
+
+// The words that the catalogue has.
+const (
+	APMProfileExchangeRPCOverHTTPAuthTypeBasic     APMProfileExchangeRPCOverHTTPAuthType = "basic"
+	APMProfileExchangeRPCOverHTTPAuthTypeNtlm      APMProfileExchangeRPCOverHTTPAuthType = "ntlm"
+	APMProfileExchangeRPCOverHTTPAuthTypeBasicNtlm APMProfileExchangeRPCOverHTTPAuthType = "basic-ntlm"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileExchangeRPCOverHTTPAuthType) Known() bool {
+	switch word {
+	case APMProfileExchangeRPCOverHTTPAuthTypeBasic, APMProfileExchangeRPCOverHTTPAuthTypeNtlm, APMProfileExchangeRPCOverHTTPAuthTypeBasicNtlm:
+		return true
+	}
+	return false
+}
+
+// APMProfileExchangeWebServiceAuthType is a word of the method WebServiceAuthType of [APMProfileExchange]. A device of a later version
+// can give another word.
+type APMProfileExchangeWebServiceAuthType string
+
+// The words that the catalogue has.
+const (
+	APMProfileExchangeWebServiceAuthTypeBasic     APMProfileExchangeWebServiceAuthType = "basic"
+	APMProfileExchangeWebServiceAuthTypeNtlm      APMProfileExchangeWebServiceAuthType = "ntlm"
+	APMProfileExchangeWebServiceAuthTypeBasicNtlm APMProfileExchangeWebServiceAuthType = "basic-ntlm"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileExchangeWebServiceAuthType) Known() bool {
+	switch word {
+	case APMProfileExchangeWebServiceAuthTypeBasic, APMProfileExchangeWebServiceAuthTypeNtlm, APMProfileExchangeWebServiceAuthTypeBasicNtlm:
+		return true
+	}
+	return false
+}
 
 // APMProfileExchange is an object of the kind apm/profile/exchange.
 //
@@ -7960,29 +12682,46 @@ func (o APMProfileExchange) Ref() Ref[APMProfileExchange] {
 }
 
 // ActiveSyncAuthType returns active-sync-auth-type. active-sync-auth-type. Default: basic.
-func (o APMProfileExchange) ActiveSyncAuthType() (string, error) {
-	return text(o.node, "active-sync-auth-type")
+func (o APMProfileExchange) ActiveSyncAuthType() (APMProfileExchangeActiveSyncAuthType, error) {
+	return word[APMProfileExchangeActiveSyncAuthType](o.node, "active-sync-auth-type")
 }
 
-// ActiveSyncSSOConfig returns active-sync-sso-config. active-sync-sso-config.
-func (o APMProfileExchange) ActiveSyncSSOConfig() (string, error) {
-	return text(o.node, "active-sync-sso-config")
+// ActiveSyncSSOConfigLink returns the link of [APMProfileExchange.ActiveSyncSSOConfig] with its state.
+func (o APMProfileExchange) ActiveSyncSSOConfigLink() Link[Object] {
+	return linkOf[Object](o.node, "active-sync-sso-config")
+}
+
+// ActiveSyncSSOConfig follows the link active-sync-sso-config. active-sync-sso-config.
+func (o APMProfileExchange) ActiveSyncSSOConfig() (Object, error) {
+	return o.ActiveSyncSSOConfigLink().Get()
 }
 
 // ActiveSyncURL returns active-sync-url. active-sync-url.
 func (o APMProfileExchange) ActiveSyncURL() (string, error) { return text(o.node, "active-sync-url") }
 
-// AppService returns app-service. app-service.
-func (o APMProfileExchange) AppService() (string, error) { return text(o.node, "app-service") }
-
-// AutoDiscoverAuthType returns auto-discover-auth-type. auto-discover-auth-type. Default: basic.
-func (o APMProfileExchange) AutoDiscoverAuthType() (string, error) {
-	return text(o.node, "auto-discover-auth-type")
+// AppServiceLink returns the link of [APMProfileExchange.AppService] with its state.
+func (o APMProfileExchange) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
 }
 
-// AutoDiscoverSSOConfig returns auto-discover-sso-config. auto-discover-sso-config.
-func (o APMProfileExchange) AutoDiscoverSSOConfig() (string, error) {
-	return text(o.node, "auto-discover-sso-config")
+// AppService follows the link app-service. app-service.
+func (o APMProfileExchange) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// AutoDiscoverAuthType returns auto-discover-auth-type. auto-discover-auth-type. Default: basic.
+func (o APMProfileExchange) AutoDiscoverAuthType() (APMProfileExchangeAutoDiscoverAuthType, error) {
+	return word[APMProfileExchangeAutoDiscoverAuthType](o.node, "auto-discover-auth-type")
+}
+
+// AutoDiscoverSSOConfigLink returns the link of [APMProfileExchange.AutoDiscoverSSOConfig] with its state.
+func (o APMProfileExchange) AutoDiscoverSSOConfigLink() Link[Object] {
+	return linkOf[Object](o.node, "auto-discover-sso-config")
+}
+
+// AutoDiscoverSSOConfig follows the link auto-discover-sso-config. auto-discover-sso-config.
+func (o APMProfileExchange) AutoDiscoverSSOConfig() (Object, error) {
+	return o.AutoDiscoverSSOConfigLink().Get()
 }
 
 // AutoDiscoverURL returns auto-discover-url. auto-discover-url.
@@ -7990,23 +12729,42 @@ func (o APMProfileExchange) AutoDiscoverURL() (string, error) {
 	return text(o.node, "auto-discover-url")
 }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o APMProfileExchange) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [APMProfileExchange.DefaultsFrom] with its state.
+func (o APMProfileExchange) DefaultsFromLink() Link[APMProfileExchange] {
+	return linkOf[APMProfileExchange](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o APMProfileExchange) DefaultsFrom() (APMProfileExchange, error) {
+	return o.DefaultsFromLink().Get()
+}
 
 // Description returns description. description.
 func (o APMProfileExchange) Description() (string, error) { return text(o.node, "description") }
 
-// NtlmAuthName returns ntlm-auth-name. ntlm-auth-name.
-func (o APMProfileExchange) NtlmAuthName() (string, error) { return text(o.node, "ntlm-auth-name") }
-
-// OfflineAddressBookAuthType returns offline-address-book-auth-type. offline-address-book-auth-type. Default: basic.
-func (o APMProfileExchange) OfflineAddressBookAuthType() (string, error) {
-	return text(o.node, "offline-address-book-auth-type")
+// NtlmAuthNameLink returns the link of [APMProfileExchange.NtlmAuthName] with its state.
+func (o APMProfileExchange) NtlmAuthNameLink() Link[APMNtlmNtlmAuth] {
+	return linkOf[APMNtlmNtlmAuth](o.node, "ntlm-auth-name")
 }
 
-// OfflineAddressBookSSOConfig returns offline-address-book-sso-config. offline-address-book-sso-config.
-func (o APMProfileExchange) OfflineAddressBookSSOConfig() (string, error) {
-	return text(o.node, "offline-address-book-sso-config")
+// NtlmAuthName follows the link ntlm-auth-name. ntlm-auth-name.
+func (o APMProfileExchange) NtlmAuthName() (APMNtlmNtlmAuth, error) {
+	return o.NtlmAuthNameLink().Get()
+}
+
+// OfflineAddressBookAuthType returns offline-address-book-auth-type. offline-address-book-auth-type. Default: basic.
+func (o APMProfileExchange) OfflineAddressBookAuthType() (APMProfileExchangeOfflineAddressBookAuthType, error) {
+	return word[APMProfileExchangeOfflineAddressBookAuthType](o.node, "offline-address-book-auth-type")
+}
+
+// OfflineAddressBookSSOConfigLink returns the link of [APMProfileExchange.OfflineAddressBookSSOConfig] with its state.
+func (o APMProfileExchange) OfflineAddressBookSSOConfigLink() Link[Object] {
+	return linkOf[Object](o.node, "offline-address-book-sso-config")
+}
+
+// OfflineAddressBookSSOConfig follows the link offline-address-book-sso-config. offline-address-book-sso-config.
+func (o APMProfileExchange) OfflineAddressBookSSOConfig() (Object, error) {
+	return o.OfflineAddressBookSSOConfigLink().Get()
 }
 
 // OfflineAddressBookURL returns offline-address-book-url. offline-address-book-url.
@@ -8014,17 +12772,27 @@ func (o APMProfileExchange) OfflineAddressBookURL() (string, error) {
 	return text(o.node, "offline-address-book-url")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMProfileExchange) TmPartition() (string, error) { return text(o.node, "tm-partition") }
-
-// RPCOverHTTPAuthType returns rpc-over-http-auth-type. rpc-over-http-auth-type. Default: basic.
-func (o APMProfileExchange) RPCOverHTTPAuthType() (string, error) {
-	return text(o.node, "rpc-over-http-auth-type")
+// TmPartitionLink returns the link of [APMProfileExchange.TmPartition] with its state.
+func (o APMProfileExchange) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// RPCOverHTTPSSOConfig returns rpc-over-http-sso-config. rpc-over-http-sso-config.
-func (o APMProfileExchange) RPCOverHTTPSSOConfig() (string, error) {
-	return text(o.node, "rpc-over-http-sso-config")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMProfileExchange) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// RPCOverHTTPAuthType returns rpc-over-http-auth-type. rpc-over-http-auth-type. Default: basic.
+func (o APMProfileExchange) RPCOverHTTPAuthType() (APMProfileExchangeRPCOverHTTPAuthType, error) {
+	return word[APMProfileExchangeRPCOverHTTPAuthType](o.node, "rpc-over-http-auth-type")
+}
+
+// RPCOverHTTPSSOConfigLink returns the link of [APMProfileExchange.RPCOverHTTPSSOConfig] with its state.
+func (o APMProfileExchange) RPCOverHTTPSSOConfigLink() Link[Object] {
+	return linkOf[Object](o.node, "rpc-over-http-sso-config")
+}
+
+// RPCOverHTTPSSOConfig follows the link rpc-over-http-sso-config. rpc-over-http-sso-config.
+func (o APMProfileExchange) RPCOverHTTPSSOConfig() (Object, error) {
+	return o.RPCOverHTTPSSOConfigLink().Get()
 }
 
 // RPCOverHTTPURL returns rpc-over-http-url. rpc-over-http-url.
@@ -8038,17 +12806,61 @@ func (o APMProfileExchange) UserAgentPatternForUtf8() (string, error) {
 }
 
 // WebServiceAuthType returns web-service-auth-type. web-service-auth-type. Default: basic.
-func (o APMProfileExchange) WebServiceAuthType() (string, error) {
-	return text(o.node, "web-service-auth-type")
+func (o APMProfileExchange) WebServiceAuthType() (APMProfileExchangeWebServiceAuthType, error) {
+	return word[APMProfileExchangeWebServiceAuthType](o.node, "web-service-auth-type")
 }
 
-// WebServiceSSOConfig returns web-service-sso-config. web-service-sso-config.
-func (o APMProfileExchange) WebServiceSSOConfig() (string, error) {
-	return text(o.node, "web-service-sso-config")
+// WebServiceSSOConfigLink returns the link of [APMProfileExchange.WebServiceSSOConfig] with its state.
+func (o APMProfileExchange) WebServiceSSOConfigLink() Link[Object] {
+	return linkOf[Object](o.node, "web-service-sso-config")
+}
+
+// WebServiceSSOConfig follows the link web-service-sso-config. web-service-sso-config.
+func (o APMProfileExchange) WebServiceSSOConfig() (Object, error) {
+	return o.WebServiceSSOConfigLink().Get()
 }
 
 // WebServiceURL returns web-service-url. web-service-url.
 func (o APMProfileExchange) WebServiceURL() (string, error) { return text(o.node, "web-service-url") }
+
+// APMProfileOauthAllowPlainCodeChallenge is a word of the method AllowPlainCodeChallenge of [APMProfileOauth]. A device of a later version
+// can give another word.
+type APMProfileOauthAllowPlainCodeChallenge string
+
+// The words that the catalogue has.
+const (
+	APMProfileOauthAllowPlainCodeChallengeEnalbed  APMProfileOauthAllowPlainCodeChallenge = "enalbed"
+	APMProfileOauthAllowPlainCodeChallengeDisabled APMProfileOauthAllowPlainCodeChallenge = "disabled"
+	APMProfileOauthAllowPlainCodeChallengeEnabled  APMProfileOauthAllowPlainCodeChallenge = "enabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileOauthAllowPlainCodeChallenge) Known() bool {
+	switch word {
+	case APMProfileOauthAllowPlainCodeChallengeEnalbed, APMProfileOauthAllowPlainCodeChallengeDisabled, APMProfileOauthAllowPlainCodeChallengeEnabled:
+		return true
+	}
+	return false
+}
+
+// APMProfileOauthJWTEcSignatureFormat is a word of the method JWTEcSignatureFormat of [APMProfileOauth]. A device of a later version
+// can give another word.
+type APMProfileOauthJWTEcSignatureFormat string
+
+// The words that the catalogue has.
+const (
+	APMProfileOauthJWTEcSignatureFormatBinary APMProfileOauthJWTEcSignatureFormat = "binary"
+	APMProfileOauthJWTEcSignatureFormatDer    APMProfileOauthJWTEcSignatureFormat = "der"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileOauthJWTEcSignatureFormat) Known() bool {
+	switch word {
+	case APMProfileOauthJWTEcSignatureFormatBinary, APMProfileOauthJWTEcSignatureFormatDer:
+		return true
+	}
+	return false
+}
 
 // APMProfileOauth is an object of the kind apm/profile/oauth.
 //
@@ -8071,8 +12883,13 @@ func (o APMProfileOauth) AccessTokenLifetime() (int64, error) {
 	return integer(o.node, "access-token-lifetime")
 }
 
-// AppService returns app-service. app-service.
-func (o APMProfileOauth) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMProfileOauth.AppService] with its state.
+func (o APMProfileOauth) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMProfileOauth) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // AuthCodeLifetime returns auth-code-lifetime. auth-code-lifetime. Default: 5.
 func (o APMProfileOauth) AuthCodeLifetime() (int64, error) {
@@ -8090,16 +12907,26 @@ func (o APMProfileOauth) DBInstanceLink() Link[APMOauthDBInstance] {
 // DBInstance follows the link db-instance. db-instance.
 func (o APMProfileOauth) DBInstance() (APMOauthDBInstance, error) { return o.DBInstanceLink().Get() }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o APMProfileOauth) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
-
-// GenerateRefreshToken returns generate-refresh-token. generate-refresh-token. Default: true.
-func (o APMProfileOauth) GenerateRefreshToken() (string, error) {
-	return text(o.node, "generate-refresh-token")
+// DefaultsFromLink returns the link of [APMProfileOauth.DefaultsFrom] with its state.
+func (o APMProfileOauth) DefaultsFromLink() Link[APMProfileOauth] {
+	return linkOf[APMProfileOauth](o.node, "defaults-from")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMProfileOauth) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o APMProfileOauth) DefaultsFrom() (APMProfileOauth, error) { return o.DefaultsFromLink().Get() }
+
+// GenerateRefreshToken returns generate-refresh-token. generate-refresh-token. Default: true.
+func (o APMProfileOauth) GenerateRefreshToken() (bool, error) {
+	return flag(o.node, "generate-refresh-token")
+}
+
+// TmPartitionLink returns the link of [APMProfileOauth.TmPartition] with its state.
+func (o APMProfileOauth) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMProfileOauth) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // PerUserTokenLimit returns per-user-token-limit. per-user-token-limit. Default: 255.
 func (o APMProfileOauth) PerUserTokenLimit() (int64, error) {
@@ -8117,13 +12944,11 @@ func (o APMProfileOauth) RefreshTokenUsageLimit() (int64, error) {
 }
 
 // ReuseAccessToken returns reuse-access-token. reuse-access-token. Default: false.
-func (o APMProfileOauth) ReuseAccessToken() (string, error) {
-	return text(o.node, "reuse-access-token")
-}
+func (o APMProfileOauth) ReuseAccessToken() (bool, error) { return flag(o.node, "reuse-access-token") }
 
 // ReuseRefreshToken returns reuse-refresh-token. reuse-refresh-token. Default: false.
-func (o APMProfileOauth) ReuseRefreshToken() (string, error) {
-	return text(o.node, "reuse-refresh-token")
+func (o APMProfileOauth) ReuseRefreshToken() (bool, error) {
+	return flag(o.node, "reuse-refresh-token")
 }
 
 // TokenIntrospectionURL returns token-introspection-url. token-introspection-url. Default: /f5-oauth2/v1/introspect.
@@ -8152,8 +12977,13 @@ func (o APMProfileOauth) ResourceServers() Links[APMOauthOauthResourceServer] {
 }
 
 // AllowPlainCodeChallenge returns allow-plain-code-challenge. allow-plain-code-challenge.
-func (o APMProfileOauth) AllowPlainCodeChallenge() (string, error) {
-	return text(o.node, "allow-plain-code-challenge")
+func (o APMProfileOauth) AllowPlainCodeChallenge() (APMProfileOauthAllowPlainCodeChallenge, error) {
+	return word[APMProfileOauthAllowPlainCodeChallenge](o.node, "allow-plain-code-challenge")
+}
+
+// Audience returns audience. audience.
+func (o APMProfileOauth) Audience() ([]string, error) {
+	return list(o.node, "audience", asWord[string])
 }
 
 // ClientRegistrationURL returns client-registration-url. client-registration-url.
@@ -8196,6 +13026,11 @@ func (o APMProfileOauth) DynamicClientSecretExpiresIn() (int64, error) {
 	return integer(o.node, "dynamic-client-secret-expires-in")
 }
 
+// GenerateJWTRefreshToken returns generate-jwt-refresh-token. generate-jwt-refresh-token.
+func (o APMProfileOauth) GenerateJWTRefreshToken() (bool, error) {
+	return flag(o.node, "generate-jwt-refresh-token")
+}
+
 // IatClientApps returns the parts iat-client-apps. iat-client-apps.
 func (o APMProfileOauth) IatClientApps() (Parts[APMProfileOauthIatClientApp], error) {
 	return partsOf[APMProfileOauthIatClientApp](o.node, "iat-client-apps")
@@ -8211,10 +13046,23 @@ func (o APMProfileOauth) IDTokenLifetime() (int64, error) {
 	return integer(o.node, "id-token-lifetime")
 }
 
-// IgnoreExpiredCert returns ignore-expired-cert. ignore-expired-cert.
-func (o APMProfileOauth) IgnoreExpiredCert() (string, error) {
-	return text(o.node, "ignore-expired-cert")
+// IDTokenPrimaryKeyLink returns the link of [APMProfileOauth.IDTokenPrimaryKey] with its state.
+func (o APMProfileOauth) IDTokenPrimaryKeyLink() Link[APMOauthJwkConfig] {
+	return linkOf[APMOauthJwkConfig](o.node, "id-token-primary-key")
 }
+
+// IDTokenPrimaryKey follows the link id-token-primary-key. id-token-primary-key.
+func (o APMProfileOauth) IDTokenPrimaryKey() (APMOauthJwkConfig, error) {
+	return o.IDTokenPrimaryKeyLink().Get()
+}
+
+// IgnoreExpiredCert returns ignore-expired-cert. ignore-expired-cert.
+func (o APMProfileOauth) IgnoreExpiredCert() (bool, error) {
+	return flag(o.node, "ignore-expired-cert")
+}
+
+// Issuer returns issuer. issuer.
+func (o APMProfileOauth) Issuer() (string, error) { return text(o.node, "issuer") }
 
 // JwksURL returns jwks-url. jwks-url.
 func (o APMProfileOauth) JwksURL() (string, error) { return text(o.node, "jwks-url") }
@@ -8230,8 +13078,13 @@ func (o APMProfileOauth) JWTAccessTokenLifetime() (int64, error) {
 }
 
 // JWTEcSignatureFormat returns jwt-ec-signature-format. jwt-ec-signature-format.
-func (o APMProfileOauth) JWTEcSignatureFormat() (string, error) {
-	return text(o.node, "jwt-ec-signature-format")
+func (o APMProfileOauth) JWTEcSignatureFormat() (APMProfileOauthJWTEcSignatureFormat, error) {
+	return word[APMProfileOauthJWTEcSignatureFormat](o.node, "jwt-ec-signature-format")
+}
+
+// JWTRefreshTokenEncKey returns jwt-refresh-token-enc-key. jwt-refresh-token-enc-key.
+func (o APMProfileOauth) JWTRefreshTokenEncKey() (string, error) {
+	return text(o.node, "jwt-refresh-token-enc-key")
 }
 
 // JWTRefreshTokenLifetime returns jwt-refresh-token-lifetime. jwt-refresh-token-lifetime.
@@ -8239,17 +13092,31 @@ func (o APMProfileOauth) JWTRefreshTokenLifetime() (int64, error) {
 	return integer(o.node, "jwt-refresh-token-lifetime")
 }
 
+// JWTToken returns jwt-token. jwt-token.
+func (o APMProfileOauth) JWTToken() (bool, error) { return flag(o.node, "jwt-token") }
+
 // JWTType returns jwt-type. jwt-type.
 func (o APMProfileOauth) JWTType() (string, error) { return text(o.node, "jwt-type") }
+
+// OpaqueToken returns opaque-token. opaque-token.
+func (o APMProfileOauth) OpaqueToken() (bool, error) { return flag(o.node, "opaque-token") }
 
 // OpenidCfgURL returns openid-cfg-url. openid-cfg-url.
 func (o APMProfileOauth) OpenidCfgURL() (string, error) { return text(o.node, "openid-cfg-url") }
 
 // OpenidConnect returns openid-connect. openid-connect.
-func (o APMProfileOauth) OpenidConnect() (string, error) { return text(o.node, "openid-connect") }
+func (o APMProfileOauth) OpenidConnect() (bool, error) { return flag(o.node, "openid-connect") }
+
+// PrimaryKeyLink returns the link of [APMProfileOauth.PrimaryKey] with its state.
+func (o APMProfileOauth) PrimaryKeyLink() Link[APMOauthJwkConfig] {
+	return linkOf[APMOauthJwkConfig](o.node, "primary-key")
+}
+
+// PrimaryKey follows the link primary-key. primary-key.
+func (o APMProfileOauth) PrimaryKey() (APMOauthJwkConfig, error) { return o.PrimaryKeyLink().Get() }
 
 // RequirePkce returns require-pkce. require-pkce.
-func (o APMProfileOauth) RequirePkce() (string, error) { return text(o.node, "require-pkce") }
+func (o APMProfileOauth) RequirePkce() (bool, error) { return flag(o.node, "require-pkce") }
 
 // RotationKeys returns the parts rotation-keys. rotation-keys.
 func (o APMProfileOauth) RotationKeys() (Parts[APMProfileOauthRotationKey], error) {
@@ -8259,9 +13126,29 @@ func (o APMProfileOauth) RotationKeys() (Parts[APMProfileOauthRotationKey], erro
 // Subject returns subject. subject.
 func (o APMProfileOauth) Subject() (string, error) { return text(o.node, "subject") }
 
+// TrustedCABundleLink returns the link of [APMProfileOauth.TrustedCABundle] with its state.
+func (o APMProfileOauth) TrustedCABundleLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "trusted-ca-bundle")
+}
+
+// TrustedCABundle follows the link trusted-ca-bundle. trusted-ca-bundle.
+func (o APMProfileOauth) TrustedCABundle() (SysFileSSLCert, error) {
+	return o.TrustedCABundleLink().Get()
+}
+
 // UserinfoClaims returns the parts userinfo-claims. userinfo-claims.
 func (o APMProfileOauth) UserinfoClaims() (Parts[APMProfileOauthUserinfoClaim], error) {
 	return partsOf[APMProfileOauthUserinfoClaim](o.node, "userinfo-claims")
+}
+
+// UserinfoPrimaryKeyLink returns the link of [APMProfileOauth.UserinfoPrimaryKey] with its state.
+func (o APMProfileOauth) UserinfoPrimaryKeyLink() Link[APMOauthJwkConfig] {
+	return linkOf[APMOauthJwkConfig](o.node, "userinfo-primary-key")
+}
+
+// UserinfoPrimaryKey follows the link userinfo-primary-key. userinfo-primary-key.
+func (o APMProfileOauth) UserinfoPrimaryKey() (APMOauthJwkConfig, error) {
+	return o.UserinfoPrimaryKeyLink().Get()
 }
 
 // UserinfoURL returns userinfo-url. userinfo-url.
@@ -8431,11 +13318,23 @@ func (o APMProfileOauthplugin) Ref() Ref[APMProfileOauthplugin] {
 	return Ref[APMProfileOauthplugin]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMProfileOauthplugin) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMProfileOauthplugin.AppService] with its state.
+func (o APMProfileOauthplugin) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMProfileOauthplugin) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// AppService follows the link app-service. app-service.
+func (o APMProfileOauthplugin) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMProfileOauthplugin.TmPartition] with its state.
+func (o APMProfileOauthplugin) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMProfileOauthplugin) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // APMProfilePingAccess is an object of the kind apm/profile/ping-access.
 //
@@ -8455,19 +13354,34 @@ func (o APMProfilePingAccess) Ref() Ref[APMProfilePingAccess] {
 	return Ref[APMProfilePingAccess]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMProfilePingAccess) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMProfilePingAccess.AppService] with its state.
+func (o APMProfilePingAccess) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMProfilePingAccess) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// AppService follows the link app-service. app-service.
+func (o APMProfilePingAccess) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMProfilePingAccess.TmPartition] with its state.
+func (o APMProfilePingAccess) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMProfilePingAccess) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // PingAccessProperties returns ping-access-properties. ping-access-properties.
 func (o APMProfilePingAccess) PingAccessProperties() (string, error) {
 	return text(o.node, "ping-access-properties")
 }
 
-// Pool returns pool. pool.
-func (o APMProfilePingAccess) Pool() (string, error) { return text(o.node, "pool") }
+// PoolLink returns the link of [APMProfilePingAccess.Pool] with its state.
+func (o APMProfilePingAccess) PoolLink() Link[LTMPool] { return linkOf[LTMPool](o.node, "pool") }
+
+// Pool follows the link pool. pool.
+func (o APMProfilePingAccess) Pool() (LTMPool, error) { return o.PoolLink().Get() }
 
 // ServersslProfile returns serverssl-profile. serverssl-profile.
 func (o APMProfilePingAccess) ServersslProfile() (string, error) {
@@ -8495,19 +13409,40 @@ func (o APMProfileRemoteDesktop) Ref() Ref[APMProfileRemoteDesktop] {
 	return Ref[APMProfileRemoteDesktop]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMProfileRemoteDesktop) AppService() (string, error) { return text(o.node, "app-service") }
-
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o APMProfileRemoteDesktop) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
-
-// LocationSpecific returns location-specific. location-specific. Default: false.
-func (o APMProfileRemoteDesktop) LocationSpecific() (string, error) {
-	return text(o.node, "location-specific")
+// AppServiceLink returns the link of [APMProfileRemoteDesktop.AppService] with its state.
+func (o APMProfileRemoteDesktop) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMProfileRemoteDesktop) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// AppService follows the link app-service. app-service.
+func (o APMProfileRemoteDesktop) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// DefaultsFromLink returns the link of [APMProfileRemoteDesktop.DefaultsFrom] with its state.
+func (o APMProfileRemoteDesktop) DefaultsFromLink() Link[APMProfileRemoteDesktop] {
+	return linkOf[APMProfileRemoteDesktop](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o APMProfileRemoteDesktop) DefaultsFrom() (APMProfileRemoteDesktop, error) {
+	return o.DefaultsFromLink().Get()
+}
+
+// LocationSpecific returns location-specific. location-specific. Default: false.
+func (o APMProfileRemoteDesktop) LocationSpecific() (bool, error) {
+	return flag(o.node, "location-specific")
+}
+
+// TmPartitionLink returns the link of [APMProfileRemoteDesktop.TmPartition] with its state.
+func (o APMProfileRemoteDesktop) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMProfileRemoteDesktop) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // APMProfileVdi is an object of the kind apm/profile/vdi.
 //
@@ -8525,27 +13460,47 @@ func (APMProfileVdi) Kind() string { return KindAPMProfileVdi }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMProfileVdi) Ref() Ref[APMProfileVdi] { return Ref[APMProfileVdi]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o APMProfileVdi) AppService() (string, error) { return text(o.node, "app-service") }
-
-// CitrixStorefrontReplacement returns citrix-storefront-replacement. citrix-storefront-replacement. Default: disabled.
-func (o APMProfileVdi) CitrixStorefrontReplacement() (string, error) {
-	return text(o.node, "citrix-storefront-replacement")
+// AppServiceLink returns the link of [APMProfileVdi.AppService] with its state.
+func (o APMProfileVdi) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
 }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o APMProfileVdi) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// AppService follows the link app-service. app-service.
+func (o APMProfileVdi) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// CitrixStorefrontReplacement returns citrix-storefront-replacement. citrix-storefront-replacement. Default: disabled.
+func (o APMProfileVdi) CitrixStorefrontReplacement() (bool, error) {
+	return flag(o.node, "citrix-storefront-replacement")
+}
+
+// DefaultsFromLink returns the link of [APMProfileVdi.DefaultsFrom] with its state.
+func (o APMProfileVdi) DefaultsFromLink() Link[APMProfileVdi] {
+	return linkOf[APMProfileVdi](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o APMProfileVdi) DefaultsFrom() (APMProfileVdi, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o APMProfileVdi) Description() (string, error) { return text(o.node, "description") }
 
-// MsrdpNtlmAuthName returns msrdp-ntlm-auth-name. msrdp-ntlm-auth-name.
-func (o APMProfileVdi) MsrdpNtlmAuthName() (string, error) {
-	return text(o.node, "msrdp-ntlm-auth-name")
+// MsrdpNtlmAuthNameLink returns the link of [APMProfileVdi.MsrdpNtlmAuthName] with its state.
+func (o APMProfileVdi) MsrdpNtlmAuthNameLink() Link[APMNtlmNtlmAuth] {
+	return linkOf[APMNtlmNtlmAuth](o.node, "msrdp-ntlm-auth-name")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMProfileVdi) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// MsrdpNtlmAuthName follows the link msrdp-ntlm-auth-name. msrdp-ntlm-auth-name.
+func (o APMProfileVdi) MsrdpNtlmAuthName() (APMNtlmNtlmAuth, error) {
+	return o.MsrdpNtlmAuthNameLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMProfileVdi.TmPartition] with its state.
+func (o APMProfileVdi) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMProfileVdi) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // VmwareViewUDPTransport returns vmware-view-udp-transport. vmware-view-udp-transport.
 func (o APMProfileVdi) VmwareViewUDPTransport() (string, error) {
@@ -8570,17 +13525,29 @@ func (o APMProfileVmwareView) Ref() Ref[APMProfileVmwareView] {
 	return Ref[APMProfileVmwareView]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMProfileVmwareView) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMProfileVmwareView.AppService] with its state.
+func (o APMProfileVmwareView) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMProfileVmwareView) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// AppService follows the link app-service. app-service.
+func (o APMProfileVmwareView) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMProfileVmwareView.TmPartition] with its state.
+func (o APMProfileVmwareView) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMProfileVmwareView) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // APMProfileWebssh is an object of the kind apm/profile/webssh.
 //
 // apm/profile/webssh.
 //
-// Kind apm/profile/webssh. Access: refer.
+// Kind apm/profile/webssh. Access: read.
 type APMProfileWebssh struct{ node }
 
 // KindAPMProfileWebssh is the kind of [APMProfileWebssh], for a load.
@@ -8591,6 +13558,24 @@ func (APMProfileWebssh) Kind() string { return KindAPMProfileWebssh }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMProfileWebssh) Ref() Ref[APMProfileWebssh] { return Ref[APMProfileWebssh]{o.NativeKey()} }
+
+// AppServiceLink returns the link of [APMProfileWebssh.AppService] with its state.
+func (o APMProfileWebssh) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMProfileWebssh) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// DefaultsFromLink returns the link of [APMProfileWebssh.DefaultsFrom] with its state.
+func (o APMProfileWebssh) DefaultsFromLink() Link[APMProfileWebssh] {
+	return linkOf[APMProfileWebssh](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o APMProfileWebssh) DefaultsFrom() (APMProfileWebssh, error) { return o.DefaultsFromLink().Get() }
 
 // APMReportCustomReport is an object of the kind apm/report/custom-report.
 //
@@ -8610,14 +13595,48 @@ func (o APMReportCustomReport) Ref() Ref[APMReportCustomReport] {
 	return Ref[APMReportCustomReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMReportCustomReport) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMReportCustomReport.AppService] with its state.
+func (o APMReportCustomReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMReportCustomReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Constraints returns constraints. constraints.
-func (o APMReportCustomReport) Constraints() (string, error) { return text(o.node, "constraints") }
+func (o APMReportCustomReport) Constraints() ([]string, error) {
+	return list(o.node, "constraints", asWord[string])
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMReportCustomReport) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMReportCustomReport.TmPartition] with its state.
+func (o APMReportCustomReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMReportCustomReport) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// APMReportCustomReportFieldSortDirection is a word of the method SortDirection of [APMReportCustomReportField]. A device of a later version
+// can give another word.
+type APMReportCustomReportFieldSortDirection string
+
+// The words that the catalogue has.
+const (
+	APMReportCustomReportFieldSortDirectionAsc      APMReportCustomReportFieldSortDirection = "asc"
+	APMReportCustomReportFieldSortDirectionDesc     APMReportCustomReportFieldSortDirection = "desc"
+	APMReportCustomReportFieldSortDirectionUnsorted APMReportCustomReportFieldSortDirection = "unsorted"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMReportCustomReportFieldSortDirection) Known() bool {
+	switch word {
+	case APMReportCustomReportFieldSortDirectionAsc, APMReportCustomReportFieldSortDirectionDesc, APMReportCustomReportFieldSortDirectionUnsorted:
+		return true
+	}
+	return false
+}
 
 // APMReportCustomReportField is an object of the kind apm/report/custom-report-field.
 //
@@ -8640,8 +13659,15 @@ func (o APMReportCustomReportField) Ref() Ref[APMReportCustomReportField] {
 // Alias returns alias. alias.
 func (o APMReportCustomReportField) Alias() (string, error) { return text(o.node, "alias") }
 
-// AppService returns app-service. app-service.
-func (o APMReportCustomReportField) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMReportCustomReportField.AppService] with its state.
+func (o APMReportCustomReportField) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMReportCustomReportField) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // FieldID returns field-id. field-id.
 func (o APMReportCustomReportField) FieldID() (int64, error) { return integer(o.node, "field-id") }
@@ -8654,17 +13680,29 @@ func (o APMReportCustomReportField) FieldPosition() (int64, error) {
 // TmName returns tm-name. tm-name.
 func (o APMReportCustomReportField) TmName() (string, error) { return text(o.node, "tm-name") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMReportCustomReportField) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMReportCustomReportField.TmPartition] with its state.
+func (o APMReportCustomReportField) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// ReportName returns report-name. report-name.
-func (o APMReportCustomReportField) ReportName() (string, error) { return text(o.node, "report-name") }
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMReportCustomReportField) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
+
+// ReportNameLink returns the link of [APMReportCustomReportField.ReportName] with its state.
+func (o APMReportCustomReportField) ReportNameLink() Link[APMReportCustomReport] {
+	return linkOf[APMReportCustomReport](o.node, "report-name")
+}
+
+// ReportName follows the link report-name. report-name.
+func (o APMReportCustomReportField) ReportName() (APMReportCustomReport, error) {
+	return o.ReportNameLink().Get()
+}
 
 // SortDirection returns sort-direction. sort-direction. Default: unsorted.
-func (o APMReportCustomReportField) SortDirection() (string, error) {
-	return text(o.node, "sort-direction")
+func (o APMReportCustomReportField) SortDirection() (APMReportCustomReportFieldSortDirection, error) {
+	return word[APMReportCustomReportFieldSortDirection](o.node, "sort-direction")
 }
 
 // SortOrder returns sort-order. sort-order. Default: 0.
@@ -8688,11 +13726,25 @@ func (o APMReportDefaultReport) Ref() Ref[APMReportDefaultReport] {
 	return Ref[APMReportDefaultReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMReportDefaultReport) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMReportDefaultReport.AppService] with its state.
+func (o APMReportDefaultReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMReportDefaultReport) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// AppService follows the link app-service. app-service.
+func (o APMReportDefaultReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMReportDefaultReport.TmPartition] with its state.
+func (o APMReportDefaultReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMReportDefaultReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // ReportName returns report-name. report-name.
 func (o APMReportDefaultReport) ReportName() (string, error) { return text(o.node, "report-name") }
@@ -8718,11 +13770,25 @@ func (o APMReportFavoriteReport) Ref() Ref[APMReportFavoriteReport] {
 	return Ref[APMReportFavoriteReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMReportFavoriteReport) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMReportFavoriteReport.AppService] with its state.
+func (o APMReportFavoriteReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMReportFavoriteReport) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// AppService follows the link app-service. app-service.
+func (o APMReportFavoriteReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMReportFavoriteReport.TmPartition] with its state.
+func (o APMReportFavoriteReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMReportFavoriteReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // ReportName returns report-name. report-name.
 func (o APMReportFavoriteReport) ReportName() (string, error) { return text(o.node, "report-name") }
@@ -8754,10 +13820,23 @@ func (o APMResourceAddressSpace) Ref() Ref[APMResourceAddressSpace] {
 	return Ref[APMResourceAddressSpace]{o.NativeKey()}
 }
 
+// AppServiceLink returns the link of [APMResourceAddressSpace.AppService] with its state.
+func (o APMResourceAddressSpace) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMResourceAddressSpace) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// CfgURI returns cfg-uri. cfg-uri.
+func (o APMResourceAddressSpace) CfgURI() (string, error) { return text(o.node, "cfg-uri") }
+
 // Description returns description. description.
 func (o APMResourceAddressSpace) Description() (string, error) { return text(o.node, "description") }
 
-// DiscoveryInterval returns discovery-interval. discovery-interval.
+// DiscoveryInterval returns discovery-interval. discovery-interval. Default: 0.
 func (o APMResourceAddressSpace) DiscoveryInterval() (int64, error) {
 	return integer(o.node, "discovery-interval")
 }
@@ -8766,13 +13845,13 @@ func (o APMResourceAddressSpace) DiscoveryInterval() (int64, error) {
 func (o APMResourceAddressSpace) DNS() ([]string, error) { return list(o.node, "dns", asWord[string]) }
 
 // Ipv4 returns ipv4. ipv4.
-func (o APMResourceAddressSpace) Ipv4() ([]string, error) {
-	return list(o.node, "ipv4", asWord[string])
+func (o APMResourceAddressSpace) Ipv4() ([]ValueOrText[model.Network], error) {
+	return list(o.node, "ipv4", orText(model.ParseNetwork))
 }
 
 // Ipv6 returns ipv6. ipv6.
-func (o APMResourceAddressSpace) Ipv6() ([]string, error) {
-	return list(o.node, "ipv6", asWord[string])
+func (o APMResourceAddressSpace) Ipv6() ([]ValueOrText[model.Network], error) {
+	return list(o.node, "ipv6", orText(model.ParseNetwork))
 }
 
 // LastDiscoveryTime returns last-discovery-time. last-discovery-time.
@@ -8780,13 +13859,45 @@ func (o APMResourceAddressSpace) LastDiscoveryTime() (string, error) {
 	return text(o.node, "last-discovery-time")
 }
 
-// MaxResponseSize returns max-response-size. max-response-size.
+// MaxResponseSize returns max-response-size. max-response-size. Default: 131072.
 func (o APMResourceAddressSpace) MaxResponseSize() (int64, error) {
 	return integer(o.node, "max-response-size")
 }
 
-// Type returns type. type.
+// TrustedCABundleLink returns the link of [APMResourceAddressSpace.TrustedCABundle] with its state.
+func (o APMResourceAddressSpace) TrustedCABundleLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "trusted-ca-bundle")
+}
+
+// TrustedCABundle follows the link trusted-ca-bundle. trusted-ca-bundle.
+func (o APMResourceAddressSpace) TrustedCABundle() (SysFileSSLCert, error) {
+	return o.TrustedCABundleLink().Get()
+}
+
+// Type returns type. type. Default: custom.
 func (o APMResourceAddressSpace) Type() (string, error) { return text(o.node, "type") }
+
+// APMResourceAppTunnelType is a word of the method Type of [APMResourceAppTunnel]. A device of a later version
+// can give another word.
+type APMResourceAppTunnelType string
+
+// The words that the catalogue has.
+const (
+	APMResourceAppTunnelTypeAppTunnel      APMResourceAppTunnelType = "app-tunnel"
+	APMResourceAppTunnelTypeLast           APMResourceAppTunnelType = "last"
+	APMResourceAppTunnelTypeNetworkAccess  APMResourceAppTunnelType = "network-access"
+	APMResourceAppTunnelTypeRemoteDesktop  APMResourceAppTunnelType = "remote-desktop"
+	APMResourceAppTunnelTypeWebApplication APMResourceAppTunnelType = "web-application"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceAppTunnelType) Known() bool {
+	switch word {
+	case APMResourceAppTunnelTypeAppTunnel, APMResourceAppTunnelTypeLast, APMResourceAppTunnelTypeNetworkAccess, APMResourceAppTunnelTypeRemoteDesktop, APMResourceAppTunnelTypeWebApplication:
+		return true
+	}
+	return false
+}
 
 // APMResourceAppTunnel is an object of the kind apm/resource/app-tunnel.
 //
@@ -8809,12 +13920,19 @@ func (o APMResourceAppTunnel) Ref() Ref[APMResourceAppTunnel] {
 // ACLOrder returns acl-order. acl-order. Default: 0.
 func (o APMResourceAppTunnel) ACLOrder() (int64, error) { return integer(o.node, "acl-order") }
 
-// AppService returns app-service. app-service.
-func (o APMResourceAppTunnel) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMResourceAppTunnel.AppService] with its state.
+func (o APMResourceAppTunnel) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMResourceAppTunnel) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // ApplicationLaunchWarning returns application-launch-warning. application-launch-warning. Default: true.
-func (o APMResourceAppTunnel) ApplicationLaunchWarning() (string, error) {
-	return text(o.node, "application-launch-warning")
+func (o APMResourceAppTunnel) ApplicationLaunchWarning() (bool, error) {
+	return flag(o.node, "application-launch-warning")
 }
 
 // CustomizationGroup returns customization-group. customization-group.
@@ -8829,15 +13947,22 @@ func (o APMResourceAppTunnel) Description() (string, error) { return text(o.node
 func (o APMResourceAppTunnel) JavaTunnel() (string, error) { return text(o.node, "java-tunnel") }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMResourceAppTunnel) LocationSpecific() (string, error) {
-	return text(o.node, "location-specific")
+func (o APMResourceAppTunnel) LocationSpecific() (bool, error) {
+	return flag(o.node, "location-specific")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMResourceAppTunnel) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMResourceAppTunnel.TmPartition] with its state.
+func (o APMResourceAppTunnel) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMResourceAppTunnel) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Type returns type. type. Default: app-tunnel.
-func (o APMResourceAppTunnel) Type() (string, error) { return text(o.node, "type") }
+func (o APMResourceAppTunnel) Type() (APMResourceAppTunnelType, error) {
+	return word[APMResourceAppTunnelType](o.node, "type")
+}
 
 // Apps returns apps. apps.
 func (o APMResourceAppTunnel) Apps() (string, error) { return text(o.node, "apps") }
@@ -8860,6 +13985,46 @@ func (o APMResourceAppTunnelApp) Ref() Ref[APMResourceAppTunnelApp] {
 	return Ref[APMResourceAppTunnelApp]{o.NativeKey()}
 }
 
+// APMResourceClientRateClassMode is a word of the method Mode of [APMResourceClientRateClass]. A device of a later version
+// can give another word.
+type APMResourceClientRateClassMode string
+
+// The words that the catalogue has.
+const (
+	APMResourceClientRateClassModeBorrow  APMResourceClientRateClassMode = "borrow"
+	APMResourceClientRateClassModeDiscard APMResourceClientRateClassMode = "discard"
+	APMResourceClientRateClassModeShape   APMResourceClientRateClassMode = "shape"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceClientRateClassMode) Known() bool {
+	switch word {
+	case APMResourceClientRateClassModeBorrow, APMResourceClientRateClassModeDiscard, APMResourceClientRateClassModeShape:
+		return true
+	}
+	return false
+}
+
+// APMResourceClientRateClassType is a word of the method Type of [APMResourceClientRateClass]. A device of a later version
+// can give another word.
+type APMResourceClientRateClassType string
+
+// The words that the catalogue has.
+const (
+	APMResourceClientRateClassTypeBestEffort     APMResourceClientRateClassType = "best-effort"
+	APMResourceClientRateClassTypeControlledLoad APMResourceClientRateClassType = "controlled-load"
+	APMResourceClientRateClassTypeGuaranteed     APMResourceClientRateClassType = "guaranteed"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceClientRateClassType) Known() bool {
+	switch word {
+	case APMResourceClientRateClassTypeBestEffort, APMResourceClientRateClassTypeControlledLoad, APMResourceClientRateClassTypeGuaranteed:
+		return true
+	}
+	return false
+}
+
 // APMResourceClientRateClass is an object of the kind apm/resource/client-rate-class.
 //
 // apm/resource/client-rate-class.
@@ -8878,8 +14043,15 @@ func (o APMResourceClientRateClass) Ref() Ref[APMResourceClientRateClass] {
 	return Ref[APMResourceClientRateClass]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMResourceClientRateClass) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMResourceClientRateClass.AppService] with its state.
+func (o APMResourceClientRateClass) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMResourceClientRateClass) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Burst returns burst. burst. Default: 0.
 func (o APMResourceClientRateClass) Burst() (int64, error) { return integer(o.node, "burst") }
@@ -8894,23 +14066,32 @@ func (o APMResourceClientRateClass) Description() (string, error) { return text(
 func (o APMResourceClientRateClass) Dscp() (int64, error) { return integer(o.node, "dscp") }
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
-func (o APMResourceClientRateClass) LocationSpecific() (string, error) {
-	return text(o.node, "location-specific")
+func (o APMResourceClientRateClass) LocationSpecific() (bool, error) {
+	return flag(o.node, "location-specific")
 }
 
 // Mode returns mode. mode. Default: borrow.
-func (o APMResourceClientRateClass) Mode() (string, error) { return text(o.node, "mode") }
+func (o APMResourceClientRateClass) Mode() (APMResourceClientRateClassMode, error) {
+	return word[APMResourceClientRateClassMode](o.node, "mode")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMResourceClientRateClass) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMResourceClientRateClass.TmPartition] with its state.
+func (o APMResourceClientRateClass) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMResourceClientRateClass) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // Rate returns rate. rate.
 func (o APMResourceClientRateClass) Rate() (int64, error) { return integer(o.node, "rate") }
 
 // Type returns type. type. Default: best-effort.
-func (o APMResourceClientRateClass) Type() (string, error) { return text(o.node, "type") }
+func (o APMResourceClientRateClass) Type() (APMResourceClientRateClassType, error) {
+	return word[APMResourceClientRateClassType](o.node, "type")
+}
 
 // APMResourceClientTrafficClassifier is an object of the kind apm/resource/client-traffic-classifier.
 //
@@ -8932,19 +14113,29 @@ func (o APMResourceClientTrafficClassifier) Ref() Ref[APMResourceClientTrafficCl
 	return Ref[APMResourceClientTrafficClassifier]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMResourceClientTrafficClassifier) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMResourceClientTrafficClassifier.AppService] with its state.
+func (o APMResourceClientTrafficClassifier) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMResourceClientTrafficClassifier) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMResourceClientTrafficClassifier) LocationSpecific() (string, error) {
-	return text(o.node, "location-specific")
+func (o APMResourceClientTrafficClassifier) LocationSpecific() (bool, error) {
+	return flag(o.node, "location-specific")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMResourceClientTrafficClassifier) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMResourceClientTrafficClassifier.TmPartition] with its state.
+func (o APMResourceClientTrafficClassifier) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMResourceClientTrafficClassifier) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // Entries returns entries. entries.
@@ -8954,7 +14145,7 @@ func (o APMResourceClientTrafficClassifier) Entries() (string, error) { return t
 //
 // apm/resource/client-traffic-classifier/entries.
 //
-// Kind apm/resource/client-traffic-classifier/entries. Access: refer.
+// Kind apm/resource/client-traffic-classifier/entries. Access: read.
 type APMResourceClientTrafficClassifierEntry struct{ node }
 
 // KindAPMResourceClientTrafficClassifierEntry is the kind of [APMResourceClientTrafficClassifierEntry], for a load.
@@ -8968,6 +14159,61 @@ func (APMResourceClientTrafficClassifierEntry) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMResourceClientTrafficClassifierEntry) Ref() Ref[APMResourceClientTrafficClassifierEntry] {
 	return Ref[APMResourceClientTrafficClassifierEntry]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMResourceClientTrafficClassifierEntry.AppService] with its state.
+func (o APMResourceClientTrafficClassifierEntry) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMResourceClientTrafficClassifierEntry) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// ClientRateClassLink returns the link of [APMResourceClientTrafficClassifierEntry.ClientRateClass] with its state.
+func (o APMResourceClientTrafficClassifierEntry) ClientRateClassLink() Link[APMResourceClientRateClass] {
+	return linkOf[APMResourceClientRateClass](o.node, "client-rate-class")
+}
+
+// ClientRateClass follows the link client-rate-class. client-rate-class.
+func (o APMResourceClientTrafficClassifierEntry) ClientRateClass() (APMResourceClientRateClass, error) {
+	return o.ClientRateClassLink().Get()
+}
+
+// DstIP returns dst-ip. dst-ip.
+func (o APMResourceClientTrafficClassifierEntry) DstIP() (model.Address, error) {
+	return address(o.node, "dst-ip")
+}
+
+// DstMask returns dst-mask. dst-mask.
+func (o APMResourceClientTrafficClassifierEntry) DstMask() (Number, error) {
+	return number(o.node, "dst-mask")
+}
+
+// DstPort returns dst-port. dst-port.
+func (o APMResourceClientTrafficClassifierEntry) DstPort() (Number, error) {
+	return number(o.node, "dst-port")
+}
+
+// Protocol returns protocol. protocol.
+func (o APMResourceClientTrafficClassifierEntry) Protocol() (Number, error) {
+	return number(o.node, "protocol")
+}
+
+// SrcIP returns src-ip. src-ip.
+func (o APMResourceClientTrafficClassifierEntry) SrcIP() (model.Address, error) {
+	return address(o.node, "src-ip")
+}
+
+// SrcMask returns src-mask. src-mask.
+func (o APMResourceClientTrafficClassifierEntry) SrcMask() (Number, error) {
+	return number(o.node, "src-mask")
+}
+
+// SrcPort returns src-port. src-port.
+func (o APMResourceClientTrafficClassifierEntry) SrcPort() (Number, error) {
+	return number(o.node, "src-port")
 }
 
 // APMResourceIpv6Leasepool is an object of the kind apm/resource/ipv6-leasepool.
@@ -8988,19 +14234,33 @@ func (o APMResourceIpv6Leasepool) Ref() Ref[APMResourceIpv6Leasepool] {
 	return Ref[APMResourceIpv6Leasepool]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMResourceIpv6Leasepool) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMResourceIpv6Leasepool.AppService] with its state.
+func (o APMResourceIpv6Leasepool) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMResourceIpv6Leasepool) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o APMResourceIpv6Leasepool) Description() (string, error) { return text(o.node, "description") }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMResourceIpv6Leasepool) LocationSpecific() (string, error) {
-	return text(o.node, "location-specific")
+func (o APMResourceIpv6Leasepool) LocationSpecific() (bool, error) {
+	return flag(o.node, "location-specific")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMResourceIpv6Leasepool) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMResourceIpv6Leasepool.TmPartition] with its state.
+func (o APMResourceIpv6Leasepool) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMResourceIpv6Leasepool) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // APMResourceLeasepool is an object of the kind apm/resource/leasepool.
 //
@@ -9020,19 +14280,111 @@ func (o APMResourceLeasepool) Ref() Ref[APMResourceLeasepool] {
 	return Ref[APMResourceLeasepool]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMResourceLeasepool) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMResourceLeasepool.AppService] with its state.
+func (o APMResourceLeasepool) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMResourceLeasepool) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o APMResourceLeasepool) Description() (string, error) { return text(o.node, "description") }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMResourceLeasepool) LocationSpecific() (string, error) {
-	return text(o.node, "location-specific")
+func (o APMResourceLeasepool) LocationSpecific() (bool, error) {
+	return flag(o.node, "location-specific")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMResourceLeasepool) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMResourceLeasepool.TmPartition] with its state.
+func (o APMResourceLeasepool) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMResourceLeasepool) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// APMResourceNetworkAccessClientPowerManagement is a word of the method ClientPowerManagement of [APMResourceNetworkAccess]. A device of a later version
+// can give another word.
+type APMResourceNetworkAccessClientPowerManagement string
+
+// The words that the catalogue has.
+const (
+	APMResourceNetworkAccessClientPowerManagementIgnore    APMResourceNetworkAccessClientPowerManagement = "ignore"
+	APMResourceNetworkAccessClientPowerManagementPrevent   APMResourceNetworkAccessClientPowerManagement = "prevent"
+	APMResourceNetworkAccessClientPowerManagementTerminate APMResourceNetworkAccessClientPowerManagement = "terminate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceNetworkAccessClientPowerManagement) Known() bool {
+	switch word {
+	case APMResourceNetworkAccessClientPowerManagementIgnore, APMResourceNetworkAccessClientPowerManagementPrevent, APMResourceNetworkAccessClientPowerManagementTerminate:
+		return true
+	}
+	return false
+}
+
+// APMResourceNetworkAccessCompression is a word of the method Compression of [APMResourceNetworkAccess]. A device of a later version
+// can give another word.
+type APMResourceNetworkAccessCompression string
+
+// The words that the catalogue has.
+const (
+	APMResourceNetworkAccessCompressionGzip APMResourceNetworkAccessCompression = "gzip"
+	APMResourceNetworkAccessCompressionNone APMResourceNetworkAccessCompression = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceNetworkAccessCompression) Known() bool {
+	switch word {
+	case APMResourceNetworkAccessCompressionGzip, APMResourceNetworkAccessCompressionNone:
+		return true
+	}
+	return false
+}
+
+// APMResourceNetworkAccessSupportedIPVersion is a word of the method SupportedIPVersion of [APMResourceNetworkAccess]. A device of a later version
+// can give another word.
+type APMResourceNetworkAccessSupportedIPVersion string
+
+// The words that the catalogue has.
+const (
+	APMResourceNetworkAccessSupportedIPVersionIpv4     APMResourceNetworkAccessSupportedIPVersion = "ipv4"
+	APMResourceNetworkAccessSupportedIPVersionIpv4Ipv6 APMResourceNetworkAccessSupportedIPVersion = "ipv4-ipv6"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceNetworkAccessSupportedIPVersion) Known() bool {
+	switch word {
+	case APMResourceNetworkAccessSupportedIPVersionIpv4, APMResourceNetworkAccessSupportedIPVersionIpv4Ipv6:
+		return true
+	}
+	return false
+}
+
+// APMResourceNetworkAccessType is a word of the method Type of [APMResourceNetworkAccess]. A device of a later version
+// can give another word.
+type APMResourceNetworkAccessType string
+
+// The words that the catalogue has.
+const (
+	APMResourceNetworkAccessTypeAppTunnel      APMResourceNetworkAccessType = "app-tunnel"
+	APMResourceNetworkAccessTypeLast           APMResourceNetworkAccessType = "last"
+	APMResourceNetworkAccessTypeNetworkAccess  APMResourceNetworkAccessType = "network-access"
+	APMResourceNetworkAccessTypeRemoteDesktop  APMResourceNetworkAccessType = "remote-desktop"
+	APMResourceNetworkAccessTypeWebApplication APMResourceNetworkAccessType = "web-application"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceNetworkAccessType) Known() bool {
+	switch word {
+	case APMResourceNetworkAccessTypeAppTunnel, APMResourceNetworkAccessTypeLast, APMResourceNetworkAccessTypeNetworkAccess, APMResourceNetworkAccessTypeRemoteDesktop, APMResourceNetworkAccessTypeWebApplication:
+		return true
+	}
+	return false
+}
 
 // APMResourceNetworkAccess is an object of the kind apm/resource/network-access.
 //
@@ -9053,107 +14405,114 @@ func (o APMResourceNetworkAccess) Ref() Ref[APMResourceNetworkAccess] {
 }
 
 // AddressSpaceDHCPRequestsExcluded returns address-space-dhcp-requests-excluded. address-space-dhcp-requests-excluded. Default: true.
-func (o APMResourceNetworkAccess) AddressSpaceDHCPRequestsExcluded() (string, error) {
-	return text(o.node, "address-space-dhcp-requests-excluded")
+func (o APMResourceNetworkAccess) AddressSpaceDHCPRequestsExcluded() (bool, error) {
+	return flag(o.node, "address-space-dhcp-requests-excluded")
 }
 
 // AddressSpaceExcludeDNSName returns address-space-exclude-dns-name. address-space-exclude-dns-name.
-func (o APMResourceNetworkAccess) AddressSpaceExcludeDNSName() (string, error) {
-	return text(o.node, "address-space-exclude-dns-name")
+func (o APMResourceNetworkAccess) AddressSpaceExcludeDNSName() ([]string, error) {
+	return list(o.node, "address-space-exclude-dns-name", asWord[string])
 }
 
 // AddressSpaceExcludeSubnet returns address-space-exclude-subnet. address-space-exclude-subnet.
-func (o APMResourceNetworkAccess) AddressSpaceExcludeSubnet() (string, error) {
-	return text(o.node, "address-space-exclude-subnet")
+func (o APMResourceNetworkAccess) AddressSpaceExcludeSubnet() ([]string, error) {
+	return list(o.node, "address-space-exclude-subnet", asWord[string])
 }
 
 // AddressSpaceIncludeDNSName returns address-space-include-dns-name. address-space-include-dns-name.
-func (o APMResourceNetworkAccess) AddressSpaceIncludeDNSName() (string, error) {
-	return text(o.node, "address-space-include-dns-name")
+func (o APMResourceNetworkAccess) AddressSpaceIncludeDNSName() ([]string, error) {
+	return list(o.node, "address-space-include-dns-name", asWord[string])
 }
 
 // AddressSpaceIncludeSubnet returns address-space-include-subnet. address-space-include-subnet.
-func (o APMResourceNetworkAccess) AddressSpaceIncludeSubnet() (string, error) {
-	return text(o.node, "address-space-include-subnet")
+func (o APMResourceNetworkAccess) AddressSpaceIncludeSubnet() ([]string, error) {
+	return list(o.node, "address-space-include-subnet", asWord[string])
 }
 
 // AddressSpaceLocDNSServersExcluded returns address-space-loc-dns-servers-excluded. address-space-loc-dns-servers-excluded. Default: false.
-func (o APMResourceNetworkAccess) AddressSpaceLocDNSServersExcluded() (string, error) {
-	return text(o.node, "address-space-loc-dns-servers-excluded")
+func (o APMResourceNetworkAccess) AddressSpaceLocDNSServersExcluded() (bool, error) {
+	return flag(o.node, "address-space-loc-dns-servers-excluded")
 }
 
 // AddressSpaceLocalSubnetsExcluded returns address-space-local-subnets-excluded. address-space-local-subnets-excluded. Default: false.
-func (o APMResourceNetworkAccess) AddressSpaceLocalSubnetsExcluded() (string, error) {
-	return text(o.node, "address-space-local-subnets-excluded")
+func (o APMResourceNetworkAccess) AddressSpaceLocalSubnetsExcluded() (bool, error) {
+	return flag(o.node, "address-space-local-subnets-excluded")
 }
 
 // AddressSpaceProtect returns address-space-protect. address-space-protect. Default: false.
-func (o APMResourceNetworkAccess) AddressSpaceProtect() (string, error) {
-	return text(o.node, "address-space-protect")
+func (o APMResourceNetworkAccess) AddressSpaceProtect() (bool, error) {
+	return flag(o.node, "address-space-protect")
 }
 
-// AppService returns app-service. app-service.
-func (o APMResourceNetworkAccess) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMResourceNetworkAccess.AppService] with its state.
+func (o APMResourceNetworkAccess) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMResourceNetworkAccess) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // ApplicationLaunch returns application-launch. application-launch.
-func (o APMResourceNetworkAccess) ApplicationLaunch() (string, error) {
-	return text(o.node, "application-launch")
+func (o APMResourceNetworkAccess) ApplicationLaunch() ([]string, error) {
+	return list(o.node, "application-launch", asWord[string])
 }
 
 // ApplicationLaunchWarning returns application-launch-warning. application-launch-warning. Default: true.
-func (o APMResourceNetworkAccess) ApplicationLaunchWarning() (string, error) {
-	return text(o.node, "application-launch-warning")
+func (o APMResourceNetworkAccess) ApplicationLaunchWarning() (bool, error) {
+	return flag(o.node, "application-launch-warning")
 }
 
 // AutoLaunch returns auto-launch. auto-launch. Default: false.
-func (o APMResourceNetworkAccess) AutoLaunch() (string, error) { return text(o.node, "auto-launch") }
+func (o APMResourceNetworkAccess) AutoLaunch() (bool, error) { return flag(o.node, "auto-launch") }
 
 // ClientInterfaceSpeed returns client-interface-speed. client-interface-speed. Default: 100000000.
-func (o APMResourceNetworkAccess) ClientInterfaceSpeed() (int64, error) {
-	return integer(o.node, "client-interface-speed")
+func (o APMResourceNetworkAccess) ClientInterfaceSpeed() (Number, error) {
+	return number(o.node, "client-interface-speed")
 }
 
 // ClientIPFilterEngine returns client-ip-filter-engine. client-ip-filter-engine. Default: false.
-func (o APMResourceNetworkAccess) ClientIPFilterEngine() (string, error) {
-	return text(o.node, "client-ip-filter-engine")
+func (o APMResourceNetworkAccess) ClientIPFilterEngine() (bool, error) {
+	return flag(o.node, "client-ip-filter-engine")
 }
 
 // ClientPowerManagement returns client-power-management. client-power-management. Default: ignore.
-func (o APMResourceNetworkAccess) ClientPowerManagement() (string, error) {
-	return text(o.node, "client-power-management")
+func (o APMResourceNetworkAccess) ClientPowerManagement() (APMResourceNetworkAccessClientPowerManagement, error) {
+	return word[APMResourceNetworkAccessClientPowerManagement](o.node, "client-power-management")
 }
 
 // ClientProxy returns client-proxy. client-proxy. Default: false.
-func (o APMResourceNetworkAccess) ClientProxy() (string, error) { return text(o.node, "client-proxy") }
+func (o APMResourceNetworkAccess) ClientProxy() (bool, error) { return flag(o.node, "client-proxy") }
 
 // ClientProxyAddress returns client-proxy-address. client-proxy-address.
-func (o APMResourceNetworkAccess) ClientProxyAddress() (string, error) {
-	return text(o.node, "client-proxy-address")
+func (o APMResourceNetworkAccess) ClientProxyAddress() (model.Address, error) {
+	return address(o.node, "client-proxy-address")
 }
 
 // ClientProxyEnforceSubnets returns client-proxy-enforce-subnets. client-proxy-enforce-subnets. Default: true.
-func (o APMResourceNetworkAccess) ClientProxyEnforceSubnets() (string, error) {
-	return text(o.node, "client-proxy-enforce-subnets")
+func (o APMResourceNetworkAccess) ClientProxyEnforceSubnets() (bool, error) {
+	return flag(o.node, "client-proxy-enforce-subnets")
 }
 
 // ClientProxyExclusionList returns client-proxy-exclusion-list. client-proxy-exclusion-list.
-func (o APMResourceNetworkAccess) ClientProxyExclusionList() (string, error) {
-	return text(o.node, "client-proxy-exclusion-list")
+func (o APMResourceNetworkAccess) ClientProxyExclusionList() ([]string, error) {
+	return list(o.node, "client-proxy-exclusion-list", asWord[string])
 }
 
 // ClientProxyIgnoreAutoConfigError returns client-proxy-ignore-auto-config-error. client-proxy-ignore-auto-config-error. Default: false.
-func (o APMResourceNetworkAccess) ClientProxyIgnoreAutoConfigError() (string, error) {
-	return text(o.node, "client-proxy-ignore-auto-config-error")
+func (o APMResourceNetworkAccess) ClientProxyIgnoreAutoConfigError() (bool, error) {
+	return flag(o.node, "client-proxy-ignore-auto-config-error")
 }
 
 // ClientProxyLocalBypass returns client-proxy-local-bypass. client-proxy-local-bypass. Default: false.
-func (o APMResourceNetworkAccess) ClientProxyLocalBypass() (string, error) {
-	return text(o.node, "client-proxy-local-bypass")
+func (o APMResourceNetworkAccess) ClientProxyLocalBypass() (bool, error) {
+	return flag(o.node, "client-proxy-local-bypass")
 }
 
 // ClientProxyPort returns client-proxy-port. client-proxy-port.
-func (o APMResourceNetworkAccess) ClientProxyPort() (int64, error) {
-	return integer(o.node, "client-proxy-port")
+func (o APMResourceNetworkAccess) ClientProxyPort() (Number, error) {
+	return number(o.node, "client-proxy-port")
 }
 
 // ClientProxyScript returns client-proxy-script. client-proxy-script.
@@ -9162,18 +14521,23 @@ func (o APMResourceNetworkAccess) ClientProxyScript() (string, error) {
 }
 
 // ClientProxyUseHTTPPac returns client-proxy-use-http-pac. client-proxy-use-http-pac. Default: false.
-func (o APMResourceNetworkAccess) ClientProxyUseHTTPPac() (string, error) {
-	return text(o.node, "client-proxy-use-http-pac")
+func (o APMResourceNetworkAccess) ClientProxyUseHTTPPac() (bool, error) {
+	return flag(o.node, "client-proxy-use-http-pac")
 }
 
 // ClientProxyUseLocalProxy returns client-proxy-use-local-proxy. client-proxy-use-local-proxy. Default: false.
-func (o APMResourceNetworkAccess) ClientProxyUseLocalProxy() (string, error) {
-	return text(o.node, "client-proxy-use-local-proxy")
+func (o APMResourceNetworkAccess) ClientProxyUseLocalProxy() (bool, error) {
+	return flag(o.node, "client-proxy-use-local-proxy")
 }
 
-// ClientTrafficClassifier returns client-traffic-classifier. client-traffic-classifier.
-func (o APMResourceNetworkAccess) ClientTrafficClassifier() (string, error) {
-	return text(o.node, "client-traffic-classifier")
+// ClientTrafficClassifierLink returns the link of [APMResourceNetworkAccess.ClientTrafficClassifier] with its state.
+func (o APMResourceNetworkAccess) ClientTrafficClassifierLink() Link[APMResourceClientTrafficClassifier] {
+	return linkOf[APMResourceClientTrafficClassifier](o.node, "client-traffic-classifier")
+}
+
+// ClientTrafficClassifier follows the link client-traffic-classifier. client-traffic-classifier.
+func (o APMResourceNetworkAccess) ClientTrafficClassifier() (APMResourceClientTrafficClassifier, error) {
+	return o.ClientTrafficClassifierLink().Get()
 }
 
 // ClientTrayIcon returns client-tray-icon. client-tray-icon. Default: true.
@@ -9182,11 +14546,18 @@ func (o APMResourceNetworkAccess) ClientTrayIcon() (string, error) {
 }
 
 // Compression returns compression. compression. Default: none.
-func (o APMResourceNetworkAccess) Compression() (string, error) { return text(o.node, "compression") }
+func (o APMResourceNetworkAccess) Compression() (APMResourceNetworkAccessCompression, error) {
+	return word[APMResourceNetworkAccessCompression](o.node, "compression")
+}
 
-// CustomizationGroup returns customization-group. customization-group.
-func (o APMResourceNetworkAccess) CustomizationGroup() (string, error) {
-	return text(o.node, "customization-group")
+// CustomizationGroupLink returns the link of [APMResourceNetworkAccess.CustomizationGroup] with its state.
+func (o APMResourceNetworkAccess) CustomizationGroupLink() Link[APMPolicyCustomizationGroup] {
+	return linkOf[APMPolicyCustomizationGroup](o.node, "customization-group")
+}
+
+// CustomizationGroup follows the link customization-group. customization-group.
+func (o APMResourceNetworkAccess) CustomizationGroup() (APMPolicyCustomizationGroup, error) {
+	return o.CustomizationGroupLink().Get()
 }
 
 // Description returns description. description.
@@ -9198,7 +14569,9 @@ func (o APMResourceNetworkAccess) DNSEnforceSearchOrder() (string, error) {
 }
 
 // DNSPrimary returns dns-primary. dns-primary.
-func (o APMResourceNetworkAccess) DNSPrimary() (string, error) { return text(o.node, "dns-primary") }
+func (o APMResourceNetworkAccess) DNSPrimary() (model.Address, error) {
+	return address(o.node, "dns-primary")
+}
 
 // DNSRegisterConnection returns dns-register-connection. dns-register-connection.
 func (o APMResourceNetworkAccess) DNSRegisterConnection() (string, error) {
@@ -9206,8 +14579,8 @@ func (o APMResourceNetworkAccess) DNSRegisterConnection() (string, error) {
 }
 
 // DNSSecondary returns dns-secondary. dns-secondary.
-func (o APMResourceNetworkAccess) DNSSecondary() (string, error) {
-	return text(o.node, "dns-secondary")
+func (o APMResourceNetworkAccess) DNSSecondary() (model.Address, error) {
+	return address(o.node, "dns-secondary")
 }
 
 // DNSSuffix returns dns-suffix. dns-suffix.
@@ -9219,83 +14592,100 @@ func (o APMResourceNetworkAccess) DNSUseDNSSuffixForRegistration() (string, erro
 }
 
 // DriveMapping returns drive-mapping. drive-mapping.
-func (o APMResourceNetworkAccess) DriveMapping() (string, error) {
-	return text(o.node, "drive-mapping")
+func (o APMResourceNetworkAccess) DriveMapping() ([]string, error) {
+	return list(o.node, "drive-mapping", asWord[string])
 }
 
 // Dtls returns dtls. dtls. Default: false.
-func (o APMResourceNetworkAccess) Dtls() (string, error) { return text(o.node, "dtls") }
+func (o APMResourceNetworkAccess) Dtls() (bool, error) { return flag(o.node, "dtls") }
 
 // DtlsPort returns dtls-port. dtls-port. Default: 4433.
-func (o APMResourceNetworkAccess) DtlsPort() (int64, error) { return integer(o.node, "dtls-port") }
+func (o APMResourceNetworkAccess) DtlsPort() (Number, error) { return number(o.node, "dtls-port") }
 
 // ExecuteLogoffScripts returns execute-logoff-scripts. execute-logoff-scripts. Default: false.
-func (o APMResourceNetworkAccess) ExecuteLogoffScripts() (string, error) {
-	return text(o.node, "execute-logoff-scripts")
+func (o APMResourceNetworkAccess) ExecuteLogoffScripts() (bool, error) {
+	return flag(o.node, "execute-logoff-scripts")
 }
 
 // IdleTimeoutThreshold returns idle-timeout-threshold. idle-timeout-threshold. Default: 0.
-func (o APMResourceNetworkAccess) IdleTimeoutThreshold() (int64, error) {
-	return integer(o.node, "idle-timeout-threshold")
+func (o APMResourceNetworkAccess) IdleTimeoutThreshold() (Number, error) {
+	return number(o.node, "idle-timeout-threshold")
 }
 
 // IdleTimeoutWindow returns idle-timeout-window. idle-timeout-window. Default: 0.
-func (o APMResourceNetworkAccess) IdleTimeoutWindow() (int64, error) {
-	return integer(o.node, "idle-timeout-window")
+func (o APMResourceNetworkAccess) IdleTimeoutWindow() (Number, error) {
+	return number(o.node, "idle-timeout-window")
 }
 
 // Ipv6AddressSpaceExcludeSubnet returns ipv6-address-space-exclude-subnet. ipv6-address-space-exclude-subnet.
-func (o APMResourceNetworkAccess) Ipv6AddressSpaceExcludeSubnet() (string, error) {
-	return text(o.node, "ipv6-address-space-exclude-subnet")
+func (o APMResourceNetworkAccess) Ipv6AddressSpaceExcludeSubnet() ([]string, error) {
+	return list(o.node, "ipv6-address-space-exclude-subnet", asWord[string])
 }
 
 // Ipv6AddressSpaceIncludeSubnet returns ipv6-address-space-include-subnet. ipv6-address-space-include-subnet.
-func (o APMResourceNetworkAccess) Ipv6AddressSpaceIncludeSubnet() (string, error) {
-	return text(o.node, "ipv6-address-space-include-subnet")
+func (o APMResourceNetworkAccess) Ipv6AddressSpaceIncludeSubnet() ([]string, error) {
+	return list(o.node, "ipv6-address-space-include-subnet", asWord[string])
 }
 
 // Ipv6DNSPrimary returns ipv6-dns-primary. ipv6-dns-primary.
-func (o APMResourceNetworkAccess) Ipv6DNSPrimary() (string, error) {
-	return text(o.node, "ipv6-dns-primary")
+func (o APMResourceNetworkAccess) Ipv6DNSPrimary() (model.Address, error) {
+	return address(o.node, "ipv6-dns-primary")
 }
 
 // Ipv6DNSSecondary returns ipv6-dns-secondary. ipv6-dns-secondary.
-func (o APMResourceNetworkAccess) Ipv6DNSSecondary() (string, error) {
-	return text(o.node, "ipv6-dns-secondary")
+func (o APMResourceNetworkAccess) Ipv6DNSSecondary() (model.Address, error) {
+	return address(o.node, "ipv6-dns-secondary")
 }
 
-// Ipv6LeasepoolName returns ipv6-leasepool-name. ipv6-leasepool-name.
-func (o APMResourceNetworkAccess) Ipv6LeasepoolName() (string, error) {
-	return text(o.node, "ipv6-leasepool-name")
+// Ipv6LeasepoolNameLink returns the link of [APMResourceNetworkAccess.Ipv6LeasepoolName] with its state.
+func (o APMResourceNetworkAccess) Ipv6LeasepoolNameLink() Link[APMResourceIpv6Leasepool] {
+	return linkOf[APMResourceIpv6Leasepool](o.node, "ipv6-leasepool-name")
 }
 
-// LeasepoolName returns leasepool-name. leasepool-name.
-func (o APMResourceNetworkAccess) LeasepoolName() (string, error) {
-	return text(o.node, "leasepool-name")
+// Ipv6LeasepoolName follows the link ipv6-leasepool-name. ipv6-leasepool-name.
+func (o APMResourceNetworkAccess) Ipv6LeasepoolName() (APMResourceIpv6Leasepool, error) {
+	return o.Ipv6LeasepoolNameLink().Get()
+}
+
+// LeasepoolNameLink returns the link of [APMResourceNetworkAccess.LeasepoolName] with its state.
+func (o APMResourceNetworkAccess) LeasepoolNameLink() Link[APMResourceLeasepool] {
+	return linkOf[APMResourceLeasepool](o.node, "leasepool-name")
+}
+
+// LeasepoolName follows the link leasepool-name. leasepool-name.
+func (o APMResourceNetworkAccess) LeasepoolName() (APMResourceLeasepool, error) {
+	return o.LeasepoolNameLink().Get()
 }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMResourceNetworkAccess) LocationSpecific() (string, error) {
-	return text(o.node, "location-specific")
+func (o APMResourceNetworkAccess) LocationSpecific() (bool, error) {
+	return flag(o.node, "location-specific")
 }
 
 // MicrosoftNetworkClient returns microsoft-network-client. microsoft-network-client. Default: true.
-func (o APMResourceNetworkAccess) MicrosoftNetworkClient() (string, error) {
-	return text(o.node, "microsoft-network-client")
+func (o APMResourceNetworkAccess) MicrosoftNetworkClient() (bool, error) {
+	return flag(o.node, "microsoft-network-client")
 }
 
 // MicrosoftNetworkServer returns microsoft-network-server. microsoft-network-server. Default: false.
-func (o APMResourceNetworkAccess) MicrosoftNetworkServer() (string, error) {
-	return text(o.node, "microsoft-network-server")
+func (o APMResourceNetworkAccess) MicrosoftNetworkServer() (bool, error) {
+	return flag(o.node, "microsoft-network-server")
 }
 
 // NetworkTunnel returns network-tunnel. network-tunnel. Default: enabled.
-func (o APMResourceNetworkAccess) NetworkTunnel() (string, error) {
-	return text(o.node, "network-tunnel")
+func (o APMResourceNetworkAccess) NetworkTunnel() (bool, error) {
+	return flag(o.node, "network-tunnel")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMResourceNetworkAccess) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMResourceNetworkAccess.TmPartition] with its state.
+func (o APMResourceNetworkAccess) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMResourceNetworkAccess) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // PreserveSourcePortStrict returns preserve-source-port-strict. preserve-source-port-strict. Default: none.
 func (o APMResourceNetworkAccess) PreserveSourcePortStrict() (string, error) {
@@ -9303,51 +14693,72 @@ func (o APMResourceNetworkAccess) PreserveSourcePortStrict() (string, error) {
 }
 
 // ProvideClientCert returns provide-client-cert. provide-client-cert. Default: true.
-func (o APMResourceNetworkAccess) ProvideClientCert() (string, error) {
-	return text(o.node, "provide-client-cert")
+func (o APMResourceNetworkAccess) ProvideClientCert() (bool, error) {
+	return flag(o.node, "provide-client-cert")
 }
 
 // ProxyARP returns proxy-arp. proxy-arp. Default: false.
-func (o APMResourceNetworkAccess) ProxyARP() (string, error) { return text(o.node, "proxy-arp") }
+func (o APMResourceNetworkAccess) ProxyARP() (bool, error) { return flag(o.node, "proxy-arp") }
 
 // SNAT returns snat. snat. Default: automap.
 func (o APMResourceNetworkAccess) SNAT() (string, error) { return text(o.node, "snat") }
 
-// Snatpool returns snatpool. snatpool.
-func (o APMResourceNetworkAccess) Snatpool() (string, error) { return text(o.node, "snatpool") }
+// SnatpoolLink returns the link of [APMResourceNetworkAccess.Snatpool] with its state.
+func (o APMResourceNetworkAccess) SnatpoolLink() Link[LTMSnatpool] {
+	return linkOf[LTMSnatpool](o.node, "snatpool")
+}
+
+// Snatpool follows the link snatpool. snatpool.
+func (o APMResourceNetworkAccess) Snatpool() (LTMSnatpool, error) { return o.SnatpoolLink().Get() }
 
 // SplitTunneling returns split-tunneling. split-tunneling. Default: false.
-func (o APMResourceNetworkAccess) SplitTunneling() (string, error) {
-	return text(o.node, "split-tunneling")
+func (o APMResourceNetworkAccess) SplitTunneling() (bool, error) {
+	return flag(o.node, "split-tunneling")
 }
 
 // StaticHost returns static-host. static-host.
-func (o APMResourceNetworkAccess) StaticHost() (string, error) { return text(o.node, "static-host") }
+func (o APMResourceNetworkAccess) StaticHost() ([]string, error) {
+	return list(o.node, "static-host", asWord[string])
+}
 
 // SupportedIPVersion returns supported-ip-version. supported-ip-version. Default: ipv4.
-func (o APMResourceNetworkAccess) SupportedIPVersion() (string, error) {
-	return text(o.node, "supported-ip-version")
+func (o APMResourceNetworkAccess) SupportedIPVersion() (APMResourceNetworkAccessSupportedIPVersion, error) {
+	return word[APMResourceNetworkAccessSupportedIPVersion](o.node, "supported-ip-version")
 }
 
 // SyncWithActiveDirectory returns sync-with-active-directory. sync-with-active-directory. Default: false.
-func (o APMResourceNetworkAccess) SyncWithActiveDirectory() (string, error) {
-	return text(o.node, "sync-with-active-directory")
+func (o APMResourceNetworkAccess) SyncWithActiveDirectory() (bool, error) {
+	return flag(o.node, "sync-with-active-directory")
 }
 
 // Type returns type. type. Default: network-access.
-func (o APMResourceNetworkAccess) Type() (string, error) { return text(o.node, "type") }
+func (o APMResourceNetworkAccess) Type() (APMResourceNetworkAccessType, error) {
+	return word[APMResourceNetworkAccessType](o.node, "type")
+}
 
 // WinsPrimary returns wins-primary. wins-primary.
-func (o APMResourceNetworkAccess) WinsPrimary() (string, error) { return text(o.node, "wins-primary") }
+func (o APMResourceNetworkAccess) WinsPrimary() (model.Address, error) {
+	return address(o.node, "wins-primary")
+}
 
 // WinsSecondary returns wins-secondary. wins-secondary.
-func (o APMResourceNetworkAccess) WinsSecondary() (string, error) {
-	return text(o.node, "wins-secondary")
+func (o APMResourceNetworkAccess) WinsSecondary() (model.Address, error) {
+	return address(o.node, "wins-secondary")
 }
 
 // OptimizedApp returns optimized-app. optimized-app.
 func (o APMResourceNetworkAccess) OptimizedApp() (string, error) {
 	return text(o.node, "optimized-app")
+}
+
+// AddressSpaceExclude returns the parts address-space-exclude. address-space-exclude.
+func (o APMResourceNetworkAccess) AddressSpaceExclude() (Parts[APMResourceNetworkAccessAddressSpaceExclude], error) {
+	return partsOf[APMResourceNetworkAccessAddressSpaceExclude](o.node, "address-space-exclude")
+}
+
+// AddressSpaceInclude returns the parts address-space-include. address-space-include.
+func (o APMResourceNetworkAccess) AddressSpaceInclude() (Parts[APMResourceNetworkAccessAddressSpaceInclude], error) {
+	return partsOf[APMResourceNetworkAccessAddressSpaceInclude](o.node, "address-space-include")
 }
 
 // APMResourceNetworkAccessAddressSpaceExclude is an object of the kind apm/resource/network-access/address-space-exclude.
@@ -9410,6 +14821,25 @@ func (o APMResourceNetworkAccessOptimizedApp) Ref() Ref[APMResourceNetworkAccess
 	return Ref[APMResourceNetworkAccessOptimizedApp]{o.NativeKey()}
 }
 
+// APMResourcePortalAccessPatchingType is a word of the method PatchingType of [APMResourcePortalAccess]. A device of a later version
+// can give another word.
+type APMResourcePortalAccessPatchingType string
+
+// The words that the catalogue has.
+const (
+	APMResourcePortalAccessPatchingTypeFullPatch APMResourcePortalAccessPatchingType = "full-patch"
+	APMResourcePortalAccessPatchingTypeMinPatch  APMResourcePortalAccessPatchingType = "min-patch"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourcePortalAccessPatchingType) Known() bool {
+	switch word {
+	case APMResourcePortalAccessPatchingTypeFullPatch, APMResourcePortalAccessPatchingTypeMinPatch:
+		return true
+	}
+	return false
+}
+
 // APMResourcePortalAccess is an object of the kind apm/resource/portal-access.
 //
 // apm/resource/portal-access.
@@ -9431,8 +14861,15 @@ func (o APMResourcePortalAccess) Ref() Ref[APMResourcePortalAccess] {
 // ACLOrder returns acl-order. acl-order. Default: 0.
 func (o APMResourcePortalAccess) ACLOrder() (int64, error) { return integer(o.node, "acl-order") }
 
-// AppService returns app-service. app-service.
-func (o APMResourcePortalAccess) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMResourcePortalAccess.AppService] with its state.
+func (o APMResourcePortalAccess) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMResourcePortalAccess) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // ApplicationURI returns application-uri. application-uri.
 func (o APMResourcePortalAccess) ApplicationURI() (string, error) {
@@ -9440,20 +14877,23 @@ func (o APMResourcePortalAccess) ApplicationURI() (string, error) {
 }
 
 // CSSPatching returns css-patching. css-patching. Default: true.
-func (o APMResourcePortalAccess) CSSPatching() (string, error) { return text(o.node, "css-patching") }
+func (o APMResourcePortalAccess) CSSPatching() (bool, error) { return flag(o.node, "css-patching") }
 
-// CustomizationGroup returns customization-group. customization-group.
-func (o APMResourcePortalAccess) CustomizationGroup() (string, error) {
-	return text(o.node, "customization-group")
+// CustomizationGroupLink returns the link of [APMResourcePortalAccess.CustomizationGroup] with its state.
+func (o APMResourcePortalAccess) CustomizationGroupLink() Link[APMPolicyCustomizationGroup] {
+	return linkOf[APMPolicyCustomizationGroup](o.node, "customization-group")
+}
+
+// CustomizationGroup follows the link customization-group. customization-group.
+func (o APMResourcePortalAccess) CustomizationGroup() (APMPolicyCustomizationGroup, error) {
+	return o.CustomizationGroupLink().Get()
 }
 
 // Description returns description. description.
 func (o APMResourcePortalAccess) Description() (string, error) { return text(o.node, "description") }
 
 // FlashPatching returns flash-patching. flash-patching. Default: true.
-func (o APMResourcePortalAccess) FlashPatching() (string, error) {
-	return text(o.node, "flash-patching")
-}
+func (o APMResourcePortalAccess) FlashPatching() (bool, error) { return flag(o.node, "flash-patching") }
 
 // HostReplaceString returns host-replace-string. host-replace-string.
 func (o APMResourcePortalAccess) HostReplaceString() (string, error) {
@@ -9466,33 +14906,42 @@ func (o APMResourcePortalAccess) HostSearchStrings() (string, error) {
 }
 
 // HTMLPatching returns html-patching. html-patching. Default: true.
-func (o APMResourcePortalAccess) HTMLPatching() (string, error) { return text(o.node, "html-patching") }
+func (o APMResourcePortalAccess) HTMLPatching() (bool, error) { return flag(o.node, "html-patching") }
 
 // JavaPatching returns java-patching. java-patching. Default: false.
 func (o APMResourcePortalAccess) JavaPatching() (string, error) { return text(o.node, "java-patching") }
 
 // JavascriptPatching returns javascript-patching. javascript-patching. Default: true.
-func (o APMResourcePortalAccess) JavascriptPatching() (string, error) {
-	return text(o.node, "javascript-patching")
+func (o APMResourcePortalAccess) JavascriptPatching() (bool, error) {
+	return flag(o.node, "javascript-patching")
 }
 
 // LinkType returns link-type. link-type. Default: uri.
 func (o APMResourcePortalAccess) LinkType() (string, error) { return text(o.node, "link-type") }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMResourcePortalAccess) LocationSpecific() (string, error) {
-	return text(o.node, "location-specific")
+func (o APMResourcePortalAccess) LocationSpecific() (bool, error) {
+	return flag(o.node, "location-specific")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMResourcePortalAccess) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMResourcePortalAccess.TmPartition] with its state.
+func (o APMResourcePortalAccess) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMResourcePortalAccess) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // PatchingType returns patching-type. patching-type. Default: full-patch.
-func (o APMResourcePortalAccess) PatchingType() (string, error) { return text(o.node, "patching-type") }
+func (o APMResourcePortalAccess) PatchingType() (APMResourcePortalAccessPatchingType, error) {
+	return word[APMResourcePortalAccessPatchingType](o.node, "patching-type")
+}
 
 // PathMatchCase returns path-match-case. path-match-case. Default: true.
-func (o APMResourcePortalAccess) PathMatchCase() (string, error) {
-	return text(o.node, "path-match-case")
+func (o APMResourcePortalAccess) PathMatchCase() (bool, error) {
+	return flag(o.node, "path-match-case")
 }
 
 // ProxyHost returns proxy-host. proxy-host.
@@ -9502,20 +14951,25 @@ func (o APMResourcePortalAccess) ProxyHost() (string, error) { return text(o.nod
 func (o APMResourcePortalAccess) ProxyPort() (int64, error) { return integer(o.node, "proxy-port") }
 
 // PublishOnWebtop returns publish-on-webtop. publish-on-webtop. Default: false.
-func (o APMResourcePortalAccess) PublishOnWebtop() (string, error) {
-	return text(o.node, "publish-on-webtop")
+func (o APMResourcePortalAccess) PublishOnWebtop() (bool, error) {
+	return flag(o.node, "publish-on-webtop")
 }
 
 // SandboxFile returns sandbox-file. sandbox-file.
 func (o APMResourcePortalAccess) SandboxFile() (string, error) { return text(o.node, "sandbox-file") }
 
 // SchemePatching returns scheme-patching. scheme-patching. Default: false.
-func (o APMResourcePortalAccess) SchemePatching() (string, error) {
-	return text(o.node, "scheme-patching")
+func (o APMResourcePortalAccess) SchemePatching() (bool, error) {
+	return flag(o.node, "scheme-patching")
 }
 
 // Items returns items. items.
 func (o APMResourcePortalAccess) Items() (string, error) { return text(o.node, "items") }
+
+// EphemeralAuth returns ephemeral-auth. ephemeral-auth. Default: false.
+func (o APMResourcePortalAccess) EphemeralAuth() (string, error) {
+	return text(o.node, "ephemeral-auth")
+}
 
 // APMResourcePortalAccessItem is an object of the kind apm/resource/portal-access/items.
 //
@@ -9533,6 +14987,63 @@ func (APMResourcePortalAccessItem) Kind() string { return KindAPMResourcePortalA
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMResourcePortalAccessItem) Ref() Ref[APMResourcePortalAccessItem] {
 	return Ref[APMResourcePortalAccessItem]{o.NativeKey()}
+}
+
+// APMResourceRemoteDesktopCitrixDomainSource is a word of the method DomainSource of [APMResourceRemoteDesktopCitrix]. A device of a later version
+// can give another word.
+type APMResourceRemoteDesktopCitrixDomainSource string
+
+// The words that the catalogue has.
+const (
+	APMResourceRemoteDesktopCitrixDomainSourceSessionLogonLastDomain APMResourceRemoteDesktopCitrixDomainSource = "session.logon.last.domain"
+	APMResourceRemoteDesktopCitrixDomainSourceNone                   APMResourceRemoteDesktopCitrixDomainSource = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceRemoteDesktopCitrixDomainSource) Known() bool {
+	switch word {
+	case APMResourceRemoteDesktopCitrixDomainSourceSessionLogonLastDomain, APMResourceRemoteDesktopCitrixDomainSourceNone:
+		return true
+	}
+	return false
+}
+
+// APMResourceRemoteDesktopCitrixPasswordSource is a word of the method PasswordSource of [APMResourceRemoteDesktopCitrix]. A device of a later version
+// can give another word.
+type APMResourceRemoteDesktopCitrixPasswordSource string
+
+// The words that the catalogue has.
+const (
+	APMResourceRemoteDesktopCitrixPasswordSourceSessionLogonLastPassword APMResourceRemoteDesktopCitrixPasswordSource = "session.logon.last.password"
+	APMResourceRemoteDesktopCitrixPasswordSourceNone                     APMResourceRemoteDesktopCitrixPasswordSource = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceRemoteDesktopCitrixPasswordSource) Known() bool {
+	switch word {
+	case APMResourceRemoteDesktopCitrixPasswordSourceSessionLogonLastPassword, APMResourceRemoteDesktopCitrixPasswordSourceNone:
+		return true
+	}
+	return false
+}
+
+// APMResourceRemoteDesktopCitrixUsernameSource is a word of the method UsernameSource of [APMResourceRemoteDesktopCitrix]. A device of a later version
+// can give another word.
+type APMResourceRemoteDesktopCitrixUsernameSource string
+
+// The words that the catalogue has.
+const (
+	APMResourceRemoteDesktopCitrixUsernameSourceSessionLogonLastUsername APMResourceRemoteDesktopCitrixUsernameSource = "session.logon.last.username"
+	APMResourceRemoteDesktopCitrixUsernameSourceNone                     APMResourceRemoteDesktopCitrixUsernameSource = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceRemoteDesktopCitrixUsernameSource) Known() bool {
+	switch word {
+	case APMResourceRemoteDesktopCitrixUsernameSourceSessionLogonLastUsername, APMResourceRemoteDesktopCitrixUsernameSourceNone:
+		return true
+	}
+	return false
 }
 
 // APMResourceRemoteDesktopCitrix is an object of the kind apm/resource/remote-desktop/citrix.
@@ -9558,9 +15069,14 @@ func (o APMResourceRemoteDesktopCitrix) ACLOrder() (int64, error) {
 	return integer(o.node, "acl-order")
 }
 
-// AppService returns app-service. app-service.
-func (o APMResourceRemoteDesktopCitrix) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMResourceRemoteDesktopCitrix.AppService] with its state.
+func (o APMResourceRemoteDesktopCitrix) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMResourceRemoteDesktopCitrix) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // AutoLaunch returns auto-launch. auto-launch. Default: disabled.
@@ -9569,9 +15085,7 @@ func (o APMResourceRemoteDesktopCitrix) AutoLaunch() (string, error) {
 }
 
 // AutoLogon returns auto-logon. auto-logon. Default: disabled.
-func (o APMResourceRemoteDesktopCitrix) AutoLogon() (string, error) {
-	return text(o.node, "auto-logon")
-}
+func (o APMResourceRemoteDesktopCitrix) AutoLogon() (bool, error) { return flag(o.node, "auto-logon") }
 
 // BrokerAuth returns broker-auth. broker-auth. Default: password.
 func (o APMResourceRemoteDesktopCitrix) BrokerAuth() (string, error) {
@@ -9583,9 +15097,14 @@ func (o APMResourceRemoteDesktopCitrix) CustomParameters() (string, error) {
 	return text(o.node, "custom-parameters")
 }
 
-// CustomizationGroup returns customization-group. customization-group.
-func (o APMResourceRemoteDesktopCitrix) CustomizationGroup() (string, error) {
-	return text(o.node, "customization-group")
+// CustomizationGroupLink returns the link of [APMResourceRemoteDesktopCitrix.CustomizationGroup] with its state.
+func (o APMResourceRemoteDesktopCitrix) CustomizationGroupLink() Link[APMPolicyCustomizationGroup] {
+	return linkOf[APMPolicyCustomizationGroup](o.node, "customization-group")
+}
+
+// CustomizationGroup follows the link customization-group. customization-group.
+func (o APMResourceRemoteDesktopCitrix) CustomizationGroup() (APMPolicyCustomizationGroup, error) {
+	return o.CustomizationGroupLink().Get()
 }
 
 // Description returns description. description.
@@ -9594,41 +15113,51 @@ func (o APMResourceRemoteDesktopCitrix) Description() (string, error) {
 }
 
 // DomainSource returns domain-source. domain-source. Default: session.logon.last.domain.
-func (o APMResourceRemoteDesktopCitrix) DomainSource() (string, error) {
-	return text(o.node, "domain-source")
+func (o APMResourceRemoteDesktopCitrix) DomainSource() (APMResourceRemoteDesktopCitrixDomainSource, error) {
+	return word[APMResourceRemoteDesktopCitrixDomainSource](o.node, "domain-source")
 }
 
 // EnableServersideSSL returns enable-serverside-ssl. enable-serverside-ssl. Default: disabled.
-func (o APMResourceRemoteDesktopCitrix) EnableServersideSSL() (string, error) {
-	return text(o.node, "enable-serverside-ssl")
+func (o APMResourceRemoteDesktopCitrix) EnableServersideSSL() (bool, error) {
+	return flag(o.node, "enable-serverside-ssl")
 }
 
 // Host returns host. host.
 func (o APMResourceRemoteDesktopCitrix) Host() (string, error) { return text(o.node, "host") }
 
 // IP returns ip. ip.
-func (o APMResourceRemoteDesktopCitrix) IP() (string, error) { return text(o.node, "ip") }
+func (o APMResourceRemoteDesktopCitrix) IP() (model.Address, error) { return address(o.node, "ip") }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMResourceRemoteDesktopCitrix) LocationSpecific() (string, error) {
-	return text(o.node, "location-specific")
+func (o APMResourceRemoteDesktopCitrix) LocationSpecific() (bool, error) {
+	return flag(o.node, "location-specific")
 }
 
 // Log returns log. log. Default: none.
 func (o APMResourceRemoteDesktopCitrix) Log() (string, error) { return text(o.node, "log") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMResourceRemoteDesktopCitrix) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMResourceRemoteDesktopCitrix.TmPartition] with its state.
+func (o APMResourceRemoteDesktopCitrix) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMResourceRemoteDesktopCitrix) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // PasswordSource returns password-source. password-source. Default: session.logon.last.password.
-func (o APMResourceRemoteDesktopCitrix) PasswordSource() (string, error) {
-	return text(o.node, "password-source")
+func (o APMResourceRemoteDesktopCitrix) PasswordSource() (APMResourceRemoteDesktopCitrixPasswordSource, error) {
+	return word[APMResourceRemoteDesktopCitrixPasswordSource](o.node, "password-source")
 }
 
-// Pool returns pool. pool.
-func (o APMResourceRemoteDesktopCitrix) Pool() (string, error) { return text(o.node, "pool") }
+// PoolLink returns the link of [APMResourceRemoteDesktopCitrix.Pool] with its state.
+func (o APMResourceRemoteDesktopCitrix) PoolLink() Link[LTMPool] {
+	return linkOf[LTMPool](o.node, "pool")
+}
+
+// Pool follows the link pool. pool.
+func (o APMResourceRemoteDesktopCitrix) Pool() (LTMPool, error) { return o.PoolLink().Get() }
 
 // Port returns port. port.
 func (o APMResourceRemoteDesktopCitrix) Port() (int64, error) { return integer(o.node, "port") }
@@ -9644,8 +15173,8 @@ func (o APMResourceRemoteDesktopCitrix) TerminalType() (string, error) {
 }
 
 // UsernameSource returns username-source. username-source. Default: session.logon.last.username.
-func (o APMResourceRemoteDesktopCitrix) UsernameSource() (string, error) {
-	return text(o.node, "username-source")
+func (o APMResourceRemoteDesktopCitrix) UsernameSource() (APMResourceRemoteDesktopCitrixUsernameSource, error) {
+	return word[APMResourceRemoteDesktopCitrixUsernameSource](o.node, "username-source")
 }
 
 // APMResourceRemoteDesktopCitrixClientBundle is an object of the kind apm/resource/remote-desktop/citrix-client-bundle.
@@ -9668,9 +15197,14 @@ func (o APMResourceRemoteDesktopCitrixClientBundle) Ref() Ref[APMResourceRemoteD
 	return Ref[APMResourceRemoteDesktopCitrixClientBundle]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMResourceRemoteDesktopCitrixClientBundle) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMResourceRemoteDesktopCitrixClientBundle.AppService] with its state.
+func (o APMResourceRemoteDesktopCitrixClientBundle) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMResourceRemoteDesktopCitrixClientBundle) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // DownloadURL returns download-url. download-url. Default: receiver.citrix.com.
@@ -9678,9 +15212,14 @@ func (o APMResourceRemoteDesktopCitrixClientBundle) DownloadURL() (string, error
 	return text(o.node, "download-url")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMResourceRemoteDesktopCitrixClientBundle) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMResourceRemoteDesktopCitrixClientBundle.TmPartition] with its state.
+func (o APMResourceRemoteDesktopCitrixClientBundle) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMResourceRemoteDesktopCitrixClientBundle) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // SbWindowsPackage returns sb-windows-package. sb-windows-package.
@@ -9698,11 +15237,21 @@ func (o APMResourceRemoteDesktopCitrixClientBundle) WindowsMinVersion() (string,
 	return text(o.node, "windows-min-version")
 }
 
+// Packages returns packages. packages.
+func (o APMResourceRemoteDesktopCitrixClientBundle) Packages() (string, error) {
+	return text(o.node, "packages")
+}
+
+// WindowsPackage returns windows-package. windows-package.
+func (o APMResourceRemoteDesktopCitrixClientBundle) WindowsPackage() (string, error) {
+	return text(o.node, "windows-package")
+}
+
 // APMResourceRemoteDesktopCitrixClientPackageFile is an object of the kind apm/resource/remote-desktop/citrix-client-package-file.
 //
 // apm/resource/remote-desktop/citrix-client-package-file.
 //
-// Kind apm/resource/remote-desktop/citrix-client-package-file. Access: refer.
+// Kind apm/resource/remote-desktop/citrix-client-package-file. Access: read.
 type APMResourceRemoteDesktopCitrixClientPackageFile struct{ node }
 
 // KindAPMResourceRemoteDesktopCitrixClientPackageFile is the kind of [APMResourceRemoteDesktopCitrixClientPackageFile], for a load.
@@ -9718,11 +15267,74 @@ func (o APMResourceRemoteDesktopCitrixClientPackageFile) Ref() Ref[APMResourceRe
 	return Ref[APMResourceRemoteDesktopCitrixClientPackageFile]{o.NativeKey()}
 }
 
+// AppServiceLink returns the link of [APMResourceRemoteDesktopCitrixClientPackageFile.AppService] with its state.
+func (o APMResourceRemoteDesktopCitrixClientPackageFile) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMResourceRemoteDesktopCitrixClientPackageFile) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// LocationSpecific returns location-specific. location-specific.
+func (o APMResourceRemoteDesktopCitrixClientPackageFile) LocationSpecific() (bool, error) {
+	return flag(o.node, "location-specific")
+}
+
+// OriginalFileName returns original-file-name. original-file-name.
+func (o APMResourceRemoteDesktopCitrixClientPackageFile) OriginalFileName() (string, error) {
+	return text(o.node, "original-file-name")
+}
+
+// SourcePath returns source-path. source-path.
+func (o APMResourceRemoteDesktopCitrixClientPackageFile) SourcePath() (string, error) {
+	return text(o.node, "source-path")
+}
+
+// APMResourceRemoteDesktopQuestDomainSource is a word of the method DomainSource of [APMResourceRemoteDesktopQuest]. A device of a later version
+// can give another word.
+type APMResourceRemoteDesktopQuestDomainSource string
+
+// The words that the catalogue has.
+const (
+	APMResourceRemoteDesktopQuestDomainSourceSessionLogonLastDomain APMResourceRemoteDesktopQuestDomainSource = "session.logon.last.domain"
+	APMResourceRemoteDesktopQuestDomainSourceNone                   APMResourceRemoteDesktopQuestDomainSource = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceRemoteDesktopQuestDomainSource) Known() bool {
+	switch word {
+	case APMResourceRemoteDesktopQuestDomainSourceSessionLogonLastDomain, APMResourceRemoteDesktopQuestDomainSourceNone:
+		return true
+	}
+	return false
+}
+
+// APMResourceRemoteDesktopQuestUsernameSource is a word of the method UsernameSource of [APMResourceRemoteDesktopQuest]. A device of a later version
+// can give another word.
+type APMResourceRemoteDesktopQuestUsernameSource string
+
+// The words that the catalogue has.
+const (
+	APMResourceRemoteDesktopQuestUsernameSourceSessionLogonLastUsername APMResourceRemoteDesktopQuestUsernameSource = "session.logon.last.username"
+	APMResourceRemoteDesktopQuestUsernameSourceNone                     APMResourceRemoteDesktopQuestUsernameSource = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceRemoteDesktopQuestUsernameSource) Known() bool {
+	switch word {
+	case APMResourceRemoteDesktopQuestUsernameSourceSessionLogonLastUsername, APMResourceRemoteDesktopQuestUsernameSourceNone:
+		return true
+	}
+	return false
+}
+
 // APMResourceRemoteDesktopQuest is an object of the kind apm/resource/remote-desktop/quest.
 //
 // apm/resource/remote-desktop/quest.
 //
-// Kind apm/resource/remote-desktop/quest. Access: refer.
+// Kind apm/resource/remote-desktop/quest. Access: read.
 type APMResourceRemoteDesktopQuest struct{ node }
 
 // KindAPMResourceRemoteDesktopQuest is the kind of [APMResourceRemoteDesktopQuest], for a load.
@@ -9734,6 +15346,118 @@ func (APMResourceRemoteDesktopQuest) Kind() string { return KindAPMResourceRemot
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMResourceRemoteDesktopQuest) Ref() Ref[APMResourceRemoteDesktopQuest] {
 	return Ref[APMResourceRemoteDesktopQuest]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMResourceRemoteDesktopQuest.AppService] with its state.
+func (o APMResourceRemoteDesktopQuest) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMResourceRemoteDesktopQuest) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// AutoLogon returns auto-logon. auto-logon.
+func (o APMResourceRemoteDesktopQuest) AutoLogon() (bool, error) { return flag(o.node, "auto-logon") }
+
+// Description returns description. description.
+func (o APMResourceRemoteDesktopQuest) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// DomainSource returns domain-source. domain-source.
+func (o APMResourceRemoteDesktopQuest) DomainSource() (APMResourceRemoteDesktopQuestDomainSource, error) {
+	return word[APMResourceRemoteDesktopQuestDomainSource](o.node, "domain-source")
+}
+
+// EnableServersideSSL returns enable-serverside-ssl. enable-serverside-ssl.
+func (o APMResourceRemoteDesktopQuest) EnableServersideSSL() (bool, error) {
+	return flag(o.node, "enable-serverside-ssl")
+}
+
+// Host returns host. host.
+func (o APMResourceRemoteDesktopQuest) Host() (string, error) { return text(o.node, "host") }
+
+// IP returns ip. ip.
+func (o APMResourceRemoteDesktopQuest) IP() (model.Address, error) { return address(o.node, "ip") }
+
+// LocationSpecific returns location-specific. location-specific.
+func (o APMResourceRemoteDesktopQuest) LocationSpecific() (bool, error) {
+	return flag(o.node, "location-specific")
+}
+
+// PoolLink returns the link of [APMResourceRemoteDesktopQuest.Pool] with its state.
+func (o APMResourceRemoteDesktopQuest) PoolLink() Link[LTMPool] {
+	return linkOf[LTMPool](o.node, "pool")
+}
+
+// Pool follows the link pool. pool.
+func (o APMResourceRemoteDesktopQuest) Pool() (LTMPool, error) { return o.PoolLink().Get() }
+
+// Port returns port. port.
+func (o APMResourceRemoteDesktopQuest) Port() (string, error) { return text(o.node, "port") }
+
+// UsernameSource returns username-source. username-source.
+func (o APMResourceRemoteDesktopQuest) UsernameSource() (APMResourceRemoteDesktopQuestUsernameSource, error) {
+	return word[APMResourceRemoteDesktopQuestUsernameSource](o.node, "username-source")
+}
+
+// APMResourceRemoteDesktopRdpDomainSource is a word of the method DomainSource of [APMResourceRemoteDesktopRdp]. A device of a later version
+// can give another word.
+type APMResourceRemoteDesktopRdpDomainSource string
+
+// The words that the catalogue has.
+const (
+	APMResourceRemoteDesktopRdpDomainSourceSessionLogonLastDomain APMResourceRemoteDesktopRdpDomainSource = "session.logon.last.domain"
+	APMResourceRemoteDesktopRdpDomainSourceNone                   APMResourceRemoteDesktopRdpDomainSource = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceRemoteDesktopRdpDomainSource) Known() bool {
+	switch word {
+	case APMResourceRemoteDesktopRdpDomainSourceSessionLogonLastDomain, APMResourceRemoteDesktopRdpDomainSourceNone:
+		return true
+	}
+	return false
+}
+
+// APMResourceRemoteDesktopRdpPasswordSource is a word of the method PasswordSource of [APMResourceRemoteDesktopRdp]. A device of a later version
+// can give another word.
+type APMResourceRemoteDesktopRdpPasswordSource string
+
+// The words that the catalogue has.
+const (
+	APMResourceRemoteDesktopRdpPasswordSourceSessionLogonLastPassword APMResourceRemoteDesktopRdpPasswordSource = "session.logon.last.password"
+	APMResourceRemoteDesktopRdpPasswordSourceNone                     APMResourceRemoteDesktopRdpPasswordSource = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceRemoteDesktopRdpPasswordSource) Known() bool {
+	switch word {
+	case APMResourceRemoteDesktopRdpPasswordSourceSessionLogonLastPassword, APMResourceRemoteDesktopRdpPasswordSourceNone:
+		return true
+	}
+	return false
+}
+
+// APMResourceRemoteDesktopRdpUsernameSource is a word of the method UsernameSource of [APMResourceRemoteDesktopRdp]. A device of a later version
+// can give another word.
+type APMResourceRemoteDesktopRdpUsernameSource string
+
+// The words that the catalogue has.
+const (
+	APMResourceRemoteDesktopRdpUsernameSourceSessionLogonLastUsername APMResourceRemoteDesktopRdpUsernameSource = "session.logon.last.username"
+	APMResourceRemoteDesktopRdpUsernameSourceNone                     APMResourceRemoteDesktopRdpUsernameSource = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceRemoteDesktopRdpUsernameSource) Known() bool {
+	switch word {
+	case APMResourceRemoteDesktopRdpUsernameSourceSessionLogonLastUsername, APMResourceRemoteDesktopRdpUsernameSourceNone:
+		return true
+	}
+	return false
 }
 
 // APMResourceRemoteDesktopRdp is an object of the kind apm/resource/remote-desktop/rdp.
@@ -9757,8 +15481,15 @@ func (o APMResourceRemoteDesktopRdp) Ref() Ref[APMResourceRemoteDesktopRdp] {
 // ACLOrder returns acl-order. acl-order. Default: 0.
 func (o APMResourceRemoteDesktopRdp) ACLOrder() (int64, error) { return integer(o.node, "acl-order") }
 
-// AppService returns app-service. app-service.
-func (o APMResourceRemoteDesktopRdp) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMResourceRemoteDesktopRdp.AppService] with its state.
+func (o APMResourceRemoteDesktopRdp) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMResourceRemoteDesktopRdp) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Application returns application. application.
 func (o APMResourceRemoteDesktopRdp) Application() (string, error) {
@@ -9766,7 +15497,7 @@ func (o APMResourceRemoteDesktopRdp) Application() (string, error) {
 }
 
 // AutoLogon returns auto-logon. auto-logon. Default: disabled.
-func (o APMResourceRemoteDesktopRdp) AutoLogon() (string, error) { return text(o.node, "auto-logon") }
+func (o APMResourceRemoteDesktopRdp) AutoLogon() (bool, error) { return flag(o.node, "auto-logon") }
 
 // ColorDepth returns color-depth. color-depth. Default: 32-bit.
 func (o APMResourceRemoteDesktopRdp) ColorDepth() (string, error) { return text(o.node, "color-depth") }
@@ -9776,9 +15507,14 @@ func (o APMResourceRemoteDesktopRdp) CustomParameters() (string, error) {
 	return text(o.node, "custom-parameters")
 }
 
-// CustomizationGroup returns customization-group. customization-group.
-func (o APMResourceRemoteDesktopRdp) CustomizationGroup() (string, error) {
-	return text(o.node, "customization-group")
+// CustomizationGroupLink returns the link of [APMResourceRemoteDesktopRdp.CustomizationGroup] with its state.
+func (o APMResourceRemoteDesktopRdp) CustomizationGroupLink() Link[APMPolicyCustomizationGroup] {
+	return linkOf[APMPolicyCustomizationGroup](o.node, "customization-group")
+}
+
+// CustomizationGroup follows the link customization-group. customization-group.
+func (o APMResourceRemoteDesktopRdp) CustomizationGroup() (APMPolicyCustomizationGroup, error) {
+	return o.CustomizationGroupLink().Get()
 }
 
 // Description returns description. description.
@@ -9787,8 +15523,8 @@ func (o APMResourceRemoteDesktopRdp) Description() (string, error) {
 }
 
 // DomainSource returns domain-source. domain-source. Default: session.logon.last.domain.
-func (o APMResourceRemoteDesktopRdp) DomainSource() (string, error) {
-	return text(o.node, "domain-source")
+func (o APMResourceRemoteDesktopRdp) DomainSource() (APMResourceRemoteDesktopRdpDomainSource, error) {
+	return word[APMResourceRemoteDesktopRdpDomainSource](o.node, "domain-source")
 }
 
 // EnableServersideSSL returns enable-serverside-ssl. enable-serverside-ssl. Default: disabled.
@@ -9800,14 +15536,14 @@ func (o APMResourceRemoteDesktopRdp) EnableServersideSSL() (string, error) {
 func (o APMResourceRemoteDesktopRdp) Host() (string, error) { return text(o.node, "host") }
 
 // IP returns ip. ip.
-func (o APMResourceRemoteDesktopRdp) IP() (string, error) { return text(o.node, "ip") }
+func (o APMResourceRemoteDesktopRdp) IP() (model.Address, error) { return address(o.node, "ip") }
 
 // JavaClient returns java-client. java-client. Default: disabled.
 func (o APMResourceRemoteDesktopRdp) JavaClient() (string, error) { return text(o.node, "java-client") }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMResourceRemoteDesktopRdp) LocationSpecific() (string, error) {
-	return text(o.node, "location-specific")
+func (o APMResourceRemoteDesktopRdp) LocationSpecific() (bool, error) {
+	return flag(o.node, "location-specific")
 }
 
 // Log returns log. log. Default: none.
@@ -9818,21 +15554,29 @@ func (o APMResourceRemoteDesktopRdp) NativeClient() (string, error) {
 	return text(o.node, "native-client")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMResourceRemoteDesktopRdp) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMResourceRemoteDesktopRdp.TmPartition] with its state.
+func (o APMResourceRemoteDesktopRdp) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMResourceRemoteDesktopRdp) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // PasswordSource returns password-source. password-source. Default: session.logon.last.password.
-func (o APMResourceRemoteDesktopRdp) PasswordSource() (string, error) {
-	return text(o.node, "password-source")
+func (o APMResourceRemoteDesktopRdp) PasswordSource() (APMResourceRemoteDesktopRdpPasswordSource, error) {
+	return word[APMResourceRemoteDesktopRdpPasswordSource](o.node, "password-source")
 }
 
-// Pool returns pool. pool.
-func (o APMResourceRemoteDesktopRdp) Pool() (string, error) { return text(o.node, "pool") }
+// PoolLink returns the link of [APMResourceRemoteDesktopRdp.Pool] with its state.
+func (o APMResourceRemoteDesktopRdp) PoolLink() Link[LTMPool] { return linkOf[LTMPool](o.node, "pool") }
+
+// Pool follows the link pool. pool.
+func (o APMResourceRemoteDesktopRdp) Pool() (LTMPool, error) { return o.PoolLink().Get() }
 
 // Port returns port. port.
-func (o APMResourceRemoteDesktopRdp) Port() (int64, error) { return integer(o.node, "port") }
+func (o APMResourceRemoteDesktopRdp) Port() (Number, error) { return number(o.node, "port") }
 
 // RdpCacheBitmaps returns rdp-cache-bitmaps. rdp-cache-bitmaps. Default: true.
 func (o APMResourceRemoteDesktopRdp) RdpCacheBitmaps() (string, error) {
@@ -9906,8 +15650,8 @@ func (o APMResourceRemoteDesktopRdp) UserDefinedDst() (string, error) {
 }
 
 // UsernameSource returns username-source. username-source. Default: session.logon.last.username.
-func (o APMResourceRemoteDesktopRdp) UsernameSource() (string, error) {
-	return text(o.node, "username-source")
+func (o APMResourceRemoteDesktopRdp) UsernameSource() (APMResourceRemoteDesktopRdpUsernameSource, error) {
+	return word[APMResourceRemoteDesktopRdpUsernameSource](o.node, "username-source")
 }
 
 // WindowHeight returns window-height. window-height. Default: 600.
@@ -9930,6 +15674,63 @@ func (o APMResourceRemoteDesktopRdp) WindowWidth() (int64, error) {
 
 // Workdir returns workdir. workdir.
 func (o APMResourceRemoteDesktopRdp) Workdir() (string, error) { return text(o.node, "workdir") }
+
+// APMResourceRemoteDesktopVmwareViewDomainSource is a word of the method DomainSource of [APMResourceRemoteDesktopVmwareView]. A device of a later version
+// can give another word.
+type APMResourceRemoteDesktopVmwareViewDomainSource string
+
+// The words that the catalogue has.
+const (
+	APMResourceRemoteDesktopVmwareViewDomainSourceSessionLogonLastDomain APMResourceRemoteDesktopVmwareViewDomainSource = "session.logon.last.domain"
+	APMResourceRemoteDesktopVmwareViewDomainSourceNone                   APMResourceRemoteDesktopVmwareViewDomainSource = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceRemoteDesktopVmwareViewDomainSource) Known() bool {
+	switch word {
+	case APMResourceRemoteDesktopVmwareViewDomainSourceSessionLogonLastDomain, APMResourceRemoteDesktopVmwareViewDomainSourceNone:
+		return true
+	}
+	return false
+}
+
+// APMResourceRemoteDesktopVmwareViewPasswordSource is a word of the method PasswordSource of [APMResourceRemoteDesktopVmwareView]. A device of a later version
+// can give another word.
+type APMResourceRemoteDesktopVmwareViewPasswordSource string
+
+// The words that the catalogue has.
+const (
+	APMResourceRemoteDesktopVmwareViewPasswordSourceSessionLogonLastPassword APMResourceRemoteDesktopVmwareViewPasswordSource = "session.logon.last.password"
+	APMResourceRemoteDesktopVmwareViewPasswordSourceNone                     APMResourceRemoteDesktopVmwareViewPasswordSource = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceRemoteDesktopVmwareViewPasswordSource) Known() bool {
+	switch word {
+	case APMResourceRemoteDesktopVmwareViewPasswordSourceSessionLogonLastPassword, APMResourceRemoteDesktopVmwareViewPasswordSourceNone:
+		return true
+	}
+	return false
+}
+
+// APMResourceRemoteDesktopVmwareViewUsernameSource is a word of the method UsernameSource of [APMResourceRemoteDesktopVmwareView]. A device of a later version
+// can give another word.
+type APMResourceRemoteDesktopVmwareViewUsernameSource string
+
+// The words that the catalogue has.
+const (
+	APMResourceRemoteDesktopVmwareViewUsernameSourceSessionLogonLastUsername APMResourceRemoteDesktopVmwareViewUsernameSource = "session.logon.last.username"
+	APMResourceRemoteDesktopVmwareViewUsernameSourceNone                     APMResourceRemoteDesktopVmwareViewUsernameSource = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceRemoteDesktopVmwareViewUsernameSource) Known() bool {
+	switch word {
+	case APMResourceRemoteDesktopVmwareViewUsernameSourceSessionLogonLastUsername, APMResourceRemoteDesktopVmwareViewUsernameSourceNone:
+		return true
+	}
+	return false
+}
 
 // APMResourceRemoteDesktopVmwareView is an object of the kind apm/resource/remote-desktop/vmware-view.
 //
@@ -9956,14 +15757,19 @@ func (o APMResourceRemoteDesktopVmwareView) ACLOrder() (int64, error) {
 	return integer(o.node, "acl-order")
 }
 
-// AppService returns app-service. app-service.
-func (o APMResourceRemoteDesktopVmwareView) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMResourceRemoteDesktopVmwareView.AppService] with its state.
+func (o APMResourceRemoteDesktopVmwareView) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMResourceRemoteDesktopVmwareView) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // AutoLogon returns auto-logon. auto-logon. Default: disabled.
-func (o APMResourceRemoteDesktopVmwareView) AutoLogon() (string, error) {
-	return text(o.node, "auto-logon")
+func (o APMResourceRemoteDesktopVmwareView) AutoLogon() (bool, error) {
+	return flag(o.node, "auto-logon")
 }
 
 // BrokerAuth returns broker-auth. broker-auth. Default: password.
@@ -9971,9 +15777,14 @@ func (o APMResourceRemoteDesktopVmwareView) BrokerAuth() (string, error) {
 	return text(o.node, "broker-auth")
 }
 
-// CustomizationGroup returns customization-group. customization-group.
-func (o APMResourceRemoteDesktopVmwareView) CustomizationGroup() (string, error) {
-	return text(o.node, "customization-group")
+// CustomizationGroupLink returns the link of [APMResourceRemoteDesktopVmwareView.CustomizationGroup] with its state.
+func (o APMResourceRemoteDesktopVmwareView) CustomizationGroupLink() Link[APMPolicyCustomizationGroup] {
+	return linkOf[APMPolicyCustomizationGroup](o.node, "customization-group")
+}
+
+// CustomizationGroup follows the link customization-group. customization-group.
+func (o APMResourceRemoteDesktopVmwareView) CustomizationGroup() (APMPolicyCustomizationGroup, error) {
+	return o.CustomizationGroupLink().Get()
 }
 
 // Description returns description. description.
@@ -9982,41 +15793,51 @@ func (o APMResourceRemoteDesktopVmwareView) Description() (string, error) {
 }
 
 // DomainSource returns domain-source. domain-source. Default: session.logon.last.domain.
-func (o APMResourceRemoteDesktopVmwareView) DomainSource() (string, error) {
-	return text(o.node, "domain-source")
+func (o APMResourceRemoteDesktopVmwareView) DomainSource() (APMResourceRemoteDesktopVmwareViewDomainSource, error) {
+	return word[APMResourceRemoteDesktopVmwareViewDomainSource](o.node, "domain-source")
 }
 
 // EnableServersideSSL returns enable-serverside-ssl. enable-serverside-ssl. Default: disabled.
-func (o APMResourceRemoteDesktopVmwareView) EnableServersideSSL() (string, error) {
-	return text(o.node, "enable-serverside-ssl")
+func (o APMResourceRemoteDesktopVmwareView) EnableServersideSSL() (bool, error) {
+	return flag(o.node, "enable-serverside-ssl")
 }
 
 // Host returns host. host.
 func (o APMResourceRemoteDesktopVmwareView) Host() (string, error) { return text(o.node, "host") }
 
 // IP returns ip. ip.
-func (o APMResourceRemoteDesktopVmwareView) IP() (string, error) { return text(o.node, "ip") }
+func (o APMResourceRemoteDesktopVmwareView) IP() (model.Address, error) { return address(o.node, "ip") }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMResourceRemoteDesktopVmwareView) LocationSpecific() (string, error) {
-	return text(o.node, "location-specific")
+func (o APMResourceRemoteDesktopVmwareView) LocationSpecific() (bool, error) {
+	return flag(o.node, "location-specific")
 }
 
 // Log returns log. log. Default: none.
 func (o APMResourceRemoteDesktopVmwareView) Log() (string, error) { return text(o.node, "log") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMResourceRemoteDesktopVmwareView) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMResourceRemoteDesktopVmwareView.TmPartition] with its state.
+func (o APMResourceRemoteDesktopVmwareView) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMResourceRemoteDesktopVmwareView) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // PasswordSource returns password-source. password-source. Default: session.logon.last.password.
-func (o APMResourceRemoteDesktopVmwareView) PasswordSource() (string, error) {
-	return text(o.node, "password-source")
+func (o APMResourceRemoteDesktopVmwareView) PasswordSource() (APMResourceRemoteDesktopVmwareViewPasswordSource, error) {
+	return word[APMResourceRemoteDesktopVmwareViewPasswordSource](o.node, "password-source")
 }
 
-// Pool returns pool. pool.
-func (o APMResourceRemoteDesktopVmwareView) Pool() (string, error) { return text(o.node, "pool") }
+// PoolLink returns the link of [APMResourceRemoteDesktopVmwareView.Pool] with its state.
+func (o APMResourceRemoteDesktopVmwareView) PoolLink() Link[LTMPool] {
+	return linkOf[LTMPool](o.node, "pool")
+}
+
+// Pool follows the link pool. pool.
+func (o APMResourceRemoteDesktopVmwareView) Pool() (LTMPool, error) { return o.PoolLink().Get() }
 
 // Port returns port. port.
 func (o APMResourceRemoteDesktopVmwareView) Port() (int64, error) { return integer(o.node, "port") }
@@ -10026,9 +15847,14 @@ func (o APMResourceRemoteDesktopVmwareView) SSOConfigName() (string, error) {
 	return text(o.node, "sso-config-name")
 }
 
-// SSOSAMLResource returns sso-saml-resource. sso-saml-resource.
-func (o APMResourceRemoteDesktopVmwareView) SSOSAMLResource() (string, error) {
-	return text(o.node, "sso-saml-resource")
+// SSOSAMLResourceLink returns the link of [APMResourceRemoteDesktopVmwareView.SSOSAMLResource] with its state.
+func (o APMResourceRemoteDesktopVmwareView) SSOSAMLResourceLink() Link[APMSSOSAMLResource] {
+	return linkOf[APMSSOSAMLResource](o.node, "sso-saml-resource")
+}
+
+// SSOSAMLResource follows the link sso-saml-resource. sso-saml-resource.
+func (o APMResourceRemoteDesktopVmwareView) SSOSAMLResource() (APMSSOSAMLResource, error) {
+	return o.SSOSAMLResourceLink().Get()
 }
 
 // TerminalType returns terminal-type. terminal-type. Default: none.
@@ -10037,8 +15863,8 @@ func (o APMResourceRemoteDesktopVmwareView) TerminalType() (string, error) {
 }
 
 // UsernameSource returns username-source. username-source. Default: session.logon.last.username.
-func (o APMResourceRemoteDesktopVmwareView) UsernameSource() (string, error) {
-	return text(o.node, "username-source")
+func (o APMResourceRemoteDesktopVmwareView) UsernameSource() (APMResourceRemoteDesktopVmwareViewUsernameSource, error) {
+	return word[APMResourceRemoteDesktopVmwareViewUsernameSource](o.node, "username-source")
 }
 
 // APMResourceSandbox is an object of the kind apm/resource/sandbox.
@@ -10073,17 +15899,42 @@ func (o APMResourceSandbox) LocationSpecific() (string, error) {
 // MaxSize returns max-size. max-size. Default: 0.
 func (o APMResourceSandbox) MaxSize() (int64, error) { return integer(o.node, "max-size") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMResourceSandbox) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMResourceSandbox.TmPartition] with its state.
+func (o APMResourceSandbox) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMResourceSandbox) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Files returns files. files.
 func (o APMResourceSandbox) Files() (string, error) { return text(o.node, "files") }
+
+// APMResourceSandboxFileFileType is a word of the method FileType of [APMResourceSandboxFile]. A device of a later version
+// can give another word.
+type APMResourceSandboxFileFileType string
+
+// The words that the catalogue has.
+const (
+	APMResourceSandboxFileFileTypeCitrixBundle  APMResourceSandboxFileFileType = "citrix-bundle"
+	APMResourceSandboxFileFileTypeCustomization APMResourceSandboxFileFileType = "customization"
+	APMResourceSandboxFileFileTypeUnknown       APMResourceSandboxFileFileType = "unknown"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceSandboxFileFileType) Known() bool {
+	switch word {
+	case APMResourceSandboxFileFileTypeCitrixBundle, APMResourceSandboxFileFileTypeCustomization, APMResourceSandboxFileFileTypeUnknown:
+		return true
+	}
+	return false
+}
 
 // APMResourceSandboxFile is an object of the kind apm/resource/sandbox/files.
 //
 // apm/resource/sandbox/files.
 //
-// Kind apm/resource/sandbox/files. Access: refer.
+// Kind apm/resource/sandbox/files. Access: read.
 type APMResourceSandboxFile struct{ node }
 
 // KindAPMResourceSandboxFile is the kind of [APMResourceSandboxFile], for a load.
@@ -10097,11 +15948,28 @@ func (o APMResourceSandboxFile) Ref() Ref[APMResourceSandboxFile] {
 	return Ref[APMResourceSandboxFile]{o.NativeKey()}
 }
 
+// ContentType returns content-type. content-type.
+func (o APMResourceSandboxFile) ContentType() (string, error) { return text(o.node, "content-type") }
+
+// FileType returns file-type. file-type.
+func (o APMResourceSandboxFile) FileType() (APMResourceSandboxFileFileType, error) {
+	return word[APMResourceSandboxFileFileType](o.node, "file-type")
+}
+
+// Filename returns filename. filename.
+func (o APMResourceSandboxFile) Filename() (string, error) { return text(o.node, "filename") }
+
+// Folder returns folder. folder.
+func (o APMResourceSandboxFile) Folder() (string, error) { return text(o.node, "folder") }
+
+// LocalPath returns local-path. local-path.
+func (o APMResourceSandboxFile) LocalPath() (string, error) { return text(o.node, "local-path") }
+
 // APMResourceWebsshResource is an object of the kind apm/resource/webssh-resource.
 //
 // apm/resource/webssh-resource.
 //
-// Kind apm/resource/webssh-resource. Access: refer.
+// Kind apm/resource/webssh-resource. Access: read.
 type APMResourceWebsshResource struct{ node }
 
 // KindAPMResourceWebsshResource is the kind of [APMResourceWebsshResource], for a load.
@@ -10113,6 +15981,74 @@ func (APMResourceWebsshResource) Kind() string { return KindAPMResourceWebsshRes
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMResourceWebsshResource) Ref() Ref[APMResourceWebsshResource] {
 	return Ref[APMResourceWebsshResource]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMResourceWebsshResource.AppService] with its state.
+func (o APMResourceWebsshResource) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMResourceWebsshResource) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// CustomizationGroupLink returns the link of [APMResourceWebsshResource.CustomizationGroup] with its state.
+func (o APMResourceWebsshResource) CustomizationGroupLink() Link[APMPolicyCustomizationGroup] {
+	return linkOf[APMPolicyCustomizationGroup](o.node, "customization-group")
+}
+
+// CustomizationGroup follows the link customization-group. customization-group.
+func (o APMResourceWebsshResource) CustomizationGroup() (APMPolicyCustomizationGroup, error) {
+	return o.CustomizationGroupLink().Get()
+}
+
+// Description returns description. description.
+func (o APMResourceWebsshResource) Description() (string, error) { return text(o.node, "description") }
+
+// Host returns host. host.
+func (o APMResourceWebsshResource) Host() (string, error) { return text(o.node, "host") }
+
+// IP returns ip. ip. Default: any6.
+func (o APMResourceWebsshResource) IP() (string, error) { return text(o.node, "ip") }
+
+// LocationSpecific returns location-specific. location-specific. Default: true.
+func (o APMResourceWebsshResource) LocationSpecific() (string, error) {
+	return text(o.node, "location-specific")
+}
+
+// Port returns port. port. Default: 0.
+func (o APMResourceWebsshResource) Port() (int64, error) { return integer(o.node, "port") }
+
+// PuaAuthName returns pua-auth-name. pua-auth-name.
+func (o APMResourceWebsshResource) PuaAuthName() (string, error) {
+	return text(o.node, "pua-auth-name")
+}
+
+// PublishOnWebtop returns publish-on-webtop. publish-on-webtop. Default: true.
+func (o APMResourceWebsshResource) PublishOnWebtop() (string, error) {
+	return text(o.node, "publish-on-webtop")
+}
+
+// APMResourceWebtopWebtopType is a word of the method WebtopType of [APMResourceWebtop]. A device of a later version
+// can give another word.
+type APMResourceWebtopWebtopType string
+
+// The words that the catalogue has.
+const (
+	APMResourceWebtopWebtopTypeFull          APMResourceWebtopWebtopType = "full"
+	APMResourceWebtopWebtopTypeLast          APMResourceWebtopWebtopType = "last"
+	APMResourceWebtopWebtopTypeNetworkAccess APMResourceWebtopWebtopType = "network-access"
+	APMResourceWebtopWebtopTypePortalAccess  APMResourceWebtopWebtopType = "portal-access"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceWebtopWebtopType) Known() bool {
+	switch word {
+	case APMResourceWebtopWebtopTypeFull, APMResourceWebtopWebtopTypeLast, APMResourceWebtopWebtopTypeNetworkAccess, APMResourceWebtopWebtopTypePortalAccess:
+		return true
+	}
+	return false
 }
 
 // APMResourceWebtop is an object of the kind apm/resource/webtop.
@@ -10131,12 +16067,24 @@ func (APMResourceWebtop) Kind() string { return KindAPMResourceWebtop }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMResourceWebtop) Ref() Ref[APMResourceWebtop] { return Ref[APMResourceWebtop]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o APMResourceWebtop) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMResourceWebtop.AppService] with its state.
+func (o APMResourceWebtop) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// CustomizationGroup returns customization-group. customization-group.
-func (o APMResourceWebtop) CustomizationGroup() (string, error) {
-	return text(o.node, "customization-group")
+// AppService follows the link app-service. app-service.
+func (o APMResourceWebtop) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// CustomizationGroupLink returns the link of [APMResourceWebtop.CustomizationGroup] with its state.
+func (o APMResourceWebtop) CustomizationGroupLink() Link[APMPolicyCustomizationGroup] {
+	return linkOf[APMPolicyCustomizationGroup](o.node, "customization-group")
+}
+
+// CustomizationGroup follows the link customization-group. customization-group.
+func (o APMResourceWebtop) CustomizationGroup() (APMPolicyCustomizationGroup, error) {
+	return o.CustomizationGroupLink().Get()
 }
 
 // Description returns description. description.
@@ -10151,15 +16099,18 @@ func (o APMResourceWebtop) FallbackSectionInitialState() (string, error) {
 func (o APMResourceWebtop) LinkType() (string, error) { return text(o.node, "link-type") }
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
-func (o APMResourceWebtop) LocationSpecific() (string, error) {
-	return text(o.node, "location-specific")
-}
+func (o APMResourceWebtop) LocationSpecific() (bool, error) { return flag(o.node, "location-specific") }
 
 // MinimizeToTray returns minimize-to-tray. minimize-to-tray. Default: true.
-func (o APMResourceWebtop) MinimizeToTray() (string, error) { return text(o.node, "minimize-to-tray") }
+func (o APMResourceWebtop) MinimizeToTray() (bool, error) { return flag(o.node, "minimize-to-tray") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMResourceWebtop) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMResourceWebtop.TmPartition] with its state.
+func (o APMResourceWebtop) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMResourceWebtop) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // PortalAccessStartURI returns portal-access-start-uri. portal-access-start-uri.
 func (o APMResourceWebtop) PortalAccessStartURI() (string, error) {
@@ -10178,10 +16129,12 @@ func (o APMResourceWebtop) ShowURLEntryField() (string, error) {
 }
 
 // WarnWhenClosed returns warn-when-closed. warn-when-closed. Default: true.
-func (o APMResourceWebtop) WarnWhenClosed() (string, error) { return text(o.node, "warn-when-closed") }
+func (o APMResourceWebtop) WarnWhenClosed() (bool, error) { return flag(o.node, "warn-when-closed") }
 
 // WebtopType returns webtop-type. webtop-type. Default: last.
-func (o APMResourceWebtop) WebtopType() (string, error) { return text(o.node, "webtop-type") }
+func (o APMResourceWebtop) WebtopType() (APMResourceWebtopWebtopType, error) {
+	return word[APMResourceWebtopWebtopType](o.node, "webtop-type")
+}
 
 // APMResourceWebtopLink is an object of the kind apm/resource/webtop-link.
 //
@@ -10201,17 +16154,29 @@ func (o APMResourceWebtopLink) Ref() Ref[APMResourceWebtopLink] {
 	return Ref[APMResourceWebtopLink]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMResourceWebtopLink) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMResourceWebtopLink.AppService] with its state.
+func (o APMResourceWebtopLink) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMResourceWebtopLink) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // ApplicationURI returns application-uri. application-uri.
 func (o APMResourceWebtopLink) ApplicationURI() (string, error) {
 	return text(o.node, "application-uri")
 }
 
-// CustomizationGroup returns customization-group. customization-group.
-func (o APMResourceWebtopLink) CustomizationGroup() (string, error) {
-	return text(o.node, "customization-group")
+// CustomizationGroupLink returns the link of [APMResourceWebtopLink.CustomizationGroup] with its state.
+func (o APMResourceWebtopLink) CustomizationGroupLink() Link[APMPolicyCustomizationGroup] {
+	return linkOf[APMPolicyCustomizationGroup](o.node, "customization-group")
+}
+
+// CustomizationGroup follows the link customization-group. customization-group.
+func (o APMResourceWebtopLink) CustomizationGroup() (APMPolicyCustomizationGroup, error) {
+	return o.CustomizationGroupLink().Get()
 }
 
 // Description returns description. description.
@@ -10221,15 +16186,23 @@ func (o APMResourceWebtopLink) Description() (string, error) { return text(o.nod
 func (o APMResourceWebtopLink) LinkType() (string, error) { return text(o.node, "link-type") }
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
-func (o APMResourceWebtopLink) LocationSpecific() (string, error) {
-	return text(o.node, "location-specific")
+func (o APMResourceWebtopLink) LocationSpecific() (bool, error) {
+	return flag(o.node, "location-specific")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMResourceWebtopLink) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMResourceWebtopLink.TmPartition] with its state.
+func (o APMResourceWebtopLink) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMResourceWebtopLink) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // SandboxFile returns sandbox-file. sandbox-file.
 func (o APMResourceWebtopLink) SandboxFile() (string, error) { return text(o.node, "sandbox-file") }
+
+// EphemeralAuth returns ephemeral-auth. ephemeral-auth. Default: false.
+func (o APMResourceWebtopLink) EphemeralAuth() (string, error) { return text(o.node, "ephemeral-auth") }
 
 // APMResourceWebtopSection is an object of the kind apm/resource/webtop-section.
 //
@@ -10249,12 +16222,24 @@ func (o APMResourceWebtopSection) Ref() Ref[APMResourceWebtopSection] {
 	return Ref[APMResourceWebtopSection]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMResourceWebtopSection) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMResourceWebtopSection.AppService] with its state.
+func (o APMResourceWebtopSection) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// CustomizationGroup returns customization-group. customization-group.
-func (o APMResourceWebtopSection) CustomizationGroup() (string, error) {
-	return text(o.node, "customization-group")
+// AppService follows the link app-service. app-service.
+func (o APMResourceWebtopSection) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// CustomizationGroupLink returns the link of [APMResourceWebtopSection.CustomizationGroup] with its state.
+func (o APMResourceWebtopSection) CustomizationGroupLink() Link[APMPolicyCustomizationGroup] {
+	return linkOf[APMPolicyCustomizationGroup](o.node, "customization-group")
+}
+
+// CustomizationGroup follows the link customization-group. customization-group.
+func (o APMResourceWebtopSection) CustomizationGroup() (APMPolicyCustomizationGroup, error) {
+	return o.CustomizationGroupLink().Get()
 }
 
 // Description returns description. description.
@@ -10270,8 +16255,15 @@ func (o APMResourceWebtopSection) InitialState() (string, error) {
 	return text(o.node, "initial-state")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMResourceWebtopSection) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMResourceWebtopSection.TmPartition] with its state.
+func (o APMResourceWebtopSection) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMResourceWebtopSection) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // SortResources returns sort-resources. sort-resources. Default: by-priority.
 func (o APMResourceWebtopSection) SortResources() (string, error) {
@@ -10294,8 +16286,13 @@ func (APMRiskClass) Kind() string { return KindAPMRiskClass }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMRiskClass) Ref() Ref[APMRiskClass] { return Ref[APMRiskClass]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o APMRiskClass) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMRiskClass.AppService] with its state.
+func (o APMRiskClass) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMRiskClass) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Categories returns categories. categories.
 func (o APMRiskClass) Categories() (int64, error) { return integer(o.node, "categories") }
@@ -10303,8 +16300,32 @@ func (o APMRiskClass) Categories() (int64, error) { return integer(o.node, "cate
 // Description returns description. description.
 func (o APMRiskClass) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMRiskClass) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMRiskClass.TmPartition] with its state.
+func (o APMRiskClass) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMRiskClass) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// APMSAMLArtifactResolutionServiceArtifactSendMethod is a word of the method ArtifactSendMethod of [APMSAMLArtifactResolutionService]. A device of a later version
+// can give another word.
+type APMSAMLArtifactResolutionServiceArtifactSendMethod string
+
+// The words that the catalogue has.
+const (
+	APMSAMLArtifactResolutionServiceArtifactSendMethodHTTPPost     APMSAMLArtifactResolutionServiceArtifactSendMethod = "http-post"
+	APMSAMLArtifactResolutionServiceArtifactSendMethodHTTPRedirect APMSAMLArtifactResolutionServiceArtifactSendMethod = "http-redirect"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSAMLArtifactResolutionServiceArtifactSendMethod) Known() bool {
+	switch word {
+	case APMSAMLArtifactResolutionServiceArtifactSendMethodHTTPPost, APMSAMLArtifactResolutionServiceArtifactSendMethodHTTPRedirect:
+		return true
+	}
+	return false
+}
 
 // APMSAMLArtifactResolutionService is an object of the kind apm/saml/artifact-resolution-service.
 //
@@ -10324,9 +16345,14 @@ func (o APMSAMLArtifactResolutionService) Ref() Ref[APMSAMLArtifactResolutionSer
 	return Ref[APMSAMLArtifactResolutionService]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMSAMLArtifactResolutionService) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [APMSAMLArtifactResolutionService.AppService] with its state.
+func (o APMSAMLArtifactResolutionService) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMSAMLArtifactResolutionService) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // ArtifactResolutionServiceHost returns artifact-resolution-service-host. artifact-resolution-service-host.
@@ -10340,8 +16366,8 @@ func (o APMSAMLArtifactResolutionService) ArtifactResolutionServicePort() (int64
 }
 
 // ArtifactSendMethod returns artifact-send-method. artifact-send-method. Default: http-redirect.
-func (o APMSAMLArtifactResolutionService) ArtifactSendMethod() (string, error) {
-	return text(o.node, "artifact-send-method")
+func (o APMSAMLArtifactResolutionService) ArtifactSendMethod() (APMSAMLArtifactResolutionServiceArtifactSendMethod, error) {
+	return word[APMSAMLArtifactResolutionServiceArtifactSendMethod](o.node, "artifact-send-method")
 }
 
 // ArtifactValidity returns artifact-validity. artifact-validity. Default: 60.
@@ -10365,18 +16391,28 @@ func (o APMSAMLArtifactResolutionService) Description() (string, error) {
 }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMSAMLArtifactResolutionService) LocationSpecific() (string, error) {
-	return text(o.node, "location-specific")
+func (o APMSAMLArtifactResolutionService) LocationSpecific() (bool, error) {
+	return flag(o.node, "location-specific")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMSAMLArtifactResolutionService) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMSAMLArtifactResolutionService.TmPartition] with its state.
+func (o APMSAMLArtifactResolutionService) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// VirtualServerName returns virtual-server-name. virtual-server-name.
-func (o APMSAMLArtifactResolutionService) VirtualServerName() (string, error) {
-	return text(o.node, "virtual-server-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMSAMLArtifactResolutionService) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
+
+// VirtualServerNameLink returns the link of [APMSAMLArtifactResolutionService.VirtualServerName] with its state.
+func (o APMSAMLArtifactResolutionService) VirtualServerNameLink() Link[LTMVirtual] {
+	return linkOf[LTMVirtual](o.node, "virtual-server-name")
+}
+
+// VirtualServerName follows the link virtual-server-name. virtual-server-name.
+func (o APMSAMLArtifactResolutionService) VirtualServerName() (LTMVirtual, error) {
+	return o.VirtualServerNameLink().Get()
 }
 
 // WantArtifactResolutionRqEncrypted returns want-artifact-resolution-rq-encrypted. want-artifact-resolution-rq-encrypted. Default: false.
@@ -10385,15 +16421,15 @@ func (o APMSAMLArtifactResolutionService) WantArtifactResolutionRqEncrypted() (s
 }
 
 // WantArtifactResolutionRqSigned returns want-artifact-resolution-rq-signed. want-artifact-resolution-rq-signed. Default: true.
-func (o APMSAMLArtifactResolutionService) WantArtifactResolutionRqSigned() (string, error) {
-	return text(o.node, "want-artifact-resolution-rq-signed")
+func (o APMSAMLArtifactResolutionService) WantArtifactResolutionRqSigned() (bool, error) {
+	return flag(o.node, "want-artifact-resolution-rq-signed")
 }
 
 // APMSAMLAttributeConsumingService is an object of the kind apm/saml/attribute-consuming-service.
 //
 // apm/saml/attribute-consuming-service.
 //
-// Kind apm/saml/attribute-consuming-service. Access: refer.
+// Kind apm/saml/attribute-consuming-service. Access: read.
 type APMSAMLAttributeConsumingService struct{ node }
 
 // KindAPMSAMLAttributeConsumingService is the kind of [APMSAMLAttributeConsumingService], for a load.
@@ -10407,11 +16443,36 @@ func (o APMSAMLAttributeConsumingService) Ref() Ref[APMSAMLAttributeConsumingSer
 	return Ref[APMSAMLAttributeConsumingService]{o.NativeKey()}
 }
 
+// AppServiceLink returns the link of [APMSAMLAttributeConsumingService.AppService] with its state.
+func (o APMSAMLAttributeConsumingService) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMSAMLAttributeConsumingService) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Attributes returns the parts attributes. attributes.
+func (o APMSAMLAttributeConsumingService) Attributes() (Parts[APMSAMLAttributeConsumingServiceAttribute], error) {
+	return partsOf[APMSAMLAttributeConsumingServiceAttribute](o.node, "attributes")
+}
+
+// ServiceDescription returns service-description. service-description.
+func (o APMSAMLAttributeConsumingService) ServiceDescription() (string, error) {
+	return text(o.node, "service-description")
+}
+
+// ServiceName returns service-name. service-name.
+func (o APMSAMLAttributeConsumingService) ServiceName() (string, error) {
+	return text(o.node, "service-name")
+}
+
 // APMSAMLAttributeConsumingServiceAttribute is an object of the kind apm/saml/attribute-consuming-service/attributes.
 //
 // apm/saml/attribute-consuming-service/attributes.
 //
-// Kind apm/saml/attribute-consuming-service/attributes. Access: refer.
+// Kind apm/saml/attribute-consuming-service/attributes. Access: read.
 type APMSAMLAttributeConsumingServiceAttribute struct{ node }
 
 // KindAPMSAMLAttributeConsumingServiceAttribute is the kind of [APMSAMLAttributeConsumingServiceAttribute], for a load.
@@ -10425,6 +16486,36 @@ func (APMSAMLAttributeConsumingServiceAttribute) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMSAMLAttributeConsumingServiceAttribute) Ref() Ref[APMSAMLAttributeConsumingServiceAttribute] {
 	return Ref[APMSAMLAttributeConsumingServiceAttribute]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMSAMLAttributeConsumingServiceAttribute.AppService] with its state.
+func (o APMSAMLAttributeConsumingServiceAttribute) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMSAMLAttributeConsumingServiceAttribute) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// AttributeName returns attribute-name. attribute-name.
+func (o APMSAMLAttributeConsumingServiceAttribute) AttributeName() (string, error) {
+	return text(o.node, "attribute-name")
+}
+
+// FriendlyName returns friendly-name. friendly-name.
+func (o APMSAMLAttributeConsumingServiceAttribute) FriendlyName() (string, error) {
+	return text(o.node, "friendly-name")
+}
+
+// IsRequired returns is-required. is-required.
+func (o APMSAMLAttributeConsumingServiceAttribute) IsRequired() (string, error) {
+	return text(o.node, "is-required")
+}
+
+// NameFormat returns name-format. name-format.
+func (o APMSAMLAttributeConsumingServiceAttribute) NameFormat() (string, error) {
+	return text(o.node, "name-format")
 }
 
 // APMSAMLAuthContextClassList is an object of the kind apm/saml/auth-context-class-list.
@@ -10445,17 +16536,29 @@ func (o APMSAMLAuthContextClassList) Ref() Ref[APMSAMLAuthContextClassList] {
 	return Ref[APMSAMLAuthContextClassList]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMSAMLAuthContextClassList) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMSAMLAuthContextClassList.AppService] with its state.
+func (o APMSAMLAuthContextClassList) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMSAMLAuthContextClassList) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o APMSAMLAuthContextClassList) Description() (string, error) {
 	return text(o.node, "description")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMSAMLAuthContextClassList) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [APMSAMLAuthContextClassList.TmPartition] with its state.
+func (o APMSAMLAuthContextClassList) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMSAMLAuthContextClassList) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // APMSession is an object of the kind apm/session.
@@ -10474,6 +16577,44 @@ func (APMSession) Kind() string { return KindAPMSession }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMSession) Ref() Ref[APMSession] { return Ref[APMSession]{o.NativeKey()} }
 
+// APMSSOBasicPasswordSource is a word of the method PasswordSource of [APMSSOBasic]. A device of a later version
+// can give another word.
+type APMSSOBasicPasswordSource string
+
+// The words that the catalogue has.
+const (
+	APMSSOBasicPasswordSourceSessionSSOTokenLastPassword APMSSOBasicPasswordSource = "session.sso.token.last.password"
+	APMSSOBasicPasswordSourceNone                        APMSSOBasicPasswordSource = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSOBasicPasswordSource) Known() bool {
+	switch word {
+	case APMSSOBasicPasswordSourceSessionSSOTokenLastPassword, APMSSOBasicPasswordSourceNone:
+		return true
+	}
+	return false
+}
+
+// APMSSOBasicUsernameSource is a word of the method UsernameSource of [APMSSOBasic]. A device of a later version
+// can give another word.
+type APMSSOBasicUsernameSource string
+
+// The words that the catalogue has.
+const (
+	APMSSOBasicUsernameSourceSessionSSOTokenLastUsername APMSSOBasicUsernameSource = "session.sso.token.last.username"
+	APMSSOBasicUsernameSourceNone                        APMSSOBasicUsernameSource = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSOBasicUsernameSource) Known() bool {
+	switch word {
+	case APMSSOBasicUsernameSourceSessionSSOTokenLastUsername, APMSSOBasicUsernameSourceNone:
+		return true
+	}
+	return false
+}
+
 // APMSSOBasic is an object of the kind apm/sso/basic.
 //
 // apm/sso/basic.
@@ -10490,11 +16631,21 @@ func (APMSSOBasic) Kind() string { return KindAPMSSOBasic }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMSSOBasic) Ref() Ref[APMSSOBasic] { return Ref[APMSSOBasic]{o.NativeKey()} }
 
-// APMLogConfig returns apm-log-config. apm-log-config.
-func (o APMSSOBasic) APMLogConfig() (string, error) { return text(o.node, "apm-log-config") }
+// APMLogConfigLink returns the link of [APMSSOBasic.APMLogConfig] with its state.
+func (o APMSSOBasic) APMLogConfigLink() Link[APMLogSetting] {
+	return linkOf[APMLogSetting](o.node, "apm-log-config")
+}
 
-// AppService returns app-service. app-service.
-func (o APMSSOBasic) AppService() (string, error) { return text(o.node, "app-service") }
+// APMLogConfig follows the link apm-log-config. apm-log-config.
+func (o APMSSOBasic) APMLogConfig() (APMLogSetting, error) { return o.APMLogConfigLink().Get() }
+
+// AppServiceLink returns the link of [APMSSOBasic.AppService] with its state.
+func (o APMSSOBasic) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMSSOBasic) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // ExternalAccessManagement returns external-access-management. external-access-management. Default: none.
 func (o APMSSOBasic) ExternalAccessManagement() (string, error) {
@@ -10502,25 +16653,138 @@ func (o APMSSOBasic) ExternalAccessManagement() (string, error) {
 }
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
-func (o APMSSOBasic) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
+func (o APMSSOBasic) LocationSpecific() (bool, error) { return flag(o.node, "location-specific") }
 
 // Method returns method. method. Default: none.
 func (o APMSSOBasic) Method() (string, error) { return text(o.node, "method") }
 
-// OAMServer returns oam-server. oam-server.
-func (o APMSSOBasic) OAMServer() (string, error) { return text(o.node, "oam-server") }
+// OAMServerLink returns the link of [APMSSOBasic.OAMServer] with its state.
+func (o APMSSOBasic) OAMServerLink() Link[APMAAAOAM] { return linkOf[APMAAAOAM](o.node, "oam-server") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMSSOBasic) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// OAMServer follows the link oam-server. oam-server.
+func (o APMSSOBasic) OAMServer() (APMAAAOAM, error) { return o.OAMServerLink().Get() }
+
+// TmPartitionLink returns the link of [APMSSOBasic.TmPartition] with its state.
+func (o APMSSOBasic) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMSSOBasic) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // PasswordSource returns password-source. password-source. Default: session.sso.token.last.password.
-func (o APMSSOBasic) PasswordSource() (string, error) { return text(o.node, "password-source") }
+func (o APMSSOBasic) PasswordSource() (APMSSOBasicPasswordSource, error) {
+	return word[APMSSOBasicPasswordSource](o.node, "password-source")
+}
 
 // UsernameConversion returns username-conversion. username-conversion. Default: disabled.
-func (o APMSSOBasic) UsernameConversion() (string, error) { return text(o.node, "username-conversion") }
+func (o APMSSOBasic) UsernameConversion() (bool, error) { return flag(o.node, "username-conversion") }
 
 // UsernameSource returns username-source. username-source. Default: session.sso.token.last.username.
-func (o APMSSOBasic) UsernameSource() (string, error) { return text(o.node, "username-source") }
+func (o APMSSOBasic) UsernameSource() (APMSSOBasicUsernameSource, error) {
+	return word[APMSSOBasicUsernameSource](o.node, "username-source")
+}
+
+// EphemeralAuthAuthConfig returns ephemeral-auth-auth-config. ephemeral-auth-auth-config.
+func (o APMSSOBasic) EphemeralAuthAuthConfig() (string, error) {
+	return text(o.node, "ephemeral-auth-auth-config")
+}
+
+// APMSSOFormBasedFormMethod is a word of the method FormMethod of [APMSSOFormBased]. A device of a later version
+// can give another word.
+type APMSSOFormBasedFormMethod string
+
+// The words that the catalogue has.
+const (
+	APMSSOFormBasedFormMethodGet  APMSSOFormBasedFormMethod = "get"
+	APMSSOFormBasedFormMethodPost APMSSOFormBasedFormMethod = "post"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSOFormBasedFormMethod) Known() bool {
+	switch word {
+	case APMSSOFormBasedFormMethodGet, APMSSOFormBasedFormMethodPost:
+		return true
+	}
+	return false
+}
+
+// APMSSOFormBasedPasswordSource is a word of the method PasswordSource of [APMSSOFormBased]. A device of a later version
+// can give another word.
+type APMSSOFormBasedPasswordSource string
+
+// The words that the catalogue has.
+const (
+	APMSSOFormBasedPasswordSourceSessionSSOTokenLastPassword APMSSOFormBasedPasswordSource = "session.sso.token.last.password"
+	APMSSOFormBasedPasswordSourceNone                        APMSSOFormBasedPasswordSource = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSOFormBasedPasswordSource) Known() bool {
+	switch word {
+	case APMSSOFormBasedPasswordSourceSessionSSOTokenLastPassword, APMSSOFormBasedPasswordSourceNone:
+		return true
+	}
+	return false
+}
+
+// APMSSOFormBasedSuccessMatchType is a word of the method SuccessMatchType of [APMSSOFormBased]. A device of a later version
+// can give another word.
+type APMSSOFormBasedSuccessMatchType string
+
+// The words that the catalogue has.
+const (
+	APMSSOFormBasedSuccessMatchTypeCookie APMSSOFormBasedSuccessMatchType = "cookie"
+	APMSSOFormBasedSuccessMatchTypeNone   APMSSOFormBasedSuccessMatchType = "none"
+	APMSSOFormBasedSuccessMatchTypeURL    APMSSOFormBasedSuccessMatchType = "url"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSOFormBasedSuccessMatchType) Known() bool {
+	switch word {
+	case APMSSOFormBasedSuccessMatchTypeCookie, APMSSOFormBasedSuccessMatchTypeNone, APMSSOFormBasedSuccessMatchTypeURL:
+		return true
+	}
+	return false
+}
+
+// APMSSOFormBasedUsernameSource is a word of the method UsernameSource of [APMSSOFormBased]. A device of a later version
+// can give another word.
+type APMSSOFormBasedUsernameSource string
+
+// The words that the catalogue has.
+const (
+	APMSSOFormBasedUsernameSourceSessionSSOTokenLastUsername APMSSOFormBasedUsernameSource = "session.sso.token.last.username"
+	APMSSOFormBasedUsernameSourceNone                        APMSSOFormBasedUsernameSource = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSOFormBasedUsernameSource) Known() bool {
+	switch word {
+	case APMSSOFormBasedUsernameSourceSessionSSOTokenLastUsername, APMSSOFormBasedUsernameSourceNone:
+		return true
+	}
+	return false
+}
+
+// APMSSOFormBasedExternalAccessManagement is a word of the method ExternalAccessManagement of [APMSSOFormBased]. A device of a later version
+// can give another word.
+type APMSSOFormBasedExternalAccessManagement string
+
+// The words that the catalogue has.
+const (
+	APMSSOFormBasedExternalAccessManagementOAM  APMSSOFormBasedExternalAccessManagement = "oam"
+	APMSSOFormBasedExternalAccessManagementNone APMSSOFormBasedExternalAccessManagement = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSOFormBasedExternalAccessManagement) Known() bool {
+	switch word {
+	case APMSSOFormBasedExternalAccessManagementOAM, APMSSOFormBasedExternalAccessManagementNone:
+		return true
+	}
+	return false
+}
 
 // APMSSOFormBased is an object of the kind apm/sso/form-based.
 //
@@ -10538,11 +16802,21 @@ func (APMSSOFormBased) Kind() string { return KindAPMSSOFormBased }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMSSOFormBased) Ref() Ref[APMSSOFormBased] { return Ref[APMSSOFormBased]{o.NativeKey()} }
 
-// APMLogConfig returns apm-log-config. apm-log-config.
-func (o APMSSOFormBased) APMLogConfig() (string, error) { return text(o.node, "apm-log-config") }
+// APMLogConfigLink returns the link of [APMSSOFormBased.APMLogConfig] with its state.
+func (o APMSSOFormBased) APMLogConfigLink() Link[APMLogSetting] {
+	return linkOf[APMLogSetting](o.node, "apm-log-config")
+}
 
-// AppService returns app-service. app-service.
-func (o APMSSOFormBased) AppService() (string, error) { return text(o.node, "app-service") }
+// APMLogConfig follows the link apm-log-config. apm-log-config.
+func (o APMSSOFormBased) APMLogConfig() (APMLogSetting, error) { return o.APMLogConfigLink().Get() }
+
+// AppServiceLink returns the link of [APMSSOFormBased.AppService] with its state.
+func (o APMSSOFormBased) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMSSOFormBased) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // FormAction returns form-action. form-action.
 func (o APMSSOFormBased) FormAction() (string, error) { return text(o.node, "form-action") }
@@ -10551,7 +16825,9 @@ func (o APMSSOFormBased) FormAction() (string, error) { return text(o.node, "for
 func (o APMSSOFormBased) FormField() (string, error) { return text(o.node, "form-field") }
 
 // FormMethod returns form-method. form-method. Default: post.
-func (o APMSSOFormBased) FormMethod() (string, error) { return text(o.node, "form-method") }
+func (o APMSSOFormBased) FormMethod() (APMSSOFormBasedFormMethod, error) {
+	return word[APMSSOFormBasedFormMethod](o.node, "form-method")
+}
 
 // FormPassword returns form-password. form-password.
 func (o APMSSOFormBased) FormPassword() (string, error) { return text(o.node, "form-password") }
@@ -10562,24 +16838,36 @@ func (o APMSSOFormBased) FormUsername() (string, error) { return text(o.node, "f
 // Method returns method. method. Default: none.
 func (o APMSSOFormBased) Method() (string, error) { return text(o.node, "method") }
 
-// OAMServer returns oam-server. oam-server.
-func (o APMSSOFormBased) OAMServer() (string, error) { return text(o.node, "oam-server") }
+// OAMServerLink returns the link of [APMSSOFormBased.OAMServer] with its state.
+func (o APMSSOFormBased) OAMServerLink() Link[APMAAAOAM] {
+	return linkOf[APMAAAOAM](o.node, "oam-server")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMSSOFormBased) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// OAMServer follows the link oam-server. oam-server.
+func (o APMSSOFormBased) OAMServer() (APMAAAOAM, error) { return o.OAMServerLink().Get() }
+
+// TmPartitionLink returns the link of [APMSSOFormBased.TmPartition] with its state.
+func (o APMSSOFormBased) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMSSOFormBased) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Passthru returns passthru. passthru. Default: false.
 func (o APMSSOFormBased) Passthru() (string, error) { return text(o.node, "passthru") }
 
 // PasswordSource returns password-source. password-source. Default: session.sso.token.last.password.
-func (o APMSSOFormBased) PasswordSource() (string, error) { return text(o.node, "password-source") }
+func (o APMSSOFormBased) PasswordSource() (APMSSOFormBasedPasswordSource, error) {
+	return word[APMSSOFormBasedPasswordSource](o.node, "password-source")
+}
 
 // StartURI returns start-uri. start-uri.
 func (o APMSSOFormBased) StartURI() (string, error) { return text(o.node, "start-uri") }
 
 // SuccessMatchType returns success-match-type. success-match-type. Default: none.
-func (o APMSSOFormBased) SuccessMatchType() (string, error) {
-	return text(o.node, "success-match-type")
+func (o APMSSOFormBased) SuccessMatchType() (APMSSOFormBasedSuccessMatchType, error) {
+	return word[APMSSOFormBasedSuccessMatchType](o.node, "success-match-type")
 }
 
 // SuccessMatchValue returns success-match-value. success-match-value.
@@ -10588,7 +16876,44 @@ func (o APMSSOFormBased) SuccessMatchValue() (string, error) {
 }
 
 // UsernameSource returns username-source. username-source. Default: session.sso.token.last.username.
-func (o APMSSOFormBased) UsernameSource() (string, error) { return text(o.node, "username-source") }
+func (o APMSSOFormBased) UsernameSource() (APMSSOFormBasedUsernameSource, error) {
+	return word[APMSSOFormBasedUsernameSource](o.node, "username-source")
+}
+
+// EphemeralAuthAuthConfig returns ephemeral-auth-auth-config. ephemeral-auth-auth-config.
+func (o APMSSOFormBased) EphemeralAuthAuthConfig() (string, error) {
+	return text(o.node, "ephemeral-auth-auth-config")
+}
+
+// ExternalAccessManagement returns external-access-management. external-access-management.
+func (o APMSSOFormBased) ExternalAccessManagement() (APMSSOFormBasedExternalAccessManagement, error) {
+	return word[APMSSOFormBasedExternalAccessManagement](o.node, "external-access-management")
+}
+
+// APMSSOFormBasedv2LogLevel is a word of the method LogLevel of [APMSSOFormBasedv2]. A device of a later version
+// can give another word.
+type APMSSOFormBasedv2LogLevel string
+
+// The words that the catalogue has.
+const (
+	APMSSOFormBasedv2LogLevelAlert  APMSSOFormBasedv2LogLevel = "alert"
+	APMSSOFormBasedv2LogLevelCrit   APMSSOFormBasedv2LogLevel = "crit"
+	APMSSOFormBasedv2LogLevelDebug  APMSSOFormBasedv2LogLevel = "debug"
+	APMSSOFormBasedv2LogLevelEmerg  APMSSOFormBasedv2LogLevel = "emerg"
+	APMSSOFormBasedv2LogLevelErr    APMSSOFormBasedv2LogLevel = "err"
+	APMSSOFormBasedv2LogLevelInfo   APMSSOFormBasedv2LogLevel = "info"
+	APMSSOFormBasedv2LogLevelNotice APMSSOFormBasedv2LogLevel = "notice"
+	APMSSOFormBasedv2LogLevelWarn   APMSSOFormBasedv2LogLevel = "warn"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSOFormBasedv2LogLevel) Known() bool {
+	switch word {
+	case APMSSOFormBasedv2LogLevelAlert, APMSSOFormBasedv2LogLevelCrit, APMSSOFormBasedv2LogLevelDebug, APMSSOFormBasedv2LogLevelEmerg, APMSSOFormBasedv2LogLevelErr, APMSSOFormBasedv2LogLevelInfo, APMSSOFormBasedv2LogLevelNotice, APMSSOFormBasedv2LogLevelWarn:
+		return true
+	}
+	return false
+}
 
 // APMSSOFormBasedv2 is an object of the kind apm/sso/form-basedv2.
 //
@@ -10606,20 +16931,39 @@ func (APMSSOFormBasedv2) Kind() string { return KindAPMSSOFormBasedv2 }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMSSOFormBasedv2) Ref() Ref[APMSSOFormBasedv2] { return Ref[APMSSOFormBasedv2]{o.NativeKey()} }
 
-// APMLogConfig returns apm-log-config. apm-log-config.
-func (o APMSSOFormBasedv2) APMLogConfig() (string, error) { return text(o.node, "apm-log-config") }
+// APMLogConfigLink returns the link of [APMSSOFormBasedv2.APMLogConfig] with its state.
+func (o APMSSOFormBasedv2) APMLogConfigLink() Link[APMLogSetting] {
+	return linkOf[APMLogSetting](o.node, "apm-log-config")
+}
 
-// AppService returns app-service. app-service.
-func (o APMSSOFormBasedv2) AppService() (string, error) { return text(o.node, "app-service") }
+// APMLogConfig follows the link apm-log-config. apm-log-config.
+func (o APMSSOFormBasedv2) APMLogConfig() (APMLogSetting, error) { return o.APMLogConfigLink().Get() }
+
+// AppServiceLink returns the link of [APMSSOFormBasedv2.AppService] with its state.
+func (o APMSSOFormBasedv2) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMSSOFormBasedv2) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o APMSSOFormBasedv2) Description() (string, error) { return text(o.node, "description") }
 
 // LogLevel returns log-level. log-level. Default: notice.
-func (o APMSSOFormBasedv2) LogLevel() (string, error) { return text(o.node, "log-level") }
+func (o APMSSOFormBasedv2) LogLevel() (APMSSOFormBasedv2LogLevel, error) {
+	return word[APMSSOFormBasedv2LogLevel](o.node, "log-level")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMSSOFormBasedv2) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMSSOFormBasedv2.TmPartition] with its state.
+func (o APMSSOFormBasedv2) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMSSOFormBasedv2) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // PassthroughMode returns passthrough-mode. passthrough-mode. Default: false.
 func (o APMSSOFormBasedv2) PassthroughMode() (string, error) { return text(o.node, "passthrough-mode") }
@@ -10631,7 +16975,7 @@ func (o APMSSOFormBasedv2) Forms() (string, error) { return text(o.node, "forms"
 //
 // apm/sso/form-basedv2/forms.
 //
-// Kind apm/sso/form-basedv2/forms. Access: refer.
+// Kind apm/sso/form-basedv2/forms. Access: read.
 type APMSSOFormBasedv2Form struct{ node }
 
 // KindAPMSSOFormBasedv2Form is the kind of [APMSSOFormBasedv2Form], for a load.
@@ -10643,6 +16987,28 @@ func (APMSSOFormBasedv2Form) Kind() string { return KindAPMSSOFormBasedv2Form }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMSSOFormBasedv2Form) Ref() Ref[APMSSOFormBasedv2Form] {
 	return Ref[APMSSOFormBasedv2Form]{o.NativeKey()}
+}
+
+// RequestValue returns request-value. request-value.
+func (o APMSSOFormBasedv2Form) RequestValue() (string, error) { return text(o.node, "request-value") }
+
+// APMSSOKerberosSendAuthorization is a word of the method SendAuthorization of [APMSSOKerberos]. A device of a later version
+// can give another word.
+type APMSSOKerberosSendAuthorization string
+
+// The words that the catalogue has.
+const (
+	APMSSOKerberosSendAuthorizationN401   APMSSOKerberosSendAuthorization = "401"
+	APMSSOKerberosSendAuthorizationAlways APMSSOKerberosSendAuthorization = "always"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSOKerberosSendAuthorization) Known() bool {
+	switch word {
+	case APMSSOKerberosSendAuthorizationN401, APMSSOKerberosSendAuthorizationAlways:
+		return true
+	}
+	return false
 }
 
 // APMSSOKerberos is an object of the kind apm/sso/kerberos.
@@ -10667,43 +17033,118 @@ func (o APMSSOKerberos) AccountName() (string, error) { return text(o.node, "acc
 // AccountPassword returns account-password. account-password.
 func (o APMSSOKerberos) AccountPassword() (string, error) { return text(o.node, "account-password") }
 
-// APMLogConfig returns apm-log-config. apm-log-config.
-func (o APMSSOKerberos) APMLogConfig() (string, error) { return text(o.node, "apm-log-config") }
+// APMLogConfigLink returns the link of [APMSSOKerberos.APMLogConfig] with its state.
+func (o APMSSOKerberos) APMLogConfigLink() Link[APMLogSetting] {
+	return linkOf[APMLogSetting](o.node, "apm-log-config")
+}
 
-// AppService returns app-service. app-service.
-func (o APMSSOKerberos) AppService() (string, error) { return text(o.node, "app-service") }
+// APMLogConfig follows the link apm-log-config. apm-log-config.
+func (o APMSSOKerberos) APMLogConfig() (APMLogSetting, error) { return o.APMLogConfigLink().Get() }
+
+// AppServiceLink returns the link of [APMSSOKerberos.AppService] with its state.
+func (o APMSSOKerberos) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMSSOKerberos) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Kdc returns kdc. kdc.
 func (o APMSSOKerberos) Kdc() (string, error) { return text(o.node, "kdc") }
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
-func (o APMSSOKerberos) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
+func (o APMSSOKerberos) LocationSpecific() (bool, error) { return flag(o.node, "location-specific") }
 
 // Method returns method. method. Default: none.
 func (o APMSSOKerberos) Method() (string, error) { return text(o.node, "method") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMSSOKerberos) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMSSOKerberos.TmPartition] with its state.
+func (o APMSSOKerberos) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMSSOKerberos) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Realm returns realm. realm.
 func (o APMSSOKerberos) Realm() (string, error) { return text(o.node, "realm") }
 
 // SendAuthorization returns send-authorization. send-authorization. Default: always.
-func (o APMSSOKerberos) SendAuthorization() (string, error) {
-	return text(o.node, "send-authorization")
+func (o APMSSOKerberos) SendAuthorization() (APMSSOKerberosSendAuthorization, error) {
+	return word[APMSSOKerberosSendAuthorization](o.node, "send-authorization")
 }
 
 // SpnPattern returns spn-pattern. spn-pattern.
 func (o APMSSOKerberos) SpnPattern() (string, error) { return text(o.node, "spn-pattern") }
 
 // TicketLifetime returns ticket-lifetime. ticket-lifetime. Default: 600.
-func (o APMSSOKerberos) TicketLifetime() (int64, error) { return integer(o.node, "ticket-lifetime") }
+func (o APMSSOKerberos) TicketLifetime() (Number, error) { return number(o.node, "ticket-lifetime") }
 
 // UserRealmSource returns user-realm-source. user-realm-source. Default: session.logon.last.domain.
 func (o APMSSOKerberos) UserRealmSource() (string, error) { return text(o.node, "user-realm-source") }
 
 // UsernameSource returns username-source. username-source. Default: session.sso.token.last.username.
 func (o APMSSOKerberos) UsernameSource() (string, error) { return text(o.node, "username-source") }
+
+// UpnSupport returns upn-support. upn-support. Default: disabled.
+func (o APMSSOKerberos) UpnSupport() (bool, error) { return flag(o.node, "upn-support") }
+
+// APMSSONtlmv1DomainSource is a word of the method DomainSource of [APMSSONtlmv1]. A device of a later version
+// can give another word.
+type APMSSONtlmv1DomainSource string
+
+// The words that the catalogue has.
+const (
+	APMSSONtlmv1DomainSourceSessionLogonLastDomain APMSSONtlmv1DomainSource = "session.logon.last.domain"
+	APMSSONtlmv1DomainSourceNone                   APMSSONtlmv1DomainSource = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSONtlmv1DomainSource) Known() bool {
+	switch word {
+	case APMSSONtlmv1DomainSourceSessionLogonLastDomain, APMSSONtlmv1DomainSourceNone:
+		return true
+	}
+	return false
+}
+
+// APMSSONtlmv1PasswordSource is a word of the method PasswordSource of [APMSSONtlmv1]. A device of a later version
+// can give another word.
+type APMSSONtlmv1PasswordSource string
+
+// The words that the catalogue has.
+const (
+	APMSSONtlmv1PasswordSourceSessionSSOTokenLastPassword APMSSONtlmv1PasswordSource = "session.sso.token.last.password"
+	APMSSONtlmv1PasswordSourceNone                        APMSSONtlmv1PasswordSource = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSONtlmv1PasswordSource) Known() bool {
+	switch word {
+	case APMSSONtlmv1PasswordSourceSessionSSOTokenLastPassword, APMSSONtlmv1PasswordSourceNone:
+		return true
+	}
+	return false
+}
+
+// APMSSONtlmv1UsernameSource is a word of the method UsernameSource of [APMSSONtlmv1]. A device of a later version
+// can give another word.
+type APMSSONtlmv1UsernameSource string
+
+// The words that the catalogue has.
+const (
+	APMSSONtlmv1UsernameSourceSessionSSOTokenLastUsername APMSSONtlmv1UsernameSource = "session.sso.token.last.username"
+	APMSSONtlmv1UsernameSourceNone                        APMSSONtlmv1UsernameSource = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSONtlmv1UsernameSource) Known() bool {
+	switch word {
+	case APMSSONtlmv1UsernameSourceSessionSSOTokenLastUsername, APMSSONtlmv1UsernameSourceNone:
+		return true
+	}
+	return false
+}
 
 // APMSSONtlmv1 is an object of the kind apm/sso/ntlmv1.
 //
@@ -10721,14 +17162,26 @@ func (APMSSONtlmv1) Kind() string { return KindAPMSSONtlmv1 }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMSSONtlmv1) Ref() Ref[APMSSONtlmv1] { return Ref[APMSSONtlmv1]{o.NativeKey()} }
 
-// APMLogConfig returns apm-log-config. apm-log-config.
-func (o APMSSONtlmv1) APMLogConfig() (string, error) { return text(o.node, "apm-log-config") }
+// APMLogConfigLink returns the link of [APMSSONtlmv1.APMLogConfig] with its state.
+func (o APMSSONtlmv1) APMLogConfigLink() Link[APMLogSetting] {
+	return linkOf[APMLogSetting](o.node, "apm-log-config")
+}
 
-// AppService returns app-service. app-service.
-func (o APMSSONtlmv1) AppService() (string, error) { return text(o.node, "app-service") }
+// APMLogConfig follows the link apm-log-config. apm-log-config.
+func (o APMSSONtlmv1) APMLogConfig() (APMLogSetting, error) { return o.APMLogConfigLink().Get() }
+
+// AppServiceLink returns the link of [APMSSONtlmv1.AppService] with its state.
+func (o APMSSONtlmv1) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMSSONtlmv1) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // DomainSource returns domain-source. domain-source. Default: session.logon.last.domain.
-func (o APMSSONtlmv1) DomainSource() (string, error) { return text(o.node, "domain-source") }
+func (o APMSSONtlmv1) DomainSource() (APMSSONtlmv1DomainSource, error) {
+	return word[APMSSONtlmv1DomainSource](o.node, "domain-source")
+}
 
 // ExternalAccessManagement returns external-access-management. external-access-management. Default: none.
 func (o APMSSONtlmv1) ExternalAccessManagement() (string, error) {
@@ -10736,7 +17189,7 @@ func (o APMSSONtlmv1) ExternalAccessManagement() (string, error) {
 }
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
-func (o APMSSONtlmv1) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
+func (o APMSSONtlmv1) LocationSpecific() (bool, error) { return flag(o.node, "location-specific") }
 
 // Method returns method. method. Default: none.
 func (o APMSSONtlmv1) Method() (string, error) { return text(o.node, "method") }
@@ -10744,22 +17197,89 @@ func (o APMSSONtlmv1) Method() (string, error) { return text(o.node, "method") }
 // NtlmDomain returns ntlm-domain. ntlm-domain.
 func (o APMSSONtlmv1) NtlmDomain() (string, error) { return text(o.node, "ntlm-domain") }
 
-// OAMServer returns oam-server. oam-server.
-func (o APMSSONtlmv1) OAMServer() (string, error) { return text(o.node, "oam-server") }
+// OAMServerLink returns the link of [APMSSONtlmv1.OAMServer] with its state.
+func (o APMSSONtlmv1) OAMServerLink() Link[APMAAAOAM] { return linkOf[APMAAAOAM](o.node, "oam-server") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMSSONtlmv1) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// OAMServer follows the link oam-server. oam-server.
+func (o APMSSONtlmv1) OAMServer() (APMAAAOAM, error) { return o.OAMServerLink().Get() }
 
-// PasswordSource returns password-source. password-source. Default: session.sso.token.last.password.
-func (o APMSSONtlmv1) PasswordSource() (string, error) { return text(o.node, "password-source") }
-
-// UsernameConversion returns username-conversion. username-conversion. Default: disabled.
-func (o APMSSONtlmv1) UsernameConversion() (string, error) {
-	return text(o.node, "username-conversion")
+// TmPartitionLink returns the link of [APMSSONtlmv1.TmPartition] with its state.
+func (o APMSSONtlmv1) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMSSONtlmv1) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// PasswordSource returns password-source. password-source. Default: session.sso.token.last.password.
+func (o APMSSONtlmv1) PasswordSource() (APMSSONtlmv1PasswordSource, error) {
+	return word[APMSSONtlmv1PasswordSource](o.node, "password-source")
+}
+
+// UsernameConversion returns username-conversion. username-conversion. Default: disabled.
+func (o APMSSONtlmv1) UsernameConversion() (bool, error) { return flag(o.node, "username-conversion") }
+
 // UsernameSource returns username-source. username-source. Default: session.sso.token.last.username.
-func (o APMSSONtlmv1) UsernameSource() (string, error) { return text(o.node, "username-source") }
+func (o APMSSONtlmv1) UsernameSource() (APMSSONtlmv1UsernameSource, error) {
+	return word[APMSSONtlmv1UsernameSource](o.node, "username-source")
+}
+
+// APMSSONtlmv2DomainSource is a word of the method DomainSource of [APMSSONtlmv2]. A device of a later version
+// can give another word.
+type APMSSONtlmv2DomainSource string
+
+// The words that the catalogue has.
+const (
+	APMSSONtlmv2DomainSourceSessionLogonLastDomain APMSSONtlmv2DomainSource = "session.logon.last.domain"
+	APMSSONtlmv2DomainSourceNone                   APMSSONtlmv2DomainSource = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSONtlmv2DomainSource) Known() bool {
+	switch word {
+	case APMSSONtlmv2DomainSourceSessionLogonLastDomain, APMSSONtlmv2DomainSourceNone:
+		return true
+	}
+	return false
+}
+
+// APMSSONtlmv2PasswordSource is a word of the method PasswordSource of [APMSSONtlmv2]. A device of a later version
+// can give another word.
+type APMSSONtlmv2PasswordSource string
+
+// The words that the catalogue has.
+const (
+	APMSSONtlmv2PasswordSourceSessionSSOTokenLastPassword APMSSONtlmv2PasswordSource = "session.sso.token.last.password"
+	APMSSONtlmv2PasswordSourceNone                        APMSSONtlmv2PasswordSource = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSONtlmv2PasswordSource) Known() bool {
+	switch word {
+	case APMSSONtlmv2PasswordSourceSessionSSOTokenLastPassword, APMSSONtlmv2PasswordSourceNone:
+		return true
+	}
+	return false
+}
+
+// APMSSONtlmv2UsernameSource is a word of the method UsernameSource of [APMSSONtlmv2]. A device of a later version
+// can give another word.
+type APMSSONtlmv2UsernameSource string
+
+// The words that the catalogue has.
+const (
+	APMSSONtlmv2UsernameSourceSessionSSOTokenLastUsername APMSSONtlmv2UsernameSource = "session.sso.token.last.username"
+	APMSSONtlmv2UsernameSourceNone                        APMSSONtlmv2UsernameSource = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSONtlmv2UsernameSource) Known() bool {
+	switch word {
+	case APMSSONtlmv2UsernameSourceSessionSSOTokenLastUsername, APMSSONtlmv2UsernameSourceNone:
+		return true
+	}
+	return false
+}
 
 // APMSSONtlmv2 is an object of the kind apm/sso/ntlmv2.
 //
@@ -10777,14 +17297,26 @@ func (APMSSONtlmv2) Kind() string { return KindAPMSSONtlmv2 }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMSSONtlmv2) Ref() Ref[APMSSONtlmv2] { return Ref[APMSSONtlmv2]{o.NativeKey()} }
 
-// APMLogConfig returns apm-log-config. apm-log-config.
-func (o APMSSONtlmv2) APMLogConfig() (string, error) { return text(o.node, "apm-log-config") }
+// APMLogConfigLink returns the link of [APMSSONtlmv2.APMLogConfig] with its state.
+func (o APMSSONtlmv2) APMLogConfigLink() Link[APMLogSetting] {
+	return linkOf[APMLogSetting](o.node, "apm-log-config")
+}
 
-// AppService returns app-service. app-service.
-func (o APMSSONtlmv2) AppService() (string, error) { return text(o.node, "app-service") }
+// APMLogConfig follows the link apm-log-config. apm-log-config.
+func (o APMSSONtlmv2) APMLogConfig() (APMLogSetting, error) { return o.APMLogConfigLink().Get() }
+
+// AppServiceLink returns the link of [APMSSONtlmv2.AppService] with its state.
+func (o APMSSONtlmv2) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMSSONtlmv2) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // DomainSource returns domain-source. domain-source. Default: session.logon.last.domain.
-func (o APMSSONtlmv2) DomainSource() (string, error) { return text(o.node, "domain-source") }
+func (o APMSSONtlmv2) DomainSource() (APMSSONtlmv2DomainSource, error) {
+	return word[APMSSONtlmv2DomainSource](o.node, "domain-source")
+}
 
 // ExternalAccessManagement returns external-access-management. external-access-management. Default: none.
 func (o APMSSONtlmv2) ExternalAccessManagement() (string, error) {
@@ -10792,7 +17324,7 @@ func (o APMSSONtlmv2) ExternalAccessManagement() (string, error) {
 }
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
-func (o APMSSONtlmv2) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
+func (o APMSSONtlmv2) LocationSpecific() (bool, error) { return flag(o.node, "location-specific") }
 
 // Method returns method. method. Default: none.
 func (o APMSSONtlmv2) Method() (string, error) { return text(o.node, "method") }
@@ -10800,22 +17332,32 @@ func (o APMSSONtlmv2) Method() (string, error) { return text(o.node, "method") }
 // NtlmDomain returns ntlm-domain. ntlm-domain.
 func (o APMSSONtlmv2) NtlmDomain() (string, error) { return text(o.node, "ntlm-domain") }
 
-// OAMServer returns oam-server. oam-server.
-func (o APMSSONtlmv2) OAMServer() (string, error) { return text(o.node, "oam-server") }
+// OAMServerLink returns the link of [APMSSONtlmv2.OAMServer] with its state.
+func (o APMSSONtlmv2) OAMServerLink() Link[APMAAAOAM] { return linkOf[APMAAAOAM](o.node, "oam-server") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMSSONtlmv2) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// OAMServer follows the link oam-server. oam-server.
+func (o APMSSONtlmv2) OAMServer() (APMAAAOAM, error) { return o.OAMServerLink().Get() }
 
-// PasswordSource returns password-source. password-source. Default: session.sso.token.last.password.
-func (o APMSSONtlmv2) PasswordSource() (string, error) { return text(o.node, "password-source") }
-
-// UsernameConversion returns username-conversion. username-conversion. Default: disabled.
-func (o APMSSONtlmv2) UsernameConversion() (string, error) {
-	return text(o.node, "username-conversion")
+// TmPartitionLink returns the link of [APMSSONtlmv2.TmPartition] with its state.
+func (o APMSSONtlmv2) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMSSONtlmv2) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// PasswordSource returns password-source. password-source. Default: session.sso.token.last.password.
+func (o APMSSONtlmv2) PasswordSource() (APMSSONtlmv2PasswordSource, error) {
+	return word[APMSSONtlmv2PasswordSource](o.node, "password-source")
+}
+
+// UsernameConversion returns username-conversion. username-conversion. Default: disabled.
+func (o APMSSONtlmv2) UsernameConversion() (bool, error) { return flag(o.node, "username-conversion") }
+
 // UsernameSource returns username-source. username-source. Default: session.sso.token.last.username.
-func (o APMSSONtlmv2) UsernameSource() (string, error) { return text(o.node, "username-source") }
+func (o APMSSONtlmv2) UsernameSource() (APMSSONtlmv2UsernameSource, error) {
+	return word[APMSSONtlmv2UsernameSource](o.node, "username-source")
+}
 
 // APMSSOOauthBearer is an object of the kind apm/sso/oauth-bearer.
 //
@@ -10833,22 +17375,102 @@ func (APMSSOOauthBearer) Kind() string { return KindAPMSSOOauthBearer }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMSSOOauthBearer) Ref() Ref[APMSSOOauthBearer] { return Ref[APMSSOOauthBearer]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o APMSSOOauthBearer) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMSSOOauthBearer.AppService] with its state.
+func (o APMSSOOauthBearer) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMSSOOauthBearer) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
-func (o APMSSOOauthBearer) LocationSpecific() (string, error) {
-	return text(o.node, "location-specific")
-}
+func (o APMSSOOauthBearer) LocationSpecific() (bool, error) { return flag(o.node, "location-specific") }
 
 // Method returns method. method. Default: none.
 func (o APMSSOOauthBearer) Method() (string, error) { return text(o.node, "method") }
 
-// OauthServer returns oauth-server. oauth-server.
-func (o APMSSOOauthBearer) OauthServer() (string, error) { return text(o.node, "oauth-server") }
+// OauthServerLink returns the link of [APMSSOOauthBearer.OauthServer] with its state.
+func (o APMSSOOauthBearer) OauthServerLink() Link[APMAAAOauthServer] {
+	return linkOf[APMAAAOauthServer](o.node, "oauth-server")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMSSOOauthBearer) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// OauthServer follows the link oauth-server. oauth-server.
+func (o APMSSOOauthBearer) OauthServer() (APMAAAOauthServer, error) { return o.OauthServerLink().Get() }
+
+// TmPartitionLink returns the link of [APMSSOOauthBearer.TmPartition] with its state.
+func (o APMSSOOauthBearer) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMSSOOauthBearer) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// APMLogConfig returns apm-log-config. apm-log-config.
+func (o APMSSOOauthBearer) APMLogConfig() (string, error) { return text(o.node, "apm-log-config") }
+
+// Audience returns audience. audience.
+func (o APMSSOOauthBearer) Audience() ([]string, error) {
+	return list(o.node, "audience", asWord[string])
+}
+
+// EnableTokenCache returns enable-token-cache. enable-token-cache. Default: true.
+func (o APMSSOOauthBearer) EnableTokenCache() (string, error) {
+	return text(o.node, "enable-token-cache")
+}
+
+// IgnoreExpiredCert returns ignore-expired-cert. ignore-expired-cert. Default: false.
+func (o APMSSOOauthBearer) IgnoreExpiredCert() (string, error) {
+	return text(o.node, "ignore-expired-cert")
+}
+
+// Issuer returns issuer. issuer.
+func (o APMSSOOauthBearer) Issuer() (string, error) { return text(o.node, "issuer") }
+
+// JWTAccessTokenLifetime returns jwt-access-token-lifetime. jwt-access-token-lifetime. Default: 5.
+func (o APMSSOOauthBearer) JWTAccessTokenLifetime() (int64, error) {
+	return integer(o.node, "jwt-access-token-lifetime")
+}
+
+// JWTProviderList returns jwt-provider-list. jwt-provider-list.
+func (o APMSSOOauthBearer) JWTProviderList() (string, error) {
+	return text(o.node, "jwt-provider-list")
+}
+
+// JWTType returns jwt-type. jwt-type. Default: jws.
+func (o APMSSOOauthBearer) JWTType() (string, error) { return text(o.node, "jwt-type") }
+
+// Scope returns scope. scope.
+func (o APMSSOOauthBearer) Scope() (string, error) { return text(o.node, "scope") }
+
+// SendTokenAlways returns send-token-always. send-token-always. Default: true.
+func (o APMSSOOauthBearer) SendTokenAlways() (string, error) {
+	return text(o.node, "send-token-always")
+}
+
+// SendTokenOn400 returns send-token-on-400. send-token-on-400. Default: false.
+func (o APMSSOOauthBearer) SendTokenOn400() (string, error) { return text(o.node, "send-token-on-400") }
+
+// SendTokenOn401 returns send-token-on-401. send-token-on-401. Default: false.
+func (o APMSSOOauthBearer) SendTokenOn401() (string, error) { return text(o.node, "send-token-on-401") }
+
+// SendTokenOn403 returns send-token-on-403. send-token-on-403. Default: false.
+func (o APMSSOOauthBearer) SendTokenOn403() (string, error) { return text(o.node, "send-token-on-403") }
+
+// SigningKey returns signing-key. signing-key.
+func (o APMSSOOauthBearer) SigningKey() (string, error) { return text(o.node, "signing-key") }
+
+// Subject returns subject. subject.
+func (o APMSSOOauthBearer) Subject() (string, error) { return text(o.node, "subject") }
+
+// TokenSource returns token-source. token-source. Default: passthrough.
+func (o APMSSOOauthBearer) TokenSource() (string, error) { return text(o.node, "token-source") }
+
+// TokenValidationMode returns token-validation-mode. token-validation-mode. Default: external.
+func (o APMSSOOauthBearer) TokenValidationMode() (string, error) {
+	return text(o.node, "token-validation-mode")
+}
 
 // APMSSOOauthBearerJWTAccessTokenClaim is an object of the kind apm/sso/oauth-bearer/jwt-access-token-claims.
 //
@@ -10870,6 +17492,151 @@ func (o APMSSOOauthBearerJWTAccessTokenClaim) Ref() Ref[APMSSOOauthBearerJWTAcce
 	return Ref[APMSSOOauthBearerJWTAccessTokenClaim]{o.NativeKey()}
 }
 
+// APMSSOSAMLEncryptionTypeSubject is a word of the method EncryptionTypeSubject of [APMSSOSAML]. A device of a later version
+// can give another word.
+type APMSSOSAMLEncryptionTypeSubject string
+
+// The words that the catalogue has.
+const (
+	APMSSOSAMLEncryptionTypeSubjectAes128 APMSSOSAMLEncryptionTypeSubject = "aes128"
+	APMSSOSAMLEncryptionTypeSubjectAes192 APMSSOSAMLEncryptionTypeSubject = "aes192"
+	APMSSOSAMLEncryptionTypeSubjectAes256 APMSSOSAMLEncryptionTypeSubject = "aes256"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSOSAMLEncryptionTypeSubject) Known() bool {
+	switch word {
+	case APMSSOSAMLEncryptionTypeSubjectAes128, APMSSOSAMLEncryptionTypeSubjectAes192, APMSSOSAMLEncryptionTypeSubjectAes256:
+		return true
+	}
+	return false
+}
+
+// APMSSOSAMLExportMetadata is a word of the method ExportMetadata of [APMSSOSAML]. A device of a later version
+// can give another word.
+type APMSSOSAMLExportMetadata string
+
+// The words that the catalogue has.
+const (
+	APMSSOSAMLExportMetadataNoSigning   APMSSOSAMLExportMetadata = "no-signing"
+	APMSSOSAMLExportMetadataWithSigning APMSSOSAMLExportMetadata = "with-signing"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSOSAMLExportMetadata) Known() bool {
+	switch word {
+	case APMSSOSAMLExportMetadataNoSigning, APMSSOSAMLExportMetadataWithSigning:
+		return true
+	}
+	return false
+}
+
+// APMSSOSAMLIdpScheme is a word of the method IdpScheme of [APMSSOSAML]. A device of a later version
+// can give another word.
+type APMSSOSAMLIdpScheme string
+
+// The words that the catalogue has.
+const (
+	APMSSOSAMLIdpSchemeHTTP  APMSSOSAMLIdpScheme = "http"
+	APMSSOSAMLIdpSchemeHTTPS APMSSOSAMLIdpScheme = "https"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSOSAMLIdpScheme) Known() bool {
+	switch word {
+	case APMSSOSAMLIdpSchemeHTTP, APMSSOSAMLIdpSchemeHTTPS:
+		return true
+	}
+	return false
+}
+
+// APMSSOSAMLKeyTransportAlgorithm is a word of the method KeyTransportAlgorithm of [APMSSOSAML]. A device of a later version
+// can give another word.
+type APMSSOSAMLKeyTransportAlgorithm string
+
+// The words that the catalogue has.
+const (
+	APMSSOSAMLKeyTransportAlgorithmRSAOaep APMSSOSAMLKeyTransportAlgorithm = "rsa-oaep"
+	APMSSOSAMLKeyTransportAlgorithmRSAV15  APMSSOSAMLKeyTransportAlgorithm = "rsa-v1.5"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSOSAMLKeyTransportAlgorithm) Known() bool {
+	switch word {
+	case APMSSOSAMLKeyTransportAlgorithmRSAOaep, APMSSOSAMLKeyTransportAlgorithmRSAV15:
+		return true
+	}
+	return false
+}
+
+// APMSSOSAMLLogLevel is a word of the method LogLevel of [APMSSOSAML]. A device of a later version
+// can give another word.
+type APMSSOSAMLLogLevel string
+
+// The words that the catalogue has.
+const (
+	APMSSOSAMLLogLevelAlert  APMSSOSAMLLogLevel = "alert"
+	APMSSOSAMLLogLevelCrit   APMSSOSAMLLogLevel = "crit"
+	APMSSOSAMLLogLevelDebug  APMSSOSAMLLogLevel = "debug"
+	APMSSOSAMLLogLevelEmerg  APMSSOSAMLLogLevel = "emerg"
+	APMSSOSAMLLogLevelErr    APMSSOSAMLLogLevel = "err"
+	APMSSOSAMLLogLevelInfo   APMSSOSAMLLogLevel = "info"
+	APMSSOSAMLLogLevelNotice APMSSOSAMLLogLevel = "notice"
+	APMSSOSAMLLogLevelWarn   APMSSOSAMLLogLevel = "warn"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSOSAMLLogLevel) Known() bool {
+	switch word {
+	case APMSSOSAMLLogLevelAlert, APMSSOSAMLLogLevelCrit, APMSSOSAMLLogLevelDebug, APMSSOSAMLLogLevelEmerg, APMSSOSAMLLogLevelErr, APMSSOSAMLLogLevelInfo, APMSSOSAMLLogLevelNotice, APMSSOSAMLLogLevelWarn:
+		return true
+	}
+	return false
+}
+
+// APMSSOSAMLSAMLProfiles is a word of the method SAMLProfiles of [APMSSOSAML]. A device of a later version
+// can give another word.
+type APMSSOSAMLSAMLProfiles string
+
+// The words that the catalogue has.
+const (
+	APMSSOSAMLSAMLProfilesEcp           APMSSOSAMLSAMLProfiles = "ecp"
+	APMSSOSAMLSAMLProfilesWebBrowserSSO APMSSOSAMLSAMLProfiles = "web-browser-sso"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSOSAMLSAMLProfiles) Known() bool {
+	switch word {
+	case APMSSOSAMLSAMLProfilesEcp, APMSSOSAMLSAMLProfilesWebBrowserSSO:
+		return true
+	}
+	return false
+}
+
+// APMSSOSAMLSubjectType is a word of the method SubjectType of [APMSSOSAML]. A device of a later version
+// can give another word.
+type APMSSOSAMLSubjectType string
+
+// The words that the catalogue has.
+const (
+	APMSSOSAMLSubjectTypeEmailAddress APMSSOSAMLSubjectType = "email-address"
+	APMSSOSAMLSubjectTypeKerberos     APMSSOSAMLSubjectType = "kerberos"
+	APMSSOSAMLSubjectTypeTransient    APMSSOSAMLSubjectType = "transient"
+	APMSSOSAMLSubjectTypeEntity       APMSSOSAMLSubjectType = "entity"
+	APMSSOSAMLSubjectTypePersistent   APMSSOSAMLSubjectType = "persistent"
+	APMSSOSAMLSubjectTypeUnspecified  APMSSOSAMLSubjectType = "unspecified"
+	APMSSOSAMLSubjectTypeX509Subject  APMSSOSAMLSubjectType = "x509-subject"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSOSAMLSubjectType) Known() bool {
+	switch word {
+	case APMSSOSAMLSubjectTypeEmailAddress, APMSSOSAMLSubjectTypeKerberos, APMSSOSAMLSubjectTypeTransient, APMSSOSAMLSubjectTypeEntity, APMSSOSAMLSubjectTypePersistent, APMSSOSAMLSubjectTypeUnspecified, APMSSOSAMLSubjectTypeX509Subject:
+		return true
+	}
+	return false
+}
+
 // APMSSOSAML is an object of the kind apm/sso/saml.
 //
 // apm/sso/saml.
@@ -10886,26 +17653,46 @@ func (APMSSOSAML) Kind() string { return KindAPMSSOSAML }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMSSOSAML) Ref() Ref[APMSSOSAML] { return Ref[APMSSOSAML]{o.NativeKey()} }
 
-// APMLogConfig returns apm-log-config. apm-log-config.
-func (o APMSSOSAML) APMLogConfig() (string, error) { return text(o.node, "apm-log-config") }
+// APMLogConfigLink returns the link of [APMSSOSAML.APMLogConfig] with its state.
+func (o APMSSOSAML) APMLogConfigLink() Link[APMLogSetting] {
+	return linkOf[APMLogSetting](o.node, "apm-log-config")
+}
 
-// AppService returns app-service. app-service.
-func (o APMSSOSAML) AppService() (string, error) { return text(o.node, "app-service") }
+// APMLogConfig follows the link apm-log-config. apm-log-config.
+func (o APMSSOSAML) APMLogConfig() (APMLogSetting, error) { return o.APMLogConfigLink().Get() }
 
-// ArtifactResolutionServiceName returns artifact-resolution-service-name. artifact-resolution-service-name.
-func (o APMSSOSAML) ArtifactResolutionServiceName() (string, error) {
-	return text(o.node, "artifact-resolution-service-name")
+// AppServiceLink returns the link of [APMSSOSAML.AppService] with its state.
+func (o APMSSOSAML) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMSSOSAML) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// ArtifactResolutionServiceNameLink returns the link of [APMSSOSAML.ArtifactResolutionServiceName] with its state.
+func (o APMSSOSAML) ArtifactResolutionServiceNameLink() Link[APMSAMLArtifactResolutionService] {
+	return linkOf[APMSAMLArtifactResolutionService](o.node, "artifact-resolution-service-name")
+}
+
+// ArtifactResolutionServiceName follows the link artifact-resolution-service-name. artifact-resolution-service-name.
+func (o APMSSOSAML) ArtifactResolutionServiceName() (APMSAMLArtifactResolutionService, error) {
+	return o.ArtifactResolutionServiceNameLink().Get()
 }
 
 // AssertionValidity returns assertion-validity. assertion-validity. Default: 600.
 func (o APMSSOSAML) AssertionValidity() (int64, error) { return integer(o.node, "assertion-validity") }
 
 // Attributes returns attributes. attributes.
-func (o APMSSOSAML) Attributes() (string, error) { return text(o.node, "attributes") }
+func (o APMSSOSAML) Attributes() ([]string, error) { return list(o.node, "attributes", asWord[string]) }
 
-// AuthContextClassList returns auth-context-class-list. auth-context-class-list.
-func (o APMSSOSAML) AuthContextClassList() (string, error) {
-	return text(o.node, "auth-context-class-list")
+// AuthContextClassListLink returns the link of [APMSSOSAML.AuthContextClassList] with its state.
+func (o APMSSOSAML) AuthContextClassListLink() Link[APMSAMLAuthContextClassList] {
+	return linkOf[APMSAMLAuthContextClassList](o.node, "auth-context-class-list")
+}
+
+// AuthContextClassList follows the link auth-context-class-list. auth-context-class-list.
+func (o APMSSOSAML) AuthContextClassList() (APMSAMLAuthContextClassList, error) {
+	return o.AuthContextClassListLink().Get()
 }
 
 // AuthContextMethod returns auth-context-method. auth-context-method. Default: urn:oasis:names:tc:SAML:2.0:ac:classes:PasswordProtectedTransport.
@@ -10915,62 +17702,97 @@ func (o APMSSOSAML) AuthContextMethod() (string, error) { return text(o.node, "a
 func (o APMSSOSAML) Description() (string, error) { return text(o.node, "description") }
 
 // EncryptSubject returns encrypt-subject. encrypt-subject. Default: false.
-func (o APMSSOSAML) EncryptSubject() (string, error) { return text(o.node, "encrypt-subject") }
+func (o APMSSOSAML) EncryptSubject() (bool, error) { return flag(o.node, "encrypt-subject") }
 
 // EncryptionTypeSubject returns encryption-type-subject. encryption-type-subject. Default: aes128.
-func (o APMSSOSAML) EncryptionTypeSubject() (string, error) {
-	return text(o.node, "encryption-type-subject")
+func (o APMSSOSAML) EncryptionTypeSubject() (APMSSOSAMLEncryptionTypeSubject, error) {
+	return word[APMSSOSAMLEncryptionTypeSubject](o.node, "encryption-type-subject")
 }
 
 // EntityID returns entity-id. entity-id.
 func (o APMSSOSAML) EntityID() (string, error) { return text(o.node, "entity-id") }
 
 // ExportMetadata returns export-metadata. export-metadata.
-func (o APMSSOSAML) ExportMetadata() (string, error) { return text(o.node, "export-metadata") }
+func (o APMSSOSAML) ExportMetadata() (APMSSOSAMLExportMetadata, error) {
+	return word[APMSSOSAMLExportMetadata](o.node, "export-metadata")
+}
 
-// IdpCertificate returns idp-certificate. idp-certificate.
-func (o APMSSOSAML) IdpCertificate() (string, error) { return text(o.node, "idp-certificate") }
+// IdpCertificateLink returns the link of [APMSSOSAML.IdpCertificate] with its state.
+func (o APMSSOSAML) IdpCertificateLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "idp-certificate")
+}
+
+// IdpCertificate follows the link idp-certificate. idp-certificate.
+func (o APMSSOSAML) IdpCertificate() (SysFileSSLCert, error) { return o.IdpCertificateLink().Get() }
 
 // IdpHost returns idp-host. idp-host.
 func (o APMSSOSAML) IdpHost() (string, error) { return text(o.node, "idp-host") }
 
 // IdpScheme returns idp-scheme. idp-scheme. Default: https.
-func (o APMSSOSAML) IdpScheme() (string, error) { return text(o.node, "idp-scheme") }
+func (o APMSSOSAML) IdpScheme() (APMSSOSAMLIdpScheme, error) {
+	return word[APMSSOSAMLIdpScheme](o.node, "idp-scheme")
+}
 
-// IdpSignkey returns idp-signkey. idp-signkey.
-func (o APMSSOSAML) IdpSignkey() (string, error) { return text(o.node, "idp-signkey") }
+// IdpSignkeyLink returns the link of [APMSSOSAML.IdpSignkey] with its state.
+func (o APMSSOSAML) IdpSignkeyLink() Link[SysFileSSLKey] {
+	return linkOf[SysFileSSLKey](o.node, "idp-signkey")
+}
+
+// IdpSignkey follows the link idp-signkey. idp-signkey.
+func (o APMSSOSAML) IdpSignkey() (SysFileSSLKey, error) { return o.IdpSignkeyLink().Get() }
 
 // KeyTransportAlgorithm returns key-transport-algorithm. key-transport-algorithm. Default: rsa-oaep.
-func (o APMSSOSAML) KeyTransportAlgorithm() (string, error) {
-	return text(o.node, "key-transport-algorithm")
+func (o APMSSOSAML) KeyTransportAlgorithm() (APMSSOSAMLKeyTransportAlgorithm, error) {
+	return word[APMSSOSAMLKeyTransportAlgorithm](o.node, "key-transport-algorithm")
 }
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
-func (o APMSSOSAML) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
+func (o APMSSOSAML) LocationSpecific() (bool, error) { return flag(o.node, "location-specific") }
 
 // LogLevel returns log-level. log-level. Default: notice.
-func (o APMSSOSAML) LogLevel() (string, error) { return text(o.node, "log-level") }
+func (o APMSSOSAML) LogLevel() (APMSSOSAMLLogLevel, error) {
+	return word[APMSSOSAMLLogLevel](o.node, "log-level")
+}
 
-// MetadataCert returns metadata-cert. metadata-cert.
-func (o APMSSOSAML) MetadataCert() (string, error) { return text(o.node, "metadata-cert") }
+// MetadataCertLink returns the link of [APMSSOSAML.MetadataCert] with its state.
+func (o APMSSOSAML) MetadataCertLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "metadata-cert")
+}
+
+// MetadataCert follows the link metadata-cert. metadata-cert.
+func (o APMSSOSAML) MetadataCert() (SysFileSSLCert, error) { return o.MetadataCertLink().Get() }
 
 // MetadataFile returns metadata-file. metadata-file.
 func (o APMSSOSAML) MetadataFile() (string, error) { return text(o.node, "metadata-file") }
 
-// MetadataSignkey returns metadata-signkey. metadata-signkey.
-func (o APMSSOSAML) MetadataSignkey() (string, error) { return text(o.node, "metadata-signkey") }
+// MetadataSignkeyLink returns the link of [APMSSOSAML.MetadataSignkey] with its state.
+func (o APMSSOSAML) MetadataSignkeyLink() Link[SysFileSSLKey] {
+	return linkOf[SysFileSSLKey](o.node, "metadata-signkey")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMSSOSAML) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// MetadataSignkey follows the link metadata-signkey. metadata-signkey.
+func (o APMSSOSAML) MetadataSignkey() (SysFileSSLKey, error) { return o.MetadataSignkeyLink().Get() }
+
+// TmPartitionLink returns the link of [APMSSOSAML.TmPartition] with its state.
+func (o APMSSOSAML) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMSSOSAML) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // SAMLProfiles returns saml-profiles. saml-profiles. Default: web-browser-sso.
-func (o APMSSOSAML) SAMLProfiles() (string, error) { return text(o.node, "saml-profiles") }
+func (o APMSSOSAML) SAMLProfiles() ([]APMSSOSAMLSAMLProfiles, error) {
+	return list(o.node, "saml-profiles", asWord[APMSSOSAMLSAMLProfiles])
+}
 
 // SSOServiceBinding returns sso-service-binding. sso-service-binding. Default: http-post.
 func (o APMSSOSAML) SSOServiceBinding() (string, error) { return text(o.node, "sso-service-binding") }
 
 // SubjectType returns subject-type. subject-type. Default: email-address.
-func (o APMSSOSAML) SubjectType() (string, error) { return text(o.node, "subject-type") }
+func (o APMSSOSAML) SubjectType() (APMSSOSAMLSubjectType, error) {
+	return word[APMSSOSAMLSubjectType](o.node, "subject-type")
+}
 
 // SubjectValue returns subject-value. subject-value.
 func (o APMSSOSAML) SubjectValue() (string, error) { return text(o.node, "subject-value") }
@@ -10979,6 +17801,19 @@ func (o APMSSOSAML) SubjectValue() (string, error) { return text(o.node, "subjec
 func (o APMSSOSAML) SpConnectors() Links[APMSSOSAMLSpConnector] {
 	return linksOf[APMSSOSAMLSpConnector](o.node, "sp-connectors", "")
 }
+
+// IdpCertificateSessionVar returns idp-certificate-session-var. idp-certificate-session-var.
+func (o APMSSOSAML) IdpCertificateSessionVar() (string, error) {
+	return text(o.node, "idp-certificate-session-var")
+}
+
+// IdpSignkeySessionVar returns idp-signkey-session-var. idp-signkey-session-var.
+func (o APMSSOSAML) IdpSignkeySessionVar() (string, error) {
+	return text(o.node, "idp-signkey-session-var")
+}
+
+// NameQualifier returns name-qualifier. name-qualifier.
+func (o APMSSOSAML) NameQualifier() (string, error) { return text(o.node, "name-qualifier") }
 
 // APMSSOSAMLResource is an object of the kind apm/sso/saml-resource.
 //
@@ -10998,38 +17833,58 @@ func (o APMSSOSAMLResource) Ref() Ref[APMSSOSAMLResource] {
 	return Ref[APMSSOSAMLResource]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMSSOSAMLResource) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMSSOSAMLResource.AppService] with its state.
+func (o APMSSOSAMLResource) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// CustomizationGroup returns customization-group. customization-group.
-func (o APMSSOSAMLResource) CustomizationGroup() (string, error) {
-	return text(o.node, "customization-group")
+// AppService follows the link app-service. app-service.
+func (o APMSSOSAMLResource) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// CustomizationGroupLink returns the link of [APMSSOSAMLResource.CustomizationGroup] with its state.
+func (o APMSSOSAMLResource) CustomizationGroupLink() Link[APMPolicyCustomizationGroup] {
+	return linkOf[APMPolicyCustomizationGroup](o.node, "customization-group")
+}
+
+// CustomizationGroup follows the link customization-group. customization-group.
+func (o APMSSOSAMLResource) CustomizationGroup() (APMPolicyCustomizationGroup, error) {
+	return o.CustomizationGroupLink().Get()
 }
 
 // Description returns description. description.
 func (o APMSSOSAMLResource) Description() (string, error) { return text(o.node, "description") }
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
-func (o APMSSOSAMLResource) LocationSpecific() (string, error) {
-	return text(o.node, "location-specific")
+func (o APMSSOSAMLResource) LocationSpecific() (bool, error) {
+	return flag(o.node, "location-specific")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMSSOSAMLResource) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMSSOSAMLResource.TmPartition] with its state.
+func (o APMSSOSAMLResource) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMSSOSAMLResource) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // PublishOnWebtop returns publish-on-webtop. publish-on-webtop. Default: true.
-func (o APMSSOSAMLResource) PublishOnWebtop() (string, error) {
-	return text(o.node, "publish-on-webtop")
+func (o APMSSOSAMLResource) PublishOnWebtop() (bool, error) { return flag(o.node, "publish-on-webtop") }
+
+// SSOConfigSAMLLink returns the link of [APMSSOSAMLResource.SSOConfigSAML] with its state.
+func (o APMSSOSAMLResource) SSOConfigSAMLLink() Link[APMSSOSAML] {
+	return linkOf[APMSSOSAML](o.node, "sso-config-saml")
 }
 
-// SSOConfigSAML returns sso-config-saml. sso-config-saml.
-func (o APMSSOSAMLResource) SSOConfigSAML() (string, error) { return text(o.node, "sso-config-saml") }
+// SSOConfigSAML follows the link sso-config-saml. sso-config-saml.
+func (o APMSSOSAMLResource) SSOConfigSAML() (APMSSOSAML, error) { return o.SSOConfigSAMLLink().Get() }
 
 // APMSSOSAMLSpAutomation is an object of the kind apm/sso/saml-sp-automation.
 //
 // apm/sso/saml-sp-automation.
 //
-// Kind apm/sso/saml-sp-automation. Access: refer.
+// Kind apm/sso/saml-sp-automation. Access: read.
 type APMSSOSAMLSpAutomation struct{ node }
 
 // KindAPMSSOSAMLSpAutomation is the kind of [APMSSOSAMLSpAutomation], for a load.
@@ -11043,11 +17898,67 @@ func (o APMSSOSAMLSpAutomation) Ref() Ref[APMSSOSAMLSpAutomation] {
 	return Ref[APMSSOSAMLSpAutomation]{o.NativeKey()}
 }
 
+// AppServiceLink returns the link of [APMSSOSAMLSpAutomation.AppService] with its state.
+func (o APMSSOSAMLSpAutomation) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMSSOSAMLSpAutomation) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o APMSSOSAMLSpAutomation) Description() (string, error) { return text(o.node, "description") }
+
+// DNSResolverNameLink returns the link of [APMSSOSAMLSpAutomation.DNSResolverName] with its state.
+func (o APMSSOSAMLSpAutomation) DNSResolverNameLink() Link[NetDNSResolver] {
+	return linkOf[NetDNSResolver](o.node, "dns-resolver-name")
+}
+
+// DNSResolverName follows the link dns-resolver-name. dns-resolver-name.
+func (o APMSSOSAMLSpAutomation) DNSResolverName() (NetDNSResolver, error) {
+	return o.DNSResolverNameLink().Get()
+}
+
+// Frequency returns frequency. frequency. Default: 60.
+func (o APMSSOSAMLSpAutomation) Frequency() (int64, error) { return integer(o.node, "frequency") }
+
+// MetadataURLs returns the parts metadata-urls. metadata-urls.
+func (o APMSSOSAMLSpAutomation) MetadataURLs() (Parts[APMSSOSAMLSpAutomationMetadataURL], error) {
+	return partsOf[APMSSOSAMLSpAutomationMetadataURL](o.node, "metadata-urls")
+}
+
+// ServersslProfileNameLink returns the link of [APMSSOSAMLSpAutomation.ServersslProfileName] with its state.
+func (o APMSSOSAMLSpAutomation) ServersslProfileNameLink() Link[LTMProfileServerSSL] {
+	return linkOf[LTMProfileServerSSL](o.node, "serverssl-profile-name")
+}
+
+// ServersslProfileName follows the link serverssl-profile-name. serverssl-profile-name.
+func (o APMSSOSAMLSpAutomation) ServersslProfileName() (LTMProfileServerSSL, error) {
+	return o.ServersslProfileNameLink().Get()
+}
+
+// SpObjNameTag returns sp-obj-name-tag. sp-obj-name-tag.
+func (o APMSSOSAMLSpAutomation) SpObjNameTag() (string, error) {
+	return text(o.node, "sp-obj-name-tag")
+}
+
+// SSOConfigSAMLLink returns the link of [APMSSOSAMLSpAutomation.SSOConfigSAML] with its state.
+func (o APMSSOSAMLSpAutomation) SSOConfigSAMLLink() Link[APMSSOSAML] {
+	return linkOf[APMSSOSAML](o.node, "sso-config-saml")
+}
+
+// SSOConfigSAML follows the link sso-config-saml. sso-config-saml.
+func (o APMSSOSAMLSpAutomation) SSOConfigSAML() (APMSSOSAML, error) {
+	return o.SSOConfigSAMLLink().Get()
+}
+
 // APMSSOSAMLSpAutomationMetadataURL is an object of the kind apm/sso/saml-sp-automation/metadata-urls.
 //
 // apm/sso/saml-sp-automation/metadata-urls.
 //
-// Kind apm/sso/saml-sp-automation/metadata-urls. Access: refer.
+// Kind apm/sso/saml-sp-automation/metadata-urls. Access: read.
 type APMSSOSAMLSpAutomationMetadataURL struct{ node }
 
 // KindAPMSSOSAMLSpAutomationMetadataURL is the kind of [APMSSOSAMLSpAutomationMetadataURL], for a load.
@@ -11059,6 +17970,72 @@ func (APMSSOSAMLSpAutomationMetadataURL) Kind() string { return KindAPMSSOSAMLSp
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMSSOSAMLSpAutomationMetadataURL) Ref() Ref[APMSSOSAMLSpAutomationMetadataURL] {
 	return Ref[APMSSOSAMLSpAutomationMetadataURL]{o.NativeKey()}
+}
+
+// URLValue returns url-value. url-value.
+func (o APMSSOSAMLSpAutomationMetadataURL) URLValue() (string, error) {
+	return text(o.node, "url-value")
+}
+
+// APMSSOSAMLSpConnectorEncryptionType is a word of the method EncryptionType of [APMSSOSAMLSpConnector]. A device of a later version
+// can give another word.
+type APMSSOSAMLSpConnectorEncryptionType string
+
+// The words that the catalogue has.
+const (
+	APMSSOSAMLSpConnectorEncryptionTypeAes128 APMSSOSAMLSpConnectorEncryptionType = "aes128"
+	APMSSOSAMLSpConnectorEncryptionTypeAes192 APMSSOSAMLSpConnectorEncryptionType = "aes192"
+	APMSSOSAMLSpConnectorEncryptionTypeAes256 APMSSOSAMLSpConnectorEncryptionType = "aes256"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSOSAMLSpConnectorEncryptionType) Known() bool {
+	switch word {
+	case APMSSOSAMLSpConnectorEncryptionTypeAes128, APMSSOSAMLSpConnectorEncryptionTypeAes192, APMSSOSAMLSpConnectorEncryptionTypeAes256:
+		return true
+	}
+	return false
+}
+
+// APMSSOSAMLSpConnectorSignatureType is a word of the method SignatureType of [APMSSOSAMLSpConnector]. A device of a later version
+// can give another word.
+type APMSSOSAMLSpConnectorSignatureType string
+
+// The words that the catalogue has.
+const (
+	APMSSOSAMLSpConnectorSignatureTypeRSASha1   APMSSOSAMLSpConnectorSignatureType = "rsa-sha1"
+	APMSSOSAMLSpConnectorSignatureTypeRSASha256 APMSSOSAMLSpConnectorSignatureType = "rsa-sha256"
+	APMSSOSAMLSpConnectorSignatureTypeRSASha384 APMSSOSAMLSpConnectorSignatureType = "rsa-sha384"
+	APMSSOSAMLSpConnectorSignatureTypeRSASha512 APMSSOSAMLSpConnectorSignatureType = "rsa-sha512"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSOSAMLSpConnectorSignatureType) Known() bool {
+	switch word {
+	case APMSSOSAMLSpConnectorSignatureTypeRSASha1, APMSSOSAMLSpConnectorSignatureTypeRSASha256, APMSSOSAMLSpConnectorSignatureTypeRSASha384, APMSSOSAMLSpConnectorSignatureTypeRSASha512:
+		return true
+	}
+	return false
+}
+
+// APMSSOSAMLSpConnectorSpLocation is a word of the method SpLocation of [APMSSOSAMLSpConnector]. A device of a later version
+// can give another word.
+type APMSSOSAMLSpConnectorSpLocation string
+
+// The words that the catalogue has.
+const (
+	APMSSOSAMLSpConnectorSpLocationExternal            APMSSOSAMLSpConnectorSpLocation = "external"
+	APMSSOSAMLSpConnectorSpLocationInternal            APMSSOSAMLSpConnectorSpLocation = "internal"
+	APMSSOSAMLSpConnectorSpLocationInternalMultiDomain APMSSOSAMLSpConnectorSpLocation = "internal-multi-domain"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSOSAMLSpConnectorSpLocation) Known() bool {
+	switch word {
+	case APMSSOSAMLSpConnectorSpLocationExternal, APMSSOSAMLSpConnectorSpLocationInternal, APMSSOSAMLSpConnectorSpLocationInternalMultiDomain:
+		return true
+	}
+	return false
 }
 
 // APMSSOSAMLSpConnector is an object of the kind apm/sso/saml-sp-connector.
@@ -11079,8 +18056,15 @@ func (o APMSSOSAMLSpConnector) Ref() Ref[APMSSOSAMLSpConnector] {
 	return Ref[APMSSOSAMLSpConnector]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o APMSSOSAMLSpConnector) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMSSOSAMLSpConnector.AppService] with its state.
+func (o APMSSOSAMLSpConnector) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMSSOSAMLSpConnector) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // ArtifactResolutionServiceAddr returns artifact-resolution-service-addr. artifact-resolution-service-addr.
 func (o APMSSOSAMLSpConnector) ArtifactResolutionServiceAddr() (string, error) {
@@ -11131,8 +18115,8 @@ func (o APMSSOSAMLSpConnector) EncryptArtifactResolutionRq() (string, error) {
 }
 
 // EncryptionType returns encryption-type. encryption-type. Default: aes128.
-func (o APMSSOSAMLSpConnector) EncryptionType() (string, error) {
-	return text(o.node, "encryption-type")
+func (o APMSSOSAMLSpConnector) EncryptionType() (APMSSOSAMLSpConnectorEncryptionType, error) {
+	return word[APMSSOSAMLSpConnectorEncryptionType](o.node, "encryption-type")
 }
 
 // EntityID returns entity-id. entity-id.
@@ -11144,20 +18128,32 @@ func (o APMSSOSAMLSpConnector) ImportMetadata() (string, error) {
 }
 
 // IsAuthnRequestSigned returns is-authn-request-signed. is-authn-request-signed. Default: false.
-func (o APMSSOSAMLSpConnector) IsAuthnRequestSigned() (string, error) {
-	return text(o.node, "is-authn-request-signed")
+func (o APMSSOSAMLSpConnector) IsAuthnRequestSigned() (bool, error) {
+	return flag(o.node, "is-authn-request-signed")
 }
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
-func (o APMSSOSAMLSpConnector) LocationSpecific() (string, error) {
-	return text(o.node, "location-specific")
+func (o APMSSOSAMLSpConnector) LocationSpecific() (bool, error) {
+	return flag(o.node, "location-specific")
 }
 
-// MetadataCert returns metadata-cert. metadata-cert.
-func (o APMSSOSAMLSpConnector) MetadataCert() (string, error) { return text(o.node, "metadata-cert") }
+// MetadataCertLink returns the link of [APMSSOSAMLSpConnector.MetadataCert] with its state.
+func (o APMSSOSAMLSpConnector) MetadataCertLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "metadata-cert")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMSSOSAMLSpConnector) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// MetadataCert follows the link metadata-cert. metadata-cert.
+func (o APMSSOSAMLSpConnector) MetadataCert() (SysFileSSLCert, error) {
+	return o.MetadataCertLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMSSOSAMLSpConnector.TmPartition] with its state.
+func (o APMSSOSAMLSpConnector) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMSSOSAMLSpConnector) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // RelayState returns relay-state. relay-state.
 func (o APMSSOSAMLSpConnector) RelayState() (string, error) { return text(o.node, "relay-state") }
@@ -11173,7 +18169,9 @@ func (o APMSSOSAMLSpConnector) SignArtifactResolutionRq() (string, error) {
 }
 
 // SignatureType returns signature-type. signature-type. Default: rsa-sha1.
-func (o APMSSOSAMLSpConnector) SignatureType() (string, error) { return text(o.node, "signature-type") }
+func (o APMSSOSAMLSpConnector) SignatureType() (APMSSOSAMLSpConnectorSignatureType, error) {
+	return word[APMSSOSAMLSpConnectorSignatureType](o.node, "signature-type")
+}
 
 // SingleLogoutBinding returns single-logout-binding. single-logout-binding. Default: http-post.
 func (o APMSSOSAMLSpConnector) SingleLogoutBinding() (string, error) {
@@ -11190,8 +18188,15 @@ func (o APMSSOSAMLSpConnector) SingleLogoutURI() (string, error) {
 	return text(o.node, "single-logout-uri")
 }
 
-// SpCertificate returns sp-certificate. sp-certificate.
-func (o APMSSOSAMLSpConnector) SpCertificate() (string, error) { return text(o.node, "sp-certificate") }
+// SpCertificateLink returns the link of [APMSSOSAMLSpConnector.SpCertificate] with its state.
+func (o APMSSOSAMLSpConnector) SpCertificateLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "sp-certificate")
+}
+
+// SpCertificate follows the link sp-certificate. sp-certificate.
+func (o APMSSOSAMLSpConnector) SpCertificate() (SysFileSSLCert, error) {
+	return o.SpCertificateLink().Get()
+}
 
 // SpEncryptionCertificate returns sp-encryption-certificate. sp-encryption-certificate.
 func (o APMSSOSAMLSpConnector) SpEncryptionCertificate() (string, error) {
@@ -11199,18 +18204,28 @@ func (o APMSSOSAMLSpConnector) SpEncryptionCertificate() (string, error) {
 }
 
 // WantAssertionEncrypted returns want-assertion-encrypted. want-assertion-encrypted. Default: false.
-func (o APMSSOSAMLSpConnector) WantAssertionEncrypted() (string, error) {
-	return text(o.node, "want-assertion-encrypted")
+func (o APMSSOSAMLSpConnector) WantAssertionEncrypted() (bool, error) {
+	return flag(o.node, "want-assertion-encrypted")
 }
 
 // WantAssertionSigned returns want-assertion-signed. want-assertion-signed. Default: true.
-func (o APMSSOSAMLSpConnector) WantAssertionSigned() (string, error) {
-	return text(o.node, "want-assertion-signed")
+func (o APMSSOSAMLSpConnector) WantAssertionSigned() (bool, error) {
+	return flag(o.node, "want-assertion-signed")
 }
 
 // WantResponseSigned returns want-response-signed. want-response-signed. Default: false.
-func (o APMSSOSAMLSpConnector) WantResponseSigned() (string, error) {
-	return text(o.node, "want-response-signed")
+func (o APMSSOSAMLSpConnector) WantResponseSigned() (bool, error) {
+	return flag(o.node, "want-response-signed")
+}
+
+// AutomationObject returns automation-object. automation-object.
+func (o APMSSOSAMLSpConnector) AutomationObject() (string, error) {
+	return text(o.node, "automation-object")
+}
+
+// MultiDomainLocation returns multi-domain-location. multi-domain-location.
+func (o APMSSOSAMLSpConnector) MultiDomainLocation() (string, error) {
+	return text(o.node, "multi-domain-location")
 }
 
 // SingleLogoutURIPath returns single-logout-uri-path. single-logout-uri-path.
@@ -11218,8 +18233,15 @@ func (o APMSSOSAMLSpConnector) SingleLogoutURIPath() (string, error) {
 	return text(o.node, "single-logout-uri-path")
 }
 
-// SpLocation returns sp-location. sp-location.
-func (o APMSSOSAMLSpConnector) SpLocation() (string, error) { return text(o.node, "sp-location") }
+// SpLocation returns sp-location. sp-location. Default: external.
+func (o APMSSOSAMLSpConnector) SpLocation() (APMSSOSAMLSpConnectorSpLocation, error) {
+	return word[APMSSOSAMLSpConnectorSpLocation](o.node, "sp-location")
+}
+
+// SpNameQualifier returns sp-name-qualifier. sp-name-qualifier.
+func (o APMSSOSAMLSpConnector) SpNameQualifier() (string, error) {
+	return text(o.node, "sp-name-qualifier")
+}
 
 // APMSwgContentType is an object of the kind apm/swg-content-type.
 //
@@ -11237,11 +18259,23 @@ func (APMSwgContentType) Kind() string { return KindAPMSwgContentType }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMSwgContentType) Ref() Ref[APMSwgContentType] { return Ref[APMSwgContentType]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o APMSwgContentType) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMSwgContentType.AppService] with its state.
+func (o APMSwgContentType) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMSwgContentType) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// AppService follows the link app-service. app-service.
+func (o APMSwgContentType) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// TmPartitionLink returns the link of [APMSwgContentType.TmPartition] with its state.
+func (o APMSwgContentType) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMSwgContentType) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // APMSwgScheme is an object of the kind apm/swg-scheme.
 //
@@ -11259,8 +18293,13 @@ func (APMSwgScheme) Kind() string { return KindAPMSwgScheme }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMSwgScheme) Ref() Ref[APMSwgScheme] { return Ref[APMSwgScheme]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o APMSwgScheme) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMSwgScheme.AppService] with its state.
+func (o APMSwgScheme) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMSwgScheme) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // ContentScanning returns content-scanning. content-scanning. Default: recommended.
 func (o APMSwgScheme) ContentScanning() (string, error) { return text(o.node, "content-scanning") }
@@ -11283,8 +18322,13 @@ func (o APMSwgScheme) ExcludedContentTypes() (string, error) {
 	return text(o.node, "excluded-content-types")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMSwgScheme) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMSwgScheme.TmPartition] with its state.
+func (o APMSwgScheme) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMSwgScheme) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // SafeSearch returns safe-search. safe-search. Default: enable.
 func (o APMSwgScheme) SafeSearch() (string, error) { return text(o.node, "safe-search") }
@@ -11311,17 +18355,26 @@ func (APMURLFilter) Kind() string { return KindAPMURLFilter }
 func (o APMURLFilter) Ref() Ref[APMURLFilter] { return Ref[APMURLFilter]{o.NativeKey()} }
 
 // AllowedCategories returns allowed-categories. allowed-categories.
-func (o APMURLFilter) AllowedCategories() (string, error) { return text(o.node, "allowed-categories") }
+func (o APMURLFilter) AllowedCategories() ([]string, error) {
+	return list(o.node, "allowed-categories", asWord[string])
+}
 
-// AppService returns app-service. app-service.
-func (o APMURLFilter) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [APMURLFilter.AppService] with its state.
+func (o APMURLFilter) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMURLFilter) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // BlockedCategories returns blocked-categories. blocked-categories.
-func (o APMURLFilter) BlockedCategories() (string, error) { return text(o.node, "blocked-categories") }
+func (o APMURLFilter) BlockedCategories() ([]string, error) {
+	return list(o.node, "blocked-categories", asWord[string])
+}
 
 // ConfirmedCategories returns confirmed-categories. confirmed-categories.
-func (o APMURLFilter) ConfirmedCategories() (string, error) {
-	return text(o.node, "confirmed-categories")
+func (o APMURLFilter) ConfirmedCategories() ([]string, error) {
+	return list(o.node, "confirmed-categories", asWord[string])
 }
 
 // Description returns description. description.
@@ -11336,8 +18389,13 @@ func (o APMURLFilter) IntBlockedCats() (int64, error) { return integer(o.node, "
 // IntConfirmedCats returns int-confirmed-cats. int-confirmed-cats.
 func (o APMURLFilter) IntConfirmedCats() (int64, error) { return integer(o.node, "int-confirmed-cats") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o APMURLFilter) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [APMURLFilter.TmPartition] with its state.
+func (o APMURLFilter) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o APMURLFilter) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // URLFilterType returns url-filter-type. url-filter-type. Default: url-filter-swg.
 func (o APMURLFilter) URLFilterType() (string, error) { return text(o.node, "url-filter-type") }

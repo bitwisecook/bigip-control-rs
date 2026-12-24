@@ -89,7 +89,8 @@ public final class FirewallPolicyRuleEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public FirewallPolicyRuleEdit setAppService(String value) {
+    public FirewallPolicyRuleEdit setAppService(
+            Named<io.github.bitwisecook.bigip.model.sys.ApplicationService> value) {
         change("app-service", value);
         return this;
     }
@@ -152,7 +153,8 @@ public final class FirewallPolicyRuleEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public FirewallPolicyRuleEdit setIrule(String value) {
+    public FirewallPolicyRuleEdit setIrule(
+            Named<io.github.bitwisecook.bigip.model.ltm.Rule> value) {
         change("irule", value);
         return this;
     }
@@ -194,8 +196,8 @@ public final class FirewallPolicyRuleEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public FirewallPolicyRuleEdit setLog(String value) {
-        change("log", value);
+    public FirewallPolicyRuleEdit setLog(boolean value) {
+        change("log", value ? "yes" : "no");
         return this;
     }
 
@@ -257,7 +259,7 @@ public final class FirewallPolicyRuleEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public FirewallPolicyRuleEdit setRuleList(String value) {
+    public FirewallPolicyRuleEdit setRuleList(Named<FirewallRuleList> value) {
         change("rule-list", value);
         return this;
     }
@@ -278,7 +280,7 @@ public final class FirewallPolicyRuleEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public FirewallPolicyRuleEdit setSchedule(String value) {
+    public FirewallPolicyRuleEdit setSchedule(Named<FirewallSchedule> value) {
         change("schedule", value);
         return this;
     }
@@ -299,7 +301,8 @@ public final class FirewallPolicyRuleEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public FirewallPolicyRuleEdit setServicePolicy(String value) {
+    public FirewallPolicyRuleEdit setServicePolicy(
+            Named<io.github.bitwisecook.bigip.model.net.ServicePolicy> value) {
         change("service-policy", value);
         return this;
     }
@@ -320,7 +323,7 @@ public final class FirewallPolicyRuleEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public FirewallPolicyRuleEdit setStatus(String value) {
+    public FirewallPolicyRuleEdit setStatus(FirewallPolicyRule.Status value) {
         change("status", value);
         return this;
     }
@@ -341,7 +344,8 @@ public final class FirewallPolicyRuleEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public FirewallPolicyRuleEdit setVirtualServer(String value) {
+    public FirewallPolicyRuleEdit setVirtualServer(
+            Named<io.github.bitwisecook.bigip.model.ltm.Virtual> value) {
         change("virtual-server", value);
         return this;
     }

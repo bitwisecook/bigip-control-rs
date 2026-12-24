@@ -49,7 +49,9 @@ module BigIP
     class KindObject
       KIND: String
       ACCESS: String
+      WORDS: Hash[Symbol, Hash[Symbol, String]]
 
+      def self.words: (String | Symbol field) -> Hash[Symbol, String]
       def self.ref: (?String name) -> Key
 
       def initialize: (View view, Observation observation) -> void
@@ -61,6 +63,7 @@ module BigIP
       def parent: () -> KindObject?
       def used_by: () -> Users
       def field_state: (String | Symbol field) -> Field
+      def word: (String | Symbol field) -> untyped
       def ==: (untyped other) -> bool
       def eql?: (untyped other) -> bool
       def hash: () -> Integer

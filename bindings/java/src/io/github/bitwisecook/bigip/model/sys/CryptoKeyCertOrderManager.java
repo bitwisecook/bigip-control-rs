@@ -10,11 +10,14 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.Optional;
 
 /**
  * sys/crypto/key/cert-order-manager.
  *
- * <p>Kind <code>sys/crypto/key/cert-order-manager</code>. Access: refer.
+ * <p>Kind <code>sys/crypto/key/cert-order-manager</code>. Access: read.
  */
 public final class CryptoKeyCertOrderManager extends TypedObject
         implements Named<CryptoKeyCertOrderManager> {
@@ -22,7 +25,7 @@ public final class CryptoKeyCertOrderManager extends TypedObject
     public static final String KIND = "sys/crypto/key/cert-order-manager";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +36,111 @@ public final class CryptoKeyCertOrderManager extends TypedObject
      */
     public CryptoKeyCertOrderManager(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * check-status.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> checkStatus() {
+        return readFlag("check-status");
+    }
+
+    /**
+     * order-id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> orderId() {
+        return readText("order-id");
+    }
+
+    /**
+     * order-type.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<OrderType> orderType() {
+        return readWord("order-type", OrderType.values());
+    }
+
+    /**
+     * revoke-reason.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RevokeReason> revokeReason() {
+        return readWord("revoke-reason", RevokeReason.values());
+    }
+
+    /** The words of <code>order-type</code>. */
+    public enum OrderType implements Word {
+        /** <code>cancel</code>. */
+        CANCEL("cancel"),
+        /** <code>new</code>. */
+        NEW("new"),
+        /** <code>renew</code>. */
+        RENEW("renew"),
+        /** <code>revoke</code>. */
+        REVOKE("revoke"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        OrderType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>revoke-reason</code>. */
+    public enum RevokeReason implements Word {
+        /** <code>AACompromise</code>. */
+        AACOMPROMISE("AACompromise"),
+        /** <code>affiliationChanged</code>. */
+        AFFILIATIONCHANGED("affiliationChanged"),
+        /** <code>cessationOfOperation</code>. */
+        CESSATIONOFOPERATION("cessationOfOperation"),
+        /** <code>removeFromCRL</code>. */
+        REMOVEFROMCRL("removeFromCRL"),
+        /** <code>unspecified</code>. */
+        UNSPECIFIED("unspecified"),
+        /** <code>CACompromise</code>. */
+        CACOMPROMISE("CACompromise"),
+        /** <code>certificateHold</code>. */
+        CERTIFICATEHOLD("certificateHold"),
+        /** <code>keyCompromise</code>. */
+        KEYCOMPROMISE("keyCompromise"),
+        /** <code>privilegeWithdrawn</code>. */
+        PRIVILEGEWITHDRAWN("privilegeWithdrawn"),
+        /** <code>superseded</code>. */
+        SUPERSEDED("superseded"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        RevokeReason(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

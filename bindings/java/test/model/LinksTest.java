@@ -179,6 +179,10 @@ public class LinksTest {
         assert Network.parse("10.1.2.3%5/8").contains(Address.parse("10.200.0.1").address());
         assert !Network.parse("10.0.0.0/9").contains(Address.parse("10.200.0.1").address());
         assert !Network.parse("10.0.0.0/8").contains(Address.parse("::1").address());
+        for (var text : List.of("10.0.0.1", "10.0.0.1/32", "10.1.2.3%5/8", "::1%2", "any", "any6%2", "::/0")) {
+            assert Network.parse(text).toString().equals(text) : text;
+        }
+        assert !Network.parse("10.0.0.1").equals(Network.parse("10.0.0.1/32"));
         assert Network.parse("any").prefix() == 0 && Network.parse("::1").prefix() == 128;
         expect(IllegalArgumentException.class, () -> Network.parse("10.0.0.0/33"));
     }

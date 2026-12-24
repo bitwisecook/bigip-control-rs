@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -67,7 +68,43 @@ public final class CryptoFipsExternalHsm extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> vendor() {
-        return readText("vendor");
+    public Optional<Vendor> vendor() {
+        return readWord("vendor", Vendor.values());
+    }
+
+    /**
+     * pkcs11-lib-path.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> pkcs11LibPath() {
+        return readText("pkcs11-lib-path");
+    }
+
+    /** The words of <code>vendor</code>. */
+    public enum Vendor implements Word {
+        /** <code>thales</code>. */
+        THALES("thales"),
+        /** <code>safenet</code>. */
+        SAFENET("safenet"),
+        /** <code>auto</code>. */
+        AUTO("auto"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Vendor(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

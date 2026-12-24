@@ -8,9 +8,12 @@ package io.github.bitwisecook.bigip.model.gtm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -44,7 +47,7 @@ public final class GlobalSettingsMetricsExclusions extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> addresses() {
-        return readText("addresses");
+    public Optional<List<ValueOrText<Address>>> addresses() {
+        return readList("addresses", text -> ValueOrText.parse(text, Address::parse));
     }
 }

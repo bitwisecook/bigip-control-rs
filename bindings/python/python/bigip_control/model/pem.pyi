@@ -9,7 +9,11 @@ from typing import Literal
 
 from bigip_control import Key
 from bigip_control.model import addresses
+from bigip_control.model import auth as _auth
 from bigip_control.model import gtm as _gtm
+from bigip_control.model import ltm as _ltm
+from bigip_control.model import net as _net
+from bigip_control.model import sys as _sys
 from bigip_control.model._kinds import (
     Certificate,
     Edit,
@@ -28,6 +32,29 @@ class Pem(Object):
     Kind ``pem``. Access: refer.
     """
 
+class ForwardingEndpointSourcePort(Word):
+    """The words of ``ForwardingEndpoint.source_port``."""
+
+    CHANGE = "change"
+    PRESERVE = "preserve"
+    PRESERVE_STRICT = "preserve-strict"
+
+class ForwardingEndpointLinks(ObjectLinks):
+    """The state of each link of a ``pem/forwarding-endpoint``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def pool(self) -> Link[_ltm.Pool]:
+        """pool."""
+    @property
+    def snat_pool(self) -> Link[_ltm.Snatpool]:
+        """snat-pool."""
+
 class ForwardingEndpoint(Object):
     """pem/forwarding-endpoint.
 
@@ -35,7 +62,10 @@ class ForwardingEndpoint(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ForwardingEndpointLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -44,22 +74,22 @@ class ForwardingEndpoint(Object):
     def endpoint_type(self) -> str | None:
         """endpoint-type. Default: ``transparent``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def pool(self) -> str | None:
+    def pool(self) -> _ltm.Pool | None:
         """pool."""
     @property
-    def snat_pool(self) -> str | None:
+    def snat_pool(self) -> _ltm.Snatpool | None:
         """snat-pool."""
     @property
-    def source_port(self) -> str | None:
+    def source_port(self) -> ForwardingEndpointSourcePort | None:
         """source-port. Default: ``preserve``."""
     @property
-    def translate_address(self) -> str | None:
+    def translate_address(self) -> bool | None:
         """translate-address. Default: ``disabled``."""
     @property
-    def translate_service(self) -> str | None:
+    def translate_service(self) -> bool | None:
         """translate-service. Default: ``disabled``."""
 
 class GlobalSettingsAnalytics(Object):
@@ -69,29 +99,47 @@ class GlobalSettingsAnalytics(Object):
     """
 
     @property
-    def mode(self) -> str | None:
+    def mode(self) -> bool | None:
         """mode. Default: ``disabled``."""
     @property
-    def subscriber_aware(self) -> str | None:
+    def subscriber_aware(self) -> bool | None:
         """subscriber-aware. Default: ``disabled``."""
 
 class GlobalSettingsGx(Object):
     """pem/global-settings/gx.
 
-    Kind ``pem/global-settings/gx``. Access: refer.
+    Kind ``pem/global-settings/gx``. Access: read.
     """
+
+    @property
+    def gx_immediate_reporting(self) -> bool | None:
+        """gx-immediate-reporting."""
+    @property
+    def gx_usage_record_merge(self) -> bool | None:
+        """gx-usage-record-merge."""
 
 class GlobalSettingsHslFlow(Object):
     """pem/global-settings/hsl-flow.
 
-    Kind ``pem/global-settings/hsl-flow``. Access: refer.
+    Kind ``pem/global-settings/hsl-flow``. Access: read.
     """
+
+    @property
+    def report_on_interim(self) -> bool | None:
+        """report-on-interim."""
+    @property
+    def report_on_start(self) -> bool | None:
+        """report-on-start."""
 
 class GlobalSettingsHslReport(Object):
     """pem/global-settings/hsl-report.
 
-    Kind ``pem/global-settings/hsl-report``. Access: refer.
+    Kind ``pem/global-settings/hsl-report``. Access: read.
     """
+
+    @property
+    def format_version(self) -> str | None:
+        """format-version."""
 
 class GlobalSettingsInsertContent(Object):
     """pem/global-settings/insert-content.
@@ -106,8 +154,15 @@ class GlobalSettingsInsertContent(Object):
 class GlobalSettingsPolicy(Object):
     """pem/global-settings/policy.
 
-    Kind ``pem/global-settings/policy``. Access: refer.
+    Kind ``pem/global-settings/policy``. Access: read.
     """
+
+    @property
+    def mandatory_action_list(self) -> str | None:
+        """mandatory-action-list."""
+    @property
+    def single_rule_match_mode(self) -> bool | None:
+        """single-rule-match-mode."""
 
 class GlobalSettingsQuotaMgmt(Object):
     """pem/global-settings/quota-mgmt.
@@ -132,15 +187,21 @@ class GlobalSettingsSessionMgmtAttributes(Object):
     """
 
     @property
-    def clear_on_nas_reboot(self) -> str | None:
+    def clear_on_nas_reboot(self) -> bool | None:
         """clear-on-nas-reboot. Default: ``disabled``."""
     @property
-    def flow_term_on_sess_delete(self) -> str | None:
+    def flow_term_on_sess_delete(self) -> bool | None:
         """flow-term-on-sess-delete."""
+    @property
+    def mode(self) -> bool | None:
+        """mode."""
 
 class GlobalSettingsSubscriberActivityLogLinks(ObjectLinks):
     """The state of each link of a ``pem/global-settings/subscriber-activity-log``."""
 
+    @property
+    def publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """publisher."""
     @property
     def static_subscriber_ids(self) -> tuple[Link[Subscriber], ...]:
         """static-subscriber-ids."""
@@ -158,11 +219,31 @@ class GlobalSettingsSubscriberActivityLog(Object):
     def tm_name(self) -> str | None:
         """tm-name."""
     @property
-    def publisher(self) -> str | None:
+    def publisher(self) -> _sys.LogConfigPublisher | None:
         """publisher."""
     @property
     def static_subscriber_ids(self) -> Links[Subscriber]:
         """static-subscriber-ids."""
+
+class InterceptionEndpointPersistence(Word):
+    """The words of ``InterceptionEndpoint.persistence``."""
+
+    DESTINATION_IP = "destination-ip"
+    DISABLED = "disabled"
+    SOURCE_IP = "source-ip"
+
+class InterceptionEndpointLinks(ObjectLinks):
+    """The state of each link of a ``pem/interception-endpoint``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def pool(self) -> Link[_ltm.Pool]:
+        """pool."""
 
 class InterceptionEndpoint(Object):
     """pem/interception-endpoint.
@@ -171,17 +252,27 @@ class InterceptionEndpoint(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> InterceptionEndpointLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def persistence(self) -> str | None:
+    def persistence(self) -> InterceptionEndpointPersistence | None:
         """persistence. Default: ``disabled``."""
     @property
-    def pool(self) -> str | None:
+    def pool(self) -> _ltm.Pool | None:
         """pool."""
+
+class IruleLinks(ObjectLinks):
+    """The state of each link of a ``pem/irule``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class Irule(Object):
     """pem/irule.
@@ -190,7 +281,10 @@ class Irule(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> IruleLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def check(self) -> str | None:
@@ -206,6 +300,18 @@ class ListenerLinks(ObjectLinks):
     """The state of each link of a ``pem/listener``."""
 
     @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def profile_spm(self) -> Link[ProfileSpm]:
+        """profile-spm."""
+    @property
+    def profile_subscriber_mgmt(self) -> Link[ProfileSubscriberMgmt]:
+        """profile-subscriber-mgmt."""
+    @property
     def virtual_servers(self) -> tuple[Link[_gtm.Listener], ...]:
         """virtual-servers."""
 
@@ -219,23 +325,33 @@ class Listener(Object):
     def links(self) -> ListenerLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def profile_spm(self) -> str | None:
+    def profile_spm(self) -> ProfileSpm | None:
         """profile-spm."""
     @property
-    def profile_subscriber_mgmt(self) -> str | None:
+    def profile_subscriber_mgmt(self) -> ProfileSubscriberMgmt | None:
         """profile-subscriber-mgmt."""
     @property
     def virtual_servers(self) -> Links[_gtm.Listener]:
         """virtual-servers."""
+
+class PolicyLinks(ObjectLinks):
+    """The state of each link of a ``pem/policy``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class Policy(Object):
     """pem/policy.
@@ -244,23 +360,33 @@ class Policy(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def status(self) -> str | None:
+    def status(self) -> bool | None:
         """status. Default: ``enabled``."""
     @property
-    def transactional(self) -> str | None:
+    def transactional(self) -> bool | None:
         """transactional. Default: ``disabled``."""
     @property
     def rules(self) -> str | None:
         """rules."""
+
+class PolicyRuleLinks(ObjectLinks):
+    """The state of each link of a ``pem/policy/rules``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class PolicyRule(Object):
     """pem/policy/rules.
@@ -269,16 +395,19 @@ class PolicyRule(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyRuleLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def dscp_marking_downlink(self) -> str | None:
+    def dscp_marking_downlink(self) -> int | None:
         """dscp-marking-downlink. Default: ``64``."""
     @property
-    def dscp_marking_uplink(self) -> str | None:
+    def dscp_marking_uplink(self) -> int | None:
         """dscp-marking-uplink. Default: ``64``."""
     @property
-    def gate_status(self) -> str | None:
+    def gate_status(self) -> bool | None:
         """gate-status. Default: ``enabled``."""
     @property
     def intercept(self) -> str | None:
@@ -287,10 +416,10 @@ class PolicyRule(Object):
     def irule(self) -> str | None:
         """irule."""
     @property
-    def l2_marking_downlink(self) -> str | None:
+    def l2_marking_downlink(self) -> int | None:
         """l2-marking-downlink. Default: ``8``."""
     @property
-    def l2_marking_uplink(self) -> str | None:
+    def l2_marking_uplink(self) -> int | None:
         """l2-marking-uplink. Default: ``8``."""
     @property
     def precedence(self) -> int | None:
@@ -308,7 +437,7 @@ class PolicyRule(Object):
     def tcl_filter(self) -> str | None:
         """tcl-filter."""
     @property
-    def tcp_analytics_enable(self) -> str | None:
+    def tcp_analytics_enable(self) -> bool | None:
         """tcp-analytics-enable. Default: ``disabled``."""
     @property
     def tcp_optimization_downlink(self) -> str | None:
@@ -320,6 +449,35 @@ class PolicyRule(Object):
     def flow_info_filters(self) -> str | None:
         """flow-info-filters."""
 
+class PolicyRuleFlowInfoFilterL2Endpoint(Word):
+    """The words of ``PolicyRuleFlowInfoFilter.l2_endpoint``."""
+
+    DISABLED = "disabled"
+    VLAN = "vlan"
+
+class PolicyRuleFlowInfoFilterOperation(Word):
+    """The words of ``PolicyRuleFlowInfoFilter.operation``."""
+
+    MATCH = "match"
+    NOMATCH = "nomatch"
+
+class PolicyRuleFlowInfoFilterProto(Word):
+    """The words of ``PolicyRuleFlowInfoFilter.proto``."""
+
+    TCP = "tcp"
+    UDP = "udp"
+    ANY = "any"
+
+class PolicyRuleFlowInfoFilterLinks(ObjectLinks):
+    """The state of each link of a ``pem/policy/rules/flow-info-filters``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def from_vlan(self) -> Link[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup]:
+        """from-vlan."""
+
 class PolicyRuleFlowInfoFilter(Object):
     """pem/policy/rules/flow-info-filters.
 
@@ -327,38 +485,64 @@ class PolicyRuleFlowInfoFilter(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyRuleFlowInfoFilterLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def dscp_code(self) -> str | None:
+    def dscp_code(self) -> int | None:
         """dscp-code. Default: ``64``."""
     @property
-    def dst_ip_addr(self) -> str | None:
+    def dst_ip_addr(self) -> addresses.Network | None:
         """dst-ip-addr."""
     @property
     def dst_port(self) -> int | None:
         """dst-port. Default: ``0``."""
     @property
-    def from_vlan(self) -> str | None:
+    def from_vlan(self) -> _net.TunnelsTunnel | _net.Vlan | _net.VlanGroup | None:
         """from-vlan."""
     @property
     def ip_addr_type(self) -> str | None:
         """ip-addr-type. Default: ``any``."""
     @property
-    def l2_endpoint(self) -> str | None:
+    def l2_endpoint(self) -> PolicyRuleFlowInfoFilterL2Endpoint | None:
         """l2-endpoint. Default: ``disabled``."""
     @property
-    def operation(self) -> str | None:
+    def operation(self) -> PolicyRuleFlowInfoFilterOperation | None:
         """operation. Default: ``match``."""
     @property
-    def proto(self) -> str | None:
+    def proto(self) -> PolicyRuleFlowInfoFilterProto | None:
         """proto. Default: ``any``."""
     @property
-    def src_ip_addr(self) -> str | None:
+    def src_ip_addr(self) -> addresses.Network | None:
         """src-ip-addr."""
     @property
     def src_port(self) -> int | None:
         """src-port. Default: ``0``."""
+    @property
+    def ecn_detection(self) -> bool | None:
+        """ecn-detection."""
+
+class ProfileDiameterEndpointSupportedApps(Word):
+    """The words of ``ProfileDiameterEndpoint.supported_apps``."""
+
+    GX = "Gx"
+    GY = "Gy"
+    SD = "Sd"
+
+class ProfileDiameterEndpointLinks(ObjectLinks):
+    """The state of each link of a ``pem/profile/diameter-endpoint``."""
+
+    @property
+    def defaults_from(self) -> Link[ProfileDiameterEndpoint]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def pem_protocol_profile_gx(self) -> Link[ProtocolProfileGx]:
+        """pem-protocol-profile-gx."""
 
 class ProfileDiameterEndpoint(Object):
     """pem/profile/diameter-endpoint.
@@ -367,7 +551,10 @@ class ProfileDiameterEndpoint(Object):
     """
 
     @property
-    def defaults_from(self) -> str | None:
+    def links(self) -> ProfileDiameterEndpointLinks:
+        """Each link of the object with its state."""
+    @property
+    def defaults_from(self) -> ProfileDiameterEndpoint | None:
         """defaults-from."""
     @property
     def destination_host(self) -> str | None:
@@ -388,10 +575,10 @@ class ProfileDiameterEndpoint(Object):
     def origin_realm(self) -> str | None:
         """origin-realm."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def pem_protocol_profile_gx(self) -> str | None:
+    def pem_protocol_profile_gx(self) -> ProtocolProfileGx | None:
         """pem-protocol-profile-gx."""
     @property
     def pem_protocol_profile_gy(self) -> str | None:
@@ -400,8 +587,30 @@ class ProfileDiameterEndpoint(Object):
     def product_name(self) -> str | None:
         """product-name."""
     @property
-    def supported_apps(self) -> str | None:
+    def supported_apps(self) -> ProfileDiameterEndpointSupportedApps | None:
         """supported-apps."""
+    @property
+    def gx_session_id_prefix(self) -> str | None:
+        """gx-session-id-prefix."""
+    @property
+    def gy_session_id_prefix(self) -> str | None:
+        """gy-session-id-prefix."""
+    @property
+    def sd_session_id_prefix(self) -> str | None:
+        """sd-session-id-prefix."""
+
+class ProfileRadiusAaaLinks(ObjectLinks):
+    """The state of each link of a ``pem/profile/radius-aaa``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileRadiusAaa]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileRadiusAaa(Object):
     """pem/profile/radius-aaa.
@@ -410,16 +619,19 @@ class ProfileRadiusAaa(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileRadiusAaaLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileRadiusAaa | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def password(self) -> str | None:
@@ -437,6 +649,18 @@ class ProfileRadiusAaa(Object):
 class ProfileSpmLinks(ObjectLinks):
     """The state of each link of a ``pem/profile/spm``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileSpm]:
+        """defaults-from."""
+    @property
+    def fast_vs_name(self) -> Link[_ltm.Virtual]:
+        """fast-vs-name."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
     @property
     def global_policies_high_precedence(self) -> tuple[Link[Policy], ...]:
         """global-policies-high-precedence."""
@@ -457,10 +681,10 @@ class ProfileSpm(Object):
     def links(self) -> ProfileSpmLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileSpm | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -469,10 +693,10 @@ class ProfileSpm(Object):
     def fast_pem(self) -> str | None:
         """fast-pem. Default: ``enabled``."""
     @property
-    def fast_vs_name(self) -> str | None:
+    def fast_vs_name(self) -> _ltm.Virtual | None:
         """fast-vs-name."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def global_policies_high_precedence(self) -> Links[Policy]:
@@ -484,6 +708,19 @@ class ProfileSpm(Object):
     def unknown_subscriber_policies(self) -> Links[Policy]:
         """unknown-subscriber-policies."""
 
+class ProfileSubscriberMgmtLinks(ObjectLinks):
+    """The state of each link of a ``pem/profile/subscriber-mgmt``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileSubscriberMgmt]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class ProfileSubscriberMgmt(Object):
     """pem/profile/subscriber-mgmt.
 
@@ -491,23 +728,52 @@ class ProfileSubscriberMgmt(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileSubscriberMgmtLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileSubscriberMgmt | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def drop_unknown_traffic_from_server_side(self) -> str | None:
+    def drop_unknown_traffic_from_server_side(self) -> bool | None:
         """drop-unknown-traffic-from-server-side."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def sess_creation_from_server_side(self) -> str | None:
+    def sess_creation_from_server_side(self) -> bool | None:
         """sess-creation-from-server-side. Default: ``enabled``."""
+
+class ProtocolDiameterAvpDataType(Word):
+    """The words of ``ProtocolDiameterAvp.data_type``."""
+
+    ENUMERATED = "enumerated"
+    FLOAT32 = "float32"
+    FLOAT64 = "float64"
+    GROUPED = "grouped"
+    INTEGER32 = "integer32"
+    INTEGER64 = "integer64"
+    OCTETSTRING = "octetstring"
+    RAT_TYPE = "rat-type"
+    TIME = "time"
+    UNSIGNED32 = "unsigned32"
+    UNSIGNED64 = "unsigned64"
+    UTF8STRING = "utf8string"
+
+class ProtocolDiameterAvpLinks(ObjectLinks):
+    """The state of each link of a ``pem/protocol/diameter-avp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProtocolDiameterAvp(Object):
     """pem/protocol/diameter-avp.
@@ -516,13 +782,16 @@ class ProtocolDiameterAvp(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProtocolDiameterAvpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def avp_code(self) -> int | None:
         """avp-code. Default: ``1``."""
     @property
-    def data_type(self) -> str | None:
+    def data_type(self) -> ProtocolDiameterAvpDataType | None:
         """data-type. Default: ``octetstring``."""
     @property
     def description(self) -> str | None:
@@ -534,7 +803,7 @@ class ProtocolDiameterAvp(Object):
     def parent_avp(self) -> str | None:
         """parent-avp."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def vendor_id(self) -> int | None:
@@ -546,6 +815,16 @@ class ProtocolProfileDiameter(Object):
     Kind ``pem/protocol/profile/diameter``. Access: refer.
     """
 
+class ProtocolProfileGxLinks(ObjectLinks):
+    """The state of each link of a ``pem/protocol/profile/gx``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class ProtocolProfileGx(Object):
     """pem/protocol/profile/gx.
 
@@ -553,13 +832,34 @@ class ProtocolProfileGx(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProtocolProfileGxLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class ProtocolProfileRadiusSubscriberIdType(Word):
+    """The words of ``ProtocolProfileRadius.subscriber_id_type``."""
+
+    E164 = "e164"
+    IMSI = "imsi"
+    NAI = "nai"
+    PRIVATE = "private"
+
+class ProtocolProfileRadiusLinks(ObjectLinks):
+    """The state of each link of a ``pem/protocol/profile/radius``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class ProtocolProfileRadius(Object):
@@ -569,17 +869,43 @@ class ProtocolProfileRadius(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProtocolProfileRadiusLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def subscriber_id_type(self) -> str | None:
+    def subscriber_id_type(self) -> ProtocolProfileRadiusSubscriberIdType | None:
         """subscriber-id-type. Default: ``e164``."""
+
+class ProtocolRadiusAvpDataType(Word):
+    """The words of ``ProtocolRadiusAvp.data_type``."""
+
+    N3GPP_RAT_TYPE = "3gpp-rat-type"
+    N3GPP_USER_LOCATION_INFO = "3gpp-user-location-info"
+    INTEGER = "integer"
+    IPADDR = "ipaddr"
+    IPV6ADDR = "ipv6addr"
+    IPV6PREFIX = "ipv6prefix"
+    OCTET = "octet"
+    STRING = "string"
+    TIME = "time"
+
+class ProtocolRadiusAvpLinks(ObjectLinks):
+    """The state of each link of a ``pem/protocol/radius-avp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProtocolRadiusAvp(Object):
     """pem/protocol/radius-avp.
@@ -588,10 +914,13 @@ class ProtocolRadiusAvp(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProtocolRadiusAvpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def data_type(self) -> str | None:
+    def data_type(self) -> ProtocolRadiusAvpDataType | None:
         """data-type. Default: ``string``."""
     @property
     def description(self) -> str | None:
@@ -603,7 +932,7 @@ class ProtocolRadiusAvp(Object):
     def min_length(self) -> int | None:
         """min-length. Default: ``1``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def type(self) -> int | None:
@@ -615,6 +944,23 @@ class ProtocolRadiusAvp(Object):
     def vendor_type(self) -> int | None:
         """vendor-type."""
 
+class QuotaMgmtRatingGroupDefaultBreachAction(Word):
+    """The words of ``QuotaMgmtRatingGroup.default_breach_action``."""
+
+    TERMINATE = "terminate"
+    ALLOW = "allow"
+    REDIRECT = "redirect"
+
+class QuotaMgmtRatingGroupLinks(ObjectLinks):
+    """The state of each link of a ``pem/quota-mgmt/rating-group``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class QuotaMgmtRatingGroup(Object):
     """pem/quota-mgmt/rating-group.
 
@@ -622,7 +968,10 @@ class QuotaMgmtRatingGroup(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> QuotaMgmtRatingGroupLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def default_forwarding_endpoint(self) -> str | None:
@@ -643,14 +992,27 @@ class QuotaMgmtRatingGroup(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def rating_group_id(self) -> int | None:
         """rating-group-id."""
     @property
-    def request_on_install(self) -> str | None:
+    def request_on_install(self) -> bool | None:
         """request-on-install. Default: ``no``."""
+    @property
+    def default_breach_action(self) -> QuotaMgmtRatingGroupDefaultBreachAction | None:
+        """default-breach-action."""
+
+class ReportingFormatScriptLinks(ObjectLinks):
+    """The state of each link of a ``pem/reporting/format-script``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ReportingFormatScript(Object):
     """pem/reporting/format-script.
@@ -659,7 +1021,10 @@ class ReportingFormatScript(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ReportingFormatScriptLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def definition(self) -> str | None:
@@ -668,7 +1033,17 @@ class ReportingFormatScript(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class ServiceChainEndpointLinks(ObjectLinks):
+    """The state of each link of a ``pem/service-chain-endpoint``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class ServiceChainEndpoint(Object):
@@ -678,10 +1053,13 @@ class ServiceChainEndpoint(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ServiceChainEndpointLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
 
 class Sessiondb(Object):
@@ -858,9 +1236,27 @@ class StatsTethering(Object):
     Kind ``pem/stats/tethering``. Access: refer.
     """
 
+class SubscriberSubscriberIdType(Word):
+    """The words of ``Subscriber.subscriber_id_type``."""
+
+    DHCP = "dhcp"
+    DHCP_CUSTOM = "dhcp-custom"
+    E164 = "e164"
+    IMSI = "imsi"
+    MAC_ADDRESS = "mac-address"
+    MAC_DHCP = "mac-dhcp"
+    NAI = "nai"
+    PRIVATE = "private"
+
 class SubscriberLinks(ObjectLinks):
     """The state of each link of a ``pem/subscriber``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
     @property
     def policies(self) -> tuple[Link[Policy], ...]:
         """policies."""
@@ -875,20 +1271,42 @@ class Subscriber(Object):
     def links(self) -> SubscriberLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def ip_address_list(self) -> str | None:
+    def ip_address_list(self) -> tuple[addresses.Address | str, ...] | None:
         """ip-address-list."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def subscriber_id_type(self) -> str | None:
+    def subscriber_id_type(self) -> SubscriberSubscriberIdType | None:
         """subscriber-id-type. Default: ``imsi``."""
     @property
     def policies(self) -> Links[Policy]:
         """policies."""
+
+class SubscriberAttributeWellKnownAttrId(Word):
+    """The words of ``SubscriberAttribute.well_known_attr_id``."""
+
+    CALLED_STATION_ID = "called-station-id"
+    CALLING_STATION_ID = "calling-station-id"
+    IMEISV = "imeisv"
+    IMSI = "imsi"
+    IPADDR = "ipaddr"
+    NOT_DEFINED = "not-defined"
+    SUBS_ID = "subs-id"
+    USER_LOCATION_INFO = "user-location-info"
+
+class SubscriberAttributeLinks(ObjectLinks):
+    """The state of each link of a ``pem/subscriber-attribute``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class SubscriberAttribute(Object):
     """pem/subscriber-attribute.
@@ -897,23 +1315,29 @@ class SubscriberAttribute(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> SubscriberAttributeLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def export(self) -> str | None:
+    def export(self) -> bool | None:
         """export. Default: ``enabled``."""
     @property
     def tm_import(self) -> str | None:
         """tm-import. Default: ``enabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def well_known_attr_id(self) -> str | None:
+    def well_known_attr_id(self) -> SubscriberAttributeWellKnownAttrId | None:
         """well-known-attr-id. Default: ``not-defined``."""
+    @property
+    def import_(self) -> bool | None:
+        """import."""
 
 class Subscribers(Object):
     """pem/subscribers.
@@ -923,6 +1347,8 @@ class Subscribers(Object):
 
 __all__ = [
     "ForwardingEndpoint",
+    "ForwardingEndpointLinks",
+    "ForwardingEndpointSourcePort",
     "GlobalSettingsAnalytics",
     "GlobalSettingsGx",
     "GlobalSettingsHslFlow",
@@ -934,26 +1360,50 @@ __all__ = [
     "GlobalSettingsSubscriberActivityLog",
     "GlobalSettingsSubscriberActivityLogLinks",
     "InterceptionEndpoint",
+    "InterceptionEndpointLinks",
+    "InterceptionEndpointPersistence",
     "Irule",
+    "IruleLinks",
     "Listener",
     "ListenerLinks",
     "Pem",
     "Policy",
+    "PolicyLinks",
     "PolicyRule",
     "PolicyRuleFlowInfoFilter",
+    "PolicyRuleFlowInfoFilterL2Endpoint",
+    "PolicyRuleFlowInfoFilterLinks",
+    "PolicyRuleFlowInfoFilterOperation",
+    "PolicyRuleFlowInfoFilterProto",
+    "PolicyRuleLinks",
     "ProfileDiameterEndpoint",
+    "ProfileDiameterEndpointLinks",
+    "ProfileDiameterEndpointSupportedApps",
     "ProfileRadiusAaa",
+    "ProfileRadiusAaaLinks",
     "ProfileSpm",
     "ProfileSpmLinks",
     "ProfileSubscriberMgmt",
+    "ProfileSubscriberMgmtLinks",
     "ProtocolDiameterAvp",
+    "ProtocolDiameterAvpDataType",
+    "ProtocolDiameterAvpLinks",
     "ProtocolProfileDiameter",
     "ProtocolProfileGx",
+    "ProtocolProfileGxLinks",
     "ProtocolProfileRadius",
+    "ProtocolProfileRadiusLinks",
+    "ProtocolProfileRadiusSubscriberIdType",
     "ProtocolRadiusAvp",
+    "ProtocolRadiusAvpDataType",
+    "ProtocolRadiusAvpLinks",
     "QuotaMgmtRatingGroup",
+    "QuotaMgmtRatingGroupDefaultBreachAction",
+    "QuotaMgmtRatingGroupLinks",
     "ReportingFormatScript",
+    "ReportingFormatScriptLinks",
     "ServiceChainEndpoint",
+    "ServiceChainEndpointLinks",
     "Sessiondb",
     "SfcMetadataFormat",
     "SfcMetadataFormatEdit",
@@ -971,6 +1421,9 @@ __all__ = [
     "StatsTethering",
     "Subscriber",
     "SubscriberAttribute",
+    "SubscriberAttributeLinks",
+    "SubscriberAttributeWellKnownAttrId",
     "SubscriberLinks",
+    "SubscriberSubscriberIdType",
     "Subscribers",
 ]

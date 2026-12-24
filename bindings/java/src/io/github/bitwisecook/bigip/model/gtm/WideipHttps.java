@@ -8,10 +8,16 @@ package io.github.bitwisecook.bigip.model.gtm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * gtm/wideip/https.
@@ -37,6 +43,198 @@ public final class WideipHttps extends TypedObject implements Named<WideipHttps>
     }
 
     /**
+     * aliases.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> aliases() {
+        return readText("aliases");
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * failure-rcode.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<FailureRcode> failureRcode() {
+        return readWord("failure-rcode", FailureRcode.values());
+    }
+
+    /**
+     * failure-rcode-response.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> failureRcodeResponse() {
+        return readFlag("failure-rcode-response");
+    }
+
+    /**
+     * failure-rcode-ttl.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong failureRcodeTtl() {
+        return readInteger("failure-rcode-ttl");
+    }
+
+    /**
+     * last-resort-pool.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> lastResortPool() {
+        return readText("last-resort-pool");
+    }
+
+    /**
+     * load-balancing-decision-log-verbosity.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<LoadBalancingDecisionLogVerbosity>>
+            loadBalancingDecisionLogVerbosity() {
+        return readOpenWord(
+                "load-balancing-decision-log-verbosity",
+                LoadBalancingDecisionLogVerbosity.values());
+    }
+
+    /**
+     * minimal-response.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> minimalResponse() {
+        return readFlag("minimal-response");
+    }
+
+    /**
+     * persist-cidr-ipv4.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong persistCidrIpv4() {
+        return readInteger("persist-cidr-ipv4");
+    }
+
+    /**
+     * persist-cidr-ipv6.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong persistCidrIpv6() {
+        return readInteger("persist-cidr-ipv6");
+    }
+
+    /**
+     * persistence.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> persistence() {
+        return readFlag("persistence");
+    }
+
+    /**
+     * pool-lb-mode.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<PoolLbMode> poolLbMode() {
+        return readWord("pool-lb-mode", PoolLbMode.values());
+    }
+
+    /**
+     * rules.
+     *
+     * @return the object at the end of each link, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Links<Rule> rules() {
+        return readLinks("rules", null, Rule.class);
+    }
+
+    /**
+     * topology-prefer-edns0-client-subnet.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> topologyPreferEdns0ClientSubnet() {
+        return readFlag("topology-prefer-edns0-client-subnet");
+    }
+
+    /**
+     * ttl-persistence.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong ttlPersistence() {
+        return readInteger("ttl-persistence");
+    }
+
+    /**
      * pools.
      *
      * @return each part by its name, in order
@@ -45,5 +243,85 @@ public final class WideipHttps extends TypedObject implements Named<WideipHttps>
      */
     public Map<String, WideipHttpsPool> pools() {
         return readParts("pools", WideipHttpsPool.class);
+    }
+
+    /** The words of <code>failure-rcode</code>. */
+    public enum FailureRcode implements Word {
+        /** <code>formerr</code>. */
+        FORMERR("formerr"),
+        /** <code>noerror</code>. */
+        NOERROR("noerror"),
+        /** <code>notimpl</code>. */
+        NOTIMPL("notimpl"),
+        /** <code>nxdomain</code>. */
+        NXDOMAIN("nxdomain"),
+        /** <code>refused</code>. */
+        REFUSED("refused"),
+        /** <code>servfail</code>. */
+        SERVFAIL("servfail"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        FailureRcode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>load-balancing-decision-log-verbosity</code>. */
+    public enum LoadBalancingDecisionLogVerbosity implements Word {
+        /** <code>pool-member-selection</code>. */
+        POOL_MEMBER_SELECTION("pool-member-selection"),
+        /** <code>pool-member-traversal</code>. */
+        POOL_MEMBER_TRAVERSAL("pool-member-traversal"),
+        /** <code>pool-selection</code>. */
+        POOL_SELECTION("pool-selection"),
+        /** <code>pool-traversal</code>. */
+        POOL_TRAVERSAL("pool-traversal"),
+        /** <code>none</code>. */
+        NONE("none"),
+        ;
+
+        private final String text;
+
+        LoadBalancingDecisionLogVerbosity(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>pool-lb-mode</code>. */
+    public enum PoolLbMode implements Word {
+        /** <code>global-availability</code>. */
+        GLOBAL_AVAILABILITY("global-availability"),
+        /** <code>ratio</code>. */
+        RATIO("ratio"),
+        /** <code>round-robin</code>. */
+        ROUND_ROBIN("round-robin"),
+        /** <code>topology</code>. */
+        TOPOLOGY("topology"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        PoolLbMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

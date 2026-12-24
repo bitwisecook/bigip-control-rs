@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -44,7 +45,38 @@ public final class BotDefenseProfileAnomalyOverride extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> action() {
-        return readText("action");
+    public Optional<Action> action() {
+        return readWord("action", Action.values());
+    }
+
+    /** The words of <code>action</code>. */
+    public enum Action implements Word {
+        /** <code>alarm</code>. */
+        ALARM("alarm"),
+        /** <code>block</code>. */
+        BLOCK("block"),
+        /** <code>captcha</code>. */
+        CAPTCHA("captcha"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>tcp-reset</code>. */
+        TCP_RESET("tcp-reset"),
+        /** <code>redirect-to-pool</code>. */
+        REDIRECT_TO_POOL("redirect-to-pool"),
+        /** <code>honeypot-page</code>. */
+        HONEYPOT_PAGE("honeypot-page"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Action(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

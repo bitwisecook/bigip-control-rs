@@ -61,57 +61,77 @@ static void close_fixture(opened *o) {
     bigip_fixture_device_free(o->fixture);
 }
 
-static void a_struct_reads_typed_fields_of_an_observation(void) {
+static bool failed_with(bigip_error *error, const char *code) {
+    const bool same = error != NULL && strcmp(bigip_error_code(error), code) == 0;
+    bigip_error_free(error);
+    return same;
+}
+
+static bigip_ltm_pool pool_of(const opened *o) {
+    bigip_ltm_pool pool;
+    assert(bigip_ltm_pool_find(o->view, POOL, &pool, NULL) == BIGIP_GOT_VALUE);
+    return pool;
+}
+
+static void a_struct_reads_typed_fields(void) {
     opened o = open_fixture();
     load(&o);
-    bigip_ltm_pool checkout;
-    assert(bigip_ltm_pool_of(bigip_view_get(o.view, o.key), &checkout));
-    assert(strcmp(bigip_key_name(bigip_observation_key(checkout.observation)), POOL) == 0);
-    const char *mode = NULL;
-    assert(bigip_ltm_pool_get_load_balancing_mode(checkout, &mode) == BIGIP_GOT_VALUE);
-    assert(strcmp(mode, "round-robin") == 0);
+    const bigip_ltm_pool checkout = pool_of(&o);
+    assert(strcmp(bigip_object_name(checkout.object), POOL) == 0);
+    bigip_ltm_pool_load_balancing_mode mode = BIGIP_LTM_POOL_LOAD_BALANCING_MODE_UNRECOGNISED;
+    assert(bigip_ltm_pool_get_load_balancing_mode(checkout, &mode, NULL) == BIGIP_GOT_VALUE);
+    assert(mode == BIGIP_LTM_POOL_LOAD_BALANCING_MODE_ROUND_ROBIN);
     const char *description = "unchanged";
-    assert(bigip_ltm_pool_get_description(checkout, &description) == BIGIP_GOT_EMPTY);
+    bigip_error *error = NULL;
+    assert(bigip_ltm_pool_get_description(checkout, &description, &error) == BIGIP_GOT_EMPTY && !error);
     assert(strcmp(description, "unchanged") == 0);
 
-    size_t cursor = 0;
+    size_t cursor = 0, count = 0;
     const char *names[2] = {NULL, NULL};
     bigip_ltm_pool_member member;
-    size_t count = 0;
-    while (bigip_ltm_pool_next_members(checkout, &cursor, &names[count], &member)) {
-        assert(++count <= 2);
+    while (bigip_ltm_pool_next_members(checkout, &cursor, &member, NULL) == BIGIP_GOT_VALUE) {
+        assert(count < 2);
+        names[count++] = bigip_object_name(member.object);
     }
     assert(count == 2 && strcmp(names[0], WEB1) == 0 && strcmp(names[1], WEB2) == 0);
-    assert(bigip_ltm_pool_get_members(checkout, WEB1, &member) == BIGIP_GOT_VALUE);
     int64_t ratio = 0;
-    assert(bigip_ltm_pool_member_get_ratio(member, &ratio) == BIGIP_GOT_VALUE && ratio == 2);
     const char *node = NULL;
-    assert(bigip_ltm_pool_member_get_node(member, &node) == BIGIP_GOT_VALUE);
+    assert(bigip_ltm_pool_get_members(checkout, WEB1, &member, NULL) == BIGIP_GOT_VALUE);
+    assert(bigip_ltm_pool_member_get_ratio(member, &ratio, NULL) == BIGIP_GOT_VALUE && ratio == 2);
+    assert(bigip_ltm_pool_member_get_node_name(member, &node, NULL) == BIGIP_GOT_VALUE);
     assert(strcmp(node, "/P/web1") == 0);
-    assert(bigip_ltm_pool_get_members(checkout, WEB2, &member) == BIGIP_GOT_VALUE);
-    assert(bigip_ltm_pool_member_get_ratio(member, &ratio) == BIGIP_GOT_VALUE && ratio == 3);
-    assert(bigip_ltm_pool_get_members(checkout, "/P/none:80", &member) == BIGIP_GOT_EMPTY);
+    bigip_object parent;
+    assert(bigip_object_parent(member.object, &parent) && parent.observation == checkout.object.observation);
+    assert(!bigip_object_parent(checkout.object, &parent));
+    assert(bigip_ltm_pool_get_members(checkout, "/P/none:80", &member, NULL) == BIGIP_GOT_EMPTY);
     close_fixture(&o);
 }
 
-static void a_field_that_the_load_did_not_read_is_not_loaded_not_empty(void) {
+static void a_field_that_the_load_did_not_read_fails_and_is_not_empty(void) {
     opened o = open_fixture();
     load(&o);
-    bigip_ltm_pool checkout;
-    assert(bigip_ltm_pool_of(bigip_view_get(o.view, o.key), &checkout));
-    assert(bigip_observation_field(checkout.observation, "traffic-acceleration-status") == NULL);
-    const char *allow = NULL;
-    assert(bigip_ltm_pool_get_traffic_acceleration_status(checkout, &allow) == BIGIP_GOT_NOT_LOADED && allow == NULL);
+    const char *status = NULL;
+    bigip_error *error = NULL;
+    assert(bigip_ltm_pool_get_traffic_acceleration_status(pool_of(&o), &status, &error) == BIGIP_GOT_FAILED);
+    assert(status == NULL && failed_with(error, "bigip.view.not-loaded"));
+    bigip_ltm_virtual server;
+    size_t cursor = 0;
+    assert(bigip_ltm_virtual_next(o.view, &cursor, &server, &error) == BIGIP_GOT_FAILED);
+    assert(failed_with(error, "bigip.view.not-loaded"));
+    // A loop that goes on after the error stops.
+    assert(bigip_ltm_virtual_next(o.view, &cursor, &server, &error) == BIGIP_GOT_EMPTY && !error);
+    assert(bigip_ltm_virtual_find(o.view, "/P/web", &server, NULL) == BIGIP_GOT_FAILED);
     close_fixture(&o);
 }
 
-static void a_struct_refuses_an_observation_or_a_key_of_another_kind(void) {
+static void a_struct_refuses_an_object_or_a_key_of_another_kind(void) {
     opened o = open_fixture();
     load(&o);
     bigip_ltm_virtual virtual_server;
-    assert(!bigip_ltm_virtual_of(bigip_view_get(o.view, o.key), &virtual_server));
+    assert(!bigip_ltm_virtual_of(pool_of(&o).object, &virtual_server));
     bigip_ltm_pool none;
-    assert(!bigip_ltm_pool_of(NULL, &none));
+    const bigip_object nothing = {NULL, NULL};
+    assert(!bigip_ltm_pool_of(nothing, &none));
     bigip_transaction *tx = NULL;
     assert(bigip_device_transaction(o.device, NULL, &tx, NULL) == BIGIP_SUCCEEDED);
     bigip_ltm_virtual_edit edit;
@@ -132,6 +152,9 @@ static void an_edit_struct_sets_and_clears_through_the_transaction(void) {
     assert(bigip_ltm_pool_set_description(edit, NULL, &error) == BIGIP_FAILED);
     assert(error != NULL && strcmp(bigip_error_class(error), "invalid") == 0);
     bigip_error_free(error);
+    assert(bigip_ltm_pool_set_min_up_members_action(edit, BIGIP_LTM_POOL_MIN_UP_MEMBERS_ACTION_UNRECOGNISED, &error) ==
+           BIGIP_FAILED);
+    assert(failed_with(error, "bigip.view.not-recognised"));
     bigip_outcome *outcome = NULL;
     assert(bigip_transaction_commit(tx, NULL, &outcome, NULL) == BIGIP_SUCCEEDED);
     assert(bigip_outcome_committed(outcome));
@@ -143,7 +166,7 @@ static void an_edit_struct_sets_and_clears_through_the_transaction(void) {
     close_fixture(&o);
 }
 
-static void an_edit_of_a_pool_field_is_in_the_preview(void) {
+static void an_edit_takes_typed_values(void) {
     // The fixture device writes only members, so this checks the preview.
     opened o = open_fixture();
     bigip_transaction *tx = NULL;
@@ -151,15 +174,26 @@ static void an_edit_of_a_pool_field_is_in_the_preview(void) {
     bigip_ltm_pool_edit edit;
     assert(bigip_ltm_pool_edit_of(tx, o.key, &edit));
     assert(bigip_ltm_pool_set_description(edit, "checkout", NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_ltm_pool_set_min_up_members_action(edit, BIGIP_LTM_POOL_MIN_UP_MEMBERS_ACTION_RESTART_ALL, NULL) ==
+           BIGIP_SUCCEEDED);
     assert(bigip_transaction_load(tx, NULL, NULL) == BIGIP_SUCCEEDED);
     bigip_preview *preview = NULL;
     assert(bigip_transaction_preview(tx, &preview, NULL) == BIGIP_SUCCEEDED);
-    assert(bigip_preview_change_count(preview) == 1);
+    assert(bigip_preview_change_count(preview) == 2);
     const bigip_change *change = bigip_preview_change_at(preview, 0);
     assert(change->path_count == 1 && strcmp(change->path[0], "description") == 0);
     bigip_preview_free(preview);
     bigip_transaction_free(tx);
     close_fixture(&o);
+}
+
+static void a_word_has_an_enum(void) {
+    const bigip_ltm_pool_min_up_members_action action = bigip_ltm_pool_min_up_members_action_from("restart-all");
+    assert(action == BIGIP_LTM_POOL_MIN_UP_MEMBERS_ACTION_RESTART_ALL);
+    assert(strcmp(bigip_ltm_pool_min_up_members_action_text(action), "restart-all") == 0);
+    assert(bigip_ltm_pool_min_up_members_action_from("from-a-later-version") ==
+           BIGIP_LTM_POOL_MIN_UP_MEMBERS_ACTION_UNRECOGNISED);
+    assert(bigip_ltm_pool_min_up_members_action_text(BIGIP_LTM_POOL_MIN_UP_MEMBERS_ACTION_UNRECOGNISED) == NULL);
 }
 
 static void the_kinds_and_the_catalogue_are_there(void) {
@@ -188,11 +222,12 @@ static void endpoints_are_equal_by_their_parts(void) {
 }
 
 int main(void) {
-    a_struct_reads_typed_fields_of_an_observation();
-    a_field_that_the_load_did_not_read_is_not_loaded_not_empty();
-    a_struct_refuses_an_observation_or_a_key_of_another_kind();
+    a_struct_reads_typed_fields();
+    a_field_that_the_load_did_not_read_fails_and_is_not_empty();
+    a_struct_refuses_an_object_or_a_key_of_another_kind();
     an_edit_struct_sets_and_clears_through_the_transaction();
-    an_edit_of_a_pool_field_is_in_the_preview();
+    an_edit_takes_typed_values();
+    a_word_has_an_enum();
     the_kinds_and_the_catalogue_are_there();
     endpoints_are_equal_by_their_parts();
     puts("c model kinds: ok");

@@ -8,13 +8,17 @@ package io.github.bitwisecook.bigip.model.security;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * security/flowspec-route-injector/profile/neighbor.
  *
- * <p>Kind <code>security/flowspec-route-injector/profile/neighbor</code>. Access: refer.
+ * <p>Kind <code>security/flowspec-route-injector/profile/neighbor</code>. Access: read.
  */
 public final class FlowspecRouteInjectorProfileNeighbor extends TypedObject
         implements Named<FlowspecRouteInjectorProfileNeighbor> {
@@ -22,7 +26,7 @@ public final class FlowspecRouteInjectorProfileNeighbor extends TypedObject
     public static final String KIND = "security/flowspec-route-injector/profile/neighbor";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +37,115 @@ public final class FlowspecRouteInjectorProfileNeighbor extends TypedObject
      */
     public FlowspecRouteInjectorProfileNeighbor(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * adj-out.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> adjOut() {
+        return readFlag("adj-out");
+    }
+
+    /**
+     * bgp-multiple-instance.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> bgpMultipleInstance() {
+        return readFlag("bgp-multiple-instance");
+    }
+
+    /**
+     * extended-asn-cap.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> extendedAsnCap() {
+        return readFlag("extended-asn-cap");
+    }
+
+    /**
+     * graceful-restart.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> gracefulRestart() {
+        return readFlag("graceful-restart");
+    }
+
+    /**
+     * graceful-restart-time.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong gracefulRestartTime() {
+        return readInteger("graceful-restart-time");
+    }
+
+    /**
+     * hold-time.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong holdTime() {
+        return readInteger("hold-time");
+    }
+
+    /**
+     * local-address.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Address> localAddress() {
+        return readAddress("local-address");
+    }
+
+    /**
+     * local-as.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong localAs() {
+        return readInteger("local-as");
+    }
+
+    /**
+     * remote-as.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong remoteAs() {
+        return readInteger("remote-as");
+    }
+
+    /**
+     * router-id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Address> routerId() {
+        return readAddress("router-id");
     }
 }

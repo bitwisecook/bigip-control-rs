@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.security;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
@@ -50,12 +51,24 @@ public final class FirewallGlobalRules extends TypedObject implements Named<Fire
     /**
      * enforced-policy.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> enforcedPolicy() {
-        return readText("enforced-policy");
+    public Optional<FirewallPolicy> enforcedPolicy() {
+        return enforcedPolicyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #enforcedPolicy}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<FirewallPolicy>> enforcedPolicyLink() {
+        return readLink("enforced-policy", FirewallPolicy.class);
     }
 
     /**
@@ -72,23 +85,46 @@ public final class FirewallGlobalRules extends TypedObject implements Named<Fire
     /**
      * service-policy.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> servicePolicy() {
-        return readText("service-policy");
+    public Optional<io.github.bitwisecook.bigip.model.net.ServicePolicy> servicePolicy() {
+        return servicePolicyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #servicePolicy}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.net.ServicePolicy>> servicePolicyLink() {
+        return readLink(
+                "service-policy", io.github.bitwisecook.bigip.model.net.ServicePolicy.class);
     }
 
     /**
      * staged-policy.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> stagedPolicy() {
-        return readText("staged-policy");
+    public Optional<FirewallPolicy> stagedPolicy() {
+        return stagedPolicyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #stagedPolicy}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<FirewallPolicy>> stagedPolicyLink() {
+        return readLink("staged-policy", FirewallPolicy.class);
     }
 
     /**

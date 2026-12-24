@@ -11,17 +11,20 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Map;
+import java.util.Optional;
+
 /**
  * security/packet-filter/policy.
  *
- * <p>Kind <code>security/packet-filter/policy</code>. Access: refer.
+ * <p>Kind <code>security/packet-filter/policy</code>. Access: read.
  */
 public final class PacketFilterPolicy extends TypedObject implements Named<PacketFilterPolicy> {
     /** The kind. */
     public static final String KIND = "security/packet-filter/policy";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -32,5 +35,27 @@ public final class PacketFilterPolicy extends TypedObject implements Named<Packe
      */
     public PacketFilterPolicy(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * rules.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PacketFilterPolicyRule> rules() {
+        return readParts("rules", PacketFilterPolicyRule.class);
     }
 }

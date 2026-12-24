@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.Network;
 import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
 import java.util.Optional;
@@ -58,8 +59,8 @@ public final class Sshd extends TypedObject implements Named<Sshd> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> banner() {
-        return readText("banner");
+    public Optional<Boolean> banner() {
+        return readFlag("banner");
     }
 
     /**
@@ -124,8 +125,8 @@ public final class Sshd extends TypedObject implements Named<Sshd> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> logLevel() {
-        return readText("log-level");
+    public Optional<LogLevel> logLevel() {
+        return readWord("log-level", LogLevel.values());
     }
 
     /**
@@ -135,8 +136,8 @@ public final class Sshd extends TypedObject implements Named<Sshd> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> login() {
-        return readText("login");
+    public Optional<Boolean> login() {
+        return readFlag("login");
     }
 
     /**
@@ -148,5 +149,40 @@ public final class Sshd extends TypedObject implements Named<Sshd> {
      */
     public OptionalLong port() {
         return readInteger("port");
+    }
+
+    /** The words of <code>log-level</code>. */
+    public enum LogLevel implements Word {
+        /** <code>debug</code>. */
+        DEBUG("debug"),
+        /** <code>debug1</code>. */
+        DEBUG1("debug1"),
+        /** <code>debug2</code>. */
+        DEBUG2("debug2"),
+        /** <code>debug3</code>. */
+        DEBUG3("debug3"),
+        /** <code>error</code>. */
+        ERROR("error"),
+        /** <code>fatal</code>. */
+        FATAL("fatal"),
+        /** <code>info</code>. */
+        INFO("info"),
+        /** <code>quiet</code>. */
+        QUIET("quiet"),
+        /** <code>verbose</code>. */
+        VERBOSE("verbose"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        LogLevel(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

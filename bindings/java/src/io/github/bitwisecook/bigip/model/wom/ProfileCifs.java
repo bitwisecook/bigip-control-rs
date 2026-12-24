@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.wom;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
@@ -39,23 +40,47 @@ public final class ProfileCifs extends TypedObject implements Named<ProfileCifs>
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
      * defaults-from.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultsFrom() {
-        return readText("defaults-from");
+    public Optional<ProfileCifs> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ProfileCifs>> defaultsFromLink() {
+        return readLink("defaults-from", ProfileCifs.class);
     }
 
     /**
@@ -76,8 +101,8 @@ public final class ProfileCifs extends TypedObject implements Named<ProfileCifs>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> fastClose() {
-        return readText("fast-close");
+    public Optional<Boolean> fastClose() {
+        return readFlag("fast-close");
     }
 
     /**
@@ -87,8 +112,8 @@ public final class ProfileCifs extends TypedObject implements Named<ProfileCifs>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> fastSetFileInfo() {
-        return readText("fast-set-file-info");
+    public Optional<Boolean> fastSetFileInfo() {
+        return readFlag("fast-set-file-info");
     }
 
     /**
@@ -98,19 +123,30 @@ public final class ProfileCifs extends TypedObject implements Named<ProfileCifs>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> office2003Extended() {
-        return readText("office-2003-extended");
+    public Optional<Boolean> office2003Extended() {
+        return readFlag("office-2003-extended");
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -120,8 +156,8 @@ public final class ProfileCifs extends TypedObject implements Named<ProfileCifs>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> readAhead() {
-        return readText("read-ahead");
+    public Optional<Boolean> readAhead() {
+        return readFlag("read-ahead");
     }
 
     /**
@@ -131,8 +167,8 @@ public final class ProfileCifs extends TypedObject implements Named<ProfileCifs>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> recordReplay() {
-        return readText("record-replay");
+    public Optional<Boolean> recordReplay() {
+        return readFlag("record-replay");
     }
 
     /**
@@ -142,7 +178,7 @@ public final class ProfileCifs extends TypedObject implements Named<ProfileCifs>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> writeBehind() {
-        return readText("write-behind");
+    public Optional<Boolean> writeBehind() {
+        return readFlag("write-behind");
     }
 }

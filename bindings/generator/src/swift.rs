@@ -50,7 +50,13 @@ const OWN: &[&str] = &[
 
 /// The files of the base.
 #[cfg(test)]
-const BASE: &[&str] = &["Kinds.swift", "Links.swift", "Values.swift", "Edits.swift"];
+const BASE: &[&str] = &[
+    "Kinds.swift",
+    "Links.swift",
+    "Values.swift",
+    "Edits.swift",
+    "Variables.swift",
+];
 
 const HEADER: &str = "// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>\n\
                       // SPDX-License-Identifier: MIT\n\
@@ -217,6 +223,33 @@ fn getter(out: &mut String, doc_: &str, name: &str, result: &str, body: &str) {
     );
 }
 
+/// The typed value of a database variable, which no field has.
+fn variable(out: &mut String) {
+    for (text, name, value, read) in [
+        (
+            "The value in the type that the range of the device gives, or nil for no value. It throws for a\n\
+         secret, and if the source does not give the range, such as an SCF.",
+            "typedValue",
+            "VariableValue?",
+            "_variable(.value)",
+        ),
+        (
+            "The default of the device in its type. It throws as `typedValue` does.",
+            "typedDefault",
+            "VariableValue?",
+            "_variable(.preset)",
+        ),
+        (
+            "The values that the device permits, also for a secret.",
+            "permits",
+            "VariableRange",
+            "_permits()",
+        ),
+    ] {
+        getter(out, text, name, &format!("BigipModel.{value}"), read);
+    }
+}
+
 fn read_struct(out: &mut String, interface: &Interface, kind: &Kind) {
     let class = kind.class(SWIFT);
     out.push_str(&doc(&kind.doc()));
@@ -254,31 +287,7 @@ fn read_struct(out: &mut String, interface: &Interface, kind: &Kind) {
                  try _isPair(key)\n}}\n"
             );
         }
-        "sys/db" => {
-            for (text, name, value, read) in [
-                (
-                    "The value in the type that the range of the device gives, or nil for no value. It throws for a\n\
-                     secret, and if the source does not give the range, such as an SCF.",
-                    "typedValue",
-                    "VariableValue?",
-                    "_variable(.value)",
-                ),
-                (
-                    "The default of the device in its type. It throws as `typedValue` does.",
-                    "typedDefault",
-                    "VariableValue?",
-                    "_variable(.preset)",
-                ),
-                (
-                    "The values that the device permits, also for a secret.",
-                    "permits",
-                    "VariableRange",
-                    "_permits()",
-                ),
-            ] {
-                getter(out, text, name, &format!("BigipModel.{value}"), read);
-            }
-        }
+        "sys/db" => variable(out),
         "ltm/pool/members" => out.push_str(
             "\n/// The address and the port of the member, or nil if the source does not give its address.\n\
              public var endpoint: BigipModel.Endpoint? { _memberEndpoint() }\n",

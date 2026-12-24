@@ -57,6 +57,7 @@ typedef struct {
     char *request;
     /* OP_LOAD */
     bigip_load_options load;
+    const char *kind;
     bigip_key **keys;
     size_t key_count;
     /* OP_RUN has a run ID, OP_RUN_FOR_REQUEST has a request ID, and OP_DO_TASK has a task ID. */

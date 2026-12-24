@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -43,7 +44,30 @@ public final class ListenerProfile extends TypedObject implements Named<Listener
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> context() {
-        return readText("context");
+    public Optional<Context> context() {
+        return readWord("context", Context.values());
+    }
+
+    /** The words of <code>context</code>. */
+    public enum Context implements Word {
+        /** <code>all</code>. */
+        ALL("all"),
+        /** <code>clientside</code>. */
+        CLIENTSIDE("clientside"),
+        /** <code>serverside</code>. */
+        SERVERSIDE("serverside"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Context(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

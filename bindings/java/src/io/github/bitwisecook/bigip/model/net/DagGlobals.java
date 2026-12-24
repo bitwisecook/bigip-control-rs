@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -55,8 +56,8 @@ public final class DagGlobals extends TypedObject implements Named<DagGlobals> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> icmpHash() {
-        return readText("icmp-hash");
+    public Optional<IcmpHash> icmpHash() {
+        return readWord("icmp-hash", IcmpHash.values());
     }
 
     /**
@@ -66,18 +67,81 @@ public final class DagGlobals extends TypedObject implements Named<DagGlobals> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> roundRobinMode() {
-        return readText("round-robin-mode");
+    public Optional<RoundRobinMode> roundRobinMode() {
+        return readWord("round-robin-mode", RoundRobinMode.values());
     }
 
     /**
-     * icmp-monitor-priority.
+     * icmp-monitor-priority. Default: <code>normal</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> icmpMonitorPriority() {
-        return readText("icmp-monitor-priority");
+    public Optional<IcmpMonitorPriority> icmpMonitorPriority() {
+        return readWord("icmp-monitor-priority", IcmpMonitorPriority.values());
+    }
+
+    /** The words of <code>icmp-hash</code>. */
+    public enum IcmpHash implements Word {
+        /** <code>icmp</code>. */
+        ICMP("icmp"),
+        /** <code>ipicmp</code>. */
+        IPICMP("ipicmp"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        IcmpHash(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>round-robin-mode</code>. */
+    public enum RoundRobinMode implements Word {
+        /** <code>global</code>. */
+        GLOBAL("global"),
+        /** <code>local</code>. */
+        LOCAL("local"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        RoundRobinMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>icmp-monitor-priority</code>. */
+    public enum IcmpMonitorPriority implements Word {
+        /** <code>high</code>. */
+        HIGH("high"),
+        /** <code>normal</code>. */
+        NORMAL("normal"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        IcmpMonitorPriority(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -6,7 +6,7 @@
 #ifndef TCL_LSP_BIGIP_BINDING_MODEL_CLOUD_H
 #define TCL_LSP_BIGIP_BINDING_MODEL_CLOUD_H
 
-#include "kinds.h"
+#include "types.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -14,63 +14,9 @@ extern "C" {
 
 /**
  * @file
- * The kinds of the module `cloud`: a struct that reads each kind from an observation, and an
- * edit struct for each kind that the library can manage. kinds.h has the rules.
+ * The kinds of the module `cloud`: the functions that read each kind, and an edit struct for
+ * each kind that the library can manage. kinds.h has the rules.
  */
-
-/**
- * cloud/cm/device-group.
- *
- * Kind `cloud/cm/device-group`. Access: refer.
- */
-typedef struct bigip_cloud_cm_device_group {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_cloud_cm_device_group;
-
-/**
- * cloud/ltm/node-addresses.
- *
- * Kind `cloud/ltm/node-addresses`. Access: refer.
- */
-typedef struct bigip_cloud_ltm_node_addresses {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_cloud_ltm_node_addresses;
-
-/**
- * cloud/ltm/pool-members.
- *
- * Kind `cloud/ltm/pool-members`. Access: refer.
- */
-typedef struct bigip_cloud_ltm_pool_members {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_cloud_ltm_pool_members;
-
-/**
- * cloud/ltm/pools.
- *
- * Kind `cloud/ltm/pools`. Access: refer.
- */
-typedef struct bigip_cloud_ltm_pools {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_cloud_ltm_pools;
-
-/**
- * cloud/ltm/virtual-servers.
- *
- * Kind `cloud/ltm/virtual-servers`. Access: refer.
- */
-typedef struct bigip_cloud_ltm_virtual_servers {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_cloud_ltm_virtual_servers;
-
-/**
- * cloud/services/iapp.
- *
- * Kind `cloud/services/iapp`. Access: refer.
- */
-typedef struct bigip_cloud_services_iapp {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_cloud_services_iapp;
 
 // cloud/cm/device-group
 
@@ -78,10 +24,24 @@ typedef struct bigip_cloud_services_iapp {
 #define BIGIP_CLOUD_CM_DEVICE_GROUP_KIND "cloud/cm/device-group"
 /** The access to `cloud/cm/device-group`: `refer`. */
 #define BIGIP_CLOUD_CM_DEVICE_GROUP_ACCESS "refer"
-/** True, and the object, if the observation has the kind `cloud/cm/device-group`. */
-static inline bool bigip_cloud_cm_device_group_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `cloud/cm/device-group`. */
+static inline bool bigip_cloud_cm_device_group_of(bigip_object any,
                                                   bigip_cloud_cm_device_group *object) {
-    return bigip_model_of(observation, "cloud/cm/device-group", &object->observation);
+    return bigip_model_of(any, "cloud/cm/device-group", &object->object);
+}
+/** The `cloud/cm/device-group` of a full name, or BIGIP_GOT_EMPTY if the device does not have it.
+ * The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_cloud_cm_device_group_find(const bigip_view *view, const char *name,
+                                                         bigip_cloud_cm_device_group *object,
+                                                         bigip_error **error) {
+    return bigip_model_find(view, "cloud/cm/device-group", name, &object->object, error);
+}
+/** The next `cloud/cm/device-group` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_cloud_cm_device_group_next(const bigip_view *view, size_t *cursor,
+                                                         bigip_cloud_cm_device_group *object,
+                                                         bigip_error **error) {
+    return bigip_model_next(view, "cloud/cm/device-group", cursor, &object->object, error);
 }
 
 // cloud/ltm/node-addresses
@@ -90,10 +50,25 @@ static inline bool bigip_cloud_cm_device_group_of(const bigip_observation *obser
 #define BIGIP_CLOUD_LTM_NODE_ADDRESSES_KIND "cloud/ltm/node-addresses"
 /** The access to `cloud/ltm/node-addresses`: `refer`. */
 #define BIGIP_CLOUD_LTM_NODE_ADDRESSES_ACCESS "refer"
-/** True, and the object, if the observation has the kind `cloud/ltm/node-addresses`. */
-static inline bool bigip_cloud_ltm_node_addresses_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `cloud/ltm/node-addresses`. */
+static inline bool bigip_cloud_ltm_node_addresses_of(bigip_object any,
                                                      bigip_cloud_ltm_node_addresses *object) {
-    return bigip_model_of(observation, "cloud/ltm/node-addresses", &object->observation);
+    return bigip_model_of(any, "cloud/ltm/node-addresses", &object->object);
+}
+/** The `cloud/ltm/node-addresses` of a full name, or BIGIP_GOT_EMPTY if the device does not have
+ * it. The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_cloud_ltm_node_addresses_find(const bigip_view *view,
+                                                            const char *name,
+                                                            bigip_cloud_ltm_node_addresses *object,
+                                                            bigip_error **error) {
+    return bigip_model_find(view, "cloud/ltm/node-addresses", name, &object->object, error);
+}
+/** The next `cloud/ltm/node-addresses` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_cloud_ltm_node_addresses_next(const bigip_view *view, size_t *cursor,
+                                                            bigip_cloud_ltm_node_addresses *object,
+                                                            bigip_error **error) {
+    return bigip_model_next(view, "cloud/ltm/node-addresses", cursor, &object->object, error);
 }
 
 // cloud/ltm/pool-members
@@ -102,34 +77,172 @@ static inline bool bigip_cloud_ltm_node_addresses_of(const bigip_observation *ob
 #define BIGIP_CLOUD_LTM_POOL_MEMBERS_KIND "cloud/ltm/pool-members"
 /** The access to `cloud/ltm/pool-members`: `refer`. */
 #define BIGIP_CLOUD_LTM_POOL_MEMBERS_ACCESS "refer"
-/** True, and the object, if the observation has the kind `cloud/ltm/pool-members`. */
-static inline bool bigip_cloud_ltm_pool_members_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `cloud/ltm/pool-members`. */
+static inline bool bigip_cloud_ltm_pool_members_of(bigip_object any,
                                                    bigip_cloud_ltm_pool_members *object) {
-    return bigip_model_of(observation, "cloud/ltm/pool-members", &object->observation);
+    return bigip_model_of(any, "cloud/ltm/pool-members", &object->object);
+}
+/** The `cloud/ltm/pool-members` of a full name, or BIGIP_GOT_EMPTY if the device does not have it.
+ * The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_cloud_ltm_pool_members_find(const bigip_view *view, const char *name,
+                                                          bigip_cloud_ltm_pool_members *object,
+                                                          bigip_error **error) {
+    return bigip_model_find(view, "cloud/ltm/pool-members", name, &object->object, error);
+}
+/** The next `cloud/ltm/pool-members` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_cloud_ltm_pool_members_next(const bigip_view *view, size_t *cursor,
+                                                          bigip_cloud_ltm_pool_members *object,
+                                                          bigip_error **error) {
+    return bigip_model_next(view, "cloud/ltm/pool-members", cursor, &object->object, error);
 }
 
 // cloud/ltm/pools
 
 /** The kind `cloud/ltm/pools`. */
 #define BIGIP_CLOUD_LTM_POOLS_KIND "cloud/ltm/pools"
-/** The access to `cloud/ltm/pools`: `refer`. */
-#define BIGIP_CLOUD_LTM_POOLS_ACCESS "refer"
-/** True, and the object, if the observation has the kind `cloud/ltm/pools`. */
-static inline bool bigip_cloud_ltm_pools_of(const bigip_observation *observation,
-                                            bigip_cloud_ltm_pools *object) {
-    return bigip_model_of(observation, "cloud/ltm/pools", &object->observation);
+/** The access to `cloud/ltm/pools`: `read`. */
+#define BIGIP_CLOUD_LTM_POOLS_ACCESS "read"
+/** True, and the struct, if an object has the kind `cloud/ltm/pools`. */
+static inline bool bigip_cloud_ltm_pools_of(bigip_object any, bigip_cloud_ltm_pools *object) {
+    return bigip_model_of(any, "cloud/ltm/pools", &object->object);
+}
+/** The `cloud/ltm/pools` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_cloud_ltm_pools_find(const bigip_view *view, const char *name,
+                                                   bigip_cloud_ltm_pools *object,
+                                                   bigip_error **error) {
+    return bigip_model_find(view, "cloud/ltm/pools", name, &object->object, error);
+}
+/** The next `cloud/ltm/pools` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_cloud_ltm_pools_next(const bigip_view *view, size_t *cursor,
+                                                   bigip_cloud_ltm_pools *object,
+                                                   bigip_error **error) {
+    return bigip_model_next(view, "cloud/ltm/pools", cursor, &object->object, error);
+}
+/** auth-partition. */
+static inline bigip_got bigip_cloud_ltm_pools_get_auth_partition(bigip_cloud_ltm_pools object,
+                                                                 bigip_auth_partition *target,
+                                                                 bigip_error **error) {
+    return bigip_model_link(object.object, "auth-partition", &target->object, error);
+}
+/** The full path that `auth-partition` gives. */
+static inline bigip_got bigip_cloud_ltm_pools_get_auth_partition_name(bigip_cloud_ltm_pools object,
+                                                                      const char **value,
+                                                                      bigip_error **error) {
+    return bigip_model_link_name(object.object, "auth-partition", value, error);
+}
+/** description. */
+static inline bigip_got bigip_cloud_ltm_pools_get_description(bigip_cloud_ltm_pools object,
+                                                              const char **value,
+                                                              bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+/** last-update-micros. */
+static inline bigip_got bigip_cloud_ltm_pools_get_last_update_micros(bigip_cloud_ltm_pools object,
+                                                                     int64_t *value,
+                                                                     bigip_error **error) {
+    return bigip_model_integer(object.object, "last-update-micros", value, error);
+}
+/** object-id. */
+static inline bigip_got bigip_cloud_ltm_pools_get_object_id(bigip_cloud_ltm_pools object,
+                                                            int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "object-id", value, error);
+}
+/** pool-member-references. It gives the links, with the name of each target. bigip_links_count()
+ * counts them. */
+static inline bigip_got
+bigip_cloud_ltm_pools_get_pool_member_references(bigip_cloud_ltm_pools object,
+                                                 const bigip_links **value, bigip_error **error) {
+    return bigip_model_links(object.object, "pool-member-references", NULL, value, error);
+}
+/** The next target of `pool-member-references`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got
+bigip_cloud_ltm_pools_next_pool_member_references(bigip_cloud_ltm_pools object, size_t *cursor,
+                                                  bigip_cloud_ltm_pool_members *target,
+                                                  bigip_error **error) {
+    return bigip_model_next_link(object.object, "pool-member-references", NULL, NULL, cursor,
+                                 &target->object, error);
 }
 
 // cloud/ltm/virtual-servers
 
 /** The kind `cloud/ltm/virtual-servers`. */
 #define BIGIP_CLOUD_LTM_VIRTUAL_SERVERS_KIND "cloud/ltm/virtual-servers"
-/** The access to `cloud/ltm/virtual-servers`: `refer`. */
-#define BIGIP_CLOUD_LTM_VIRTUAL_SERVERS_ACCESS "refer"
-/** True, and the object, if the observation has the kind `cloud/ltm/virtual-servers`. */
-static inline bool bigip_cloud_ltm_virtual_servers_of(const bigip_observation *observation,
+/** The access to `cloud/ltm/virtual-servers`: `read`. */
+#define BIGIP_CLOUD_LTM_VIRTUAL_SERVERS_ACCESS "read"
+/** True, and the struct, if an object has the kind `cloud/ltm/virtual-servers`. */
+static inline bool bigip_cloud_ltm_virtual_servers_of(bigip_object any,
                                                       bigip_cloud_ltm_virtual_servers *object) {
-    return bigip_model_of(observation, "cloud/ltm/virtual-servers", &object->observation);
+    return bigip_model_of(any, "cloud/ltm/virtual-servers", &object->object);
+}
+/** The `cloud/ltm/virtual-servers` of a full name, or BIGIP_GOT_EMPTY if the device does not have
+ * it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_cloud_ltm_virtual_servers_find(const bigip_view *view, const char *name,
+                                     bigip_cloud_ltm_virtual_servers *object, bigip_error **error) {
+    return bigip_model_find(view, "cloud/ltm/virtual-servers", name, &object->object, error);
+}
+/** The next `cloud/ltm/virtual-servers` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_cloud_ltm_virtual_servers_next(const bigip_view *view, size_t *cursor,
+                                     bigip_cloud_ltm_virtual_servers *object, bigip_error **error) {
+    return bigip_model_next(view, "cloud/ltm/virtual-servers", cursor, &object->object, error);
+}
+/** address. */
+static inline bigip_got
+bigip_cloud_ltm_virtual_servers_get_address(bigip_cloud_ltm_virtual_servers object,
+                                            const bigip_endpoint **value, bigip_error **error) {
+    return bigip_model_address(object.object, "address", value, error);
+}
+/** auth-partition. */
+static inline bigip_got bigip_cloud_ltm_virtual_servers_get_auth_partition(
+    bigip_cloud_ltm_virtual_servers object, bigip_auth_partition *target, bigip_error **error) {
+    return bigip_model_link(object.object, "auth-partition", &target->object, error);
+}
+/** The full path that `auth-partition` gives. */
+static inline bigip_got
+bigip_cloud_ltm_virtual_servers_get_auth_partition_name(bigip_cloud_ltm_virtual_servers object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "auth-partition", value, error);
+}
+/** description. */
+static inline bigip_got
+bigip_cloud_ltm_virtual_servers_get_description(bigip_cloud_ltm_virtual_servers object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+/** last-update-micros. */
+static inline bigip_got
+bigip_cloud_ltm_virtual_servers_get_last_update_micros(bigip_cloud_ltm_virtual_servers object,
+                                                       int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "last-update-micros", value, error);
+}
+/** object-id. */
+static inline bigip_got
+bigip_cloud_ltm_virtual_servers_get_object_id(bigip_cloud_ltm_virtual_servers object,
+                                              int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "object-id", value, error);
+}
+/** pool-reference. */
+static inline bigip_got bigip_cloud_ltm_virtual_servers_get_pool_reference(
+    bigip_cloud_ltm_virtual_servers object, bigip_cloud_ltm_pools *target, bigip_error **error) {
+    return bigip_model_link(object.object, "pool-reference", &target->object, error);
+}
+/** The full path that `pool-reference` gives. */
+static inline bigip_got
+bigip_cloud_ltm_virtual_servers_get_pool_reference_name(bigip_cloud_ltm_virtual_servers object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "pool-reference", value, error);
+}
+/** port. */
+static inline bigip_got
+bigip_cloud_ltm_virtual_servers_get_port(bigip_cloud_ltm_virtual_servers object, int64_t *value,
+                                         bigip_error **error) {
+    return bigip_model_integer(object.object, "port", value, error);
 }
 
 // cloud/services/iapp
@@ -138,10 +251,24 @@ static inline bool bigip_cloud_ltm_virtual_servers_of(const bigip_observation *o
 #define BIGIP_CLOUD_SERVICES_IAPP_KIND "cloud/services/iapp"
 /** The access to `cloud/services/iapp`: `refer`. */
 #define BIGIP_CLOUD_SERVICES_IAPP_ACCESS "refer"
-/** True, and the object, if the observation has the kind `cloud/services/iapp`. */
-static inline bool bigip_cloud_services_iapp_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `cloud/services/iapp`. */
+static inline bool bigip_cloud_services_iapp_of(bigip_object any,
                                                 bigip_cloud_services_iapp *object) {
-    return bigip_model_of(observation, "cloud/services/iapp", &object->observation);
+    return bigip_model_of(any, "cloud/services/iapp", &object->object);
+}
+/** The `cloud/services/iapp` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_cloud_services_iapp_find(const bigip_view *view, const char *name,
+                                                       bigip_cloud_services_iapp *object,
+                                                       bigip_error **error) {
+    return bigip_model_find(view, "cloud/services/iapp", name, &object->object, error);
+}
+/** The next `cloud/services/iapp` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_cloud_services_iapp_next(const bigip_view *view, size_t *cursor,
+                                                       bigip_cloud_services_iapp *object,
+                                                       bigip_error **error) {
+    return bigip_model_next(view, "cloud/services/iapp", cursor, &object->object, error);
 }
 
 #ifdef __cplusplus

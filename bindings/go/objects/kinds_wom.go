@@ -5,6 +5,10 @@
 
 package objects
 
+import (
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
+)
+
 // Wom is an object of the kind wom.
 //
 // wom.
@@ -20,6 +24,27 @@ func (Wom) Kind() string { return KindWom }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o Wom) Ref() Ref[Wom] { return Ref[Wom]{o.NativeKey()} }
+
+// WomAdvertisedRouteOrigin is a word of the method Origin of [WomAdvertisedRoute]. A device of a later version
+// can give another word.
+type WomAdvertisedRouteOrigin string
+
+// The words that the catalogue has.
+const (
+	WomAdvertisedRouteOriginConfigured    WomAdvertisedRouteOrigin = "configured"
+	WomAdvertisedRouteOriginDiscovered    WomAdvertisedRouteOrigin = "discovered"
+	WomAdvertisedRouteOriginManuallySaved WomAdvertisedRouteOrigin = "manually-saved"
+	WomAdvertisedRouteOriginPersistable   WomAdvertisedRouteOrigin = "persistable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WomAdvertisedRouteOrigin) Known() bool {
+	switch word {
+	case WomAdvertisedRouteOriginConfigured, WomAdvertisedRouteOriginDiscovered, WomAdvertisedRouteOriginManuallySaved, WomAdvertisedRouteOriginPersistable:
+		return true
+	}
+	return false
+}
 
 // WomAdvertisedRoute is an object of the kind wom/advertised-route.
 //
@@ -39,17 +64,24 @@ func (o WomAdvertisedRoute) Ref() Ref[WomAdvertisedRoute] {
 	return Ref[WomAdvertisedRoute]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o WomAdvertisedRoute) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [WomAdvertisedRoute.AppService] with its state.
+func (o WomAdvertisedRoute) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o WomAdvertisedRoute) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o WomAdvertisedRoute) Description() (string, error) { return text(o.node, "description") }
 
 // Dest returns dest. dest.
-func (o WomAdvertisedRoute) Dest() (string, error) { return text(o.node, "dest") }
+func (o WomAdvertisedRoute) Dest() (model.Network, error) { return network(o.node, "dest") }
 
 // Include returns include. include. Default: enabled.
-func (o WomAdvertisedRoute) Include() (string, error) { return text(o.node, "include") }
+func (o WomAdvertisedRoute) Include() (bool, error) { return flag(o.node, "include") }
 
 // Label returns label. label.
 func (o WomAdvertisedRoute) Label() (string, error) { return text(o.node, "label") }
@@ -58,7 +90,28 @@ func (o WomAdvertisedRoute) Label() (string, error) { return text(o.node, "label
 func (o WomAdvertisedRoute) Metric() (int64, error) { return integer(o.node, "metric") }
 
 // Origin returns origin. origin. Default: configured.
-func (o WomAdvertisedRoute) Origin() (string, error) { return text(o.node, "origin") }
+func (o WomAdvertisedRoute) Origin() (WomAdvertisedRouteOrigin, error) {
+	return word[WomAdvertisedRouteOrigin](o.node, "origin")
+}
+
+// WomDeduplicationCodec is a word of the method Codec of [WomDeduplication]. A device of a later version
+// can give another word.
+type WomDeduplicationCodec string
+
+// The words that the catalogue has.
+const (
+	WomDeduplicationCodecSddV2 WomDeduplicationCodec = "sdd-v2"
+	WomDeduplicationCodecSddV3 WomDeduplicationCodec = "sdd-v3"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WomDeduplicationCodec) Known() bool {
+	switch word {
+	case WomDeduplicationCodecSddV2, WomDeduplicationCodecSddV3:
+		return true
+	}
+	return false
+}
 
 // WomDeduplication is an object of the kind wom/deduplication.
 //
@@ -80,7 +133,9 @@ func (o WomDeduplication) Ref() Ref[WomDeduplication] { return Ref[WomDeduplicat
 func (o WomDeduplication) ActiveCodec() (string, error) { return text(o.node, "active-codec") }
 
 // Codec returns codec. codec. Default: sdd-v2.
-func (o WomDeduplication) Codec() (string, error) { return text(o.node, "codec") }
+func (o WomDeduplication) Codec() (WomDeduplicationCodec, error) {
+	return word[WomDeduplicationCodec](o.node, "codec")
+}
 
 // Description returns description. description.
 func (o WomDeduplication) Description() (string, error) { return text(o.node, "description") }
@@ -118,6 +173,27 @@ func (WomDiagnoseConn) Kind() string { return KindWomDiagnoseConn }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o WomDiagnoseConn) Ref() Ref[WomDiagnoseConn] { return Ref[WomDiagnoseConn]{o.NativeKey()} }
 
+// WomEndpointDiscoveryMode is a word of the method Mode of [WomEndpointDiscovery]. A device of a later version
+// can give another word.
+type WomEndpointDiscoveryMode string
+
+// The words that the catalogue has.
+const (
+	WomEndpointDiscoveryModeDisable    WomEndpointDiscoveryMode = "disable"
+	WomEndpointDiscoveryModeEnableAll  WomEndpointDiscoveryMode = "enable-all"
+	WomEndpointDiscoveryModeEnableICMP WomEndpointDiscoveryMode = "enable-icmp"
+	WomEndpointDiscoveryModeEnableTCP  WomEndpointDiscoveryMode = "enable-tcp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WomEndpointDiscoveryMode) Known() bool {
+	switch word {
+	case WomEndpointDiscoveryModeDisable, WomEndpointDiscoveryModeEnableAll, WomEndpointDiscoveryModeEnableICMP, WomEndpointDiscoveryModeEnableTCP:
+		return true
+	}
+	return false
+}
+
 // WomEndpointDiscovery is an object of the kind wom/endpoint-discovery.
 //
 // wom/endpoint-discovery.
@@ -137,17 +213,17 @@ func (o WomEndpointDiscovery) Ref() Ref[WomEndpointDiscovery] {
 }
 
 // AutoSave returns auto-save. auto-save. Default: enabled.
-func (o WomEndpointDiscovery) AutoSave() (string, error) { return text(o.node, "auto-save") }
+func (o WomEndpointDiscovery) AutoSave() (bool, error) { return flag(o.node, "auto-save") }
 
 // Description returns description. description.
 func (o WomEndpointDiscovery) Description() (string, error) { return text(o.node, "description") }
 
 // Discoverable returns discoverable. discoverable. Default: enabled.
-func (o WomEndpointDiscovery) Discoverable() (string, error) { return text(o.node, "discoverable") }
+func (o WomEndpointDiscovery) Discoverable() (bool, error) { return flag(o.node, "discoverable") }
 
 // DiscoveredEndpoint returns discovered-endpoint. discovered-endpoint. Default: enabled.
-func (o WomEndpointDiscovery) DiscoveredEndpoint() (string, error) {
-	return text(o.node, "discovered-endpoint")
+func (o WomEndpointDiscovery) DiscoveredEndpoint() (bool, error) {
+	return flag(o.node, "discovered-endpoint")
 }
 
 // ICMPMaxRequests returns icmp-max-requests. icmp-max-requests. Default: 1024.
@@ -171,7 +247,69 @@ func (o WomEndpointDiscovery) MaxEndpointCount() (int64, error) {
 }
 
 // Mode returns mode. mode. Default: enable-all.
-func (o WomEndpointDiscovery) Mode() (string, error) { return text(o.node, "mode") }
+func (o WomEndpointDiscovery) Mode() (WomEndpointDiscoveryMode, error) {
+	return word[WomEndpointDiscoveryMode](o.node, "mode")
+}
+
+// WomLocalEndpointIPEncapType is a word of the method IPEncapType of [WomLocalEndpoint]. A device of a later version
+// can give another word.
+type WomLocalEndpointIPEncapType string
+
+// The words that the catalogue has.
+const (
+	WomLocalEndpointIPEncapTypeGRE   WomLocalEndpointIPEncapType = "gre"
+	WomLocalEndpointIPEncapTypeIpip  WomLocalEndpointIPEncapType = "ipip"
+	WomLocalEndpointIPEncapTypeIpsec WomLocalEndpointIPEncapType = "ipsec"
+	WomLocalEndpointIPEncapTypeNone  WomLocalEndpointIPEncapType = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WomLocalEndpointIPEncapType) Known() bool {
+	switch word {
+	case WomLocalEndpointIPEncapTypeGRE, WomLocalEndpointIPEncapTypeIpip, WomLocalEndpointIPEncapTypeIpsec, WomLocalEndpointIPEncapTypeNone:
+		return true
+	}
+	return false
+}
+
+// WomLocalEndpointNoRoute is a word of the method NoRoute of [WomLocalEndpoint]. A device of a later version
+// can give another word.
+type WomLocalEndpointNoRoute string
+
+// The words that the catalogue has.
+const (
+	WomLocalEndpointNoRouteDrop     WomLocalEndpointNoRoute = "drop"
+	WomLocalEndpointNoRoutePassthru WomLocalEndpointNoRoute = "passthru"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WomLocalEndpointNoRoute) Known() bool {
+	switch word {
+	case WomLocalEndpointNoRouteDrop, WomLocalEndpointNoRoutePassthru:
+		return true
+	}
+	return false
+}
+
+// WomLocalEndpointSNAT is a word of the method SNAT of [WomLocalEndpoint]. A device of a later version
+// can give another word.
+type WomLocalEndpointSNAT string
+
+// The words that the catalogue has.
+const (
+	WomLocalEndpointSNATLocal  WomLocalEndpointSNAT = "local"
+	WomLocalEndpointSNATNone   WomLocalEndpointSNAT = "none"
+	WomLocalEndpointSNATRemote WomLocalEndpointSNAT = "remote"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WomLocalEndpointSNAT) Known() bool {
+	switch word {
+	case WomLocalEndpointSNATLocal, WomLocalEndpointSNATNone, WomLocalEndpointSNATRemote:
+		return true
+	}
+	return false
+}
 
 // WomLocalEndpoint is an object of the kind wom/local-endpoint.
 //
@@ -190,20 +328,22 @@ func (WomLocalEndpoint) Kind() string { return KindWomLocalEndpoint }
 func (o WomLocalEndpoint) Ref() Ref[WomLocalEndpoint] { return Ref[WomLocalEndpoint]{o.NativeKey()} }
 
 // Addresses returns addresses. addresses.
-func (o WomLocalEndpoint) Addresses() (string, error) { return text(o.node, "addresses") }
+func (o WomLocalEndpoint) Addresses() ([]ValueOrText[model.Address], error) {
+	return list(o.node, "addresses", orText(model.ParseAddress))
+}
 
 // AllowNAT returns allow-nat. allow-nat. Default: enabled.
-func (o WomLocalEndpoint) AllowNAT() (string, error) { return text(o.node, "allow-nat") }
+func (o WomLocalEndpoint) AllowNAT() (bool, error) { return flag(o.node, "allow-nat") }
 
 // Description returns description. description.
 func (o WomLocalEndpoint) Description() (string, error) { return text(o.node, "description") }
 
 // Endpoint returns endpoint. endpoint. Default: enabled.
-func (o WomLocalEndpoint) Endpoint() (string, error) { return text(o.node, "endpoint") }
+func (o WomLocalEndpoint) Endpoint() (bool, error) { return flag(o.node, "endpoint") }
 
 // InternalForwarding returns internal-forwarding. internal-forwarding. Default: disabled.
-func (o WomLocalEndpoint) InternalForwarding() (string, error) {
-	return text(o.node, "internal-forwarding")
+func (o WomLocalEndpoint) InternalForwarding() (bool, error) {
+	return flag(o.node, "internal-forwarding")
 }
 
 // IPEncapMTU returns ip-encap-mtu. ip-encap-mtu.
@@ -213,16 +353,27 @@ func (o WomLocalEndpoint) IPEncapMTU() (int64, error) { return integer(o.node, "
 func (o WomLocalEndpoint) IPEncapProfile() (string, error) { return text(o.node, "ip-encap-profile") }
 
 // IPEncapType returns ip-encap-type. ip-encap-type. Default: none.
-func (o WomLocalEndpoint) IPEncapType() (string, error) { return text(o.node, "ip-encap-type") }
+func (o WomLocalEndpoint) IPEncapType() (WomLocalEndpointIPEncapType, error) {
+	return word[WomLocalEndpointIPEncapType](o.node, "ip-encap-type")
+}
 
 // NoRoute returns no-route. no-route. Default: passthru.
-func (o WomLocalEndpoint) NoRoute() (string, error) { return text(o.node, "no-route") }
+func (o WomLocalEndpoint) NoRoute() (WomLocalEndpointNoRoute, error) {
+	return word[WomLocalEndpointNoRoute](o.node, "no-route")
+}
 
-// ServerSSL returns server-ssl. server-ssl.
-func (o WomLocalEndpoint) ServerSSL() (string, error) { return text(o.node, "server-ssl") }
+// ServerSSLLink returns the link of [WomLocalEndpoint.ServerSSL] with its state.
+func (o WomLocalEndpoint) ServerSSLLink() Link[LTMProfileServerSSL] {
+	return linkOf[LTMProfileServerSSL](o.node, "server-ssl")
+}
+
+// ServerSSL follows the link server-ssl. server-ssl.
+func (o WomLocalEndpoint) ServerSSL() (LTMProfileServerSSL, error) { return o.ServerSSLLink().Get() }
 
 // SNAT returns snat. snat. Default: none.
-func (o WomLocalEndpoint) SNAT() (string, error) { return text(o.node, "snat") }
+func (o WomLocalEndpoint) SNAT() (WomLocalEndpointSNAT, error) {
+	return word[WomLocalEndpointSNAT](o.node, "snat")
+}
 
 // TunnelPort returns tunnel-port. tunnel-port. Default: 443.
 func (o WomLocalEndpoint) TunnelPort() (int64, error) { return integer(o.node, "tunnel-port") }
@@ -243,37 +394,73 @@ func (WomProfileCifs) Kind() string { return KindWomProfileCifs }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o WomProfileCifs) Ref() Ref[WomProfileCifs] { return Ref[WomProfileCifs]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o WomProfileCifs) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [WomProfileCifs.AppService] with its state.
+func (o WomProfileCifs) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o WomProfileCifs) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// AppService follows the link app-service. app-service.
+func (o WomProfileCifs) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// DefaultsFromLink returns the link of [WomProfileCifs.DefaultsFrom] with its state.
+func (o WomProfileCifs) DefaultsFromLink() Link[WomProfileCifs] {
+	return linkOf[WomProfileCifs](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o WomProfileCifs) DefaultsFrom() (WomProfileCifs, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o WomProfileCifs) Description() (string, error) { return text(o.node, "description") }
 
 // FastClose returns fast-close. fast-close. Default: enabled.
-func (o WomProfileCifs) FastClose() (string, error) { return text(o.node, "fast-close") }
+func (o WomProfileCifs) FastClose() (bool, error) { return flag(o.node, "fast-close") }
 
 // FastSetFileInfo returns fast-set-file-info. fast-set-file-info. Default: enabled.
-func (o WomProfileCifs) FastSetFileInfo() (string, error) { return text(o.node, "fast-set-file-info") }
+func (o WomProfileCifs) FastSetFileInfo() (bool, error) { return flag(o.node, "fast-set-file-info") }
 
 // Office2003Extended returns office-2003-extended. office-2003-extended. Default: enabled.
-func (o WomProfileCifs) Office2003Extended() (string, error) {
-	return text(o.node, "office-2003-extended")
+func (o WomProfileCifs) Office2003Extended() (bool, error) {
+	return flag(o.node, "office-2003-extended")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o WomProfileCifs) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [WomProfileCifs.TmPartition] with its state.
+func (o WomProfileCifs) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o WomProfileCifs) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // ReadAhead returns read-ahead. read-ahead. Default: enabled.
-func (o WomProfileCifs) ReadAhead() (string, error) { return text(o.node, "read-ahead") }
+func (o WomProfileCifs) ReadAhead() (bool, error) { return flag(o.node, "read-ahead") }
 
 // RecordReplay returns record-replay. record-replay. Default: enabled.
-func (o WomProfileCifs) RecordReplay() (string, error) { return text(o.node, "record-replay") }
+func (o WomProfileCifs) RecordReplay() (bool, error) { return flag(o.node, "record-replay") }
 
 // WriteBehind returns write-behind. write-behind. Default: enabled.
-func (o WomProfileCifs) WriteBehind() (string, error) { return text(o.node, "write-behind") }
+func (o WomProfileCifs) WriteBehind() (bool, error) { return flag(o.node, "write-behind") }
+
+// WomProfileIsessionTargetVirtual is a word of the method TargetVirtual of [WomProfileIsession]. A device of a later version
+// can give another word.
+type WomProfileIsessionTargetVirtual string
+
+// The words that the catalogue has.
+const (
+	WomProfileIsessionTargetVirtualNone                WomProfileIsessionTargetVirtual = "none"
+	WomProfileIsessionTargetVirtualHostMatchAll        WomProfileIsessionTargetVirtual = "host-match-all"
+	WomProfileIsessionTargetVirtualHostMatchNoIsession WomProfileIsessionTargetVirtual = "host-match-no-isession"
+	WomProfileIsessionTargetVirtualVirtualMatchAll     WomProfileIsessionTargetVirtual = "virtual-match-all"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WomProfileIsessionTargetVirtual) Known() bool {
+	switch word {
+	case WomProfileIsessionTargetVirtualNone, WomProfileIsessionTargetVirtualHostMatchAll, WomProfileIsessionTargetVirtualHostMatchNoIsession, WomProfileIsessionTargetVirtualVirtualMatchAll:
+		return true
+	}
+	return false
+}
 
 // WomProfileIsession is an object of the kind wom/profile/isession.
 //
@@ -294,15 +481,22 @@ func (o WomProfileIsession) Ref() Ref[WomProfileIsession] {
 }
 
 // AdaptiveCompression returns adaptive-compression. adaptive-compression. Default: enabled.
-func (o WomProfileIsession) AdaptiveCompression() (string, error) {
-	return text(o.node, "adaptive-compression")
+func (o WomProfileIsession) AdaptiveCompression() (bool, error) {
+	return flag(o.node, "adaptive-compression")
 }
 
-// AppService returns app-service. app-service.
-func (o WomProfileIsession) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [WomProfileIsession.AppService] with its state.
+func (o WomProfileIsession) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o WomProfileIsession) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Compression returns compression. compression. Default: enabled.
-func (o WomProfileIsession) Compression() (string, error) { return text(o.node, "compression") }
+func (o WomProfileIsession) Compression() (bool, error) { return flag(o.node, "compression") }
 
 // CompressionCodecs returns compression-codecs. compression-codecs.
 func (o WomProfileIsession) CompressionCodecs() ([]string, error) {
@@ -310,10 +504,10 @@ func (o WomProfileIsession) CompressionCodecs() ([]string, error) {
 }
 
 // DataEncryption returns data-encryption. data-encryption. Default: disabled.
-func (o WomProfileIsession) DataEncryption() (string, error) { return text(o.node, "data-encryption") }
+func (o WomProfileIsession) DataEncryption() (bool, error) { return flag(o.node, "data-encryption") }
 
 // Deduplication returns deduplication. deduplication. Default: enabled.
-func (o WomProfileIsession) Deduplication() (string, error) { return text(o.node, "deduplication") }
+func (o WomProfileIsession) Deduplication() (bool, error) { return flag(o.node, "deduplication") }
 
 // DefaultsFromLink returns the link of [WomProfileIsession.DefaultsFrom] with its state.
 func (o WomProfileIsession) DefaultsFromLink() Link[WomProfileIsession] {
@@ -334,23 +528,28 @@ func (o WomProfileIsession) DeflateCompressionLevel() (int64, error) {
 func (o WomProfileIsession) Description() (string, error) { return text(o.node, "description") }
 
 // Mode returns mode. mode. Default: enabled.
-func (o WomProfileIsession) Mode() (string, error) { return text(o.node, "mode") }
+func (o WomProfileIsession) Mode() (bool, error) { return flag(o.node, "mode") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o WomProfileIsession) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [WomProfileIsession.TmPartition] with its state.
+func (o WomProfileIsession) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o WomProfileIsession) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // PortTransparency returns port-transparency. port-transparency. Default: enabled.
-func (o WomProfileIsession) PortTransparency() (string, error) {
-	return text(o.node, "port-transparency")
+func (o WomProfileIsession) PortTransparency() (bool, error) {
+	return flag(o.node, "port-transparency")
 }
 
 // ReuseConnection returns reuse-connection. reuse-connection. Default: enabled.
-func (o WomProfileIsession) ReuseConnection() (string, error) {
-	return text(o.node, "reuse-connection")
-}
+func (o WomProfileIsession) ReuseConnection() (bool, error) { return flag(o.node, "reuse-connection") }
 
 // TargetVirtual returns target-virtual. target-virtual. Default: virtual-match-all.
-func (o WomProfileIsession) TargetVirtual() (string, error) { return text(o.node, "target-virtual") }
+func (o WomProfileIsession) TargetVirtual() (WomProfileIsessionTargetVirtual, error) {
+	return word[WomProfileIsessionTargetVirtual](o.node, "target-virtual")
+}
 
 // WomProfileMapi is an object of the kind wom/profile/mapi.
 //
@@ -368,27 +567,40 @@ func (WomProfileMapi) Kind() string { return KindWomProfileMapi }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o WomProfileMapi) Ref() Ref[WomProfileMapi] { return Ref[WomProfileMapi]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o WomProfileMapi) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [WomProfileMapi.AppService] with its state.
+func (o WomProfileMapi) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o WomProfileMapi) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// AppService follows the link app-service. app-service.
+func (o WomProfileMapi) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// DefaultsFromLink returns the link of [WomProfileMapi.DefaultsFrom] with its state.
+func (o WomProfileMapi) DefaultsFromLink() Link[WomProfileMapi] {
+	return linkOf[WomProfileMapi](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o WomProfileMapi) DefaultsFrom() (WomProfileMapi, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o WomProfileMapi) Description() (string, error) { return text(o.node, "description") }
 
 // DiscoverExchangeServers returns discover-exchange-servers. discover-exchange-servers. Default: disabled.
-func (o WomProfileMapi) DiscoverExchangeServers() (string, error) {
-	return text(o.node, "discover-exchange-servers")
+func (o WomProfileMapi) DiscoverExchangeServers() (bool, error) {
+	return flag(o.node, "discover-exchange-servers")
 }
 
 // NativeCompression returns native-compression. native-compression. Default: disabled.
-func (o WomProfileMapi) NativeCompression() (string, error) {
-	return text(o.node, "native-compression")
+func (o WomProfileMapi) NativeCompression() (bool, error) { return flag(o.node, "native-compression") }
+
+// TmPartitionLink returns the link of [WomProfileMapi.TmPartition] with its state.
+func (o WomProfileMapi) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o WomProfileMapi) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartition follows the link tm-partition. tm-partition.
+func (o WomProfileMapi) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // WomProfilePassthruWocPlugin is an object of the kind wom/profile/passthru-woc-plugin.
 //
@@ -408,9 +620,136 @@ func (o WomProfilePassthruWocPlugin) Ref() Ref[WomProfilePassthruWocPlugin] {
 	return Ref[WomProfilePassthruWocPlugin]{o.NativeKey()}
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o WomProfilePassthruWocPlugin) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [WomProfilePassthruWocPlugin.TmPartition] with its state.
+func (o WomProfilePassthruWocPlugin) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o WomProfilePassthruWocPlugin) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
+
+// WomRemoteEndpointDedupAction is a word of the method DedupAction of [WomRemoteEndpoint]. A device of a later version
+// can give another word.
+type WomRemoteEndpointDedupAction string
+
+// The words that the catalogue has.
+const (
+	WomRemoteEndpointDedupActionNone         WomRemoteEndpointDedupAction = "none"
+	WomRemoteEndpointDedupActionCacheRefresh WomRemoteEndpointDedupAction = "cache-refresh"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WomRemoteEndpointDedupAction) Known() bool {
+	switch word {
+	case WomRemoteEndpointDedupActionNone, WomRemoteEndpointDedupActionCacheRefresh:
+		return true
+	}
+	return false
+}
+
+// WomRemoteEndpointDedupCodec is a word of the method DedupCodec of [WomRemoteEndpoint]. A device of a later version
+// can give another word.
+type WomRemoteEndpointDedupCodec string
+
+// The words that the catalogue has.
+const (
+	WomRemoteEndpointDedupCodecSddV2 WomRemoteEndpointDedupCodec = "sdd-v2"
+	WomRemoteEndpointDedupCodecSddV3 WomRemoteEndpointDedupCodec = "sdd-v3"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WomRemoteEndpointDedupCodec) Known() bool {
+	switch word {
+	case WomRemoteEndpointDedupCodecSddV2, WomRemoteEndpointDedupCodecSddV3:
+		return true
+	}
+	return false
+}
+
+// WomRemoteEndpointInternalForwarding is a word of the method InternalForwarding of [WomRemoteEndpoint]. A device of a later version
+// can give another word.
+type WomRemoteEndpointInternalForwarding string
+
+// The words that the catalogue has.
+const (
+	WomRemoteEndpointInternalForwardingDefault  WomRemoteEndpointInternalForwarding = "default"
+	WomRemoteEndpointInternalForwardingDisabled WomRemoteEndpointInternalForwarding = "disabled"
+	WomRemoteEndpointInternalForwardingEnabled  WomRemoteEndpointInternalForwarding = "enabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WomRemoteEndpointInternalForwarding) Known() bool {
+	switch word {
+	case WomRemoteEndpointInternalForwardingDefault, WomRemoteEndpointInternalForwardingDisabled, WomRemoteEndpointInternalForwardingEnabled:
+		return true
+	}
+	return false
+}
+
+// WomRemoteEndpointIPEncapType is a word of the method IPEncapType of [WomRemoteEndpoint]. A device of a later version
+// can give another word.
+type WomRemoteEndpointIPEncapType string
+
+// The words that the catalogue has.
+const (
+	WomRemoteEndpointIPEncapTypeDefault WomRemoteEndpointIPEncapType = "default"
+	WomRemoteEndpointIPEncapTypeGRE     WomRemoteEndpointIPEncapType = "gre"
+	WomRemoteEndpointIPEncapTypeIpip    WomRemoteEndpointIPEncapType = "ipip"
+	WomRemoteEndpointIPEncapTypeIpsec   WomRemoteEndpointIPEncapType = "ipsec"
+	WomRemoteEndpointIPEncapTypeNone    WomRemoteEndpointIPEncapType = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WomRemoteEndpointIPEncapType) Known() bool {
+	switch word {
+	case WomRemoteEndpointIPEncapTypeDefault, WomRemoteEndpointIPEncapTypeGRE, WomRemoteEndpointIPEncapTypeIpip, WomRemoteEndpointIPEncapTypeIpsec, WomRemoteEndpointIPEncapTypeNone:
+		return true
+	}
+	return false
+}
+
+// WomRemoteEndpointOrigin is a word of the method Origin of [WomRemoteEndpoint]. A device of a later version
+// can give another word.
+type WomRemoteEndpointOrigin string
+
+// The words that the catalogue has.
+const (
+	WomRemoteEndpointOriginConfigured    WomRemoteEndpointOrigin = "configured"
+	WomRemoteEndpointOriginDiscovered    WomRemoteEndpointOrigin = "discovered"
+	WomRemoteEndpointOriginManuallySaved WomRemoteEndpointOrigin = "manually-saved"
+	WomRemoteEndpointOriginPersistable   WomRemoteEndpointOrigin = "persistable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WomRemoteEndpointOrigin) Known() bool {
+	switch word {
+	case WomRemoteEndpointOriginConfigured, WomRemoteEndpointOriginDiscovered, WomRemoteEndpointOriginManuallySaved, WomRemoteEndpointOriginPersistable:
+		return true
+	}
+	return false
+}
+
+// WomRemoteEndpointSNAT is a word of the method SNAT of [WomRemoteEndpoint]. A device of a later version
+// can give another word.
+type WomRemoteEndpointSNAT string
+
+// The words that the catalogue has.
+const (
+	WomRemoteEndpointSNATDefault WomRemoteEndpointSNAT = "default"
+	WomRemoteEndpointSNATLocal   WomRemoteEndpointSNAT = "local"
+	WomRemoteEndpointSNATNone    WomRemoteEndpointSNAT = "none"
+	WomRemoteEndpointSNATRemote  WomRemoteEndpointSNAT = "remote"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WomRemoteEndpointSNAT) Known() bool {
+	switch word {
+	case WomRemoteEndpointSNATDefault, WomRemoteEndpointSNATLocal, WomRemoteEndpointSNATNone, WomRemoteEndpointSNATRemote:
+		return true
+	}
+	return false
 }
 
 // WomRemoteEndpoint is an object of the kind wom/remote-endpoint.
@@ -430,29 +769,40 @@ func (WomRemoteEndpoint) Kind() string { return KindWomRemoteEndpoint }
 func (o WomRemoteEndpoint) Ref() Ref[WomRemoteEndpoint] { return Ref[WomRemoteEndpoint]{o.NativeKey()} }
 
 // Address returns address. address.
-func (o WomRemoteEndpoint) Address() (string, error) { return text(o.node, "address") }
+func (o WomRemoteEndpoint) Address() (model.Address, error) { return address(o.node, "address") }
 
 // AllowRouting returns allow-routing. allow-routing. Default: enabled.
-func (o WomRemoteEndpoint) AllowRouting() (string, error) { return text(o.node, "allow-routing") }
+func (o WomRemoteEndpoint) AllowRouting() (bool, error) { return flag(o.node, "allow-routing") }
 
-// AppService returns app-service. app-service.
-func (o WomRemoteEndpoint) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [WomRemoteEndpoint.AppService] with its state.
+func (o WomRemoteEndpoint) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o WomRemoteEndpoint) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // DedupAction returns dedup-action. dedup-action.
-func (o WomRemoteEndpoint) DedupAction() (string, error) { return text(o.node, "dedup-action") }
+func (o WomRemoteEndpoint) DedupAction() (WomRemoteEndpointDedupAction, error) {
+	return word[WomRemoteEndpointDedupAction](o.node, "dedup-action")
+}
 
 // DedupCodec returns dedup-codec. dedup-codec. Default: sdd-v2.
-func (o WomRemoteEndpoint) DedupCodec() (string, error) { return text(o.node, "dedup-codec") }
+func (o WomRemoteEndpoint) DedupCodec() (WomRemoteEndpointDedupCodec, error) {
+	return word[WomRemoteEndpointDedupCodec](o.node, "dedup-codec")
+}
 
 // Description returns description. description.
 func (o WomRemoteEndpoint) Description() (string, error) { return text(o.node, "description") }
 
 // Endpoint returns endpoint. endpoint. Default: enabled.
-func (o WomRemoteEndpoint) Endpoint() (string, error) { return text(o.node, "endpoint") }
+func (o WomRemoteEndpoint) Endpoint() (bool, error) { return flag(o.node, "endpoint") }
 
 // InternalForwarding returns internal-forwarding. internal-forwarding. Default: default.
-func (o WomRemoteEndpoint) InternalForwarding() (string, error) {
-	return text(o.node, "internal-forwarding")
+func (o WomRemoteEndpoint) InternalForwarding() (WomRemoteEndpointInternalForwarding, error) {
+	return word[WomRemoteEndpointInternalForwarding](o.node, "internal-forwarding")
 }
 
 // IPEncapMTU returns ip-encap-mtu. ip-encap-mtu.
@@ -462,19 +812,30 @@ func (o WomRemoteEndpoint) IPEncapMTU() (int64, error) { return integer(o.node, 
 func (o WomRemoteEndpoint) IPEncapProfile() (string, error) { return text(o.node, "ip-encap-profile") }
 
 // IPEncapType returns ip-encap-type. ip-encap-type. Default: default.
-func (o WomRemoteEndpoint) IPEncapType() (string, error) { return text(o.node, "ip-encap-type") }
+func (o WomRemoteEndpoint) IPEncapType() (WomRemoteEndpointIPEncapType, error) {
+	return word[WomRemoteEndpointIPEncapType](o.node, "ip-encap-type")
+}
 
 // Origin returns origin. origin. Default: configured.
-func (o WomRemoteEndpoint) Origin() (string, error) { return text(o.node, "origin") }
+func (o WomRemoteEndpoint) Origin() (WomRemoteEndpointOrigin, error) {
+	return word[WomRemoteEndpointOrigin](o.node, "origin")
+}
 
-// ServerSSL returns server-ssl. server-ssl.
-func (o WomRemoteEndpoint) ServerSSL() (string, error) { return text(o.node, "server-ssl") }
+// ServerSSLLink returns the link of [WomRemoteEndpoint.ServerSSL] with its state.
+func (o WomRemoteEndpoint) ServerSSLLink() Link[LTMProfileServerSSL] {
+	return linkOf[LTMProfileServerSSL](o.node, "server-ssl")
+}
+
+// ServerSSL follows the link server-ssl. server-ssl.
+func (o WomRemoteEndpoint) ServerSSL() (LTMProfileServerSSL, error) { return o.ServerSSLLink().Get() }
 
 // SNAT returns snat. snat. Default: default.
-func (o WomRemoteEndpoint) SNAT() (string, error) { return text(o.node, "snat") }
+func (o WomRemoteEndpoint) SNAT() (WomRemoteEndpointSNAT, error) {
+	return word[WomRemoteEndpointSNAT](o.node, "snat")
+}
 
 // TunnelEncrypt returns tunnel-encrypt. tunnel-encrypt. Default: enabled.
-func (o WomRemoteEndpoint) TunnelEncrypt() (string, error) { return text(o.node, "tunnel-encrypt") }
+func (o WomRemoteEndpoint) TunnelEncrypt() (bool, error) { return flag(o.node, "tunnel-encrypt") }
 
 // TunnelPort returns tunnel-port. tunnel-port. Default: 443.
 func (o WomRemoteEndpoint) TunnelPort() (int64, error) { return integer(o.node, "tunnel-port") }
@@ -495,6 +856,45 @@ func (WomRemoteRoute) Kind() string { return KindWomRemoteRoute }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o WomRemoteRoute) Ref() Ref[WomRemoteRoute] { return Ref[WomRemoteRoute]{o.NativeKey()} }
 
+// WomServerDiscoveryFilterMode is a word of the method FilterMode of [WomServerDiscovery]. A device of a later version
+// can give another word.
+type WomServerDiscoveryFilterMode string
+
+// The words that the catalogue has.
+const (
+	WomServerDiscoveryFilterModeExclude WomServerDiscoveryFilterMode = "exclude"
+	WomServerDiscoveryFilterModeInclude WomServerDiscoveryFilterMode = "include"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WomServerDiscoveryFilterMode) Known() bool {
+	switch word {
+	case WomServerDiscoveryFilterModeExclude, WomServerDiscoveryFilterModeInclude:
+		return true
+	}
+	return false
+}
+
+// WomServerDiscoveryTimeUnit is a word of the method TimeUnit of [WomServerDiscovery]. A device of a later version
+// can give another word.
+type WomServerDiscoveryTimeUnit string
+
+// The words that the catalogue has.
+const (
+	WomServerDiscoveryTimeUnitDays    WomServerDiscoveryTimeUnit = "days"
+	WomServerDiscoveryTimeUnitHours   WomServerDiscoveryTimeUnit = "hours"
+	WomServerDiscoveryTimeUnitMinutes WomServerDiscoveryTimeUnit = "minutes"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WomServerDiscoveryTimeUnit) Known() bool {
+	switch word {
+	case WomServerDiscoveryTimeUnitDays, WomServerDiscoveryTimeUnitHours, WomServerDiscoveryTimeUnitMinutes:
+		return true
+	}
+	return false
+}
+
 // WomServerDiscovery is an object of the kind wom/server-discovery.
 //
 // wom/server-discovery.
@@ -514,13 +914,15 @@ func (o WomServerDiscovery) Ref() Ref[WomServerDiscovery] {
 }
 
 // AutoSave returns auto-save. auto-save. Default: enabled.
-func (o WomServerDiscovery) AutoSave() (string, error) { return text(o.node, "auto-save") }
+func (o WomServerDiscovery) AutoSave() (bool, error) { return flag(o.node, "auto-save") }
 
 // Description returns description. description.
 func (o WomServerDiscovery) Description() (string, error) { return text(o.node, "description") }
 
 // FilterMode returns filter-mode. filter-mode. Default: exclude.
-func (o WomServerDiscovery) FilterMode() (string, error) { return text(o.node, "filter-mode") }
+func (o WomServerDiscovery) FilterMode() (WomServerDiscoveryFilterMode, error) {
+	return word[WomServerDiscoveryFilterMode](o.node, "filter-mode")
+}
 
 // IdleTimeLimit returns idle-time-limit. idle-time-limit. Default: 0.
 func (o WomServerDiscovery) IdleTimeLimit() (int64, error) { return integer(o.node, "idle-time-limit") }
@@ -547,16 +949,20 @@ func (o WomServerDiscovery) MinPrefixLengthIpv6() (int64, error) {
 }
 
 // Mode returns mode. mode. Default: enabled.
-func (o WomServerDiscovery) Mode() (string, error) { return text(o.node, "mode") }
+func (o WomServerDiscovery) Mode() (bool, error) { return flag(o.node, "mode") }
 
 // RTTThreshold returns rtt-threshold. rtt-threshold. Default: 10.
 func (o WomServerDiscovery) RTTThreshold() (int64, error) { return integer(o.node, "rtt-threshold") }
 
 // SubnetFilter returns subnet-filter. subnet-filter.
-func (o WomServerDiscovery) SubnetFilter() (string, error) { return text(o.node, "subnet-filter") }
+func (o WomServerDiscovery) SubnetFilter() ([]ValueOrText[model.Network], error) {
+	return list(o.node, "subnet-filter", orText(model.ParseNetwork))
+}
 
 // TimeUnit returns time-unit. time-unit. Default: days.
-func (o WomServerDiscovery) TimeUnit() (string, error) { return text(o.node, "time-unit") }
+func (o WomServerDiscovery) TimeUnit() (WomServerDiscoveryTimeUnit, error) {
+	return word[WomServerDiscoveryTimeUnit](o.node, "time-unit")
+}
 
 // WomVerifyConfig is an object of the kind wom/verify-config.
 //

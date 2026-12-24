@@ -8,13 +8,17 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.List;
+import java.util.Optional;
 
 /**
  * apm/policy/agent/endpoint-windows-group-policy.
  *
- * <p>Kind <code>apm/policy/agent/endpoint-windows-group-policy</code>. Access: refer.
+ * <p>Kind <code>apm/policy/agent/endpoint-windows-group-policy</code>. Access: read.
  */
 public final class PolicyAgentEndpointWindowsGroupPolicy extends TypedObject
         implements Named<PolicyAgentEndpointWindowsGroupPolicy> {
@@ -22,7 +26,7 @@ public final class PolicyAgentEndpointWindowsGroupPolicy extends TypedObject
     public static final String KIND = "apm/policy/agent/endpoint-windows-group-policy";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +37,40 @@ public final class PolicyAgentEndpointWindowsGroupPolicy extends TypedObject
      */
     public PolicyAgentEndpointWindowsGroupPolicy(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * policy-file.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> policyFile() {
+        return readList("policy-file", text -> text);
     }
 }

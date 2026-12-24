@@ -17,6 +17,9 @@
 namespace bigip::model::net {
 class Vlan;
 }
+namespace bigip::model::sys {
+class ApplicationService;
+}
 
 /** The kinds of the module `vcmp`. */
 namespace bigip::model::vcmp {
@@ -64,6 +67,40 @@ class Global : public ::bigip::model::Typed<Global> {
         : ::bigip::model::Typed<Global>(::std::move(view), observation) {}
 };
 
+/** The words of `management-ip` of `vcmp/guest`. A field gives them as a bigip::model::Word. */
+enum class GuestManagementIp {
+    ip_address_netmask,   /**< `ip-address/netmask` */
+    ip_address_prefixlen, /**< `ip-address/prefixlen` */
+    unrecognised          /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(GuestManagementIp) noexcept {
+    return {{"ip-address/netmask", "ip-address/prefixlen"}};
+}
+
+/** The words of `management-network` of `vcmp/guest`. A field gives them as a bigip::model::Word. */
+enum class GuestManagementNetwork {
+    bridged,     /**< `bridged` */
+    isolated,    /**< `isolated` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(GuestManagementNetwork) noexcept {
+    return {{"bridged", "isolated"}};
+}
+
+/** The words of `state` of `vcmp/guest`. A field gives them as a bigip::model::Word. */
+enum class GuestState {
+    configured,  /**< `configured` */
+    provisioned, /**< `provisioned` */
+    deployed,    /**< `deployed` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(GuestState) noexcept {
+    return {{"configured", "provisioned", "deployed"}};
+}
+
 /**
  * vcmp/guest.
  *
@@ -81,7 +118,9 @@ class Guest : public ::bigip::model::Typed<Guest> {
     /** allowed-slots. */
     ::std::optional<::std::int64_t> allowed_slots() const { return integer_("allowed-slots"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** assigned-slots. */
     ::std::optional<::std::int64_t> assigned_slots() const { return integer_("assigned-slots"); }
     /** boot-priority. Default: `65535`. */
@@ -95,11 +134,15 @@ class Guest : public ::bigip::model::Typed<Guest> {
     /** initial-image. */
     ::std::optional<::std::string> initial_image() const { return text_("initial-image"); }
     /** management-gw. */
-    ::std::optional<::std::string> management_gw() const { return text_("management-gw"); }
+    ::std::optional<::bigip::Address> management_gw() const { return address_("management-gw"); }
     /** management-ip. */
-    ::std::optional<::std::string> management_ip() const { return text_("management-ip"); }
+    ::std::optional<::bigip::model::Word<GuestManagementIp>> management_ip() const {
+        return word_<GuestManagementIp>("management-ip");
+    }
     /** management-network. Default: `bridged`. */
-    ::std::optional<::std::string> management_network() const { return text_("management-network"); }
+    ::std::optional<::bigip::model::Word<GuestManagementNetwork>> management_network() const {
+        return word_<GuestManagementNetwork>("management-network");
+    }
     /** min-slots. Default: `1`. */
     ::std::optional<::std::int64_t> min_slots() const { return integer_("min-slots"); }
     /** preferred-slots. */
@@ -109,11 +152,13 @@ class Guest : public ::bigip::model::Typed<Guest> {
     /** ssl-mode. Default: `shared`. */
     ::std::optional<::std::string> ssl_mode() const { return text_("ssl-mode"); }
     /** state. Default: `configured`. */
-    ::std::optional<::std::string> state() const { return text_("state"); }
+    ::std::optional<::bigip::model::Word<GuestState>> state() const { return word_<GuestState>("state"); }
     /** sym-unit-key. */
     ::std::optional<::std::string> sym_unit_key() const { return text_("sym-unit-key"); }
     /** traffic-profile. */
-    ::std::optional<::std::string> traffic_profile() const { return text_("traffic-profile"); }
+    ::bigip::model::Link<::bigip::model::vcmp::TrafficProfile> traffic_profile() const {
+        return link_<::bigip::model::vcmp::TrafficProfile>("traffic-profile");
+    }
     /** virtual-disk. */
     ::std::optional<::std::string> virtual_disk() const { return text_("virtual-disk"); }
     /** vlans. */
@@ -201,7 +246,9 @@ class TrafficProfile : public ::bigip::model::Typed<TrafficProfile> {
     TrafficProfile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<TrafficProfile>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** color-policer. */
     ::std::optional<::std::string> color_policer() const { return text_("color-policer"); }
 };

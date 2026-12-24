@@ -14,6 +14,7 @@
 #include <iterator>
 #include <memory>
 #include <optional>
+#include <ostream>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -196,6 +197,7 @@ public:
     const std::string &text() const noexcept { return text_; }
     /** False for a word that this version does not know. The edit of a closed set refuses it. */
     bool known() const noexcept { return value_ != Enum::unrecognised; }
+    friend std::ostream &operator<<(std::ostream &out, const Word &word) { return out << word.text_; }
     friend bool operator==(const Word &a, const Word &b) { return a.text_ == b.text_; }
     friend bool operator!=(const Word &a, const Word &b) { return !(a == b); }
     friend bool operator==(const Word &a, Enum b) noexcept { return a.value_ == b; }

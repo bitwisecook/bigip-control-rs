@@ -230,6 +230,15 @@ fn words(out: &mut String, module: &Module, kind: &Kind) {
     }
 }
 
+/// The typed value of a database variable, which no field has.
+const VARIABLE: &str = "    /**\n     * The value in its own type. value() is the text of the device.\n     \
+             * @throws bigip::error For a secret, and if the source does not give the range, such as an SCF.\n     */\n    \
+             ::bigip::model::VariableValue typed_value() const { return variable_(); }\n    \
+             /** The default of the device in its own type. It throws as typed_value() does. */\n    \
+             ::bigip::model::VariableValue typed_default() const { return variable_default_(); }\n    \
+             /** The values that the device permits, also for a secret. */\n    \
+             ::bigip::model::VariableRange permits() const { return variable_range_(); }\n";
+
 fn read_class(out: &mut String, interface: &Interface, module: &Module, kind: &Kind) {
     let class = kind.class(CPP);
     out.push_str(&block_doc(&kind.doc()));
@@ -262,15 +271,7 @@ fn read_class(out: &mut String, interface: &Interface, module: &Module, kind: &K
              *     for a key with a passphrase.\n     */\n    \
              bool matches(const ::bigip::model::Object &key) const { return is_pair_(key); }\n",
         ),
-        "sys/db" => out.push_str(
-            "    /**\n     * The value in its own type. value() is the text of the device.\n     \
-             * @throws bigip::error For a secret, and if the source does not give the range, such as an SCF.\n     */\n    \
-             ::bigip::model::VariableValue typed_value() const { return variable_(); }\n    \
-             /** The default of the device in its own type. It throws as typed_value() does. */\n    \
-             ::bigip::model::VariableValue typed_default() const { return variable_default_(); }\n    \
-             /** The values that the device permits, also for a secret. */\n    \
-             ::bigip::model::VariableRange permits() const { return variable_range_(); }\n",
-        ),
+        "sys/db" => out.push_str(VARIABLE),
         "ltm/pool/members" => out.push_str(
             "    /** The address and the port of the member, or std::nullopt if the source does not give its address. */\n    \
              ::std::optional<::bigip::Endpoint> endpoint() const { return member_endpoint_(); }\n",

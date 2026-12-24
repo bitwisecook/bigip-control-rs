@@ -11,10 +11,12 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Optional;
+
 /**
  * ltm/classification/auto-update/status.
  *
- * <p>Kind <code>ltm/classification/auto-update/status</code>. Access: refer.
+ * <p>Kind <code>ltm/classification/auto-update/status</code>. Access: read.
  */
 public final class ClassificationAutoUpdateStatus extends TypedObject
         implements Named<ClassificationAutoUpdateStatus> {
@@ -22,7 +24,7 @@ public final class ClassificationAutoUpdateStatus extends TypedObject
     public static final String KIND = "ltm/classification/auto-update/status";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +35,38 @@ public final class ClassificationAutoUpdateStatus extends TypedObject
      */
     public ClassificationAutoUpdateStatus(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * last-updated-time. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> lastUpdatedTime() {
+        return readText("last-updated-time");
+    }
+
+    /**
+     * message. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> message() {
+        return readText("message");
+    }
+
+    /**
+     * progress-status. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> progressStatus() {
+        return readText("progress-status");
     }
 }

@@ -9,6 +9,8 @@ from typing import Literal
 
 from bigip_control import Key
 from bigip_control.model import addresses
+from bigip_control.model import auth as _auth
+from bigip_control.model import sys as _sys
 from bigip_control.model._kinds import (
     Certificate,
     Edit,
@@ -27,6 +29,22 @@ class Wam(Object):
     Kind ``wam``. Access: refer.
     """
 
+class AdPolicyAdInsertionOrder(Word):
+    """The words of ``AdPolicy.ad_insertion_order``."""
+
+    RANDOM = "random"
+    SEQUENTIAL = "sequential"
+
+class AdPolicyLinks(ObjectLinks):
+    """The state of each link of a ``wam/ad-policy``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class AdPolicy(Object):
     """wam/ad-policy.
 
@@ -34,17 +52,77 @@ class AdPolicy(Object):
     """
 
     @property
-    def ad_insertion_order(self) -> str | None:
+    def links(self) -> AdPolicyLinks:
+        """Each link of the object with its state."""
+    @property
+    def ad_insertion_order(self) -> AdPolicyAdInsertionOrder | None:
         """ad-insertion-order. Default: ``sequential``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+
+class ApplicationInfoHeader(Word):
+    """The words of ``Application.info_header``."""
+
+    NONE = "none"
+    STANDARD = "standard"
+    DEBUG = "debug"
+
+class ApplicationMultibox(Word):
+    """The words of ``Application.multibox``."""
+
+    DISABLED = "disabled"
+    FARM = "farm"
+    SYMMETRIC = "symmetric"
+
+class ApplicationRoiReportCollectStatistics(Word):
+    """The words of ``Application.roi_report_collect_statistics``."""
+
+    CACHING_BYTES_SAVED = "caching-bytes-saved"
+    CLIENT_IBRED_LINKS = "client-ibred-links"
+    COMPRESSION_BYTES_SAVED = "compression-bytes-saved"
+    ICC_REFED_LINKS = "icc-refed-links"
+    INLINED_LINKS = "inlined-links"
+    CACHING_REQUESTS_SAVED = "caching-requests-saved"
+    CLIENT_IBRED_LINKS_RECD = "client-ibred-links-recd"
+    ICC_INLINED_LINKS = "icc-inlined-links"
+    IMAGE_OPT_BYTES_SAVED = "image-opt-bytes-saved"
+    MINIFICATION_BYTES_SAVED = "minification-bytes-saved"
+
+class ApplicationRoiReportFrequency(Word):
+    """The words of ``Application.roi_report_frequency``."""
+
+    EVERY_MONTH = "every-month"
+    EVERY_WEEK = "every-week"
+
+class ApplicationSendMetadata(Word):
+    """The words of ``Application.send_metadata``."""
+
+    NEVER = "never"
+    ALWAYS = "always"
+    UNCOMPRESSED = "uncompressed"
+
+class ApplicationLinks(ObjectLinks):
+    """The state of each link of a ``wam/application``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def policy(self) -> Link[Policy]:
+        """policy."""
+    @property
+    def roi_report_smtp_config(self) -> Link[_sys.SmtpServer]:
+        """roi-report-smtp-config."""
 
 class Application(Object):
     """wam/application.
@@ -53,13 +131,16 @@ class Application(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ApplicationLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def code(self) -> str | None:
         """code."""
     @property
-    def collect_roi_statistics(self) -> str | None:
+    def collect_roi_statistics(self) -> bool | None:
         """collect-roi-statistics. Default: ``disabled``."""
     @property
     def content_expiration_time(self) -> str | None:
@@ -80,34 +161,36 @@ class Application(Object):
     def ibr_prefix(self) -> str | None:
         """ibr-prefix. Default: ``;wa``."""
     @property
-    def info_header(self) -> str | None:
+    def info_header(self) -> ApplicationInfoHeader | None:
         """info-header. Default: ``none``."""
     @property
-    def multibox(self) -> str | None:
+    def multibox(self) -> ApplicationMultibox | None:
         """multibox. Default: ``disabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def perf_monitor(self) -> str | None:
+    def perf_monitor(self) -> bool | None:
         """perf-monitor."""
     @property
     def perf_monitor_data_retention_period(self) -> int | None:
         """perf-monitor-data-retention-period. Default: ``30``."""
     @property
-    def policy(self) -> str | None:
+    def policy(self) -> Policy | None:
         """policy."""
     @property
     def predefined(self) -> str | None:
         """predefined. Default: ``no``."""
     @property
-    def roi_report_collect_statistics(self) -> str | None:
+    def roi_report_collect_statistics(
+        self,
+    ) -> tuple[ApplicationRoiReportCollectStatistics, ...] | None:
         """roi-report-collect-statistics."""
     @property
-    def roi_report_email_addresses(self) -> str | None:
+    def roi_report_email_addresses(self) -> tuple[str, ...] | None:
         """roi-report-email-addresses."""
     @property
-    def roi_report_frequency(self) -> str | None:
+    def roi_report_frequency(self) -> ApplicationRoiReportFrequency | None:
         """roi-report-frequency. Default: ``every-month``."""
     @property
     def roi_report_name(self) -> str | None:
@@ -116,17 +199,53 @@ class Application(Object):
     def roi_report_next_time(self) -> str | None:
         """roi-report-next-time."""
     @property
-    def roi_report_smtp_config(self) -> str | None:
+    def roi_report_smtp_config(self) -> _sys.SmtpServer | None:
         """roi-report-smtp-config."""
     @property
-    def send_metadata(self) -> str | None:
+    def send_metadata(self) -> ApplicationSendMetadata | None:
         """send-metadata. Default: ``always``."""
+
+class DomainListLinks(ObjectLinks):
+    """The state of each link of a ``wam/domain/list``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class DomainList(Object):
     """wam/domain/list.
 
-    Kind ``wam/domain/list``. Access: refer.
+    Kind ``wam/domain/list``. Access: read.
     """
+
+    @property
+    def links(self) -> DomainListLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def domains(self) -> tuple[str, ...] | None:
+        """domains."""
+
+class ObjectTypeCompression(Word):
+    """The words of ``ObjectType.compression``."""
+
+    DISABLED = "disabled"
+    POLICY_CONTROLLED = "policy-controlled"
+
+class ObjectTypeLinks(ObjectLinks):
+    """The state of each link of a ``wam/object-type``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ObjectType(Object):
     """wam/object-type.
@@ -135,13 +254,16 @@ class ObjectType(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ObjectTypeLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def code(self) -> str | None:
         """code."""
     @property
-    def compression(self) -> str | None:
+    def compression(self) -> ObjectTypeCompression | None:
         """compression."""
     @property
     def description(self) -> str | None:
@@ -150,14 +272,27 @@ class ObjectType(Object):
     def group(self) -> str | None:
         """group."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def predefined(self) -> str | None:
         """predefined. Default: ``no``."""
     @property
-    def symmetric_compression(self) -> str | None:
+    def symmetric_compression(self) -> bool | None:
         """symmetric-compression."""
+
+class PolicyLinks(ObjectLinks):
+    """The state of each link of a ``wam/policy``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def copy_from(self) -> Link[Policy]:
+        """copy-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class Policy(Object):
     """wam/policy.
@@ -166,13 +301,16 @@ class Policy(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def code(self) -> str | None:
+    def code(self) -> int | None:
         """code."""
     @property
-    def copy_from(self) -> str | None:
+    def copy_from(self) -> Policy | None:
         """copy-from."""
     @property
     def description(self) -> str | None:
@@ -181,7 +319,7 @@ class Policy(Object):
     def hints(self) -> str | None:
         """hints. Default: ``0``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def predefined(self) -> str | None:
@@ -202,12 +340,271 @@ class Policy(Object):
     def nodes(self) -> str | None:
         """nodes."""
 
+class PolicyNodesArgDirection(Word):
+    """The words of ``PolicyNodes.arg_direction``."""
+
+    LEFT_TO_RIGHT = "left-to-right"
+    RIGHT_TO_LEFT = "right-to-left"
+
+class PolicyNodesAssemblyCompression(Word):
+    """The words of ``PolicyNodes.assembly_compression``."""
+
+    ENABLE = "enable"
+    DISABLE = "disable"
+
+class PolicyNodesAssemblyCompressionOws(Word):
+    """The words of ``PolicyNodes.assembly_compression_ows``."""
+
+    ENABLE = "enable"
+    DISABLE = "disable"
+
+class PolicyNodesAssemblyConcatenation(Word):
+    """The words of ``PolicyNodes.assembly_concatenation``."""
+
+    ENABLE = "enable"
+    DISABLE = "disable"
+
+class PolicyNodesAssemblyCssInlining(Word):
+    """The words of ``PolicyNodes.assembly_css_inlining``."""
+
+    ENABLE = "enable"
+    DISABLE = "disable"
+
+class PolicyNodesAssemblyCssReorder(Word):
+    """The words of ``PolicyNodes.assembly_css_reorder``."""
+
+    ENABLE = "enable"
+    DISABLE = "disable"
+
+class PolicyNodesAssemblyDnsPrefetch(Word):
+    """The words of ``PolicyNodes.assembly_dns_prefetch``."""
+
+    ENABLE = "enable"
+    DISABLE = "disable"
+
+class PolicyNodesAssemblyDnsPrefetchHttpsAutomatic(Word):
+    """The words of ``PolicyNodes.assembly_dns_prefetch_https_automatic``."""
+
+    ENABLE = "enable"
+    DISABLE = "disable"
+
+class PolicyNodesAssemblyDnsPrefetchHttpsEnable(Word):
+    """The words of ``PolicyNodes.assembly_dns_prefetch_https_enable``."""
+
+    ENABLE = "enable"
+    DISABLE = "disable"
+
+class PolicyNodesAssemblyIbr(Word):
+    """The words of ``PolicyNodes.assembly_ibr``."""
+
+    ENABLE = "enable"
+    DISABLE = "disable"
+
+class PolicyNodesAssemblyIccForce(Word):
+    """The words of ``PolicyNodes.assembly_icc_force``."""
+
+    ENABLE = "enable"
+    DISABLE = "disable"
+
+class PolicyNodesAssemblyImageInlining(Word):
+    """The words of ``PolicyNodes.assembly_image_inlining``."""
+
+    ENABLE = "enable"
+    DISABLE = "disable"
+
+class PolicyNodesAssemblyIntelligentClientCache(Word):
+    """The words of ``PolicyNodes.assembly_intelligent_client_cache``."""
+
+    ENABLE = "enable"
+    DISABLE = "disable"
+
+class PolicyNodesAssemblyJsInlining(Word):
+    """The words of ``PolicyNodes.assembly_js_inlining``."""
+
+    ENABLE = "enable"
+    DISABLE = "disable"
+
+class PolicyNodesAssemblyJsReorder(Word):
+    """The words of ``PolicyNodes.assembly_js_reorder``."""
+
+    ENABLE = "enable"
+    DISABLE = "disable"
+
+class PolicyNodesAssemblyMinification(Word):
+    """The words of ``PolicyNodes.assembly_minification``."""
+
+    ENABLE = "enable"
+    DISABLE = "disable"
+
+class PolicyNodesAssemblyMulticonnect(Word):
+    """The words of ``PolicyNodes.assembly_multiconnect``."""
+
+    ENABLE = "enable"
+    DISABLE = "disable"
+
+class PolicyNodesAssemblyOnProxies(Word):
+    """The words of ``PolicyNodes.assembly_on_proxies``."""
+
+    ENABLE = "enable"
+    DISABLE = "disable"
+
+class PolicyNodesAssemblyPdfLinearization(Word):
+    """The words of ``PolicyNodes.assembly_pdf_linearization``."""
+
+    ENABLE = "enable"
+    DISABLE = "disable"
+
+class PolicyNodesCacheCompleteOnly(Word):
+    """The words of ``PolicyNodes.cache_complete_only``."""
+
+    ENABLE = "enable"
+    DISABLE = "disable"
+
+class PolicyNodesCacheMode(Word):
+    """The words of ``PolicyNodes.cache_mode``."""
+
+    MEMORY_AND_DISK = "memory-and-disk"
+    MEMORY_ONLY = "memory-only"
+
+class PolicyNodesCachePriority(Word):
+    """The words of ``PolicyNodes.cache_priority``."""
+
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+
+class PolicyNodesCoherency(Word):
+    """The words of ``PolicyNodes.coherency``."""
+
+    BLADE = "blade"
+    CLUSTER = "cluster"
+
+class PolicyNodesFactor(Word):
+    """The words of ``PolicyNodes.factor``."""
+
+    PRESERVE = "preserve"
+    N1X1 = "1x1"
+    N2X1 = "2x1"
+    N1X2 = "1x2"
+    N2X2 = "2x2"
+
+class PolicyNodesJpegStripExif(Word):
+    """The words of ``PolicyNodes.jpeg_strip_exif``."""
+
+    NO = "no"
+    YES = "yes"
+    IF_SAFE = "if-safe"
+    MAKE_SAFE = "make-safe"
+
+class PolicyNodesLifetimeHonorOwsValues(Word):
+    """The words of ``PolicyNodes.lifetime_honor_ows_values``."""
+
+    ALL_VALUES = "all-values"
+    NO_CACHE = "no-cache"
+    NO_STORE = "no-store"
+    NO_TRANSFORM = "no-transform"
+    MAX_AGE = "max-age"
+    MUST_REVALIDATE = "must-revalidate"
+    PRIVATE = "private"
+    PROXY_REVALIDATE = "proxy-revalidate"
+    S_MAXAGE = "s-maxage"
+
+class PolicyNodesLifetimeHonorRequestValues(Word):
+    """The words of ``PolicyNodes.lifetime_honor_request_values``."""
+
+    ALL_VALUES = "all-values"
+    NO_CACHE = "no-cache"
+    NO_STORE = "no-store"
+    NO_TRANSFORM = "no-transform"
+    MAX_AGE = "max-age"
+    MAX_STALE = "max-stale"
+    MIN_FRESH = "min-fresh"
+
+class PolicyNodesLifetimePreserveResponseValues(Word):
+    """The words of ``PolicyNodes.lifetime_preserve_response_values``."""
+
+    ALL_VALUES = "all-values"
+    NO_CACHE = "no-cache"
+    NO_STORE = "no-store"
+    NO_TRANSFORM = "no-transform"
+    MAX_AGE = "max-age"
+    MUST_REVALIDATE = "must-revalidate"
+    PRIVATE = "private"
+    PROXY_REVALIDATE = "proxy-revalidate"
+    S_MAXAGE = "s-maxage"
+    CUSTOM_EXTENSION = "custom-extension"
+
+class PolicyNodesNone(Word):
+    """The words of ``PolicyNodes.none``."""
+
+    PROXY = "proxy"
+    PROXY_OVERRIDE = "proxy-override"
+
+class PolicyNodesOptimizeImage(Word):
+    """The words of ``PolicyNodes.optimize_image``."""
+
+    NONE = "none"
+    TO_JPEG = "to-jpeg"
+    TO_GIF = "to-gif"
+    TO_PNG = "to-png"
+    TO_TIFF = "to-tiff"
+
+class PolicyNodesOptions(Word):
+    """The words of ``PolicyNodes.options``."""
+
+    HIDDEN = "hidden"
+    NODELETE = "nodelete"
+    NOWRITE = "nowrite"
+
+class PolicyNodesRequestQueueing(Word):
+    """The words of ``PolicyNodes.request_queueing``."""
+
+    ENABLE = "enable"
+    DISABLE = "disable"
+
+class PolicyNodesVideoOptimizationFastStart(Word):
+    """The words of ``PolicyNodes.video_optimization_fast_start``."""
+
+    ENABLE = "enable"
+    DISABLE = "disable"
+
+class PolicyNodesVideoOptimizationInsertAd(Word):
+    """The words of ``PolicyNodes.video_optimization_insert_ad``."""
+
+    ENABLE = "enable"
+    DISABLE = "disable"
+
+class PolicyNodesVideoOptimizationPrerollAd(Word):
+    """The words of ``PolicyNodes.video_optimization_preroll_ad``."""
+
+    ENABLE = "enable"
+    DISABLE = "disable"
+
+class PolicyNodesViewstateCache(Word):
+    """The words of ``PolicyNodes.viewstate_cache``."""
+
+    YES = "yes"
+    NO = "no"
+
+class PolicyNodesLinks(ObjectLinks):
+    """The state of each link of a ``wam/policy/nodes``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[PolicyNodes]:
+        """defaults-from."""
+
 class PolicyNodes(Object):
     """wam/policy/nodes.
 
     Kind ``wam/policy/nodes``. Access: read.
     """
 
+    @property
+    def links(self) -> PolicyNodesLinks:
+        """Each link of the object with its state."""
     @property
     def invalidations(self) -> str | None:
         """invalidations."""
@@ -226,6 +623,301 @@ class PolicyNodes(Object):
     @property
     def variation(self) -> str | None:
         """variation."""
+    @property
+    def always_proxy(self) -> bool | None:
+        """always-proxy."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def arg_alias(self) -> str | None:
+        """arg-alias."""
+    @property
+    def arg_direction(self) -> PolicyNodesArgDirection | None:
+        """arg-direction."""
+    @property
+    def arg_name(self) -> str | None:
+        """arg-name."""
+    @property
+    def arg_ordinal(self) -> str | None:
+        """arg-ordinal."""
+    @property
+    def assembly_compression(self) -> PolicyNodesAssemblyCompression | None:
+        """assembly-compression."""
+    @property
+    def assembly_compression_ows(self) -> PolicyNodesAssemblyCompressionOws | None:
+        """assembly-compression-ows."""
+    @property
+    def assembly_concatenation(self) -> PolicyNodesAssemblyConcatenation | None:
+        """assembly-concatenation."""
+    @property
+    def assembly_concatenation_sets(self) -> str | None:
+        """assembly-concatenation-sets."""
+    @property
+    def assembly_css_inlining(self) -> PolicyNodesAssemblyCssInlining | None:
+        """assembly-css-inlining."""
+    @property
+    def assembly_css_inlining_urls(self) -> str | None:
+        """assembly-css-inlining-urls."""
+    @property
+    def assembly_css_reorder(self) -> PolicyNodesAssemblyCssReorder | None:
+        """assembly-css-reorder."""
+    @property
+    def assembly_css_reorder_cache_size(self) -> int | None:
+        """assembly-css-reorder-cache-size."""
+    @property
+    def assembly_css_reorder_urls(self) -> str | None:
+        """assembly-css-reorder-urls."""
+    @property
+    def assembly_dns_prefetch(self) -> PolicyNodesAssemblyDnsPrefetch | None:
+        """assembly-dns-prefetch."""
+    @property
+    def assembly_dns_prefetch_domain_lists(self) -> tuple[str, ...] | None:
+        """assembly-dns-prefetch-domain-lists."""
+    @property
+    def assembly_dns_prefetch_https_automatic(
+        self,
+    ) -> PolicyNodesAssemblyDnsPrefetchHttpsAutomatic | None:
+        """assembly-dns-prefetch-https-automatic."""
+    @property
+    def assembly_dns_prefetch_https_enable(
+        self,
+    ) -> PolicyNodesAssemblyDnsPrefetchHttpsEnable | None:
+        """assembly-dns-prefetch-https-enable."""
+    @property
+    def assembly_ibr(self) -> PolicyNodesAssemblyIbr | None:
+        """assembly-ibr."""
+    @property
+    def assembly_icc_css_inlining_max_size(self) -> int | None:
+        """assembly-icc-css-inlining-max-size."""
+    @property
+    def assembly_icc_force(self) -> PolicyNodesAssemblyIccForce | None:
+        """assembly-icc-force."""
+    @property
+    def assembly_icc_image_max_size(self) -> int | None:
+        """assembly-icc-image-max-size."""
+    @property
+    def assembly_icc_js_inlining_max_size(self) -> int | None:
+        """assembly-icc-js-inlining-max-size."""
+    @property
+    def assembly_icc_max_num_urls(self) -> int | None:
+        """assembly-icc-max-num-urls."""
+    @property
+    def assembly_icc_min_client_expiry(self) -> int | None:
+        """assembly-icc-min-client-expiry."""
+    @property
+    def assembly_image_inlining(self) -> PolicyNodesAssemblyImageInlining | None:
+        """assembly-image-inlining."""
+    @property
+    def assembly_image_inlining_max_size(self) -> int | None:
+        """assembly-image-inlining-max-size."""
+    @property
+    def assembly_image_inlining_urls(self) -> str | None:
+        """assembly-image-inlining-urls."""
+    @property
+    def assembly_intelligent_client_cache(
+        self,
+    ) -> PolicyNodesAssemblyIntelligentClientCache | None:
+        """assembly-intelligent-client-cache."""
+    @property
+    def assembly_js_inlining(self) -> PolicyNodesAssemblyJsInlining | None:
+        """assembly-js-inlining."""
+    @property
+    def assembly_js_inlining_urls(self) -> str | None:
+        """assembly-js-inlining-urls."""
+    @property
+    def assembly_js_reorder(self) -> PolicyNodesAssemblyJsReorder | None:
+        """assembly-js-reorder."""
+    @property
+    def assembly_js_reorder_cache_size(self) -> int | None:
+        """assembly-js-reorder-cache-size."""
+    @property
+    def assembly_js_reorder_urls(self) -> str | None:
+        """assembly-js-reorder-urls."""
+    @property
+    def assembly_minification(self) -> PolicyNodesAssemblyMinification | None:
+        """assembly-minification."""
+    @property
+    def assembly_multiconnect(self) -> PolicyNodesAssemblyMulticonnect | None:
+        """assembly-multiconnect."""
+    @property
+    def assembly_on_proxies(self) -> PolicyNodesAssemblyOnProxies | None:
+        """assembly-on-proxies."""
+    @property
+    def assembly_pdf_linearization(self) -> PolicyNodesAssemblyPdfLinearization | None:
+        """assembly-pdf-linearization."""
+    @property
+    def cache_complete_only(self) -> PolicyNodesCacheCompleteOnly | None:
+        """cache-complete-only."""
+    @property
+    def cache_first_hit(self) -> bool | None:
+        """cache-first-hit."""
+    @property
+    def cache_mode(self) -> PolicyNodesCacheMode | None:
+        """cache-mode."""
+    @property
+    def cache_priority(self) -> PolicyNodesCachePriority | None:
+        """cache-priority."""
+    @property
+    def cache_stand_in_period(self) -> int | None:
+        """cache-stand-in-period."""
+    @property
+    def code(self) -> int | None:
+        """code."""
+    @property
+    def coherency(self) -> PolicyNodesCoherency | None:
+        """coherency."""
+    @property
+    def defaults_from(self) -> PolicyNodes | None:
+        """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def factor(self) -> PolicyNodesFactor | None:
+        """factor."""
+    @property
+    def jpeg_progressive_encoding(self) -> bool | None:
+        """jpeg-progressive-encoding."""
+    @property
+    def jpeg_quality(self) -> int | None:
+        """jpeg-quality."""
+    @property
+    def jpeg_quality_is_relative(self) -> bool | None:
+        """jpeg-quality-is-relative."""
+    @property
+    def jpeg_strip_exif(self) -> PolicyNodesJpegStripExif | None:
+        """jpeg-strip-exif."""
+    @property
+    def jpeg_strip_keeps_copyright(self) -> bool | None:
+        """jpeg-strip-keeps-copyright."""
+    @property
+    def jpegxr_quality(self) -> int | None:
+        """jpegxr-quality."""
+    @property
+    def lifetime_cache_control_extensions(self) -> tuple[str, ...] | None:
+        """lifetime-cache-control-extensions."""
+    @property
+    def lifetime_cache_max_age(self) -> int | None:
+        """lifetime-cache-max-age."""
+    @property
+    def lifetime_honor_ows(self) -> bool | None:
+        """lifetime-honor-ows."""
+    @property
+    def lifetime_honor_ows_values(
+        self,
+    ) -> tuple[PolicyNodesLifetimeHonorOwsValues, ...] | None:
+        """lifetime-honor-ows-values."""
+    @property
+    def lifetime_honor_request(self) -> bool | None:
+        """lifetime-honor-request."""
+    @property
+    def lifetime_honor_request_values(
+        self,
+    ) -> tuple[PolicyNodesLifetimeHonorRequestValues, ...] | None:
+        """lifetime-honor-request-values."""
+    @property
+    def lifetime_http_heuristic(self) -> str | None:
+        """lifetime-http-heuristic."""
+    @property
+    def lifetime_insert_no_cache(self) -> bool | None:
+        """lifetime-insert-no-cache."""
+    @property
+    def lifetime_preserve_response(self) -> bool | None:
+        """lifetime-preserve-response."""
+    @property
+    def lifetime_preserve_response_values(
+        self,
+    ) -> tuple[PolicyNodesLifetimePreserveResponseValues, ...] | None:
+        """lifetime-preserve-response-values."""
+    @property
+    def lifetime_response_max_age(self) -> int | None:
+        """lifetime-response-max-age."""
+    @property
+    def lifetime_response_s_maxage(self) -> int | None:
+        """lifetime-response-s-maxage."""
+    @property
+    def lifetime_stand_in_codes(self) -> tuple[str, ...] | None:
+        """lifetime-stand-in-codes."""
+    @property
+    def lifetime_use_heuristic(self) -> bool | None:
+        """lifetime-use-heuristic."""
+    @property
+    def none(self) -> PolicyNodesNone | None:
+        """none."""
+    @property
+    def object_max_size(self) -> int | str | None:
+        """object-max-size."""
+    @property
+    def object_min_size(self) -> int | str | None:
+        """object-min-size."""
+    @property
+    def optimize_for_client(self) -> bool | None:
+        """optimize-for-client."""
+    @property
+    def optimize_image(self) -> PolicyNodesOptimizeImage | None:
+        """optimize-image."""
+    @property
+    def options(self) -> tuple[PolicyNodesOptions, ...] | None:
+        """options."""
+    @property
+    def order(self) -> int | None:
+        """order."""
+    @property
+    def png_256_colors(self) -> bool | None:
+        """png-256-colors."""
+    @property
+    def request_queueing(self) -> PolicyNodesRequestQueueing | None:
+        """request-queueing."""
+    @property
+    def response_codes_cached(self) -> tuple[str, ...] | None:
+        """response-codes-cached."""
+    @property
+    def value_case_sensitive(self) -> bool | None:
+        """value-case-sensitive."""
+    @property
+    def video_acceleration_ad_policy(self) -> str | None:
+        """video-acceleration-ad-policy."""
+    @property
+    def video_optimization_ad_frequency(self) -> int | None:
+        """video-optimization-ad-frequency."""
+    @property
+    def video_optimization_fast_start(
+        self,
+    ) -> PolicyNodesVideoOptimizationFastStart | None:
+        """video-optimization-fast-start."""
+    @property
+    def video_optimization_insert_ad(
+        self,
+    ) -> PolicyNodesVideoOptimizationInsertAd | None:
+        """video-optimization-insert-ad."""
+    @property
+    def video_optimization_max_bitrate(self) -> int | None:
+        """video-optimization-max-bitrate."""
+    @property
+    def video_optimization_preroll_ad(
+        self,
+    ) -> PolicyNodesVideoOptimizationPrerollAd | None:
+        """video-optimization-preroll-ad."""
+    @property
+    def viewstate_cache(self) -> PolicyNodesViewstateCache | None:
+        """viewstate-cache."""
+    @property
+    def viewstate_cache_size(self) -> int | None:
+        """viewstate-cache-size."""
+    @property
+    def viewstate_tag(self) -> str | None:
+        """viewstate-tag."""
+    @property
+    def webp_quality(self) -> int | None:
+        """webp-quality."""
+
+class PolicyNodesInvalidationsLinks(ObjectLinks):
+    """The state of each link of a ``wam/policy/nodes/invalidations``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class PolicyNodesInvalidations(Object):
     """wam/policy/nodes/invalidations.
@@ -234,13 +926,16 @@ class PolicyNodesInvalidations(Object):
     """
 
     @property
-    def active(self) -> str | None:
+    def links(self) -> PolicyNodesInvalidationsLinks:
+        """Each link of the object with its state."""
+    @property
+    def active(self) -> bool | None:
         """active."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def broadcast(self) -> str | None:
+    def broadcast(self) -> bool | None:
         """broadcast."""
     @property
     def description(self) -> str | None:
@@ -252,6 +947,25 @@ class PolicyNodesInvalidations(Object):
     def request(self) -> str | None:
         """request."""
 
+class PolicyNodesInvalidationsCacheContentArgDirection(Word):
+    """The words of ``PolicyNodesInvalidationsCacheContent.arg_direction``."""
+
+    LEFT_TO_RIGHT = "left-to-right"
+    RIGHT_TO_LEFT = "right-to-left"
+
+class PolicyNodesInvalidationsCacheContentRequestDataDirection(Word):
+    """The words of ``PolicyNodesInvalidationsCacheContent.request_data_direction``."""
+
+    LEFT_TO_RIGHT = "left-to-right"
+    RIGHT_TO_LEFT = "right-to-left"
+
+class PolicyNodesInvalidationsCacheContentLinks(ObjectLinks):
+    """The state of each link of a ``wam/policy/nodes/invalidations/cache-content``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class PolicyNodesInvalidationsCacheContent(Object):
     """wam/policy/nodes/invalidations/cache-content.
 
@@ -259,13 +973,16 @@ class PolicyNodesInvalidationsCacheContent(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyNodesInvalidationsCacheContentLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def arg_alias(self) -> str | None:
         """arg-alias."""
     @property
-    def arg_direction(self) -> str | None:
+    def arg_direction(self) -> PolicyNodesInvalidationsCacheContentArgDirection | None:
         """arg-direction. Default: ``left-to-right``."""
     @property
     def arg_name(self) -> str | None:
@@ -280,7 +997,9 @@ class PolicyNodesInvalidationsCacheContent(Object):
     def request_data_alias(self) -> str | None:
         """request-data-alias."""
     @property
-    def request_data_direction(self) -> str | None:
+    def request_data_direction(
+        self,
+    ) -> PolicyNodesInvalidationsCacheContentRequestDataDirection | None:
         """request-data-direction. Default: ``left-to-right``."""
     @property
     def request_data_name(self) -> str | None:
@@ -292,8 +1011,15 @@ class PolicyNodesInvalidationsCacheContent(Object):
     def request_data_type(self) -> str | None:
         """request-data-type. Default: ``undefined``."""
     @property
-    def value_case_sensitive(self) -> str | None:
+    def value_case_sensitive(self) -> bool | None:
         """value-case-sensitive. Default: ``no``."""
+
+class PolicyNodesInvalidationsRequestLinks(ObjectLinks):
+    """The state of each link of a ``wam/policy/nodes/invalidations/request``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class PolicyNodesInvalidationsRequest(Object):
     """wam/policy/nodes/invalidations/request.
@@ -302,7 +1028,10 @@ class PolicyNodesInvalidationsRequest(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyNodesInvalidationsRequestLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def arg_alias(self) -> str | None:
@@ -322,6 +1051,19 @@ class PolicyNodesInvalidationsRequest(Object):
     @property
     def value_case_sensitive(self) -> str | None:
         """value-case-sensitive. Default: ``no``."""
+
+class PolicyNodesMatchingArgDirection(Word):
+    """The words of ``PolicyNodesMatching.arg_direction``."""
+
+    LEFT_TO_RIGHT = "left-to-right"
+    RIGHT_TO_LEFT = "right-to-left"
+
+class PolicyNodesMatchingLinks(ObjectLinks):
+    """The state of each link of a ``wam/policy/nodes/matching``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class PolicyNodesMatching(Object):
     """wam/policy/nodes/matching.
@@ -330,13 +1072,16 @@ class PolicyNodesMatching(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyNodesMatchingLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def arg_alias(self) -> str | None:
         """arg-alias."""
     @property
-    def arg_direction(self) -> str | None:
+    def arg_direction(self) -> PolicyNodesMatchingArgDirection | None:
         """arg-direction. Default: ``left-to-right``."""
     @property
     def arg_name(self) -> str | None:
@@ -348,8 +1093,15 @@ class PolicyNodesMatching(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def value_case_sensitive(self) -> str | None:
+    def value_case_sensitive(self) -> bool | None:
         """value-case-sensitive. Default: ``no``."""
+
+class PolicyNodesProxyLinks(ObjectLinks):
+    """The state of each link of a ``wam/policy/nodes/proxy``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class PolicyNodesProxy(Object):
     """wam/policy/nodes/proxy.
@@ -358,7 +1110,10 @@ class PolicyNodesProxy(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyNodesProxyLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def arg_alias(self) -> str | None:
@@ -378,6 +1133,13 @@ class PolicyNodesProxy(Object):
     @property
     def value_case_sensitive(self) -> str | None:
         """value-case-sensitive. Default: ``no``."""
+
+class PolicyNodesProxyOverrideLinks(ObjectLinks):
+    """The state of each link of a ``wam/policy/nodes/proxy-override``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class PolicyNodesProxyOverride(Object):
     """wam/policy/nodes/proxy-override.
@@ -386,7 +1148,10 @@ class PolicyNodesProxyOverride(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyNodesProxyOverrideLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def arg_alias(self) -> str | None:
@@ -406,6 +1171,47 @@ class PolicyNodesProxyOverride(Object):
     @property
     def value_case_sensitive(self) -> str | None:
         """value-case-sensitive. Default: ``no``."""
+
+class PolicyNodesSubstitutionsDstDirection(Word):
+    """The words of ``PolicyNodesSubstitutions.dst_direction``."""
+
+    LEFT_TO_RIGHT = "left-to-right"
+    RIGHT_TO_LEFT = "right-to-left"
+
+class PolicyNodesSubstitutionsDstType(Word):
+    """The words of ``PolicyNodesSubstitutions.dst_type``."""
+
+    QUERY_PARAM = "query-param"
+    UNNAMED_QUERY_PARAM = "unnamed-query-param"
+    PATH_SEGMENT = "path-segment"
+
+class PolicyNodesSubstitutionsSrcDirection(Word):
+    """The words of ``PolicyNodesSubstitutions.src_direction``."""
+
+    LEFT_TO_RIGHT = "left-to-right"
+    RIGHT_TO_LEFT = "right-to-left"
+
+class PolicyNodesSubstitutionsSrcType(Word):
+    """The words of ``PolicyNodesSubstitutions.src_type``."""
+
+    RANDOMIZER = "randomizer"
+    REQUEST_URL = "request-url"
+    QUERY_PARAM = "query-param"
+    UNNAMED_QUERY_PARAM = "unnamed-query-param"
+    PATH_SEGMENT = "path-segment"
+
+class PolicyNodesSubstitutionsSrcUrl(Word):
+    """The words of ``PolicyNodesSubstitutions.src_url``."""
+
+    ABSOLUTE = "absolute"
+    RELATIVE = "relative"
+
+class PolicyNodesSubstitutionsLinks(ObjectLinks):
+    """The state of each link of a ``wam/policy/nodes/substitutions``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class PolicyNodesSubstitutions(Object):
     """wam/policy/nodes/substitutions.
@@ -414,7 +1220,10 @@ class PolicyNodesSubstitutions(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyNodesSubstitutionsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -423,7 +1232,7 @@ class PolicyNodesSubstitutions(Object):
     def dst_alias(self) -> str | None:
         """dst-alias."""
     @property
-    def dst_direction(self) -> str | None:
+    def dst_direction(self) -> PolicyNodesSubstitutionsDstDirection | None:
         """dst-direction. Default: ``left-to-right``."""
     @property
     def dst_name(self) -> str | None:
@@ -432,16 +1241,16 @@ class PolicyNodesSubstitutions(Object):
     def dst_ordinal(self) -> int | None:
         """dst-ordinal. Default: ``0``."""
     @property
-    def dst_type(self) -> str | None:
+    def dst_type(self) -> PolicyNodesSubstitutionsDstType | None:
         """dst-type."""
     @property
-    def dst_urls(self) -> str | None:
+    def dst_urls(self) -> tuple[str, ...] | None:
         """dst-urls."""
     @property
     def src_alias(self) -> str | None:
         """src-alias."""
     @property
-    def src_direction(self) -> str | None:
+    def src_direction(self) -> PolicyNodesSubstitutionsSrcDirection | None:
         """src-direction. Default: ``left-to-right``."""
     @property
     def src_name(self) -> str | None:
@@ -450,11 +1259,24 @@ class PolicyNodesSubstitutions(Object):
     def src_ordinal(self) -> int | None:
         """src-ordinal. Default: ``0``."""
     @property
-    def src_type(self) -> str | None:
+    def src_type(self) -> PolicyNodesSubstitutionsSrcType | None:
         """src-type."""
     @property
-    def src_url(self) -> str | None:
+    def src_url(self) -> PolicyNodesSubstitutionsSrcUrl | None:
         """src-url. Default: ``absolute``."""
+
+class PolicyNodesVariationArgDirection(Word):
+    """The words of ``PolicyNodesVariation.arg_direction``."""
+
+    LEFT_TO_RIGHT = "left-to-right"
+    RIGHT_TO_LEFT = "right-to-left"
+
+class PolicyNodesVariationLinks(ObjectLinks):
+    """The state of each link of a ``wam/policy/nodes/variation``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class PolicyNodesVariation(Object):
     """wam/policy/nodes/variation.
@@ -463,19 +1285,22 @@ class PolicyNodesVariation(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyNodesVariationLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def arg_alias(self) -> str | None:
         """arg-alias."""
     @property
-    def arg_all(self) -> str | None:
+    def arg_all(self) -> bool | None:
         """arg-all. Default: ``no``."""
     @property
-    def arg_ambiguous_as_unnamed(self) -> str | None:
+    def arg_ambiguous_as_unnamed(self) -> bool | None:
         """arg-ambiguous-as-unnamed. Default: ``no``."""
     @property
-    def arg_direction(self) -> str | None:
+    def arg_direction(self) -> PolicyNodesVariationArgDirection | None:
         """arg-direction. Default: ``left-to-right``."""
     @property
     def arg_name(self) -> str | None:
@@ -487,8 +1312,24 @@ class PolicyNodesVariation(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def value_case_sensitive(self) -> str | None:
+    def value_case_sensitive(self) -> bool | None:
         """value-case-sensitive. Default: ``no``."""
+
+class ResourceConcatSetType(Word):
+    """The words of ``ResourceConcatSet.type``."""
+
+    CSS = "css"
+    JS = "js"
+
+class ResourceConcatSetLinks(ObjectLinks):
+    """The state of each link of a ``wam/resource/concat-set``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ResourceConcatSet(Object):
     """wam/resource/concat-set.
@@ -497,20 +1338,33 @@ class ResourceConcatSet(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ResourceConcatSetLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def members(self) -> str | None:
         """members."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def type(self) -> str | None:
+    def type(self) -> ResourceConcatSetType | None:
         """type."""
     @property
     def url(self) -> str | None:
         """url."""
+
+class ResourceDomainListLinks(ObjectLinks):
+    """The state of each link of a ``wam/resource/domain-list``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ResourceDomainList(Object):
     """wam/resource/domain-list.
@@ -519,16 +1373,35 @@ class ResourceDomainList(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ResourceDomainListLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def domains(self) -> str | None:
+    def domains(self) -> tuple[str, ...] | None:
         """domains."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class ResourceUrlType(Word):
+    """The words of ``ResourceUrl.type``."""
+
+    CSS = "css"
+    JS = "js"
+
+class ResourceUrlLinks(ObjectLinks):
+    """The state of each link of a ``wam/resource/url``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class ResourceUrl(Object):
@@ -538,17 +1411,27 @@ class ResourceUrl(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ResourceUrlLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def type(self) -> str | None:
+    def type(self) -> ResourceUrlType | None:
         """type."""
     @property
     def url(self) -> str | None:
         """url."""
+
+class RoiStatisticsLinks(ObjectLinks):
+    """The state of each link of a ``wam/roi-statistics``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class RoiStatistics(Object):
     """wam/roi-statistics.
@@ -557,27 +1440,102 @@ class RoiStatistics(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> RoiStatisticsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
 
 __all__ = [
     "AdPolicy",
+    "AdPolicyAdInsertionOrder",
+    "AdPolicyLinks",
     "Application",
+    "ApplicationInfoHeader",
+    "ApplicationLinks",
+    "ApplicationMultibox",
+    "ApplicationRoiReportCollectStatistics",
+    "ApplicationRoiReportFrequency",
+    "ApplicationSendMetadata",
     "DomainList",
+    "DomainListLinks",
     "ObjectType",
+    "ObjectTypeCompression",
+    "ObjectTypeLinks",
     "Policy",
+    "PolicyLinks",
     "PolicyNodes",
+    "PolicyNodesArgDirection",
+    "PolicyNodesAssemblyCompression",
+    "PolicyNodesAssemblyCompressionOws",
+    "PolicyNodesAssemblyConcatenation",
+    "PolicyNodesAssemblyCssInlining",
+    "PolicyNodesAssemblyCssReorder",
+    "PolicyNodesAssemblyDnsPrefetch",
+    "PolicyNodesAssemblyDnsPrefetchHttpsAutomatic",
+    "PolicyNodesAssemblyDnsPrefetchHttpsEnable",
+    "PolicyNodesAssemblyIbr",
+    "PolicyNodesAssemblyIccForce",
+    "PolicyNodesAssemblyImageInlining",
+    "PolicyNodesAssemblyIntelligentClientCache",
+    "PolicyNodesAssemblyJsInlining",
+    "PolicyNodesAssemblyJsReorder",
+    "PolicyNodesAssemblyMinification",
+    "PolicyNodesAssemblyMulticonnect",
+    "PolicyNodesAssemblyOnProxies",
+    "PolicyNodesAssemblyPdfLinearization",
+    "PolicyNodesCacheCompleteOnly",
+    "PolicyNodesCacheMode",
+    "PolicyNodesCachePriority",
+    "PolicyNodesCoherency",
+    "PolicyNodesFactor",
     "PolicyNodesInvalidations",
     "PolicyNodesInvalidationsCacheContent",
+    "PolicyNodesInvalidationsCacheContentArgDirection",
+    "PolicyNodesInvalidationsCacheContentLinks",
+    "PolicyNodesInvalidationsCacheContentRequestDataDirection",
+    "PolicyNodesInvalidationsLinks",
     "PolicyNodesInvalidationsRequest",
+    "PolicyNodesInvalidationsRequestLinks",
+    "PolicyNodesJpegStripExif",
+    "PolicyNodesLifetimeHonorOwsValues",
+    "PolicyNodesLifetimeHonorRequestValues",
+    "PolicyNodesLifetimePreserveResponseValues",
+    "PolicyNodesLinks",
     "PolicyNodesMatching",
+    "PolicyNodesMatchingArgDirection",
+    "PolicyNodesMatchingLinks",
+    "PolicyNodesNone",
+    "PolicyNodesOptimizeImage",
+    "PolicyNodesOptions",
     "PolicyNodesProxy",
+    "PolicyNodesProxyLinks",
     "PolicyNodesProxyOverride",
+    "PolicyNodesProxyOverrideLinks",
+    "PolicyNodesRequestQueueing",
     "PolicyNodesSubstitutions",
+    "PolicyNodesSubstitutionsDstDirection",
+    "PolicyNodesSubstitutionsDstType",
+    "PolicyNodesSubstitutionsLinks",
+    "PolicyNodesSubstitutionsSrcDirection",
+    "PolicyNodesSubstitutionsSrcType",
+    "PolicyNodesSubstitutionsSrcUrl",
     "PolicyNodesVariation",
+    "PolicyNodesVariationArgDirection",
+    "PolicyNodesVariationLinks",
+    "PolicyNodesVideoOptimizationFastStart",
+    "PolicyNodesVideoOptimizationInsertAd",
+    "PolicyNodesVideoOptimizationPrerollAd",
+    "PolicyNodesViewstateCache",
     "ResourceConcatSet",
+    "ResourceConcatSetLinks",
+    "ResourceConcatSetType",
     "ResourceDomainList",
+    "ResourceDomainListLinks",
     "ResourceUrl",
+    "ResourceUrlLinks",
+    "ResourceUrlType",
     "RoiStatistics",
+    "RoiStatisticsLinks",
     "Wam",
 ]

@@ -11,10 +11,12 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Optional;
+
 /**
  * pem/global-settings/hsl-report.
  *
- * <p>Kind <code>pem/global-settings/hsl-report</code>. Access: refer.
+ * <p>Kind <code>pem/global-settings/hsl-report</code>. Access: read.
  */
 public final class GlobalSettingsHslReport extends TypedObject
         implements Named<GlobalSettingsHslReport> {
@@ -22,7 +24,7 @@ public final class GlobalSettingsHslReport extends TypedObject
     public static final String KIND = "pem/global-settings/hsl-report";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +35,16 @@ public final class GlobalSettingsHslReport extends TypedObject
      */
     public GlobalSettingsHslReport(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * format-version.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> formatVersion() {
+        return readText("format-version");
     }
 }

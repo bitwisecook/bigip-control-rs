@@ -101,16 +101,14 @@ for language in "$@"; do
             python3 bindings/tests/test_error_matrix.py "$language" -- "$scratch/error-matrix" >&2
             "${compiler[@]}" "bindings/$language/tests/model/kinds_test.$extension" "$library" -lpthread -ldl -lm -o "$scratch/kinds-test"
             "$scratch/kinds-test" >&2
-            if [[ "$language" == cpp ]]; then
-                "${compiler[@]}" bindings/cpp/tests/model/links_test.cpp "$library" -lpthread -ldl -lm -o "$scratch/links-test"
-                "$scratch/links-test" fixtures/tls-path/backup.ucs >&2
-                "${compiler[@]}" bindings/cpp/tests/model/lists_test.cpp "$library" -lpthread -ldl -lm -o "$scratch/lists-test"
-                "$scratch/lists-test" fixtures/lists.scf >&2
-                "${compiler[@]}" bindings/cpp/tests/model/variables_test.cpp "$library" -lpthread -ldl -lm -o "$scratch/variables-test"
-                "$scratch/variables-test" fixtures/variables/backup.ucs >&2
-                "${compiler[@]}" bindings/cpp/examples/adaptor/certificate_path.cpp "$library" -lpthread -ldl -lm -o "$scratch/certificate-path"
-                "$scratch/certificate-path" fixtures/tls-path/backup.ucs /Shop/checkout | grep -Fxq 'the pair matches'
-            fi
+            "${compiler[@]}" "bindings/$language/tests/model/links_test.$extension" "$library" -lpthread -ldl -lm -o "$scratch/links-test"
+            "$scratch/links-test" fixtures/tls-path/backup.ucs >&2
+            "${compiler[@]}" "bindings/$language/tests/model/lists_test.$extension" "$library" -lpthread -ldl -lm -o "$scratch/lists-test"
+            "$scratch/lists-test" fixtures/lists.scf >&2
+            "${compiler[@]}" "bindings/$language/tests/model/variables_test.$extension" "$library" -lpthread -ldl -lm -o "$scratch/variables-test"
+            "$scratch/variables-test" fixtures/variables/backup.ucs >&2
+            "${compiler[@]}" "bindings/$language/examples/adaptor/certificate_path.$extension" "$library" -lpthread -ldl -lm -o "$scratch/certificate-path"
+            "$scratch/certificate-path" fixtures/tls-path/backup.ucs /Shop/checkout | grep -Fxq 'the pair matches'
             "${compiler[@]}" "bindings/$language/examples/model/endpoint.$extension" "$library" -lpthread -ldl -lm -o "$scratch/endpoint-example"
             [[ $("$scratch/endpoint-example") == "$expected" ]]
             "${compiler[@]}" "bindings/$language/examples/adaptor/archive.$extension" "$library" -lpthread -ldl -lm -o "$scratch/archive-example"

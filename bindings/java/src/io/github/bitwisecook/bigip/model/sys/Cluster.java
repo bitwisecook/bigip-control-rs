@@ -9,6 +9,7 @@ import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.Network;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
 import java.util.Optional;
@@ -44,8 +45,8 @@ public final class Cluster extends TypedObject implements Named<Cluster> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> address() {
-        return readText("address");
+    public Optional<Network> address() {
+        return readNetwork("address");
     }
 
     /**
@@ -66,7 +67,18 @@ public final class Cluster extends TypedObject implements Named<Cluster> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> minUpMembersEnabled() {
-        return readText("min-up-members-enabled");
+    public Optional<Boolean> minUpMembersEnabled() {
+        return readFlag("min-up-members-enabled");
+    }
+
+    /**
+     * alt-address.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Network> altAddress() {
+        return readNetwork("alt-address");
     }
 }

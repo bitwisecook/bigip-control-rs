@@ -27,7 +27,7 @@ class ListsTest < Minitest::Test
   def test_an_item_has_its_type_or_stays_text
     assert_equal [:alpn, "h3"], @view.fetch(Ltm::ProfileHttp2, "/Common/modes").activation_modes
     assert_equal [3, 4], @view.fetch(Session, "/Common/peer").array_acct_application_id
-    networks = ["10.0.0.0/8", "192.0.2.5/32"].map { |text| BigIP::Network.parse(text) }
+    networks = ["10.0.0.0/8", "192.0.2.5"].map { |text| BigIP::Network.parse(text) }
     assert_equal [*networks, "ALL"], @view.fetch(Sys::Sshd, "").allow
   end
 

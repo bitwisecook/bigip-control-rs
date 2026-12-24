@@ -8,9 +8,13 @@ package io.github.bitwisecook.bigip.model.sys;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -51,12 +55,23 @@ public final class CryptoKey extends TypedObject implements Named<CryptoKey> {
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ApplicationService>> appServiceLink() {
+        return readLink("app-service", ApplicationService.class);
     }
 
     /**
@@ -99,8 +114,8 @@ public final class CryptoKey extends TypedObject implements Named<CryptoKey> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> consumer() {
-        return readText("consumer");
+    public Optional<Consumer> consumer() {
+        return readWord("consumer", Consumer.values());
     }
 
     /**
@@ -121,8 +136,8 @@ public final class CryptoKey extends TypedObject implements Named<CryptoKey> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> curveName() {
-        return readText("curve-name");
+    public Optional<ValueOrText<CurveName>> curveName() {
+        return readOpenWord("curve-name", CurveName.values());
     }
 
     /**
@@ -165,8 +180,8 @@ public final class CryptoKey extends TypedObject implements Named<CryptoKey> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> keySize() {
-        return readText("key-size");
+    public Optional<KeySize> keySize() {
+        return readWord("key-size", KeySize.values());
     }
 
     /**
@@ -176,8 +191,8 @@ public final class CryptoKey extends TypedObject implements Named<CryptoKey> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> keyType() {
-        return readText("key-type");
+    public Optional<KeyType> keyType() {
+        return readWord("key-type", KeyType.values());
     }
 
     /**
@@ -231,8 +246,8 @@ public final class CryptoKey extends TypedObject implements Named<CryptoKey> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> securityType() {
-        return readText("security-type");
+    public Optional<ValueOrText<SecurityType>> securityType() {
+        return readOpenWord("security-type", SecurityType.values());
     }
 
     /**
@@ -255,5 +270,170 @@ public final class CryptoKey extends TypedObject implements Named<CryptoKey> {
      */
     public Optional<String> subjectAlternativeName() {
         return readText("subject-alternative-name");
+    }
+
+    /**
+     * basic-constraints.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> basicConstraints() {
+        return readText("basic-constraints");
+    }
+
+    /**
+     * cert-order-manager.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, CryptoKeyCertOrderManager> certOrderManager() {
+        return readParts("cert-order-manager", CryptoKeyCertOrderManager.class);
+    }
+
+    /**
+     * key-usage.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> keyUsage() {
+        return readText("key-usage");
+    }
+
+    /**
+     * nethsm-partition-name.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> nethsmPartitionName() {
+        return readText("nethsm-partition-name");
+    }
+
+    /** The words of <code>consumer</code>. */
+    public enum Consumer implements Word {
+        /** <code>enterprise-manager</code>. */
+        ENTERPRISE_MANAGER("enterprise-manager"),
+        /** <code>iquery</code>. */
+        IQUERY("iquery"),
+        /** <code>iquery-big3d</code>. */
+        IQUERY_BIG3D("iquery-big3d"),
+        /** <code>ltm</code>. */
+        LTM("ltm"),
+        /** <code>webserver</code>. */
+        WEBSERVER("webserver"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Consumer(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>curve-name</code>. */
+    public enum CurveName implements Word {
+        /** <code>prime256v1</code>. */
+        PRIME256V1("prime256v1"),
+        /** <code>secp384r1</code>. */
+        SECP384R1("secp384r1"),
+        /** <code>secp521r1</code>. */
+        SECP521R1("secp521r1"),
+        /** <code>none</code>. */
+        NONE("none"),
+        ;
+
+        private final String text;
+
+        CurveName(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>key-size</code>. */
+    public enum KeySize implements Word {
+        /** <code>512</code>. */
+        N512("512"),
+        /** <code>1024</code>. */
+        N1024("1024"),
+        /** <code>2048</code>. */
+        N2048("2048"),
+        /** <code>4096</code>. */
+        N4096("4096"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        KeySize(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>key-type</code>. */
+    public enum KeyType implements Word {
+        /** <code>dsa-private</code>. */
+        DSA_PRIVATE("dsa-private"),
+        /** <code>ec-private</code>. */
+        EC_PRIVATE("ec-private"),
+        /** <code>rsa-private</code>. */
+        RSA_PRIVATE("rsa-private"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        KeyType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>security-type</code>. */
+    public enum SecurityType implements Word {
+        /** <code>fips</code>. */
+        FIPS("fips"),
+        /** <code>normal</code>. */
+        NORMAL("normal"),
+        /** <code>nethsm</code>. */
+        NETHSM("nethsm"),
+        ;
+
+        private final String text;
+
+        SecurityType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

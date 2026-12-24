@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -37,7 +38,7 @@ public final class HttpMethods extends TypedObject implements Named<HttpMethods>
     }
 
     /**
-     * default-act-as.
+     * default-act-as. Default: <code>GET</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -45,6 +46,17 @@ public final class HttpMethods extends TypedObject implements Named<HttpMethods>
      */
     public Optional<String> defaultActAs() {
         return readText("default-act-as");
+    }
+
+    /**
+     * default-act-as-enums.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> defaultActAsEnums() {
+        return readList("default-act-as-enums", text -> text);
     }
 
     /**
@@ -59,7 +71,7 @@ public final class HttpMethods extends TypedObject implements Named<HttpMethods>
     }
 
     /**
-     * is-user-defined.
+     * is-user-defined. Default: <code>false</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -67,6 +79,17 @@ public final class HttpMethods extends TypedObject implements Named<HttpMethods>
      */
     public Optional<Boolean> isUserDefined() {
         return readFlag("is-user-defined");
+    }
+
+    /**
+     * is-user-defined-enums.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> isUserDefinedEnums() {
+        return readList("is-user-defined-enums", text -> text);
     }
 
     /**

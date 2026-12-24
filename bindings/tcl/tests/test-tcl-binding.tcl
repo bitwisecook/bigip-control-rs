@@ -583,6 +583,8 @@ puts "Tcl [info patchlevel]: native operations and estate compensation verified"
 source [file join [file dirname [info script]] adaptor test-adaptor.tcl]
 source [file join [file dirname [info script]] driver test-raw.tcl]
 source [file join [file dirname [info script]] model test-kinds.tcl]
+source [file join [file dirname [info script]] model test-links.tcl]
+source [file join [file dirname [info script]] model test-lists.tcl]
 source [file join [file dirname [info script]] model test-variables.tcl]
 
 if {[info object isa object $result] || [info object isa object $dis]} {

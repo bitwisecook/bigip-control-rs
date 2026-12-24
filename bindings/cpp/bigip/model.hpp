@@ -127,6 +127,11 @@ struct Address {
 struct Network {
     Address address; /**< The address. */
     unsigned prefix; /**< Number of fixed bits. */
+    /**
+     * True if the text has no length, such as `10.0.0.1` or `any`. BIG-IP keeps `10.0.0.1` and
+     * `10.0.0.1/32` as two entries of a list, so they are not equal.
+     */
+    bool bare = false;
     /** True if an address is in the network. The route domains do not count. */
     bool contains(const Address &other) const {
         if (address.ip.index() != other.ip.index()) return false;
@@ -140,7 +145,7 @@ struct Network {
         return same(std::get<IPv6Address>(address.ip), std::get<IPv6Address>(other.ip));
     }
     friend bool operator==(const Network &one, const Network &other) {
-        return one.address == other.address && one.prefix == other.prefix;
+        return one.address == other.address && one.prefix == other.prefix && one.bare == other.bare;
     }
     friend bool operator!=(const Network &one, const Network &other) { return !(one == other); }
 };
@@ -182,7 +187,7 @@ inline Network parse_network(std::string_view source) {
     const auto slash = source.find('/');
     const auto address = parse_address(source.substr(0, slash));
     const unsigned bits = std::holds_alternative<IPv4Address>(address.ip) ? 32 : 128;
-    if (slash == std::string_view::npos) return {address, detail::starts_with(source, "any") ? 0 : bits};
+    if (slash == std::string_view::npos) return {address, detail::starts_with(source, "any") ? 0 : bits, true};
     const auto length = source.substr(slash + 1);
     unsigned prefix = 0;
     for (const char digit : length) {
@@ -237,6 +242,12 @@ inline std::string to_string(const Address &address) {
 
 /** The text in the syntax of the BIG-IP, such as `10.0.0.0%5/8`. */
 inline std::string to_string(const Network &network) {
+    const auto *ipv4 = std::get_if<IPv4Address>(&network.address.ip);
+    if (network.bare && network.prefix == (ipv4 ? 32U : 128U)) return to_string(network.address);
+    const bool zeros = ipv4 ? *ipv4 == IPv4Address{} : std::get<IPv6Address>(network.address.ip) == IPv6Address{};
+    if (network.bare && network.prefix == 0 && zeros) {
+        return (ipv4 ? "any" : "any6") + detail::route_domain_text(network.address.route_domain);
+    }
     return to_string(network.address) + "/" + std::to_string(network.prefix);
 }
 

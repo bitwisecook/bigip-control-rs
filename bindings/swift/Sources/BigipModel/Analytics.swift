@@ -176,8 +176,8 @@ extension Analytics {
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -211,8 +211,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -237,13 +242,18 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// first-time.
@@ -252,13 +262,13 @@ extension Analytics {
         }
 
         /// frequency.
-        public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
         }
 
         /// include-total. Default: `disabled`.
-        public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-total") }
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
@@ -292,8 +302,141 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
+        }
+
+        /// predefined-report-name.
+        public var predefinedReportName: BigipModel.Analytics.PredefinedReport? {
+            get throws(BigipErrors.BigipError) { try predefinedReportNameLink?.target }
+        }
+
+        /// The link of `predefinedReportName`, with the name of its target. It does not follow the link.
+        public var predefinedReportNameLink: BigipModel.Link<BigipModel.Analytics.PredefinedReport>? {
+            get throws(BigipErrors.BigipError) { try _link("predefined-report-name") }
+        }
+
+        /// smtp-config.
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// analytics/apm-api-protection/scheduled-report.
+    ///
+    /// Kind `analytics/apm-api-protection/scheduled-report`. Access: read.
+    public struct ApmApiProtectionScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/apm-api-protection/scheduled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// email-addresses.
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
+        }
+
+        /// first-time.
+        public var firstTime: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        }
+
+        /// frequency.
+        public var frequency: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        }
+
+        /// include-total. Default: `disabled`.
+        public var includeTotal: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// predefined-report-name.
@@ -304,22 +447,6 @@ extension Analytics {
         /// smtp-config.
         public var smtpConfig: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("smtp-config") }
-        }
-    }
-
-    /// analytics/apm-api-protection/scheduled-report.
-    ///
-    /// Kind `analytics/apm-api-protection/scheduled-report`. Access: refer.
-    public struct ApmApiProtectionScheduledReport: BigipModel.TypedObject {
-        public typealias Object = Self
-        public static let kind = "analytics/apm-api-protection/scheduled-report"
-        public static let access = BigipModel.KindAccess.refer
-        public let view: BigipAdaptor.View
-        public let observation: BigipAdaptor.Observation
-
-        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
-            self.view = view
-            self.observation = observation
         }
     }
 
@@ -359,13 +486,13 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("drilldown") }
+        public var drilldown: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -384,13 +511,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
         }
 
         /// order-by.
-        public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("order-by") }
+        public var orderBy: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("order-by") }
         }
 
         /// range.
@@ -399,8 +526,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -425,13 +557,18 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// first-time.
@@ -440,13 +577,13 @@ extension Analytics {
         }
 
         /// frequency.
-        public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
         }
 
         /// include-total. Default: `disabled`.
-        public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-total") }
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
@@ -480,18 +617,85 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined-report-name.
-        public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        public var predefinedReportName: BigipModel.Analytics.PredefinedReport? {
+            get throws(BigipErrors.BigipError) { try predefinedReportNameLink?.target }
+        }
+
+        /// The link of `predefinedReportName`, with the name of its target. It does not follow the link.
+        public var predefinedReportNameLink: BigipModel.Link<BigipModel.Analytics.PredefinedReport>? {
+            get throws(BigipErrors.BigipError) { try _link("predefined-report-name") }
         }
 
         /// smtp-config.
-        public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -531,13 +735,13 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("drilldown") }
+        public var drilldown: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -556,13 +760,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
         }
 
         /// order-by.
-        public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("order-by") }
+        public var orderBy: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("order-by") }
         }
 
         /// range.
@@ -571,8 +775,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -617,13 +826,13 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("drilldown") }
+        public var drilldown: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -642,13 +851,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
         }
 
         /// order-by.
-        public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("order-by") }
+        public var orderBy: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("order-by") }
         }
 
         /// range.
@@ -657,8 +866,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -683,13 +897,18 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// first-time.
@@ -698,13 +917,13 @@ extension Analytics {
         }
 
         /// frequency.
-        public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
         }
 
         /// include-total. Default: `disabled`.
-        public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-total") }
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
@@ -738,18 +957,85 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined-report-name.
-        public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        public var predefinedReportName: BigipModel.Analytics.PredefinedReport? {
+            get throws(BigipErrors.BigipError) { try predefinedReportNameLink?.target }
+        }
+
+        /// The link of `predefinedReportName`, with the name of its target. It does not follow the link.
+        public var predefinedReportNameLink: BigipModel.Link<BigipModel.Analytics.PredefinedReport>? {
+            get throws(BigipErrors.BigipError) { try _link("predefined-report-name") }
         }
 
         /// smtp-config.
-        public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -789,13 +1075,13 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("drilldown") }
+        public var drilldown: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -814,13 +1100,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
         }
 
         /// order-by.
-        public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("order-by") }
+        public var orderBy: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("order-by") }
         }
 
         /// range.
@@ -829,8 +1115,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -855,13 +1146,18 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// first-time.
@@ -870,13 +1166,13 @@ extension Analytics {
         }
 
         /// frequency.
-        public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
         }
 
         /// include-total. Default: `disabled`.
-        public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-total") }
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
@@ -910,18 +1206,85 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined-report-name.
-        public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        public var predefinedReportName: BigipModel.Analytics.PredefinedReport? {
+            get throws(BigipErrors.BigipError) { try predefinedReportNameLink?.target }
+        }
+
+        /// The link of `predefinedReportName`, with the name of its target. It does not follow the link.
+        public var predefinedReportNameLink: BigipModel.Link<BigipModel.Analytics.PredefinedReport>? {
+            get throws(BigipErrors.BigipError) { try _link("predefined-report-name") }
         }
 
         /// smtp-config.
-        public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -961,13 +1324,13 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("drilldown") }
+        public var drilldown: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -986,13 +1349,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
         }
 
         /// order-by.
-        public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("order-by") }
+        public var orderBy: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("order-by") }
         }
 
         /// range.
@@ -1001,8 +1364,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -1027,13 +1395,18 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// first-time.
@@ -1042,13 +1415,13 @@ extension Analytics {
         }
 
         /// frequency.
-        public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
         }
 
         /// include-total. Default: `disabled`.
-        public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-total") }
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
@@ -1082,18 +1455,85 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined-report-name.
-        public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        public var predefinedReportName: BigipModel.Analytics.PredefinedReport? {
+            get throws(BigipErrors.BigipError) { try predefinedReportNameLink?.target }
+        }
+
+        /// The link of `predefinedReportName`, with the name of its target. It does not follow the link.
+        public var predefinedReportNameLink: BigipModel.Link<BigipModel.Analytics.PredefinedReport>? {
+            get throws(BigipErrors.BigipError) { try _link("predefined-report-name") }
         }
 
         /// smtp-config.
-        public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -1133,13 +1573,13 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("drilldown") }
+        public var drilldown: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -1158,13 +1598,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
         }
 
         /// order-by.
-        public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("order-by") }
+        public var orderBy: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("order-by") }
         }
 
         /// range.
@@ -1173,8 +1613,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -1199,13 +1644,18 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// first-time.
@@ -1214,13 +1664,13 @@ extension Analytics {
         }
 
         /// frequency.
-        public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
         }
 
         /// include-total. Default: `disabled`.
-        public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-total") }
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
@@ -1254,18 +1704,85 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined-report-name.
-        public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        public var predefinedReportName: BigipModel.Analytics.PredefinedReport? {
+            get throws(BigipErrors.BigipError) { try predefinedReportNameLink?.target }
+        }
+
+        /// The link of `predefinedReportName`, with the name of its target. It does not follow the link.
+        public var predefinedReportNameLink: BigipModel.Link<BigipModel.Analytics.PredefinedReport>? {
+            get throws(BigipErrors.BigipError) { try _link("predefined-report-name") }
         }
 
         /// smtp-config.
-        public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -1305,13 +1822,13 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("drilldown") }
+        public var drilldown: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -1330,13 +1847,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
         }
 
         /// order-by.
-        public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("order-by") }
+        public var orderBy: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("order-by") }
         }
 
         /// range.
@@ -1345,8 +1862,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -1391,13 +1913,13 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("drilldown") }
+        public var drilldown: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -1416,13 +1938,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
         }
 
         /// order-by.
-        public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("order-by") }
+        public var orderBy: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("order-by") }
         }
 
         /// range.
@@ -1431,8 +1953,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -1477,13 +2004,13 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("drilldown") }
+        public var drilldown: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -1502,13 +2029,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
         }
 
         /// order-by.
-        public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("order-by") }
+        public var orderBy: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("order-by") }
         }
 
         /// range.
@@ -1517,8 +2044,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -1543,13 +2075,18 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// first-time.
@@ -1558,13 +2095,13 @@ extension Analytics {
         }
 
         /// frequency.
-        public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
         }
 
         /// include-total. Default: `disabled`.
-        public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-total") }
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
@@ -1598,18 +2135,85 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined-report-name.
-        public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        public var predefinedReportName: BigipModel.Analytics.PredefinedReport? {
+            get throws(BigipErrors.BigipError) { try predefinedReportNameLink?.target }
+        }
+
+        /// The link of `predefinedReportName`, with the name of its target. It does not follow the link.
+        public var predefinedReportNameLink: BigipModel.Link<BigipModel.Analytics.PredefinedReport>? {
+            get throws(BigipErrors.BigipError) { try _link("predefined-report-name") }
         }
 
         /// smtp-config.
-        public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -1649,13 +2253,13 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("drilldown") }
+        public var drilldown: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -1674,13 +2278,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
         }
 
         /// order-by.
-        public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("order-by") }
+        public var orderBy: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("order-by") }
         }
 
         /// range.
@@ -1689,8 +2293,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -1701,27 +2310,102 @@ extension Analytics {
 
     /// analytics/asm-violation/report.
     ///
-    /// Kind `analytics/asm-violation/report`. Access: refer.
+    /// Kind `analytics/asm-violation/report`. Access: read.
     public struct AsmViolationReport: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "analytics/asm-violation/report"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// device.
+        public var device: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("device") }
+        }
+
+        /// device-group.
+        public var deviceGroup: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        }
+
+        /// device-list.
+        public var deviceList: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
+        }
+
+        /// displayed-measure.
+        public var displayedMeasure: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
+        }
+
+        /// drilldown.
+        public var drilldown: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
+        }
+
+        /// email-addresses.
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
+        }
+
+        /// file.
+        public var file: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("file") }
+        }
+
+        /// format.
+        public var format: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("format") }
+        }
+
+        /// limit. Default: `0`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// order-by.
+        public var orderBy: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("order-by") }
+        }
+
+        /// range.
+        public var range: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("range") }
+        }
+
+        /// smtp-config-override.
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/asm-violation/scheduled-report.
     ///
-    /// Kind `analytics/asm-violation/scheduled-report`. Access: refer.
+    /// Kind `analytics/asm-violation/scheduled-report`. Access: read.
     public struct AsmViolationScheduledReport: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "analytics/asm-violation/scheduled-report"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
@@ -1729,21 +2413,188 @@ extension Analytics {
             self.view = view
             self.observation = observation
         }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// first-time.
+        public var firstTime: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        }
+
+        /// frequency.
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
+        }
+
+        /// include-total. Default: `disabled`.
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
+        }
+
+        /// predefined-report-name.
+        public var predefinedReportName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        }
+
+        /// smtp-config.
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
     }
 
     /// analytics/bot-defense-event/report.
     ///
-    /// Kind `analytics/bot-defense-event/report`. Access: refer.
+    /// Kind `analytics/bot-defense-event/report`. Access: read.
     public struct BotDefenseEventReport: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "analytics/bot-defense-event/report"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// device.
+        public var device: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("device") }
+        }
+
+        /// device-group.
+        public var deviceGroup: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        }
+
+        /// device-list.
+        public var deviceList: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
+        }
+
+        /// displayed-measure.
+        public var displayedMeasure: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
+        }
+
+        /// drilldown.
+        public var drilldown: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
+        }
+
+        /// email-addresses.
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
+        }
+
+        /// file.
+        public var file: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("file") }
+        }
+
+        /// format.
+        public var format: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("format") }
+        }
+
+        /// limit. Default: `0`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// order-by.
+        public var orderBy: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("order-by") }
+        }
+
+        /// range.
+        public var range: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("range") }
+        }
+
+        /// smtp-config-override.
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -1799,13 +2650,13 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("drilldown") }
+        public var drilldown: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -1824,13 +2675,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
         }
 
         /// order-by.
-        public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("order-by") }
+        public var orderBy: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("order-by") }
         }
 
         /// range.
@@ -1839,8 +2690,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -1865,13 +2721,18 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// first-time.
@@ -1880,13 +2741,13 @@ extension Analytics {
         }
 
         /// frequency.
-        public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
         }
 
         /// include-total. Default: `disabled`.
-        public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-total") }
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
@@ -1920,18 +2781,85 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined-report-name.
-        public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        public var predefinedReportName: BigipModel.Analytics.PredefinedReport? {
+            get throws(BigipErrors.BigipError) { try predefinedReportNameLink?.target }
+        }
+
+        /// The link of `predefinedReportName`, with the name of its target. It does not follow the link.
+        public var predefinedReportNameLink: BigipModel.Link<BigipModel.Analytics.PredefinedReport>? {
+            get throws(BigipErrors.BigipError) { try _link("predefined-report-name") }
         }
 
         /// smtp-config.
-        public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -1953,17 +2881,99 @@ extension Analytics {
 
     /// analytics/device-traffic/scheduled-report.
     ///
-    /// Kind `analytics/device-traffic/scheduled-report`. Access: refer.
+    /// Kind `analytics/device-traffic/scheduled-report`. Access: read.
     public struct DeviceTrafficScheduledReport: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "analytics/device-traffic/scheduled-report"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// first-time.
+        public var firstTime: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        }
+
+        /// frequency.
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
+        }
+
+        /// include-total.
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
+        }
+
+        /// predefined-report-name.
+        public var predefinedReportName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        }
+
+        /// smtp-config.
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -2003,13 +3013,13 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("drilldown") }
+        public var drilldown: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -2028,13 +3038,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
         }
 
         /// order-by.
-        public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("order-by") }
+        public var orderBy: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("order-by") }
         }
 
         /// range.
@@ -2043,8 +3053,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -2069,13 +3084,18 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// first-time.
@@ -2084,13 +3104,13 @@ extension Analytics {
         }
 
         /// frequency.
-        public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
         }
 
         /// include-total. Default: `disabled`.
-        public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-total") }
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
@@ -2124,18 +3144,85 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined-report-name.
-        public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        public var predefinedReportName: BigipModel.Analytics.PredefinedReport? {
+            get throws(BigipErrors.BigipError) { try predefinedReportNameLink?.target }
+        }
+
+        /// The link of `predefinedReportName`, with the name of its target. It does not follow the link.
+        public var predefinedReportNameLink: BigipModel.Link<BigipModel.Analytics.PredefinedReport>? {
+            get throws(BigipErrors.BigipError) { try _link("predefined-report-name") }
         }
 
         /// smtp-config.
-        public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -2180,8 +3267,8 @@ extension Analytics {
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -2215,8 +3302,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -2266,8 +3358,8 @@ extension Analytics {
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -2301,8 +3393,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -2352,8 +3449,8 @@ extension Analytics {
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -2387,8 +3484,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -2438,8 +3540,8 @@ extension Analytics {
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -2473,8 +3575,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -2485,17 +3592,99 @@ extension Analytics {
 
     /// analytics/dns-protocol/scheduled-report.
     ///
-    /// Kind `analytics/dns-protocol/scheduled-report`. Access: refer.
+    /// Kind `analytics/dns-protocol/scheduled-report`. Access: read.
     public struct DnsProtocolScheduledReport: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "analytics/dns-protocol/scheduled-report"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// first-time.
+        public var firstTime: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        }
+
+        /// frequency.
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
+        }
+
+        /// include-total.
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
+        }
+
+        /// predefined-report-name.
+        public var predefinedReportName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        }
+
+        /// smtp-config.
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -2556,8 +3745,8 @@ extension Analytics {
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -2591,8 +3780,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -2617,13 +3811,18 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// first-time.
@@ -2632,13 +3831,13 @@ extension Analytics {
         }
 
         /// frequency.
-        public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
         }
 
         /// include-total. Default: `disabled`.
-        public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-total") }
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
@@ -2672,18 +3871,85 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined-report-name.
-        public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        public var predefinedReportName: BigipModel.Analytics.PredefinedReport? {
+            get throws(BigipErrors.BigipError) { try predefinedReportNameLink?.target }
+        }
+
+        /// The link of `predefinedReportName`, with the name of its target. It does not follow the link.
+        public var predefinedReportNameLink: BigipModel.Link<BigipModel.Analytics.PredefinedReport>? {
+            get throws(BigipErrors.BigipError) { try _link("predefined-report-name") }
         }
 
         /// smtp-config.
-        public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -2728,8 +3994,8 @@ extension Analytics {
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -2763,8 +4029,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -2789,13 +4060,18 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// first-time.
@@ -2804,13 +4080,13 @@ extension Analytics {
         }
 
         /// frequency.
-        public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
         }
 
         /// include-total. Default: `disabled`.
-        public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-total") }
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
@@ -2844,18 +4120,85 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined-report-name.
-        public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        public var predefinedReportName: BigipModel.Analytics.PredefinedReport? {
+            get throws(BigipErrors.BigipError) { try predefinedReportNameLink?.target }
+        }
+
+        /// The link of `predefinedReportName`, with the name of its target. It does not follow the link.
+        public var predefinedReportNameLink: BigipModel.Link<BigipModel.Analytics.PredefinedReport>? {
+            get throws(BigipErrors.BigipError) { try _link("predefined-report-name") }
         }
 
         /// smtp-config.
-        public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -2895,13 +4238,13 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("drilldown") }
+        public var drilldown: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -2920,13 +4263,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
         }
 
         /// order-by.
-        public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("order-by") }
+        public var orderBy: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("order-by") }
         }
 
         /// range.
@@ -2935,8 +4278,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -2981,13 +4329,13 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("drilldown") }
+        public var drilldown: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -3006,13 +4354,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
         }
 
         /// order-by.
-        public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("order-by") }
+        public var orderBy: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("order-by") }
         }
 
         /// range.
@@ -3021,8 +4369,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -3067,13 +4420,13 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("drilldown") }
+        public var drilldown: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -3092,13 +4445,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
         }
 
         /// order-by.
-        public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("order-by") }
+        public var orderBy: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("order-by") }
         }
 
         /// range.
@@ -3107,8 +4460,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -3153,13 +4511,13 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("drilldown") }
+        public var drilldown: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -3178,13 +4536,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
         }
 
         /// order-by.
-        public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("order-by") }
+        public var orderBy: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("order-by") }
         }
 
         /// range.
@@ -3193,8 +4551,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -3221,17 +4584,99 @@ extension Analytics {
 
     /// analytics/fw-nat/scheduled-report.
     ///
-    /// Kind `analytics/fw-nat/scheduled-report`. Access: refer.
+    /// Kind `analytics/fw-nat/scheduled-report`. Access: read.
     public struct FwNatScheduledReport: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "analytics/fw-nat/scheduled-report"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// first-time.
+        public var firstTime: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        }
+
+        /// frequency.
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
+        }
+
+        /// include-total.
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
+        }
+
+        /// predefined-report-name.
+        public var predefinedReportName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        }
+
+        /// smtp-config.
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -3286,8 +4731,13 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// use-ecm. Default: `disabled`.
@@ -3305,27 +4755,37 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("use-offbox") }
         }
 
-        /// enable-bigiq-configuration.
+        /// enable-bigiq-configuration. Default: `disabled`.
         public var enableBigiqConfiguration: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("enable-bigiq-configuration") }
         }
 
-        /// offbox-protocol.
+        /// offbox-protocol. Default: `none`.
         public var offboxProtocol: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("offbox-protocol") }
         }
 
-        /// offbox-tcp-port.
+        /// offbox-tcp-addresses.
+        public var offboxTcpAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("offbox-tcp-addresses") }
+        }
+
+        /// offbox-tcp-port. Default: `0`.
         public var offboxTcpPort: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("offbox-tcp-port") }
         }
 
-        /// tenant-id.
+        /// source-id.
+        public var sourceId: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("source-id") }
+        }
+
+        /// tenant-id. Default: `default`.
         public var tenantId: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("tenant-id") }
         }
 
-        /// trigger-configuration-update.
+        /// trigger-configuration-update. Default: `disabled`.
         public var triggerConfigurationUpdate: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("trigger-configuration-update") }
         }
@@ -3372,8 +4832,8 @@ extension Analytics {
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -3407,8 +4867,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -3433,8 +4898,13 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// cent-report-destination-id.
@@ -3539,13 +5009,13 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("drilldown") }
+        public var drilldown: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -3564,13 +5034,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
         }
 
         /// order-by.
-        public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("order-by") }
+        public var orderBy: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("order-by") }
         }
 
         /// range.
@@ -3579,8 +5049,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -3605,13 +5080,18 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// first-time.
@@ -3620,13 +5100,13 @@ extension Analytics {
         }
 
         /// frequency.
-        public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
         }
 
         /// include-total. Default: `disabled`.
-        public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-total") }
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
@@ -3660,18 +5140,85 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined-report-name.
-        public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        public var predefinedReportName: BigipModel.Analytics.PredefinedReport? {
+            get throws(BigipErrors.BigipError) { try predefinedReportNameLink?.target }
+        }
+
+        /// The link of `predefinedReportName`, with the name of its target. It does not follow the link.
+        public var predefinedReportNameLink: BigipModel.Link<BigipModel.Analytics.PredefinedReport>? {
+            get throws(BigipErrors.BigipError) { try _link("predefined-report-name") }
         }
 
         /// smtp-config.
-        public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -3716,8 +5263,8 @@ extension Analytics {
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -3751,8 +5298,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -3777,13 +5329,18 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// first-time.
@@ -3792,13 +5349,13 @@ extension Analytics {
         }
 
         /// frequency.
-        public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
         }
 
         /// include-total. Default: `disabled`.
-        public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-total") }
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
@@ -3832,18 +5389,85 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined-report-name.
-        public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        public var predefinedReportName: BigipModel.Analytics.PredefinedReport? {
+            get throws(BigipErrors.BigipError) { try predefinedReportNameLink?.target }
+        }
+
+        /// The link of `predefinedReportName`, with the name of its target. It does not follow the link.
+        public var predefinedReportNameLink: BigipModel.Link<BigipModel.Analytics.PredefinedReport>? {
+            get throws(BigipErrors.BigipError) { try _link("predefined-report-name") }
         }
 
         /// smtp-config.
-        public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -3888,8 +5512,8 @@ extension Analytics {
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -3923,8 +5547,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -3949,13 +5578,18 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// first-time.
@@ -3964,13 +5598,13 @@ extension Analytics {
         }
 
         /// frequency.
-        public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
         }
 
         /// include-total. Default: `disabled`.
-        public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-total") }
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
@@ -4004,18 +5638,85 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined-report-name.
-        public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        public var predefinedReportName: BigipModel.Analytics.PredefinedReport? {
+            get throws(BigipErrors.BigipError) { try predefinedReportNameLink?.target }
+        }
+
+        /// The link of `predefinedReportName`, with the name of its target. It does not follow the link.
+        public var predefinedReportNameLink: BigipModel.Link<BigipModel.Analytics.PredefinedReport>? {
+            get throws(BigipErrors.BigipError) { try _link("predefined-report-name") }
         }
 
         /// smtp-config.
-        public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -4060,8 +5761,8 @@ extension Analytics {
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -4095,8 +5796,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -4121,13 +5827,18 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// first-time.
@@ -4136,13 +5847,13 @@ extension Analytics {
         }
 
         /// frequency.
-        public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
         }
 
         /// include-total. Default: `disabled`.
-        public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-total") }
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
@@ -4176,18 +5887,85 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined-report-name.
-        public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        public var predefinedReportName: BigipModel.Analytics.PredefinedReport? {
+            get throws(BigipErrors.BigipError) { try predefinedReportNameLink?.target }
+        }
+
+        /// The link of `predefinedReportName`, with the name of its target. It does not follow the link.
+        public var predefinedReportNameLink: BigipModel.Link<BigipModel.Analytics.PredefinedReport>? {
+            get throws(BigipErrors.BigipError) { try _link("predefined-report-name") }
         }
 
         /// smtp-config.
-        public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -4243,13 +6021,13 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("drilldown") }
+        public var drilldown: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -4268,13 +6046,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
         }
 
         /// order-by.
-        public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("order-by") }
+        public var orderBy: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("order-by") }
         }
 
         /// range.
@@ -4283,8 +6061,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -4309,13 +6092,18 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// first-time.
@@ -4324,13 +6112,13 @@ extension Analytics {
         }
 
         /// frequency.
-        public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
         }
 
         /// include-total. Default: `disabled`.
-        public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-total") }
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
@@ -4364,18 +6152,85 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined-report-name.
-        public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        public var predefinedReportName: BigipModel.Analytics.PredefinedReport? {
+            get throws(BigipErrors.BigipError) { try predefinedReportNameLink?.target }
+        }
+
+        /// The link of `predefinedReportName`, with the name of its target. It does not follow the link.
+        public var predefinedReportNameLink: BigipModel.Link<BigipModel.Analytics.PredefinedReport>? {
+            get throws(BigipErrors.BigipError) { try _link("predefined-report-name") }
         }
 
         /// smtp-config.
-        public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -4420,8 +6275,8 @@ extension Analytics {
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -4455,8 +6310,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -4481,13 +6341,18 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// first-time.
@@ -4496,13 +6361,13 @@ extension Analytics {
         }
 
         /// frequency.
-        public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
         }
 
         /// include-total. Default: `disabled`.
-        public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-total") }
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
@@ -4536,18 +6401,85 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined-report-name.
-        public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        public var predefinedReportName: BigipModel.Analytics.PredefinedReport? {
+            get throws(BigipErrors.BigipError) { try predefinedReportNameLink?.target }
+        }
+
+        /// The link of `predefinedReportName`, with the name of its target. It does not follow the link.
+        public var predefinedReportNameLink: BigipModel.Link<BigipModel.Analytics.PredefinedReport>? {
+            get throws(BigipErrors.BigipError) { try _link("predefined-report-name") }
         }
 
         /// smtp-config.
-        public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -4633,8 +6565,8 @@ extension Analytics {
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -4668,8 +6600,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -4694,13 +6631,18 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// first-time.
@@ -4709,13 +6651,13 @@ extension Analytics {
         }
 
         /// frequency.
-        public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
         }
 
         /// include-total. Default: `disabled`.
-        public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-total") }
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
@@ -4749,18 +6691,85 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined-report-name.
-        public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        public var predefinedReportName: BigipModel.Analytics.PredefinedReport? {
+            get throws(BigipErrors.BigipError) { try predefinedReportNameLink?.target }
+        }
+
+        /// The link of `predefinedReportName`, with the name of its target. It does not follow the link.
+        public var predefinedReportNameLink: BigipModel.Link<BigipModel.Analytics.PredefinedReport>? {
+            get throws(BigipErrors.BigipError) { try _link("predefined-report-name") }
         }
 
         /// smtp-config.
-        public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -4805,8 +6814,8 @@ extension Analytics {
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -4840,8 +6849,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -4866,13 +6880,18 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// first-time.
@@ -4881,13 +6900,13 @@ extension Analytics {
         }
 
         /// frequency.
-        public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
         }
 
         /// include-total. Default: `disabled`.
-        public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-total") }
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
@@ -4921,18 +6940,85 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined-report-name.
-        public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        public var predefinedReportName: BigipModel.Analytics.PredefinedReport? {
+            get throws(BigipErrors.BigipError) { try predefinedReportNameLink?.target }
+        }
+
+        /// The link of `predefinedReportName`, with the name of its target. It does not follow the link.
+        public var predefinedReportNameLink: BigipModel.Link<BigipModel.Analytics.PredefinedReport>? {
+            get throws(BigipErrors.BigipError) { try _link("predefined-report-name") }
         }
 
         /// smtp-config.
-        public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -4957,8 +7043,13 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -5017,8 +7108,13 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// relative-time-range. Default: `0`.
@@ -5078,8 +7174,8 @@ extension Analytics {
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -5113,8 +7209,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -5139,13 +7240,18 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// first-time.
@@ -5154,13 +7260,13 @@ extension Analytics {
         }
 
         /// frequency.
-        public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
         }
 
         /// include-total. Default: `disabled`.
-        public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-total") }
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
@@ -5194,18 +7300,85 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined-report-name.
-        public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        public var predefinedReportName: BigipModel.Analytics.PredefinedReport? {
+            get throws(BigipErrors.BigipError) { try predefinedReportNameLink?.target }
+        }
+
+        /// The link of `predefinedReportName`, with the name of its target. It does not follow the link.
+        public var predefinedReportNameLink: BigipModel.Link<BigipModel.Analytics.PredefinedReport>? {
+            get throws(BigipErrors.BigipError) { try _link("predefined-report-name") }
         }
 
         /// smtp-config.
-        public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -5266,8 +7439,8 @@ extension Analytics {
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -5301,8 +7474,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -5327,13 +7505,18 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// first-time.
@@ -5342,13 +7525,13 @@ extension Analytics {
         }
 
         /// frequency.
-        public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
         }
 
         /// include-total. Default: `disabled`.
-        public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-total") }
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
@@ -5382,18 +7565,85 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined-report-name.
-        public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        public var predefinedReportName: BigipModel.Analytics.PredefinedReport? {
+            get throws(BigipErrors.BigipError) { try predefinedReportNameLink?.target }
+        }
+
+        /// The link of `predefinedReportName`, with the name of its target. It does not follow the link.
+        public var predefinedReportNameLink: BigipModel.Link<BigipModel.Analytics.PredefinedReport>? {
+            get throws(BigipErrors.BigipError) { try _link("predefined-report-name") }
         }
 
         /// smtp-config.
-        public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -5433,13 +7683,13 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("drilldown") }
+        public var drilldown: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -5458,13 +7708,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
         }
 
         /// order-by.
-        public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("order-by") }
+        public var orderBy: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("order-by") }
         }
 
         /// range.
@@ -5473,8 +7723,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -5499,13 +7754,18 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// first-time.
@@ -5514,13 +7774,13 @@ extension Analytics {
         }
 
         /// frequency.
-        public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
         }
 
         /// include-total. Default: `disabled`.
-        public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-total") }
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
@@ -5554,18 +7814,85 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined-report-name.
-        public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        public var predefinedReportName: BigipModel.Analytics.PredefinedReport? {
+            get throws(BigipErrors.BigipError) { try predefinedReportNameLink?.target }
+        }
+
+        /// The link of `predefinedReportName`, with the name of its target. It does not follow the link.
+        public var predefinedReportNameLink: BigipModel.Link<BigipModel.Analytics.PredefinedReport>? {
+            get throws(BigipErrors.BigipError) { try _link("predefined-report-name") }
         }
 
         /// smtp-config.
-        public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -5605,13 +7932,13 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("drilldown") }
+        public var drilldown: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -5630,13 +7957,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
         }
 
         /// order-by.
-        public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("order-by") }
+        public var orderBy: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("order-by") }
         }
 
         /// range.
@@ -5645,8 +7972,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -5696,8 +8028,8 @@ extension Analytics {
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -5731,8 +8063,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -5757,13 +8094,18 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// first-time.
@@ -5772,13 +8114,13 @@ extension Analytics {
         }
 
         /// frequency.
-        public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
         }
 
         /// include-total. Default: `disabled`.
-        public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-total") }
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
@@ -5812,18 +8154,85 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined-report-name.
-        public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        public var predefinedReportName: BigipModel.Analytics.PredefinedReport? {
+            get throws(BigipErrors.BigipError) { try predefinedReportNameLink?.target }
+        }
+
+        /// The link of `predefinedReportName`, with the name of its target. It does not follow the link.
+        public var predefinedReportNameLink: BigipModel.Link<BigipModel.Analytics.PredefinedReport>? {
+            get throws(BigipErrors.BigipError) { try _link("predefined-report-name") }
         }
 
         /// smtp-config.
-        public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -5868,8 +8277,8 @@ extension Analytics {
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -5903,8 +8312,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -5929,13 +8343,18 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// first-time.
@@ -5944,13 +8363,13 @@ extension Analytics {
         }
 
         /// frequency.
-        public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
         }
 
         /// include-total. Default: `disabled`.
-        public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-total") }
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
@@ -5984,18 +8403,85 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined-report-name.
-        public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        public var predefinedReportName: BigipModel.Analytics.PredefinedReport? {
+            get throws(BigipErrors.BigipError) { try predefinedReportNameLink?.target }
+        }
+
+        /// The link of `predefinedReportName`, with the name of its target. It does not follow the link.
+        public var predefinedReportNameLink: BigipModel.Link<BigipModel.Analytics.PredefinedReport>? {
+            get throws(BigipErrors.BigipError) { try _link("predefined-report-name") }
         }
 
         /// smtp-config.
-        public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -6017,17 +8503,99 @@ extension Analytics {
 
     /// analytics/ssl-orchestrator-service-virtual/scheduled-report.
     ///
-    /// Kind `analytics/ssl-orchestrator-service-virtual/scheduled-report`. Access: refer.
+    /// Kind `analytics/ssl-orchestrator-service-virtual/scheduled-report`. Access: read.
     public struct SslOrchestratorServiceVirtualScheduledReport: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "analytics/ssl-orchestrator-service-virtual/scheduled-report"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// first-time.
+        public var firstTime: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        }
+
+        /// frequency.
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
+        }
+
+        /// include-total.
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
+        }
+
+        /// predefined-report-name.
+        public var predefinedReportName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        }
+
+        /// smtp-config.
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -6072,8 +8640,8 @@ extension Analytics {
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -6107,8 +8675,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -6133,13 +8706,18 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// first-time.
@@ -6148,13 +8726,13 @@ extension Analytics {
         }
 
         /// frequency.
-        public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
         }
 
         /// include-total. Default: `disabled`.
-        public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-total") }
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
@@ -6188,18 +8766,85 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined-report-name.
-        public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        public var predefinedReportName: BigipModel.Analytics.PredefinedReport? {
+            get throws(BigipErrors.BigipError) { try predefinedReportNameLink?.target }
+        }
+
+        /// The link of `predefinedReportName`, with the name of its target. It does not follow the link.
+        public var predefinedReportNameLink: BigipModel.Link<BigipModel.Analytics.PredefinedReport>? {
+            get throws(BigipErrors.BigipError) { try _link("predefined-report-name") }
         }
 
         /// smtp-config.
-        public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -6239,13 +8884,13 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("drilldown") }
+        public var drilldown: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -6264,13 +8909,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
         }
 
         /// order-by.
-        public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("order-by") }
+        public var orderBy: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("order-by") }
         }
 
         /// range.
@@ -6279,8 +8924,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -6305,13 +8955,18 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// first-time.
@@ -6320,13 +8975,13 @@ extension Analytics {
         }
 
         /// frequency.
-        public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
         }
 
         /// include-total. Default: `disabled`.
-        public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-total") }
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
@@ -6360,18 +9015,85 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined-report-name.
-        public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        public var predefinedReportName: BigipModel.Analytics.PredefinedReport? {
+            get throws(BigipErrors.BigipError) { try predefinedReportNameLink?.target }
+        }
+
+        /// The link of `predefinedReportName`, with the name of its target. It does not follow the link.
+        public var predefinedReportNameLink: BigipModel.Link<BigipModel.Analytics.PredefinedReport>? {
+            get throws(BigipErrors.BigipError) { try _link("predefined-report-name") }
         }
 
         /// smtp-config.
-        public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -6411,13 +9133,13 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("drilldown") }
+        public var drilldown: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -6436,13 +9158,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
         }
 
         /// order-by.
-        public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("order-by") }
+        public var orderBy: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("order-by") }
         }
 
         /// range.
@@ -6451,8 +9173,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -6477,13 +9204,18 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// first-time.
@@ -6492,13 +9224,13 @@ extension Analytics {
         }
 
         /// frequency.
-        public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
         }
 
         /// include-total. Default: `disabled`.
-        public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-total") }
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
@@ -6532,18 +9264,85 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined-report-name.
-        public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        public var predefinedReportName: BigipModel.Analytics.PredefinedReport? {
+            get throws(BigipErrors.BigipError) { try predefinedReportNameLink?.target }
+        }
+
+        /// The link of `predefinedReportName`, with the name of its target. It does not follow the link.
+        public var predefinedReportNameLink: BigipModel.Link<BigipModel.Analytics.PredefinedReport>? {
+            get throws(BigipErrors.BigipError) { try _link("predefined-report-name") }
         }
 
         /// smtp-config.
-        public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -6583,13 +9382,13 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("drilldown") }
+        public var drilldown: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -6608,13 +9407,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
         }
 
         /// order-by.
-        public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("order-by") }
+        public var orderBy: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("order-by") }
         }
 
         /// range.
@@ -6623,8 +9422,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -6674,8 +9478,8 @@ extension Analytics {
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -6709,8 +9513,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -6735,13 +9544,18 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// first-time.
@@ -6750,13 +9564,13 @@ extension Analytics {
         }
 
         /// frequency.
-        public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
         }
 
         /// include-total. Default: `disabled`.
-        public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-total") }
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
@@ -6790,18 +9604,85 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined-report-name.
-        public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        public var predefinedReportName: BigipModel.Analytics.PredefinedReport? {
+            get throws(BigipErrors.BigipError) { try predefinedReportNameLink?.target }
+        }
+
+        /// The link of `predefinedReportName`, with the name of its target. It does not follow the link.
+        public var predefinedReportNameLink: BigipModel.Link<BigipModel.Analytics.PredefinedReport>? {
+            get throws(BigipErrors.BigipError) { try _link("predefined-report-name") }
         }
 
         /// smtp-config.
-        public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -6841,13 +9722,13 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("drilldown") }
+        public var drilldown: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -6866,13 +9747,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
         }
 
         /// order-by.
-        public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("order-by") }
+        public var orderBy: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("order-by") }
         }
 
         /// range.
@@ -6881,8 +9762,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -6907,13 +9793,18 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// first-time.
@@ -6922,13 +9813,13 @@ extension Analytics {
         }
 
         /// frequency.
-        public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
         }
 
         /// include-total. Default: `disabled`.
-        public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-total") }
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
@@ -6962,18 +9853,85 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined-report-name.
-        public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        public var predefinedReportName: BigipModel.Analytics.PredefinedReport? {
+            get throws(BigipErrors.BigipError) { try predefinedReportNameLink?.target }
+        }
+
+        /// The link of `predefinedReportName`, with the name of its target. It does not follow the link.
+        public var predefinedReportNameLink: BigipModel.Link<BigipModel.Analytics.PredefinedReport>? {
+            get throws(BigipErrors.BigipError) { try _link("predefined-report-name") }
         }
 
         /// smtp-config.
-        public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -7018,8 +9976,8 @@ extension Analytics {
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -7053,8 +10011,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -7099,13 +10062,13 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("drilldown") }
+        public var drilldown: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -7124,13 +10087,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
         }
 
         /// order-by.
-        public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("order-by") }
+        public var orderBy: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("order-by") }
         }
 
         /// range.
@@ -7139,8 +10102,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -7165,13 +10133,18 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// first-time.
@@ -7180,13 +10153,13 @@ extension Analytics {
         }
 
         /// frequency.
-        public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
         }
 
         /// include-total. Default: `disabled`.
-        public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-total") }
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
@@ -7220,18 +10193,85 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined-report-name.
-        public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        public var predefinedReportName: BigipModel.Analytics.PredefinedReport? {
+            get throws(BigipErrors.BigipError) { try predefinedReportNameLink?.target }
+        }
+
+        /// The link of `predefinedReportName`, with the name of its target. It does not follow the link.
+        public var predefinedReportNameLink: BigipModel.Link<BigipModel.Analytics.PredefinedReport>? {
+            get throws(BigipErrors.BigipError) { try _link("predefined-report-name") }
         }
 
         /// smtp-config.
-        public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -7276,8 +10316,8 @@ extension Analytics {
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -7311,8 +10351,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -7337,13 +10382,18 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// first-time.
@@ -7352,13 +10402,13 @@ extension Analytics {
         }
 
         /// frequency.
-        public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
         }
 
         /// include-total. Default: `disabled`.
-        public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-total") }
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
@@ -7392,34 +10442,116 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined-report-name.
-        public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        public var predefinedReportName: BigipModel.Analytics.PredefinedReport? {
+            get throws(BigipErrors.BigipError) { try predefinedReportNameLink?.target }
+        }
+
+        /// The link of `predefinedReportName`, with the name of its target. It does not follow the link.
+        public var predefinedReportNameLink: BigipModel.Link<BigipModel.Analytics.PredefinedReport>? {
+            get throws(BigipErrors.BigipError) { try _link("predefined-report-name") }
         }
 
         /// smtp-config.
-        public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
     /// analytics/uri-type.
     ///
-    /// Kind `analytics/uri-type`. Access: refer.
+    /// Kind `analytics/uri-type`. Access: read.
     public struct UriType: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "analytics/uri-type"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// file-extensions.
+        public var fileExtensions: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("file-extensions") }
         }
     }
 
@@ -7464,8 +10596,8 @@ extension Analytics {
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -7499,8 +10631,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -7525,13 +10662,18 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// first-time.
@@ -7540,13 +10682,13 @@ extension Analytics {
         }
 
         /// frequency.
-        public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
         }
 
         /// include-total. Default: `disabled`.
-        public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-total") }
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
@@ -7580,18 +10722,85 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined-report-name.
-        public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        public var predefinedReportName: BigipModel.Analytics.PredefinedReport? {
+            get throws(BigipErrors.BigipError) { try predefinedReportNameLink?.target }
+        }
+
+        /// The link of `predefinedReportName`, with the name of its target. It does not follow the link.
+        public var predefinedReportNameLink: BigipModel.Link<BigipModel.Analytics.PredefinedReport>? {
+            get throws(BigipErrors.BigipError) { try _link("predefined-report-name") }
         }
 
         /// smtp-config.
-        public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -7631,13 +10840,13 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("drilldown") }
+        public var drilldown: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// file.
@@ -7656,13 +10865,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
         }
 
         /// order-by.
-        public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("order-by") }
+        public var orderBy: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("order-by") }
         }
 
         /// range.
@@ -7671,8 +10880,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -7697,13 +10911,18 @@ extension Analytics {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// email-addresses.
-        public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
         /// first-time.
@@ -7712,13 +10931,13 @@ extension Analytics {
         }
 
         /// frequency.
-        public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("frequency") }
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
         }
 
         /// include-total. Default: `disabled`.
-        public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-total") }
+        public var includeTotal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
@@ -7752,18 +10971,85 @@ extension Analytics {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined-report-name.
-        public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
+        public var predefinedReportName: BigipModel.Analytics.PredefinedReport? {
+            get throws(BigipErrors.BigipError) { try predefinedReportNameLink?.target }
+        }
+
+        /// The link of `predefinedReportName`, with the name of its target. It does not follow the link.
+        public var predefinedReportNameLink: BigipModel.Link<BigipModel.Analytics.PredefinedReport>? {
+            get throws(BigipErrors.BigipError) { try _link("predefined-report-name") }
         }
 
         /// smtp-config.
-        public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
+        public var smtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigLink?.target }
+        }
+
+        /// The link of `smtpConfig`, with the name of its target. It does not follow the link.
+        public var smtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config") }
+        }
+
+        /// device-group.
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `every-6-hours`
+            case every6Hours
+            /// `every-12-hours`
+            case every12Hours
+            /// `every-24-hours`
+            case every24Hours
+            /// `every-week`
+            case everyWeek
+            /// `every-month`
+            case everyMonth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-6-hours": self = .every6Hours
+                case "every-12-hours": self = .every12Hours
+                case "every-24-hours": self = .every24Hours
+                case "every-week": self = .everyWeek
+                case "every-month": self = .everyMonth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .every6Hours: "every-6-hours"
+                case .every12Hours: "every-12-hours"
+                case .every24Hours: "every-24-hours"
+                case .everyWeek: "every-week"
+                case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 }

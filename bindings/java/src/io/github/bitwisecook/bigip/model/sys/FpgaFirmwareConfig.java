@@ -10,6 +10,8 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -43,7 +45,31 @@ public final class FpgaFirmwareConfig extends TypedObject implements Named<FpgaF
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> type() {
-        return readText("type");
+    public Optional<ValueOrText<Type>> type() {
+        return readOpenWord("type", Type.values());
+    }
+
+    /** The words of <code>type</code>. */
+    public enum Type implements Word {
+        /** <code>l4-performance-fpga</code>. */
+        L4_PERFORMANCE_FPGA("l4-performance-fpga"),
+        /** <code>l7-intelligent-fpga</code>. */
+        L7_INTELLIGENT_FPGA("l7-intelligent-fpga"),
+        /** <code>standard-balanced-fpga</code>. */
+        STANDARD_BALANCED_FPGA("standard-balanced-fpga"),
+        /** <code>traffic-acceleration-fpga</code>. */
+        TRAFFIC_ACCELERATION_FPGA("traffic-acceleration-fpga"),
+        ;
+
+        private final String text;
+
+        Type(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

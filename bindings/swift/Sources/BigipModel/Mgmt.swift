@@ -38,27 +38,42 @@ extension Mgmt {
 
     /// mgmt/shared/settings/api-status/availability.
     ///
-    /// Kind `mgmt/shared/settings/api-status/availability`. Access: refer.
+    /// Kind `mgmt/shared/settings/api-status/availability`. Access: read.
     public struct SharedSettingsApiStatusAvailability: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "mgmt/shared/settings/api-status/availability"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// deprecatedapiallowed.
+        public var deprecatedapiallowed: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("deprecatedapiallowed") }
+        }
+
+        /// earlyaccessapiallowed.
+        public var earlyaccessapiallowed: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("earlyaccessapiallowed") }
+        }
+
+        /// testonlyapiallowed.
+        public var testonlyapiallowed: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("testonlyapiallowed") }
         }
     }
 
     /// mgmt/shared/settings/api-status/log/resource.
     ///
-    /// Kind `mgmt/shared/settings/api-status/log/resource`. Access: refer.
+    /// Kind `mgmt/shared/settings/api-status/log/resource`. Access: read.
     public struct SharedSettingsApiStatusLogResource: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "mgmt/shared/settings/api-status/log/resource"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
@@ -66,21 +81,51 @@ extension Mgmt {
             self.view = view
             self.observation = observation
         }
+
+        /// deprecatedapiallowed.
+        public var deprecatedapiallowed: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("deprecatedapiallowed") }
+        }
+
+        /// earlyaccessapiallowed.
+        public var earlyaccessapiallowed: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("earlyaccessapiallowed") }
+        }
+
+        /// testonlyapiallowed.
+        public var testonlyapiallowed: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("testonlyapiallowed") }
+        }
     }
 
     /// mgmt/shared/settings/api-status/log/resource-property.
     ///
-    /// Kind `mgmt/shared/settings/api-status/log/resource-property`. Access: refer.
+    /// Kind `mgmt/shared/settings/api-status/log/resource-property`. Access: read.
     public struct SharedSettingsApiStatusLogResourceProperty: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "mgmt/shared/settings/api-status/log/resource-property"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// deprecatedapiallowed.
+        public var deprecatedapiallowed: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("deprecatedapiallowed") }
+        }
+
+        /// earlyaccessapiallowed.
+        public var earlyaccessapiallowed: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("earlyaccessapiallowed") }
+        }
+
+        /// testonlyapiallowed.
+        public var testonlyapiallowed: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("testonlyapiallowed") }
         }
     }
 }

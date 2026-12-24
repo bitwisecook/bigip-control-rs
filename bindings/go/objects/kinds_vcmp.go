@@ -5,6 +5,10 @@
 
 package objects
 
+import (
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
+)
+
 // Vcmp is an object of the kind vcmp.
 //
 // vcmp.
@@ -37,6 +41,64 @@ func (VcmpGlobal) Kind() string { return KindVcmpGlobal }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o VcmpGlobal) Ref() Ref[VcmpGlobal] { return Ref[VcmpGlobal]{o.NativeKey()} }
 
+// VcmpGuestManagementIP is a word of the method ManagementIP of [VcmpGuest]. A device of a later version
+// can give another word.
+type VcmpGuestManagementIP string
+
+// The words that the catalogue has.
+const (
+	VcmpGuestManagementIPIPAddressNetmask   VcmpGuestManagementIP = "ip-address/netmask"
+	VcmpGuestManagementIPIPAddressPrefixlen VcmpGuestManagementIP = "ip-address/prefixlen"
+)
+
+// Known is true for a word that the catalogue has.
+func (word VcmpGuestManagementIP) Known() bool {
+	switch word {
+	case VcmpGuestManagementIPIPAddressNetmask, VcmpGuestManagementIPIPAddressPrefixlen:
+		return true
+	}
+	return false
+}
+
+// VcmpGuestManagementNetwork is a word of the method ManagementNetwork of [VcmpGuest]. A device of a later version
+// can give another word.
+type VcmpGuestManagementNetwork string
+
+// The words that the catalogue has.
+const (
+	VcmpGuestManagementNetworkBridged  VcmpGuestManagementNetwork = "bridged"
+	VcmpGuestManagementNetworkIsolated VcmpGuestManagementNetwork = "isolated"
+)
+
+// Known is true for a word that the catalogue has.
+func (word VcmpGuestManagementNetwork) Known() bool {
+	switch word {
+	case VcmpGuestManagementNetworkBridged, VcmpGuestManagementNetworkIsolated:
+		return true
+	}
+	return false
+}
+
+// VcmpGuestState is a word of the method State of [VcmpGuest]. A device of a later version
+// can give another word.
+type VcmpGuestState string
+
+// The words that the catalogue has.
+const (
+	VcmpGuestStateConfigured  VcmpGuestState = "configured"
+	VcmpGuestStateProvisioned VcmpGuestState = "provisioned"
+	VcmpGuestStateDeployed    VcmpGuestState = "deployed"
+)
+
+// Known is true for a word that the catalogue has.
+func (word VcmpGuestState) Known() bool {
+	switch word {
+	case VcmpGuestStateConfigured, VcmpGuestStateProvisioned, VcmpGuestStateDeployed:
+		return true
+	}
+	return false
+}
+
 // VcmpGuest is an object of the kind vcmp/guest.
 //
 // vcmp/guest.
@@ -56,8 +118,13 @@ func (o VcmpGuest) Ref() Ref[VcmpGuest] { return Ref[VcmpGuest]{o.NativeKey()} }
 // AllowedSlots returns allowed-slots. allowed-slots.
 func (o VcmpGuest) AllowedSlots() (int64, error) { return integer(o.node, "allowed-slots") }
 
-// AppService returns app-service. app-service.
-func (o VcmpGuest) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [VcmpGuest.AppService] with its state.
+func (o VcmpGuest) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o VcmpGuest) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // AssignedSlots returns assigned-slots. assigned-slots.
 func (o VcmpGuest) AssignedSlots() (int64, error) { return integer(o.node, "assigned-slots") }
@@ -78,13 +145,17 @@ func (o VcmpGuest) InitialHotfix() (string, error) { return text(o.node, "initia
 func (o VcmpGuest) InitialImage() (string, error) { return text(o.node, "initial-image") }
 
 // ManagementGw returns management-gw. management-gw.
-func (o VcmpGuest) ManagementGw() (string, error) { return text(o.node, "management-gw") }
+func (o VcmpGuest) ManagementGw() (model.Address, error) { return address(o.node, "management-gw") }
 
 // ManagementIP returns management-ip. management-ip.
-func (o VcmpGuest) ManagementIP() (string, error) { return text(o.node, "management-ip") }
+func (o VcmpGuest) ManagementIP() (VcmpGuestManagementIP, error) {
+	return word[VcmpGuestManagementIP](o.node, "management-ip")
+}
 
 // ManagementNetwork returns management-network. management-network. Default: bridged.
-func (o VcmpGuest) ManagementNetwork() (string, error) { return text(o.node, "management-network") }
+func (o VcmpGuest) ManagementNetwork() (VcmpGuestManagementNetwork, error) {
+	return word[VcmpGuestManagementNetwork](o.node, "management-network")
+}
 
 // MinSlots returns min-slots. min-slots. Default: 1.
 func (o VcmpGuest) MinSlots() (int64, error) { return integer(o.node, "min-slots") }
@@ -99,13 +170,18 @@ func (o VcmpGuest) Slots() (int64, error) { return integer(o.node, "slots") }
 func (o VcmpGuest) SSLMode() (string, error) { return text(o.node, "ssl-mode") }
 
 // State returns state. state. Default: configured.
-func (o VcmpGuest) State() (string, error) { return text(o.node, "state") }
+func (o VcmpGuest) State() (VcmpGuestState, error) { return word[VcmpGuestState](o.node, "state") }
 
 // SymUnitKey returns sym-unit-key. sym-unit-key.
 func (o VcmpGuest) SymUnitKey() (string, error) { return text(o.node, "sym-unit-key") }
 
-// TrafficProfile returns traffic-profile. traffic-profile.
-func (o VcmpGuest) TrafficProfile() (string, error) { return text(o.node, "traffic-profile") }
+// TrafficProfileLink returns the link of [VcmpGuest.TrafficProfile] with its state.
+func (o VcmpGuest) TrafficProfileLink() Link[VcmpTrafficProfile] {
+	return linkOf[VcmpTrafficProfile](o.node, "traffic-profile")
+}
+
+// TrafficProfile follows the link traffic-profile. traffic-profile.
+func (o VcmpGuest) TrafficProfile() (VcmpTrafficProfile, error) { return o.TrafficProfileLink().Get() }
 
 // VirtualDisk returns virtual-disk. virtual-disk.
 func (o VcmpGuest) VirtualDisk() (string, error) { return text(o.node, "virtual-disk") }
@@ -201,8 +277,15 @@ func (o VcmpTrafficProfile) Ref() Ref[VcmpTrafficProfile] {
 	return Ref[VcmpTrafficProfile]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o VcmpTrafficProfile) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [VcmpTrafficProfile.AppService] with its state.
+func (o VcmpTrafficProfile) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o VcmpTrafficProfile) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // ColorPolicer returns color-policer. color-policer.
 func (o VcmpTrafficProfile) ColorPolicer() (string, error) { return text(o.node, "color-policer") }

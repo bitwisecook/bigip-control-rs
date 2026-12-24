@@ -8,8 +8,11 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -41,12 +44,25 @@ public final class PolicyAgentEndpointWindowsBrowserCacheCleaner extends TypedOb
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -56,8 +72,8 @@ public final class PolicyAgentEndpointWindowsBrowserCacheCleaner extends TypedOb
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> cacheCleanType() {
-        return readText("cache-clean-type");
+    public Optional<CacheCleanType> cacheCleanType() {
+        return readWord("cache-clean-type", CacheCleanType.values());
     }
 
     /**
@@ -67,8 +83,8 @@ public final class PolicyAgentEndpointWindowsBrowserCacheCleaner extends TypedOb
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> cleanPasswords() {
-        return readText("clean-passwords");
+    public Optional<Boolean> cleanPasswords() {
+        return readFlag("clean-passwords");
     }
 
     /**
@@ -78,8 +94,8 @@ public final class PolicyAgentEndpointWindowsBrowserCacheCleaner extends TypedOb
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> emptyRecycleBin() {
-        return readText("empty-recycle-bin");
+    public Optional<Boolean> emptyRecycleBin() {
+        return readFlag("empty-recycle-bin");
     }
 
     /**
@@ -122,19 +138,30 @@ public final class PolicyAgentEndpointWindowsBrowserCacheCleaner extends TypedOb
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> monitorWebtop() {
-        return readText("monitor-webtop");
+    public Optional<ValueOrText<MonitorWebtop>> monitorWebtop() {
+        return readOpenWord("monitor-webtop", MonitorWebtop.values());
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -144,7 +171,54 @@ public final class PolicyAgentEndpointWindowsBrowserCacheCleaner extends TypedOb
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> removeConnectionEntry() {
-        return readText("remove-connection-entry");
+    public Optional<Boolean> removeConnectionEntry() {
+        return readFlag("remove-connection-entry");
+    }
+
+    /** The words of <code>cache-clean-type</code>. */
+    public enum CacheCleanType implements Word {
+        /** <code>all</code>. */
+        ALL("all"),
+        /** <code>all-except-css-js</code>. */
+        ALL_EXCEPT_CSS_JS("all-except-css-js"),
+        /** <code>all-except-img-css-js</code>. */
+        ALL_EXCEPT_IMG_CSS_JS("all-except-img-css-js"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        CacheCleanType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>monitor-webtop</code>. */
+    public enum MonitorWebtop implements Word {
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        /** <code>false</code>. */
+        FALSE("false"),
+        ;
+
+        private final String text;
+
+        MonitorWebtop(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -9,91 +9,71 @@ if {[info exists ::env(BIGIP_TCL_PACKAGE_DIR)] && $::env(BIGIP_TCL_PACKAGE_DIR) 
 }
 package require bigip::binding 2.0
 
-namespace eval ::variables_test {
-    variable archive [file normalize [file join [file dirname [info script]] .. .. .. .. \
-        fixtures variables backup.ucs]]
-    variable Db ::bigip::model::sys::Db
-}
+namespace eval ::variables_test {}
 
-proc ::variables_test::same {found expected what} {
+proc ::variables_test::same {found expected {what value}} {
     if {$found ne $expected} {error "$what: expected $expected, not $found"}
 }
 
-# Each variable of a saved configuration, by name.
-proc ::variables_test::variables {connection format} {
-    variable Db
-    set adaptor [::bigip::Adaptor open \
-        [dict create saved [::bigip::ArchiveDriver new $connection -format $format]]]
-    $connection destroy
-    try {
-        return [::bigip::model::all_in $Db [[$adaptor device saved] load -kind sys/db]]
-    } finally {
-        $adaptor destroy
-    }
+# The view of the variables of a saved configuration.
+proc ::variables_test::load {connection format} {
+    set driver [::bigip::ArchiveDriver new $connection -format $format]
+    return [[[::bigip::Adaptor open [dict create saved $driver]] device saved] load -kinds sys::Db]
 }
 
-proc ::variables_test::saved {} {
-    variable archive
-    return [variables [::bigip::Connection file $archive] ucs]
-}
-
-proc ::variables_test::each_value_and_default_has_its_own_type {} {
-    variable Db
-    set found [saved]
-    same [$Db value [dict get $found lab.switch]] enable text
+proc ::variables_test::each_value_and_default_has_its_own_type {view} {
+    same [[$view get sys::Db lab.switch] value] enable
     foreach {name value default} {
         lab.switch 1 0
         lab.color green blue
         lab.count 17 -1
         lab.large 7 18446744073709551615
-        lab.address 192.0.2.1%2 {}
     } {
-        set variable [dict get $found $name]
-        same [$Db typed_value $variable] $value "$name value"
-        same [$Db typed_default $variable] $default "$name default"
-        same [$Db is_outside_range $variable] [expr {$name eq "lab.count"}] "$name outside"
-        same [$Db is_default_outside_range $variable] 0 "$name default outside"
+        set variable [$view get sys::Db $name]
+        same [$variable typed_value] $value "$name value"
+        same [$variable typed_default] $default "$name default"
+        same [$variable is_outside_range] [expr {$name eq "lab.count"}] "$name outside"
+        same [$variable is_default_outside_range] 0 "$name default outside"
     }
+    set variable [$view get sys::Db lab.address]
+    set address [$variable typed_value]
+    same [list [$address address] [$address route_domain]] {192.0.2.1 2} address
+    same [$variable typed_value] $address "the same address object"
+    same [$variable typed_default] {} "address default"
 }
 
-proc ::variables_test::the_device_gives_the_range {} {
-    variable Db
-    set found [saved]
-    same [$Db permits [dict get $found lab.color]] \
+proc ::variables_test::the_device_gives_the_range {view} {
+    same [[$view get sys::Db lab.color] permits] \
         {type words words {blue green} min {} max {} text {one of blue, green}} color
-    set count [$Db permits [dict get $found lab.count]]
+    set count [[$view get sys::Db lab.count] permits]
     same [list [dict get $count type] [dict get $count min] [dict get $count max]] {integer -1 16} count
-    same [dict get [$Db permits [dict get $found lab.large]] max] {} large
-    same [dict get [$Db permits [dict get $found lab.address]] type] address address
+    same [dict get [[$view get sys::Db lab.large] permits] max] {} large
+    same [dict get [[$view get sys::Db lab.address] permits] type] address address
 }
 
-proc ::variables_test::the_value_of_a_secret_is_an_error_without_the_value {} {
-    variable Db
-    set secret [dict get [saved] lab.password]
-    if {![catch {$Db typed_value $secret} message options]} {
-        error "the value of a secret has no error"
-    }
-    if {[string match *hunter2* "$message $options"]} {
-        error "the error shows the secret"
-    }
-    same [dict get [$Db permits $secret] type] text secret
+proc ::variables_test::the_value_of_a_secret_is_an_error_without_the_value {view} {
+    set secret [$view get sys::Db lab.password]
+    if {![catch {$secret typed_value} message options]} {error "the value of a secret has no error"}
+    if {[string match *hunter2* "$message $options"]} {error "the error shows the secret"}
+    same [dict get [$secret permits] type] text secret
 }
 
 proc ::variables_test::an_scf_gives_no_range {} {
-    variable Db
     set text "#TMSH-VERSION: 21.1.0\n\nsys db lab.switch {\n    value \"enable\"\n}\n"
-    set variable [dict get [variables [::bigip::Connection bytes saved.scf $text] scf] lab.switch]
-    same [$Db value $variable] enable value
-    foreach command {typed_value typed_default is_outside_range permits} {
-        if {![catch {$Db $command $variable} message options]} {
-            error "$command succeeded without a range"
-        }
-        same [lrange [dict get $options -errorcode] 0 2] {BIGIP INVALID bigip.view.not-loaded} $command
+    set variable [[load [::bigip::Connection bytes saved.scf $text] scf] get sys::Db lab.switch]
+    same [$variable value] enable
+    foreach method {typed_value typed_default is_outside_range permits} {
+        if {![catch {$variable $method} message options]} {error "$method succeeded without a range"}
+        same [lrange [dict get $options -errorcode] 0 2] {BIGIP UNSUPPORTED bigip.view.not-provided} $method
     }
 }
 
-::variables_test::each_value_and_default_has_its_own_type
-::variables_test::the_device_gives_the_range
-::variables_test::the_value_of_a_secret_is_an_error_without_the_value
-::variables_test::an_scf_gives_no_range
+apply {{} {
+    set root [file normalize [file join [file dirname [info script]] .. .. .. ..]]
+    set view [load [::bigip::Connection file [file join $root fixtures variables backup.ucs]] ucs]
+    each_value_and_default_has_its_own_type $view
+    the_device_gives_the_range $view
+    the_value_of_a_secret_is_an_error_without_the_value $view
+    an_scf_gives_no_range
+} ::variables_test}
 puts "Tcl [info patchlevel]: database variables verified"

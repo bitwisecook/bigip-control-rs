@@ -44,8 +44,8 @@ public final class GlobalSettingsSessionMgmtAttributes extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> clearOnNasReboot() {
-        return readText("clear-on-nas-reboot");
+    public Optional<Boolean> clearOnNasReboot() {
+        return readFlag("clear-on-nas-reboot");
     }
 
     /**
@@ -55,7 +55,18 @@ public final class GlobalSettingsSessionMgmtAttributes extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> flowTermOnSessDelete() {
-        return readText("flow-term-on-sess-delete");
+    public Optional<Boolean> flowTermOnSessDelete() {
+        return readFlag("flow-term-on-sess-delete");
+    }
+
+    /**
+     * mode.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> mode() {
+        return readFlag("mode");
     }
 }

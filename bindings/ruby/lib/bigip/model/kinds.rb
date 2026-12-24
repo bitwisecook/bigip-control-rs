@@ -39,6 +39,14 @@ module BigIP
       KIND = ""
       # "manage", "read" or "refer".
       ACCESS = "refer"
+      # For each field with a set of words, the word of the BIG-IP by its symbol.
+      WORDS = {}.freeze
+
+      # The words that this version knows for a field: a Hash from each symbol to the word of the
+      # BIG-IP, such as <tt>{ round_robin: "round-robin" }</tt>.
+      def self.words(field)
+        self::WORDS.fetch(field.to_sym) { raise ArgumentError, "#{self::KIND} has no words for #{field}" }
+      end
 
       # The Key of the object of this kind with the full name. It needs no device, and the object does
       # not have to exist.
@@ -94,6 +102,15 @@ module BigIP
       # has the state :unread. It never raises.
       def field_state(field)
         @observation.field(field) || Kinds.unread(field)
+      end
+
+      # The value of a field with a set of words, as the BIG-IP writes it: "round-robin" and not
+      # :round_robin. A list field gives an Array.
+      def word(field)
+        words = self.class.words(field)
+        text = ->(value) { value.is_a?(Symbol) ? words.fetch(value) : value }
+        value = public_send(field)
+        value.is_a?(Array) ? value.map(&text) : text.call(value)
       end
 
       # The edit of the object, for Transaction#edit.
@@ -455,13 +472,16 @@ module BigIP
           read.include(BASES[id]) if BASES.key?(id)
           edit = Class.new(KindEdit)
           edit.const_set(:KIND, id)
+          tables = {}
           states = Class.new(ObjectLinks)
           kind.fetch("fields").each do |field|
             words = field.fetch("words").zip(field.fetch("word_names").map { |word| word.downcase.to_sym }).to_h.freeze
             add_reader(read, field, words)
+            tables[field.fetch("name").to_sym] = words.invert.freeze unless words.empty?
             add_link(states, field)
             add_writer(edit, field, words) if manage && field.fetch("editable")
           end
+          read.const_set(:WORDS, tables.freeze)
           unless states.instance_methods(false).empty?
             namespace.const_set(kind.fetch("links_class"), states)
             read.__send__(:define_method, :links) { states.new(self) }

@@ -7,6 +7,7 @@ package objects
 
 import (
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
 )
 
 // Net is an object of the kind net.
@@ -29,7 +30,7 @@ func (o Net) Ref() Ref[Net] { return Ref[Net]{o.NativeKey()} }
 //
 // net/address-list.
 //
-// Kind net/address-list. Access: refer.
+// Kind net/address-list. Access: read.
 type NetAddressList struct{ node }
 
 // KindNetAddressList is the kind of [NetAddressList], for a load.
@@ -40,6 +41,20 @@ func (NetAddressList) Kind() string { return KindNetAddressList }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetAddressList) Ref() Ref[NetAddressList] { return Ref[NetAddressList]{o.NativeKey()} }
+
+// AppServiceLink returns the link of [NetAddressList.AppService] with its state.
+func (o NetAddressList) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetAddressList) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// Description returns description. description.
+func (o NetAddressList) Description() (string, error) { return text(o.node, "description") }
+
+// Fqdns returns fqdns. fqdns.
+func (o NetAddressList) Fqdns() ([]string, error) { return list(o.node, "fqdns", asWord[string]) }
 
 // NetARP is an object of the kind net/arp.
 //
@@ -57,20 +72,30 @@ func (NetARP) Kind() string { return KindNetARP }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetARP) Ref() Ref[NetARP] { return Ref[NetARP]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetARP) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetARP.AppService] with its state.
+func (o NetARP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetARP) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Description returns description. description.
 func (o NetARP) Description() (string, error) { return text(o.node, "description") }
 
 // IPAddress returns ip-address. ip-address.
-func (o NetARP) IPAddress() (string, error) { return text(o.node, "ip-address") }
+func (o NetARP) IPAddress() (model.Address, error) { return address(o.node, "ip-address") }
 
 // MACAddress returns mac-address. mac-address.
 func (o NetARP) MACAddress() (string, error) { return text(o.node, "mac-address") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o NetARP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [NetARP.TmPartition] with its state.
+func (o NetARP) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o NetARP) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // NetBwcPolicy is an object of the kind net/bwc/policy.
 //
@@ -88,26 +113,38 @@ func (NetBwcPolicy) Kind() string { return KindNetBwcPolicy }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetBwcPolicy) Ref() Ref[NetBwcPolicy] { return Ref[NetBwcPolicy]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetBwcPolicy) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetBwcPolicy.AppService] with its state.
+func (o NetBwcPolicy) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetBwcPolicy) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Description returns description. description.
 func (o NetBwcPolicy) Description() (string, error) { return text(o.node, "description") }
 
 // Dynamic returns dynamic. dynamic. Default: disabled.
-func (o NetBwcPolicy) Dynamic() (string, error) { return text(o.node, "dynamic") }
+func (o NetBwcPolicy) Dynamic() (bool, error) { return flag(o.node, "dynamic") }
 
 // IPTos returns ip-tos. ip-tos. Default: 255.
-func (o NetBwcPolicy) IPTos() (string, error) { return text(o.node, "ip-tos") }
+func (o NetBwcPolicy) IPTos() (Number, error) { return number(o.node, "ip-tos") }
 
 // LinkQos returns link-qos. link-qos. Default: 255.
-func (o NetBwcPolicy) LinkQos() (string, error) { return text(o.node, "link-qos") }
+func (o NetBwcPolicy) LinkQos() (Number, error) { return number(o.node, "link-qos") }
 
 // LogPeriod returns log-period. log-period. Default: 2048.
 func (o NetBwcPolicy) LogPeriod() (int64, error) { return integer(o.node, "log-period") }
 
-// LogPublisher returns log-publisher. log-publisher.
-func (o NetBwcPolicy) LogPublisher() (string, error) { return text(o.node, "log-publisher") }
+// LogPublisherLink returns the link of [NetBwcPolicy.LogPublisher] with its state.
+func (o NetBwcPolicy) LogPublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "log-publisher")
+}
+
+// LogPublisher follows the link log-publisher. log-publisher.
+func (o NetBwcPolicy) LogPublisher() (SysLogConfigPublisher, error) {
+	return o.LogPublisherLink().Get()
+}
 
 // MaxRate returns max-rate. max-rate. Default: 0.
 func (o NetBwcPolicy) MaxRate() (int64, error) { return integer(o.node, "max-rate") }
@@ -119,10 +156,15 @@ func (o NetBwcPolicy) MaxUserRate() (int64, error) { return integer(o.node, "max
 func (o NetBwcPolicy) MaxUserRatePps() (int64, error) { return integer(o.node, "max-user-rate-pps") }
 
 // Measure returns measure. measure. Default: disabled.
-func (o NetBwcPolicy) Measure() (string, error) { return text(o.node, "measure") }
+func (o NetBwcPolicy) Measure() (bool, error) { return flag(o.node, "measure") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o NetBwcPolicy) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [NetBwcPolicy.TmPartition] with its state.
+func (o NetBwcPolicy) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o NetBwcPolicy) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // TrafficPriorityMap returns traffic-priority-map. traffic-priority-map.
 func (o NetBwcPolicy) TrafficPriorityMap() (string, error) {
@@ -147,14 +189,26 @@ func (o NetBwcPriorityGroup) Ref() Ref[NetBwcPriorityGroup] {
 	return Ref[NetBwcPriorityGroup]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o NetBwcPriorityGroup) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetBwcPriorityGroup.AppService] with its state.
+func (o NetBwcPriorityGroup) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetBwcPriorityGroup) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o NetBwcPriorityGroup) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o NetBwcPriorityGroup) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [NetBwcPriorityGroup.TmPartition] with its state.
+func (o NetBwcPriorityGroup) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o NetBwcPriorityGroup) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // PriorityClasses returns priority-classes. priority-classes.
 func (o NetBwcPriorityGroup) PriorityClasses() (string, error) {
@@ -165,7 +219,7 @@ func (o NetBwcPriorityGroup) PriorityClasses() (string, error) {
 //
 // net/bwc/priority-group/priority-classes.
 //
-// Kind net/bwc/priority-group/priority-classes. Access: refer.
+// Kind net/bwc/priority-group/priority-classes. Access: read.
 type NetBwcPriorityGroupPriorityClass struct{ node }
 
 // KindNetBwcPriorityGroupPriorityClass is the kind of [NetBwcPriorityGroupPriorityClass], for a load.
@@ -177,6 +231,16 @@ func (NetBwcPriorityGroupPriorityClass) Kind() string { return KindNetBwcPriorit
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetBwcPriorityGroupPriorityClass) Ref() Ref[NetBwcPriorityGroupPriorityClass] {
 	return Ref[NetBwcPriorityGroupPriorityClass]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o NetBwcPriorityGroupPriorityClass) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// WeightPercentage returns weight-percentage. weight-percentage.
+func (o NetBwcPriorityGroupPriorityClass) WeightPercentage() (int64, error) {
+	return integer(o.node, "weight-percentage")
 }
 
 // NetBwcProbe is an object of the kind net/bwc/probe.
@@ -195,20 +259,30 @@ func (NetBwcProbe) Kind() string { return KindNetBwcProbe }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetBwcProbe) Ref() Ref[NetBwcProbe] { return Ref[NetBwcProbe]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetBwcProbe) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetBwcProbe.AppService] with its state.
+func (o NetBwcProbe) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetBwcProbe) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // FlowID returns flow-id. flow-id. Default: 5.
 func (o NetBwcProbe) FlowID() (string, error) { return text(o.node, "flow-id") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o NetBwcProbe) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [NetBwcProbe.TmPartition] with its state.
+func (o NetBwcProbe) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o NetBwcProbe) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // NetBwcTrafficGroup is an object of the kind net/bwc/traffic-group.
 //
 // net/bwc/traffic-group.
 //
-// Kind net/bwc/traffic-group. Access: refer.
+// Kind net/bwc/traffic-group. Access: read.
 type NetBwcTrafficGroup struct{ node }
 
 // KindNetBwcTrafficGroup is the kind of [NetBwcTrafficGroup], for a load.
@@ -221,6 +295,22 @@ func (NetBwcTrafficGroup) Kind() string { return KindNetBwcTrafficGroup }
 func (o NetBwcTrafficGroup) Ref() Ref[NetBwcTrafficGroup] {
 	return Ref[NetBwcTrafficGroup]{o.NativeKey()}
 }
+
+// AppServiceLink returns the link of [NetBwcTrafficGroup.AppService] with its state.
+func (o NetBwcTrafficGroup) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetBwcTrafficGroup) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetBwcTrafficGroup) Description() (string, error) { return text(o.node, "description") }
+
+// Dynamic returns dynamic. dynamic.
+func (o NetBwcTrafficGroup) Dynamic() (string, error) { return text(o.node, "dynamic") }
 
 // NetCloneStats is an object of the kind net/clone-stats.
 //
@@ -278,6 +368,25 @@ func (o NetCmetrics) Ssthresh() (int64, error) { return integer(o.node, "ssthres
 // TMM returns tmm. tmm.
 func (o NetCmetrics) TMM() (int64, error) { return integer(o.node, "tmm") }
 
+// NetCosGlobalSettingsPrecedence is a word of the method Precedence of [NetCosGlobalSettings]. A device of a later version
+// can give another word.
+type NetCosGlobalSettingsPrecedence string
+
+// The words that the catalogue has.
+const (
+	NetCosGlobalSettingsPrecedenceDscpOnly   NetCosGlobalSettingsPrecedence = "dscp-only"
+	NetCosGlobalSettingsPrecedenceN8021pOnly NetCosGlobalSettingsPrecedence = "8021p-only"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetCosGlobalSettingsPrecedence) Known() bool {
+	switch word {
+	case NetCosGlobalSettingsPrecedenceDscpOnly, NetCosGlobalSettingsPrecedenceN8021pOnly:
+		return true
+	}
+	return false
+}
+
 // NetCosGlobalSettings is an object of the kind net/cos/global-settings.
 //
 // net/cos/global-settings.
@@ -296,19 +405,24 @@ func (o NetCosGlobalSettings) Ref() Ref[NetCosGlobalSettings] {
 	return Ref[NetCosGlobalSettings]{o.NativeKey()}
 }
 
-// DefaultMap8021p returns default-map-8021p. default-map-8021p.
-func (o NetCosGlobalSettings) DefaultMap8021p() (string, error) {
-	return text(o.node, "default-map-8021p")
+// DefaultMap8021p follows the links default-map-8021p. default-map-8021p.
+func (o NetCosGlobalSettings) DefaultMap8021p() Links[NetCosMap8021p] {
+	return linksOf[NetCosMap8021p](o.node, "default-map-8021p", "")
 }
 
-// DefaultMapDscp returns default-map-dscp. default-map-dscp.
-func (o NetCosGlobalSettings) DefaultMapDscp() (string, error) {
-	return text(o.node, "default-map-dscp")
+// DefaultMapDscp follows the links default-map-dscp. default-map-dscp.
+func (o NetCosGlobalSettings) DefaultMapDscp() Links[NetCosMapDscp] {
+	return linksOf[NetCosMapDscp](o.node, "default-map-dscp", "")
 }
 
-// DefaultTrafficPriority returns default-traffic-priority. default-traffic-priority.
-func (o NetCosGlobalSettings) DefaultTrafficPriority() (string, error) {
-	return text(o.node, "default-traffic-priority")
+// DefaultTrafficPriorityLink returns the link of [NetCosGlobalSettings.DefaultTrafficPriority] with its state.
+func (o NetCosGlobalSettings) DefaultTrafficPriorityLink() Link[NetCosTrafficPriority] {
+	return linkOf[NetCosTrafficPriority](o.node, "default-traffic-priority")
+}
+
+// DefaultTrafficPriority follows the link default-traffic-priority. default-traffic-priority.
+func (o NetCosGlobalSettings) DefaultTrafficPriority() (NetCosTrafficPriority, error) {
+	return o.DefaultTrafficPriorityLink().Get()
 }
 
 // FeatureDisabled returns feature-disabled. feature-disabled. Default: false.
@@ -320,7 +434,9 @@ func (o NetCosGlobalSettings) FeatureDisabled() (bool, error) {
 func (o NetCosGlobalSettings) FeatureEnabled() (bool, error) { return flag(o.node, "feature-enabled") }
 
 // Precedence returns precedence. precedence. Default: 8021p-only.
-func (o NetCosGlobalSettings) Precedence() (string, error) { return text(o.node, "precedence") }
+func (o NetCosGlobalSettings) Precedence() (NetCosGlobalSettingsPrecedence, error) {
+	return word[NetCosGlobalSettingsPrecedence](o.node, "precedence")
+}
 
 // NetCosMap8021p is an object of the kind net/cos/map-8021p.
 //
@@ -338,11 +454,23 @@ func (NetCosMap8021p) Kind() string { return KindNetCosMap8021p }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetCosMap8021p) Ref() Ref[NetCosMap8021p] { return Ref[NetCosMap8021p]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetCosMap8021p) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetCosMap8021p.AppService] with its state.
+func (o NetCosMap8021p) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// TrafficPriority returns traffic-priority. traffic-priority.
-func (o NetCosMap8021p) TrafficPriority() (string, error) { return text(o.node, "traffic-priority") }
+// AppService follows the link app-service. app-service.
+func (o NetCosMap8021p) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// TrafficPriorityLink returns the link of [NetCosMap8021p.TrafficPriority] with its state.
+func (o NetCosMap8021p) TrafficPriorityLink() Link[NetCosTrafficPriority] {
+	return linkOf[NetCosTrafficPriority](o.node, "traffic-priority")
+}
+
+// TrafficPriority follows the link traffic-priority. traffic-priority.
+func (o NetCosMap8021p) TrafficPriority() (NetCosTrafficPriority, error) {
+	return o.TrafficPriorityLink().Get()
+}
 
 // Value returns value. value. Default: 0.
 func (o NetCosMap8021p) Value() (int64, error) { return integer(o.node, "value") }
@@ -363,11 +491,23 @@ func (NetCosMapDscp) Kind() string { return KindNetCosMapDscp }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetCosMapDscp) Ref() Ref[NetCosMapDscp] { return Ref[NetCosMapDscp]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetCosMapDscp) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetCosMapDscp.AppService] with its state.
+func (o NetCosMapDscp) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// TrafficPriority returns traffic-priority. traffic-priority.
-func (o NetCosMapDscp) TrafficPriority() (string, error) { return text(o.node, "traffic-priority") }
+// AppService follows the link app-service. app-service.
+func (o NetCosMapDscp) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// TrafficPriorityLink returns the link of [NetCosMapDscp.TrafficPriority] with its state.
+func (o NetCosMapDscp) TrafficPriorityLink() Link[NetCosTrafficPriority] {
+	return linkOf[NetCosTrafficPriority](o.node, "traffic-priority")
+}
+
+// TrafficPriority follows the link traffic-priority. traffic-priority.
+func (o NetCosMapDscp) TrafficPriority() (NetCosTrafficPriority, error) {
+	return o.TrafficPriorityLink().Get()
+}
 
 // Value returns value. value. Default: 0.
 func (o NetCosMapDscp) Value() (int64, error) { return integer(o.node, "value") }
@@ -390,11 +530,78 @@ func (o NetCosTrafficPriority) Ref() Ref[NetCosTrafficPriority] {
 	return Ref[NetCosTrafficPriority]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o NetCosTrafficPriority) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetCosTrafficPriority.AppService] with its state.
+func (o NetCosTrafficPriority) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetCosTrafficPriority) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Weight returns weight. weight.
 func (o NetCosTrafficPriority) Weight() (int64, error) { return integer(o.node, "weight") }
+
+// Buffer returns buffer. buffer.
+func (o NetCosTrafficPriority) Buffer() (string, error) { return text(o.node, "buffer") }
+
+// NetDagGlobalsICMPHash is a word of the method ICMPHash of [NetDagGlobals]. A device of a later version
+// can give another word.
+type NetDagGlobalsICMPHash string
+
+// The words that the catalogue has.
+const (
+	NetDagGlobalsICMPHashICMP   NetDagGlobalsICMPHash = "icmp"
+	NetDagGlobalsICMPHashIpicmp NetDagGlobalsICMPHash = "ipicmp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetDagGlobalsICMPHash) Known() bool {
+	switch word {
+	case NetDagGlobalsICMPHashICMP, NetDagGlobalsICMPHashIpicmp:
+		return true
+	}
+	return false
+}
+
+// NetDagGlobalsRoundRobinMode is a word of the method RoundRobinMode of [NetDagGlobals]. A device of a later version
+// can give another word.
+type NetDagGlobalsRoundRobinMode string
+
+// The words that the catalogue has.
+const (
+	NetDagGlobalsRoundRobinModeGlobal NetDagGlobalsRoundRobinMode = "global"
+	NetDagGlobalsRoundRobinModeLocal  NetDagGlobalsRoundRobinMode = "local"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetDagGlobalsRoundRobinMode) Known() bool {
+	switch word {
+	case NetDagGlobalsRoundRobinModeGlobal, NetDagGlobalsRoundRobinModeLocal:
+		return true
+	}
+	return false
+}
+
+// NetDagGlobalsICMPMonitorPriority is a word of the method ICMPMonitorPriority of [NetDagGlobals]. A device of a later version
+// can give another word.
+type NetDagGlobalsICMPMonitorPriority string
+
+// The words that the catalogue has.
+const (
+	NetDagGlobalsICMPMonitorPriorityHigh   NetDagGlobalsICMPMonitorPriority = "high"
+	NetDagGlobalsICMPMonitorPriorityNormal NetDagGlobalsICMPMonitorPriority = "normal"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetDagGlobalsICMPMonitorPriority) Known() bool {
+	switch word {
+	case NetDagGlobalsICMPMonitorPriorityHigh, NetDagGlobalsICMPMonitorPriorityNormal:
+		return true
+	}
+	return false
+}
 
 // NetDagGlobals is an object of the kind net/dag-globals.
 //
@@ -418,14 +625,18 @@ func (o NetDagGlobals) DagIpv6PrefixLen() (int64, error) {
 }
 
 // ICMPHash returns icmp-hash. icmp-hash. Default: icmp.
-func (o NetDagGlobals) ICMPHash() (string, error) { return text(o.node, "icmp-hash") }
+func (o NetDagGlobals) ICMPHash() (NetDagGlobalsICMPHash, error) {
+	return word[NetDagGlobalsICMPHash](o.node, "icmp-hash")
+}
 
 // RoundRobinMode returns round-robin-mode. round-robin-mode. Default: global.
-func (o NetDagGlobals) RoundRobinMode() (string, error) { return text(o.node, "round-robin-mode") }
+func (o NetDagGlobals) RoundRobinMode() (NetDagGlobalsRoundRobinMode, error) {
+	return word[NetDagGlobalsRoundRobinMode](o.node, "round-robin-mode")
+}
 
-// ICMPMonitorPriority returns icmp-monitor-priority. icmp-monitor-priority.
-func (o NetDagGlobals) ICMPMonitorPriority() (string, error) {
-	return text(o.node, "icmp-monitor-priority")
+// ICMPMonitorPriority returns icmp-monitor-priority. icmp-monitor-priority. Default: normal.
+func (o NetDagGlobals) ICMPMonitorPriority() (NetDagGlobalsICMPMonitorPriority, error) {
+	return word[NetDagGlobalsICMPMonitorPriority](o.node, "icmp-monitor-priority")
 }
 
 // NetDNSResolver is an object of the kind net/dns-resolver.
@@ -445,12 +656,17 @@ func (NetDNSResolver) Kind() string { return KindNetDNSResolver }
 func (o NetDNSResolver) Ref() Ref[NetDNSResolver] { return Ref[NetDNSResolver]{o.NativeKey()} }
 
 // AnswerDefaultZones returns answer-default-zones. answer-default-zones. Default: no.
-func (o NetDNSResolver) AnswerDefaultZones() (string, error) {
-	return text(o.node, "answer-default-zones")
+func (o NetDNSResolver) AnswerDefaultZones() (bool, error) {
+	return flag(o.node, "answer-default-zones")
 }
 
-// AppService returns app-service. app-service.
-func (o NetDNSResolver) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetDNSResolver.AppService] with its state.
+func (o NetDNSResolver) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetDNSResolver) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // CacheSize returns cache-size. cache-size. Default: 5767168.
 func (o NetDNSResolver) CacheSize() (int64, error) { return integer(o.node, "cache-size") }
@@ -461,12 +677,17 @@ func (o NetDNSResolver) Description() (string, error) { return text(o.node, "des
 // Idx returns idx. idx. Default: 0.
 func (o NetDNSResolver) Idx() (int64, error) { return integer(o.node, "idx") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o NetDNSResolver) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [NetDNSResolver.TmPartition] with its state.
+func (o NetDNSResolver) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o NetDNSResolver) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // RandomizeQueryNameCase returns randomize-query-name-case. randomize-query-name-case. Default: yes.
-func (o NetDNSResolver) RandomizeQueryNameCase() (string, error) {
-	return text(o.node, "randomize-query-name-case")
+func (o NetDNSResolver) RandomizeQueryNameCase() (bool, error) {
+	return flag(o.node, "randomize-query-name-case")
 }
 
 // RouteDomainLink returns the link of [NetDNSResolver.RouteDomain] with its state.
@@ -481,34 +702,40 @@ func (o NetDNSResolver) RouteDomain() (NetRouteDomain, error) { return o.RouteDo
 func (o NetDNSResolver) Type() (string, error) { return text(o.node, "type") }
 
 // UseIpv4 returns use-ipv4. use-ipv4. Default: yes.
-func (o NetDNSResolver) UseIpv4() (string, error) { return text(o.node, "use-ipv4") }
+func (o NetDNSResolver) UseIpv4() (bool, error) { return flag(o.node, "use-ipv4") }
 
 // UseIpv6 returns use-ipv6. use-ipv6. Default: yes.
-func (o NetDNSResolver) UseIpv6() (string, error) { return text(o.node, "use-ipv6") }
+func (o NetDNSResolver) UseIpv6() (bool, error) { return flag(o.node, "use-ipv6") }
 
 // UseTCP returns use-tcp. use-tcp. Default: yes.
-func (o NetDNSResolver) UseTCP() (string, error) { return text(o.node, "use-tcp") }
+func (o NetDNSResolver) UseTCP() (bool, error) { return flag(o.node, "use-tcp") }
 
 // UseUDP returns use-udp. use-udp. Default: yes.
-func (o NetDNSResolver) UseUDP() (string, error) { return text(o.node, "use-udp") }
+func (o NetDNSResolver) UseUDP() (bool, error) { return flag(o.node, "use-udp") }
 
-// NameserverMinRTT returns nameserver-min-rtt. nameserver-min-rtt.
+// Create returns create. create.
+func (o NetDNSResolver) Create() (string, error) { return text(o.node, "create") }
+
+// Modify returns modify. modify.
+func (o NetDNSResolver) Modify() (string, error) { return text(o.node, "modify") }
+
+// NameserverMinRTT returns nameserver-min-rtt. nameserver-min-rtt. Default: 50.
 func (o NetDNSResolver) NameserverMinRTT() (int64, error) {
 	return integer(o.node, "nameserver-min-rtt")
 }
 
-// NameserverTTL returns nameserver-ttl. nameserver-ttl.
+// NameserverTTL returns nameserver-ttl. nameserver-ttl. Unit: seconds. Default: 900.
 func (o NetDNSResolver) NameserverTTL() (int64, error) { return integer(o.node, "nameserver-ttl") }
 
-// OutboundMsgRetry returns outbound-msg-retry. outbound-msg-retry.
+// OutboundMsgRetry returns outbound-msg-retry. outbound-msg-retry. Default: 5.
 func (o NetDNSResolver) OutboundMsgRetry() (int64, error) {
 	return integer(o.node, "outbound-msg-retry")
 }
 
-// Prefetch returns prefetch. prefetch.
+// Prefetch returns prefetch. prefetch. Default: no.
 func (o NetDNSResolver) Prefetch() (string, error) { return text(o.node, "prefetch") }
 
-// QnameMinimisation returns qname-minimisation. qname-minimisation.
+// QnameMinimisation returns qname-minimisation. qname-minimisation. Default: no.
 func (o NetDNSResolver) QnameMinimisation() (string, error) {
 	return text(o.node, "qname-minimisation")
 }
@@ -517,7 +744,7 @@ func (o NetDNSResolver) QnameMinimisation() (string, error) {
 //
 // net/dns-validating-resolver.
 //
-// Kind net/dns-validating-resolver. Access: refer.
+// Kind net/dns-validating-resolver. Access: read.
 type NetDNSValidatingResolver struct{ node }
 
 // KindNetDNSValidatingResolver is the kind of [NetDNSValidatingResolver], for a load.
@@ -530,6 +757,83 @@ func (NetDNSValidatingResolver) Kind() string { return KindNetDNSValidatingResol
 func (o NetDNSValidatingResolver) Ref() Ref[NetDNSValidatingResolver] {
 	return Ref[NetDNSValidatingResolver]{o.NativeKey()}
 }
+
+// AnswerDefaultZones returns answer-default-zones. answer-default-zones. Default: no.
+func (o NetDNSValidatingResolver) AnswerDefaultZones() (string, error) {
+	return text(o.node, "answer-default-zones")
+}
+
+// AppServiceLink returns the link of [NetDNSValidatingResolver.AppService] with its state.
+func (o NetDNSValidatingResolver) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetDNSValidatingResolver) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// CacheSize returns cache-size. cache-size. Default: 5767168.
+func (o NetDNSValidatingResolver) CacheSize() (int64, error) { return integer(o.node, "cache-size") }
+
+// Description returns description. description.
+func (o NetDNSValidatingResolver) Description() (string, error) { return text(o.node, "description") }
+
+// ForwardZones returns forward-zones. forward-zones.
+func (o NetDNSValidatingResolver) ForwardZones() ([]string, error) {
+	return list(o.node, "forward-zones", asWord[string])
+}
+
+// NameserverMinRTT returns nameserver-min-rtt. nameserver-min-rtt. Default: 50.
+func (o NetDNSValidatingResolver) NameserverMinRTT() (int64, error) {
+	return integer(o.node, "nameserver-min-rtt")
+}
+
+// NameserverTTL returns nameserver-ttl. nameserver-ttl. Default: 900.
+func (o NetDNSValidatingResolver) NameserverTTL() (int64, error) {
+	return integer(o.node, "nameserver-ttl")
+}
+
+// OutboundMsgRetry returns outbound-msg-retry. outbound-msg-retry. Default: 5.
+func (o NetDNSValidatingResolver) OutboundMsgRetry() (int64, error) {
+	return integer(o.node, "outbound-msg-retry")
+}
+
+// Prefetch returns prefetch. prefetch. Default: no.
+func (o NetDNSValidatingResolver) Prefetch() (string, error) { return text(o.node, "prefetch") }
+
+// PrefetchKey returns prefetch-key. prefetch-key. Default: yes.
+func (o NetDNSValidatingResolver) PrefetchKey() (string, error) { return text(o.node, "prefetch-key") }
+
+// QnameMinimisation returns qname-minimisation. qname-minimisation. Default: no.
+func (o NetDNSValidatingResolver) QnameMinimisation() (string, error) {
+	return text(o.node, "qname-minimisation")
+}
+
+// RandomizeQueryNameCase returns randomize-query-name-case. randomize-query-name-case. Default: yes.
+func (o NetDNSValidatingResolver) RandomizeQueryNameCase() (string, error) {
+	return text(o.node, "randomize-query-name-case")
+}
+
+// RouteDomain returns route-domain. route-domain.
+func (o NetDNSValidatingResolver) RouteDomain() (string, error) { return text(o.node, "route-domain") }
+
+// TrustAnchors returns trust-anchors. trust-anchors.
+func (o NetDNSValidatingResolver) TrustAnchors() ([]string, error) {
+	return list(o.node, "trust-anchors", asWord[string])
+}
+
+// UseIpv4 returns use-ipv4. use-ipv4. Default: yes.
+func (o NetDNSValidatingResolver) UseIpv4() (string, error) { return text(o.node, "use-ipv4") }
+
+// UseIpv6 returns use-ipv6. use-ipv6. Default: yes.
+func (o NetDNSValidatingResolver) UseIpv6() (string, error) { return text(o.node, "use-ipv6") }
+
+// UseTCP returns use-tcp. use-tcp. Default: yes.
+func (o NetDNSValidatingResolver) UseTCP() (string, error) { return text(o.node, "use-tcp") }
+
+// UseUDP returns use-udp. use-udp. Default: yes.
+func (o NetDNSValidatingResolver) UseUDP() (string, error) { return text(o.node, "use-udp") }
 
 // NetF5optics is an object of the kind net/f5optics.
 //
@@ -547,8 +851,13 @@ func (NetF5optics) Kind() string { return KindNetF5optics }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetF5optics) Ref() Ref[NetF5optics] { return Ref[NetF5optics]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetF5optics) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetF5optics.AppService] with its state.
+func (o NetF5optics) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetF5optics) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Slot returns slot. slot.
 func (o NetF5optics) Slot() (string, error) { return text(o.node, "slot") }
@@ -569,11 +878,21 @@ func (NetFdbTunnel) Kind() string { return KindNetFdbTunnel }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetFdbTunnel) Ref() Ref[NetFdbTunnel] { return Ref[NetFdbTunnel]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetFdbTunnel) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetFdbTunnel.AppService] with its state.
+func (o NetFdbTunnel) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o NetFdbTunnel) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// AppService follows the link app-service. app-service.
+func (o NetFdbTunnel) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// TmPartitionLink returns the link of [NetFdbTunnel.TmPartition] with its state.
+func (o NetFdbTunnel) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o NetFdbTunnel) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Records returns records. records.
 func (o NetFdbTunnel) Records() (string, error) { return text(o.node, "records") }
@@ -582,7 +901,7 @@ func (o NetFdbTunnel) Records() (string, error) { return text(o.node, "records")
 //
 // net/fdb/tunnel/records.
 //
-// Kind net/fdb/tunnel/records. Access: refer.
+// Kind net/fdb/tunnel/records. Access: read.
 type NetFdbTunnelRecord struct{ node }
 
 // KindNetFdbTunnelRecord is the kind of [NetFdbTunnelRecord], for a load.
@@ -594,6 +913,32 @@ func (NetFdbTunnelRecord) Kind() string { return KindNetFdbTunnelRecord }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetFdbTunnelRecord) Ref() Ref[NetFdbTunnelRecord] {
 	return Ref[NetFdbTunnelRecord]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetFdbTunnelRecord.AppService] with its state.
+func (o NetFdbTunnelRecord) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetFdbTunnelRecord) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetFdbTunnelRecord) Description() (string, error) { return text(o.node, "description") }
+
+// Endpoint returns endpoint. endpoint.
+func (o NetFdbTunnelRecord) Endpoint() (model.Address, error) { return address(o.node, "endpoint") }
+
+// Endpoints returns endpoints. endpoints.
+func (o NetFdbTunnelRecord) Endpoints() ([]string, error) {
+	return list(o.node, "endpoints", asWord[string])
+}
+
+// Replicators returns replicators. replicators.
+func (o NetFdbTunnelRecord) Replicators() ([]string, error) {
+	return list(o.node, "replicators", asWord[string])
 }
 
 // NetFdbVLAN is an object of the kind net/fdb/vlan.
@@ -612,11 +957,21 @@ func (NetFdbVLAN) Kind() string { return KindNetFdbVLAN }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetFdbVLAN) Ref() Ref[NetFdbVLAN] { return Ref[NetFdbVLAN]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetFdbVLAN) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetFdbVLAN.AppService] with its state.
+func (o NetFdbVLAN) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o NetFdbVLAN) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// AppService follows the link app-service. app-service.
+func (o NetFdbVLAN) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// TmPartitionLink returns the link of [NetFdbVLAN.TmPartition] with its state.
+func (o NetFdbVLAN) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o NetFdbVLAN) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // NetIkeEvtStat is an object of the kind net/ike-evt-stat.
 //
@@ -650,6 +1005,206 @@ func (NetIkeMsgStat) Kind() string { return KindNetIkeMsgStat }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetIkeMsgStat) Ref() Ref[NetIkeMsgStat] { return Ref[NetIkeMsgStat]{o.NativeKey()} }
 
+// NetInterfaceBundle is a word of the method Bundle of [NetInterface]. A device of a later version
+// can give another word.
+type NetInterfaceBundle string
+
+// The words that the catalogue has.
+const (
+	NetInterfaceBundleDisabled     NetInterfaceBundle = "disabled"
+	NetInterfaceBundleEnabled      NetInterfaceBundle = "enabled"
+	NetInterfaceBundleNotSupported NetInterfaceBundle = "not-supported"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetInterfaceBundle) Known() bool {
+	switch word {
+	case NetInterfaceBundleDisabled, NetInterfaceBundleEnabled, NetInterfaceBundleNotSupported:
+		return true
+	}
+	return false
+}
+
+// NetInterfaceBundleSpeed is a word of the method BundleSpeed of [NetInterface]. A device of a later version
+// can give another word.
+type NetInterfaceBundleSpeed string
+
+// The words that the catalogue has.
+const (
+	NetInterfaceBundleSpeedN100g        NetInterfaceBundleSpeed = "100G"
+	NetInterfaceBundleSpeedN40g         NetInterfaceBundleSpeed = "40G"
+	NetInterfaceBundleSpeedNotSupported NetInterfaceBundleSpeed = "not-supported"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetInterfaceBundleSpeed) Known() bool {
+	switch word {
+	case NetInterfaceBundleSpeedN100g, NetInterfaceBundleSpeedN40g, NetInterfaceBundleSpeedNotSupported:
+		return true
+	}
+	return false
+}
+
+// NetInterfaceFlowControl is a word of the method FlowControl of [NetInterface]. A device of a later version
+// can give another word.
+type NetInterfaceFlowControl string
+
+// The words that the catalogue has.
+const (
+	NetInterfaceFlowControlNone NetInterfaceFlowControl = "none"
+	NetInterfaceFlowControlRx   NetInterfaceFlowControl = "rx"
+	NetInterfaceFlowControlTx   NetInterfaceFlowControl = "tx"
+	NetInterfaceFlowControlTxRx NetInterfaceFlowControl = "tx-rx"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetInterfaceFlowControl) Known() bool {
+	switch word {
+	case NetInterfaceFlowControlNone, NetInterfaceFlowControlRx, NetInterfaceFlowControlTx, NetInterfaceFlowControlTxRx:
+		return true
+	}
+	return false
+}
+
+// NetInterfaceForwardErrorCorrection is a word of the method ForwardErrorCorrection of [NetInterface]. A device of a later version
+// can give another word.
+type NetInterfaceForwardErrorCorrection string
+
+// The words that the catalogue has.
+const (
+	NetInterfaceForwardErrorCorrectionEnabled      NetInterfaceForwardErrorCorrection = "enabled"
+	NetInterfaceForwardErrorCorrectionDisabled     NetInterfaceForwardErrorCorrection = "disabled"
+	NetInterfaceForwardErrorCorrectionNotSupported NetInterfaceForwardErrorCorrection = "not-supported"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetInterfaceForwardErrorCorrection) Known() bool {
+	switch word {
+	case NetInterfaceForwardErrorCorrectionEnabled, NetInterfaceForwardErrorCorrectionDisabled, NetInterfaceForwardErrorCorrectionNotSupported:
+		return true
+	}
+	return false
+}
+
+// NetInterfaceLldpAdmin is a word of the method LldpAdmin of [NetInterface]. A device of a later version
+// can give another word.
+type NetInterfaceLldpAdmin string
+
+// The words that the catalogue has.
+const (
+	NetInterfaceLldpAdminDisable NetInterfaceLldpAdmin = "disable"
+	NetInterfaceLldpAdminRxonly  NetInterfaceLldpAdmin = "rxonly"
+	NetInterfaceLldpAdminTxonly  NetInterfaceLldpAdmin = "txonly"
+	NetInterfaceLldpAdminTxrx    NetInterfaceLldpAdmin = "txrx"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetInterfaceLldpAdmin) Known() bool {
+	switch word {
+	case NetInterfaceLldpAdminDisable, NetInterfaceLldpAdminRxonly, NetInterfaceLldpAdminTxonly, NetInterfaceLldpAdminTxrx:
+		return true
+	}
+	return false
+}
+
+// NetInterfaceMediaFixed is a word of the method MediaFixed of [NetInterface]. A device of a later version
+// can give another word.
+type NetInterfaceMediaFixed string
+
+// The words that the catalogue has.
+const (
+	NetInterfaceMediaFixedAuto  NetInterfaceMediaFixed = "auto"
+	NetInterfaceMediaFixedNoPhy NetInterfaceMediaFixed = "no-phy"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetInterfaceMediaFixed) Known() bool {
+	switch word {
+	case NetInterfaceMediaFixedAuto, NetInterfaceMediaFixedNoPhy:
+		return true
+	}
+	return false
+}
+
+// NetInterfaceMediaSfp is a word of the method MediaSfp of [NetInterface]. A device of a later version
+// can give another word.
+type NetInterfaceMediaSfp string
+
+// The words that the catalogue has.
+const (
+	NetInterfaceMediaSfpAuto  NetInterfaceMediaSfp = "auto"
+	NetInterfaceMediaSfpNone  NetInterfaceMediaSfp = "none"
+	NetInterfaceMediaSfpNoPhy NetInterfaceMediaSfp = "no-phy"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetInterfaceMediaSfp) Known() bool {
+	switch word {
+	case NetInterfaceMediaSfpAuto, NetInterfaceMediaSfpNone, NetInterfaceMediaSfpNoPhy:
+		return true
+	}
+	return false
+}
+
+// NetInterfacePortFwdMode is a word of the method PortFwdMode of [NetInterface]. A device of a later version
+// can give another word.
+type NetInterfacePortFwdMode string
+
+// The words that the catalogue has.
+const (
+	NetInterfacePortFwdModeL3          NetInterfacePortFwdMode = "l3"
+	NetInterfacePortFwdModePassive     NetInterfacePortFwdMode = "passive"
+	NetInterfacePortFwdModeVirtualWire NetInterfacePortFwdMode = "virtual-wire"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetInterfacePortFwdMode) Known() bool {
+	switch word {
+	case NetInterfacePortFwdModeL3, NetInterfacePortFwdModePassive, NetInterfacePortFwdModeVirtualWire:
+		return true
+	}
+	return false
+}
+
+// NetInterfacePreferPort is a word of the method PreferPort of [NetInterface]. A device of a later version
+// can give another word.
+type NetInterfacePreferPort string
+
+// The words that the catalogue has.
+const (
+	NetInterfacePreferPortFixed NetInterfacePreferPort = "fixed"
+	NetInterfacePreferPortSfp   NetInterfacePreferPort = "sfp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetInterfacePreferPort) Known() bool {
+	switch word {
+	case NetInterfacePreferPortFixed, NetInterfacePreferPortSfp:
+		return true
+	}
+	return false
+}
+
+// NetInterfaceStpLinkType is a word of the method StpLinkType of [NetInterface]. A device of a later version
+// can give another word.
+type NetInterfaceStpLinkType string
+
+// The words that the catalogue has.
+const (
+	NetInterfaceStpLinkTypeAuto   NetInterfaceStpLinkType = "auto"
+	NetInterfaceStpLinkTypeP2p    NetInterfaceStpLinkType = "p2p"
+	NetInterfaceStpLinkTypeShared NetInterfaceStpLinkType = "shared"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetInterfaceStpLinkType) Known() bool {
+	switch word {
+	case NetInterfaceStpLinkTypeAuto, NetInterfaceStpLinkTypeP2p, NetInterfaceStpLinkTypeShared:
+		return true
+	}
+	return false
+}
+
 // NetInterface is an object of the kind net/interface.
 //
 // net/interface.
@@ -667,10 +1222,14 @@ func (NetInterface) Kind() string { return KindNetInterface }
 func (o NetInterface) Ref() Ref[NetInterface] { return Ref[NetInterface]{o.NativeKey()} }
 
 // Bundle returns bundle. bundle. Default: not-supported.
-func (o NetInterface) Bundle() (string, error) { return text(o.node, "bundle") }
+func (o NetInterface) Bundle() (NetInterfaceBundle, error) {
+	return word[NetInterfaceBundle](o.node, "bundle")
+}
 
 // BundleSpeed returns bundle-speed. bundle-speed. Default: not-supported.
-func (o NetInterface) BundleSpeed() (string, error) { return text(o.node, "bundle-speed") }
+func (o NetInterface) BundleSpeed() (NetInterfaceBundleSpeed, error) {
+	return word[NetInterfaceBundleSpeed](o.node, "bundle-speed")
+}
 
 // Description returns description. description.
 func (o NetInterface) Description() (string, error) { return text(o.node, "description") }
@@ -682,14 +1241,16 @@ func (o NetInterface) Disabled() (bool, error) { return flag(o.node, "disabled")
 func (o NetInterface) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // FlowControl returns flow-control. flow-control. Default: tx-rx.
-func (o NetInterface) FlowControl() (string, error) { return text(o.node, "flow-control") }
+func (o NetInterface) FlowControl() (NetInterfaceFlowControl, error) {
+	return word[NetInterfaceFlowControl](o.node, "flow-control")
+}
 
 // ForceGigabitFiber returns force-gigabit-fiber. force-gigabit-fiber. Default: disabled.
-func (o NetInterface) ForceGigabitFiber() (string, error) { return text(o.node, "force-gigabit-fiber") }
+func (o NetInterface) ForceGigabitFiber() (bool, error) { return flag(o.node, "force-gigabit-fiber") }
 
 // ForwardErrorCorrection returns forward-error-correction. forward-error-correction. Default: not-supported.
-func (o NetInterface) ForwardErrorCorrection() (string, error) {
-	return text(o.node, "forward-error-correction")
+func (o NetInterface) ForwardErrorCorrection() (NetInterfaceForwardErrorCorrection, error) {
+	return word[NetInterfaceForwardErrorCorrection](o.node, "forward-error-correction")
 }
 
 // IfAlias returns if-alias. if-alias.
@@ -699,7 +1260,9 @@ func (o NetInterface) IfAlias() (string, error) { return text(o.node, "if-alias"
 func (o NetInterface) IfIndex() (int64, error) { return integer(o.node, "if-index") }
 
 // LldpAdmin returns lldp-admin. lldp-admin. Default: txonly.
-func (o NetInterface) LldpAdmin() (string, error) { return text(o.node, "lldp-admin") }
+func (o NetInterface) LldpAdmin() (NetInterfaceLldpAdmin, error) {
+	return word[NetInterfaceLldpAdmin](o.node, "lldp-admin")
+}
 
 // LldpTlvmap returns lldp-tlvmap. lldp-tlvmap. Default: 130943.
 func (o NetInterface) LldpTlvmap() (int64, error) { return integer(o.node, "lldp-tlvmap") }
@@ -714,13 +1277,17 @@ func (o NetInterface) Media() (string, error) { return text(o.node, "media") }
 func (o NetInterface) MediaActive() (string, error) { return text(o.node, "media-active") }
 
 // MediaFixed returns media-fixed. media-fixed. Default: auto.
-func (o NetInterface) MediaFixed() (string, error) { return text(o.node, "media-fixed") }
+func (o NetInterface) MediaFixed() (NetInterfaceMediaFixed, error) {
+	return word[NetInterfaceMediaFixed](o.node, "media-fixed")
+}
 
 // MediaMax returns media-max. media-max. Default: none.
 func (o NetInterface) MediaMax() (string, error) { return text(o.node, "media-max") }
 
 // MediaSfp returns media-sfp. media-sfp. Default: auto.
-func (o NetInterface) MediaSfp() (string, error) { return text(o.node, "media-sfp") }
+func (o NetInterface) MediaSfp() (NetInterfaceMediaSfp, error) {
+	return word[NetInterfaceMediaSfp](o.node, "media-sfp")
+}
 
 // ModuleDescription returns module-description. module-description.
 func (o NetInterface) ModuleDescription() (string, error) { return text(o.node, "module-description") }
@@ -729,10 +1296,14 @@ func (o NetInterface) ModuleDescription() (string, error) { return text(o.node, 
 func (o NetInterface) MTU() (int64, error) { return integer(o.node, "mtu") }
 
 // PortFwdMode returns port-fwd-mode. port-fwd-mode. Default: l3.
-func (o NetInterface) PortFwdMode() (string, error) { return text(o.node, "port-fwd-mode") }
+func (o NetInterface) PortFwdMode() (NetInterfacePortFwdMode, error) {
+	return word[NetInterfacePortFwdMode](o.node, "port-fwd-mode")
+}
 
 // PreferPort returns prefer-port. prefer-port. Default: sfp.
-func (o NetInterface) PreferPort() (string, error) { return text(o.node, "prefer-port") }
+func (o NetInterface) PreferPort() (NetInterfacePreferPort, error) {
+	return word[NetInterfacePreferPort](o.node, "prefer-port")
+}
 
 // QinqEthertype returns qinq-ethertype. qinq-ethertype. Default: 0x8100.
 func (o NetInterface) QinqEthertype() (string, error) { return text(o.node, "qinq-ethertype") }
@@ -741,16 +1312,18 @@ func (o NetInterface) QinqEthertype() (string, error) { return text(o.node, "qin
 func (o NetInterface) Serial() (string, error) { return text(o.node, "serial") }
 
 // Stp returns stp. stp. Default: enabled.
-func (o NetInterface) Stp() (string, error) { return text(o.node, "stp") }
+func (o NetInterface) Stp() (bool, error) { return flag(o.node, "stp") }
 
 // StpAutoEdgePort returns stp-auto-edge-port. stp-auto-edge-port. Default: enabled.
-func (o NetInterface) StpAutoEdgePort() (string, error) { return text(o.node, "stp-auto-edge-port") }
+func (o NetInterface) StpAutoEdgePort() (bool, error) { return flag(o.node, "stp-auto-edge-port") }
 
 // StpEdgePort returns stp-edge-port. stp-edge-port. Default: true.
-func (o NetInterface) StpEdgePort() (string, error) { return text(o.node, "stp-edge-port") }
+func (o NetInterface) StpEdgePort() (bool, error) { return flag(o.node, "stp-edge-port") }
 
 // StpLinkType returns stp-link-type. stp-link-type. Default: auto.
-func (o NetInterface) StpLinkType() (string, error) { return text(o.node, "stp-link-type") }
+func (o NetInterface) StpLinkType() (NetInterfaceStpLinkType, error) {
+	return word[NetInterfaceStpLinkType](o.node, "stp-link-type")
+}
 
 // StpReset returns stp-reset. stp-reset. Default: false.
 func (o NetInterface) StpReset() (bool, error) { return flag(o.node, "stp-reset") }
@@ -767,11 +1340,14 @@ func (o NetInterface) VendorPartnum() (string, error) { return text(o.node, "ven
 // VendorRevision returns vendor-revision. vendor-revision.
 func (o NetInterface) VendorRevision() (string, error) { return text(o.node, "vendor-revision") }
 
-// LacpPortPriority returns lacp-port-priority. lacp-port-priority.
+// LacpPortPriority returns lacp-port-priority. lacp-port-priority. Default: 32786.
 func (o NetInterface) LacpPortPriority() (int64, error) { return integer(o.node, "lacp-port-priority") }
 
-// LinkTrapsEnabled returns link-traps-enabled. link-traps-enabled.
-func (o NetInterface) LinkTrapsEnabled() (string, error) { return text(o.node, "link-traps-enabled") }
+// LinkTrapsEnabled returns link-traps-enabled. link-traps-enabled. Default: true.
+func (o NetInterface) LinkTrapsEnabled() (bool, error) { return flag(o.node, "link-traps-enabled") }
+
+// SpanMode returns span-mode. span-mode.
+func (o NetInterface) SpanMode() (bool, error) { return flag(o.node, "span-mode") }
 
 // NetInterfaceCos is an object of the kind net/interface-cos.
 //
@@ -825,7 +1401,7 @@ func (o NetIpsecStat) Ref() Ref[NetIpsecStat] { return Ref[NetIpsecStat]{o.Nativ
 //
 // net/ipsec/access-ipsec.
 //
-// Kind net/ipsec/access-ipsec. Access: refer.
+// Kind net/ipsec/access-ipsec. Access: read.
 type NetIpsecAccessIpsec struct{ node }
 
 // KindNetIpsecAccessIpsec is the kind of [NetIpsecAccessIpsec], for a load.
@@ -837,6 +1413,102 @@ func (NetIpsecAccessIpsec) Kind() string { return KindNetIpsecAccessIpsec }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetIpsecAccessIpsec) Ref() Ref[NetIpsecAccessIpsec] {
 	return Ref[NetIpsecAccessIpsec]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetIpsecAccessIpsec.AppService] with its state.
+func (o NetIpsecAccessIpsec) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetIpsecAccessIpsec) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetIpsecAccessIpsec) Description() (string, error) { return text(o.node, "description") }
+
+// IkePhase2AuthAlgorithm returns ike-phase2-auth-algorithm. ike-phase2-auth-algorithm.
+func (o NetIpsecAccessIpsec) IkePhase2AuthAlgorithm() ([]string, error) {
+	return list(o.node, "ike-phase2-auth-algorithm", asWord[string])
+}
+
+// IkePhase2EncryptAlgorithm returns ike-phase2-encrypt-algorithm. ike-phase2-encrypt-algorithm.
+func (o NetIpsecAccessIpsec) IkePhase2EncryptAlgorithm() ([]string, error) {
+	return list(o.node, "ike-phase2-encrypt-algorithm", asWord[string])
+}
+
+// IkePhase2Lifetime returns ike-phase2-lifetime. ike-phase2-lifetime. Default: 480.
+func (o NetIpsecAccessIpsec) IkePhase2Lifetime() (int64, error) {
+	return integer(o.node, "ike-phase2-lifetime")
+}
+
+// IkePhase2LifetimeKilobytes returns ike-phase2-lifetime-kilobytes. ike-phase2-lifetime-kilobytes. Default: 0.
+func (o NetIpsecAccessIpsec) IkePhase2LifetimeKilobytes() (int64, error) {
+	return integer(o.node, "ike-phase2-lifetime-kilobytes")
+}
+
+// Ipcomp returns ipcomp. ipcomp. Default: none.
+func (o NetIpsecAccessIpsec) Ipcomp() (string, error) { return text(o.node, "ipcomp") }
+
+// Lifetime returns lifetime. lifetime. Default: 1440.
+func (o NetIpsecAccessIpsec) Lifetime() (int64, error) { return integer(o.node, "lifetime") }
+
+// MyCertFile returns my-cert-file. my-cert-file.
+func (o NetIpsecAccessIpsec) MyCertFile() (string, error) { return text(o.node, "my-cert-file") }
+
+// MyCertKeyFile returns my-cert-key-file. my-cert-key-file.
+func (o NetIpsecAccessIpsec) MyCertKeyFile() (string, error) { return text(o.node, "my-cert-key-file") }
+
+// NATTraversal returns nat-traversal. nat-traversal. Default: force.
+func (o NetIpsecAccessIpsec) NATTraversal() (string, error) { return text(o.node, "nat-traversal") }
+
+// Phase1AuthMethod returns phase1-auth-method. phase1-auth-method. Default: rsa-signature.
+func (o NetIpsecAccessIpsec) Phase1AuthMethod() (string, error) {
+	return text(o.node, "phase1-auth-method")
+}
+
+// Phase1EncryptAlgorithm returns phase1-encrypt-algorithm. phase1-encrypt-algorithm.
+func (o NetIpsecAccessIpsec) Phase1EncryptAlgorithm() ([]string, error) {
+	return list(o.node, "phase1-encrypt-algorithm", asWord[string])
+}
+
+// Phase1HashAlgorithm returns phase1-hash-algorithm. phase1-hash-algorithm.
+func (o NetIpsecAccessIpsec) Phase1HashAlgorithm() ([]string, error) {
+	return list(o.node, "phase1-hash-algorithm", asWord[string])
+}
+
+// Phase1PerfectForwardSecrecy returns phase1-perfect-forward-secrecy. phase1-perfect-forward-secrecy.
+func (o NetIpsecAccessIpsec) Phase1PerfectForwardSecrecy() ([]string, error) {
+	return list(o.node, "phase1-perfect-forward-secrecy", asWord[string])
+}
+
+// Phase1Prf returns phase1-prf. phase1-prf.
+func (o NetIpsecAccessIpsec) Phase1Prf() ([]string, error) {
+	return list(o.node, "phase1-prf", asWord[string])
+}
+
+// NetIpsecIkeDaemonLogLevel is a word of the method LogLevel of [NetIpsecIkeDaemon]. A device of a later version
+// can give another word.
+type NetIpsecIkeDaemonLogLevel string
+
+// The words that the catalogue has.
+const (
+	NetIpsecIkeDaemonLogLevelErrorObject NetIpsecIkeDaemonLogLevel = "error"
+	NetIpsecIkeDaemonLogLevelWarning     NetIpsecIkeDaemonLogLevel = "warning"
+	NetIpsecIkeDaemonLogLevelNotify      NetIpsecIkeDaemonLogLevel = "notify"
+	NetIpsecIkeDaemonLogLevelInfo        NetIpsecIkeDaemonLogLevel = "info"
+	NetIpsecIkeDaemonLogLevelDebug       NetIpsecIkeDaemonLogLevel = "debug"
+	NetIpsecIkeDaemonLogLevelDebug2      NetIpsecIkeDaemonLogLevel = "debug2"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetIpsecIkeDaemonLogLevel) Known() bool {
+	switch word {
+	case NetIpsecIkeDaemonLogLevelErrorObject, NetIpsecIkeDaemonLogLevelWarning, NetIpsecIkeDaemonLogLevelNotify, NetIpsecIkeDaemonLogLevelInfo, NetIpsecIkeDaemonLogLevelDebug, NetIpsecIkeDaemonLogLevelDebug2:
+		return true
+	}
+	return false
 }
 
 // NetIpsecIkeDaemon is an object of the kind net/ipsec/ike-daemon.
@@ -867,7 +1539,9 @@ func (o NetIpsecIkeDaemon) IsakmpNattPort() (int64, error) {
 func (o NetIpsecIkeDaemon) IsakmpPort() (int64, error) { return integer(o.node, "isakmp-port") }
 
 // LogLevel returns log-level. log-level. Default: info.
-func (o NetIpsecIkeDaemon) LogLevel() (string, error) { return text(o.node, "log-level") }
+func (o NetIpsecIkeDaemon) LogLevel() (NetIpsecIkeDaemonLogLevel, error) {
+	return word[NetIpsecIkeDaemonLogLevel](o.node, "log-level")
+}
 
 // LogPublisherLink returns the link of [NetIpsecIkeDaemon.LogPublisher] with its state.
 func (o NetIpsecIkeDaemon) LogPublisherLink() Link[SysLogConfigPublisher] {
@@ -881,6 +1555,245 @@ func (o NetIpsecIkeDaemon) LogPublisher() (SysLogConfigPublisher, error) {
 
 // NattKeepAlive returns natt-keep-alive. natt-keep-alive. Default: 0.
 func (o NetIpsecIkeDaemon) NattKeepAlive() (int64, error) { return integer(o.node, "natt-keep-alive") }
+
+// NetIpsecIkePeerGeneratePolicy is a word of the method GeneratePolicy of [NetIpsecIkePeer]. A device of a later version
+// can give another word.
+type NetIpsecIkePeerGeneratePolicy string
+
+// The words that the catalogue has.
+const (
+	NetIpsecIkePeerGeneratePolicyOff    NetIpsecIkePeerGeneratePolicy = "off"
+	NetIpsecIkePeerGeneratePolicyOn     NetIpsecIkePeerGeneratePolicy = "on"
+	NetIpsecIkePeerGeneratePolicyUnique NetIpsecIkePeerGeneratePolicy = "unique"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetIpsecIkePeerGeneratePolicy) Known() bool {
+	switch word {
+	case NetIpsecIkePeerGeneratePolicyOff, NetIpsecIkePeerGeneratePolicyOn, NetIpsecIkePeerGeneratePolicyUnique:
+		return true
+	}
+	return false
+}
+
+// NetIpsecIkePeerMode is a word of the method Mode of [NetIpsecIkePeer]. A device of a later version
+// can give another word.
+type NetIpsecIkePeerMode string
+
+// The words that the catalogue has.
+const (
+	NetIpsecIkePeerModeMain       NetIpsecIkePeerMode = "main"
+	NetIpsecIkePeerModeAggressive NetIpsecIkePeerMode = "aggressive"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetIpsecIkePeerMode) Known() bool {
+	switch word {
+	case NetIpsecIkePeerModeMain, NetIpsecIkePeerModeAggressive:
+		return true
+	}
+	return false
+}
+
+// NetIpsecIkePeerMyIDType is a word of the method MyIDType of [NetIpsecIkePeer]. A device of a later version
+// can give another word.
+type NetIpsecIkePeerMyIDType string
+
+// The words that the catalogue has.
+const (
+	NetIpsecIkePeerMyIDTypeAddress  NetIpsecIkePeerMyIDType = "address"
+	NetIpsecIkePeerMyIDTypeAsn1dn   NetIpsecIkePeerMyIDType = "asn1dn"
+	NetIpsecIkePeerMyIDTypeFqdn     NetIpsecIkePeerMyIDType = "fqdn"
+	NetIpsecIkePeerMyIDTypeKeyidTag NetIpsecIkePeerMyIDType = "keyid-tag"
+	NetIpsecIkePeerMyIDTypeUserFqdn NetIpsecIkePeerMyIDType = "user-fqdn"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetIpsecIkePeerMyIDType) Known() bool {
+	switch word {
+	case NetIpsecIkePeerMyIDTypeAddress, NetIpsecIkePeerMyIDTypeAsn1dn, NetIpsecIkePeerMyIDTypeFqdn, NetIpsecIkePeerMyIDTypeKeyidTag, NetIpsecIkePeerMyIDTypeUserFqdn:
+		return true
+	}
+	return false
+}
+
+// NetIpsecIkePeerNATTraversal is a word of the method NATTraversal of [NetIpsecIkePeer]. A device of a later version
+// can give another word.
+type NetIpsecIkePeerNATTraversal string
+
+// The words that the catalogue has.
+const (
+	NetIpsecIkePeerNATTraversalOn    NetIpsecIkePeerNATTraversal = "on"
+	NetIpsecIkePeerNATTraversalOff   NetIpsecIkePeerNATTraversal = "off"
+	NetIpsecIkePeerNATTraversalForce NetIpsecIkePeerNATTraversal = "force"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetIpsecIkePeerNATTraversal) Known() bool {
+	switch word {
+	case NetIpsecIkePeerNATTraversalOn, NetIpsecIkePeerNATTraversalOff, NetIpsecIkePeerNATTraversalForce:
+		return true
+	}
+	return false
+}
+
+// NetIpsecIkePeerPeersCertType is a word of the method PeersCertType of [NetIpsecIkePeer]. A device of a later version
+// can give another word.
+type NetIpsecIkePeerPeersCertType string
+
+// The words that the catalogue has.
+const (
+	NetIpsecIkePeerPeersCertTypeCertfile NetIpsecIkePeerPeersCertType = "certfile"
+	NetIpsecIkePeerPeersCertTypeNone     NetIpsecIkePeerPeersCertType = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetIpsecIkePeerPeersCertType) Known() bool {
+	switch word {
+	case NetIpsecIkePeerPeersCertTypeCertfile, NetIpsecIkePeerPeersCertTypeNone:
+		return true
+	}
+	return false
+}
+
+// NetIpsecIkePeerPeersIDType is a word of the method PeersIDType of [NetIpsecIkePeer]. A device of a later version
+// can give another word.
+type NetIpsecIkePeerPeersIDType string
+
+// The words that the catalogue has.
+const (
+	NetIpsecIkePeerPeersIDTypeAddress  NetIpsecIkePeerPeersIDType = "address"
+	NetIpsecIkePeerPeersIDTypeAsn1dn   NetIpsecIkePeerPeersIDType = "asn1dn"
+	NetIpsecIkePeerPeersIDTypeFqdn     NetIpsecIkePeerPeersIDType = "fqdn"
+	NetIpsecIkePeerPeersIDTypeKeyidTag NetIpsecIkePeerPeersIDType = "keyid-tag"
+	NetIpsecIkePeerPeersIDTypeUserFqdn NetIpsecIkePeerPeersIDType = "user-fqdn"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetIpsecIkePeerPeersIDType) Known() bool {
+	switch word {
+	case NetIpsecIkePeerPeersIDTypeAddress, NetIpsecIkePeerPeersIDTypeAsn1dn, NetIpsecIkePeerPeersIDTypeFqdn, NetIpsecIkePeerPeersIDTypeKeyidTag, NetIpsecIkePeerPeersIDTypeUserFqdn:
+		return true
+	}
+	return false
+}
+
+// NetIpsecIkePeerPhase1AuthMethod is a word of the method Phase1AuthMethod of [NetIpsecIkePeer]. A device of a later version
+// can give another word.
+type NetIpsecIkePeerPhase1AuthMethod string
+
+// The words that the catalogue has.
+const (
+	NetIpsecIkePeerPhase1AuthMethodPreSharedKey NetIpsecIkePeerPhase1AuthMethod = "pre-shared-key"
+	NetIpsecIkePeerPhase1AuthMethodRSASignature NetIpsecIkePeerPhase1AuthMethod = "rsa-signature"
+	NetIpsecIkePeerPhase1AuthMethodDss          NetIpsecIkePeerPhase1AuthMethod = "dss"
+	NetIpsecIkePeerPhase1AuthMethodECDSA256     NetIpsecIkePeerPhase1AuthMethod = "ecdsa-256"
+	NetIpsecIkePeerPhase1AuthMethodECDSA384     NetIpsecIkePeerPhase1AuthMethod = "ecdsa-384"
+	NetIpsecIkePeerPhase1AuthMethodECDSA521     NetIpsecIkePeerPhase1AuthMethod = "ecdsa-521"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetIpsecIkePeerPhase1AuthMethod) Known() bool {
+	switch word {
+	case NetIpsecIkePeerPhase1AuthMethodPreSharedKey, NetIpsecIkePeerPhase1AuthMethodRSASignature, NetIpsecIkePeerPhase1AuthMethodDss, NetIpsecIkePeerPhase1AuthMethodECDSA256, NetIpsecIkePeerPhase1AuthMethodECDSA384, NetIpsecIkePeerPhase1AuthMethodECDSA521:
+		return true
+	}
+	return false
+}
+
+// NetIpsecIkePeerPhase1EncryptAlgorithm is a word of the method Phase1EncryptAlgorithm of [NetIpsecIkePeer]. A device of a later version
+// can give another word.
+type NetIpsecIkePeerPhase1EncryptAlgorithm string
+
+// The words that the catalogue has.
+const (
+	NetIpsecIkePeerPhase1EncryptAlgorithmN3des    NetIpsecIkePeerPhase1EncryptAlgorithm = "3des"
+	NetIpsecIkePeerPhase1EncryptAlgorithmAes      NetIpsecIkePeerPhase1EncryptAlgorithm = "aes"
+	NetIpsecIkePeerPhase1EncryptAlgorithmBlowfish NetIpsecIkePeerPhase1EncryptAlgorithm = "blowfish"
+	NetIpsecIkePeerPhase1EncryptAlgorithmCamellia NetIpsecIkePeerPhase1EncryptAlgorithm = "camellia"
+	NetIpsecIkePeerPhase1EncryptAlgorithmCast128  NetIpsecIkePeerPhase1EncryptAlgorithm = "cast128"
+	NetIpsecIkePeerPhase1EncryptAlgorithmDes      NetIpsecIkePeerPhase1EncryptAlgorithm = "des"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetIpsecIkePeerPhase1EncryptAlgorithm) Known() bool {
+	switch word {
+	case NetIpsecIkePeerPhase1EncryptAlgorithmN3des, NetIpsecIkePeerPhase1EncryptAlgorithmAes, NetIpsecIkePeerPhase1EncryptAlgorithmBlowfish, NetIpsecIkePeerPhase1EncryptAlgorithmCamellia, NetIpsecIkePeerPhase1EncryptAlgorithmCast128, NetIpsecIkePeerPhase1EncryptAlgorithmDes:
+		return true
+	}
+	return false
+}
+
+// NetIpsecIkePeerPhase1HashAlgorithm is a word of the method Phase1HashAlgorithm of [NetIpsecIkePeer]. A device of a later version
+// can give another word.
+type NetIpsecIkePeerPhase1HashAlgorithm string
+
+// The words that the catalogue has.
+const (
+	NetIpsecIkePeerPhase1HashAlgorithmMd5    NetIpsecIkePeerPhase1HashAlgorithm = "md5"
+	NetIpsecIkePeerPhase1HashAlgorithmSha1   NetIpsecIkePeerPhase1HashAlgorithm = "sha1"
+	NetIpsecIkePeerPhase1HashAlgorithmSha256 NetIpsecIkePeerPhase1HashAlgorithm = "sha256"
+	NetIpsecIkePeerPhase1HashAlgorithmSha384 NetIpsecIkePeerPhase1HashAlgorithm = "sha384"
+	NetIpsecIkePeerPhase1HashAlgorithmSha512 NetIpsecIkePeerPhase1HashAlgorithm = "sha512"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetIpsecIkePeerPhase1HashAlgorithm) Known() bool {
+	switch word {
+	case NetIpsecIkePeerPhase1HashAlgorithmMd5, NetIpsecIkePeerPhase1HashAlgorithmSha1, NetIpsecIkePeerPhase1HashAlgorithmSha256, NetIpsecIkePeerPhase1HashAlgorithmSha384, NetIpsecIkePeerPhase1HashAlgorithmSha512:
+		return true
+	}
+	return false
+}
+
+// NetIpsecIkePeerPhase1PerfectForwardSecrecy is a word of the method Phase1PerfectForwardSecrecy of [NetIpsecIkePeer]. A device of a later version
+// can give another word.
+type NetIpsecIkePeerPhase1PerfectForwardSecrecy string
+
+// The words that the catalogue has.
+const (
+	NetIpsecIkePeerPhase1PerfectForwardSecrecyModp768  NetIpsecIkePeerPhase1PerfectForwardSecrecy = "modp768"
+	NetIpsecIkePeerPhase1PerfectForwardSecrecyModp1024 NetIpsecIkePeerPhase1PerfectForwardSecrecy = "modp1024"
+	NetIpsecIkePeerPhase1PerfectForwardSecrecyModp1536 NetIpsecIkePeerPhase1PerfectForwardSecrecy = "modp1536"
+	NetIpsecIkePeerPhase1PerfectForwardSecrecyModp2048 NetIpsecIkePeerPhase1PerfectForwardSecrecy = "modp2048"
+	NetIpsecIkePeerPhase1PerfectForwardSecrecyModp3072 NetIpsecIkePeerPhase1PerfectForwardSecrecy = "modp3072"
+	NetIpsecIkePeerPhase1PerfectForwardSecrecyModp4096 NetIpsecIkePeerPhase1PerfectForwardSecrecy = "modp4096"
+	NetIpsecIkePeerPhase1PerfectForwardSecrecyModp6144 NetIpsecIkePeerPhase1PerfectForwardSecrecy = "modp6144"
+	NetIpsecIkePeerPhase1PerfectForwardSecrecyModp8192 NetIpsecIkePeerPhase1PerfectForwardSecrecy = "modp8192"
+	NetIpsecIkePeerPhase1PerfectForwardSecrecyEcp256   NetIpsecIkePeerPhase1PerfectForwardSecrecy = "ecp256"
+	NetIpsecIkePeerPhase1PerfectForwardSecrecyEcp384   NetIpsecIkePeerPhase1PerfectForwardSecrecy = "ecp384"
+	NetIpsecIkePeerPhase1PerfectForwardSecrecyEcp521   NetIpsecIkePeerPhase1PerfectForwardSecrecy = "ecp521"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetIpsecIkePeerPhase1PerfectForwardSecrecy) Known() bool {
+	switch word {
+	case NetIpsecIkePeerPhase1PerfectForwardSecrecyModp768, NetIpsecIkePeerPhase1PerfectForwardSecrecyModp1024, NetIpsecIkePeerPhase1PerfectForwardSecrecyModp1536, NetIpsecIkePeerPhase1PerfectForwardSecrecyModp2048, NetIpsecIkePeerPhase1PerfectForwardSecrecyModp3072, NetIpsecIkePeerPhase1PerfectForwardSecrecyModp4096, NetIpsecIkePeerPhase1PerfectForwardSecrecyModp6144, NetIpsecIkePeerPhase1PerfectForwardSecrecyModp8192, NetIpsecIkePeerPhase1PerfectForwardSecrecyEcp256, NetIpsecIkePeerPhase1PerfectForwardSecrecyEcp384, NetIpsecIkePeerPhase1PerfectForwardSecrecyEcp521:
+		return true
+	}
+	return false
+}
+
+// NetIpsecIkePeerPrf is a word of the method Prf of [NetIpsecIkePeer]. A device of a later version
+// can give another word.
+type NetIpsecIkePeerPrf string
+
+// The words that the catalogue has.
+const (
+	NetIpsecIkePeerPrfSha1   NetIpsecIkePeerPrf = "sha1"
+	NetIpsecIkePeerPrfSha256 NetIpsecIkePeerPrf = "sha256"
+	NetIpsecIkePeerPrfSha384 NetIpsecIkePeerPrf = "sha384"
+	NetIpsecIkePeerPrfSha512 NetIpsecIkePeerPrf = "sha512"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetIpsecIkePeerPrf) Known() bool {
+	switch word {
+	case NetIpsecIkePeerPrfSha1, NetIpsecIkePeerPrfSha256, NetIpsecIkePeerPrfSha384, NetIpsecIkePeerPrfSha512:
+		return true
+	}
+	return false
+}
 
 // NetIpsecIkePeerVersion is a word of the method Version of [NetIpsecIkePeer]. A device of a later version
 // can give another word.
@@ -917,14 +1830,29 @@ func (NetIpsecIkePeer) Kind() string { return KindNetIpsecIkePeer }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetIpsecIkePeer) Ref() Ref[NetIpsecIkePeer] { return Ref[NetIpsecIkePeer]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetIpsecIkePeer) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetIpsecIkePeer.AppService] with its state.
+func (o NetIpsecIkePeer) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// CACertFile returns ca-cert-file. ca-cert-file.
-func (o NetIpsecIkePeer) CACertFile() (string, error) { return text(o.node, "ca-cert-file") }
+// AppService follows the link app-service. app-service.
+func (o NetIpsecIkePeer) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
-// CRLFile returns crl-file. crl-file.
-func (o NetIpsecIkePeer) CRLFile() (string, error) { return text(o.node, "crl-file") }
+// CACertFileLink returns the link of [NetIpsecIkePeer.CACertFile] with its state.
+func (o NetIpsecIkePeer) CACertFileLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "ca-cert-file")
+}
+
+// CACertFile follows the link ca-cert-file. ca-cert-file.
+func (o NetIpsecIkePeer) CACertFile() (SysFileSSLCert, error) { return o.CACertFileLink().Get() }
+
+// CRLFileLink returns the link of [NetIpsecIkePeer.CRLFile] with its state.
+func (o NetIpsecIkePeer) CRLFileLink() Link[SysFileSSLCRL] {
+	return linkOf[SysFileSSLCRL](o.node, "crl-file")
+}
+
+// CRLFile follows the link crl-file. crl-file.
+func (o NetIpsecIkePeer) CRLFile() (SysFileSSLCRL, error) { return o.CRLFileLink().Get() }
 
 // Description returns description. description.
 func (o NetIpsecIkePeer) Description() (string, error) { return text(o.node, "description") }
@@ -933,13 +1861,17 @@ func (o NetIpsecIkePeer) Description() (string, error) { return text(o.node, "de
 func (o NetIpsecIkePeer) DpdDelay() (int64, error) { return integer(o.node, "dpd-delay") }
 
 // GeneratePolicy returns generate-policy. generate-policy. Default: off.
-func (o NetIpsecIkePeer) GeneratePolicy() (string, error) { return text(o.node, "generate-policy") }
+func (o NetIpsecIkePeer) GeneratePolicy() (NetIpsecIkePeerGeneratePolicy, error) {
+	return word[NetIpsecIkePeerGeneratePolicy](o.node, "generate-policy")
+}
 
 // Lifetime returns lifetime. lifetime. Default: 1440.
 func (o NetIpsecIkePeer) Lifetime() (int64, error) { return integer(o.node, "lifetime") }
 
 // Mode returns mode. mode. Default: main.
-func (o NetIpsecIkePeer) Mode() (string, error) { return text(o.node, "mode") }
+func (o NetIpsecIkePeer) Mode() (NetIpsecIkePeerMode, error) {
+	return word[NetIpsecIkePeerMode](o.node, "mode")
+}
 
 // MyCertFileLink returns the link of [NetIpsecIkePeer.MyCertFile] with its state.
 func (o NetIpsecIkePeer) MyCertFileLink() Link[SysFileSSLCert] {
@@ -963,47 +1895,60 @@ func (o NetIpsecIkePeer) MyCertKeyPassphrase() (string, error) {
 }
 
 // MyIDType returns my-id-type. my-id-type. Default: address.
-func (o NetIpsecIkePeer) MyIDType() (string, error) { return text(o.node, "my-id-type") }
+func (o NetIpsecIkePeer) MyIDType() (NetIpsecIkePeerMyIDType, error) {
+	return word[NetIpsecIkePeerMyIDType](o.node, "my-id-type")
+}
 
 // MyIDValue returns my-id-value. my-id-value.
 func (o NetIpsecIkePeer) MyIDValue() (string, error) { return text(o.node, "my-id-value") }
 
 // NATTraversal returns nat-traversal. nat-traversal. Default: off.
-func (o NetIpsecIkePeer) NATTraversal() (string, error) { return text(o.node, "nat-traversal") }
+func (o NetIpsecIkePeer) NATTraversal() (NetIpsecIkePeerNATTraversal, error) {
+	return word[NetIpsecIkePeerNATTraversal](o.node, "nat-traversal")
+}
 
 // Passive returns passive. passive. Default: false.
-func (o NetIpsecIkePeer) Passive() (string, error) { return text(o.node, "passive") }
+func (o NetIpsecIkePeer) Passive() (bool, error) { return flag(o.node, "passive") }
 
-// PeersCertFile returns peers-cert-file. peers-cert-file.
-func (o NetIpsecIkePeer) PeersCertFile() (string, error) { return text(o.node, "peers-cert-file") }
+// PeersCertFileLink returns the link of [NetIpsecIkePeer.PeersCertFile] with its state.
+func (o NetIpsecIkePeer) PeersCertFileLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "peers-cert-file")
+}
+
+// PeersCertFile follows the link peers-cert-file. peers-cert-file.
+func (o NetIpsecIkePeer) PeersCertFile() (SysFileSSLCert, error) { return o.PeersCertFileLink().Get() }
 
 // PeersCertType returns peers-cert-type. peers-cert-type. Default: none.
-func (o NetIpsecIkePeer) PeersCertType() (string, error) { return text(o.node, "peers-cert-type") }
+func (o NetIpsecIkePeer) PeersCertType() (NetIpsecIkePeerPeersCertType, error) {
+	return word[NetIpsecIkePeerPeersCertType](o.node, "peers-cert-type")
+}
 
 // PeersIDType returns peers-id-type. peers-id-type. Default: address.
-func (o NetIpsecIkePeer) PeersIDType() (string, error) { return text(o.node, "peers-id-type") }
+func (o NetIpsecIkePeer) PeersIDType() (NetIpsecIkePeerPeersIDType, error) {
+	return word[NetIpsecIkePeerPeersIDType](o.node, "peers-id-type")
+}
 
 // PeersIDValue returns peers-id-value. peers-id-value.
 func (o NetIpsecIkePeer) PeersIDValue() (string, error) { return text(o.node, "peers-id-value") }
 
 // Phase1AuthMethod returns phase1-auth-method. phase1-auth-method. Default: rsa-signature.
-func (o NetIpsecIkePeer) Phase1AuthMethod() (string, error) {
-	return text(o.node, "phase1-auth-method")
+func (o NetIpsecIkePeer) Phase1AuthMethod() (NetIpsecIkePeerPhase1AuthMethod, error) {
+	return word[NetIpsecIkePeerPhase1AuthMethod](o.node, "phase1-auth-method")
 }
 
 // Phase1EncryptAlgorithm returns phase1-encrypt-algorithm. phase1-encrypt-algorithm. Default: 3des.
-func (o NetIpsecIkePeer) Phase1EncryptAlgorithm() (string, error) {
-	return text(o.node, "phase1-encrypt-algorithm")
+func (o NetIpsecIkePeer) Phase1EncryptAlgorithm() (NetIpsecIkePeerPhase1EncryptAlgorithm, error) {
+	return word[NetIpsecIkePeerPhase1EncryptAlgorithm](o.node, "phase1-encrypt-algorithm")
 }
 
 // Phase1HashAlgorithm returns phase1-hash-algorithm. phase1-hash-algorithm. Default: sha256.
-func (o NetIpsecIkePeer) Phase1HashAlgorithm() (string, error) {
-	return text(o.node, "phase1-hash-algorithm")
+func (o NetIpsecIkePeer) Phase1HashAlgorithm() (NetIpsecIkePeerPhase1HashAlgorithm, error) {
+	return word[NetIpsecIkePeerPhase1HashAlgorithm](o.node, "phase1-hash-algorithm")
 }
 
 // Phase1PerfectForwardSecrecy returns phase1-perfect-forward-secrecy. phase1-perfect-forward-secrecy. Default: modp1024.
-func (o NetIpsecIkePeer) Phase1PerfectForwardSecrecy() (string, error) {
-	return text(o.node, "phase1-perfect-forward-secrecy")
+func (o NetIpsecIkePeer) Phase1PerfectForwardSecrecy() (NetIpsecIkePeerPhase1PerfectForwardSecrecy, error) {
+	return word[NetIpsecIkePeerPhase1PerfectForwardSecrecy](o.node, "phase1-perfect-forward-secrecy")
 }
 
 // PresharedKey returns preshared-key. preshared-key.
@@ -1015,13 +1960,17 @@ func (o NetIpsecIkePeer) PresharedKeyEncrypted() (string, error) {
 }
 
 // Prf returns prf. prf. Default: sha256.
-func (o NetIpsecIkePeer) Prf() (string, error) { return text(o.node, "prf") }
+func (o NetIpsecIkePeer) Prf() (NetIpsecIkePeerPrf, error) {
+	return word[NetIpsecIkePeerPrf](o.node, "prf")
+}
 
 // ProxySupport returns proxy-support. proxy-support. Default: enabled.
-func (o NetIpsecIkePeer) ProxySupport() (string, error) { return text(o.node, "proxy-support") }
+func (o NetIpsecIkePeer) ProxySupport() (bool, error) { return flag(o.node, "proxy-support") }
 
 // RemoteAddress returns remote-address. remote-address.
-func (o NetIpsecIkePeer) RemoteAddress() (string, error) { return text(o.node, "remote-address") }
+func (o NetIpsecIkePeer) RemoteAddress() (model.Address, error) {
+	return address(o.node, "remote-address")
+}
 
 // ReplayWindowSize returns replay-window-size. replay-window-size. Default: 64.
 func (o NetIpsecIkePeer) ReplayWindowSize() (int64, error) {
@@ -1029,55 +1978,78 @@ func (o NetIpsecIkePeer) ReplayWindowSize() (int64, error) {
 }
 
 // State returns state. state. Default: enabled.
-func (o NetIpsecIkePeer) State() (string, error) { return text(o.node, "state") }
+func (o NetIpsecIkePeer) State() (bool, error) { return flag(o.node, "state") }
 
-// TrafficSelector returns traffic-selector. traffic-selector.
-func (o NetIpsecIkePeer) TrafficSelector() (string, error) { return text(o.node, "traffic-selector") }
+// TrafficSelector follows the links traffic-selector. traffic-selector.
+func (o NetIpsecIkePeer) TrafficSelector() Links[NetIpsecTrafficSelector] {
+	return linksOf[NetIpsecTrafficSelector](o.node, "traffic-selector", "")
+}
 
 // VerifyCert returns verify-cert. verify-cert. Default: false.
-func (o NetIpsecIkePeer) VerifyCert() (string, error) { return text(o.node, "verify-cert") }
+func (o NetIpsecIkePeer) VerifyCert() (bool, error) { return flag(o.node, "verify-cert") }
 
 // Version returns version. version. Default: v1.
 func (o NetIpsecIkePeer) Version() ([]NetIpsecIkePeerVersion, error) {
 	return list(o.node, "version", asWord[NetIpsecIkePeerVersion])
 }
 
+// AccessPolicyTemplate returns access-policy-template. access-policy-template.
+func (o NetIpsecIkePeer) AccessPolicyTemplate() (string, error) {
+	return text(o.node, "access-policy-template")
+}
+
+// AddressList returns address-list. address-list.
+func (o NetIpsecIkePeer) AddressList() (string, error) { return text(o.node, "address-list") }
+
+// DebugPayloads returns debug-payloads. debug-payloads.
+func (o NetIpsecIkePeer) DebugPayloads() (string, error) { return text(o.node, "debug-payloads") }
+
+// IPMacro returns ip-macro. ip-macro.
+func (o NetIpsecIkePeer) IPMacro() (string, error) { return text(o.node, "ip-macro") }
+
 // Ip4DHCP returns ip4-dhcp. ip4-dhcp.
-func (o NetIpsecIkePeer) Ip4DHCP() (string, error) { return text(o.node, "ip4-dhcp") }
+func (o NetIpsecIkePeer) Ip4DHCP() (model.Address, error) { return address(o.node, "ip4-dhcp") }
 
 // Ip4DNS returns ip4-dns. ip4-dns.
-func (o NetIpsecIkePeer) Ip4DNS() (string, error) { return text(o.node, "ip4-dns") }
+func (o NetIpsecIkePeer) Ip4DNS() (model.Address, error) { return address(o.node, "ip4-dns") }
 
 // Ip6DHCP returns ip6-dhcp. ip6-dhcp.
-func (o NetIpsecIkePeer) Ip6DHCP() (string, error) { return text(o.node, "ip6-dhcp") }
+func (o NetIpsecIkePeer) Ip6DHCP() (model.Address, error) { return address(o.node, "ip6-dhcp") }
 
 // Ip6DNS returns ip6-dns. ip6-dns.
-func (o NetIpsecIkePeer) Ip6DNS() (string, error) { return text(o.node, "ip6-dns") }
+func (o NetIpsecIkePeer) Ip6DNS() (model.Address, error) { return address(o.node, "ip6-dns") }
 
-// IsAccessIpsec returns is-access-ipsec. is-access-ipsec.
+// IsAccessIpsec returns is-access-ipsec. is-access-ipsec. Default: false.
 func (o NetIpsecIkePeer) IsAccessIpsec() (string, error) { return text(o.node, "is-access-ipsec") }
 
-// LocalPort returns local-port. local-port.
+// LocalPort returns local-port. local-port. Default: 0.
 func (o NetIpsecIkePeer) LocalPort() (int64, error) { return integer(o.node, "local-port") }
 
-// OCSPHaReauth returns ocsp-ha-reauth. ocsp-ha-reauth.
+// OCSPCertValidator returns ocsp-cert-validator. ocsp-cert-validator.
+func (o NetIpsecIkePeer) OCSPCertValidator() (string, error) {
+	return text(o.node, "ocsp-cert-validator")
+}
+
+// OCSPHaReauth returns ocsp-ha-reauth. ocsp-ha-reauth. Unit: minutes. Default: 0.
 func (o NetIpsecIkePeer) OCSPHaReauth() (int64, error) { return integer(o.node, "ocsp-ha-reauth") }
 
-// OCSPJitterPercent returns ocsp-jitter-percent. ocsp-jitter-percent.
+// OCSPJitterPercent returns ocsp-jitter-percent. ocsp-jitter-percent. Unit: percent. Default: 10.
 func (o NetIpsecIkePeer) OCSPJitterPercent() (int64, error) {
 	return integer(o.node, "ocsp-jitter-percent")
 }
 
-// OCSPLifetime returns ocsp-lifetime. ocsp-lifetime.
+// OCSPLifetime returns ocsp-lifetime. ocsp-lifetime. Unit: minutes. Default: 0.
 func (o NetIpsecIkePeer) OCSPLifetime() (int64, error) { return integer(o.node, "ocsp-lifetime") }
 
-// OCSPReauthFailOpen returns ocsp-reauth-fail-open. ocsp-reauth-fail-open.
-func (o NetIpsecIkePeer) OCSPReauthFailOpen() (string, error) {
-	return text(o.node, "ocsp-reauth-fail-open")
+// OCSPReauthFailOpen returns ocsp-reauth-fail-open. ocsp-reauth-fail-open. Default: false.
+func (o NetIpsecIkePeer) OCSPReauthFailOpen() (bool, error) {
+	return flag(o.node, "ocsp-reauth-fail-open")
 }
 
 // PeerDynamicIP returns peer-dynamic-ip. peer-dynamic-ip.
-func (o NetIpsecIkePeer) PeerDynamicIP() (string, error) { return text(o.node, "peer-dynamic-ip") }
+func (o NetIpsecIkePeer) PeerDynamicIP() (model.Address, error) {
+	return address(o.node, "peer-dynamic-ip")
+}
 
 // Phase1EncryptAlgorithms returns phase1-encrypt-algorithms. phase1-encrypt-algorithms.
 func (o NetIpsecIkePeer) Phase1EncryptAlgorithms() ([]string, error) {
@@ -1097,7 +2069,7 @@ func (o NetIpsecIkePeer) Phase1PerfectForwardSecrecies() ([]string, error) {
 // Prfs returns prfs. prfs.
 func (o NetIpsecIkePeer) Prfs() ([]string, error) { return list(o.node, "prfs", asWord[string]) }
 
-// RemotePort returns remote-port. remote-port.
+// RemotePort returns remote-port. remote-port. Default: 0.
 func (o NetIpsecIkePeer) RemotePort() (int64, error) { return integer(o.node, "remote-port") }
 
 // NetIpsecIkeSa is an object of the kind net/ipsec/ike-sa.
@@ -1125,8 +2097,136 @@ func (o NetIpsecIkeSa) PeerName() (string, error) { return text(o.node, "peer-na
 // RouteDomain returns route-domain. route-domain.
 func (o NetIpsecIkeSa) RouteDomain() (int64, error) { return integer(o.node, "route-domain") }
 
-// TrafficSelector returns traffic-selector. traffic-selector.
-func (o NetIpsecIkeSa) TrafficSelector() (string, error) { return text(o.node, "traffic-selector") }
+// TrafficSelectorLink returns the link of [NetIpsecIkeSa.TrafficSelector] with its state.
+func (o NetIpsecIkeSa) TrafficSelectorLink() Link[NetIpsecTrafficSelector] {
+	return linkOf[NetIpsecTrafficSelector](o.node, "traffic-selector")
+}
+
+// TrafficSelector follows the link traffic-selector. traffic-selector.
+func (o NetIpsecIkeSa) TrafficSelector() (NetIpsecTrafficSelector, error) {
+	return o.TrafficSelectorLink().Get()
+}
+
+// NetIpsecIpsecPolicyIkePhase2AuthAlgorithm is a word of the method IkePhase2AuthAlgorithm of [NetIpsecIpsecPolicy]. A device of a later version
+// can give another word.
+type NetIpsecIpsecPolicyIkePhase2AuthAlgorithm string
+
+// The words that the catalogue has.
+const (
+	NetIpsecIpsecPolicyIkePhase2AuthAlgorithmAesGcm128  NetIpsecIpsecPolicyIkePhase2AuthAlgorithm = "aes-gcm128"
+	NetIpsecIpsecPolicyIkePhase2AuthAlgorithmAesGcm192  NetIpsecIpsecPolicyIkePhase2AuthAlgorithm = "aes-gcm192"
+	NetIpsecIpsecPolicyIkePhase2AuthAlgorithmAesGcm256  NetIpsecIpsecPolicyIkePhase2AuthAlgorithm = "aes-gcm256"
+	NetIpsecIpsecPolicyIkePhase2AuthAlgorithmAesGmac128 NetIpsecIpsecPolicyIkePhase2AuthAlgorithm = "aes-gmac128"
+	NetIpsecIpsecPolicyIkePhase2AuthAlgorithmAesGmac192 NetIpsecIpsecPolicyIkePhase2AuthAlgorithm = "aes-gmac192"
+	NetIpsecIpsecPolicyIkePhase2AuthAlgorithmAesGmac256 NetIpsecIpsecPolicyIkePhase2AuthAlgorithm = "aes-gmac256"
+	NetIpsecIpsecPolicyIkePhase2AuthAlgorithmSha1       NetIpsecIpsecPolicyIkePhase2AuthAlgorithm = "sha1"
+	NetIpsecIpsecPolicyIkePhase2AuthAlgorithmSha256     NetIpsecIpsecPolicyIkePhase2AuthAlgorithm = "sha256"
+	NetIpsecIpsecPolicyIkePhase2AuthAlgorithmSha384     NetIpsecIpsecPolicyIkePhase2AuthAlgorithm = "sha384"
+	NetIpsecIpsecPolicyIkePhase2AuthAlgorithmSha512     NetIpsecIpsecPolicyIkePhase2AuthAlgorithm = "sha512"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetIpsecIpsecPolicyIkePhase2AuthAlgorithm) Known() bool {
+	switch word {
+	case NetIpsecIpsecPolicyIkePhase2AuthAlgorithmAesGcm128, NetIpsecIpsecPolicyIkePhase2AuthAlgorithmAesGcm192, NetIpsecIpsecPolicyIkePhase2AuthAlgorithmAesGcm256, NetIpsecIpsecPolicyIkePhase2AuthAlgorithmAesGmac128, NetIpsecIpsecPolicyIkePhase2AuthAlgorithmAesGmac192, NetIpsecIpsecPolicyIkePhase2AuthAlgorithmAesGmac256, NetIpsecIpsecPolicyIkePhase2AuthAlgorithmSha1, NetIpsecIpsecPolicyIkePhase2AuthAlgorithmSha256, NetIpsecIpsecPolicyIkePhase2AuthAlgorithmSha384, NetIpsecIpsecPolicyIkePhase2AuthAlgorithmSha512:
+		return true
+	}
+	return false
+}
+
+// NetIpsecIpsecPolicyIkePhase2EncryptAlgorithm is a word of the method IkePhase2EncryptAlgorithm of [NetIpsecIpsecPolicy]. A device of a later version
+// can give another word.
+type NetIpsecIpsecPolicyIkePhase2EncryptAlgorithm string
+
+// The words that the catalogue has.
+const (
+	NetIpsecIpsecPolicyIkePhase2EncryptAlgorithmN3des      NetIpsecIpsecPolicyIkePhase2EncryptAlgorithm = "3des"
+	NetIpsecIpsecPolicyIkePhase2EncryptAlgorithmAes128     NetIpsecIpsecPolicyIkePhase2EncryptAlgorithm = "aes128"
+	NetIpsecIpsecPolicyIkePhase2EncryptAlgorithmAes192     NetIpsecIpsecPolicyIkePhase2EncryptAlgorithm = "aes192"
+	NetIpsecIpsecPolicyIkePhase2EncryptAlgorithmAes256     NetIpsecIpsecPolicyIkePhase2EncryptAlgorithm = "aes256"
+	NetIpsecIpsecPolicyIkePhase2EncryptAlgorithmNull       NetIpsecIpsecPolicyIkePhase2EncryptAlgorithm = "null"
+	NetIpsecIpsecPolicyIkePhase2EncryptAlgorithmAesGcm128  NetIpsecIpsecPolicyIkePhase2EncryptAlgorithm = "aes-gcm128"
+	NetIpsecIpsecPolicyIkePhase2EncryptAlgorithmAesGcm192  NetIpsecIpsecPolicyIkePhase2EncryptAlgorithm = "aes-gcm192"
+	NetIpsecIpsecPolicyIkePhase2EncryptAlgorithmAesGcm256  NetIpsecIpsecPolicyIkePhase2EncryptAlgorithm = "aes-gcm256"
+	NetIpsecIpsecPolicyIkePhase2EncryptAlgorithmAesGmac128 NetIpsecIpsecPolicyIkePhase2EncryptAlgorithm = "aes-gmac128"
+	NetIpsecIpsecPolicyIkePhase2EncryptAlgorithmAesGmac192 NetIpsecIpsecPolicyIkePhase2EncryptAlgorithm = "aes-gmac192"
+	NetIpsecIpsecPolicyIkePhase2EncryptAlgorithmAesGmac256 NetIpsecIpsecPolicyIkePhase2EncryptAlgorithm = "aes-gmac256"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetIpsecIpsecPolicyIkePhase2EncryptAlgorithm) Known() bool {
+	switch word {
+	case NetIpsecIpsecPolicyIkePhase2EncryptAlgorithmN3des, NetIpsecIpsecPolicyIkePhase2EncryptAlgorithmAes128, NetIpsecIpsecPolicyIkePhase2EncryptAlgorithmAes192, NetIpsecIpsecPolicyIkePhase2EncryptAlgorithmAes256, NetIpsecIpsecPolicyIkePhase2EncryptAlgorithmNull, NetIpsecIpsecPolicyIkePhase2EncryptAlgorithmAesGcm128, NetIpsecIpsecPolicyIkePhase2EncryptAlgorithmAesGcm192, NetIpsecIpsecPolicyIkePhase2EncryptAlgorithmAesGcm256, NetIpsecIpsecPolicyIkePhase2EncryptAlgorithmAesGmac128, NetIpsecIpsecPolicyIkePhase2EncryptAlgorithmAesGmac192, NetIpsecIpsecPolicyIkePhase2EncryptAlgorithmAesGmac256:
+		return true
+	}
+	return false
+}
+
+// NetIpsecIpsecPolicyIkePhase2PerfectForwardSecrecy is a word of the method IkePhase2PerfectForwardSecrecy of [NetIpsecIpsecPolicy]. A device of a later version
+// can give another word.
+type NetIpsecIpsecPolicyIkePhase2PerfectForwardSecrecy string
+
+// The words that the catalogue has.
+const (
+	NetIpsecIpsecPolicyIkePhase2PerfectForwardSecrecyModp768  NetIpsecIpsecPolicyIkePhase2PerfectForwardSecrecy = "modp768"
+	NetIpsecIpsecPolicyIkePhase2PerfectForwardSecrecyModp1024 NetIpsecIpsecPolicyIkePhase2PerfectForwardSecrecy = "modp1024"
+	NetIpsecIpsecPolicyIkePhase2PerfectForwardSecrecyModp1536 NetIpsecIpsecPolicyIkePhase2PerfectForwardSecrecy = "modp1536"
+	NetIpsecIpsecPolicyIkePhase2PerfectForwardSecrecyModp2048 NetIpsecIpsecPolicyIkePhase2PerfectForwardSecrecy = "modp2048"
+	NetIpsecIpsecPolicyIkePhase2PerfectForwardSecrecyModp3072 NetIpsecIpsecPolicyIkePhase2PerfectForwardSecrecy = "modp3072"
+	NetIpsecIpsecPolicyIkePhase2PerfectForwardSecrecyModp4096 NetIpsecIpsecPolicyIkePhase2PerfectForwardSecrecy = "modp4096"
+	NetIpsecIpsecPolicyIkePhase2PerfectForwardSecrecyModp6144 NetIpsecIpsecPolicyIkePhase2PerfectForwardSecrecy = "modp6144"
+	NetIpsecIpsecPolicyIkePhase2PerfectForwardSecrecyModp8192 NetIpsecIpsecPolicyIkePhase2PerfectForwardSecrecy = "modp8192"
+	NetIpsecIpsecPolicyIkePhase2PerfectForwardSecrecyNone     NetIpsecIpsecPolicyIkePhase2PerfectForwardSecrecy = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetIpsecIpsecPolicyIkePhase2PerfectForwardSecrecy) Known() bool {
+	switch word {
+	case NetIpsecIpsecPolicyIkePhase2PerfectForwardSecrecyModp768, NetIpsecIpsecPolicyIkePhase2PerfectForwardSecrecyModp1024, NetIpsecIpsecPolicyIkePhase2PerfectForwardSecrecyModp1536, NetIpsecIpsecPolicyIkePhase2PerfectForwardSecrecyModp2048, NetIpsecIpsecPolicyIkePhase2PerfectForwardSecrecyModp3072, NetIpsecIpsecPolicyIkePhase2PerfectForwardSecrecyModp4096, NetIpsecIpsecPolicyIkePhase2PerfectForwardSecrecyModp6144, NetIpsecIpsecPolicyIkePhase2PerfectForwardSecrecyModp8192, NetIpsecIpsecPolicyIkePhase2PerfectForwardSecrecyNone:
+		return true
+	}
+	return false
+}
+
+// NetIpsecIpsecPolicyIpcomp is a word of the method Ipcomp of [NetIpsecIpsecPolicy]. A device of a later version
+// can give another word.
+type NetIpsecIpsecPolicyIpcomp string
+
+// The words that the catalogue has.
+const (
+	NetIpsecIpsecPolicyIpcompDeflate NetIpsecIpsecPolicyIpcomp = "deflate"
+	NetIpsecIpsecPolicyIpcompNone    NetIpsecIpsecPolicyIpcomp = "none"
+	NetIpsecIpsecPolicyIpcompNull    NetIpsecIpsecPolicyIpcomp = "null"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetIpsecIpsecPolicyIpcomp) Known() bool {
+	switch word {
+	case NetIpsecIpsecPolicyIpcompDeflate, NetIpsecIpsecPolicyIpcompNone, NetIpsecIpsecPolicyIpcompNull:
+		return true
+	}
+	return false
+}
+
+// NetIpsecIpsecPolicyMode is a word of the method Mode of [NetIpsecIpsecPolicy]. A device of a later version
+// can give another word.
+type NetIpsecIpsecPolicyMode string
+
+// The words that the catalogue has.
+const (
+	NetIpsecIpsecPolicyModeTransport NetIpsecIpsecPolicyMode = "transport"
+	NetIpsecIpsecPolicyModeTunnel    NetIpsecIpsecPolicyMode = "tunnel"
+	NetIpsecIpsecPolicyModeInterface NetIpsecIpsecPolicyMode = "interface"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetIpsecIpsecPolicyMode) Known() bool {
+	switch word {
+	case NetIpsecIpsecPolicyModeTransport, NetIpsecIpsecPolicyModeTunnel, NetIpsecIpsecPolicyModeInterface:
+		return true
+	}
+	return false
+}
 
 // NetIpsecIpsecPolicy is an object of the kind net/ipsec/ipsec-policy.
 //
@@ -1146,20 +2246,27 @@ func (o NetIpsecIpsecPolicy) Ref() Ref[NetIpsecIpsecPolicy] {
 	return Ref[NetIpsecIpsecPolicy]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o NetIpsecIpsecPolicy) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetIpsecIpsecPolicy.AppService] with its state.
+func (o NetIpsecIpsecPolicy) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetIpsecIpsecPolicy) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o NetIpsecIpsecPolicy) Description() (string, error) { return text(o.node, "description") }
 
 // IkePhase2AuthAlgorithm returns ike-phase2-auth-algorithm. ike-phase2-auth-algorithm. Default: aes-gcm128.
-func (o NetIpsecIpsecPolicy) IkePhase2AuthAlgorithm() (string, error) {
-	return text(o.node, "ike-phase2-auth-algorithm")
+func (o NetIpsecIpsecPolicy) IkePhase2AuthAlgorithm() (NetIpsecIpsecPolicyIkePhase2AuthAlgorithm, error) {
+	return word[NetIpsecIpsecPolicyIkePhase2AuthAlgorithm](o.node, "ike-phase2-auth-algorithm")
 }
 
 // IkePhase2EncryptAlgorithm returns ike-phase2-encrypt-algorithm. ike-phase2-encrypt-algorithm. Default: aes-gcm128.
-func (o NetIpsecIpsecPolicy) IkePhase2EncryptAlgorithm() (string, error) {
-	return text(o.node, "ike-phase2-encrypt-algorithm")
+func (o NetIpsecIpsecPolicy) IkePhase2EncryptAlgorithm() (NetIpsecIpsecPolicyIkePhase2EncryptAlgorithm, error) {
+	return word[NetIpsecIpsecPolicyIkePhase2EncryptAlgorithm](o.node, "ike-phase2-encrypt-algorithm")
 }
 
 // IkePhase2Lifetime returns ike-phase2-lifetime. ike-phase2-lifetime. Default: 1440.
@@ -1173,30 +2280,39 @@ func (o NetIpsecIpsecPolicy) IkePhase2LifetimeKilobytes() (int64, error) {
 }
 
 // IkePhase2PerfectForwardSecrecy returns ike-phase2-perfect-forward-secrecy. ike-phase2-perfect-forward-secrecy. Default: none.
-func (o NetIpsecIpsecPolicy) IkePhase2PerfectForwardSecrecy() (string, error) {
-	return text(o.node, "ike-phase2-perfect-forward-secrecy")
+func (o NetIpsecIpsecPolicy) IkePhase2PerfectForwardSecrecy() (NetIpsecIpsecPolicyIkePhase2PerfectForwardSecrecy, error) {
+	return word[NetIpsecIpsecPolicyIkePhase2PerfectForwardSecrecy](o.node, "ike-phase2-perfect-forward-secrecy")
 }
 
 // Ipcomp returns ipcomp. ipcomp. Default: none.
-func (o NetIpsecIpsecPolicy) Ipcomp() (string, error) { return text(o.node, "ipcomp") }
+func (o NetIpsecIpsecPolicy) Ipcomp() (NetIpsecIpsecPolicyIpcomp, error) {
+	return word[NetIpsecIpsecPolicyIpcomp](o.node, "ipcomp")
+}
 
 // Mode returns mode. mode. Default: transport.
-func (o NetIpsecIpsecPolicy) Mode() (string, error) { return text(o.node, "mode") }
+func (o NetIpsecIpsecPolicy) Mode() (NetIpsecIpsecPolicyMode, error) {
+	return word[NetIpsecIpsecPolicyMode](o.node, "mode")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o NetIpsecIpsecPolicy) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [NetIpsecIpsecPolicy.TmPartition] with its state.
+func (o NetIpsecIpsecPolicy) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o NetIpsecIpsecPolicy) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Protocol returns protocol. protocol. Default: esp.
 func (o NetIpsecIpsecPolicy) Protocol() (string, error) { return text(o.node, "protocol") }
 
 // TunnelLocalAddress returns tunnel-local-address. tunnel-local-address.
-func (o NetIpsecIpsecPolicy) TunnelLocalAddress() (string, error) {
-	return text(o.node, "tunnel-local-address")
+func (o NetIpsecIpsecPolicy) TunnelLocalAddress() (model.Address, error) {
+	return address(o.node, "tunnel-local-address")
 }
 
 // TunnelRemoteAddress returns tunnel-remote-address. tunnel-remote-address.
-func (o NetIpsecIpsecPolicy) TunnelRemoteAddress() (string, error) {
-	return text(o.node, "tunnel-remote-address")
+func (o NetIpsecIpsecPolicy) TunnelRemoteAddress() (model.Address, error) {
+	return address(o.node, "tunnel-remote-address")
 }
 
 // IkePhase2AuthAlgorithms returns ike-phase2-auth-algorithms. ike-phase2-auth-algorithms.
@@ -1214,7 +2330,7 @@ func (o NetIpsecIpsecPolicy) IkePhase2PerfectForwardSecrecies() ([]string, error
 	return list(o.node, "ike-phase2-perfect-forward-secrecies", asWord[string])
 }
 
-// IsAccessIpsec returns is-access-ipsec. is-access-ipsec.
+// IsAccessIpsec returns is-access-ipsec. is-access-ipsec. Default: false.
 func (o NetIpsecIpsecPolicy) IsAccessIpsec() (string, error) { return text(o.node, "is-access-ipsec") }
 
 // NetIpsecIpsecSa is an object of the kind net/ipsec/ipsec-sa.
@@ -1245,8 +2361,37 @@ func (o NetIpsecIpsecSa) Spi() (int64, error) { return integer(o.node, "spi") }
 // SrcAddr returns src-addr. src-addr.
 func (o NetIpsecIpsecSa) SrcAddr() (string, error) { return text(o.node, "src-addr") }
 
-// TrafficSelector returns traffic-selector. traffic-selector.
-func (o NetIpsecIpsecSa) TrafficSelector() (string, error) { return text(o.node, "traffic-selector") }
+// TrafficSelectorLink returns the link of [NetIpsecIpsecSa.TrafficSelector] with its state.
+func (o NetIpsecIpsecSa) TrafficSelectorLink() Link[NetIpsecTrafficSelector] {
+	return linkOf[NetIpsecTrafficSelector](o.node, "traffic-selector")
+}
+
+// TrafficSelector follows the link traffic-selector. traffic-selector.
+func (o NetIpsecIpsecSa) TrafficSelector() (NetIpsecTrafficSelector, error) {
+	return o.TrafficSelectorLink().Get()
+}
+
+// NetIpsecManualSecurityAssociationEncryptAlgorithm is a word of the method EncryptAlgorithm of [NetIpsecManualSecurityAssociation]. A device of a later version
+// can give another word.
+type NetIpsecManualSecurityAssociationEncryptAlgorithm string
+
+// The words that the catalogue has.
+const (
+	NetIpsecManualSecurityAssociationEncryptAlgorithmN3des  NetIpsecManualSecurityAssociationEncryptAlgorithm = "3des"
+	NetIpsecManualSecurityAssociationEncryptAlgorithmAes128 NetIpsecManualSecurityAssociationEncryptAlgorithm = "aes128"
+	NetIpsecManualSecurityAssociationEncryptAlgorithmAes192 NetIpsecManualSecurityAssociationEncryptAlgorithm = "aes192"
+	NetIpsecManualSecurityAssociationEncryptAlgorithmAes256 NetIpsecManualSecurityAssociationEncryptAlgorithm = "aes256"
+	NetIpsecManualSecurityAssociationEncryptAlgorithmNull   NetIpsecManualSecurityAssociationEncryptAlgorithm = "null"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetIpsecManualSecurityAssociationEncryptAlgorithm) Known() bool {
+	switch word {
+	case NetIpsecManualSecurityAssociationEncryptAlgorithmN3des, NetIpsecManualSecurityAssociationEncryptAlgorithmAes128, NetIpsecManualSecurityAssociationEncryptAlgorithmAes192, NetIpsecManualSecurityAssociationEncryptAlgorithmAes256, NetIpsecManualSecurityAssociationEncryptAlgorithmNull:
+		return true
+	}
+	return false
+}
 
 // NetIpsecManualSecurityAssociation is an object of the kind net/ipsec/manual-security-association.
 //
@@ -1266,9 +2411,14 @@ func (o NetIpsecManualSecurityAssociation) Ref() Ref[NetIpsecManualSecurityAssoc
 	return Ref[NetIpsecManualSecurityAssociation]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o NetIpsecManualSecurityAssociation) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [NetIpsecManualSecurityAssociation.AppService] with its state.
+func (o NetIpsecManualSecurityAssociation) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetIpsecManualSecurityAssociation) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // AuthAlgorithm returns auth-algorithm. auth-algorithm. Default: sha1.
@@ -1290,13 +2440,13 @@ func (o NetIpsecManualSecurityAssociation) Description() (string, error) {
 }
 
 // DestinationAddress returns destination-address. destination-address.
-func (o NetIpsecManualSecurityAssociation) DestinationAddress() (string, error) {
-	return text(o.node, "destination-address")
+func (o NetIpsecManualSecurityAssociation) DestinationAddress() (model.Address, error) {
+	return address(o.node, "destination-address")
 }
 
 // EncryptAlgorithm returns encrypt-algorithm. encrypt-algorithm. Default: 3des.
-func (o NetIpsecManualSecurityAssociation) EncryptAlgorithm() (string, error) {
-	return text(o.node, "encrypt-algorithm")
+func (o NetIpsecManualSecurityAssociation) EncryptAlgorithm() (NetIpsecManualSecurityAssociationEncryptAlgorithm, error) {
+	return word[NetIpsecManualSecurityAssociationEncryptAlgorithm](o.node, "encrypt-algorithm")
 }
 
 // EncryptKey returns encrypt-key. encrypt-key.
@@ -1309,9 +2459,14 @@ func (o NetIpsecManualSecurityAssociation) EncryptKeyEncrypted() (string, error)
 	return text(o.node, "encrypt-key-encrypted")
 }
 
-// IpsecPolicy returns ipsec-policy. ipsec-policy.
-func (o NetIpsecManualSecurityAssociation) IpsecPolicy() (string, error) {
-	return text(o.node, "ipsec-policy")
+// IpsecPolicyLink returns the link of [NetIpsecManualSecurityAssociation.IpsecPolicy] with its state.
+func (o NetIpsecManualSecurityAssociation) IpsecPolicyLink() Link[NetIpsecIpsecPolicy] {
+	return linkOf[NetIpsecIpsecPolicy](o.node, "ipsec-policy")
+}
+
+// IpsecPolicy follows the link ipsec-policy. ipsec-policy.
+func (o NetIpsecManualSecurityAssociation) IpsecPolicy() (NetIpsecIpsecPolicy, error) {
+	return o.IpsecPolicyLink().Get()
 }
 
 // Protocol returns protocol. protocol. Default: esp.
@@ -1320,12 +2475,32 @@ func (o NetIpsecManualSecurityAssociation) Protocol() (string, error) {
 }
 
 // SourceAddress returns source-address. source-address.
-func (o NetIpsecManualSecurityAssociation) SourceAddress() (string, error) {
-	return text(o.node, "source-address")
+func (o NetIpsecManualSecurityAssociation) SourceAddress() (model.Address, error) {
+	return address(o.node, "source-address")
 }
 
 // Spi returns spi. spi.
 func (o NetIpsecManualSecurityAssociation) Spi() (int64, error) { return integer(o.node, "spi") }
+
+// NetIpsecTrafficSelectorDirection is a word of the method Direction of [NetIpsecTrafficSelector]. A device of a later version
+// can give another word.
+type NetIpsecTrafficSelectorDirection string
+
+// The words that the catalogue has.
+const (
+	NetIpsecTrafficSelectorDirectionBoth NetIpsecTrafficSelectorDirection = "both"
+	NetIpsecTrafficSelectorDirectionIn   NetIpsecTrafficSelectorDirection = "in"
+	NetIpsecTrafficSelectorDirectionOut  NetIpsecTrafficSelectorDirection = "out"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetIpsecTrafficSelectorDirection) Known() bool {
+	switch word {
+	case NetIpsecTrafficSelectorDirectionBoth, NetIpsecTrafficSelectorDirectionIn, NetIpsecTrafficSelectorDirectionOut:
+		return true
+	}
+	return false
+}
 
 // NetIpsecTrafficSelector is an object of the kind net/ipsec/traffic-selector.
 //
@@ -1348,15 +2523,22 @@ func (o NetIpsecTrafficSelector) Ref() Ref[NetIpsecTrafficSelector] {
 // Action returns action. action. Default: protect.
 func (o NetIpsecTrafficSelector) Action() (string, error) { return text(o.node, "action") }
 
-// AppService returns app-service. app-service.
-func (o NetIpsecTrafficSelector) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetIpsecTrafficSelector.AppService] with its state.
+func (o NetIpsecTrafficSelector) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetIpsecTrafficSelector) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o NetIpsecTrafficSelector) Description() (string, error) { return text(o.node, "description") }
 
 // DestinationAddress returns destination-address. destination-address.
-func (o NetIpsecTrafficSelector) DestinationAddress() (string, error) {
-	return text(o.node, "destination-address")
+func (o NetIpsecTrafficSelector) DestinationAddress() (model.Network, error) {
+	return network(o.node, "destination-address")
 }
 
 // DestinationPort returns destination-port. destination-port.
@@ -1365,7 +2547,9 @@ func (o NetIpsecTrafficSelector) DestinationPort() (int64, error) {
 }
 
 // Direction returns direction. direction. Default: both.
-func (o NetIpsecTrafficSelector) Direction() (string, error) { return text(o.node, "direction") }
+func (o NetIpsecTrafficSelector) Direction() (NetIpsecTrafficSelectorDirection, error) {
+	return word[NetIpsecTrafficSelectorDirection](o.node, "direction")
+}
 
 // IPProtocol returns ip-protocol. ip-protocol. Default: 255.
 func (o NetIpsecTrafficSelector) IPProtocol() (int64, error) { return integer(o.node, "ip-protocol") }
@@ -1383,18 +2567,25 @@ func (o NetIpsecTrafficSelector) IpsecPolicy() (NetIpsecIpsecPolicy, error) {
 // Order returns order. order.
 func (o NetIpsecTrafficSelector) Order() (int64, error) { return integer(o.node, "order") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o NetIpsecTrafficSelector) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [NetIpsecTrafficSelector.TmPartition] with its state.
+func (o NetIpsecTrafficSelector) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o NetIpsecTrafficSelector) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // SourceAddress returns source-address. source-address.
-func (o NetIpsecTrafficSelector) SourceAddress() (string, error) {
-	return text(o.node, "source-address")
+func (o NetIpsecTrafficSelector) SourceAddress() (model.Network, error) {
+	return network(o.node, "source-address")
 }
 
 // SourcePort returns source-port. source-port.
 func (o NetIpsecTrafficSelector) SourcePort() (int64, error) { return integer(o.node, "source-port") }
 
-// IsAccessIpsec returns is-access-ipsec. is-access-ipsec.
+// IsAccessIpsec returns is-access-ipsec. is-access-ipsec. Default: false.
 func (o NetIpsecTrafficSelector) IsAccessIpsec() (string, error) {
 	return text(o.node, "is-access-ipsec")
 }
@@ -1421,7 +2612,7 @@ func (o NetIpv6SubscriberPrefix) Ref() Ref[NetIpv6SubscriberPrefix] {
 //
 // net/ipv6-subscriber-prefix-length.
 //
-// Kind net/ipv6-subscriber-prefix-length. Access: refer.
+// Kind net/ipv6-subscriber-prefix-length. Access: read.
 type NetIpv6SubscriberPrefixLength struct{ node }
 
 // KindNetIpv6SubscriberPrefixLength is the kind of [NetIpv6SubscriberPrefixLength], for a load.
@@ -1435,11 +2626,14 @@ func (o NetIpv6SubscriberPrefixLength) Ref() Ref[NetIpv6SubscriberPrefixLength] 
 	return Ref[NetIpv6SubscriberPrefixLength]{o.NativeKey()}
 }
 
+// Value returns value. value.
+func (o NetIpv6SubscriberPrefixLength) Value() (string, error) { return text(o.node, "value") }
+
 // NetLacpGlobals is an object of the kind net/lacp-globals.
 //
 // net/lacp-globals.
 //
-// Kind net/lacp-globals. Access: refer.
+// Kind net/lacp-globals. Access: read.
 type NetLacpGlobals struct{ node }
 
 // KindNetLacpGlobals is the kind of [NetLacpGlobals], for a load.
@@ -1450,6 +2644,9 @@ func (NetLacpGlobals) Kind() string { return KindNetLacpGlobals }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetLacpGlobals) Ref() Ref[NetLacpGlobals] { return Ref[NetLacpGlobals]{o.NativeKey()} }
+
+// SystemPriority returns system-priority. system-priority. Default: 32768.
+func (o NetLacpGlobals) SystemPriority() (int64, error) { return integer(o.node, "system-priority") }
 
 // NetLldpGlobals is an object of the kind net/lldp-globals.
 //
@@ -1557,7 +2754,7 @@ func (o NetMulticastGlobals) MaxPendingRoutes() (int64, error) {
 }
 
 // RateLimit returns rate-limit. rate-limit. Default: enabled.
-func (o NetMulticastGlobals) RateLimit() (string, error) { return text(o.node, "rate-limit") }
+func (o NetMulticastGlobals) RateLimit() (bool, error) { return flag(o.node, "rate-limit") }
 
 // RouteLookupTimeout returns route-lookup-timeout. route-lookup-timeout. Default: 2.
 func (o NetMulticastGlobals) RouteLookupTimeout() (int64, error) {
@@ -1580,20 +2777,51 @@ func (NetNdp) Kind() string { return KindNetNdp }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetNdp) Ref() Ref[NetNdp] { return Ref[NetNdp]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetNdp) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetNdp.AppService] with its state.
+func (o NetNdp) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetNdp) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Description returns description. description.
 func (o NetNdp) Description() (string, error) { return text(o.node, "description") }
 
 // IPAddress returns ip-address. ip-address.
-func (o NetNdp) IPAddress() (string, error) { return text(o.node, "ip-address") }
+func (o NetNdp) IPAddress() (model.Address, error) { return address(o.node, "ip-address") }
 
 // MACAddress returns mac-address. mac-address.
 func (o NetNdp) MACAddress() (string, error) { return text(o.node, "mac-address") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o NetNdp) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [NetNdp.TmPartition] with its state.
+func (o NetNdp) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o NetNdp) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// NetPacketFilterAction is a word of the method Action of [NetPacketFilter]. A device of a later version
+// can give another word.
+type NetPacketFilterAction string
+
+// The words that the catalogue has.
+const (
+	NetPacketFilterActionAccept   NetPacketFilterAction = "accept"
+	NetPacketFilterActionContinue NetPacketFilterAction = "continue"
+	NetPacketFilterActionDiscard  NetPacketFilterAction = "discard"
+	NetPacketFilterActionReject   NetPacketFilterAction = "reject"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetPacketFilterAction) Known() bool {
+	switch word {
+	case NetPacketFilterActionAccept, NetPacketFilterActionContinue, NetPacketFilterActionDiscard, NetPacketFilterActionReject:
+		return true
+	}
+	return false
+}
 
 // NetPacketFilter is an object of the kind net/packet-filter.
 //
@@ -1612,10 +2840,17 @@ func (NetPacketFilter) Kind() string { return KindNetPacketFilter }
 func (o NetPacketFilter) Ref() Ref[NetPacketFilter] { return Ref[NetPacketFilter]{o.NativeKey()} }
 
 // Action returns action. action.
-func (o NetPacketFilter) Action() (string, error) { return text(o.node, "action") }
+func (o NetPacketFilter) Action() (NetPacketFilterAction, error) {
+	return word[NetPacketFilterAction](o.node, "action")
+}
 
-// AppService returns app-service. app-service.
-func (o NetPacketFilter) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetPacketFilter.AppService] with its state.
+func (o NetPacketFilter) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetPacketFilter) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // BwcPolicy returns bwc-policy. bwc-policy.
 func (o NetPacketFilter) BwcPolicy() (string, error) { return text(o.node, "bwc-policy") }
@@ -1624,19 +2859,47 @@ func (o NetPacketFilter) BwcPolicy() (string, error) { return text(o.node, "bwc-
 func (o NetPacketFilter) Description() (string, error) { return text(o.node, "description") }
 
 // Logging returns logging. logging. Default: disabled.
-func (o NetPacketFilter) Logging() (string, error) { return text(o.node, "logging") }
+func (o NetPacketFilter) Logging() (bool, error) { return flag(o.node, "logging") }
 
 // Order returns order. order. Default: 0.
 func (o NetPacketFilter) Order() (int64, error) { return integer(o.node, "order") }
 
-// RateClass returns rate-class. rate-class.
-func (o NetPacketFilter) RateClass() (string, error) { return text(o.node, "rate-class") }
+// RateClassLink returns the link of [NetPacketFilter.RateClass] with its state.
+func (o NetPacketFilter) RateClassLink() Link[NetRateShapingClass] {
+	return linkOf[NetRateShapingClass](o.node, "rate-class")
+}
+
+// RateClass follows the link rate-class. rate-class.
+func (o NetPacketFilter) RateClass() (NetRateShapingClass, error) { return o.RateClassLink().Get() }
 
 // Rule returns rule. rule.
 func (o NetPacketFilter) Rule() (string, error) { return text(o.node, "rule") }
 
-// VLAN returns vlan. vlan.
-func (o NetPacketFilter) VLAN() (string, error) { return text(o.node, "vlan") }
+// VLANLink returns the link of [NetPacketFilter.VLAN] with its state.
+func (o NetPacketFilter) VLANLink() Link[NetVLAN] { return linkOf[NetVLAN](o.node, "vlan") }
+
+// VLAN follows the link vlan. vlan.
+func (o NetPacketFilter) VLAN() (NetVLAN, error) { return o.VLANLink().Get() }
+
+// NetPacketFilterTrustedMACAddresses is a word of the method MACAddresses of [NetPacketFilterTrusted]. A device of a later version
+// can give another word.
+type NetPacketFilterTrustedMACAddresses string
+
+// The words that the catalogue has.
+const (
+	NetPacketFilterTrustedMACAddressesAdd            NetPacketFilterTrustedMACAddresses = "add"
+	NetPacketFilterTrustedMACAddressesDelete         NetPacketFilterTrustedMACAddresses = "delete"
+	NetPacketFilterTrustedMACAddressesReplaceAllWith NetPacketFilterTrustedMACAddresses = "replace-all-with"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetPacketFilterTrustedMACAddresses) Known() bool {
+	switch word {
+	case NetPacketFilterTrustedMACAddressesAdd, NetPacketFilterTrustedMACAddressesDelete, NetPacketFilterTrustedMACAddressesReplaceAllWith:
+		return true
+	}
+	return false
+}
 
 // NetPacketFilterTrusted is an object of the kind net/packet-filter-trusted.
 //
@@ -1660,13 +2923,17 @@ func (o NetPacketFilterTrusted) Ref() Ref[NetPacketFilterTrusted] {
 func (o NetPacketFilterTrusted) Description() (string, error) { return text(o.node, "description") }
 
 // IPAddresses returns ip-addresses. ip-addresses.
-func (o NetPacketFilterTrusted) IPAddresses() (string, error) { return text(o.node, "ip-addresses") }
+func (o NetPacketFilterTrusted) IPAddresses() ([]ValueOrText[model.Address], error) {
+	return list(o.node, "ip-addresses", orText(model.ParseAddress))
+}
 
 // MACAddresses returns mac-addresses. mac-addresses.
-func (o NetPacketFilterTrusted) MACAddresses() (string, error) { return text(o.node, "mac-addresses") }
+func (o NetPacketFilterTrusted) MACAddresses() ([]NetPacketFilterTrustedMACAddresses, error) {
+	return list(o.node, "mac-addresses", asWord[NetPacketFilterTrustedMACAddresses])
+}
 
-// VLANs returns vlans. vlans.
-func (o NetPacketFilterTrusted) VLANs() (string, error) { return text(o.node, "vlans") }
+// VLANs follows the links vlans. vlans.
+func (o NetPacketFilterTrusted) VLANs() Links[NetVLAN] { return linksOf[NetVLAN](o.node, "vlans", "") }
 
 // NetPacketTesterSecurity is an object of the kind net/packet-tester/security.
 //
@@ -1735,7 +3002,7 @@ func (o NetPacketTesterSecurity) Urg() (bool, error) { return flag(o.node, "urg"
 //
 // net/port-list.
 //
-// Kind net/port-list. Access: refer.
+// Kind net/port-list. Access: read.
 type NetPortList struct{ node }
 
 // KindNetPortList is the kind of [NetPortList], for a load.
@@ -1746,6 +3013,17 @@ func (NetPortList) Kind() string { return KindNetPortList }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetPortList) Ref() Ref[NetPortList] { return Ref[NetPortList]{o.NativeKey()} }
+
+// AppServiceLink returns the link of [NetPortList.AppService] with its state.
+func (o NetPortList) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetPortList) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// Description returns description. description.
+func (o NetPortList) Description() (string, error) { return text(o.node, "description") }
 
 // NetPortMirror is an object of the kind net/port-mirror.
 //
@@ -1763,12 +3041,76 @@ func (NetPortMirror) Kind() string { return KindNetPortMirror }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetPortMirror) Ref() Ref[NetPortMirror] { return Ref[NetPortMirror]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetPortMirror) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetPortMirror.AppService] with its state.
+func (o NetPortMirror) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetPortMirror) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Interfaces follows the links interfaces. interfaces.
 func (o NetPortMirror) Interfaces() Links[NetInterface] {
 	return linksOf[NetInterface](o.node, "interfaces", "")
+}
+
+// NetRateShapingClassDirection is a word of the method Direction of [NetRateShapingClass]. A device of a later version
+// can give another word.
+type NetRateShapingClassDirection string
+
+// The words that the catalogue has.
+const (
+	NetRateShapingClassDirectionAny      NetRateShapingClassDirection = "any"
+	NetRateShapingClassDirectionToClient NetRateShapingClassDirection = "to-client"
+	NetRateShapingClassDirectionToServer NetRateShapingClassDirection = "to-server"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetRateShapingClassDirection) Known() bool {
+	switch word {
+	case NetRateShapingClassDirectionAny, NetRateShapingClassDirectionToClient, NetRateShapingClassDirectionToServer:
+		return true
+	}
+	return false
+}
+
+// NetRateShapingClassDropPolicy is a word of the method DropPolicy of [NetRateShapingClass]. A device of a later version
+// can give another word.
+type NetRateShapingClassDropPolicy string
+
+// The words that the catalogue has.
+const (
+	NetRateShapingClassDropPolicyFred NetRateShapingClassDropPolicy = "fred"
+	NetRateShapingClassDropPolicyRed  NetRateShapingClassDropPolicy = "red"
+	NetRateShapingClassDropPolicyTail NetRateShapingClassDropPolicy = "tail"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetRateShapingClassDropPolicy) Known() bool {
+	switch word {
+	case NetRateShapingClassDropPolicyFred, NetRateShapingClassDropPolicyRed, NetRateShapingClassDropPolicyTail:
+		return true
+	}
+	return false
+}
+
+// NetRateShapingClassQueue is a word of the method Queue of [NetRateShapingClass]. A device of a later version
+// can give another word.
+type NetRateShapingClassQueue string
+
+// The words that the catalogue has.
+const (
+	NetRateShapingClassQueuePfifp NetRateShapingClassQueue = "pfifp"
+	NetRateShapingClassQueueSfq   NetRateShapingClassQueue = "sfq"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetRateShapingClassQueue) Known() bool {
+	switch word {
+	case NetRateShapingClassQueuePfifp, NetRateShapingClassQueueSfq:
+		return true
+	}
+	return false
 }
 
 // NetRateShapingClass is an object of the kind net/rate-shaping/class.
@@ -1789,8 +3131,15 @@ func (o NetRateShapingClass) Ref() Ref[NetRateShapingClass] {
 	return Ref[NetRateShapingClass]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o NetRateShapingClass) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetRateShapingClass.AppService] with its state.
+func (o NetRateShapingClass) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRateShapingClass) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Ceiling returns ceiling. ceiling. Default: 296.
 func (o NetRateShapingClass) Ceiling() (int64, error) { return integer(o.node, "ceiling") }
@@ -1804,19 +3153,32 @@ func (o NetRateShapingClass) CeilingPercentage() (int64, error) {
 func (o NetRateShapingClass) Description() (string, error) { return text(o.node, "description") }
 
 // Direction returns direction. direction. Default: any.
-func (o NetRateShapingClass) Direction() (string, error) { return text(o.node, "direction") }
+func (o NetRateShapingClass) Direction() (NetRateShapingClassDirection, error) {
+	return word[NetRateShapingClassDirection](o.node, "direction")
+}
 
 // DropPolicy returns drop-policy. drop-policy. Default: tail.
-func (o NetRateShapingClass) DropPolicy() (string, error) { return text(o.node, "drop-policy") }
+func (o NetRateShapingClass) DropPolicy() (NetRateShapingClassDropPolicy, error) {
+	return word[NetRateShapingClassDropPolicy](o.node, "drop-policy")
+}
 
 // MaxBurst returns max-burst. max-burst. Default: 0.
 func (o NetRateShapingClass) MaxBurst() (int64, error) { return integer(o.node, "max-burst") }
 
-// ParentValue returns parent. parent.
-func (o NetRateShapingClass) ParentValue() (string, error) { return text(o.node, "parent") }
+// ParentValueLink returns the link of [NetRateShapingClass.ParentValue] with its state.
+func (o NetRateShapingClass) ParentValueLink() Link[NetRateShapingClass] {
+	return linkOf[NetRateShapingClass](o.node, "parent")
+}
+
+// ParentValue follows the link parent. parent.
+func (o NetRateShapingClass) ParentValue() (NetRateShapingClass, error) {
+	return o.ParentValueLink().Get()
+}
 
 // Queue returns queue. queue. Default: sfq.
-func (o NetRateShapingClass) Queue() (string, error) { return text(o.node, "queue") }
+func (o NetRateShapingClass) Queue() (NetRateShapingClassQueue, error) {
+	return word[NetRateShapingClassQueue](o.node, "queue")
+}
 
 // Rate returns rate. rate. Default: 0.
 func (o NetRateShapingClass) Rate() (int64, error) { return integer(o.node, "rate") }
@@ -1826,8 +3188,15 @@ func (o NetRateShapingClass) RatePercentage() (int64, error) {
 	return integer(o.node, "rate-percentage")
 }
 
-// ShapingPolicy returns shaping-policy. shaping-policy.
-func (o NetRateShapingClass) ShapingPolicy() (string, error) { return text(o.node, "shaping-policy") }
+// ShapingPolicyLink returns the link of [NetRateShapingClass.ShapingPolicy] with its state.
+func (o NetRateShapingClass) ShapingPolicyLink() Link[NetRateShapingShapingPolicy] {
+	return linkOf[NetRateShapingShapingPolicy](o.node, "shaping-policy")
+}
+
+// ShapingPolicy follows the link shaping-policy. shaping-policy.
+func (o NetRateShapingClass) ShapingPolicy() (NetRateShapingShapingPolicy, error) {
+	return o.ShapingPolicyLink().Get()
+}
 
 // NetRateShapingColorPolicer is an object of the kind net/rate-shaping/color-policer.
 //
@@ -1850,8 +3219,15 @@ func (o NetRateShapingColorPolicer) Ref() Ref[NetRateShapingColorPolicer] {
 // Action returns action. action. Default: drop-red.
 func (o NetRateShapingColorPolicer) Action() (string, error) { return text(o.node, "action") }
 
-// AppService returns app-service. app-service.
-func (o NetRateShapingColorPolicer) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetRateShapingColorPolicer.AppService] with its state.
+func (o NetRateShapingColorPolicer) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRateShapingColorPolicer) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // CommittedBurstSize returns committed-burst-size. committed-burst-size.
 func (o NetRateShapingColorPolicer) CommittedBurstSize() (int64, error) {
@@ -1869,6 +3245,26 @@ func (o NetRateShapingColorPolicer) Description() (string, error) { return text(
 // ExcessBurstSize returns excess-burst-size. excess-burst-size.
 func (o NetRateShapingColorPolicer) ExcessBurstSize() (int64, error) {
 	return integer(o.node, "excess-burst-size")
+}
+
+// NetRateShapingDropPolicyType is a word of the method Type of [NetRateShapingDropPolicy]. A device of a later version
+// can give another word.
+type NetRateShapingDropPolicyType string
+
+// The words that the catalogue has.
+const (
+	NetRateShapingDropPolicyTypeFred NetRateShapingDropPolicyType = "fred"
+	NetRateShapingDropPolicyTypeRed  NetRateShapingDropPolicyType = "red"
+	NetRateShapingDropPolicyTypeTail NetRateShapingDropPolicyType = "tail"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetRateShapingDropPolicyType) Known() bool {
+	switch word {
+	case NetRateShapingDropPolicyTypeFred, NetRateShapingDropPolicyTypeRed, NetRateShapingDropPolicyTypeTail:
+		return true
+	}
+	return false
 }
 
 // NetRateShapingDropPolicy is an object of the kind net/rate-shaping/drop-policy.
@@ -1889,8 +3285,15 @@ func (o NetRateShapingDropPolicy) Ref() Ref[NetRateShapingDropPolicy] {
 	return Ref[NetRateShapingDropPolicy]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o NetRateShapingDropPolicy) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetRateShapingDropPolicy.AppService] with its state.
+func (o NetRateShapingDropPolicy) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRateShapingDropPolicy) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // AveragePacketSize returns average-packet-size. average-packet-size. Default: 0.
 func (o NetRateShapingDropPolicy) AveragePacketSize() (int64, error) {
@@ -1941,7 +3344,28 @@ func (o NetRateShapingDropPolicy) RedHardLimit() (int64, error) {
 }
 
 // Type returns type. type. Default: tail.
-func (o NetRateShapingDropPolicy) Type() (string, error) { return text(o.node, "type") }
+func (o NetRateShapingDropPolicy) Type() (NetRateShapingDropPolicyType, error) {
+	return word[NetRateShapingDropPolicyType](o.node, "type")
+}
+
+// NetRateShapingQueueType is a word of the method Type of [NetRateShapingQueue]. A device of a later version
+// can give another word.
+type NetRateShapingQueueType string
+
+// The words that the catalogue has.
+const (
+	NetRateShapingQueueTypePfifo NetRateShapingQueueType = "pfifo"
+	NetRateShapingQueueTypeSfq   NetRateShapingQueueType = "sfq"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetRateShapingQueueType) Known() bool {
+	switch word {
+	case NetRateShapingQueueTypePfifo, NetRateShapingQueueTypeSfq:
+		return true
+	}
+	return false
+}
 
 // NetRateShapingQueue is an object of the kind net/rate-shaping/queue.
 //
@@ -1961,8 +3385,15 @@ func (o NetRateShapingQueue) Ref() Ref[NetRateShapingQueue] {
 	return Ref[NetRateShapingQueue]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o NetRateShapingQueue) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetRateShapingQueue.AppService] with its state.
+func (o NetRateShapingQueue) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRateShapingQueue) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o NetRateShapingQueue) Description() (string, error) { return text(o.node, "description") }
@@ -1989,7 +3420,9 @@ func (o NetRateShapingQueue) SfqPerturbation() (int64, error) {
 }
 
 // Type returns type. type.
-func (o NetRateShapingQueue) Type() (string, error) { return text(o.node, "type") }
+func (o NetRateShapingQueue) Type() (NetRateShapingQueueType, error) {
+	return word[NetRateShapingQueueType](o.node, "type")
+}
 
 // NetRateShapingShapingPolicy is an object of the kind net/rate-shaping/shaping-policy.
 //
@@ -2009,8 +3442,15 @@ func (o NetRateShapingShapingPolicy) Ref() Ref[NetRateShapingShapingPolicy] {
 	return Ref[NetRateShapingShapingPolicy]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o NetRateShapingShapingPolicy) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetRateShapingShapingPolicy.AppService] with its state.
+func (o NetRateShapingShapingPolicy) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRateShapingShapingPolicy) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // CeilingPercentage returns ceiling-percentage. ceiling-percentage. Default: 0.
 func (o NetRateShapingShapingPolicy) CeilingPercentage() (int64, error) {
@@ -2022,14 +3462,26 @@ func (o NetRateShapingShapingPolicy) Description() (string, error) {
 	return text(o.node, "description")
 }
 
-// DropPolicy returns drop-policy. drop-policy.
-func (o NetRateShapingShapingPolicy) DropPolicy() (string, error) { return text(o.node, "drop-policy") }
+// DropPolicyLink returns the link of [NetRateShapingShapingPolicy.DropPolicy] with its state.
+func (o NetRateShapingShapingPolicy) DropPolicyLink() Link[NetRateShapingDropPolicy] {
+	return linkOf[NetRateShapingDropPolicy](o.node, "drop-policy")
+}
+
+// DropPolicy follows the link drop-policy. drop-policy.
+func (o NetRateShapingShapingPolicy) DropPolicy() (NetRateShapingDropPolicy, error) {
+	return o.DropPolicyLink().Get()
+}
 
 // MaxBurst returns max-burst. max-burst. Default: 0.
 func (o NetRateShapingShapingPolicy) MaxBurst() (int64, error) { return integer(o.node, "max-burst") }
 
-// Queue returns queue. queue.
-func (o NetRateShapingShapingPolicy) Queue() (string, error) { return text(o.node, "queue") }
+// QueueLink returns the link of [NetRateShapingShapingPolicy.Queue] with its state.
+func (o NetRateShapingShapingPolicy) QueueLink() Link[NetRateShapingQueue] {
+	return linkOf[NetRateShapingQueue](o.node, "queue")
+}
+
+// Queue follows the link queue. queue.
+func (o NetRateShapingShapingPolicy) Queue() (NetRateShapingQueue, error) { return o.QueueLink().Get() }
 
 // RatePercentage returns rate-percentage. rate-percentage. Default: 0.
 func (o NetRateShapingShapingPolicy) RatePercentage() (int64, error) {
@@ -2052,8 +3504,13 @@ func (NetRoute) Kind() string { return KindNetRoute }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetRoute) Ref() Ref[NetRoute] { return Ref[NetRoute]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetRoute) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetRoute.AppService] with its state.
+func (o NetRoute) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRoute) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Blackhole returns blackhole. blackhole.
 func (o NetRoute) Blackhole() (bool, error) { return flag(o.node, "blackhole") }
@@ -2062,22 +3519,39 @@ func (o NetRoute) Blackhole() (bool, error) { return flag(o.node, "blackhole") }
 func (o NetRoute) Description() (string, error) { return text(o.node, "description") }
 
 // Gw returns gw. gw.
-func (o NetRoute) Gw() (string, error) { return text(o.node, "gw") }
+func (o NetRoute) Gw() (model.Address, error) { return address(o.node, "gw") }
 
-// TmInterface returns tm-interface. tm-interface.
-func (o NetRoute) TmInterface() (string, error) { return text(o.node, "tm-interface") }
+// TmInterfaceLink returns the link of [NetRoute.TmInterface] with its state.
+func (o NetRoute) TmInterfaceLink() Link[Object] { return linkOf[Object](o.node, "tm-interface") }
+
+// TmInterface follows the link tm-interface. tm-interface.
+func (o NetRoute) TmInterface() (Object, error) { return o.TmInterfaceLink().Get() }
 
 // MTU returns mtu. mtu.
 func (o NetRoute) MTU() (int64, error) { return integer(o.node, "mtu") }
 
 // Network returns network. network.
-func (o NetRoute) Network() (string, error) { return text(o.node, "network") }
+func (o NetRoute) Network() (model.Network, error) { return network(o.node, "network") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o NetRoute) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [NetRoute.TmPartition] with its state.
+func (o NetRoute) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
 
-// Pool returns pool. pool.
-func (o NetRoute) Pool() (string, error) { return text(o.node, "pool") }
+// TmPartition follows the link tm-partition. tm-partition.
+func (o NetRoute) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// PoolLink returns the link of [NetRoute.Pool] with its state.
+func (o NetRoute) PoolLink() Link[LTMPool] { return linkOf[LTMPool](o.node, "pool") }
+
+// Pool follows the link pool. pool.
+func (o NetRoute) Pool() (LTMPool, error) { return o.PoolLink().Get() }
+
+// InterfaceLink returns the link of [NetRoute.Interface] with its state.
+func (o NetRoute) InterfaceLink() Link[Object] { return linkOf[Object](o.node, "interface") }
+
+// Interface follows the link interface. interface.
+func (o NetRoute) Interface() (Object, error) { return o.InterfaceLink().Get() }
 
 // NetRouteDomain is an object of the kind net/route-domain.
 //
@@ -2095,11 +3569,21 @@ func (NetRouteDomain) Kind() string { return KindNetRouteDomain }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetRouteDomain) Ref() Ref[NetRouteDomain] { return Ref[NetRouteDomain]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetRouteDomain) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetRouteDomain.AppService] with its state.
+func (o NetRouteDomain) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// BwcPolicy returns bwc-policy. bwc-policy.
-func (o NetRouteDomain) BwcPolicy() (string, error) { return text(o.node, "bwc-policy") }
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomain) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// BwcPolicyLink returns the link of [NetRouteDomain.BwcPolicy] with its state.
+func (o NetRouteDomain) BwcPolicyLink() Link[NetBwcPolicy] {
+	return linkOf[NetBwcPolicy](o.node, "bwc-policy")
+}
+
+// BwcPolicy follows the link bwc-policy. bwc-policy.
+func (o NetRouteDomain) BwcPolicy() (NetBwcPolicy, error) { return o.BwcPolicyLink().Get() }
 
 // ConnectionLimit returns connection-limit. connection-limit. Default: 0.
 func (o NetRouteDomain) ConnectionLimit() (int64, error) { return integer(o.node, "connection-limit") }
@@ -2107,41 +3591,85 @@ func (o NetRouteDomain) ConnectionLimit() (int64, error) { return integer(o.node
 // Description returns description. description.
 func (o NetRouteDomain) Description() (string, error) { return text(o.node, "description") }
 
-// FlowEvictionPolicy returns flow-eviction-policy. flow-eviction-policy.
-func (o NetRouteDomain) FlowEvictionPolicy() (string, error) {
-	return text(o.node, "flow-eviction-policy")
+// FlowEvictionPolicyLink returns the link of [NetRouteDomain.FlowEvictionPolicy] with its state.
+func (o NetRouteDomain) FlowEvictionPolicyLink() Link[LTMEvictionPolicy] {
+	return linkOf[LTMEvictionPolicy](o.node, "flow-eviction-policy")
 }
 
-// FwEnforcedPolicy returns fw-enforced-policy. fw-enforced-policy.
-func (o NetRouteDomain) FwEnforcedPolicy() (string, error) { return text(o.node, "fw-enforced-policy") }
+// FlowEvictionPolicy follows the link flow-eviction-policy. flow-eviction-policy.
+func (o NetRouteDomain) FlowEvictionPolicy() (LTMEvictionPolicy, error) {
+	return o.FlowEvictionPolicyLink().Get()
+}
 
-// FwStagedPolicy returns fw-staged-policy. fw-staged-policy.
-func (o NetRouteDomain) FwStagedPolicy() (string, error) { return text(o.node, "fw-staged-policy") }
+// FwEnforcedPolicyLink returns the link of [NetRouteDomain.FwEnforcedPolicy] with its state.
+func (o NetRouteDomain) FwEnforcedPolicyLink() Link[SecurityFirewallPolicy] {
+	return linkOf[SecurityFirewallPolicy](o.node, "fw-enforced-policy")
+}
+
+// FwEnforcedPolicy follows the link fw-enforced-policy. fw-enforced-policy.
+func (o NetRouteDomain) FwEnforcedPolicy() (SecurityFirewallPolicy, error) {
+	return o.FwEnforcedPolicyLink().Get()
+}
+
+// FwStagedPolicyLink returns the link of [NetRouteDomain.FwStagedPolicy] with its state.
+func (o NetRouteDomain) FwStagedPolicyLink() Link[SecurityFirewallPolicy] {
+	return linkOf[SecurityFirewallPolicy](o.node, "fw-staged-policy")
+}
+
+// FwStagedPolicy follows the link fw-staged-policy. fw-staged-policy.
+func (o NetRouteDomain) FwStagedPolicy() (SecurityFirewallPolicy, error) {
+	return o.FwStagedPolicyLink().Get()
+}
 
 // ID returns id. id.
 func (o NetRouteDomain) ID() (int64, error) { return integer(o.node, "id") }
 
-// IPIntelligencePolicy returns ip-intelligence-policy. ip-intelligence-policy.
-func (o NetRouteDomain) IPIntelligencePolicy() (string, error) {
-	return text(o.node, "ip-intelligence-policy")
+// IPIntelligencePolicyLink returns the link of [NetRouteDomain.IPIntelligencePolicy] with its state.
+func (o NetRouteDomain) IPIntelligencePolicyLink() Link[SecurityIPIntelligencePolicy] {
+	return linkOf[SecurityIPIntelligencePolicy](o.node, "ip-intelligence-policy")
 }
 
-// ParentValue returns parent. parent.
-func (o NetRouteDomain) ParentValue() (string, error) { return text(o.node, "parent") }
-
-// TmPartition returns tm-partition. tm-partition.
-func (o NetRouteDomain) TmPartition() (string, error) { return text(o.node, "tm-partition") }
-
-// SecurityNATPolicy returns security-nat-policy. security-nat-policy.
-func (o NetRouteDomain) SecurityNATPolicy() (string, error) {
-	return text(o.node, "security-nat-policy")
+// IPIntelligencePolicy follows the link ip-intelligence-policy. ip-intelligence-policy.
+func (o NetRouteDomain) IPIntelligencePolicy() (SecurityIPIntelligencePolicy, error) {
+	return o.IPIntelligencePolicyLink().Get()
 }
 
-// ServicePolicy returns service-policy. service-policy.
-func (o NetRouteDomain) ServicePolicy() (string, error) { return text(o.node, "service-policy") }
+// ParentValueLink returns the link of [NetRouteDomain.ParentValue] with its state.
+func (o NetRouteDomain) ParentValueLink() Link[NetRouteDomain] {
+	return linkOf[NetRouteDomain](o.node, "parent")
+}
+
+// ParentValue follows the link parent. parent.
+func (o NetRouteDomain) ParentValue() (NetRouteDomain, error) { return o.ParentValueLink().Get() }
+
+// TmPartitionLink returns the link of [NetRouteDomain.TmPartition] with its state.
+func (o NetRouteDomain) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o NetRouteDomain) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// SecurityNATPolicyLink returns the link of [NetRouteDomain.SecurityNATPolicy] with its state.
+func (o NetRouteDomain) SecurityNATPolicyLink() Link[SecurityNATPolicy] {
+	return linkOf[SecurityNATPolicy](o.node, "security-nat-policy")
+}
+
+// SecurityNATPolicy follows the link security-nat-policy. security-nat-policy.
+func (o NetRouteDomain) SecurityNATPolicy() (SecurityNATPolicy, error) {
+	return o.SecurityNATPolicyLink().Get()
+}
+
+// ServicePolicyLink returns the link of [NetRouteDomain.ServicePolicy] with its state.
+func (o NetRouteDomain) ServicePolicyLink() Link[NetServicePolicy] {
+	return linkOf[NetServicePolicy](o.node, "service-policy")
+}
+
+// ServicePolicy follows the link service-policy. service-policy.
+func (o NetRouteDomain) ServicePolicy() (NetServicePolicy, error) { return o.ServicePolicyLink().Get() }
 
 // Strict returns strict. strict. Default: enabled.
-func (o NetRouteDomain) Strict() (string, error) { return text(o.node, "strict") }
+func (o NetRouteDomain) Strict() (bool, error) { return flag(o.node, "strict") }
 
 // ThroughputCapacity returns throughput-capacity. throughput-capacity.
 func (o NetRouteDomain) ThroughputCapacity() (int64, error) {
@@ -2168,8 +3696,16 @@ func (o NetRouteDomain) SecurityNATRules() (string, error) { return text(o.node,
 func (o NetRouteDomain) Undefined() (string, error) { return text(o.node, "undefined") }
 
 // VLANs follows the links vlans. vlans.
-func (o NetRouteDomain) VLANs() Links[NetTunnelsTunnel] {
-	return linksOf[NetTunnelsTunnel](o.node, "vlans", "")
+func (o NetRouteDomain) VLANs() Links[Object] { return linksOf[Object](o.node, "vlans", "") }
+
+// RoutingProtocol returns routing-protocol. routing-protocol.
+func (o NetRouteDomain) RoutingProtocol() ([]string, error) {
+	return list(o.node, "routing-protocol", asWord[string])
+}
+
+// SecurityPacketFilterPolicy returns security-packet-filter-policy. security-packet-filter-policy.
+func (o NetRouteDomain) SecurityPacketFilterPolicy() (string, error) {
+	return text(o.node, "security-packet-filter-policy")
 }
 
 // NetRouteDomainFwActive is an object of the kind net/route-domain/fw-active.
@@ -2193,8 +3729,15 @@ func (o NetRouteDomainFwActive) Ref() Ref[NetRouteDomainFwActive] {
 // Action returns action. action. Default: none.
 func (o NetRouteDomainFwActive) Action() (string, error) { return text(o.node, "action") }
 
-// AppService returns app-service. app-service.
-func (o NetRouteDomainFwActive) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetRouteDomainFwActive.AppService] with its state.
+func (o NetRouteDomainFwActive) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainFwActive) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o NetRouteDomainFwActive) Description() (string, error) { return text(o.node, "description") }
@@ -2261,9 +3804,14 @@ func (o NetRouteDomainFwEnforcedPolicyRule) Ref() Ref[NetRouteDomainFwEnforcedPo
 // Action returns action. action. Default: none.
 func (o NetRouteDomainFwEnforcedPolicyRule) Action() (string, error) { return text(o.node, "action") }
 
-// AppService returns app-service. app-service.
-func (o NetRouteDomainFwEnforcedPolicyRule) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [NetRouteDomainFwEnforcedPolicyRule.AppService] with its state.
+func (o NetRouteDomainFwEnforcedPolicyRule) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainFwEnforcedPolicyRule) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // Description returns description. description.
@@ -2341,9 +3889,14 @@ func (o NetRouteDomainFwStagedPolicyRule) Ref() Ref[NetRouteDomainFwStagedPolicy
 // Action returns action. action. Default: none.
 func (o NetRouteDomainFwStagedPolicyRule) Action() (string, error) { return text(o.node, "action") }
 
-// AppService returns app-service. app-service.
-func (o NetRouteDomainFwStagedPolicyRule) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [NetRouteDomainFwStagedPolicyRule.AppService] with its state.
+func (o NetRouteDomainFwStagedPolicyRule) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainFwStagedPolicyRule) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // Description returns description. description.
@@ -2416,9 +3969,14 @@ func (o NetRouteDomainSecurityNATRule) Ref() Ref[NetRouteDomainSecurityNATRule] 
 	return Ref[NetRouteDomainSecurityNATRule]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o NetRouteDomainSecurityNATRule) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [NetRouteDomainSecurityNATRule.AppService] with its state.
+func (o NetRouteDomainSecurityNATRule) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainSecurityNATRule) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // Description returns description. description.
@@ -2467,8 +4025,15 @@ func (o NetRouterAdvertisement) Ref() Ref[NetRouterAdvertisement] {
 	return Ref[NetRouterAdvertisement]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o NetRouterAdvertisement) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetRouterAdvertisement.AppService] with its state.
+func (o NetRouterAdvertisement) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouterAdvertisement) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // CurrentHopLimit returns current-hop-limit. current-hop-limit.
 func (o NetRouterAdvertisement) CurrentHopLimit() (int64, error) {
@@ -2502,8 +4067,15 @@ func (o NetRouterAdvertisement) NoOtherConfig() (bool, error) { return flag(o.no
 // OtherConfig returns other-config. other-config. Default: false.
 func (o NetRouterAdvertisement) OtherConfig() (bool, error) { return flag(o.node, "other-config") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o NetRouterAdvertisement) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [NetRouterAdvertisement.TmPartition] with its state.
+func (o NetRouterAdvertisement) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o NetRouterAdvertisement) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // ReachableTime returns reachable-time. reachable-time. Default: 0.
 func (o NetRouterAdvertisement) ReachableTime() (int64, error) {
@@ -2516,15 +4088,18 @@ func (o NetRouterAdvertisement) RetransmitTimer() (int64, error) {
 }
 
 // RouterLifetime returns router-lifetime. router-lifetime. Default: 65535.
-func (o NetRouterAdvertisement) RouterLifetime() (string, error) {
-	return text(o.node, "router-lifetime")
+func (o NetRouterAdvertisement) RouterLifetime() (Number, error) {
+	return number(o.node, "router-lifetime")
 }
 
 // Unmanaged returns unmanaged. unmanaged. Default: false.
 func (o NetRouterAdvertisement) Unmanaged() (bool, error) { return flag(o.node, "unmanaged") }
 
-// VLAN returns vlan. vlan.
-func (o NetRouterAdvertisement) VLAN() (string, error) { return text(o.node, "vlan") }
+// VLANLink returns the link of [NetRouterAdvertisement.VLAN] with its state.
+func (o NetRouterAdvertisement) VLANLink() Link[NetVLAN] { return linkOf[NetVLAN](o.node, "vlan") }
+
+// VLAN follows the link vlan. vlan.
+func (o NetRouterAdvertisement) VLAN() (NetVLAN, error) { return o.VLANLink().Get() }
 
 // Prefixes returns prefixes. prefixes.
 func (o NetRouterAdvertisement) Prefixes() (string, error) { return text(o.node, "prefixes") }
@@ -2547,9 +4122,14 @@ func (o NetRouterAdvertisementPrefix) Ref() Ref[NetRouterAdvertisementPrefix] {
 	return Ref[NetRouterAdvertisementPrefix]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o NetRouterAdvertisementPrefix) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [NetRouterAdvertisementPrefix.AppService] with its state.
+func (o NetRouterAdvertisementPrefix) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouterAdvertisementPrefix) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // Autonomous returns autonomous. autonomous. Default: true.
@@ -2577,7 +4157,9 @@ func (o NetRouterAdvertisementPrefix) PreferredLifetime() (int64, error) {
 }
 
 // Prefix returns prefix. prefix.
-func (o NetRouterAdvertisementPrefix) Prefix() (string, error) { return text(o.node, "prefix") }
+func (o NetRouterAdvertisementPrefix) Prefix() (model.Address, error) {
+	return address(o.node, "prefix")
+}
 
 // PrefixLength returns prefix-length. prefix-length.
 func (o NetRouterAdvertisementPrefix) PrefixLength() (int64, error) {
@@ -2593,7 +4175,7 @@ func (o NetRouterAdvertisementPrefix) ValidLifetime() (int64, error) {
 //
 // net/routing/access-list.
 //
-// Kind net/routing/access-list. Access: refer.
+// Kind net/routing/access-list. Access: read.
 type NetRoutingAccessList struct{ node }
 
 // KindNetRoutingAccessList is the kind of [NetRoutingAccessList], for a load.
@@ -2607,11 +4189,37 @@ func (o NetRoutingAccessList) Ref() Ref[NetRoutingAccessList] {
 	return Ref[NetRoutingAccessList]{o.NativeKey()}
 }
 
+// AppServiceLink returns the link of [NetRoutingAccessList.AppService] with its state.
+func (o NetRoutingAccessList) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRoutingAccessList) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRoutingAccessList) Description() (string, error) { return text(o.node, "description") }
+
+// Entries returns the parts entries. entries.
+func (o NetRoutingAccessList) Entries() (Parts[NetRoutingAccessListEntry], error) {
+	return partsOf[NetRoutingAccessListEntry](o.node, "entries")
+}
+
+// RouteDomainLink returns the link of [NetRoutingAccessList.RouteDomain] with its state.
+func (o NetRoutingAccessList) RouteDomainLink() Link[NetRouteDomain] {
+	return linkOf[NetRouteDomain](o.node, "route-domain")
+}
+
+// RouteDomain follows the link route-domain. route-domain.
+func (o NetRoutingAccessList) RouteDomain() (NetRouteDomain, error) { return o.RouteDomainLink().Get() }
+
 // NetRoutingAccessListEntry is an object of the kind net/routing/access-list/entries.
 //
 // net/routing/access-list/entries.
 //
-// Kind net/routing/access-list/entries. Access: refer.
+// Kind net/routing/access-list/entries. Access: read.
 type NetRoutingAccessListEntry struct{ node }
 
 // KindNetRoutingAccessListEntry is the kind of [NetRoutingAccessListEntry], for a load.
@@ -2625,11 +4233,25 @@ func (o NetRoutingAccessListEntry) Ref() Ref[NetRoutingAccessListEntry] {
 	return Ref[NetRoutingAccessListEntry]{o.NativeKey()}
 }
 
+// Action returns action. action.
+func (o NetRoutingAccessListEntry) Action() (string, error) { return text(o.node, "action") }
+
+// Destination returns destination. destination.
+func (o NetRoutingAccessListEntry) Destination() (model.Address, error) {
+	return address(o.node, "destination")
+}
+
+// ExactMatch returns exact-match. exact-match.
+func (o NetRoutingAccessListEntry) ExactMatch() (bool, error) { return flag(o.node, "exact-match") }
+
+// Source returns source. source.
+func (o NetRoutingAccessListEntry) Source() (model.Address, error) { return address(o.node, "source") }
+
 // NetRoutingAsPath is an object of the kind net/routing/as-path.
 //
 // net/routing/as-path.
 //
-// Kind net/routing/as-path. Access: refer.
+// Kind net/routing/as-path. Access: read.
 type NetRoutingAsPath struct{ node }
 
 // KindNetRoutingAsPath is the kind of [NetRoutingAsPath], for a load.
@@ -2641,11 +4263,32 @@ func (NetRoutingAsPath) Kind() string { return KindNetRoutingAsPath }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetRoutingAsPath) Ref() Ref[NetRoutingAsPath] { return Ref[NetRoutingAsPath]{o.NativeKey()} }
 
+// AppServiceLink returns the link of [NetRoutingAsPath.AppService] with its state.
+func (o NetRoutingAsPath) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRoutingAsPath) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRoutingAsPath) Description() (string, error) { return text(o.node, "description") }
+
+// Entries returns the parts entries. entries.
+func (o NetRoutingAsPath) Entries() (Parts[NetRoutingAsPathEntry], error) {
+	return partsOf[NetRoutingAsPathEntry](o.node, "entries")
+}
+
+// RouteDomain returns route-domain. route-domain.
+func (o NetRoutingAsPath) RouteDomain() (string, error) { return text(o.node, "route-domain") }
+
 // NetRoutingAsPathEntry is an object of the kind net/routing/as-path/entries.
 //
 // net/routing/as-path/entries.
 //
-// Kind net/routing/as-path/entries. Access: refer.
+// Kind net/routing/as-path/entries. Access: read.
 type NetRoutingAsPathEntry struct{ node }
 
 // KindNetRoutingAsPathEntry is the kind of [NetRoutingAsPathEntry], for a load.
@@ -2659,11 +4302,17 @@ func (o NetRoutingAsPathEntry) Ref() Ref[NetRoutingAsPathEntry] {
 	return Ref[NetRoutingAsPathEntry]{o.NativeKey()}
 }
 
+// Action returns action. action.
+func (o NetRoutingAsPathEntry) Action() (string, error) { return text(o.node, "action") }
+
+// Regex returns regex. regex.
+func (o NetRoutingAsPathEntry) Regex() (string, error) { return text(o.node, "regex") }
+
 // NetRoutingBfd is an object of the kind net/routing/bfd.
 //
 // net/routing/bfd.
 //
-// Kind net/routing/bfd. Access: refer.
+// Kind net/routing/bfd. Access: read.
 type NetRoutingBfd struct{ node }
 
 // KindNetRoutingBfd is the kind of [NetRoutingBfd], for a load.
@@ -2675,11 +4324,49 @@ func (NetRoutingBfd) Kind() string { return KindNetRoutingBfd }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetRoutingBfd) Ref() Ref[NetRoutingBfd] { return Ref[NetRoutingBfd]{o.NativeKey()} }
 
+// AppServiceLink returns the link of [NetRoutingBfd.AppService] with its state.
+func (o NetRoutingBfd) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRoutingBfd) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// Gtsm returns gtsm. gtsm. Default: disabled.
+func (o NetRoutingBfd) Gtsm() (bool, error) { return flag(o.node, "gtsm") }
+
+// GtsmTTL returns gtsm-ttl. gtsm-ttl. Default: 255.
+func (o NetRoutingBfd) GtsmTTL() (int64, error) { return integer(o.node, "gtsm-ttl") }
+
+// MultihopPeer returns the parts multihop-peer. multihop-peer.
+func (o NetRoutingBfd) MultihopPeer() (Parts[NetRoutingBfdMultihopPeer], error) {
+	return partsOf[NetRoutingBfdMultihopPeer](o.node, "multihop-peer")
+}
+
+// Notification returns notification. notification. Default: disabled.
+func (o NetRoutingBfd) Notification() (bool, error) { return flag(o.node, "notification") }
+
+// RouteDomainLink returns the link of [NetRoutingBfd.RouteDomain] with its state.
+func (o NetRoutingBfd) RouteDomainLink() Link[NetRouteDomain] {
+	return linkOf[NetRouteDomain](o.node, "route-domain")
+}
+
+// RouteDomain follows the link route-domain. route-domain.
+func (o NetRoutingBfd) RouteDomain() (NetRouteDomain, error) { return o.RouteDomainLink().Get() }
+
+// SlowTimer returns slow-timer. slow-timer. Default: 1000.
+func (o NetRoutingBfd) SlowTimer() (int64, error) { return integer(o.node, "slow-timer") }
+
+// VLAN returns the parts vlan. vlan.
+func (o NetRoutingBfd) VLAN() (Parts[NetRoutingBfdVLAN], error) {
+	return partsOf[NetRoutingBfdVLAN](o.node, "vlan")
+}
+
 // NetRoutingBfdMultihopPeer is an object of the kind net/routing/bfd/multihop-peer.
 //
 // net/routing/bfd/multihop-peer.
 //
-// Kind net/routing/bfd/multihop-peer. Access: refer.
+// Kind net/routing/bfd/multihop-peer. Access: read.
 type NetRoutingBfdMultihopPeer struct{ node }
 
 // KindNetRoutingBfdMultihopPeer is the kind of [NetRoutingBfdMultihopPeer], for a load.
@@ -2693,11 +4380,20 @@ func (o NetRoutingBfdMultihopPeer) Ref() Ref[NetRoutingBfdMultihopPeer] {
 	return Ref[NetRoutingBfdMultihopPeer]{o.NativeKey()}
 }
 
+// Interval returns interval. interval.
+func (o NetRoutingBfdMultihopPeer) Interval() (string, error) { return text(o.node, "interval") }
+
+// Minrx returns minrx. minrx.
+func (o NetRoutingBfdMultihopPeer) Minrx() (string, error) { return text(o.node, "minrx") }
+
+// Multiplier returns multiplier. multiplier.
+func (o NetRoutingBfdMultihopPeer) Multiplier() (string, error) { return text(o.node, "multiplier") }
+
 // NetRoutingBfdVLAN is an object of the kind net/routing/bfd/vlan.
 //
 // net/routing/bfd/vlan.
 //
-// Kind net/routing/bfd/vlan. Access: refer.
+// Kind net/routing/bfd/vlan. Access: read.
 type NetRoutingBfdVLAN struct{ node }
 
 // KindNetRoutingBfdVLAN is the kind of [NetRoutingBfdVLAN], for a load.
@@ -2709,11 +4405,23 @@ func (NetRoutingBfdVLAN) Kind() string { return KindNetRoutingBfdVLAN }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetRoutingBfdVLAN) Ref() Ref[NetRoutingBfdVLAN] { return Ref[NetRoutingBfdVLAN]{o.NativeKey()} }
 
+// Enabled returns enabled. enabled.
+func (o NetRoutingBfdVLAN) Enabled() (bool, error) { return flag(o.node, "enabled") }
+
+// Interval returns interval. interval.
+func (o NetRoutingBfdVLAN) Interval() (string, error) { return text(o.node, "interval") }
+
+// Minrx returns minrx. minrx.
+func (o NetRoutingBfdVLAN) Minrx() (string, error) { return text(o.node, "minrx") }
+
+// Multiplier returns multiplier. multiplier.
+func (o NetRoutingBfdVLAN) Multiplier() (string, error) { return text(o.node, "multiplier") }
+
 // NetRoutingBGP is an object of the kind net/routing/bgp.
 //
 // net/routing/bgp.
 //
-// Kind net/routing/bgp. Access: refer.
+// Kind net/routing/bgp. Access: read.
 type NetRoutingBGP struct{ node }
 
 // KindNetRoutingBGP is the kind of [NetRoutingBGP], for a load.
@@ -2725,11 +4433,117 @@ func (NetRoutingBGP) Kind() string { return KindNetRoutingBGP }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetRoutingBGP) Ref() Ref[NetRoutingBGP] { return Ref[NetRoutingBGP]{o.NativeKey()} }
 
+// AllowInfiniteHoldTime returns allow-infinite-hold-time. allow-infinite-hold-time. Default: enabled.
+func (o NetRoutingBGP) AllowInfiniteHoldTime() (bool, error) {
+	return flag(o.node, "allow-infinite-hold-time")
+}
+
+// AlwaysCompareMed returns always-compare-med. always-compare-med. Default: disabled.
+func (o NetRoutingBGP) AlwaysCompareMed() (bool, error) { return flag(o.node, "always-compare-med") }
+
+// AppServiceLink returns the link of [NetRoutingBGP.AppService] with its state.
+func (o NetRoutingBGP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRoutingBGP) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// ClientToClientReflection returns client-to-client-reflection. client-to-client-reflection. Default: enabled.
+func (o NetRoutingBGP) ClientToClientReflection() (bool, error) {
+	return flag(o.node, "client-to-client-reflection")
+}
+
+// ClusterID returns cluster-id. cluster-id.
+func (o NetRoutingBGP) ClusterID() (int64, error) { return integer(o.node, "cluster-id") }
+
+// DefaultLocalPreference returns default-local-preference. default-local-preference. Default: 100.
+func (o NetRoutingBGP) DefaultLocalPreference() (int64, error) {
+	return integer(o.node, "default-local-preference")
+}
+
+// Description returns description. description.
+func (o NetRoutingBGP) Description() (string, error) { return text(o.node, "description") }
+
+// DeterministicMed returns deterministic-med. deterministic-med. Default: disabled.
+func (o NetRoutingBGP) DeterministicMed() (bool, error) { return flag(o.node, "deterministic-med") }
+
+// Distance returns the parts distance. distance.
+func (o NetRoutingBGP) Distance() (Parts[NetRoutingBGPDistance], error) {
+	return partsOf[NetRoutingBGPDistance](o.node, "distance")
+}
+
+// Enabled returns enabled. enabled. Default: true.
+func (o NetRoutingBGP) Enabled() (bool, error) { return flag(o.node, "enabled") }
+
+// EnforceFirstAs returns enforce-first-as. enforce-first-as. Default: disabled.
+func (o NetRoutingBGP) EnforceFirstAs() (bool, error) { return flag(o.node, "enforce-first-as") }
+
+// FastExternalFailover returns fast-external-failover. fast-external-failover. Default: enabled.
+func (o NetRoutingBGP) FastExternalFailover() (bool, error) {
+	return flag(o.node, "fast-external-failover")
+}
+
+// HoldTime returns hold-time. hold-time. Default: 90.
+func (o NetRoutingBGP) HoldTime() (int64, error) { return integer(o.node, "hold-time") }
+
+// KeepAlive returns keep-alive. keep-alive. Default: 30.
+func (o NetRoutingBGP) KeepAlive() (int64, error) { return integer(o.node, "keep-alive") }
+
+// LocalAs returns local-as. local-as. Default: 0.
+func (o NetRoutingBGP) LocalAs() (int64, error) { return integer(o.node, "local-as") }
+
+// LogNeighborChanges returns log-neighbor-changes. log-neighbor-changes. Default: disabled.
+func (o NetRoutingBGP) LogNeighborChanges() (bool, error) {
+	return flag(o.node, "log-neighbor-changes")
+}
+
+// Neighbor returns the parts neighbor. neighbor.
+func (o NetRoutingBGP) Neighbor() (Parts[NetRoutingBGPNeighbor], error) {
+	return partsOf[NetRoutingBGPNeighbor](o.node, "neighbor")
+}
+
+// Network returns the parts network. network.
+func (o NetRoutingBGP) Network() (Parts[NetRoutingBGPNetwork], error) {
+	return partsOf[NetRoutingBGPNetwork](o.node, "network")
+}
+
+// PeerGroup returns the parts peer-group. peer-group.
+func (o NetRoutingBGP) PeerGroup() (Parts[NetRoutingBGPPeerGroup], error) {
+	return partsOf[NetRoutingBGPPeerGroup](o.node, "peer-group")
+}
+
+// Profile returns profile. profile.
+func (o NetRoutingBGP) Profile() (string, error) { return text(o.node, "profile") }
+
+// RouteDomainLink returns the link of [NetRoutingBGP.RouteDomain] with its state.
+func (o NetRoutingBGP) RouteDomainLink() Link[NetRouteDomain] {
+	return linkOf[NetRouteDomain](o.node, "route-domain")
+}
+
+// RouteDomain follows the link route-domain. route-domain.
+func (o NetRoutingBGP) RouteDomain() (NetRouteDomain, error) { return o.RouteDomainLink().Get() }
+
+// RouterID returns router-id. router-id.
+func (o NetRoutingBGP) RouterID() (model.Address, error) { return address(o.node, "router-id") }
+
+// ScanTime returns scan-time. scan-time. Default: 60.
+func (o NetRoutingBGP) ScanTime() (int64, error) { return integer(o.node, "scan-time") }
+
+// Synchronization returns synchronization. synchronization. Default: disabled.
+func (o NetRoutingBGP) Synchronization() (bool, error) { return flag(o.node, "synchronization") }
+
+// UpdateDelay returns update-delay. update-delay. Default: 120.
+func (o NetRoutingBGP) UpdateDelay() (int64, error) { return integer(o.node, "update-delay") }
+
+// ViewValue returns view. view. Default: disabled.
+func (o NetRoutingBGP) ViewValue() (bool, error) { return flag(o.node, "view") }
+
 // NetRoutingBGPDistance is an object of the kind net/routing/bgp/distance.
 //
 // net/routing/bgp/distance.
 //
-// Kind net/routing/bgp/distance. Access: refer.
+// Kind net/routing/bgp/distance. Access: read.
 type NetRoutingBGPDistance struct{ node }
 
 // KindNetRoutingBGPDistance is the kind of [NetRoutingBGPDistance], for a load.
@@ -2743,11 +4557,24 @@ func (o NetRoutingBGPDistance) Ref() Ref[NetRoutingBGPDistance] {
 	return Ref[NetRoutingBGPDistance]{o.NativeKey()}
 }
 
+// AccessListLink returns the link of [NetRoutingBGPDistance.AccessList] with its state.
+func (o NetRoutingBGPDistance) AccessListLink() Link[NetRoutingAccessList] {
+	return linkOf[NetRoutingAccessList](o.node, "access-list")
+}
+
+// AccessList follows the link access-list. access-list.
+func (o NetRoutingBGPDistance) AccessList() (NetRoutingAccessList, error) {
+	return o.AccessListLink().Get()
+}
+
+// Distance returns distance. distance.
+func (o NetRoutingBGPDistance) Distance() (int64, error) { return integer(o.node, "distance") }
+
 // NetRoutingBGPNeighbor is an object of the kind net/routing/bgp/neighbor.
 //
 // net/routing/bgp/neighbor.
 //
-// Kind net/routing/bgp/neighbor. Access: refer.
+// Kind net/routing/bgp/neighbor. Access: read.
 type NetRoutingBGPNeighbor struct{ node }
 
 // KindNetRoutingBGPNeighbor is the kind of [NetRoutingBGPNeighbor], for a load.
@@ -2761,11 +4588,87 @@ func (o NetRoutingBGPNeighbor) Ref() Ref[NetRoutingBGPNeighbor] {
 	return Ref[NetRoutingBGPNeighbor]{o.NativeKey()}
 }
 
+// AdvertisementInterval returns advertisement-interval. advertisement-interval.
+func (o NetRoutingBGPNeighbor) AdvertisementInterval() (int64, error) {
+	return integer(o.node, "advertisement-interval")
+}
+
+// AllowInfiniteHoldTime returns allow-infinite-hold-time. allow-infinite-hold-time.
+func (o NetRoutingBGPNeighbor) AllowInfiniteHoldTime() (bool, error) {
+	return flag(o.node, "allow-infinite-hold-time")
+}
+
+// AsOriginationInterval returns as-origination-interval. as-origination-interval.
+func (o NetRoutingBGPNeighbor) AsOriginationInterval() (int64, error) {
+	return integer(o.node, "as-origination-interval")
+}
+
+// CollideEstablished returns collide-established. collide-established.
+func (o NetRoutingBGPNeighbor) CollideEstablished() (bool, error) {
+	return flag(o.node, "collide-established")
+}
+
+// ConnectTimer returns connect-timer. connect-timer.
+func (o NetRoutingBGPNeighbor) ConnectTimer() (int64, error) { return integer(o.node, "connect-timer") }
+
+// Description returns description. description.
+func (o NetRoutingBGPNeighbor) Description() (string, error) { return text(o.node, "description") }
+
+// EbgpMultihop returns ebgp-multihop. ebgp-multihop.
+func (o NetRoutingBGPNeighbor) EbgpMultihop() (int64, error) { return integer(o.node, "ebgp-multihop") }
+
+// Enabled returns enabled. enabled.
+func (o NetRoutingBGPNeighbor) Enabled() (bool, error) { return flag(o.node, "enabled") }
+
+// EnforceMultihop returns enforce-multihop. enforce-multihop.
+func (o NetRoutingBGPNeighbor) EnforceMultihop() (bool, error) {
+	return flag(o.node, "enforce-multihop")
+}
+
+// FallOver returns fall-over. fall-over.
+func (o NetRoutingBGPNeighbor) FallOver() (string, error) { return text(o.node, "fall-over") }
+
+// HoldTime returns hold-time. hold-time.
+func (o NetRoutingBGPNeighbor) HoldTime() (int64, error) { return integer(o.node, "hold-time") }
+
+// KeepAlive returns keep-alive. keep-alive.
+func (o NetRoutingBGPNeighbor) KeepAlive() (int64, error) { return integer(o.node, "keep-alive") }
+
+// LocalAs returns local-as. local-as.
+func (o NetRoutingBGPNeighbor) LocalAs() (int64, error) { return integer(o.node, "local-as") }
+
+// Passive returns passive. passive.
+func (o NetRoutingBGPNeighbor) Passive() (bool, error) { return flag(o.node, "passive") }
+
+// PeerGroup returns peer-group. peer-group.
+func (o NetRoutingBGPNeighbor) PeerGroup() (string, error) { return text(o.node, "peer-group") }
+
+// Port returns port. port.
+func (o NetRoutingBGPNeighbor) Port() (int64, error) { return integer(o.node, "port") }
+
+// RemoteAs returns remote-as. remote-as.
+func (o NetRoutingBGPNeighbor) RemoteAs() (int64, error) { return integer(o.node, "remote-as") }
+
+// RestartTime returns restart-time. restart-time.
+func (o NetRoutingBGPNeighbor) RestartTime() (int64, error) { return integer(o.node, "restart-time") }
+
+// UpdateSource returns update-source. update-source.
+func (o NetRoutingBGPNeighbor) UpdateSource() (string, error) { return text(o.node, "update-source") }
+
+// Version returns version. version.
+func (o NetRoutingBGPNeighbor) Version() (int64, error) { return integer(o.node, "version") }
+
+// VLANLink returns the link of [NetRoutingBGPNeighbor.VLAN] with its state.
+func (o NetRoutingBGPNeighbor) VLANLink() Link[NetVLAN] { return linkOf[NetVLAN](o.node, "vlan") }
+
+// VLAN follows the link vlan. vlan.
+func (o NetRoutingBGPNeighbor) VLAN() (NetVLAN, error) { return o.VLANLink().Get() }
+
 // NetRoutingBGPNetwork is an object of the kind net/routing/bgp/network.
 //
 // net/routing/bgp/network.
 //
-// Kind net/routing/bgp/network. Access: refer.
+// Kind net/routing/bgp/network. Access: read.
 type NetRoutingBGPNetwork struct{ node }
 
 // KindNetRoutingBGPNetwork is the kind of [NetRoutingBGPNetwork], for a load.
@@ -2779,11 +4682,22 @@ func (o NetRoutingBGPNetwork) Ref() Ref[NetRoutingBGPNetwork] {
 	return Ref[NetRoutingBGPNetwork]{o.NativeKey()}
 }
 
+// Backdoor returns backdoor. backdoor.
+func (o NetRoutingBGPNetwork) Backdoor() (bool, error) { return flag(o.node, "backdoor") }
+
+// RouteMapLink returns the link of [NetRoutingBGPNetwork.RouteMap] with its state.
+func (o NetRoutingBGPNetwork) RouteMapLink() Link[NetRoutingRouteMap] {
+	return linkOf[NetRoutingRouteMap](o.node, "route-map")
+}
+
+// RouteMap follows the link route-map. route-map.
+func (o NetRoutingBGPNetwork) RouteMap() (NetRoutingRouteMap, error) { return o.RouteMapLink().Get() }
+
 // NetRoutingBGPPeerGroup is an object of the kind net/routing/bgp/peer-group.
 //
 // net/routing/bgp/peer-group.
 //
-// Kind net/routing/bgp/peer-group. Access: refer.
+// Kind net/routing/bgp/peer-group. Access: read.
 type NetRoutingBGPPeerGroup struct{ node }
 
 // KindNetRoutingBGPPeerGroup is the kind of [NetRoutingBGPPeerGroup], for a load.
@@ -2797,11 +4711,82 @@ func (o NetRoutingBGPPeerGroup) Ref() Ref[NetRoutingBGPPeerGroup] {
 	return Ref[NetRoutingBGPPeerGroup]{o.NativeKey()}
 }
 
+// AdvertisementInterval returns advertisement-interval. advertisement-interval.
+func (o NetRoutingBGPPeerGroup) AdvertisementInterval() (int64, error) {
+	return integer(o.node, "advertisement-interval")
+}
+
+// AllowInfiniteHoldTime returns allow-infinite-hold-time. allow-infinite-hold-time.
+func (o NetRoutingBGPPeerGroup) AllowInfiniteHoldTime() (bool, error) {
+	return flag(o.node, "allow-infinite-hold-time")
+}
+
+// AsOriginationInterval returns as-origination-interval. as-origination-interval.
+func (o NetRoutingBGPPeerGroup) AsOriginationInterval() (int64, error) {
+	return integer(o.node, "as-origination-interval")
+}
+
+// CollideEstablished returns collide-established. collide-established.
+func (o NetRoutingBGPPeerGroup) CollideEstablished() (bool, error) {
+	return flag(o.node, "collide-established")
+}
+
+// ConnectTimer returns connect-timer. connect-timer.
+func (o NetRoutingBGPPeerGroup) ConnectTimer() (int64, error) {
+	return integer(o.node, "connect-timer")
+}
+
+// Description returns description. description.
+func (o NetRoutingBGPPeerGroup) Description() (string, error) { return text(o.node, "description") }
+
+// EbgpMultihop returns ebgp-multihop. ebgp-multihop.
+func (o NetRoutingBGPPeerGroup) EbgpMultihop() (int64, error) {
+	return integer(o.node, "ebgp-multihop")
+}
+
+// Enabled returns enabled. enabled.
+func (o NetRoutingBGPPeerGroup) Enabled() (bool, error) { return flag(o.node, "enabled") }
+
+// EnforceMultihop returns enforce-multihop. enforce-multihop.
+func (o NetRoutingBGPPeerGroup) EnforceMultihop() (bool, error) {
+	return flag(o.node, "enforce-multihop")
+}
+
+// FallOver returns fall-over. fall-over.
+func (o NetRoutingBGPPeerGroup) FallOver() (string, error) { return text(o.node, "fall-over") }
+
+// HoldTime returns hold-time. hold-time.
+func (o NetRoutingBGPPeerGroup) HoldTime() (int64, error) { return integer(o.node, "hold-time") }
+
+// KeepAlive returns keep-alive. keep-alive.
+func (o NetRoutingBGPPeerGroup) KeepAlive() (int64, error) { return integer(o.node, "keep-alive") }
+
+// LocalAs returns local-as. local-as.
+func (o NetRoutingBGPPeerGroup) LocalAs() (int64, error) { return integer(o.node, "local-as") }
+
+// Passive returns passive. passive.
+func (o NetRoutingBGPPeerGroup) Passive() (bool, error) { return flag(o.node, "passive") }
+
+// Port returns port. port.
+func (o NetRoutingBGPPeerGroup) Port() (int64, error) { return integer(o.node, "port") }
+
+// RemoteAs returns remote-as. remote-as.
+func (o NetRoutingBGPPeerGroup) RemoteAs() (int64, error) { return integer(o.node, "remote-as") }
+
+// RestartTime returns restart-time. restart-time.
+func (o NetRoutingBGPPeerGroup) RestartTime() (int64, error) { return integer(o.node, "restart-time") }
+
+// UpdateSource returns update-source. update-source.
+func (o NetRoutingBGPPeerGroup) UpdateSource() (string, error) { return text(o.node, "update-source") }
+
+// Version returns version. version.
+func (o NetRoutingBGPPeerGroup) Version() (int64, error) { return integer(o.node, "version") }
+
 // NetRoutingCommunityList is an object of the kind net/routing/community-list.
 //
 // net/routing/community-list.
 //
-// Kind net/routing/community-list. Access: refer.
+// Kind net/routing/community-list. Access: read.
 type NetRoutingCommunityList struct{ node }
 
 // KindNetRoutingCommunityList is the kind of [NetRoutingCommunityList], for a load.
@@ -2815,11 +4800,42 @@ func (o NetRoutingCommunityList) Ref() Ref[NetRoutingCommunityList] {
 	return Ref[NetRoutingCommunityList]{o.NativeKey()}
 }
 
+// AppServiceLink returns the link of [NetRoutingCommunityList.AppService] with its state.
+func (o NetRoutingCommunityList) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRoutingCommunityList) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRoutingCommunityList) Description() (string, error) { return text(o.node, "description") }
+
+// Entries returns the parts entries. entries.
+func (o NetRoutingCommunityList) Entries() (Parts[NetRoutingCommunityListEntry], error) {
+	return partsOf[NetRoutingCommunityListEntry](o.node, "entries")
+}
+
+// RouteDomainLink returns the link of [NetRoutingCommunityList.RouteDomain] with its state.
+func (o NetRoutingCommunityList) RouteDomainLink() Link[NetRouteDomain] {
+	return linkOf[NetRouteDomain](o.node, "route-domain")
+}
+
+// RouteDomain follows the link route-domain. route-domain.
+func (o NetRoutingCommunityList) RouteDomain() (NetRouteDomain, error) {
+	return o.RouteDomainLink().Get()
+}
+
+// Type returns type. type. Default: standard.
+func (o NetRoutingCommunityList) Type() (string, error) { return text(o.node, "type") }
+
 // NetRoutingCommunityListEntry is an object of the kind net/routing/community-list/entries.
 //
 // net/routing/community-list/entries.
 //
-// Kind net/routing/community-list/entries. Access: refer.
+// Kind net/routing/community-list/entries. Access: read.
 type NetRoutingCommunityListEntry struct{ node }
 
 // KindNetRoutingCommunityListEntry is the kind of [NetRoutingCommunityListEntry], for a load.
@@ -2833,11 +4849,97 @@ func (o NetRoutingCommunityListEntry) Ref() Ref[NetRoutingCommunityListEntry] {
 	return Ref[NetRoutingCommunityListEntry]{o.NativeKey()}
 }
 
+// Action returns action. action.
+func (o NetRoutingCommunityListEntry) Action() (string, error) { return text(o.node, "action") }
+
+// Regex returns regex. regex.
+func (o NetRoutingCommunityListEntry) Regex() (string, error) { return text(o.node, "regex") }
+
+// NetRoutingDebugBfd is a word of the method Bfd of [NetRoutingDebug]. A device of a later version
+// can give another word.
+type NetRoutingDebugBfd string
+
+// The words that the catalogue has.
+const (
+	NetRoutingDebugBfdEvent    NetRoutingDebugBfd = "event"
+	NetRoutingDebugBfdIpcError NetRoutingDebugBfd = "ipc-error"
+	NetRoutingDebugBfdIpcEvent NetRoutingDebugBfd = "ipc-event"
+	NetRoutingDebugBfdNsm      NetRoutingDebugBfd = "nsm"
+	NetRoutingDebugBfdPacket   NetRoutingDebugBfd = "packet"
+	NetRoutingDebugBfdSession  NetRoutingDebugBfd = "session"
+	NetRoutingDebugBfdAll      NetRoutingDebugBfd = "all"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetRoutingDebugBfd) Known() bool {
+	switch word {
+	case NetRoutingDebugBfdEvent, NetRoutingDebugBfdIpcError, NetRoutingDebugBfdIpcEvent, NetRoutingDebugBfdNsm, NetRoutingDebugBfdPacket, NetRoutingDebugBfdSession, NetRoutingDebugBfdAll:
+		return true
+	}
+	return false
+}
+
+// NetRoutingDebugBGP is a word of the method BGP of [NetRoutingDebug]. A device of a later version
+// can give another word.
+type NetRoutingDebugBGP string
+
+// The words that the catalogue has.
+const (
+	NetRoutingDebugBGPBfd        NetRoutingDebugBGP = "bfd"
+	NetRoutingDebugBGPDampening  NetRoutingDebugBGP = "dampening"
+	NetRoutingDebugBGPEvents     NetRoutingDebugBGP = "events"
+	NetRoutingDebugBGPFilters    NetRoutingDebugBGP = "filters"
+	NetRoutingDebugBGPFsm        NetRoutingDebugBGP = "fsm"
+	NetRoutingDebugBGPKeepalives NetRoutingDebugBGP = "keepalives"
+	NetRoutingDebugBGPNht        NetRoutingDebugBGP = "nht"
+	NetRoutingDebugBGPNsm        NetRoutingDebugBGP = "nsm"
+	NetRoutingDebugBGPUpdatesIn  NetRoutingDebugBGP = "updates-in"
+	NetRoutingDebugBGPUpdatesOut NetRoutingDebugBGP = "updates-out"
+	NetRoutingDebugBGPUpdates    NetRoutingDebugBGP = "updates"
+	NetRoutingDebugBGPAll        NetRoutingDebugBGP = "all"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetRoutingDebugBGP) Known() bool {
+	switch word {
+	case NetRoutingDebugBGPBfd, NetRoutingDebugBGPDampening, NetRoutingDebugBGPEvents, NetRoutingDebugBGPFilters, NetRoutingDebugBGPFsm, NetRoutingDebugBGPKeepalives, NetRoutingDebugBGPNht, NetRoutingDebugBGPNsm, NetRoutingDebugBGPUpdatesIn, NetRoutingDebugBGPUpdatesOut, NetRoutingDebugBGPUpdates, NetRoutingDebugBGPAll:
+		return true
+	}
+	return false
+}
+
+// NetRoutingDebugNsm is a word of the method Nsm of [NetRoutingDebug]. A device of a later version
+// can give another word.
+type NetRoutingDebugNsm string
+
+// The words that the catalogue has.
+const (
+	NetRoutingDebugNsmEvents       NetRoutingDebugNsm = "events"
+	NetRoutingDebugNsmPacket       NetRoutingDebugNsm = "packet"
+	NetRoutingDebugNsmPacketSend   NetRoutingDebugNsm = "packet-send"
+	NetRoutingDebugNsmPacketRecv   NetRoutingDebugNsm = "packet-recv"
+	NetRoutingDebugNsmPacketDetail NetRoutingDebugNsm = "packet-detail"
+	NetRoutingDebugNsmKernel       NetRoutingDebugNsm = "kernel"
+	NetRoutingDebugNsmHa           NetRoutingDebugNsm = "ha"
+	NetRoutingDebugNsmHaAll        NetRoutingDebugNsm = "ha-all"
+	NetRoutingDebugNsmBfd          NetRoutingDebugNsm = "bfd"
+	NetRoutingDebugNsmAll          NetRoutingDebugNsm = "all"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetRoutingDebugNsm) Known() bool {
+	switch word {
+	case NetRoutingDebugNsmEvents, NetRoutingDebugNsmPacket, NetRoutingDebugNsmPacketSend, NetRoutingDebugNsmPacketRecv, NetRoutingDebugNsmPacketDetail, NetRoutingDebugNsmKernel, NetRoutingDebugNsmHa, NetRoutingDebugNsmHaAll, NetRoutingDebugNsmBfd, NetRoutingDebugNsmAll:
+		return true
+	}
+	return false
+}
+
 // NetRoutingDebug is an object of the kind net/routing/debug.
 //
 // net/routing/debug.
 //
-// Kind net/routing/debug. Access: refer.
+// Kind net/routing/debug. Access: read.
 type NetRoutingDebug struct{ node }
 
 // KindNetRoutingDebug is the kind of [NetRoutingDebug], for a load.
@@ -2849,11 +4951,42 @@ func (NetRoutingDebug) Kind() string { return KindNetRoutingDebug }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetRoutingDebug) Ref() Ref[NetRoutingDebug] { return Ref[NetRoutingDebug]{o.NativeKey()} }
 
+// AppServiceLink returns the link of [NetRoutingDebug.AppService] with its state.
+func (o NetRoutingDebug) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRoutingDebug) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// Bfd returns bfd. bfd.
+func (o NetRoutingDebug) Bfd() ([]NetRoutingDebugBfd, error) {
+	return list(o.node, "bfd", asWord[NetRoutingDebugBfd])
+}
+
+// BGP returns bgp. bgp.
+func (o NetRoutingDebug) BGP() ([]NetRoutingDebugBGP, error) {
+	return list(o.node, "bgp", asWord[NetRoutingDebugBGP])
+}
+
+// Nsm returns nsm. nsm.
+func (o NetRoutingDebug) Nsm() ([]NetRoutingDebugNsm, error) {
+	return list(o.node, "nsm", asWord[NetRoutingDebugNsm])
+}
+
+// RouteDomainLink returns the link of [NetRoutingDebug.RouteDomain] with its state.
+func (o NetRoutingDebug) RouteDomainLink() Link[NetRouteDomain] {
+	return linkOf[NetRouteDomain](o.node, "route-domain")
+}
+
+// RouteDomain follows the link route-domain. route-domain.
+func (o NetRoutingDebug) RouteDomain() (NetRouteDomain, error) { return o.RouteDomainLink().Get() }
+
 // NetRoutingExtcommunityList is an object of the kind net/routing/extcommunity-list.
 //
 // net/routing/extcommunity-list.
 //
-// Kind net/routing/extcommunity-list. Access: refer.
+// Kind net/routing/extcommunity-list. Access: read.
 type NetRoutingExtcommunityList struct{ node }
 
 // KindNetRoutingExtcommunityList is the kind of [NetRoutingExtcommunityList], for a load.
@@ -2867,11 +5000,42 @@ func (o NetRoutingExtcommunityList) Ref() Ref[NetRoutingExtcommunityList] {
 	return Ref[NetRoutingExtcommunityList]{o.NativeKey()}
 }
 
+// AppServiceLink returns the link of [NetRoutingExtcommunityList.AppService] with its state.
+func (o NetRoutingExtcommunityList) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRoutingExtcommunityList) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRoutingExtcommunityList) Description() (string, error) { return text(o.node, "description") }
+
+// Entries returns the parts entries. entries.
+func (o NetRoutingExtcommunityList) Entries() (Parts[NetRoutingExtcommunityListEntry], error) {
+	return partsOf[NetRoutingExtcommunityListEntry](o.node, "entries")
+}
+
+// RouteDomainLink returns the link of [NetRoutingExtcommunityList.RouteDomain] with its state.
+func (o NetRoutingExtcommunityList) RouteDomainLink() Link[NetRouteDomain] {
+	return linkOf[NetRouteDomain](o.node, "route-domain")
+}
+
+// RouteDomain follows the link route-domain. route-domain.
+func (o NetRoutingExtcommunityList) RouteDomain() (NetRouteDomain, error) {
+	return o.RouteDomainLink().Get()
+}
+
+// Type returns type. type. Default: standard.
+func (o NetRoutingExtcommunityList) Type() (string, error) { return text(o.node, "type") }
+
 // NetRoutingExtcommunityListEntry is an object of the kind net/routing/extcommunity-list/entries.
 //
 // net/routing/extcommunity-list/entries.
 //
-// Kind net/routing/extcommunity-list/entries. Access: refer.
+// Kind net/routing/extcommunity-list/entries. Access: read.
 type NetRoutingExtcommunityListEntry struct{ node }
 
 // KindNetRoutingExtcommunityListEntry is the kind of [NetRoutingExtcommunityListEntry], for a load.
@@ -2885,11 +5049,23 @@ func (o NetRoutingExtcommunityListEntry) Ref() Ref[NetRoutingExtcommunityListEnt
 	return Ref[NetRoutingExtcommunityListEntry]{o.NativeKey()}
 }
 
+// Action returns action. action.
+func (o NetRoutingExtcommunityListEntry) Action() (string, error) { return text(o.node, "action") }
+
+// Regex returns regex. regex.
+func (o NetRoutingExtcommunityListEntry) Regex() (string, error) { return text(o.node, "regex") }
+
+// Rt returns rt. rt.
+func (o NetRoutingExtcommunityListEntry) Rt() (string, error) { return text(o.node, "rt") }
+
+// Soo returns soo. soo.
+func (o NetRoutingExtcommunityListEntry) Soo() (string, error) { return text(o.node, "soo") }
+
 // NetRoutingPrefixList is an object of the kind net/routing/prefix-list.
 //
 // net/routing/prefix-list.
 //
-// Kind net/routing/prefix-list. Access: refer.
+// Kind net/routing/prefix-list. Access: read.
 type NetRoutingPrefixList struct{ node }
 
 // KindNetRoutingPrefixList is the kind of [NetRoutingPrefixList], for a load.
@@ -2903,11 +5079,37 @@ func (o NetRoutingPrefixList) Ref() Ref[NetRoutingPrefixList] {
 	return Ref[NetRoutingPrefixList]{o.NativeKey()}
 }
 
+// AppServiceLink returns the link of [NetRoutingPrefixList.AppService] with its state.
+func (o NetRoutingPrefixList) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRoutingPrefixList) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRoutingPrefixList) Description() (string, error) { return text(o.node, "description") }
+
+// Entries returns the parts entries. entries.
+func (o NetRoutingPrefixList) Entries() (Parts[NetRoutingPrefixListEntry], error) {
+	return partsOf[NetRoutingPrefixListEntry](o.node, "entries")
+}
+
+// RouteDomainLink returns the link of [NetRoutingPrefixList.RouteDomain] with its state.
+func (o NetRoutingPrefixList) RouteDomainLink() Link[NetRouteDomain] {
+	return linkOf[NetRouteDomain](o.node, "route-domain")
+}
+
+// RouteDomain follows the link route-domain. route-domain.
+func (o NetRoutingPrefixList) RouteDomain() (NetRouteDomain, error) { return o.RouteDomainLink().Get() }
+
 // NetRoutingPrefixListEntry is an object of the kind net/routing/prefix-list/entries.
 //
 // net/routing/prefix-list/entries.
 //
-// Kind net/routing/prefix-list/entries. Access: refer.
+// Kind net/routing/prefix-list/entries. Access: read.
 type NetRoutingPrefixListEntry struct{ node }
 
 // KindNetRoutingPrefixListEntry is the kind of [NetRoutingPrefixListEntry], for a load.
@@ -2919,6 +5121,17 @@ func (NetRoutingPrefixListEntry) Kind() string { return KindNetRoutingPrefixList
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetRoutingPrefixListEntry) Ref() Ref[NetRoutingPrefixListEntry] {
 	return Ref[NetRoutingPrefixListEntry]{o.NativeKey()}
+}
+
+// Action returns action. action.
+func (o NetRoutingPrefixListEntry) Action() (string, error) { return text(o.node, "action") }
+
+// Prefix returns prefix. prefix.
+func (o NetRoutingPrefixListEntry) Prefix() (model.Address, error) { return address(o.node, "prefix") }
+
+// PrefixLenRange returns prefix-len-range. prefix-len-range.
+func (o NetRoutingPrefixListEntry) PrefixLenRange() (string, error) {
+	return text(o.node, "prefix-len-range")
 }
 
 // NetRoutingProfileBGP is an object of the kind net/routing/profile/bgp.
@@ -2940,34 +5153,55 @@ func (o NetRoutingProfileBGP) Ref() Ref[NetRoutingProfileBGP] {
 }
 
 // AdjOut returns adj-out. adj-out.
-func (o NetRoutingProfileBGP) AdjOut() (string, error) { return text(o.node, "adj-out") }
+func (o NetRoutingProfileBGP) AdjOut() (bool, error) { return flag(o.node, "adj-out") }
 
 // AggregateNexthopCheck returns aggregate-nexthop-check. aggregate-nexthop-check.
-func (o NetRoutingProfileBGP) AggregateNexthopCheck() (string, error) {
-	return text(o.node, "aggregate-nexthop-check")
+func (o NetRoutingProfileBGP) AggregateNexthopCheck() (bool, error) {
+	return flag(o.node, "aggregate-nexthop-check")
+}
+
+// AppServiceLink returns the link of [NetRoutingProfileBGP.AppService] with its state.
+func (o NetRoutingProfileBGP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRoutingProfileBGP) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // AsLocalCount returns as-local-count. as-local-count.
 func (o NetRoutingProfileBGP) AsLocalCount() (int64, error) { return integer(o.node, "as-local-count") }
 
 // BGPMultipleInstance returns bgp-multiple-instance. bgp-multiple-instance.
-func (o NetRoutingProfileBGP) BGPMultipleInstance() (string, error) {
-	return text(o.node, "bgp-multiple-instance")
+func (o NetRoutingProfileBGP) BGPMultipleInstance() (bool, error) {
+	return flag(o.node, "bgp-multiple-instance")
 }
+
+// DefaultsFromLink returns the link of [NetRoutingProfileBGP.DefaultsFrom] with its state.
+func (o NetRoutingProfileBGP) DefaultsFromLink() Link[NetRoutingProfileBGP] {
+	return linkOf[NetRoutingProfileBGP](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o NetRoutingProfileBGP) DefaultsFrom() (NetRoutingProfileBGP, error) {
+	return o.DefaultsFromLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRoutingProfileBGP) Description() (string, error) { return text(o.node, "description") }
 
 // ExtendedAsnCap returns extended-asn-cap. extended-asn-cap.
-func (o NetRoutingProfileBGP) ExtendedAsnCap() (string, error) {
-	return text(o.node, "extended-asn-cap")
-}
+func (o NetRoutingProfileBGP) ExtendedAsnCap() (bool, error) { return flag(o.node, "extended-asn-cap") }
 
 // RouterID returns router-id. router-id.
-func (o NetRoutingProfileBGP) RouterID() (string, error) { return text(o.node, "router-id") }
+func (o NetRoutingProfileBGP) RouterID() (model.Address, error) { return address(o.node, "router-id") }
 
 // NetRoutingRouteMap is an object of the kind net/routing/route-map.
 //
 // net/routing/route-map.
 //
-// Kind net/routing/route-map. Access: refer.
+// Kind net/routing/route-map. Access: read.
 type NetRoutingRouteMap struct{ node }
 
 // KindNetRoutingRouteMap is the kind of [NetRoutingRouteMap], for a load.
@@ -2981,11 +5215,37 @@ func (o NetRoutingRouteMap) Ref() Ref[NetRoutingRouteMap] {
 	return Ref[NetRoutingRouteMap]{o.NativeKey()}
 }
 
+// AppServiceLink returns the link of [NetRoutingRouteMap.AppService] with its state.
+func (o NetRoutingRouteMap) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRoutingRouteMap) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRoutingRouteMap) Description() (string, error) { return text(o.node, "description") }
+
+// Entries returns the parts entries. entries.
+func (o NetRoutingRouteMap) Entries() (Parts[NetRoutingRouteMapEntry], error) {
+	return partsOf[NetRoutingRouteMapEntry](o.node, "entries")
+}
+
+// RouteDomainLink returns the link of [NetRoutingRouteMap.RouteDomain] with its state.
+func (o NetRoutingRouteMap) RouteDomainLink() Link[NetRouteDomain] {
+	return linkOf[NetRouteDomain](o.node, "route-domain")
+}
+
+// RouteDomain follows the link route-domain. route-domain.
+func (o NetRoutingRouteMap) RouteDomain() (NetRouteDomain, error) { return o.RouteDomainLink().Get() }
+
 // NetRoutingRouteMapEntry is an object of the kind net/routing/route-map/entries.
 //
 // net/routing/route-map/entries.
 //
-// Kind net/routing/route-map/entries. Access: refer.
+// Kind net/routing/route-map/entries. Access: read.
 type NetRoutingRouteMapEntry struct{ node }
 
 // KindNetRoutingRouteMapEntry is the kind of [NetRoutingRouteMapEntry], for a load.
@@ -2998,6 +5258,9 @@ func (NetRoutingRouteMapEntry) Kind() string { return KindNetRoutingRouteMapEntr
 func (o NetRoutingRouteMapEntry) Ref() Ref[NetRoutingRouteMapEntry] {
 	return Ref[NetRoutingRouteMapEntry]{o.NativeKey()}
 }
+
+// Action returns action. action.
+func (o NetRoutingRouteMapEntry) Action() (string, error) { return text(o.node, "action") }
 
 // NetRSTCause is an object of the kind net/rst-cause.
 //
@@ -3014,6 +5277,25 @@ func (NetRSTCause) Kind() string { return KindNetRSTCause }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetRSTCause) Ref() Ref[NetRSTCause] { return Ref[NetRSTCause]{o.NativeKey()} }
+
+// NetSelfAddressSource is a word of the method AddressSource of [NetSelf]. A device of a later version
+// can give another word.
+type NetSelfAddressSource string
+
+// The words that the catalogue has.
+const (
+	NetSelfAddressSourceFromManagement NetSelfAddressSource = "from-management"
+	NetSelfAddressSourceFromUser       NetSelfAddressSource = "from-user"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetSelfAddressSource) Known() bool {
+	switch word {
+	case NetSelfAddressSourceFromManagement, NetSelfAddressSourceFromUser:
+		return true
+	}
+	return false
+}
 
 // NetSelf is an object of the kind net/self.
 //
@@ -3032,13 +5314,20 @@ func (NetSelf) Kind() string { return KindNetSelf }
 func (o NetSelf) Ref() Ref[NetSelf] { return Ref[NetSelf]{o.NativeKey()} }
 
 // Address returns address. address.
-func (o NetSelf) Address() (string, error) { return text(o.node, "address") }
+func (o NetSelf) Address() (model.Network, error) { return network(o.node, "address") }
 
 // AddressSource returns address-source. address-source. Default: from-user.
-func (o NetSelf) AddressSource() (string, error) { return text(o.node, "address-source") }
+func (o NetSelf) AddressSource() (NetSelfAddressSource, error) {
+	return word[NetSelfAddressSource](o.node, "address-source")
+}
 
-// AppService returns app-service. app-service.
-func (o NetSelf) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetSelf.AppService] with its state.
+func (o NetSelf) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSelf) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Description returns description. description.
 func (o NetSelf) Description() (string, error) { return text(o.node, "description") }
@@ -3046,22 +5335,46 @@ func (o NetSelf) Description() (string, error) { return text(o.node, "descriptio
 // Floating returns floating. floating.
 func (o NetSelf) Floating() (string, error) { return text(o.node, "floating") }
 
-// FwEnforcedPolicy returns fw-enforced-policy. fw-enforced-policy.
-func (o NetSelf) FwEnforcedPolicy() (string, error) { return text(o.node, "fw-enforced-policy") }
+// FwEnforcedPolicyLink returns the link of [NetSelf.FwEnforcedPolicy] with its state.
+func (o NetSelf) FwEnforcedPolicyLink() Link[SecurityFirewallPolicy] {
+	return linkOf[SecurityFirewallPolicy](o.node, "fw-enforced-policy")
+}
 
-// FwStagedPolicy returns fw-staged-policy. fw-staged-policy.
-func (o NetSelf) FwStagedPolicy() (string, error) { return text(o.node, "fw-staged-policy") }
+// FwEnforcedPolicy follows the link fw-enforced-policy. fw-enforced-policy.
+func (o NetSelf) FwEnforcedPolicy() (SecurityFirewallPolicy, error) {
+	return o.FwEnforcedPolicyLink().Get()
+}
+
+// FwStagedPolicyLink returns the link of [NetSelf.FwStagedPolicy] with its state.
+func (o NetSelf) FwStagedPolicyLink() Link[SecurityFirewallPolicy] {
+	return linkOf[SecurityFirewallPolicy](o.node, "fw-staged-policy")
+}
+
+// FwStagedPolicy follows the link fw-staged-policy. fw-staged-policy.
+func (o NetSelf) FwStagedPolicy() (SecurityFirewallPolicy, error) {
+	return o.FwStagedPolicyLink().Get()
+}
 
 // InheritedTrafficGroup returns inherited-traffic-group. inherited-traffic-group.
 func (o NetSelf) InheritedTrafficGroup() (string, error) {
 	return text(o.node, "inherited-traffic-group")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o NetSelf) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [NetSelf.TmPartition] with its state.
+func (o NetSelf) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
 
-// ServicePolicy returns service-policy. service-policy.
-func (o NetSelf) ServicePolicy() (string, error) { return text(o.node, "service-policy") }
+// TmPartition follows the link tm-partition. tm-partition.
+func (o NetSelf) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// ServicePolicyLink returns the link of [NetSelf.ServicePolicy] with its state.
+func (o NetSelf) ServicePolicyLink() Link[NetServicePolicy] {
+	return linkOf[NetServicePolicy](o.node, "service-policy")
+}
+
+// ServicePolicy follows the link service-policy. service-policy.
+func (o NetSelf) ServicePolicy() (NetServicePolicy, error) { return o.ServicePolicyLink().Get() }
 
 // TrafficGroupLink returns the link of [NetSelf.TrafficGroup] with its state.
 func (o NetSelf) TrafficGroupLink() Link[CmTrafficGroup] {
@@ -3094,6 +5407,29 @@ func (o NetSelf) FwStagedPolicyRules() (string, error) { return text(o.node, "fw
 // Undefined returns undefined. undefined.
 func (o NetSelf) Undefined() (string, error) { return text(o.node, "undefined") }
 
+// AllowService returns allow-service. allow-service.
+func (o NetSelf) AllowService() ([]string, error) {
+	return list(o.node, "allow-service", asWord[string])
+}
+
+// NetSelfAllowDefaults is a word of the method Defaults of [NetSelfAllow]. A device of a later version
+// can give another word.
+type NetSelfAllowDefaults string
+
+// The words that the catalogue has.
+const (
+	NetSelfAllowDefaultsAll NetSelfAllowDefaults = "all"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetSelfAllowDefaults) Known() bool {
+	switch word {
+	case NetSelfAllowDefaultsAll:
+		return true
+	}
+	return false
+}
+
 // NetSelfAllow is an object of the kind net/self-allow.
 //
 // net/self-allow.
@@ -3111,7 +5447,9 @@ func (NetSelfAllow) Kind() string { return KindNetSelfAllow }
 func (o NetSelfAllow) Ref() Ref[NetSelfAllow] { return Ref[NetSelfAllow]{o.NativeKey()} }
 
 // Defaults returns defaults. defaults.
-func (o NetSelfAllow) Defaults() ([]string, error) { return list(o.node, "defaults", asWord[string]) }
+func (o NetSelfAllow) Defaults() ([]NetSelfAllowDefaults, error) {
+	return list(o.node, "defaults", asWord[NetSelfAllowDefaults])
+}
 
 // NetSelfFwActive is an object of the kind net/self/fw-active.
 //
@@ -3132,8 +5470,13 @@ func (o NetSelfFwActive) Ref() Ref[NetSelfFwActive] { return Ref[NetSelfFwActive
 // Action returns action. action. Default: none.
 func (o NetSelfFwActive) Action() (string, error) { return text(o.node, "action") }
 
-// AppService returns app-service. app-service.
-func (o NetSelfFwActive) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetSelfFwActive.AppService] with its state.
+func (o NetSelfFwActive) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSelfFwActive) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Description returns description. description.
 func (o NetSelfFwActive) Description() (string, error) { return text(o.node, "description") }
@@ -3194,8 +5537,15 @@ func (o NetSelfFwEnforcedPolicyRule) Ref() Ref[NetSelfFwEnforcedPolicyRule] {
 // Action returns action. action. Default: none.
 func (o NetSelfFwEnforcedPolicyRule) Action() (string, error) { return text(o.node, "action") }
 
-// AppService returns app-service. app-service.
-func (o NetSelfFwEnforcedPolicyRule) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetSelfFwEnforcedPolicyRule.AppService] with its state.
+func (o NetSelfFwEnforcedPolicyRule) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSelfFwEnforcedPolicyRule) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o NetSelfFwEnforcedPolicyRule) Description() (string, error) {
@@ -3264,8 +5614,15 @@ func (o NetSelfFwStagedPolicyRule) Ref() Ref[NetSelfFwStagedPolicyRule] {
 // Action returns action. action. Default: none.
 func (o NetSelfFwStagedPolicyRule) Action() (string, error) { return text(o.node, "action") }
 
-// AppService returns app-service. app-service.
-func (o NetSelfFwStagedPolicyRule) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetSelfFwStagedPolicyRule.AppService] with its state.
+func (o NetSelfFwStagedPolicyRule) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSelfFwStagedPolicyRule) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o NetSelfFwStagedPolicyRule) Description() (string, error) { return text(o.node, "description") }
@@ -3325,22 +5682,44 @@ func (NetServicePolicy) Kind() string { return KindNetServicePolicy }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetServicePolicy) Ref() Ref[NetServicePolicy] { return Ref[NetServicePolicy]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetServicePolicy) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetServicePolicy.AppService] with its state.
+func (o NetServicePolicy) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetServicePolicy) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o NetServicePolicy) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o NetServicePolicy) TmPartition() (string, error) { return text(o.node, "tm-partition") }
-
-// PortMisusePolicy returns port-misuse-policy. port-misuse-policy.
-func (o NetServicePolicy) PortMisusePolicy() (string, error) {
-	return text(o.node, "port-misuse-policy")
+// TmPartitionLink returns the link of [NetServicePolicy.TmPartition] with its state.
+func (o NetServicePolicy) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// TimerPolicy returns timer-policy. timer-policy.
-func (o NetServicePolicy) TimerPolicy() (string, error) { return text(o.node, "timer-policy") }
+// TmPartition follows the link tm-partition. tm-partition.
+func (o NetServicePolicy) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// PortMisusePolicyLink returns the link of [NetServicePolicy.PortMisusePolicy] with its state.
+func (o NetServicePolicy) PortMisusePolicyLink() Link[SecurityFirewallPortMisusePolicy] {
+	return linkOf[SecurityFirewallPortMisusePolicy](o.node, "port-misuse-policy")
+}
+
+// PortMisusePolicy follows the link port-misuse-policy. port-misuse-policy.
+func (o NetServicePolicy) PortMisusePolicy() (SecurityFirewallPortMisusePolicy, error) {
+	return o.PortMisusePolicyLink().Get()
+}
+
+// TimerPolicyLink returns the link of [NetServicePolicy.TimerPolicy] with its state.
+func (o NetServicePolicy) TimerPolicyLink() Link[NetTimerPolicy] {
+	return linkOf[NetTimerPolicy](o.node, "timer-policy")
+}
+
+// TimerPolicy follows the link timer-policy. timer-policy.
+func (o NetServicePolicy) TimerPolicy() (NetTimerPolicy, error) { return o.TimerPolicyLink().Get() }
 
 // NetSfcStats is an object of the kind net/sfc-stats.
 //
@@ -3362,7 +5741,7 @@ func (o NetSfcStats) Ref() Ref[NetSfcStats] { return Ref[NetSfcStats]{o.NativeKe
 //
 // net/sfc/chain.
 //
-// Kind net/sfc/chain. Access: refer.
+// Kind net/sfc/chain. Access: read.
 type NetSfcChain struct{ node }
 
 // KindNetSfcChain is the kind of [NetSfcChain], for a load.
@@ -3374,11 +5753,60 @@ func (NetSfcChain) Kind() string { return KindNetSfcChain }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetSfcChain) Ref() Ref[NetSfcChain] { return Ref[NetSfcChain]{o.NativeKey()} }
 
+// AppServiceLink returns the link of [NetSfcChain.AppService] with its state.
+func (o NetSfcChain) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSfcChain) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// ChainType returns chain-type. chain-type. Default: symmetric.
+func (o NetSfcChain) ChainType() (string, error) { return text(o.node, "chain-type") }
+
+// Description returns description. description.
+func (o NetSfcChain) Description() (string, error) { return text(o.node, "description") }
+
+// Enabled returns enabled. enabled. Default: true.
+func (o NetSfcChain) Enabled() (bool, error) { return flag(o.node, "enabled") }
+
+// Hops returns the parts hops. hops.
+func (o NetSfcChain) Hops() (Parts[NetSfcChainHop], error) {
+	return partsOf[NetSfcChainHop](o.node, "hops")
+}
+
+// PathID returns path-id. path-id. Default: 0.
+func (o NetSfcChain) PathID() (int64, error) { return integer(o.node, "path-id") }
+
+// StartServiceIndex returns start-service-index. start-service-index. Default: 255.
+func (o NetSfcChain) StartServiceIndex() (int64, error) {
+	return integer(o.node, "start-service-index")
+}
+
+// NetSfcChainHopHopkey is a word of the method Hopkey of [NetSfcChainHop]. A device of a later version
+// can give another word.
+type NetSfcChainHopHopkey string
+
+// The words that the catalogue has.
+const (
+	NetSfcChainHopHopkeyServiceIndex NetSfcChainHopHopkey = "service-index"
+	NetSfcChainHopHopkeyInterface    NetSfcChainHopHopkey = "interface"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetSfcChainHopHopkey) Known() bool {
+	switch word {
+	case NetSfcChainHopHopkeyServiceIndex, NetSfcChainHopHopkeyInterface:
+		return true
+	}
+	return false
+}
+
 // NetSfcChainHop is an object of the kind net/sfc/chain/hops.
 //
 // net/sfc/chain/hops.
 //
-// Kind net/sfc/chain/hops. Access: refer.
+// Kind net/sfc/chain/hops. Access: read.
 type NetSfcChainHop struct{ node }
 
 // KindNetSfcChainHop is the kind of [NetSfcChainHop], for a load.
@@ -3390,11 +5818,51 @@ func (NetSfcChainHop) Kind() string { return KindNetSfcChainHop }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetSfcChainHop) Ref() Ref[NetSfcChainHop] { return Ref[NetSfcChainHop]{o.NativeKey()} }
 
+// AppServiceLink returns the link of [NetSfcChainHop.AppService] with its state.
+func (o NetSfcChainHop) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSfcChainHop) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// Description returns description. description.
+func (o NetSfcChainHop) Description() (string, error) { return text(o.node, "description") }
+
+// Hopkey returns hopkey. hopkey.
+func (o NetSfcChainHop) Hopkey() (NetSfcChainHopHopkey, error) {
+	return word[NetSfcChainHopHopkey](o.node, "hopkey")
+}
+
+// NexthopEndpointIP returns nexthop-endpoint-ip. nexthop-endpoint-ip.
+func (o NetSfcChainHop) NexthopEndpointIP() (model.Address, error) {
+	return address(o.node, "nexthop-endpoint-ip")
+}
+
+// NexthopServiceLink returns the link of [NetSfcChainHop.NexthopService] with its state.
+func (o NetSfcChainHop) NexthopServiceLink() Link[NetSfcSf] {
+	return linkOf[NetSfcSf](o.node, "nexthop-service")
+}
+
+// NexthopService follows the link nexthop-service. nexthop-service.
+func (o NetSfcChainHop) NexthopService() (NetSfcSf, error) { return o.NexthopServiceLink().Get() }
+
+// ServiceIndex returns service-index. service-index.
+func (o NetSfcChainHop) ServiceIndex() (int64, error) { return integer(o.node, "service-index") }
+
+// SourceInterfaceLink returns the link of [NetSfcChainHop.SourceInterface] with its state.
+func (o NetSfcChainHop) SourceInterfaceLink() Link[NetVLAN] {
+	return linkOf[NetVLAN](o.node, "source-interface")
+}
+
+// SourceInterface follows the link source-interface. source-interface.
+func (o NetSfcChainHop) SourceInterface() (NetVLAN, error) { return o.SourceInterfaceLink().Get() }
+
 // NetSfcHop is an object of the kind net/sfc/hop.
 //
 // net/sfc/hop.
 //
-// Kind net/sfc/hop. Access: refer.
+// Kind net/sfc/hop. Access: read.
 type NetSfcHop struct{ node }
 
 // KindNetSfcHop is the kind of [NetSfcHop], for a load.
@@ -3406,11 +5874,37 @@ func (NetSfcHop) Kind() string { return KindNetSfcHop }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetSfcHop) Ref() Ref[NetSfcHop] { return Ref[NetSfcHop]{o.NativeKey()} }
 
+// AppServiceLink returns the link of [NetSfcHop.AppService] with its state.
+func (o NetSfcHop) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSfcHop) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// Description returns description. description.
+func (o NetSfcHop) Description() (string, error) { return text(o.node, "description") }
+
+// Hopkey returns hopkey. hopkey. Default: service-index.
+func (o NetSfcHop) Hopkey() (string, error) { return text(o.node, "hopkey") }
+
+// NexthopEndpointIP returns nexthop-endpoint-ip. nexthop-endpoint-ip. Default: any6.
+func (o NetSfcHop) NexthopEndpointIP() (string, error) { return text(o.node, "nexthop-endpoint-ip") }
+
+// NexthopService returns nexthop-service. nexthop-service.
+func (o NetSfcHop) NexthopService() (string, error) { return text(o.node, "nexthop-service") }
+
+// ServiceIndex returns service-index. service-index. Default: 0.
+func (o NetSfcHop) ServiceIndex() (int64, error) { return integer(o.node, "service-index") }
+
+// SourceInterface returns source-interface. source-interface.
+func (o NetSfcHop) SourceInterface() (string, error) { return text(o.node, "source-interface") }
+
 // NetSfcSf is an object of the kind net/sfc/sf.
 //
 // net/sfc/sf.
 //
-// Kind net/sfc/sf. Access: refer.
+// Kind net/sfc/sf. Access: read.
 type NetSfcSf struct{ node }
 
 // KindNetSfcSf is the kind of [NetSfcSf], for a load.
@@ -3421,6 +5915,43 @@ func (NetSfcSf) Kind() string { return KindNetSfcSf }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetSfcSf) Ref() Ref[NetSfcSf] { return Ref[NetSfcSf]{o.NativeKey()} }
+
+// AppServiceLink returns the link of [NetSfcSf.AppService] with its state.
+func (o NetSfcSf) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSfcSf) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// Description returns description. description.
+func (o NetSfcSf) Description() (string, error) { return text(o.node, "description") }
+
+// EgressInterface returns egress-interface. egress-interface.
+func (o NetSfcSf) EgressInterface() (string, error) { return text(o.node, "egress-interface") }
+
+// IngressInterface returns ingress-interface. ingress-interface.
+func (o NetSfcSf) IngressInterface() (string, error) { return text(o.node, "ingress-interface") }
+
+// IPAddress returns ip-address. ip-address.
+func (o NetSfcSf) IPAddress() (model.Address, error) { return address(o.node, "ip-address") }
+
+// NshAware returns nsh-aware. nsh-aware. Default: disabled.
+func (o NetSfcSf) NshAware() (bool, error) { return flag(o.node, "nsh-aware") }
+
+// PoolNameLink returns the link of [NetSfcSf.PoolName] with its state.
+func (o NetSfcSf) PoolNameLink() Link[LTMPool] { return linkOf[LTMPool](o.node, "pool-name") }
+
+// PoolName follows the link pool-name. pool-name.
+func (o NetSfcSf) PoolName() (LTMPool, error) { return o.PoolNameLink().Get() }
+
+// VirtualNameLink returns the link of [NetSfcSf.VirtualName] with its state.
+func (o NetSfcSf) VirtualNameLink() Link[LTMVirtual] {
+	return linkOf[LTMVirtual](o.node, "virtual-name")
+}
+
+// VirtualName follows the link virtual-name. virtual-name.
+func (o NetSfcSf) VirtualName() (LTMVirtual, error) { return o.VirtualNameLink().Get() }
 
 // NetStp is an object of the kind net/stp.
 //
@@ -3438,8 +5969,13 @@ func (NetStp) Kind() string { return KindNetStp }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetStp) Ref() Ref[NetStp] { return Ref[NetStp]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetStp) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetStp.AppService] with its state.
+func (o NetStp) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetStp) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Description returns description. description.
 func (o NetStp) Description() (string, error) { return text(o.node, "description") }
@@ -3452,6 +5988,28 @@ func (o NetStp) Priority() (int64, error) { return integer(o.node, "priority") }
 
 // VLANs follows the links vlans. vlans.
 func (o NetStp) VLANs() Links[NetVLAN] { return linksOf[NetVLAN](o.node, "vlans", "") }
+
+// NetStpGlobalsMode is a word of the method Mode of [NetStpGlobals]. A device of a later version
+// can give another word.
+type NetStpGlobalsMode string
+
+// The words that the catalogue has.
+const (
+	NetStpGlobalsModeDisabled NetStpGlobalsMode = "disabled"
+	NetStpGlobalsModeMstp     NetStpGlobalsMode = "mstp"
+	NetStpGlobalsModePassthru NetStpGlobalsMode = "passthru"
+	NetStpGlobalsModeRstp     NetStpGlobalsMode = "rstp"
+	NetStpGlobalsModeStp      NetStpGlobalsMode = "stp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetStpGlobalsMode) Known() bool {
+	switch word {
+	case NetStpGlobalsModeDisabled, NetStpGlobalsModeMstp, NetStpGlobalsModePassthru, NetStpGlobalsModeRstp, NetStpGlobalsModeStp:
+		return true
+	}
+	return false
+}
 
 // NetStpGlobals is an object of the kind net/stp-globals.
 //
@@ -3491,7 +6049,9 @@ func (o NetStpGlobals) MaxAge() (int64, error) { return integer(o.node, "max-age
 func (o NetStpGlobals) MaxHops() (int64, error) { return integer(o.node, "max-hops") }
 
 // Mode returns mode. mode. Default: passthru.
-func (o NetStpGlobals) Mode() (string, error) { return text(o.node, "mode") }
+func (o NetStpGlobals) Mode() (NetStpGlobalsMode, error) {
+	return word[NetStpGlobalsMode](o.node, "mode")
+}
 
 // TransmitHold returns transmit-hold. transmit-hold. Default: 6.
 func (o NetStpGlobals) TransmitHold() (int64, error) { return integer(o.node, "transmit-hold") }
@@ -3512,14 +6072,101 @@ func (NetTimerPolicy) Kind() string { return KindNetTimerPolicy }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetTimerPolicy) Ref() Ref[NetTimerPolicy] { return Ref[NetTimerPolicy]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetTimerPolicy) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetTimerPolicy.AppService] with its state.
+func (o NetTimerPolicy) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetTimerPolicy) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Description returns description. description.
 func (o NetTimerPolicy) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o NetTimerPolicy) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [NetTimerPolicy.TmPartition] with its state.
+func (o NetTimerPolicy) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o NetTimerPolicy) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// NetTrunkDistributionHash is a word of the method DistributionHash of [NetTrunk]. A device of a later version
+// can give another word.
+type NetTrunkDistributionHash string
+
+// The words that the catalogue has.
+const (
+	NetTrunkDistributionHashDstMAC       NetTrunkDistributionHash = "dst-mac"
+	NetTrunkDistributionHashSrcDstIpport NetTrunkDistributionHash = "src-dst-ipport"
+	NetTrunkDistributionHashSrcDstMAC    NetTrunkDistributionHash = "src-dst-mac"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetTrunkDistributionHash) Known() bool {
+	switch word {
+	case NetTrunkDistributionHashDstMAC, NetTrunkDistributionHashSrcDstIpport, NetTrunkDistributionHashSrcDstMAC:
+		return true
+	}
+	return false
+}
+
+// NetTrunkLacpMode is a word of the method LacpMode of [NetTrunk]. A device of a later version
+// can give another word.
+type NetTrunkLacpMode string
+
+// The words that the catalogue has.
+const (
+	NetTrunkLacpModeActive  NetTrunkLacpMode = "active"
+	NetTrunkLacpModePassive NetTrunkLacpMode = "passive"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetTrunkLacpMode) Known() bool {
+	switch word {
+	case NetTrunkLacpModeActive, NetTrunkLacpModePassive:
+		return true
+	}
+	return false
+}
+
+// NetTrunkLacpTimeout is a word of the method LacpTimeout of [NetTrunk]. A device of a later version
+// can give another word.
+type NetTrunkLacpTimeout string
+
+// The words that the catalogue has.
+const (
+	NetTrunkLacpTimeoutShort NetTrunkLacpTimeout = "short"
+	NetTrunkLacpTimeoutLong  NetTrunkLacpTimeout = "long"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetTrunkLacpTimeout) Known() bool {
+	switch word {
+	case NetTrunkLacpTimeoutShort, NetTrunkLacpTimeoutLong:
+		return true
+	}
+	return false
+}
+
+// NetTrunkLinkSelectPolicy is a word of the method LinkSelectPolicy of [NetTrunk]. A device of a later version
+// can give another word.
+type NetTrunkLinkSelectPolicy string
+
+// The words that the catalogue has.
+const (
+	NetTrunkLinkSelectPolicyAuto             NetTrunkLinkSelectPolicy = "auto"
+	NetTrunkLinkSelectPolicyMaximumBandwidth NetTrunkLinkSelectPolicy = "maximum-bandwidth"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetTrunkLinkSelectPolicy) Known() bool {
+	switch word {
+	case NetTrunkLinkSelectPolicyAuto, NetTrunkLinkSelectPolicyMaximumBandwidth:
+		return true
+	}
+	return false
+}
 
 // NetTrunk is an object of the kind net/trunk.
 //
@@ -3537,8 +6184,13 @@ func (NetTrunk) Kind() string { return KindNetTrunk }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetTrunk) Ref() Ref[NetTrunk] { return Ref[NetTrunk]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetTrunk) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetTrunk.AppService] with its state.
+func (o NetTrunk) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetTrunk) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Bandwidth returns bandwidth. bandwidth. Default: 0.
 func (o NetTrunk) Bandwidth() (int64, error) { return integer(o.node, "bandwidth") }
@@ -3550,22 +6202,30 @@ func (o NetTrunk) CfgMbrCount() (int64, error) { return integer(o.node, "cfg-mbr
 func (o NetTrunk) Description() (string, error) { return text(o.node, "description") }
 
 // DistributionHash returns distribution-hash. distribution-hash. Default: src-dst-ipport.
-func (o NetTrunk) DistributionHash() (string, error) { return text(o.node, "distribution-hash") }
+func (o NetTrunk) DistributionHash() (NetTrunkDistributionHash, error) {
+	return word[NetTrunkDistributionHash](o.node, "distribution-hash")
+}
 
 // ID returns id. id. Default: 65535.
 func (o NetTrunk) ID() (int64, error) { return integer(o.node, "id") }
 
 // Lacp returns lacp. lacp. Default: disabled.
-func (o NetTrunk) Lacp() (string, error) { return text(o.node, "lacp") }
+func (o NetTrunk) Lacp() (bool, error) { return flag(o.node, "lacp") }
 
 // LacpMode returns lacp-mode. lacp-mode. Default: active.
-func (o NetTrunk) LacpMode() (string, error) { return text(o.node, "lacp-mode") }
+func (o NetTrunk) LacpMode() (NetTrunkLacpMode, error) {
+	return word[NetTrunkLacpMode](o.node, "lacp-mode")
+}
 
 // LacpTimeout returns lacp-timeout. lacp-timeout. Default: long.
-func (o NetTrunk) LacpTimeout() (string, error) { return text(o.node, "lacp-timeout") }
+func (o NetTrunk) LacpTimeout() (NetTrunkLacpTimeout, error) {
+	return word[NetTrunkLacpTimeout](o.node, "lacp-timeout")
+}
 
 // LinkSelectPolicy returns link-select-policy. link-select-policy. Default: auto.
-func (o NetTrunk) LinkSelectPolicy() (string, error) { return text(o.node, "link-select-policy") }
+func (o NetTrunk) LinkSelectPolicy() (NetTrunkLinkSelectPolicy, error) {
+	return word[NetTrunkLinkSelectPolicy](o.node, "link-select-policy")
+}
 
 // MACAddress returns mac-address. mac-address.
 func (o NetTrunk) MACAddress() (string, error) { return text(o.node, "mac-address") }
@@ -3577,7 +6237,7 @@ func (o NetTrunk) Media() (string, error) { return text(o.node, "media") }
 func (o NetTrunk) QinqEthertype() (string, error) { return text(o.node, "qinq-ethertype") }
 
 // Stp returns stp. stp. Default: enabled.
-func (o NetTrunk) Stp() (string, error) { return text(o.node, "stp") }
+func (o NetTrunk) Stp() (bool, error) { return flag(o.node, "stp") }
 
 // StpReset returns stp-reset. stp-reset. Default: false.
 func (o NetTrunk) StpReset() (bool, error) { return flag(o.node, "stp-reset") }
@@ -3597,7 +6257,7 @@ func (o NetTrunk) Interfaces() Links[NetInterface] {
 //
 // net/tunnels/endpoint.
 //
-// Kind net/tunnels/endpoint. Access: refer.
+// Kind net/tunnels/endpoint. Access: read.
 type NetTunnelsEndpoint struct{ node }
 
 // KindNetTunnelsEndpoint is the kind of [NetTunnelsEndpoint], for a load.
@@ -3610,6 +6270,12 @@ func (NetTunnelsEndpoint) Kind() string { return KindNetTunnelsEndpoint }
 func (o NetTunnelsEndpoint) Ref() Ref[NetTunnelsEndpoint] {
 	return Ref[NetTunnelsEndpoint]{o.NativeKey()}
 }
+
+// RemoteAddress returns remote-address. remote-address.
+func (o NetTunnelsEndpoint) RemoteAddress() (string, error) { return text(o.node, "remote-address") }
+
+// TunnelName returns tunnel-name. tunnel-name.
+func (o NetTunnelsEndpoint) TunnelName() (string, error) { return text(o.node, "tunnel-name") }
 
 // NetTunnelsEtherip is an object of the kind net/tunnels/etherip.
 //
@@ -3627,17 +6293,36 @@ func (NetTunnelsEtherip) Kind() string { return KindNetTunnelsEtherip }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetTunnelsEtherip) Ref() Ref[NetTunnelsEtherip] { return Ref[NetTunnelsEtherip]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetTunnelsEtherip) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetTunnelsEtherip.AppService] with its state.
+func (o NetTunnelsEtherip) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o NetTunnelsEtherip) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// AppService follows the link app-service. app-service.
+func (o NetTunnelsEtherip) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// DefaultsFromLink returns the link of [NetTunnelsEtherip.DefaultsFrom] with its state.
+func (o NetTunnelsEtherip) DefaultsFromLink() Link[NetTunnelsEtherip] {
+	return linkOf[NetTunnelsEtherip](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o NetTunnelsEtherip) DefaultsFrom() (NetTunnelsEtherip, error) {
+	return o.DefaultsFromLink().Get()
+}
 
 // Description returns description. description.
 func (o NetTunnelsEtherip) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o NetTunnelsEtherip) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [NetTunnelsEtherip.TmPartition] with its state.
+func (o NetTunnelsEtherip) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o NetTunnelsEtherip) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // NetTunnelsFec is an object of the kind net/tunnels/fec.
 //
@@ -3655,8 +6340,13 @@ func (NetTunnelsFec) Kind() string { return KindNetTunnelsFec }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetTunnelsFec) Ref() Ref[NetTunnelsFec] { return Ref[NetTunnelsFec]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetTunnelsFec) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetTunnelsFec.AppService] with its state.
+func (o NetTunnelsFec) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetTunnelsFec) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // DecodeIdleTimeout returns decode-idle-timeout. decode-idle-timeout. Default: 1500.
 func (o NetTunnelsFec) DecodeIdleTimeout() (int64, error) {
@@ -3671,8 +6361,13 @@ func (o NetTunnelsFec) DecodeMaxPackets() (int64, error) {
 // DecodeQueues returns decode-queues. decode-queues. Default: 32.
 func (o NetTunnelsFec) DecodeQueues() (int64, error) { return integer(o.node, "decode-queues") }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o NetTunnelsFec) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [NetTunnelsFec.DefaultsFrom] with its state.
+func (o NetTunnelsFec) DefaultsFromLink() Link[NetTunnelsFec] {
+	return linkOf[NetTunnelsFec](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o NetTunnelsFec) DefaultsFrom() (NetTunnelsFec, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o NetTunnelsFec) Description() (string, error) { return text(o.node, "description") }
@@ -3686,19 +6381,24 @@ func (o NetTunnelsFec) KeepaliveInterval() (int64, error) {
 }
 
 // Lzo returns lzo. lzo. Default: enabled.
-func (o NetTunnelsFec) Lzo() (string, error) { return text(o.node, "lzo") }
+func (o NetTunnelsFec) Lzo() (bool, error) { return flag(o.node, "lzo") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o NetTunnelsFec) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [NetTunnelsFec.TmPartition] with its state.
+func (o NetTunnelsFec) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o NetTunnelsFec) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // RepairAdaptive returns repair-adaptive. repair-adaptive. Default: enabled.
-func (o NetTunnelsFec) RepairAdaptive() (string, error) { return text(o.node, "repair-adaptive") }
+func (o NetTunnelsFec) RepairAdaptive() (bool, error) { return flag(o.node, "repair-adaptive") }
 
 // RepairPackets returns repair-packets. repair-packets. Default: 15.
 func (o NetTunnelsFec) RepairPackets() (int64, error) { return integer(o.node, "repair-packets") }
 
 // SourceAdaptive returns source-adaptive. source-adaptive. Default: enabled.
-func (o NetTunnelsFec) SourceAdaptive() (string, error) { return text(o.node, "source-adaptive") }
+func (o NetTunnelsFec) SourceAdaptive() (bool, error) { return flag(o.node, "source-adaptive") }
 
 // SourcePackets returns source-packets. source-packets. Default: 15.
 func (o NetTunnelsFec) SourcePackets() (int64, error) { return integer(o.node, "source-packets") }
@@ -3722,6 +6422,26 @@ func (NetTunnelsFecStat) Kind() string { return KindNetTunnelsFecStat }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetTunnelsFecStat) Ref() Ref[NetTunnelsFecStat] { return Ref[NetTunnelsFecStat]{o.NativeKey()} }
 
+// NetTunnelsGeneveFloodingType is a word of the method FloodingType of [NetTunnelsGeneve]. A device of a later version
+// can give another word.
+type NetTunnelsGeneveFloodingType string
+
+// The words that the catalogue has.
+const (
+	NetTunnelsGeneveFloodingTypeNone       NetTunnelsGeneveFloodingType = "none"
+	NetTunnelsGeneveFloodingTypeMulticast  NetTunnelsGeneveFloodingType = "multicast"
+	NetTunnelsGeneveFloodingTypeMultipoint NetTunnelsGeneveFloodingType = "multipoint"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetTunnelsGeneveFloodingType) Known() bool {
+	switch word {
+	case NetTunnelsGeneveFloodingTypeNone, NetTunnelsGeneveFloodingTypeMulticast, NetTunnelsGeneveFloodingTypeMultipoint:
+		return true
+	}
+	return false
+}
+
 // NetTunnelsGeneve is an object of the kind net/tunnels/geneve.
 //
 // net/tunnels/geneve.
@@ -3738,23 +6458,80 @@ func (NetTunnelsGeneve) Kind() string { return KindNetTunnelsGeneve }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetTunnelsGeneve) Ref() Ref[NetTunnelsGeneve] { return Ref[NetTunnelsGeneve]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetTunnelsGeneve) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetTunnelsGeneve.AppService] with its state.
+func (o NetTunnelsGeneve) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o NetTunnelsGeneve) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// AppService follows the link app-service. app-service.
+func (o NetTunnelsGeneve) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// DefaultsFromLink returns the link of [NetTunnelsGeneve.DefaultsFrom] with its state.
+func (o NetTunnelsGeneve) DefaultsFromLink() Link[NetTunnelsGeneve] {
+	return linkOf[NetTunnelsGeneve](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o NetTunnelsGeneve) DefaultsFrom() (NetTunnelsGeneve, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o NetTunnelsGeneve) Description() (string, error) { return text(o.node, "description") }
 
 // FloodingType returns flooding-type. flooding-type. Default: multipoint.
-func (o NetTunnelsGeneve) FloodingType() (string, error) { return text(o.node, "flooding-type") }
+func (o NetTunnelsGeneve) FloodingType() (NetTunnelsGeneveFloodingType, error) {
+	return word[NetTunnelsGeneveFloodingType](o.node, "flooding-type")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o NetTunnelsGeneve) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [NetTunnelsGeneve.TmPartition] with its state.
+func (o NetTunnelsGeneve) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o NetTunnelsGeneve) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Port returns port. port. Default: 6081.
 func (o NetTunnelsGeneve) Port() (int64, error) { return integer(o.node, "port") }
+
+// NetTunnelsGREEncapsulation is a word of the method Encapsulation of [NetTunnelsGRE]. A device of a later version
+// can give another word.
+type NetTunnelsGREEncapsulation string
+
+// The words that the catalogue has.
+const (
+	NetTunnelsGREEncapsulationStandard NetTunnelsGREEncapsulation = "standard"
+	NetTunnelsGREEncapsulationNvgre    NetTunnelsGREEncapsulation = "nvgre"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetTunnelsGREEncapsulation) Known() bool {
+	switch word {
+	case NetTunnelsGREEncapsulationStandard, NetTunnelsGREEncapsulationNvgre:
+		return true
+	}
+	return false
+}
+
+// NetTunnelsGREFloodingType is a word of the method FloodingType of [NetTunnelsGRE]. A device of a later version
+// can give another word.
+type NetTunnelsGREFloodingType string
+
+// The words that the catalogue has.
+const (
+	NetTunnelsGREFloodingTypeNone       NetTunnelsGREFloodingType = "none"
+	NetTunnelsGREFloodingTypeMultipoint NetTunnelsGREFloodingType = "multipoint"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetTunnelsGREFloodingType) Known() bool {
+	switch word {
+	case NetTunnelsGREFloodingTypeNone, NetTunnelsGREFloodingTypeMultipoint:
+		return true
+	}
+	return false
+}
 
 // NetTunnelsGRE is an object of the kind net/tunnels/gre.
 //
@@ -3772,8 +6549,13 @@ func (NetTunnelsGRE) Kind() string { return KindNetTunnelsGRE }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetTunnelsGRE) Ref() Ref[NetTunnelsGRE] { return Ref[NetTunnelsGRE]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetTunnelsGRE) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetTunnelsGRE.AppService] with its state.
+func (o NetTunnelsGRE) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetTunnelsGRE) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // DefaultsFromLink returns the link of [NetTunnelsGRE.DefaultsFrom] with its state.
 func (o NetTunnelsGRE) DefaultsFromLink() Link[NetTunnelsGRE] {
@@ -3787,19 +6569,66 @@ func (o NetTunnelsGRE) DefaultsFrom() (NetTunnelsGRE, error) { return o.Defaults
 func (o NetTunnelsGRE) Description() (string, error) { return text(o.node, "description") }
 
 // Encapsulation returns encapsulation. encapsulation. Default: standard.
-func (o NetTunnelsGRE) Encapsulation() (string, error) { return text(o.node, "encapsulation") }
+func (o NetTunnelsGRE) Encapsulation() (NetTunnelsGREEncapsulation, error) {
+	return word[NetTunnelsGREEncapsulation](o.node, "encapsulation")
+}
 
 // FloodingType returns flooding-type. flooding-type. Default: none.
-func (o NetTunnelsGRE) FloodingType() (string, error) { return text(o.node, "flooding-type") }
+func (o NetTunnelsGRE) FloodingType() (NetTunnelsGREFloodingType, error) {
+	return word[NetTunnelsGREFloodingType](o.node, "flooding-type")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o NetTunnelsGRE) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [NetTunnelsGRE.TmPartition] with its state.
+func (o NetTunnelsGRE) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
 
-// RxCsum returns rx-csum. rx-csum.
-func (o NetTunnelsGRE) RxCsum() (string, error) { return text(o.node, "rx-csum") }
+// TmPartition follows the link tm-partition. tm-partition.
+func (o NetTunnelsGRE) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
-// TxCsum returns tx-csum. tx-csum.
-func (o NetTunnelsGRE) TxCsum() (string, error) { return text(o.node, "tx-csum") }
+// RxCsum returns rx-csum. rx-csum. Default: disabled.
+func (o NetTunnelsGRE) RxCsum() (bool, error) { return flag(o.node, "rx-csum") }
+
+// TxCsum returns tx-csum. tx-csum. Default: disabled.
+func (o NetTunnelsGRE) TxCsum() (bool, error) { return flag(o.node, "tx-csum") }
+
+// NetTunnelsIpipDsLite is a word of the method DsLite of [NetTunnelsIpip]. A device of a later version
+// can give another word.
+type NetTunnelsIpipDsLite string
+
+// The words that the catalogue has.
+const (
+	NetTunnelsIpipDsLiteDisabled NetTunnelsIpipDsLite = "disabled"
+	NetTunnelsIpipDsLiteEnabled  NetTunnelsIpipDsLite = "enabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetTunnelsIpipDsLite) Known() bool {
+	switch word {
+	case NetTunnelsIpipDsLiteDisabled, NetTunnelsIpipDsLiteEnabled:
+		return true
+	}
+	return false
+}
+
+// NetTunnelsIpipProto is a word of the method Proto of [NetTunnelsIpip]. A device of a later version
+// can give another word.
+type NetTunnelsIpipProto string
+
+// The words that the catalogue has.
+const (
+	NetTunnelsIpipProtoIpv4 NetTunnelsIpipProto = "IPv4"
+	NetTunnelsIpipProtoIpv6 NetTunnelsIpipProto = "IPv6"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetTunnelsIpipProto) Known() bool {
+	switch word {
+	case NetTunnelsIpipProtoIpv4, NetTunnelsIpipProtoIpv6:
+		return true
+	}
+	return false
+}
 
 // NetTunnelsIpip is an object of the kind net/tunnels/ipip.
 //
@@ -3817,8 +6646,13 @@ func (NetTunnelsIpip) Kind() string { return KindNetTunnelsIpip }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetTunnelsIpip) Ref() Ref[NetTunnelsIpip] { return Ref[NetTunnelsIpip]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetTunnelsIpip) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetTunnelsIpip.AppService] with its state.
+func (o NetTunnelsIpip) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetTunnelsIpip) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // DefaultsFromLink returns the link of [NetTunnelsIpip.DefaultsFrom] with its state.
 func (o NetTunnelsIpip) DefaultsFromLink() Link[NetTunnelsIpip] {
@@ -3832,13 +6666,22 @@ func (o NetTunnelsIpip) DefaultsFrom() (NetTunnelsIpip, error) { return o.Defaul
 func (o NetTunnelsIpip) Description() (string, error) { return text(o.node, "description") }
 
 // DsLite returns ds-lite. ds-lite. Default: disabled.
-func (o NetTunnelsIpip) DsLite() (string, error) { return text(o.node, "ds-lite") }
+func (o NetTunnelsIpip) DsLite() (NetTunnelsIpipDsLite, error) {
+	return word[NetTunnelsIpipDsLite](o.node, "ds-lite")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o NetTunnelsIpip) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [NetTunnelsIpip.TmPartition] with its state.
+func (o NetTunnelsIpip) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o NetTunnelsIpip) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Proto returns proto. proto. Default: IPv4.
-func (o NetTunnelsIpip) Proto() (string, error) { return text(o.node, "proto") }
+func (o NetTunnelsIpip) Proto() (NetTunnelsIpipProto, error) {
+	return word[NetTunnelsIpipProto](o.node, "proto")
+}
 
 // NetTunnelsIpsec is an object of the kind net/tunnels/ipsec.
 //
@@ -3856,17 +6699,32 @@ func (NetTunnelsIpsec) Kind() string { return KindNetTunnelsIpsec }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetTunnelsIpsec) Ref() Ref[NetTunnelsIpsec] { return Ref[NetTunnelsIpsec]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetTunnelsIpsec) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetTunnelsIpsec.AppService] with its state.
+func (o NetTunnelsIpsec) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o NetTunnelsIpsec) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// AppService follows the link app-service. app-service.
+func (o NetTunnelsIpsec) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// DefaultsFromLink returns the link of [NetTunnelsIpsec.DefaultsFrom] with its state.
+func (o NetTunnelsIpsec) DefaultsFromLink() Link[NetTunnelsIpsec] {
+	return linkOf[NetTunnelsIpsec](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o NetTunnelsIpsec) DefaultsFrom() (NetTunnelsIpsec, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o NetTunnelsIpsec) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o NetTunnelsIpsec) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [NetTunnelsIpsec.TmPartition] with its state.
+func (o NetTunnelsIpsec) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o NetTunnelsIpsec) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // TrafficSelectorLink returns the link of [NetTunnelsIpsec.TrafficSelector] with its state.
 func (o NetTunnelsIpsec) TrafficSelectorLink() Link[NetIpsecTrafficSelector] {
@@ -3895,24 +6753,42 @@ func (NetTunnelsLw4o6) Kind() string { return KindNetTunnelsLw4o6 }
 func (o NetTunnelsLw4o6) Ref() Ref[NetTunnelsLw4o6] { return Ref[NetTunnelsLw4o6]{o.NativeKey()} }
 
 // AllProtocolsPass returns all-protocols-pass. all-protocols-pass. Default: disabled.
-func (o NetTunnelsLw4o6) AllProtocolsPass() (string, error) {
-	return text(o.node, "all-protocols-pass")
+func (o NetTunnelsLw4o6) AllProtocolsPass() (bool, error) { return flag(o.node, "all-protocols-pass") }
+
+// AppServiceLink returns the link of [NetTunnelsLw4o6.AppService] with its state.
+func (o NetTunnelsLw4o6) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
 }
 
-// AppService returns app-service. app-service.
-func (o NetTunnelsLw4o6) AppService() (string, error) { return text(o.node, "app-service") }
+// AppService follows the link app-service. app-service.
+func (o NetTunnelsLw4o6) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o NetTunnelsLw4o6) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [NetTunnelsLw4o6.DefaultsFrom] with its state.
+func (o NetTunnelsLw4o6) DefaultsFromLink() Link[NetTunnelsLw4o6] {
+	return linkOf[NetTunnelsLw4o6](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o NetTunnelsLw4o6) DefaultsFrom() (NetTunnelsLw4o6, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o NetTunnelsLw4o6) Description() (string, error) { return text(o.node, "description") }
 
-// LwtblFile returns lwtbl-file. lwtbl-file.
-func (o NetTunnelsLw4o6) LwtblFile() (string, error) { return text(o.node, "lwtbl-file") }
+// LwtblFileLink returns the link of [NetTunnelsLw4o6.LwtblFile] with its state.
+func (o NetTunnelsLw4o6) LwtblFileLink() Link[SysFileLwtunneltbl] {
+	return linkOf[SysFileLwtunneltbl](o.node, "lwtbl-file")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o NetTunnelsLw4o6) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// LwtblFile follows the link lwtbl-file. lwtbl-file.
+func (o NetTunnelsLw4o6) LwtblFile() (SysFileLwtunneltbl, error) { return o.LwtblFileLink().Get() }
+
+// TmPartitionLink returns the link of [NetTunnelsLw4o6.TmPartition] with its state.
+func (o NetTunnelsLw4o6) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o NetTunnelsLw4o6) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // PsidLength returns psid-length. psid-length. Default: 0.
 func (o NetTunnelsLw4o6) PsidLength() (int64, error) { return integer(o.node, "psid-length") }
@@ -3933,11 +6809,21 @@ func (NetTunnelsMap) Kind() string { return KindNetTunnelsMap }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetTunnelsMap) Ref() Ref[NetTunnelsMap] { return Ref[NetTunnelsMap]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetTunnelsMap) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetTunnelsMap.AppService] with its state.
+func (o NetTunnelsMap) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o NetTunnelsMap) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// AppService follows the link app-service. app-service.
+func (o NetTunnelsMap) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// DefaultsFromLink returns the link of [NetTunnelsMap.DefaultsFrom] with its state.
+func (o NetTunnelsMap) DefaultsFromLink() Link[NetTunnelsMap] {
+	return linkOf[NetTunnelsMap](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o NetTunnelsMap) DefaultsFrom() (NetTunnelsMap, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o NetTunnelsMap) Description() (string, error) { return text(o.node, "description") }
@@ -3946,13 +6832,18 @@ func (o NetTunnelsMap) Description() (string, error) { return text(o.node, "desc
 func (o NetTunnelsMap) EaBitsLength() (int64, error) { return integer(o.node, "ea-bits-length") }
 
 // Ip4Prefix returns ip4-prefix. ip4-prefix.
-func (o NetTunnelsMap) Ip4Prefix() (string, error) { return text(o.node, "ip4-prefix") }
+func (o NetTunnelsMap) Ip4Prefix() (model.Network, error) { return network(o.node, "ip4-prefix") }
 
 // Ip6Prefix returns ip6-prefix. ip6-prefix.
-func (o NetTunnelsMap) Ip6Prefix() (string, error) { return text(o.node, "ip6-prefix") }
+func (o NetTunnelsMap) Ip6Prefix() (model.Network, error) { return network(o.node, "ip6-prefix") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o NetTunnelsMap) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [NetTunnelsMap.TmPartition] with its state.
+func (o NetTunnelsMap) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o NetTunnelsMap) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // PortOffset returns port-offset. port-offset. Default: 6.
 func (o NetTunnelsMap) PortOffset() (int64, error) { return integer(o.node, "port-offset") }
@@ -3973,11 +6864,21 @@ func (NetTunnelsPPP) Kind() string { return KindNetTunnelsPPP }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetTunnelsPPP) Ref() Ref[NetTunnelsPPP] { return Ref[NetTunnelsPPP]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetTunnelsPPP) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetTunnelsPPP.AppService] with its state.
+func (o NetTunnelsPPP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o NetTunnelsPPP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// AppService follows the link app-service. app-service.
+func (o NetTunnelsPPP) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// DefaultsFromLink returns the link of [NetTunnelsPPP.DefaultsFrom] with its state.
+func (o NetTunnelsPPP) DefaultsFromLink() Link[NetTunnelsPPP] {
+	return linkOf[NetTunnelsPPP](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o NetTunnelsPPP) DefaultsFrom() (NetTunnelsPPP, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o NetTunnelsPPP) Description() (string, error) { return text(o.node, "description") }
@@ -3994,11 +6895,16 @@ func (o NetTunnelsPPP) LcpEchoFailure() (int64, error) { return integer(o.node, 
 // LcpEchoInterval returns lcp-echo-interval. lcp-echo-interval. Default: 30.
 func (o NetTunnelsPPP) LcpEchoInterval() (int64, error) { return integer(o.node, "lcp-echo-interval") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o NetTunnelsPPP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [NetTunnelsPPP.TmPartition] with its state.
+func (o NetTunnelsPPP) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o NetTunnelsPPP) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Vj returns vj. vj. Default: disabled.
-func (o NetTunnelsPPP) Vj() (string, error) { return text(o.node, "vj") }
+func (o NetTunnelsPPP) Vj() (bool, error) { return flag(o.node, "vj") }
 
 // NetTunnelsTCPForward is an object of the kind net/tunnels/tcp-forward.
 //
@@ -4018,17 +6924,76 @@ func (o NetTunnelsTCPForward) Ref() Ref[NetTunnelsTCPForward] {
 	return Ref[NetTunnelsTCPForward]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o NetTunnelsTCPForward) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetTunnelsTCPForward.AppService] with its state.
+func (o NetTunnelsTCPForward) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o NetTunnelsTCPForward) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// AppService follows the link app-service. app-service.
+func (o NetTunnelsTCPForward) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// DefaultsFromLink returns the link of [NetTunnelsTCPForward.DefaultsFrom] with its state.
+func (o NetTunnelsTCPForward) DefaultsFromLink() Link[NetTunnelsTCPForward] {
+	return linkOf[NetTunnelsTCPForward](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o NetTunnelsTCPForward) DefaultsFrom() (NetTunnelsTCPForward, error) {
+	return o.DefaultsFromLink().Get()
+}
 
 // Description returns description. description.
 func (o NetTunnelsTCPForward) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o NetTunnelsTCPForward) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [NetTunnelsTCPForward.TmPartition] with its state.
+func (o NetTunnelsTCPForward) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o NetTunnelsTCPForward) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// NetTunnelsTunnelAutoLasthop is a word of the method AutoLasthop of [NetTunnelsTunnel]. A device of a later version
+// can give another word.
+type NetTunnelsTunnelAutoLasthop string
+
+// The words that the catalogue has.
+const (
+	NetTunnelsTunnelAutoLasthopDefault  NetTunnelsTunnelAutoLasthop = "default"
+	NetTunnelsTunnelAutoLasthopEnabled  NetTunnelsTunnelAutoLasthop = "enabled"
+	NetTunnelsTunnelAutoLasthopDisabled NetTunnelsTunnelAutoLasthop = "disabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetTunnelsTunnelAutoLasthop) Known() bool {
+	switch word {
+	case NetTunnelsTunnelAutoLasthopDefault, NetTunnelsTunnelAutoLasthopEnabled, NetTunnelsTunnelAutoLasthopDisabled:
+		return true
+	}
+	return false
+}
+
+// NetTunnelsTunnelMode is a word of the method Mode of [NetTunnelsTunnel]. A device of a later version
+// can give another word.
+type NetTunnelsTunnelMode string
+
+// The words that the catalogue has.
+const (
+	NetTunnelsTunnelModeBidirectional NetTunnelsTunnelMode = "bidirectional"
+	NetTunnelsTunnelModeInbound       NetTunnelsTunnelMode = "inbound"
+	NetTunnelsTunnelModeOutbound      NetTunnelsTunnelMode = "outbound"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetTunnelsTunnelMode) Known() bool {
+	switch word {
+	case NetTunnelsTunnelModeBidirectional, NetTunnelsTunnelModeInbound, NetTunnelsTunnelModeOutbound:
+		return true
+	}
+	return false
+}
 
 // NetTunnelsTunnel is an object of the kind net/tunnels/tunnel.
 //
@@ -4046,11 +7011,20 @@ func (NetTunnelsTunnel) Kind() string { return KindNetTunnelsTunnel }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetTunnelsTunnel) Ref() Ref[NetTunnelsTunnel] { return Ref[NetTunnelsTunnel]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetTunnelsTunnel) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetTunnelsTunnel.AppService] with its state.
+func (o NetTunnelsTunnel) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetTunnelsTunnel) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // AutoLasthop returns auto-lasthop. auto-lasthop. Default: default.
-func (o NetTunnelsTunnel) AutoLasthop() (string, error) { return text(o.node, "auto-lasthop") }
+func (o NetTunnelsTunnel) AutoLasthop() (NetTunnelsTunnelAutoLasthop, error) {
+	return word[NetTunnelsTunnelAutoLasthop](o.node, "auto-lasthop")
+}
 
 // Description returns description. description.
 func (o NetTunnelsTunnel) Description() (string, error) { return text(o.node, "description") }
@@ -4065,16 +7039,25 @@ func (o NetTunnelsTunnel) IfIndex() (int64, error) { return integer(o.node, "if-
 func (o NetTunnelsTunnel) Key() (int64, error) { return integer(o.node, "key") }
 
 // LocalAddress returns local-address. local-address.
-func (o NetTunnelsTunnel) LocalAddress() (string, error) { return text(o.node, "local-address") }
+func (o NetTunnelsTunnel) LocalAddress() (model.Address, error) {
+	return address(o.node, "local-address")
+}
 
 // Mode returns mode. mode. Default: bidirectional.
-func (o NetTunnelsTunnel) Mode() (string, error) { return text(o.node, "mode") }
+func (o NetTunnelsTunnel) Mode() (NetTunnelsTunnelMode, error) {
+	return word[NetTunnelsTunnelMode](o.node, "mode")
+}
 
 // MTU returns mtu. mtu. Default: 0.
 func (o NetTunnelsTunnel) MTU() (int64, error) { return integer(o.node, "mtu") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o NetTunnelsTunnel) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [NetTunnelsTunnel.TmPartition] with its state.
+func (o NetTunnelsTunnel) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o NetTunnelsTunnel) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // ProfileLink returns the link of [NetTunnelsTunnel.Profile] with its state.
 func (o NetTunnelsTunnel) ProfileLink() Link[Object] { return linkOf[Object](o.node, "profile") }
@@ -4083,24 +7066,31 @@ func (o NetTunnelsTunnel) ProfileLink() Link[Object] { return linkOf[Object](o.n
 func (o NetTunnelsTunnel) Profile() (Object, error) { return o.ProfileLink().Get() }
 
 // RemoteAddress returns remote-address. remote-address.
-func (o NetTunnelsTunnel) RemoteAddress() (string, error) { return text(o.node, "remote-address") }
+func (o NetTunnelsTunnel) RemoteAddress() (model.Address, error) {
+	return address(o.node, "remote-address")
+}
 
 // SecondaryAddress returns secondary-address. secondary-address.
-func (o NetTunnelsTunnel) SecondaryAddress() (string, error) {
-	return text(o.node, "secondary-address")
+func (o NetTunnelsTunnel) SecondaryAddress() (model.Address, error) {
+	return address(o.node, "secondary-address")
 }
 
 // Tos returns tos. tos. Default: 65535.
-func (o NetTunnelsTunnel) Tos() (string, error) { return text(o.node, "tos") }
+func (o NetTunnelsTunnel) Tos() (Number, error) { return number(o.node, "tos") }
 
-// TrafficGroup returns traffic-group. traffic-group.
-func (o NetTunnelsTunnel) TrafficGroup() (string, error) { return text(o.node, "traffic-group") }
+// TrafficGroupLink returns the link of [NetTunnelsTunnel.TrafficGroup] with its state.
+func (o NetTunnelsTunnel) TrafficGroupLink() Link[CmTrafficGroup] {
+	return linkOf[CmTrafficGroup](o.node, "traffic-group")
+}
+
+// TrafficGroup follows the link traffic-group. traffic-group.
+func (o NetTunnelsTunnel) TrafficGroup() (CmTrafficGroup, error) { return o.TrafficGroupLink().Get() }
 
 // Transparent returns transparent. transparent. Default: disabled.
-func (o NetTunnelsTunnel) Transparent() (string, error) { return text(o.node, "transparent") }
+func (o NetTunnelsTunnel) Transparent() (bool, error) { return flag(o.node, "transparent") }
 
 // UsePmtu returns use-pmtu. use-pmtu. Default: enabled.
-func (o NetTunnelsTunnel) UsePmtu() (string, error) { return text(o.node, "use-pmtu") }
+func (o NetTunnelsTunnel) UsePmtu() (bool, error) { return flag(o.node, "use-pmtu") }
 
 // NetTunnelsTunnelEdit changes one net/tunnels/tunnel in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
@@ -4113,8 +7103,8 @@ func EditNetTunnelsTunnel(tx Editor, target Named[NetTunnelsTunnel]) NetTunnelsT
 }
 
 // SetAppService sets app-service. app-service.
-func (e NetTunnelsTunnelEdit) SetAppService(value string) NetTunnelsTunnelEdit {
-	e.set("app-service", native.Text(value))
+func (e NetTunnelsTunnelEdit) SetAppService(target Named[SysApplicationService]) NetTunnelsTunnelEdit {
+	linkTo(e.edit, "app-service", target)
 	return e
 }
 
@@ -4125,8 +7115,8 @@ func (e NetTunnelsTunnelEdit) ClearAppService() NetTunnelsTunnelEdit {
 }
 
 // SetAutoLasthop sets auto-lasthop. auto-lasthop. Default: default.
-func (e NetTunnelsTunnelEdit) SetAutoLasthop(value string) NetTunnelsTunnelEdit {
-	e.set("auto-lasthop", native.Text(value))
+func (e NetTunnelsTunnelEdit) SetAutoLasthop(value NetTunnelsTunnelAutoLasthop) NetTunnelsTunnelEdit {
+	e.word("auto-lasthop", string(value), value.Known())
 	return e
 }
 
@@ -4185,8 +7175,8 @@ func (e NetTunnelsTunnelEdit) ClearKey() NetTunnelsTunnelEdit {
 }
 
 // SetLocalAddress sets local-address. local-address.
-func (e NetTunnelsTunnelEdit) SetLocalAddress(value string) NetTunnelsTunnelEdit {
-	e.set("local-address", native.Text(value))
+func (e NetTunnelsTunnelEdit) SetLocalAddress(value model.Address) NetTunnelsTunnelEdit {
+	e.set("local-address", native.Address(value.String()))
 	return e
 }
 
@@ -4197,8 +7187,8 @@ func (e NetTunnelsTunnelEdit) ClearLocalAddress() NetTunnelsTunnelEdit {
 }
 
 // SetMode sets mode. mode. Default: bidirectional.
-func (e NetTunnelsTunnelEdit) SetMode(value string) NetTunnelsTunnelEdit {
-	e.set("mode", native.Text(value))
+func (e NetTunnelsTunnelEdit) SetMode(value NetTunnelsTunnelMode) NetTunnelsTunnelEdit {
+	e.word("mode", string(value), value.Known())
 	return e
 }
 
@@ -4221,8 +7211,8 @@ func (e NetTunnelsTunnelEdit) ClearMTU() NetTunnelsTunnelEdit {
 }
 
 // SetTmPartition sets tm-partition. tm-partition.
-func (e NetTunnelsTunnelEdit) SetTmPartition(value string) NetTunnelsTunnelEdit {
-	e.set("tm-partition", native.Text(value))
+func (e NetTunnelsTunnelEdit) SetTmPartition(target Named[AuthPartition]) NetTunnelsTunnelEdit {
+	linkTo(e.edit, "tm-partition", target)
 	return e
 }
 
@@ -4245,8 +7235,8 @@ func (e NetTunnelsTunnelEdit) ClearProfile() NetTunnelsTunnelEdit {
 }
 
 // SetRemoteAddress sets remote-address. remote-address.
-func (e NetTunnelsTunnelEdit) SetRemoteAddress(value string) NetTunnelsTunnelEdit {
-	e.set("remote-address", native.Text(value))
+func (e NetTunnelsTunnelEdit) SetRemoteAddress(value model.Address) NetTunnelsTunnelEdit {
+	e.set("remote-address", native.Address(value.String()))
 	return e
 }
 
@@ -4257,8 +7247,8 @@ func (e NetTunnelsTunnelEdit) ClearRemoteAddress() NetTunnelsTunnelEdit {
 }
 
 // SetSecondaryAddress sets secondary-address. secondary-address.
-func (e NetTunnelsTunnelEdit) SetSecondaryAddress(value string) NetTunnelsTunnelEdit {
-	e.set("secondary-address", native.Text(value))
+func (e NetTunnelsTunnelEdit) SetSecondaryAddress(value model.Address) NetTunnelsTunnelEdit {
+	e.set("secondary-address", native.Address(value.String()))
 	return e
 }
 
@@ -4269,8 +7259,8 @@ func (e NetTunnelsTunnelEdit) ClearSecondaryAddress() NetTunnelsTunnelEdit {
 }
 
 // SetTos sets tos. tos. Default: 65535.
-func (e NetTunnelsTunnelEdit) SetTos(value string) NetTunnelsTunnelEdit {
-	e.set("tos", native.Text(value))
+func (e NetTunnelsTunnelEdit) SetTos(value Number) NetTunnelsTunnelEdit {
+	e.number("tos", value)
 	return e
 }
 
@@ -4281,8 +7271,8 @@ func (e NetTunnelsTunnelEdit) ClearTos() NetTunnelsTunnelEdit {
 }
 
 // SetTrafficGroup sets traffic-group. traffic-group.
-func (e NetTunnelsTunnelEdit) SetTrafficGroup(value string) NetTunnelsTunnelEdit {
-	e.set("traffic-group", native.Text(value))
+func (e NetTunnelsTunnelEdit) SetTrafficGroup(target Named[CmTrafficGroup]) NetTunnelsTunnelEdit {
+	linkTo(e.edit, "traffic-group", target)
 	return e
 }
 
@@ -4293,8 +7283,8 @@ func (e NetTunnelsTunnelEdit) ClearTrafficGroup() NetTunnelsTunnelEdit {
 }
 
 // SetTransparent sets transparent. transparent. Default: disabled.
-func (e NetTunnelsTunnelEdit) SetTransparent(value string) NetTunnelsTunnelEdit {
-	e.set("transparent", native.Text(value))
+func (e NetTunnelsTunnelEdit) SetTransparent(value bool) NetTunnelsTunnelEdit {
+	e.toggle("transparent", value, "enabled", "disabled")
 	return e
 }
 
@@ -4305,8 +7295,8 @@ func (e NetTunnelsTunnelEdit) ClearTransparent() NetTunnelsTunnelEdit {
 }
 
 // SetUsePmtu sets use-pmtu. use-pmtu. Default: enabled.
-func (e NetTunnelsTunnelEdit) SetUsePmtu(value string) NetTunnelsTunnelEdit {
-	e.set("use-pmtu", native.Text(value))
+func (e NetTunnelsTunnelEdit) SetUsePmtu(value bool) NetTunnelsTunnelEdit {
+	e.toggle("use-pmtu", value, "enabled", "disabled")
 	return e
 }
 
@@ -4332,29 +7322,84 @@ func (NetTunnelsV6rd) Kind() string { return KindNetTunnelsV6rd }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetTunnelsV6rd) Ref() Ref[NetTunnelsV6rd] { return Ref[NetTunnelsV6rd]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetTunnelsV6rd) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetTunnelsV6rd.AppService] with its state.
+func (o NetTunnelsV6rd) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o NetTunnelsV6rd) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// AppService follows the link app-service. app-service.
+func (o NetTunnelsV6rd) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// DefaultsFromLink returns the link of [NetTunnelsV6rd.DefaultsFrom] with its state.
+func (o NetTunnelsV6rd) DefaultsFromLink() Link[NetTunnelsV6rd] {
+	return linkOf[NetTunnelsV6rd](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o NetTunnelsV6rd) DefaultsFrom() (NetTunnelsV6rd, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o NetTunnelsV6rd) Description() (string, error) { return text(o.node, "description") }
 
 // Ipv4prefix returns ipv4prefix. ipv4prefix. Default: 0.0.0.0.
-func (o NetTunnelsV6rd) Ipv4prefix() (string, error) { return text(o.node, "ipv4prefix") }
+func (o NetTunnelsV6rd) Ipv4prefix() (model.Address, error) { return address(o.node, "ipv4prefix") }
 
 // Ipv4prefixlen returns ipv4prefixlen. ipv4prefixlen. Default: 0.
 func (o NetTunnelsV6rd) Ipv4prefixlen() (int64, error) { return integer(o.node, "ipv4prefixlen") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o NetTunnelsV6rd) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [NetTunnelsV6rd.TmPartition] with its state.
+func (o NetTunnelsV6rd) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o NetTunnelsV6rd) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // V6rdprefix returns v6rdprefix. v6rdprefix.
-func (o NetTunnelsV6rd) V6rdprefix() (string, error) { return text(o.node, "v6rdprefix") }
+func (o NetTunnelsV6rd) V6rdprefix() (model.Address, error) { return address(o.node, "v6rdprefix") }
 
 // V6rdprefixlen returns v6rdprefixlen. v6rdprefixlen. Default: 56.
 func (o NetTunnelsV6rd) V6rdprefixlen() (int64, error) { return integer(o.node, "v6rdprefixlen") }
+
+// NetTunnelsVXLANEncapsulationType is a word of the method EncapsulationType of [NetTunnelsVXLAN]. A device of a later version
+// can give another word.
+type NetTunnelsVXLANEncapsulationType string
+
+// The words that the catalogue has.
+const (
+	NetTunnelsVXLANEncapsulationTypeVXLAN    NetTunnelsVXLANEncapsulationType = "vxlan"
+	NetTunnelsVXLANEncapsulationTypeVXLANGpe NetTunnelsVXLANEncapsulationType = "vxlan-gpe"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetTunnelsVXLANEncapsulationType) Known() bool {
+	switch word {
+	case NetTunnelsVXLANEncapsulationTypeVXLAN, NetTunnelsVXLANEncapsulationTypeVXLANGpe:
+		return true
+	}
+	return false
+}
+
+// NetTunnelsVXLANFloodingType is a word of the method FloodingType of [NetTunnelsVXLAN]. A device of a later version
+// can give another word.
+type NetTunnelsVXLANFloodingType string
+
+// The words that the catalogue has.
+const (
+	NetTunnelsVXLANFloodingTypeNone       NetTunnelsVXLANFloodingType = "none"
+	NetTunnelsVXLANFloodingTypeMulticast  NetTunnelsVXLANFloodingType = "multicast"
+	NetTunnelsVXLANFloodingTypeMultipoint NetTunnelsVXLANFloodingType = "multipoint"
+	NetTunnelsVXLANFloodingTypeReplicator NetTunnelsVXLANFloodingType = "replicator"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetTunnelsVXLANFloodingType) Known() bool {
+	switch word {
+	case NetTunnelsVXLANFloodingTypeNone, NetTunnelsVXLANFloodingTypeMulticast, NetTunnelsVXLANFloodingTypeMultipoint, NetTunnelsVXLANFloodingTypeReplicator:
+		return true
+	}
+	return false
+}
 
 // NetTunnelsVXLAN is an object of the kind net/tunnels/vxlan.
 //
@@ -4372,8 +7417,13 @@ func (NetTunnelsVXLAN) Kind() string { return KindNetTunnelsVXLAN }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetTunnelsVXLAN) Ref() Ref[NetTunnelsVXLAN] { return Ref[NetTunnelsVXLAN]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetTunnelsVXLAN) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetTunnelsVXLAN.AppService] with its state.
+func (o NetTunnelsVXLAN) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetTunnelsVXLAN) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // DefaultsFromLink returns the link of [NetTunnelsVXLAN.DefaultsFrom] with its state.
 func (o NetTunnelsVXLAN) DefaultsFromLink() Link[NetTunnelsVXLAN] {
@@ -4387,18 +7437,44 @@ func (o NetTunnelsVXLAN) DefaultsFrom() (NetTunnelsVXLAN, error) { return o.Defa
 func (o NetTunnelsVXLAN) Description() (string, error) { return text(o.node, "description") }
 
 // EncapsulationType returns encapsulation-type. encapsulation-type. Default: vxlan.
-func (o NetTunnelsVXLAN) EncapsulationType() (string, error) {
-	return text(o.node, "encapsulation-type")
+func (o NetTunnelsVXLAN) EncapsulationType() (NetTunnelsVXLANEncapsulationType, error) {
+	return word[NetTunnelsVXLANEncapsulationType](o.node, "encapsulation-type")
 }
 
 // FloodingType returns flooding-type. flooding-type. Default: multicast.
-func (o NetTunnelsVXLAN) FloodingType() (string, error) { return text(o.node, "flooding-type") }
+func (o NetTunnelsVXLAN) FloodingType() (NetTunnelsVXLANFloodingType, error) {
+	return word[NetTunnelsVXLANFloodingType](o.node, "flooding-type")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o NetTunnelsVXLAN) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [NetTunnelsVXLAN.TmPartition] with its state.
+func (o NetTunnelsVXLAN) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o NetTunnelsVXLAN) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Port returns port. port. Default: 4789.
 func (o NetTunnelsVXLAN) Port() (int64, error) { return integer(o.node, "port") }
+
+// NetTunnelsWccpWccpVersion is a word of the method WccpVersion of [NetTunnelsWccp]. A device of a later version
+// can give another word.
+type NetTunnelsWccpWccpVersion string
+
+// The words that the catalogue has.
+const (
+	NetTunnelsWccpWccpVersionN1 NetTunnelsWccpWccpVersion = "1"
+	NetTunnelsWccpWccpVersionN2 NetTunnelsWccpWccpVersion = "2"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetTunnelsWccpWccpVersion) Known() bool {
+	switch word {
+	case NetTunnelsWccpWccpVersionN1, NetTunnelsWccpWccpVersionN2:
+		return true
+	}
+	return false
+}
 
 // NetTunnelsWccp is an object of the kind net/tunnels/wccp.
 //
@@ -4416,26 +7492,186 @@ func (NetTunnelsWccp) Kind() string { return KindNetTunnelsWccp }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetTunnelsWccp) Ref() Ref[NetTunnelsWccp] { return Ref[NetTunnelsWccp]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetTunnelsWccp) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetTunnelsWccp.AppService] with its state.
+func (o NetTunnelsWccp) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o NetTunnelsWccp) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// AppService follows the link app-service. app-service.
+func (o NetTunnelsWccp) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// DefaultsFromLink returns the link of [NetTunnelsWccp.DefaultsFrom] with its state.
+func (o NetTunnelsWccp) DefaultsFromLink() Link[NetTunnelsWccp] {
+	return linkOf[NetTunnelsWccp](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o NetTunnelsWccp) DefaultsFrom() (NetTunnelsWccp, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o NetTunnelsWccp) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o NetTunnelsWccp) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [NetTunnelsWccp.TmPartition] with its state.
+func (o NetTunnelsWccp) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
 
-// RxCsum returns rx-csum. rx-csum.
-func (o NetTunnelsWccp) RxCsum() (string, error) { return text(o.node, "rx-csum") }
+// TmPartition follows the link tm-partition. tm-partition.
+func (o NetTunnelsWccp) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
-// TxCsum returns tx-csum. tx-csum.
-func (o NetTunnelsWccp) TxCsum() (string, error) { return text(o.node, "tx-csum") }
+// RxCsum returns rx-csum. rx-csum. Default: disabled.
+func (o NetTunnelsWccp) RxCsum() (bool, error) { return flag(o.node, "rx-csum") }
 
-// WccpVersion returns wccp-version. wccp-version.
-func (o NetTunnelsWccp) WccpVersion() (string, error) { return text(o.node, "wccp-version") }
+// TxCsum returns tx-csum. tx-csum. Default: disabled.
+func (o NetTunnelsWccp) TxCsum() (bool, error) { return flag(o.node, "tx-csum") }
+
+// WccpVersion returns wccp-version. wccp-version. Default: 2.
+func (o NetTunnelsWccp) WccpVersion() (NetTunnelsWccpWccpVersion, error) {
+	return word[NetTunnelsWccpWccpVersion](o.node, "wccp-version")
+}
+
+// NetVLANAutoLasthop is a word of the method AutoLasthop of [NetVLAN]. A device of a later version
+// can give another word.
+type NetVLANAutoLasthop string
+
+// The words that the catalogue has.
+const (
+	NetVLANAutoLasthopDefault  NetVLANAutoLasthop = "default"
+	NetVLANAutoLasthopEnabled  NetVLANAutoLasthop = "enabled"
+	NetVLANAutoLasthopDisabled NetVLANAutoLasthop = "disabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetVLANAutoLasthop) Known() bool {
+	switch word {
+	case NetVLANAutoLasthopDefault, NetVLANAutoLasthopEnabled, NetVLANAutoLasthopDisabled:
+		return true
+	}
+	return false
+}
+
+// NetVLANCmpHash is a word of the method CmpHash of [NetVLAN]. A device of a later version
+// can give another word.
+type NetVLANCmpHash string
+
+// The words that the catalogue has.
+const (
+	NetVLANCmpHashDefault NetVLANCmpHash = "default"
+	NetVLANCmpHashDstIP   NetVLANCmpHash = "dst-ip"
+	NetVLANCmpHashSrcIP   NetVLANCmpHash = "src-ip"
+	NetVLANCmpHashIpport  NetVLANCmpHash = "ipport"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetVLANCmpHash) Known() bool {
+	switch word {
+	case NetVLANCmpHashDefault, NetVLANCmpHashDstIP, NetVLANCmpHashSrcIP, NetVLANCmpHashIpport:
+		return true
+	}
+	return false
+}
+
+// NetVLANDagTunnel is a word of the method DagTunnel of [NetVLAN]. A device of a later version
+// can give another word.
+type NetVLANDagTunnel string
+
+// The words that the catalogue has.
+const (
+	NetVLANDagTunnelOuter NetVLANDagTunnel = "outer"
+	NetVLANDagTunnelInner NetVLANDagTunnel = "inner"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetVLANDagTunnel) Known() bool {
+	switch word {
+	case NetVLANDagTunnelOuter, NetVLANDagTunnelInner:
+		return true
+	}
+	return false
+}
+
+// NetVLANFailsafeAction is a word of the method FailsafeAction of [NetVLAN]. A device of a later version
+// can give another word.
+type NetVLANFailsafeAction string
+
+// The words that the catalogue has.
+const (
+	NetVLANFailsafeActionFailover          NetVLANFailsafeAction = "failover"
+	NetVLANFailsafeActionFailoverRestartTm NetVLANFailsafeAction = "failover-restart-tm"
+	NetVLANFailsafeActionReboot            NetVLANFailsafeAction = "reboot"
+	NetVLANFailsafeActionRestartAll        NetVLANFailsafeAction = "restart-all"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetVLANFailsafeAction) Known() bool {
+	switch word {
+	case NetVLANFailsafeActionFailover, NetVLANFailsafeActionFailoverRestartTm, NetVLANFailsafeActionReboot, NetVLANFailsafeActionRestartAll:
+		return true
+	}
+	return false
+}
+
+// NetVLANLearning is a word of the method Learning of [NetVLAN]. A device of a later version
+// can give another word.
+type NetVLANLearning string
+
+// The words that the catalogue has.
+const (
+	NetVLANLearningDisableDrop    NetVLANLearning = "disable-drop"
+	NetVLANLearningDisableForward NetVLANLearning = "disable-forward"
+	NetVLANLearningEnableForward  NetVLANLearning = "enable-forward"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetVLANLearning) Known() bool {
+	switch word {
+	case NetVLANLearningDisableDrop, NetVLANLearningDisableForward, NetVLANLearningEnableForward:
+		return true
+	}
+	return false
+}
+
+// NetVLANDagAdjustment is a word of the method DagAdjustment of [NetVLAN]. A device of a later version
+// can give another word.
+type NetVLANDagAdjustment string
+
+// The words that the catalogue has.
+const (
+	NetVLANDagAdjustmentNone           NetVLANDagAdjustment = "none"
+	NetVLANDagAdjustmentBitRoll        NetVLANDagAdjustment = "bit-roll"
+	NetVLANDagAdjustmentXor5midXor5low NetVLANDagAdjustment = "xor-5mid-xor-5low"
+	NetVLANDagAdjustmentNibbleRoll     NetVLANDagAdjustment = "nibble-roll"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetVLANDagAdjustment) Known() bool {
+	switch word {
+	case NetVLANDagAdjustmentNone, NetVLANDagAdjustmentBitRoll, NetVLANDagAdjustmentXor5midXor5low, NetVLANDagAdjustmentNibbleRoll:
+		return true
+	}
+	return false
+}
+
+// NetVLANFwdMode is a word of the method FwdMode of [NetVLAN]. A device of a later version
+// can give another word.
+type NetVLANFwdMode string
+
+// The words that the catalogue has.
+const (
+	NetVLANFwdModeL3          NetVLANFwdMode = "l3"
+	NetVLANFwdModePassive     NetVLANFwdMode = "passive"
+	NetVLANFwdModeVirtualWire NetVLANFwdMode = "virtual-wire"
+	NetVLANFwdModeNone        NetVLANFwdMode = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetVLANFwdMode) Known() bool {
+	switch word {
+	case NetVLANFwdModeL3, NetVLANFwdModePassive, NetVLANFwdModeVirtualWire, NetVLANFwdModeNone:
+		return true
+	}
+	return false
+}
 
 // NetVLAN is an object of the kind net/vlan.
 //
@@ -4453,53 +7689,71 @@ func (NetVLAN) Kind() string { return KindNetVLAN }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetVLAN) Ref() Ref[NetVLAN] { return Ref[NetVLAN]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetVLAN) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetVLAN.AppService] with its state.
+func (o NetVLAN) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetVLAN) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // AutoLasthop returns auto-lasthop. auto-lasthop. Default: default.
-func (o NetVLAN) AutoLasthop() (string, error) { return text(o.node, "auto-lasthop") }
+func (o NetVLAN) AutoLasthop() (NetVLANAutoLasthop, error) {
+	return word[NetVLANAutoLasthop](o.node, "auto-lasthop")
+}
 
 // CmpHash returns cmp-hash. cmp-hash. Default: default.
-func (o NetVLAN) CmpHash() (string, error) { return text(o.node, "cmp-hash") }
+func (o NetVLAN) CmpHash() (NetVLANCmpHash, error) { return word[NetVLANCmpHash](o.node, "cmp-hash") }
 
 // CustomerTag returns customer-tag. customer-tag.
 func (o NetVLAN) CustomerTag() (string, error) { return text(o.node, "customer-tag") }
 
 // DagRoundRobin returns dag-round-robin. dag-round-robin. Default: disabled.
-func (o NetVLAN) DagRoundRobin() (string, error) { return text(o.node, "dag-round-robin") }
+func (o NetVLAN) DagRoundRobin() (bool, error) { return flag(o.node, "dag-round-robin") }
 
 // DagTunnel returns dag-tunnel. dag-tunnel. Default: outer.
-func (o NetVLAN) DagTunnel() (string, error) { return text(o.node, "dag-tunnel") }
+func (o NetVLAN) DagTunnel() (NetVLANDagTunnel, error) {
+	return word[NetVLANDagTunnel](o.node, "dag-tunnel")
+}
 
 // Description returns description. description.
 func (o NetVLAN) Description() (string, error) { return text(o.node, "description") }
 
 // Failsafe returns failsafe. failsafe. Default: disabled.
-func (o NetVLAN) Failsafe() (string, error) { return text(o.node, "failsafe") }
+func (o NetVLAN) Failsafe() (bool, error) { return flag(o.node, "failsafe") }
 
 // FailsafeAction returns failsafe-action. failsafe-action. Default: failover-restart-tm.
-func (o NetVLAN) FailsafeAction() (string, error) { return text(o.node, "failsafe-action") }
+func (o NetVLAN) FailsafeAction() (NetVLANFailsafeAction, error) {
+	return word[NetVLANFailsafeAction](o.node, "failsafe-action")
+}
 
 // FailsafeTimeout returns failsafe-timeout. failsafe-timeout. Default: 90.
 func (o NetVLAN) FailsafeTimeout() (int64, error) { return integer(o.node, "failsafe-timeout") }
 
 // HardwareSyncookie returns hardware-syncookie. hardware-syncookie. Default: disabled.
-func (o NetVLAN) HardwareSyncookie() (string, error) { return text(o.node, "hardware-syncookie") }
+func (o NetVLAN) HardwareSyncookie() (bool, error) { return flag(o.node, "hardware-syncookie") }
 
 // IfIndex returns if-index. if-index. Default: 0.
 func (o NetVLAN) IfIndex() (int64, error) { return integer(o.node, "if-index") }
 
 // Learning returns learning. learning. Default: enable-forward.
-func (o NetVLAN) Learning() (string, error) { return text(o.node, "learning") }
+func (o NetVLAN) Learning() (NetVLANLearning, error) {
+	return word[NetVLANLearning](o.node, "learning")
+}
 
 // MTU returns mtu. mtu. Default: 1500.
 func (o NetVLAN) MTU() (int64, error) { return integer(o.node, "mtu") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o NetVLAN) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [NetVLAN.TmPartition] with its state.
+func (o NetVLAN) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o NetVLAN) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // SourceChecking returns source-checking. source-checking. Default: disabled.
-func (o NetVLAN) SourceChecking() (string, error) { return text(o.node, "source-checking") }
+func (o NetVLAN) SourceChecking() (bool, error) { return flag(o.node, "source-checking") }
 
 // SYNFloodRateLimit returns syn-flood-rate-limit. syn-flood-rate-limit. Default: 1000.
 func (o NetVLAN) SYNFloodRateLimit() (int64, error) { return integer(o.node, "syn-flood-rate-limit") }
@@ -4508,21 +7762,23 @@ func (o NetVLAN) SYNFloodRateLimit() (int64, error) { return integer(o.node, "sy
 func (o NetVLAN) SyncacheThreshold() (int64, error) { return integer(o.node, "syncache-threshold") }
 
 // Tag returns tag. tag. Default: 0.
-func (o NetVLAN) Tag() (int64, error) { return integer(o.node, "tag") }
+func (o NetVLAN) Tag() (Number, error) { return number(o.node, "tag") }
 
 // Interfaces returns interfaces. interfaces.
 func (o NetVLAN) Interfaces() (string, error) { return text(o.node, "interfaces") }
 
-// DagAdjustment returns dag-adjustment. dag-adjustment.
-func (o NetVLAN) DagAdjustment() (string, error) { return text(o.node, "dag-adjustment") }
+// DagAdjustment returns dag-adjustment. dag-adjustment. Default: xor-5mid-xor-5low.
+func (o NetVLAN) DagAdjustment() (NetVLANDagAdjustment, error) {
+	return word[NetVLANDagAdjustment](o.node, "dag-adjustment")
+}
 
 // FwdMode returns fwd-mode. fwd-mode.
-func (o NetVLAN) FwdMode() (string, error) { return text(o.node, "fwd-mode") }
+func (o NetVLAN) FwdMode() (NetVLANFwdMode, error) { return word[NetVLANFwdMode](o.node, "fwd-mode") }
 
-// Ipv6PrefixLen returns ipv6-prefix-len. ipv6-prefix-len.
+// Ipv6PrefixLen returns ipv6-prefix-len. ipv6-prefix-len. Default: 128.
 func (o NetVLAN) Ipv6PrefixLen() (int64, error) { return integer(o.node, "ipv6-prefix-len") }
 
-// Nti returns nti. nti.
+// Nti returns nti. nti. Default: 0.
 func (o NetVLAN) Nti() (int64, error) { return integer(o.node, "nti") }
 
 // NetVLANAllowed is an object of the kind net/vlan-allowed.
@@ -4541,6 +7797,47 @@ func (NetVLANAllowed) Kind() string { return KindNetVLANAllowed }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetVLANAllowed) Ref() Ref[NetVLANAllowed] { return Ref[NetVLANAllowed]{o.NativeKey()} }
 
+// NetVLANGroupAutoLasthop is a word of the method AutoLasthop of [NetVLANGroup]. A device of a later version
+// can give another word.
+type NetVLANGroupAutoLasthop string
+
+// The words that the catalogue has.
+const (
+	NetVLANGroupAutoLasthopDefault  NetVLANGroupAutoLasthop = "default"
+	NetVLANGroupAutoLasthopEnabled  NetVLANGroupAutoLasthop = "enabled"
+	NetVLANGroupAutoLasthopDisabled NetVLANGroupAutoLasthop = "disabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetVLANGroupAutoLasthop) Known() bool {
+	switch word {
+	case NetVLANGroupAutoLasthopDefault, NetVLANGroupAutoLasthopEnabled, NetVLANGroupAutoLasthopDisabled:
+		return true
+	}
+	return false
+}
+
+// NetVLANGroupMode is a word of the method Mode of [NetVLANGroup]. A device of a later version
+// can give another word.
+type NetVLANGroupMode string
+
+// The words that the catalogue has.
+const (
+	NetVLANGroupModeOpaque      NetVLANGroupMode = "opaque"
+	NetVLANGroupModeTranslucent NetVLANGroupMode = "translucent"
+	NetVLANGroupModeTransparent NetVLANGroupMode = "transparent"
+	NetVLANGroupModeVirtualWire NetVLANGroupMode = "virtual-wire"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetVLANGroupMode) Known() bool {
+	switch word {
+	case NetVLANGroupModeOpaque, NetVLANGroupModeTranslucent, NetVLANGroupModeTransparent, NetVLANGroupModeVirtualWire:
+		return true
+	}
+	return false
+}
+
 // NetVLANGroup is an object of the kind net/vlan-group.
 //
 // net/vlan-group.
@@ -4557,20 +7854,27 @@ func (NetVLANGroup) Kind() string { return KindNetVLANGroup }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetVLANGroup) Ref() Ref[NetVLANGroup] { return Ref[NetVLANGroup]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetVLANGroup) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetVLANGroup.AppService] with its state.
+func (o NetVLANGroup) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetVLANGroup) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // AutoLasthop returns auto-lasthop. auto-lasthop. Default: default.
-func (o NetVLANGroup) AutoLasthop() (string, error) { return text(o.node, "auto-lasthop") }
+func (o NetVLANGroup) AutoLasthop() (NetVLANGroupAutoLasthop, error) {
+	return word[NetVLANGroupAutoLasthop](o.node, "auto-lasthop")
+}
 
 // BridgeInStandby returns bridge-in-standby. bridge-in-standby. Default: disabled.
-func (o NetVLANGroup) BridgeInStandby() (string, error) { return text(o.node, "bridge-in-standby") }
+func (o NetVLANGroup) BridgeInStandby() (bool, error) { return flag(o.node, "bridge-in-standby") }
 
 // BridgeMulticast returns bridge-multicast. bridge-multicast. Default: enabled.
-func (o NetVLANGroup) BridgeMulticast() (string, error) { return text(o.node, "bridge-multicast") }
+func (o NetVLANGroup) BridgeMulticast() (bool, error) { return flag(o.node, "bridge-multicast") }
 
 // BridgeTraffic returns bridge-traffic. bridge-traffic. Default: disabled.
-func (o NetVLANGroup) BridgeTraffic() (string, error) { return text(o.node, "bridge-traffic") }
+func (o NetVLANGroup) BridgeTraffic() (bool, error) { return flag(o.node, "bridge-traffic") }
 
 // Description returns description. description.
 func (o NetVLANGroup) Description() (string, error) { return text(o.node, "description") }
@@ -4579,19 +7883,52 @@ func (o NetVLANGroup) Description() (string, error) { return text(o.node, "descr
 func (o NetVLANGroup) IfIndex() (int64, error) { return integer(o.node, "if-index") }
 
 // MigrationKeepalive returns migration-keepalive. migration-keepalive. Default: disabled.
-func (o NetVLANGroup) MigrationKeepalive() (string, error) {
-	return text(o.node, "migration-keepalive")
-}
+func (o NetVLANGroup) MigrationKeepalive() (bool, error) { return flag(o.node, "migration-keepalive") }
 
 // Mode returns mode. mode. Default: translucent.
-func (o NetVLANGroup) Mode() (string, error) { return text(o.node, "mode") }
+func (o NetVLANGroup) Mode() (NetVLANGroupMode, error) { return word[NetVLANGroupMode](o.node, "mode") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o NetVLANGroup) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [NetVLANGroup.TmPartition] with its state.
+func (o NetVLANGroup) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o NetVLANGroup) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Members follows the links members. members.
 func (o NetVLANGroup) Members() Links[NetTunnelsTunnel] {
 	return linksOf[NetTunnelsTunnel](o.node, "members", "")
+}
+
+// ProxyExcludes returns proxy-excludes. proxy-excludes.
+func (o NetVLANGroup) ProxyExcludes() ([]string, error) {
+	return list(o.node, "proxy-excludes", asWord[string])
+}
+
+// VwirePropagateLinkstatus returns vwire-propagate-linkstatus. vwire-propagate-linkstatus. Default: disabled.
+func (o NetVLANGroup) VwirePropagateLinkstatus() (string, error) {
+	return text(o.node, "vwire-propagate-linkstatus")
+}
+
+// NetVLANInterfaceTagMode is a word of the method TagMode of [NetVLANInterface]. A device of a later version
+// can give another word.
+type NetVLANInterfaceTagMode string
+
+// The words that the catalogue has.
+const (
+	NetVLANInterfaceTagModeCustomer NetVLANInterfaceTagMode = "customer"
+	NetVLANInterfaceTagModeDouble   NetVLANInterfaceTagMode = "double"
+	NetVLANInterfaceTagModeNone     NetVLANInterfaceTagMode = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetVLANInterfaceTagMode) Known() bool {
+	switch word {
+	case NetVLANInterfaceTagModeCustomer, NetVLANInterfaceTagModeDouble, NetVLANInterfaceTagModeNone:
+		return true
+	}
+	return false
 }
 
 // NetVLANInterface is an object of the kind net/vlan/interfaces.
@@ -4610,11 +7947,20 @@ func (NetVLANInterface) Kind() string { return KindNetVLANInterface }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetVLANInterface) Ref() Ref[NetVLANInterface] { return Ref[NetVLANInterface]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetVLANInterface) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetVLANInterface.AppService] with its state.
+func (o NetVLANInterface) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetVLANInterface) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // TagMode returns tag-mode. tag-mode. Default: none.
-func (o NetVLANInterface) TagMode() (string, error) { return text(o.node, "tag-mode") }
+func (o NetVLANInterface) TagMode() (NetVLANInterfaceTagMode, error) {
+	return word[NetVLANInterfaceTagMode](o.node, "tag-mode")
+}
 
 // Tagged returns tagged. tagged. Default: false.
 func (o NetVLANInterface) Tagged() (bool, error) { return flag(o.node, "tagged") }
@@ -4638,8 +7984,13 @@ func (NetWccp) Kind() string { return KindNetWccp }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetWccp) Ref() Ref[NetWccp] { return Ref[NetWccp]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetWccp) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetWccp.AppService] with its state.
+func (o NetWccp) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetWccp) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // CacheTimeout returns cache-timeout. cache-timeout. Default: 10.
 func (o NetWccp) CacheTimeout() (int64, error) { return integer(o.node, "cache-timeout") }
@@ -4649,6 +8000,146 @@ func (o NetWccp) Description() (string, error) { return text(o.node, "descriptio
 
 // Services returns services. services.
 func (o NetWccp) Services() (string, error) { return text(o.node, "services") }
+
+// NetWccpServiceHashFields is a word of the method HashFields of [NetWccpService]. A device of a later version
+// can give another word.
+type NetWccpServiceHashFields string
+
+// The words that the catalogue has.
+const (
+	NetWccpServiceHashFieldsDestIP   NetWccpServiceHashFields = "dest-ip"
+	NetWccpServiceHashFieldsDestPort NetWccpServiceHashFields = "dest-port"
+	NetWccpServiceHashFieldsSrcIP    NetWccpServiceHashFields = "src-ip"
+	NetWccpServiceHashFieldsSrcPort  NetWccpServiceHashFields = "src-port"
+	NetWccpServiceHashFieldsNone     NetWccpServiceHashFields = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetWccpServiceHashFields) Known() bool {
+	switch word {
+	case NetWccpServiceHashFieldsDestIP, NetWccpServiceHashFieldsDestPort, NetWccpServiceHashFieldsSrcIP, NetWccpServiceHashFieldsSrcPort, NetWccpServiceHashFieldsNone:
+		return true
+	}
+	return false
+}
+
+// NetWccpServicePortType is a word of the method PortType of [NetWccpService]. A device of a later version
+// can give another word.
+type NetWccpServicePortType string
+
+// The words that the catalogue has.
+const (
+	NetWccpServicePortTypeNone   NetWccpServicePortType = "none"
+	NetWccpServicePortTypeDest   NetWccpServicePortType = "dest"
+	NetWccpServicePortTypeSource NetWccpServicePortType = "source"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetWccpServicePortType) Known() bool {
+	switch word {
+	case NetWccpServicePortTypeNone, NetWccpServicePortTypeDest, NetWccpServicePortTypeSource:
+		return true
+	}
+	return false
+}
+
+// NetWccpServiceProtocol is a word of the method Protocol of [NetWccpService]. A device of a later version
+// can give another word.
+type NetWccpServiceProtocol string
+
+// The words that the catalogue has.
+const (
+	NetWccpServiceProtocolTCP NetWccpServiceProtocol = "tcp"
+	NetWccpServiceProtocolUDP NetWccpServiceProtocol = "udp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetWccpServiceProtocol) Known() bool {
+	switch word {
+	case NetWccpServiceProtocolTCP, NetWccpServiceProtocolUDP:
+		return true
+	}
+	return false
+}
+
+// NetWccpServiceRedirectionMethod is a word of the method RedirectionMethod of [NetWccpService]. A device of a later version
+// can give another word.
+type NetWccpServiceRedirectionMethod string
+
+// The words that the catalogue has.
+const (
+	NetWccpServiceRedirectionMethodGRE NetWccpServiceRedirectionMethod = "gre"
+	NetWccpServiceRedirectionMethodL2  NetWccpServiceRedirectionMethod = "l2"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetWccpServiceRedirectionMethod) Known() bool {
+	switch word {
+	case NetWccpServiceRedirectionMethodGRE, NetWccpServiceRedirectionMethodL2:
+		return true
+	}
+	return false
+}
+
+// NetWccpServiceReturnMethod is a word of the method ReturnMethod of [NetWccpService]. A device of a later version
+// can give another word.
+type NetWccpServiceReturnMethod string
+
+// The words that the catalogue has.
+const (
+	NetWccpServiceReturnMethodGRE NetWccpServiceReturnMethod = "gre"
+	NetWccpServiceReturnMethodL2  NetWccpServiceReturnMethod = "l2"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetWccpServiceReturnMethod) Known() bool {
+	switch word {
+	case NetWccpServiceReturnMethodGRE, NetWccpServiceReturnMethodL2:
+		return true
+	}
+	return false
+}
+
+// NetWccpServiceTrafficAssign is a word of the method TrafficAssign of [NetWccpService]. A device of a later version
+// can give another word.
+type NetWccpServiceTrafficAssign string
+
+// The words that the catalogue has.
+const (
+	NetWccpServiceTrafficAssignHash NetWccpServiceTrafficAssign = "hash"
+	NetWccpServiceTrafficAssignMask NetWccpServiceTrafficAssign = "mask"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetWccpServiceTrafficAssign) Known() bool {
+	switch word {
+	case NetWccpServiceTrafficAssignHash, NetWccpServiceTrafficAssignMask:
+		return true
+	}
+	return false
+}
+
+// NetWccpServiceAltHashFields is a word of the method AltHashFields of [NetWccpService]. A device of a later version
+// can give another word.
+type NetWccpServiceAltHashFields string
+
+// The words that the catalogue has.
+const (
+	NetWccpServiceAltHashFieldsDestIP   NetWccpServiceAltHashFields = "dest-ip"
+	NetWccpServiceAltHashFieldsDestPort NetWccpServiceAltHashFields = "dest-port"
+	NetWccpServiceAltHashFieldsSrcIP    NetWccpServiceAltHashFields = "src-ip"
+	NetWccpServiceAltHashFieldsSrcPort  NetWccpServiceAltHashFields = "src-port"
+	NetWccpServiceAltHashFieldsNone     NetWccpServiceAltHashFields = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetWccpServiceAltHashFields) Known() bool {
+	switch word {
+	case NetWccpServiceAltHashFieldsDestIP, NetWccpServiceAltHashFieldsDestPort, NetWccpServiceAltHashFieldsSrcIP, NetWccpServiceAltHashFieldsSrcPort, NetWccpServiceAltHashFieldsNone:
+		return true
+	}
+	return false
+}
 
 // NetWccpService is an object of the kind net/wccp/services.
 //
@@ -4666,17 +8157,26 @@ func (NetWccpService) Kind() string { return KindNetWccpService }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetWccpService) Ref() Ref[NetWccpService] { return Ref[NetWccpService]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o NetWccpService) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [NetWccpService.AppService] with its state.
+func (o NetWccpService) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetWccpService) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // HashFields returns hash-fields. hash-fields.
-func (o NetWccpService) HashFields() (string, error) { return text(o.node, "hash-fields") }
+func (o NetWccpService) HashFields() (NetWccpServiceHashFields, error) {
+	return word[NetWccpServiceHashFields](o.node, "hash-fields")
+}
 
 // Password returns password. password.
 func (o NetWccpService) Password() (string, error) { return text(o.node, "password") }
 
 // PortType returns port-type. port-type. Default: none.
-func (o NetWccpService) PortType() (string, error) { return text(o.node, "port-type") }
+func (o NetWccpService) PortType() (NetWccpServicePortType, error) {
+	return word[NetWccpServicePortType](o.node, "port-type")
+}
 
 // Ports returns ports. ports.
 func (o NetWccpService) Ports() (int64, error) { return integer(o.node, "ports") }
@@ -4685,31 +8185,47 @@ func (o NetWccpService) Ports() (int64, error) { return integer(o.node, "ports")
 func (o NetWccpService) Priority() (int64, error) { return integer(o.node, "priority") }
 
 // Protocol returns protocol. protocol. Default: tcp.
-func (o NetWccpService) Protocol() (string, error) { return text(o.node, "protocol") }
+func (o NetWccpService) Protocol() (NetWccpServiceProtocol, error) {
+	return word[NetWccpServiceProtocol](o.node, "protocol")
+}
 
 // RedirectionMethod returns redirection-method. redirection-method. Default: gre.
-func (o NetWccpService) RedirectionMethod() (string, error) {
-	return text(o.node, "redirection-method")
+func (o NetWccpService) RedirectionMethod() (NetWccpServiceRedirectionMethod, error) {
+	return word[NetWccpServiceRedirectionMethod](o.node, "redirection-method")
 }
 
 // ReturnMethod returns return-method. return-method. Default: gre.
-func (o NetWccpService) ReturnMethod() (string, error) { return text(o.node, "return-method") }
+func (o NetWccpService) ReturnMethod() (NetWccpServiceReturnMethod, error) {
+	return word[NetWccpServiceReturnMethod](o.node, "return-method")
+}
 
 // Routers returns routers. routers.
-func (o NetWccpService) Routers() (string, error) { return text(o.node, "routers") }
+func (o NetWccpService) Routers() ([]ValueOrText[model.Address], error) {
+	return list(o.node, "routers", orText(model.ParseAddress))
+}
 
 // TrafficAssign returns traffic-assign. traffic-assign. Default: hash.
-func (o NetWccpService) TrafficAssign() (string, error) { return text(o.node, "traffic-assign") }
+func (o NetWccpService) TrafficAssign() (NetWccpServiceTrafficAssign, error) {
+	return word[NetWccpServiceTrafficAssign](o.node, "traffic-assign")
+}
 
 // TunnelLocalAddress returns tunnel-local-address. tunnel-local-address.
-func (o NetWccpService) TunnelLocalAddress() (string, error) {
-	return text(o.node, "tunnel-local-address")
+func (o NetWccpService) TunnelLocalAddress() (model.Address, error) {
+	return address(o.node, "tunnel-local-address")
 }
 
 // TunnelRemoteAddresses returns tunnel-remote-addresses. tunnel-remote-addresses.
-func (o NetWccpService) TunnelRemoteAddresses() (string, error) {
-	return text(o.node, "tunnel-remote-addresses")
+func (o NetWccpService) TunnelRemoteAddresses() ([]ValueOrText[model.Address], error) {
+	return list(o.node, "tunnel-remote-addresses", orText(model.ParseAddress))
 }
 
 // Weight returns weight. weight. Default: 50.
 func (o NetWccpService) Weight() (int64, error) { return integer(o.node, "weight") }
+
+// AltHashFields returns alt-hash-fields. alt-hash-fields.
+func (o NetWccpService) AltHashFields() (NetWccpServiceAltHashFields, error) {
+	return word[NetWccpServiceAltHashFields](o.node, "alt-hash-fields")
+}
+
+// CustomMask returns custom-mask. custom-mask.
+func (o NetWccpService) CustomMask() (int64, error) { return integer(o.node, "custom-mask") }
