@@ -139,20 +139,9 @@ const LISTS: [(&str, bool); 7] = [
     ("login-enforcement/authenticatedUrls", false),
 ];
 
-/// The settings with a regular expression, by REST name. A backslash belongs to
-/// the value.
-const PATTERNS: [&str; 10] = [
-    "accessValidation/cookieContains",
-    "accessValidation/headerContains",
-    "accessValidation/headerOmits",
-    "accessValidation/parameterContains",
-    "accessValidation/responseContains",
-    "accessValidation/responseHttpStatus",
-    "accessValidation/responseOmits",
-    "general/dynamicSessionIdInUrl",
-    "passwordRegex",
-    "usernameRegex",
-];
+/// The server technologies that a build knows, and the field that names one.
+const TECHNOLOGIES: &str = "asm/server-technologies";
+const TECHNOLOGY_NAME: &str = "serverTechnologyName";
 
 /// The key of a part that belongs to a URL of the policy, such as a login page.
 /// The model has the name of the URL, such as `https:/login`.
@@ -162,8 +151,9 @@ const URL_KEY: &str = "urlReference";
 const DEFAULT_PROTECTION: &str = "default";
 
 /// Puts an entry of the service in the form of the model. A policy document
-/// gives the URL of a login page as `url`.
-fn plain_part(kind: &Kind, item: &mut Json) {
+/// gives the URL of a login page as `url`. Gives the name of the part, which has
+/// no escapes.
+fn plain_part(kind: &Kind, item: &mut Json) -> Option<String> {
     let values = std::mem::take(item);
     *item = json!({});
     add_values(kind, item, "", &values);
@@ -181,7 +171,9 @@ fn plain_part(kind: &Kind, item: &mut Json) {
         };
         item[URL_KEY] = json!(name);
     }
+    let name = part_name(kind, item);
     plain_texts(kind, item);
+    name
 }
 
 fn list_of(field: &Field) -> Option<bool> {
@@ -189,16 +181,13 @@ fn list_of(field: &Field) -> Option<bool> {
     Some(found.1)
 }
 
-fn is_plain(field: &Field) -> bool {
-    list_of(field).is_some() || PATTERNS.contains(&&*field.rest)
-}
-
-/// Puts the text of the model in place of each list and each pattern. A list
+/// Puts the text of the model in place of each text and each list. The WAF
+/// service keeps a backslash as it is, so a text has no escapes. A list
 /// with an item that no line can hold stays as it is, and reads as opaque.
 fn plain_texts(kind: &Kind, reply: &mut Json) {
     let known = crate::schema().get(kind);
     let fields = known.into_iter().flat_map(|known| &known.fields);
-    for field in fields.filter(|field| is_plain(field)) {
+    for field in fields.filter(|field| field.form == Form::Text) {
         let text = match reply.get(&*field.rest) {
             Some(Json::String(text)) => Some(text.clone()),
             Some(Json::Array(items)) => items
@@ -215,7 +204,7 @@ fn plain_texts(kind: &Kind, reply: &mut Json) {
     }
 }
 
-/// The JSON of the text of a list or a pattern.
+/// The JSON of a text or a list.
 fn plain_value(field: &Field, key: &ObjectRef, text: &str) -> Result<Json, Problem> {
     let Some(numbers) = list_of(field) else {
         return Ok(json!(text));
@@ -399,6 +388,7 @@ fn link_or_text(value: &Json) -> Option<String> {
         Json::Object(fields) => fields
             .get("fullPath")
             .or_else(|| fields.get("name"))
+            .or_else(|| fields.get(TECHNOLOGY_NAME))
             .and_then(Json::as_str)
             .map(str::to_owned),
         Json::Bool(_) | Json::Number(_) => Some(value.to_string()),
@@ -536,8 +526,7 @@ impl<X: HttpExchange> AsmCodec<X> {
                 if let Some(fields) = item.as_object_mut() {
                     fields.remove("id");
                 }
-                plain_part(&part.kind, &mut item);
-                let name = part_name(&part.kind, &item).ok_or_else(|| {
+                let name = plain_part(&part.kind, &mut item).ok_or_else(|| {
                     unreadable(format!("a part of {} in {key} has no key", part.field))
                 })?;
                 item["fullPath"] = json!(name);
@@ -678,6 +667,7 @@ fn steps(
     };
     for op in ops {
         let target = &op.target;
+        check_part(op)?;
         let path = match target.parent.as_deref() {
             None => POLICY.to_owned(),
             Some(parent) if parent == owner => part_path(owner, target)?,
@@ -689,15 +679,6 @@ fn steps(
             }
         };
         match (&op.change, op.field.as_deref()) {
-            (Change::Create(_) | Change::Delete, None)
-                if target.kind.path() == "asm/policy/brute-force"
-                    && target.name.as_deref() == Some(DEFAULT_PROTECTION) =>
-            {
-                return Err(unsupported(
-                    target,
-                    "the WAF service makes the default protection, so a change can only set its fields".into(),
-                ));
-            }
             (Change::Create(fields), None) if target.parent.is_some() => {
                 let mut body = json!({});
                 for (name, value) in fields {
@@ -766,6 +747,45 @@ fn steps(
     Ok(steps)
 }
 
+/// Refuses a create or a delete of a part that the service would not do.
+fn check_part(op: &Operation) -> Result<(), Problem> {
+    let target = &op.target;
+    let name = target.name.as_deref().unwrap_or_default();
+    match (target.kind.path().as_str(), &op.change) {
+        ("asm/policy/brute-force", Change::Create(_) | Change::Delete)
+            if name == DEFAULT_PROTECTION =>
+        {
+            Err(unsupported(
+                target,
+                "the WAF service makes the default protection, so a change can only set its fields"
+                    .into(),
+            ))
+        }
+        // The service takes any text as the code of a country.
+        ("asm/policy/disallowed-geolocation", Change::Create(_)) if !is_country(name) => {
+            Err(Problem::new(
+                Class::Invalid,
+                "bigip.units.field",
+                format!("{target} needs the ISO code of a country, such as NZ"),
+            )
+            .target(target.to_string()))
+        }
+        _ => Ok(()),
+    }
+}
+
+/// Whether text has the form of the code of a country: two characters, as in
+/// `NZ` and `A1`, or `N/A` for an address of no known country.
+fn is_country(code: &str) -> bool {
+    match code.as_bytes() {
+        b"N/A" => true,
+        [first, second] => {
+            first.is_ascii_uppercase() && (second.is_ascii_uppercase() || second.is_ascii_digit())
+        }
+        _ => false,
+    }
+}
+
 /// The values of a group of a part, such as `detectionCriteria`, as the baseline
 /// has them.
 fn group_values(
@@ -794,7 +814,7 @@ fn group_values(
 fn waf_change(kind: &Kind, key: &ObjectRef, name: &str, change: &Change) -> Result<Json, Problem> {
     let known = crate::schema().get(kind).and_then(|k| k.get(name));
     if let (Some(field), Change::Set(Value::Text(text))) = (known, change)
-        && is_plain(field)
+        && field.form == Form::Text
     {
         return plain_value(field, key, text);
     }
@@ -1060,15 +1080,20 @@ impl<X: HttpExchange> AsmCodec<X> {
             .and_then(|rest| rest.split_once(':'))
         {
             let name = decode(name);
+            let field = if route == TECHNOLOGIES {
+                TECHNOLOGY_NAME
+            } else {
+                "name"
+            };
             let route = format!("/mgmt/tm/{route}");
-            let filter = encode(&format!("name eq '{name}'"));
+            let filter = encode(&format!("{field} eq '{name}'"));
             let reply = self.driver.get(
                 call,
-                &format!("{route}?%24filter={filter}&%24select=id,name"),
+                &format!("{route}?%24filter={filter}&%24select=id,{field}"),
             )?;
             let items = reply["items"].as_array().into_iter().flatten();
             let id = items
-                .filter(|item| item["name"] == *name)
+                .filter(|item| item[field] == *name)
                 .find_map(|item| item["id"].as_str())
                 .ok_or_else(|| {
                     Problem::new(
@@ -1108,8 +1133,7 @@ impl<X: HttpExchange> AsmCodec<X> {
         let items = self.driver.collection(call, &format!("{base}/{seg}"))?;
         let found = items.iter().find(|item| {
             let mut item = (*item).clone();
-            plain_part(&kind, &mut item);
-            part_name(&kind, &item).as_deref() == Some(&wanted)
+            plain_part(&kind, &mut item).as_deref() == Some(&wanted)
         });
         found
             .and_then(|item| item["id"].as_str())
@@ -1524,16 +1548,15 @@ pub fn document_view(authority: &str, text: &str, minimal: bool) -> Result<crate
         for item in policy[&part.segment].as_array().into_iter().flatten() {
             let mut item = item.clone();
             // A document names a linked key, such as the signature set of a
-            // signature-set part, by `name`.
+            // signature-set part, by `name`, and a server technology by its own.
             for (_, rest) in key_fields(&part.kind) {
                 if item.get(&*rest).is_none()
-                    && let Some(text) = item["name"].as_str()
+                    && let Some(text) = item["name"].as_str().or(item[TECHNOLOGY_NAME].as_str())
                 {
                     item[&*rest] = json!(text);
                 }
             }
-            plain_part(&part.kind, &mut item);
-            let name = part_name(&part.kind, &item)
+            let name = plain_part(&part.kind, &mut item)
                 .ok_or_else(|| unreadable(format!("a part of {} has no key", part.field)))?;
             item["fullPath"] = json!(name);
             named.push(item);

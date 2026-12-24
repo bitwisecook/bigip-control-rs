@@ -1706,3 +1706,303 @@ build = "21.1.0.4-0.0.3"
 page = "sessionsAndLogins"
 control = "$ctrl.sal.loginEnforcement.expirationTimePeriod"
 field = "asm/policy#login-enforcement-expiration-time"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_websocket_url_properties/check_negsig"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_websocket_url_properties"
+control = "check_negsig"
+field = "asm/policy/websocket-url#attack-signatures-check"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_websocket_url_properties/cors_enforcement_mode"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_websocket_url_properties"
+control = "cors_enforcement_mode"
+field = "asm/policy/websocket-url#cors-enforcement-mode"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_websocket_url_properties/description"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_websocket_url_properties"
+control = "description"
+field = "asm/policy/websocket-url#description"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_websocket_url_properties/explicit"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_websocket_url_properties"
+control = "explicit"
+field = "asm/policy/websocket-url#type"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_websocket_url_properties/flg_check_payload"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_websocket_url_properties"
+control = "flg_check_payload"
+field = "asm/policy/websocket-url#check-payload"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_websocket_url_properties/flg_is_staging"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_websocket_url_properties"
+control = "flg_is_staging"
+field = "asm/policy/websocket-url#perform-staging"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_websocket_url_properties/flg_websocket_message_format_binary"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_websocket_url_properties"
+control = "flg_websocket_message_format_binary"
+field = "asm/policy/websocket-url#allow-binary-message"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_websocket_url_properties/flg_websocket_message_format_json"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_websocket_url_properties"
+control = "flg_websocket_message_format_json"
+field = "asm/policy/websocket-url#allow-json-message"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_websocket_url_properties/flg_websocket_message_format_text"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_websocket_url_properties"
+control = "flg_websocket_message_format_text"
+field = "asm/policy/websocket-url#allow-text-message"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_websocket_url_properties/flg_wildcard_includes_slash"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_websocket_url_properties"
+control = "flg_wildcard_includes_slash"
+field = "asm/policy/websocket-url#wildcard-includes-slash"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_websocket_url_properties/message_max_binary_size"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_websocket_url_properties"
+control = "message_max_binary_size"
+field = "asm/policy/websocket-url#binary-message-max-size"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_websocket_url_properties/message_max_binary_size_radio"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_websocket_url_properties"
+control = "message_max_binary_size_radio"
+field = "asm/policy/websocket-url#check-binary-message-max-size"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_websocket_url_properties/message_max_frame_size"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_websocket_url_properties"
+control = "message_max_frame_size"
+field = "asm/policy/websocket-url#message-frame-max-size"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_websocket_url_properties/message_max_frame_size_radio"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_websocket_url_properties"
+control = "message_max_frame_size_radio"
+field = "asm/policy/websocket-url#check-message-frame-max-size"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_websocket_url_properties/message_max_frames"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_websocket_url_properties"
+control = "message_max_frames"
+field = "asm/policy/websocket-url#message-frame-max-count"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_websocket_url_properties/message_max_frames_radio"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_websocket_url_properties"
+control = "message_max_frames_radio"
+field = "asm/policy/websocket-url#check-message-frame-max-count"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_websocket_url_properties/protocol"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_websocket_url_properties"
+control = "protocol"
+field = "asm/policy/websocket-url#protocol"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_websocket_url_properties/websocket_extension"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_websocket_url_properties"
+control = "websocket_extension"
+field = "asm/policy/websocket-url#unsupported-extensions"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_websocket_url_properties/websocket_url_name"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_websocket_url_properties"
+control = "websocket_url_name"
+field = "asm/policy/websocket-url#name"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/cors_enforcement_mode"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "cors_enforcement_mode"
+field = "asm/policy/url#cors-enforcement-mode"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/explicit"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "explicit"
+field = "asm/policy/url#type"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/flg_disallow_file_upload_of_executables"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "flg_disallow_file_upload_of_executables"
+field = "asm/policy/url#disallow-file-upload-of-executables"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/flg_mandatory_body"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "flg_mandatory_body"
+field = "asm/policy/url#mandatory-body"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/flg_wildcard_includes_slash"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "flg_wildcard_includes_slash"
+field = "asm/policy/url#wildcard-includes-slash"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/override_methods_flag"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "override_methods_flag"
+field = "asm/policy/url#override-methods"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/allowedGeolocations"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "allowedGeolocations"
+field = "asm/policy#disallowed-geolocations"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/disallowedGeolocations"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "disallowedGeolocations"
+field = "asm/policy#disallowed-geolocations"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/antivirusXmlProfiles"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "antivirusXmlProfiles"
+field = "asm/policy/xml-profile#inspect-soap-attachments"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy.serverTechnologies"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "policy.serverTechnologies"
+field = "asm/policy#server-technologies"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/createPolicy/selectedServerTechnologies"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "createPolicy"
+control = "selectedServerTechnologies"
+field = "asm/policy#server-technologies"

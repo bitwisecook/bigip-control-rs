@@ -287,7 +287,7 @@ public final class Policy extends TypedObject {
     }
 
     /**
-     * Custom XFF headers. One header on each line.
+     * Custom XFF headers. One header on each line. The order has no meaning.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
@@ -578,6 +578,61 @@ public final class Policy extends TypedObject {
     }
 
     /**
+     * Data guard: URLs of the list. One URL on each line. data-guard-enforcement-mode tells what
+     * the list does.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> dataGuardEnforcementUrls() {
+        return readText("data-guard-enforcement-urls");
+    }
+
+    /**
+     * Data guard: custom patterns to protect. One regular expression on each line. BIG-IP keeps it
+     * only while data-guard-custom-patterns is true.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> dataGuardCustomPatternList() {
+        return readText("data-guard-custom-pattern-list");
+    }
+
+    /**
+     * Data guard: first characters of a custom pattern to show. BIG-IP keeps it only while
+     * data-guard-custom-patterns is true.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public OptionalLong dataGuardFirstCustomCharactersToExpose() {
+        return readInteger("data-guard-first-custom-characters-to-expose");
+    }
+
+    /**
+     * Data guard: last characters of a custom pattern to show. BIG-IP keeps it only while
+     * data-guard-custom-patterns is true.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public OptionalLong dataGuardLastCustomCharactersToExpose() {
+        return readInteger("data-guard-last-custom-characters-to-expose");
+    }
+
+    /**
+     * Data guard: patterns that it does not protect. One regular expression on each line. BIG-IP
+     * keeps it only while data-guard-exception-patterns is true.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> dataGuardExceptionPatternList() {
+        return readText("data-guard-exception-pattern-list");
+    }
+
+    /**
      * CSRF protection.
      *
      * @return the value, or empty when it is not set or is null
@@ -605,6 +660,26 @@ public final class Policy extends TypedObject {
      */
     public Optional<Boolean> csrfSslOnly() {
         return readFlag("csrf-ssl-only");
+    }
+
+    /**
+     * Login enforcement: URLs that need a login. One URL on each line.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> loginEnforcementAuthenticatedUrls() {
+        return readText("login-enforcement-authenticated-urls");
+    }
+
+    /**
+     * Login enforcement: expiration time, in seconds.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public OptionalLong loginEnforcementExpirationTime() {
+        return readInteger("login-enforcement-expiration-time");
     }
 
     /**
@@ -677,5 +752,59 @@ public final class Policy extends TypedObject {
      */
     public Map<String, PolicyHostName> hostNames() {
         return readParts(PolicyHostName.KIND, PolicyHostName::new);
+    }
+
+    /**
+     * Disallowed geolocations. Each country that is not here is allowed.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, PolicyDisallowedGeolocation> disallowedGeolocations() {
+        return readParts(PolicyDisallowedGeolocation.KIND, PolicyDisallowedGeolocation::new);
+    }
+
+    /**
+     * Server technologies.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, PolicyServerTechnology> serverTechnologies() {
+        return readParts(PolicyServerTechnology.KIND, PolicyServerTechnology::new);
+    }
+
+    /**
+     * XML profiles.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, PolicyXmlProfile> xmlProfiles() {
+        return readParts(PolicyXmlProfile.KIND, PolicyXmlProfile::new);
+    }
+
+    /**
+     * WebSocket URLs.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, PolicyWebsocketUrl> websocketUrls() {
+        return readParts(PolicyWebsocketUrl.KIND, PolicyWebsocketUrl::new);
+    }
+
+    /**
+     * Login pages.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, PolicyLoginPage> loginPages() {
+        return readParts(PolicyLoginPage.KIND, PolicyLoginPage::new);
+    }
+
+    /**
+     * Brute force protection.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, PolicyBruteForce> bruteForceProtections() {
+        return readParts(PolicyBruteForce.KIND, PolicyBruteForce::new);
     }
 }

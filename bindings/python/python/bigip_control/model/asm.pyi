@@ -270,15 +270,6 @@ class PoliciesBlockingSettingsWebServicesSecurities(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-class PoliciesBruteForceAttackPreventions(Object):
-    """asm/policies/brute-force-attack-preventions.
-
-    Kind ``asm/policies/brute-force-attack-preventions``. Access: refer.
-    """
-
-    KIND: ClassVar[str]
-    ACCESS: ClassVar[str]
-
 class PoliciesCharacterSets(Object):
     """asm/policies/character-sets.
 
@@ -319,15 +310,6 @@ class PoliciesDisabledActionItems(Object):
     """asm/policies/disabled-action-items.
 
     Kind ``asm/policies/disabled-action-items``. Access: refer.
-    """
-
-    KIND: ClassVar[str]
-    ACCESS: ClassVar[str]
-
-class PoliciesDisallowedGeolocations(Object):
-    """asm/policies/disallowed-geolocations.
-
-    Kind ``asm/policies/disallowed-geolocations``. Access: refer.
     """
 
     KIND: ClassVar[str]
@@ -405,15 +387,6 @@ class PoliciesJsonValidationFiles(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-class PoliciesLoginPages(Object):
-    """asm/policies/login-pages.
-
-    Kind ``asm/policies/login-pages``. Access: refer.
-    """
-
-    KIND: ClassVar[str]
-    ACCESS: ClassVar[str]
-
 class PoliciesMicroservices(Object):
     """asm/policies/microservices.
 
@@ -481,15 +454,6 @@ class PoliciesSensitiveParameters(Object):
     """asm/policies/sensitive-parameters.
 
     Kind ``asm/policies/sensitive-parameters``. Access: refer.
-    """
-
-    KIND: ClassVar[str]
-    ACCESS: ClassVar[str]
-
-class PoliciesServerTechnologies(Object):
-    """asm/policies/server-technologies.
-
-    Kind ``asm/policies/server-technologies``. Access: refer.
     """
 
     KIND: ClassVar[str]
@@ -585,28 +549,10 @@ class PoliciesWebhooks(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-class PoliciesWebsocketUrls(Object):
-    """asm/policies/websocket-urls.
-
-    Kind ``asm/policies/websocket-urls``. Access: refer.
-    """
-
-    KIND: ClassVar[str]
-    ACCESS: ClassVar[str]
-
 class PoliciesWhitelistIps(Object):
     """asm/policies/whitelist-ips.
 
     Kind ``asm/policies/whitelist-ips``. Access: refer.
-    """
-
-    KIND: ClassVar[str]
-    ACCESS: ClassVar[str]
-
-class PoliciesXmlProfiles(Object):
-    """asm/policies/xml-profiles.
-
-    Kind ``asm/policies/xml-profiles``. Access: refer.
     """
 
     KIND: ClassVar[str]
@@ -703,7 +649,7 @@ class Policy(Object):
         """Allowed response status codes. One code on each line. The order has no meaning."""
     @property
     def custom_xff_headers(self) -> str | None:
-        """Custom XFF headers. One header on each line."""
+        """Custom XFF headers. One header on each line. The order has no meaning."""
     @property
     def use_dynamic_session_id_in_url(self) -> bool | None:
         """Dynamic session ID in the URL."""
@@ -786,6 +732,21 @@ class Policy(Object):
     def data_guard_last_ssn_digits_to_expose(self) -> int | None:
         """Data guard: last digits of a social security number to show."""
     @property
+    def data_guard_enforcement_urls(self) -> str | None:
+        """Data guard: URLs of the list. One URL on each line. data-guard-enforcement-mode tells what the list does."""
+    @property
+    def data_guard_custom_pattern_list(self) -> str | None:
+        """Data guard: custom patterns to protect. One regular expression on each line. BIG-IP keeps it only while data-guard-custom-patterns is true."""
+    @property
+    def data_guard_first_custom_characters_to_expose(self) -> int | None:
+        """Data guard: first characters of a custom pattern to show. BIG-IP keeps it only while data-guard-custom-patterns is true."""
+    @property
+    def data_guard_last_custom_characters_to_expose(self) -> int | None:
+        """Data guard: last characters of a custom pattern to show. BIG-IP keeps it only while data-guard-custom-patterns is true."""
+    @property
+    def data_guard_exception_pattern_list(self) -> str | None:
+        """Data guard: patterns that it does not protect. One regular expression on each line. BIG-IP keeps it only while data-guard-exception-patterns is true."""
+    @property
     def csrf_protection_enabled(self) -> bool | None:
         """CSRF protection."""
     @property
@@ -794,6 +755,12 @@ class Policy(Object):
     @property
     def csrf_ssl_only(self) -> bool | None:
         """CSRF protection for HTTPS only."""
+    @property
+    def login_enforcement_authenticated_urls(self) -> str | None:
+        """Login enforcement: URLs that need a login. One URL on each line."""
+    @property
+    def login_enforcement_expiration_time(self) -> int | None:
+        """Login enforcement: expiration time, in seconds."""
     @property
     def urls(self) -> Mapping[str, PolicyUrl]:
         """URLs."""
@@ -818,6 +785,24 @@ class Policy(Object):
     @property
     def host_names(self) -> Mapping[str, PolicyHostName]:
         """Host names."""
+    @property
+    def disallowed_geolocations(self) -> Mapping[str, PolicyDisallowedGeolocation]:
+        """Disallowed geolocations. Each country that is not here is allowed."""
+    @property
+    def server_technologies(self) -> Mapping[str, PolicyServerTechnology]:
+        """Server technologies."""
+    @property
+    def xml_profiles(self) -> Mapping[str, PolicyXmlProfile]:
+        """XML profiles."""
+    @property
+    def websocket_urls(self) -> Mapping[str, PolicyWebsocketUrl]:
+        """WebSocket URLs."""
+    @property
+    def login_pages(self) -> Mapping[str, PolicyLoginPage]:
+        """Login pages."""
+    @property
+    def brute_force_protections(self) -> Mapping[str, PolicyBruteForce]:
+        """Brute force protection."""
 
 class PolicyEdit(Edit):
     """The changes to one ``asm/policy`` in a transaction. Assign a field to set it, and call
@@ -983,7 +968,7 @@ class PolicyEdit(Edit):
     def custom_xff_headers(self) -> str | None: ...
     @custom_xff_headers.setter
     def custom_xff_headers(self, value: str) -> None:
-        """Custom XFF headers. One header on each line."""
+        """Custom XFF headers. One header on each line. The order has no meaning."""
     def clear_custom_xff_headers(self) -> None:
         """Clears ``custom-xff-headers``."""
     @property
@@ -1176,6 +1161,41 @@ class PolicyEdit(Edit):
     def clear_data_guard_last_ssn_digits_to_expose(self) -> None:
         """Clears ``data-guard-last-ssn-digits-to-expose``."""
     @property
+    def data_guard_enforcement_urls(self) -> str | None: ...
+    @data_guard_enforcement_urls.setter
+    def data_guard_enforcement_urls(self, value: str) -> None:
+        """Data guard: URLs of the list. One URL on each line. data-guard-enforcement-mode tells what the list does."""
+    def clear_data_guard_enforcement_urls(self) -> None:
+        """Clears ``data-guard-enforcement-urls``."""
+    @property
+    def data_guard_custom_pattern_list(self) -> str | None: ...
+    @data_guard_custom_pattern_list.setter
+    def data_guard_custom_pattern_list(self, value: str) -> None:
+        """Data guard: custom patterns to protect. One regular expression on each line. BIG-IP keeps it only while data-guard-custom-patterns is true."""
+    def clear_data_guard_custom_pattern_list(self) -> None:
+        """Clears ``data-guard-custom-pattern-list``."""
+    @property
+    def data_guard_first_custom_characters_to_expose(self) -> int | None: ...
+    @data_guard_first_custom_characters_to_expose.setter
+    def data_guard_first_custom_characters_to_expose(self, value: int) -> None:
+        """Data guard: first characters of a custom pattern to show. BIG-IP keeps it only while data-guard-custom-patterns is true."""
+    def clear_data_guard_first_custom_characters_to_expose(self) -> None:
+        """Clears ``data-guard-first-custom-characters-to-expose``."""
+    @property
+    def data_guard_last_custom_characters_to_expose(self) -> int | None: ...
+    @data_guard_last_custom_characters_to_expose.setter
+    def data_guard_last_custom_characters_to_expose(self, value: int) -> None:
+        """Data guard: last characters of a custom pattern to show. BIG-IP keeps it only while data-guard-custom-patterns is true."""
+    def clear_data_guard_last_custom_characters_to_expose(self) -> None:
+        """Clears ``data-guard-last-custom-characters-to-expose``."""
+    @property
+    def data_guard_exception_pattern_list(self) -> str | None: ...
+    @data_guard_exception_pattern_list.setter
+    def data_guard_exception_pattern_list(self, value: str) -> None:
+        """Data guard: patterns that it does not protect. One regular expression on each line. BIG-IP keeps it only while data-guard-exception-patterns is true."""
+    def clear_data_guard_exception_pattern_list(self) -> None:
+        """Clears ``data-guard-exception-pattern-list``."""
+    @property
     def csrf_protection_enabled(self) -> bool | None: ...
     @csrf_protection_enabled.setter
     def csrf_protection_enabled(self, value: bool) -> None:
@@ -1196,6 +1216,20 @@ class PolicyEdit(Edit):
         """CSRF protection for HTTPS only."""
     def clear_csrf_ssl_only(self) -> None:
         """Clears ``csrf-ssl-only``."""
+    @property
+    def login_enforcement_authenticated_urls(self) -> str | None: ...
+    @login_enforcement_authenticated_urls.setter
+    def login_enforcement_authenticated_urls(self, value: str) -> None:
+        """Login enforcement: URLs that need a login. One URL on each line."""
+    def clear_login_enforcement_authenticated_urls(self) -> None:
+        """Clears ``login-enforcement-authenticated-urls``."""
+    @property
+    def login_enforcement_expiration_time(self) -> int | None: ...
+    @login_enforcement_expiration_time.setter
+    def login_enforcement_expiration_time(self, value: int) -> None:
+        """Login enforcement: expiration time, in seconds."""
+    def clear_login_enforcement_expiration_time(self) -> None:
+        """Clears ``login-enforcement-expiration-time``."""
     @property
     def urls(self) -> PartsEdit[PolicyUrlEdit]:
         """URLs."""
@@ -1220,6 +1254,24 @@ class PolicyEdit(Edit):
     @property
     def host_names(self) -> PartsEdit[PolicyHostNameEdit]:
         """Host names."""
+    @property
+    def disallowed_geolocations(self) -> PartsEdit[PolicyDisallowedGeolocationEdit]:
+        """Disallowed geolocations. Each country that is not here is allowed."""
+    @property
+    def server_technologies(self) -> PartsEdit[PolicyServerTechnologyEdit]:
+        """Server technologies."""
+    @property
+    def xml_profiles(self) -> PartsEdit[PolicyXmlProfileEdit]:
+        """XML profiles."""
+    @property
+    def websocket_urls(self) -> PartsEdit[PolicyWebsocketUrlEdit]:
+        """WebSocket URLs."""
+    @property
+    def login_pages(self) -> PartsEdit[PolicyLoginPageEdit]:
+        """Login pages."""
+    @property
+    def brute_force_protections(self) -> PartsEdit[PolicyBruteForceEdit]:
+        """Brute force protection."""
 
 class PolicyBuildingDisallowedFiletypes(Object):
     """asm/policy-building/disallowed-filetypes.
@@ -1256,6 +1308,302 @@ class PolicyTemplates(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
+
+class PolicyBruteForce(Object):
+    """Brute force protection of a login page.
+
+    Kind ``asm/policy/brute-force``. Access: manage.
+    """
+
+    KIND: ClassVar[str]
+    ACCESS: ClassVar[str]
+    @property
+    def url(self) -> str | None:
+        """Login page. The name of a URL of the policy, such as https:/login, or default. Only a replacement of the object changes it."""
+    @property
+    def for_all_login_pages(self) -> bool | None:
+        """Protect all login pages. Only the entry default has it."""
+    @property
+    def same_user_enabled(self) -> bool | None:
+        """Username: on."""
+    @property
+    def same_user_action(self) -> str | None:
+        """Username: action."""
+    @property
+    def same_user_threshold(self) -> int | None:
+        """Username: threshold."""
+    @property
+    def same_device_id_enabled(self) -> bool | None:
+        """Device ID: on."""
+    @property
+    def same_device_id_action(self) -> str | None:
+        """Device ID: action."""
+    @property
+    def same_device_id_threshold(self) -> int | None:
+        """Device ID: threshold."""
+    @property
+    def same_ip_enabled(self) -> bool | None:
+        """IP address: on."""
+    @property
+    def same_ip_action(self) -> str | None:
+        """IP address: action."""
+    @property
+    def same_ip_threshold(self) -> int | None:
+        """IP address: threshold."""
+    @property
+    def client_side_integrity_bypass_enabled(self) -> bool | None:
+        """Client-side integrity bypass: on."""
+    @property
+    def client_side_integrity_bypass_action(self) -> str | None:
+        """Client-side integrity bypass: action."""
+    @property
+    def client_side_integrity_bypass_threshold(self) -> int | None:
+        """Client-side integrity bypass: threshold."""
+    @property
+    def captcha_bypass_enabled(self) -> bool | None:
+        """CAPTCHA bypass: on."""
+    @property
+    def captcha_bypass_action(self) -> str | None:
+        """CAPTCHA bypass: action."""
+    @property
+    def captcha_bypass_threshold(self) -> int | None:
+        """CAPTCHA bypass: threshold."""
+    @property
+    def leaked_credentials_enabled(self) -> bool | None:
+        """Leaked credentials: on."""
+    @property
+    def leaked_credentials_action(self) -> str | None:
+        """Leaked credentials: action."""
+    @property
+    def distributed_attack_action(self) -> str | None:
+        """Distributed attack: action."""
+    @property
+    def detect_distributed_attack(self) -> bool | None:
+        """Distributed attack: detect a distributed attack."""
+    @property
+    def failed_login_attempts_rate(self) -> int | None:
+        """Distributed attack: failed logins that show an attack."""
+    @property
+    def detect_credential_stuffing(self) -> bool | None:
+        """Distributed attack: detect credential stuffing."""
+    @property
+    def credential_stuffing_matches(self) -> int | None:
+        """Distributed attack: matches that show credential stuffing."""
+    @property
+    def measurement_period(self) -> int | None:
+        """Measurement period, in seconds."""
+    @property
+    def source_based_detection_period(self) -> int | None:
+        """Detection period of a source, in seconds."""
+    @property
+    def re_enable_login_after(self) -> int | None:
+        """Time until a login is possible again, in seconds."""
+    @property
+    def prevention_duration(self) -> str | None:
+        """Duration of the prevention, in seconds. The service gives this number as text."""
+
+class PolicyBruteForceEdit(Edit):
+    """The changes to one ``asm/policy/brute-force`` in a transaction. Assign a field to set it, and call
+    its ``clear_`` method to clear it.
+    """
+
+    KIND: ClassVar[str]
+    @property
+    def url(self) -> str | None: ...
+    @url.setter
+    def url(self, value: str) -> None:
+        """Login page. The name of a URL of the policy, such as https:/login, or default. Only a replacement of the object changes it."""
+    def clear_url(self) -> None:
+        """Clears ``url``."""
+    @property
+    def for_all_login_pages(self) -> bool | None: ...
+    @for_all_login_pages.setter
+    def for_all_login_pages(self, value: bool) -> None:
+        """Protect all login pages. Only the entry default has it."""
+    def clear_for_all_login_pages(self) -> None:
+        """Clears ``for-all-login-pages``."""
+    @property
+    def same_user_enabled(self) -> bool | None: ...
+    @same_user_enabled.setter
+    def same_user_enabled(self, value: bool) -> None:
+        """Username: on."""
+    def clear_same_user_enabled(self) -> None:
+        """Clears ``same-user-enabled``."""
+    @property
+    def same_user_action(self) -> str | None: ...
+    @same_user_action.setter
+    def same_user_action(self, value: str) -> None:
+        """Username: action."""
+    def clear_same_user_action(self) -> None:
+        """Clears ``same-user-action``."""
+    @property
+    def same_user_threshold(self) -> int | None: ...
+    @same_user_threshold.setter
+    def same_user_threshold(self, value: int) -> None:
+        """Username: threshold."""
+    def clear_same_user_threshold(self) -> None:
+        """Clears ``same-user-threshold``."""
+    @property
+    def same_device_id_enabled(self) -> bool | None: ...
+    @same_device_id_enabled.setter
+    def same_device_id_enabled(self, value: bool) -> None:
+        """Device ID: on."""
+    def clear_same_device_id_enabled(self) -> None:
+        """Clears ``same-device-id-enabled``."""
+    @property
+    def same_device_id_action(self) -> str | None: ...
+    @same_device_id_action.setter
+    def same_device_id_action(self, value: str) -> None:
+        """Device ID: action."""
+    def clear_same_device_id_action(self) -> None:
+        """Clears ``same-device-id-action``."""
+    @property
+    def same_device_id_threshold(self) -> int | None: ...
+    @same_device_id_threshold.setter
+    def same_device_id_threshold(self, value: int) -> None:
+        """Device ID: threshold."""
+    def clear_same_device_id_threshold(self) -> None:
+        """Clears ``same-device-id-threshold``."""
+    @property
+    def same_ip_enabled(self) -> bool | None: ...
+    @same_ip_enabled.setter
+    def same_ip_enabled(self, value: bool) -> None:
+        """IP address: on."""
+    def clear_same_ip_enabled(self) -> None:
+        """Clears ``same-ip-enabled``."""
+    @property
+    def same_ip_action(self) -> str | None: ...
+    @same_ip_action.setter
+    def same_ip_action(self, value: str) -> None:
+        """IP address: action."""
+    def clear_same_ip_action(self) -> None:
+        """Clears ``same-ip-action``."""
+    @property
+    def same_ip_threshold(self) -> int | None: ...
+    @same_ip_threshold.setter
+    def same_ip_threshold(self, value: int) -> None:
+        """IP address: threshold."""
+    def clear_same_ip_threshold(self) -> None:
+        """Clears ``same-ip-threshold``."""
+    @property
+    def client_side_integrity_bypass_enabled(self) -> bool | None: ...
+    @client_side_integrity_bypass_enabled.setter
+    def client_side_integrity_bypass_enabled(self, value: bool) -> None:
+        """Client-side integrity bypass: on."""
+    def clear_client_side_integrity_bypass_enabled(self) -> None:
+        """Clears ``client-side-integrity-bypass-enabled``."""
+    @property
+    def client_side_integrity_bypass_action(self) -> str | None: ...
+    @client_side_integrity_bypass_action.setter
+    def client_side_integrity_bypass_action(self, value: str) -> None:
+        """Client-side integrity bypass: action."""
+    def clear_client_side_integrity_bypass_action(self) -> None:
+        """Clears ``client-side-integrity-bypass-action``."""
+    @property
+    def client_side_integrity_bypass_threshold(self) -> int | None: ...
+    @client_side_integrity_bypass_threshold.setter
+    def client_side_integrity_bypass_threshold(self, value: int) -> None:
+        """Client-side integrity bypass: threshold."""
+    def clear_client_side_integrity_bypass_threshold(self) -> None:
+        """Clears ``client-side-integrity-bypass-threshold``."""
+    @property
+    def captcha_bypass_enabled(self) -> bool | None: ...
+    @captcha_bypass_enabled.setter
+    def captcha_bypass_enabled(self, value: bool) -> None:
+        """CAPTCHA bypass: on."""
+    def clear_captcha_bypass_enabled(self) -> None:
+        """Clears ``captcha-bypass-enabled``."""
+    @property
+    def captcha_bypass_action(self) -> str | None: ...
+    @captcha_bypass_action.setter
+    def captcha_bypass_action(self, value: str) -> None:
+        """CAPTCHA bypass: action."""
+    def clear_captcha_bypass_action(self) -> None:
+        """Clears ``captcha-bypass-action``."""
+    @property
+    def captcha_bypass_threshold(self) -> int | None: ...
+    @captcha_bypass_threshold.setter
+    def captcha_bypass_threshold(self, value: int) -> None:
+        """CAPTCHA bypass: threshold."""
+    def clear_captcha_bypass_threshold(self) -> None:
+        """Clears ``captcha-bypass-threshold``."""
+    @property
+    def leaked_credentials_enabled(self) -> bool | None: ...
+    @leaked_credentials_enabled.setter
+    def leaked_credentials_enabled(self, value: bool) -> None:
+        """Leaked credentials: on."""
+    def clear_leaked_credentials_enabled(self) -> None:
+        """Clears ``leaked-credentials-enabled``."""
+    @property
+    def leaked_credentials_action(self) -> str | None: ...
+    @leaked_credentials_action.setter
+    def leaked_credentials_action(self, value: str) -> None:
+        """Leaked credentials: action."""
+    def clear_leaked_credentials_action(self) -> None:
+        """Clears ``leaked-credentials-action``."""
+    @property
+    def distributed_attack_action(self) -> str | None: ...
+    @distributed_attack_action.setter
+    def distributed_attack_action(self, value: str) -> None:
+        """Distributed attack: action."""
+    def clear_distributed_attack_action(self) -> None:
+        """Clears ``distributed-attack-action``."""
+    @property
+    def detect_distributed_attack(self) -> bool | None: ...
+    @detect_distributed_attack.setter
+    def detect_distributed_attack(self, value: bool) -> None:
+        """Distributed attack: detect a distributed attack."""
+    def clear_detect_distributed_attack(self) -> None:
+        """Clears ``detect-distributed-attack``."""
+    @property
+    def failed_login_attempts_rate(self) -> int | None: ...
+    @failed_login_attempts_rate.setter
+    def failed_login_attempts_rate(self, value: int) -> None:
+        """Distributed attack: failed logins that show an attack."""
+    def clear_failed_login_attempts_rate(self) -> None:
+        """Clears ``failed-login-attempts-rate``."""
+    @property
+    def detect_credential_stuffing(self) -> bool | None: ...
+    @detect_credential_stuffing.setter
+    def detect_credential_stuffing(self, value: bool) -> None:
+        """Distributed attack: detect credential stuffing."""
+    def clear_detect_credential_stuffing(self) -> None:
+        """Clears ``detect-credential-stuffing``."""
+    @property
+    def credential_stuffing_matches(self) -> int | None: ...
+    @credential_stuffing_matches.setter
+    def credential_stuffing_matches(self, value: int) -> None:
+        """Distributed attack: matches that show credential stuffing."""
+    def clear_credential_stuffing_matches(self) -> None:
+        """Clears ``credential-stuffing-matches``."""
+    @property
+    def measurement_period(self) -> int | None: ...
+    @measurement_period.setter
+    def measurement_period(self, value: int) -> None:
+        """Measurement period, in seconds."""
+    def clear_measurement_period(self) -> None:
+        """Clears ``measurement-period``."""
+    @property
+    def source_based_detection_period(self) -> int | None: ...
+    @source_based_detection_period.setter
+    def source_based_detection_period(self, value: int) -> None:
+        """Detection period of a source, in seconds."""
+    def clear_source_based_detection_period(self) -> None:
+        """Clears ``source-based-detection-period``."""
+    @property
+    def re_enable_login_after(self) -> int | None: ...
+    @re_enable_login_after.setter
+    def re_enable_login_after(self, value: int) -> None:
+        """Time until a login is possible again, in seconds."""
+    def clear_re_enable_login_after(self) -> None:
+        """Clears ``re-enable-login-after``."""
+    @property
+    def prevention_duration(self) -> str | None: ...
+    @prevention_duration.setter
+    def prevention_duration(self, value: str) -> None:
+        """Duration of the prevention, in seconds. The service gives this number as text."""
+    def clear_prevention_duration(self) -> None:
+        """Clears ``prevention-duration``."""
 
 class PolicyCookie(Object):
     """Cookie.
@@ -1372,6 +1720,35 @@ class PolicyCookieEdit(Edit):
         """Mask value in logs."""
     def clear_mask_value_in_logs(self) -> None:
         """Clears ``mask-value-in-logs``."""
+
+class PolicyDisallowedGeolocation(Object):
+    """Disallowed geolocation.
+
+    Kind ``asm/policy/disallowed-geolocation``. Access: manage.
+    """
+
+    KIND: ClassVar[str]
+    ACCESS: ClassVar[str]
+    @property
+    def country_code(self) -> str | None:
+        """Country code. The ISO code, such as NZ. Only a replacement of the object changes it."""
+    @property
+    def country_name(self) -> str | None:
+        """Country. The device sets it."""
+
+class PolicyDisallowedGeolocationEdit(Edit):
+    """The changes to one ``asm/policy/disallowed-geolocation`` in a transaction. Assign a field to set it, and call
+    its ``clear_`` method to clear it.
+    """
+
+    KIND: ClassVar[str]
+    @property
+    def country_code(self) -> str | None: ...
+    @country_code.setter
+    def country_code(self, value: str) -> None:
+        """Country code. The ISO code, such as NZ. Only a replacement of the object changes it."""
+    def clear_country_code(self) -> None:
+        """Clears ``country-code``."""
 
 class PolicyFiletype(Object):
     """File type.
@@ -1691,6 +2068,185 @@ class PolicyHostNameEdit(Edit):
     def clear_include_subdomains(self) -> None:
         """Clears ``include-subdomains``."""
 
+class PolicyLoginPage(Object):
+    """Login page.
+
+    Kind ``asm/policy/login-page``. Access: manage.
+    """
+
+    KIND: ClassVar[str]
+    ACCESS: ClassVar[str]
+    @property
+    def url(self) -> str | None:
+        """Login URL. The name of a URL of the policy, such as https:/login. Only a replacement of the object changes it."""
+    @property
+    def authentication_type(self) -> str | None:
+        """Authentication type."""
+    @property
+    def username_parameter_name(self) -> str | None:
+        """Username parameter name."""
+    @property
+    def password_parameter_name(self) -> str | None:
+        """Password parameter name."""
+    @property
+    def username_regex(self) -> str | None:
+        """Regular expression of the username. With one group. BIG-IP uses it only with the authentication type request-body."""
+    @property
+    def password_regex(self) -> str | None:
+        """Regular expression of the password. With one group. BIG-IP uses it only with the authentication type request-body."""
+    @property
+    def response_contains(self) -> str | None:
+        """Access validation: text that the response must have."""
+    @property
+    def response_omits(self) -> str | None:
+        """Access validation: text that the response must not have."""
+    @property
+    def response_http_status(self) -> str | None:
+        """Access validation: status code that the response must have."""
+    @property
+    def response_http_status_omits(self) -> str | None:
+        """Access validation: status codes that the response must not have. One code on each line."""
+    @property
+    def header_contains(self) -> str | None:
+        """Access validation: header that the response must have."""
+    @property
+    def header_contains_match_condition(self) -> str | None:
+        """Access validation: match of the header that the response must have."""
+    @property
+    def header_omits(self) -> str | None:
+        """Access validation: header that the response must not have."""
+    @property
+    def header_omits_match_condition(self) -> str | None:
+        """Access validation: match of the header that the response must not have."""
+    @property
+    def cookie_contains(self) -> str | None:
+        """Access validation: domain cookie that the response must have."""
+    @property
+    def parameter_contains(self) -> str | None:
+        """Access validation: parameter that the page must have."""
+    @property
+    def is_referenced(self) -> bool | None:
+        """In use. The device sets it."""
+
+class PolicyLoginPageEdit(Edit):
+    """The changes to one ``asm/policy/login-page`` in a transaction. Assign a field to set it, and call
+    its ``clear_`` method to clear it.
+    """
+
+    KIND: ClassVar[str]
+    @property
+    def url(self) -> str | None: ...
+    @url.setter
+    def url(self, value: str) -> None:
+        """Login URL. The name of a URL of the policy, such as https:/login. Only a replacement of the object changes it."""
+    def clear_url(self) -> None:
+        """Clears ``url``."""
+    @property
+    def authentication_type(self) -> str | None: ...
+    @authentication_type.setter
+    def authentication_type(self, value: str) -> None:
+        """Authentication type."""
+    def clear_authentication_type(self) -> None:
+        """Clears ``authentication-type``."""
+    @property
+    def username_parameter_name(self) -> str | None: ...
+    @username_parameter_name.setter
+    def username_parameter_name(self, value: str) -> None:
+        """Username parameter name."""
+    def clear_username_parameter_name(self) -> None:
+        """Clears ``username-parameter-name``."""
+    @property
+    def password_parameter_name(self) -> str | None: ...
+    @password_parameter_name.setter
+    def password_parameter_name(self, value: str) -> None:
+        """Password parameter name."""
+    def clear_password_parameter_name(self) -> None:
+        """Clears ``password-parameter-name``."""
+    @property
+    def username_regex(self) -> str | None: ...
+    @username_regex.setter
+    def username_regex(self, value: str) -> None:
+        """Regular expression of the username. With one group. BIG-IP uses it only with the authentication type request-body."""
+    def clear_username_regex(self) -> None:
+        """Clears ``username-regex``."""
+    @property
+    def password_regex(self) -> str | None: ...
+    @password_regex.setter
+    def password_regex(self, value: str) -> None:
+        """Regular expression of the password. With one group. BIG-IP uses it only with the authentication type request-body."""
+    def clear_password_regex(self) -> None:
+        """Clears ``password-regex``."""
+    @property
+    def response_contains(self) -> str | None: ...
+    @response_contains.setter
+    def response_contains(self, value: str) -> None:
+        """Access validation: text that the response must have."""
+    def clear_response_contains(self) -> None:
+        """Clears ``response-contains``."""
+    @property
+    def response_omits(self) -> str | None: ...
+    @response_omits.setter
+    def response_omits(self, value: str) -> None:
+        """Access validation: text that the response must not have."""
+    def clear_response_omits(self) -> None:
+        """Clears ``response-omits``."""
+    @property
+    def response_http_status(self) -> str | None: ...
+    @response_http_status.setter
+    def response_http_status(self, value: str) -> None:
+        """Access validation: status code that the response must have."""
+    def clear_response_http_status(self) -> None:
+        """Clears ``response-http-status``."""
+    @property
+    def response_http_status_omits(self) -> str | None: ...
+    @response_http_status_omits.setter
+    def response_http_status_omits(self, value: str) -> None:
+        """Access validation: status codes that the response must not have. One code on each line."""
+    def clear_response_http_status_omits(self) -> None:
+        """Clears ``response-http-status-omits``."""
+    @property
+    def header_contains(self) -> str | None: ...
+    @header_contains.setter
+    def header_contains(self, value: str) -> None:
+        """Access validation: header that the response must have."""
+    def clear_header_contains(self) -> None:
+        """Clears ``header-contains``."""
+    @property
+    def header_contains_match_condition(self) -> str | None: ...
+    @header_contains_match_condition.setter
+    def header_contains_match_condition(self, value: str) -> None:
+        """Access validation: match of the header that the response must have."""
+    def clear_header_contains_match_condition(self) -> None:
+        """Clears ``header-contains-match-condition``."""
+    @property
+    def header_omits(self) -> str | None: ...
+    @header_omits.setter
+    def header_omits(self, value: str) -> None:
+        """Access validation: header that the response must not have."""
+    def clear_header_omits(self) -> None:
+        """Clears ``header-omits``."""
+    @property
+    def header_omits_match_condition(self) -> str | None: ...
+    @header_omits_match_condition.setter
+    def header_omits_match_condition(self, value: str) -> None:
+        """Access validation: match of the header that the response must not have."""
+    def clear_header_omits_match_condition(self) -> None:
+        """Clears ``header-omits-match-condition``."""
+    @property
+    def cookie_contains(self) -> str | None: ...
+    @cookie_contains.setter
+    def cookie_contains(self, value: str) -> None:
+        """Access validation: domain cookie that the response must have."""
+    def clear_cookie_contains(self) -> None:
+        """Clears ``cookie-contains``."""
+    @property
+    def parameter_contains(self) -> str | None: ...
+    @parameter_contains.setter
+    def parameter_contains(self, value: str) -> None:
+        """Access validation: parameter that the page must have."""
+    def clear_parameter_contains(self) -> None:
+        """Clears ``parameter-contains``."""
+
 class PolicyMethod(Object):
     """Method.
 
@@ -1863,6 +2419,32 @@ class PolicyParameterEdit(Edit):
     def clear_check_metachars(self) -> None:
         """Clears ``check-metachars``."""
 
+class PolicyServerTechnology(Object):
+    """Server technology of a policy.
+
+    Kind ``asm/policy/server-technology``. Access: manage.
+    """
+
+    KIND: ClassVar[str]
+    ACCESS: ClassVar[str]
+    @property
+    def server_technology(self) -> str | None:
+        """Server technology. Only a replacement of the object changes it."""
+
+class PolicyServerTechnologyEdit(Edit):
+    """The changes to one ``asm/policy/server-technology`` in a transaction. Assign a field to set it, and call
+    its ``clear_`` method to clear it.
+    """
+
+    KIND: ClassVar[str]
+    @property
+    def server_technology(self) -> str | None: ...
+    @server_technology.setter
+    def server_technology(self, value: Object | str) -> None:
+        """Server technology. Only a replacement of the object changes it."""
+    def clear_server_technology(self) -> None:
+        """Clears ``server-technology``."""
+
 class PolicySignatureSet(Object):
     """Signature set of a policy.
 
@@ -1954,6 +2536,21 @@ class PolicyUrl(Object):
     @property
     def clickjacking_protection(self) -> bool | None:
         """Clickjacking protection. Default: ``false``."""
+    @property
+    def disallow_file_upload_of_executables(self) -> bool | None:
+        """Refuse an upload of an executable file."""
+    @property
+    def mandatory_body(self) -> bool | None:
+        """Body is mandatory."""
+    @property
+    def override_methods(self) -> bool | None:
+        """Override the methods of the policy."""
+    @property
+    def wildcard_includes_slash(self) -> bool | None:
+        """Wildcard matches a slash. Only a wildcard has it."""
+    @property
+    def cors_enforcement_mode(self) -> str | None:
+        """HTML5 cross-domain requests: enforcement."""
 
 class PolicyUrlEdit(Edit):
     """The changes to one ``asm/policy/url`` in a transaction. Assign a field to set it, and call
@@ -2024,6 +2621,313 @@ class PolicyUrlEdit(Edit):
         """Clickjacking protection. Default: ``false``."""
     def clear_clickjacking_protection(self) -> None:
         """Clears ``clickjacking-protection``."""
+    @property
+    def disallow_file_upload_of_executables(self) -> bool | None: ...
+    @disallow_file_upload_of_executables.setter
+    def disallow_file_upload_of_executables(self, value: bool) -> None:
+        """Refuse an upload of an executable file."""
+    def clear_disallow_file_upload_of_executables(self) -> None:
+        """Clears ``disallow-file-upload-of-executables``."""
+    @property
+    def mandatory_body(self) -> bool | None: ...
+    @mandatory_body.setter
+    def mandatory_body(self, value: bool) -> None:
+        """Body is mandatory."""
+    def clear_mandatory_body(self) -> None:
+        """Clears ``mandatory-body``."""
+    @property
+    def override_methods(self) -> bool | None: ...
+    @override_methods.setter
+    def override_methods(self, value: bool) -> None:
+        """Override the methods of the policy."""
+    def clear_override_methods(self) -> None:
+        """Clears ``override-methods``."""
+    @property
+    def wildcard_includes_slash(self) -> bool | None: ...
+    @wildcard_includes_slash.setter
+    def wildcard_includes_slash(self, value: bool) -> None:
+        """Wildcard matches a slash. Only a wildcard has it."""
+    def clear_wildcard_includes_slash(self) -> None:
+        """Clears ``wildcard-includes-slash``."""
+    @property
+    def cors_enforcement_mode(self) -> str | None: ...
+    @cors_enforcement_mode.setter
+    def cors_enforcement_mode(self, value: str) -> None:
+        """HTML5 cross-domain requests: enforcement."""
+    def clear_cors_enforcement_mode(self) -> None:
+        """Clears ``cors-enforcement-mode``."""
+
+class PolicyWebsocketUrl(Object):
+    """WebSocket URL.
+
+    Kind ``asm/policy/websocket-url``. Access: manage.
+    """
+
+    KIND: ClassVar[str]
+    ACCESS: ClassVar[str]
+    @property
+    def protocol(self) -> str | None:
+        """Protocol. Only a replacement of the object changes it."""
+    @property
+    def name_value(self) -> str | None:
+        """WebSocket URL. Only a replacement of the object changes it."""
+    @property
+    def type_(self) -> str | None:
+        """Type. Default: ``explicit``. Only a replacement of the object changes it."""
+    @property
+    def description(self) -> str | None:
+        """Description."""
+    @property
+    def is_allowed(self) -> bool | None:
+        """Allowed."""
+    @property
+    def perform_staging(self) -> bool | None:
+        """Staging."""
+    @property
+    def attack_signatures_check(self) -> bool | None:
+        """Check attack signatures."""
+    @property
+    def check_payload(self) -> bool | None:
+        """Check the payload of messages."""
+    @property
+    def allow_text_message(self) -> bool | None:
+        """Allow plain text messages."""
+    @property
+    def allow_json_message(self) -> bool | None:
+        """Allow JSON messages."""
+    @property
+    def allow_binary_message(self) -> bool | None:
+        """Allow binary messages."""
+    @property
+    def unsupported_extensions(self) -> str | None:
+        """Action on an extension that is not supported."""
+    @property
+    def check_message_frame_max_size(self) -> bool | None:
+        """Check the largest size of a message frame."""
+    @property
+    def message_frame_max_size(self) -> int | None:
+        """Largest size of a message frame, in bytes."""
+    @property
+    def check_message_frame_max_count(self) -> bool | None:
+        """Check the largest number of frames of a message."""
+    @property
+    def message_frame_max_count(self) -> int | None:
+        """Largest number of frames of a message."""
+    @property
+    def check_binary_message_max_size(self) -> bool | None:
+        """Check the largest size of a binary message. The service gives it only while allow-binary-message is true."""
+    @property
+    def binary_message_max_size(self) -> int | None:
+        """Largest size of a binary message, in bytes. The service gives it only while allow-binary-message is true."""
+    @property
+    def wildcard_includes_slash(self) -> bool | None:
+        """Wildcard matches a slash. Only a wildcard has it."""
+    @property
+    def cors_enforcement_mode(self) -> str | None:
+        """HTML5 cross-domain requests: enforcement."""
+
+class PolicyWebsocketUrlEdit(Edit):
+    """The changes to one ``asm/policy/websocket-url`` in a transaction. Assign a field to set it, and call
+    its ``clear_`` method to clear it.
+    """
+
+    KIND: ClassVar[str]
+    @property
+    def protocol(self) -> str | None: ...
+    @protocol.setter
+    def protocol(self, value: str) -> None:
+        """Protocol. Only a replacement of the object changes it."""
+    def clear_protocol(self) -> None:
+        """Clears ``protocol``."""
+    @property
+    def name_value(self) -> str | None: ...
+    @name_value.setter
+    def name_value(self, value: str) -> None:
+        """WebSocket URL. Only a replacement of the object changes it."""
+    def clear_name(self) -> None:
+        """Clears ``name``."""
+    @property
+    def type_(self) -> str | None: ...
+    @type_.setter
+    def type_(self, value: str) -> None:
+        """Type. Default: ``explicit``. Only a replacement of the object changes it."""
+    def clear_type(self) -> None:
+        """Clears ``type``."""
+    @property
+    def description(self) -> str | None: ...
+    @description.setter
+    def description(self, value: str) -> None:
+        """Description."""
+    def clear_description(self) -> None:
+        """Clears ``description``."""
+    @property
+    def is_allowed(self) -> bool | None: ...
+    @is_allowed.setter
+    def is_allowed(self, value: bool) -> None:
+        """Allowed."""
+    def clear_is_allowed(self) -> None:
+        """Clears ``is-allowed``."""
+    @property
+    def perform_staging(self) -> bool | None: ...
+    @perform_staging.setter
+    def perform_staging(self, value: bool) -> None:
+        """Staging."""
+    def clear_perform_staging(self) -> None:
+        """Clears ``perform-staging``."""
+    @property
+    def attack_signatures_check(self) -> bool | None: ...
+    @attack_signatures_check.setter
+    def attack_signatures_check(self, value: bool) -> None:
+        """Check attack signatures."""
+    def clear_attack_signatures_check(self) -> None:
+        """Clears ``attack-signatures-check``."""
+    @property
+    def check_payload(self) -> bool | None: ...
+    @check_payload.setter
+    def check_payload(self, value: bool) -> None:
+        """Check the payload of messages."""
+    def clear_check_payload(self) -> None:
+        """Clears ``check-payload``."""
+    @property
+    def allow_text_message(self) -> bool | None: ...
+    @allow_text_message.setter
+    def allow_text_message(self, value: bool) -> None:
+        """Allow plain text messages."""
+    def clear_allow_text_message(self) -> None:
+        """Clears ``allow-text-message``."""
+    @property
+    def allow_json_message(self) -> bool | None: ...
+    @allow_json_message.setter
+    def allow_json_message(self, value: bool) -> None:
+        """Allow JSON messages."""
+    def clear_allow_json_message(self) -> None:
+        """Clears ``allow-json-message``."""
+    @property
+    def allow_binary_message(self) -> bool | None: ...
+    @allow_binary_message.setter
+    def allow_binary_message(self, value: bool) -> None:
+        """Allow binary messages."""
+    def clear_allow_binary_message(self) -> None:
+        """Clears ``allow-binary-message``."""
+    @property
+    def unsupported_extensions(self) -> str | None: ...
+    @unsupported_extensions.setter
+    def unsupported_extensions(self, value: str) -> None:
+        """Action on an extension that is not supported."""
+    def clear_unsupported_extensions(self) -> None:
+        """Clears ``unsupported-extensions``."""
+    @property
+    def check_message_frame_max_size(self) -> bool | None: ...
+    @check_message_frame_max_size.setter
+    def check_message_frame_max_size(self, value: bool) -> None:
+        """Check the largest size of a message frame."""
+    def clear_check_message_frame_max_size(self) -> None:
+        """Clears ``check-message-frame-max-size``."""
+    @property
+    def message_frame_max_size(self) -> int | None: ...
+    @message_frame_max_size.setter
+    def message_frame_max_size(self, value: int) -> None:
+        """Largest size of a message frame, in bytes."""
+    def clear_message_frame_max_size(self) -> None:
+        """Clears ``message-frame-max-size``."""
+    @property
+    def check_message_frame_max_count(self) -> bool | None: ...
+    @check_message_frame_max_count.setter
+    def check_message_frame_max_count(self, value: bool) -> None:
+        """Check the largest number of frames of a message."""
+    def clear_check_message_frame_max_count(self) -> None:
+        """Clears ``check-message-frame-max-count``."""
+    @property
+    def message_frame_max_count(self) -> int | None: ...
+    @message_frame_max_count.setter
+    def message_frame_max_count(self, value: int) -> None:
+        """Largest number of frames of a message."""
+    def clear_message_frame_max_count(self) -> None:
+        """Clears ``message-frame-max-count``."""
+    @property
+    def check_binary_message_max_size(self) -> bool | None: ...
+    @check_binary_message_max_size.setter
+    def check_binary_message_max_size(self, value: bool) -> None:
+        """Check the largest size of a binary message. The service gives it only while allow-binary-message is true."""
+    def clear_check_binary_message_max_size(self) -> None:
+        """Clears ``check-binary-message-max-size``."""
+    @property
+    def binary_message_max_size(self) -> int | None: ...
+    @binary_message_max_size.setter
+    def binary_message_max_size(self, value: int) -> None:
+        """Largest size of a binary message, in bytes. The service gives it only while allow-binary-message is true."""
+    def clear_binary_message_max_size(self) -> None:
+        """Clears ``binary-message-max-size``."""
+    @property
+    def wildcard_includes_slash(self) -> bool | None: ...
+    @wildcard_includes_slash.setter
+    def wildcard_includes_slash(self, value: bool) -> None:
+        """Wildcard matches a slash. Only a wildcard has it."""
+    def clear_wildcard_includes_slash(self) -> None:
+        """Clears ``wildcard-includes-slash``."""
+    @property
+    def cors_enforcement_mode(self) -> str | None: ...
+    @cors_enforcement_mode.setter
+    def cors_enforcement_mode(self, value: str) -> None:
+        """HTML5 cross-domain requests: enforcement."""
+    def clear_cors_enforcement_mode(self) -> None:
+        """Clears ``cors-enforcement-mode``."""
+
+class PolicyXmlProfile(Object):
+    """XML profile.
+
+    Kind ``asm/policy/xml-profile``. Access: manage.
+    """
+
+    KIND: ClassVar[str]
+    ACCESS: ClassVar[str]
+    @property
+    def name_value(self) -> str | None:
+        """Profile name. Only a replacement of the object changes it."""
+    @property
+    def description(self) -> str | None:
+        """Description."""
+    @property
+    def inspect_soap_attachments(self) -> bool | None:
+        """Inspect SOAP attachments with antivirus. The GUI shows the profile as protected only when attachments-in-soap-messages is true too."""
+    @property
+    def attachments_in_soap_messages(self) -> bool | None:
+        """Allow attachments in SOAP messages."""
+
+class PolicyXmlProfileEdit(Edit):
+    """The changes to one ``asm/policy/xml-profile`` in a transaction. Assign a field to set it, and call
+    its ``clear_`` method to clear it.
+    """
+
+    KIND: ClassVar[str]
+    @property
+    def name_value(self) -> str | None: ...
+    @name_value.setter
+    def name_value(self, value: str) -> None:
+        """Profile name. Only a replacement of the object changes it."""
+    def clear_name(self) -> None:
+        """Clears ``name``."""
+    @property
+    def description(self) -> str | None: ...
+    @description.setter
+    def description(self, value: str) -> None:
+        """Description."""
+    def clear_description(self) -> None:
+        """Clears ``description``."""
+    @property
+    def inspect_soap_attachments(self) -> bool | None: ...
+    @inspect_soap_attachments.setter
+    def inspect_soap_attachments(self, value: bool) -> None:
+        """Inspect SOAP attachments with antivirus. The GUI shows the profile as protected only when attachments-in-soap-messages is true too."""
+    def clear_inspect_soap_attachments(self) -> None:
+        """Clears ``inspect-soap-attachments``."""
+    @property
+    def attachments_in_soap_messages(self) -> bool | None: ...
+    @attachments_in_soap_messages.setter
+    def attachments_in_soap_messages(self, value: bool) -> None:
+        """Allow attachments in SOAP messages."""
+    def clear_attachments_in_soap_messages(self) -> None:
+        """Clears ``attachments-in-soap-messages``."""
 
 class PredefinedPolicy(Object):
     """asm/predefined-policy.
@@ -2523,13 +3427,11 @@ __all__ = [
     "PoliciesBlockingSettingsHttpProtocols",
     "PoliciesBlockingSettingsViolations",
     "PoliciesBlockingSettingsWebServicesSecurities",
-    "PoliciesBruteForceAttackPreventions",
     "PoliciesCharacterSets",
     "PoliciesContentProfiles",
     "PoliciesCsrfUrls",
     "PoliciesDeceptionResponsePages",
     "PoliciesDisabledActionItems",
-    "PoliciesDisallowedGeolocations",
     "PoliciesExtractions",
     "PoliciesFlows",
     "PoliciesGraphqlProfiles",
@@ -2538,7 +3440,6 @@ __all__ = [
     "PoliciesIdlFiles",
     "PoliciesJsonProfiles",
     "PoliciesJsonValidationFiles",
-    "PoliciesLoginPages",
     "PoliciesMicroservices",
     "PoliciesNavigationParameters",
     "PoliciesOpenApiFiles",
@@ -2547,7 +3448,6 @@ __all__ = [
     "PoliciesResponsePages",
     "PoliciesSections",
     "PoliciesSensitiveParameters",
-    "PoliciesServerTechnologies",
     "PoliciesSessionTrackingStatuses",
     "PoliciesSignatureRequirements",
     "PoliciesSignatures",
@@ -2558,15 +3458,17 @@ __all__ = [
     "PoliciesVulnerabilities",
     "PoliciesVulnerabilityAssessmentScannerSyncStatuses",
     "PoliciesWebhooks",
-    "PoliciesWebsocketUrls",
     "PoliciesWhitelistIps",
-    "PoliciesXmlProfiles",
     "PoliciesXmlValidationFiles",
     "Policy",
+    "PolicyBruteForce",
+    "PolicyBruteForceEdit",
     "PolicyBuildingDisallowedFiletypes",
     "PolicyCookie",
     "PolicyCookieEdit",
     "PolicyDiffs",
+    "PolicyDisallowedGeolocation",
+    "PolicyDisallowedGeolocationEdit",
     "PolicyEdit",
     "PolicyFiletype",
     "PolicyFiletypeEdit",
@@ -2575,15 +3477,23 @@ __all__ = [
     "PolicyHeaderEdit",
     "PolicyHostName",
     "PolicyHostNameEdit",
+    "PolicyLoginPage",
+    "PolicyLoginPageEdit",
     "PolicyMethod",
     "PolicyMethodEdit",
     "PolicyParameter",
     "PolicyParameterEdit",
+    "PolicyServerTechnology",
+    "PolicyServerTechnologyEdit",
     "PolicySignatureSet",
     "PolicySignatureSetEdit",
     "PolicyTemplates",
     "PolicyUrl",
     "PolicyUrlEdit",
+    "PolicyWebsocketUrl",
+    "PolicyWebsocketUrlEdit",
+    "PolicyXmlProfile",
+    "PolicyXmlProfileEdit",
     "PredefinedPolicy",
     "Refinements",
     "ResponseCode",

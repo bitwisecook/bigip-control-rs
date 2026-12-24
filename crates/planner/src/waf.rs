@@ -23,6 +23,7 @@ const DAYS: [&str; 7] = [
     "auto-apply-on-sundays",
 ];
 const TIMES: [&str; 2] = ["auto-apply-start-time", "auto-apply-end-time"];
+const LEARNING: &str = "learning-mode";
 const FREQUENCY: &str = "auto-apply-frequency";
 const ALL_DAYS: &str = "auto-apply-on-all-days";
 const ALL_TIMES: &str = "auto-apply-at-all-times";
@@ -36,11 +37,14 @@ pub fn switches(kind: &Kind, field: &str) -> Vec<(&'static str, Value)> {
     if kind.path() != KIND {
         return vec![];
     }
+    // Only automatic learning has an automatic apply.
+    let automatic = (LEARNING, Value::from("automatic"));
     let scheduled = (FREQUENCY, Value::from("scheduled"));
     match field {
-        ALL_DAYS | ALL_TIMES => vec![scheduled],
-        _ if DAYS.contains(&field) => vec![scheduled, (ALL_DAYS, false.into())],
-        _ if TIMES.contains(&field) => vec![scheduled, (ALL_TIMES, false.into())],
+        FREQUENCY => vec![automatic],
+        ALL_DAYS | ALL_TIMES => vec![automatic, scheduled],
+        _ if DAYS.contains(&field) => vec![automatic, scheduled, (ALL_DAYS, false.into())],
+        _ if TIMES.contains(&field) => vec![automatic, scheduled, (ALL_TIMES, false.into())],
         "dynamic-session-id-in-url" | "dynamic-session-id-description" => {
             vec![(SESSION, true.into())]
         }
@@ -56,16 +60,16 @@ pub fn switches(kind: &Kind, field: &str) -> Vec<(&'static str, Value)> {
     }
 }
 
-/// True when both texts have the same lines, for a setting that is a set of
-/// numbers.
-pub(crate) fn same_codes(one: &str, other: &str) -> bool {
-    let codes = |text: &str| -> BTreeSet<String> { text.lines().map(str::to_owned).collect() };
-    codes(one) == codes(other)
+/// True when both texts have the same lines.
+pub(crate) fn same_lines(one: &str, other: &str) -> bool {
+    let lines = |text: &str| -> BTreeSet<String> { text.lines().map(str::to_owned).collect() };
+    lines(one) == lines(other)
 }
 
-/// Whether the field is a set of numbers, one on each line.
-pub(crate) fn is_codes(kind: &Kind, field: &str) -> bool {
-    field == "allowed-response-codes" && kind.path() == KIND
+/// Whether the field is a set with one item on each line. The service sorts its
+/// items.
+pub(crate) fn is_set(kind: &Kind, field: &str) -> bool {
+    matches!(field, "allowed-response-codes" | "custom-xff-headers") && kind.path() == KIND
 }
 
 /// Adds the clear of each setting that a change of its switch removes, so that

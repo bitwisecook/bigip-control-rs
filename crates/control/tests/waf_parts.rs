@@ -73,7 +73,7 @@ fn device() -> Device {
         "database-protection": {"databaseProtectionEnabled": false, "userSource": "apm"},
         "antivirus": {"inspectHttpUploads": false},
         "login-enforcement": {"authenticatedUrls": [], "expirationTimePeriod": "disabled"},
-        "policy-builder": {"fullyAutomatic": false, "learningMode": "manual",
+        "policy-builder": {"fullyAutomatic": false, "learningMode": "automatic",
             "autoApply": {"frequency": "real-time"}},
         "signature-settings": {"minimumAccuracyForAutoAddedSignatures": "low",
             "signatureStaging": true}});
@@ -89,6 +89,7 @@ fn device() -> Device {
     drop(state);
     let sets = [("s1", "Generic"), ("s2", "Other set: 100%")];
     device.state().waf.signature_sets = sets.map(|(id, n)| (id.into(), n.into())).into();
+    device.state().waf.server_technologies = [("t1".into(), "PHP".into())].into();
     device
 }
 
@@ -131,7 +132,10 @@ fn parts() -> Vec<(Kind, &'static str)> {
         .map(|kind| {
             let name = match kind.path().as_ref() {
                 "asm/policy/url" => "https:/a:b/{policy}",
+                "asm/policy/websocket-url" => "wss:/a:b/{policy}",
                 "asm/policy/signature-set" => "Other set: 100%",
+                "asm/policy/disallowed-geolocation" => "NZ",
+                "asm/policy/server-technology" => "PHP",
                 "asm/policy/host-name" => "shop.example",
                 "asm/policy/login-page" | "asm/policy/brute-force" => "https:/login",
                 _ => "new-one",
@@ -236,6 +240,7 @@ fn set_all(tx: &mut blocking::Transaction, key: &ObjectRef, at: usize) {
             | "use-dynamic-session-id-in-url" => true.into(),
             "auto-apply-on-all-days" | "auto-apply-at-all-times" => false.into(),
             "auto-apply-frequency" => "scheduled".into(),
+            "learning-mode" => "automatic".into(),
             _ => values(field)[at].clone(),
         };
         tx.set(key, &[&field.name], value);
@@ -302,7 +307,7 @@ fn exercise(device: &Device, adaptor: &blocking::Adaptor, kind: &Kind, name: &st
 #[test]
 fn every_part_and_field_works_on_each_carrier_and_in_the_document() {
     let parts = parts();
-    assert_eq!(parts.len(), 10);
+    assert_eq!(parts.len(), 14);
     let runs = carriers().map(|(carrier, device, adaptor)| {
         let seen: Vec<Vec<Facts>> = parts
             .iter()
@@ -498,7 +503,8 @@ fn a_revert_gives_the_schedule_of_the_automatic_apply_back() {
         assert_eq!(held(), schedule);
 
         for (name, value) in [
-            (frequency, Value::from("never")),
+            ("learning-mode", Value::from("manual")),
+            (frequency, "never".into()),
             (all_days, true.into()),
             (all_times, true.into()),
         ] {
@@ -528,7 +534,7 @@ fn lists_and_patterns_go_to_the_service_in_its_own_form() {
             &adaptor,
             &[
                 ("allowed-response-codes", "503\n400".into()),
-                ("custom-xff-headers", "X-One\nX-Two".into()),
+                ("custom-xff-headers", "X-Two\nX-One".into()),
                 ("use-dynamic-session-id-in-url", true.into()),
                 ("dynamic-session-id-in-url", pattern.into()),
             ],
@@ -536,12 +542,16 @@ fn lists_and_patterns_go_to_the_service_in_its_own_form() {
         .unwrap();
         assert!(outcome.is_committed());
         let now = held();
-        assert_eq!(now["allowedResponseCodes"], json!([503, 400]));
+        assert_eq!(now["allowedResponseCodes"], json!([400, 503]));
         assert_eq!(now["customXffHeaders"], json!(["X-One", "X-Two"]));
         assert_eq!(now["dynamicSessionIdInUrl"], pattern);
-        // The order of the codes has no meaning, so this changes nothing.
+        // The service sorts both, so this changes nothing.
         let applies = device.state().waf.applies;
-        commit(&adaptor, &[("allowed-response-codes", "400\n503".into())]).unwrap();
+        let again = [
+            ("allowed-response-codes", "503\n400".into()),
+            ("custom-xff-headers", "X-Two\nX-One".into()),
+        ];
+        commit(&adaptor, &again).unwrap();
         assert_eq!(device.state().waf.applies, applies, "{carrier}");
         revert(&outcome);
         assert_eq!(held(), before, "{carrier}");
@@ -557,6 +567,37 @@ fn lists_and_patterns_go_to_the_service_in_its_own_form() {
     }
 }
 
+/// The WAF service keeps a backslash as it is.
+#[test]
+fn a_text_goes_to_the_service_as_it_is() {
+    for (carrier, device, adaptor) in carriers() {
+        let text = r"a\?b \\ c\d";
+        let commit = || commit(&adaptor, &[("description", text.into())]).unwrap();
+        assert!(commit().is_committed());
+        let held = device.state().waf.by_id[ID].fields["description"].clone();
+        assert_eq!(held, text, "{carrier}");
+        assert_eq!(facts(&device, &adaptor)["description"], text);
+        let applies = device.state().waf.applies;
+        commit();
+        assert_eq!(device.state().waf.applies, applies, "{carrier}");
+    }
+}
+
+#[test]
+fn a_text_that_is_no_country_code_is_not_sent() {
+    for (carrier, device, adaptor) in carriers() {
+        for code in ["NOR", "nz", "New Zealand", "N", ""] {
+            let country = policy().part("asm/policy/disallowed-geolocation", code);
+            let no_fields: [(String, Value); 0] = [];
+            let mut tx = adaptor.device("east-a").unwrap().transaction(None);
+            tx.add(&country, no_fields);
+            assert!(tx.commit(&Call::new()).is_err(), "{carrier} {code}");
+        }
+        let held = &device.state().waf.by_id[ID].parts;
+        assert!(!held.contains_key("disallowed-geolocations"), "{carrier}");
+    }
+}
+
 #[test]
 fn a_revert_gives_the_patterns_of_data_guard_back() {
     for (carrier, device, adaptor) in carriers() {
@@ -565,7 +606,7 @@ fn a_revert_gives_the_patterns_of_data_guard_back() {
             "data-guard-custom-patterns",
             "data-guard-custom-pattern-list",
         );
-        let last = "data-guard-last-custom-characters-to-expose";
+        let shown = "data-guard-last-custom-characters-to-expose";
         let refused = commit(&adaptor, &[(list, "a".into())]).unwrap_err();
         assert_eq!(refused.problem().code, "bigip.units.field");
         assert!(refused.problem().message.contains(on), "{refused:?}");
@@ -574,7 +615,7 @@ fn a_revert_gives_the_patterns_of_data_guard_back() {
         let fields = [
             (on, true.into()),
             (list, patterns.join("\n").as_str().into()),
-            (last, 2.into()),
+            (shown, 2.into()),
             ("data-guard-enforcement-urls", "/a\n/b*".into()),
         ];
         assert!(commit(&adaptor, &fields).unwrap().is_committed());

@@ -33,6 +33,8 @@ pub struct Policies {
     pub by_id: BTreeMap<String, Policy>,
     /// The signature sets of the device: the name by identifier.
     pub signature_sets: BTreeMap<String, String>,
+    /// The server technologies that the build knows: the name by identifier.
+    pub server_technologies: BTreeMap<String, String>,
     /// The number of applies that the service ran.
     pub applies: u32,
     next_part: u64,
@@ -91,6 +93,7 @@ const SETTINGS: [&str; 11] = [
     "signature-settings",
 ];
 const SIGNATURE_SETS: &str = "/mgmt/tm/asm/signature-sets";
+const TECHNOLOGIES: &str = "/mgmt/tm/asm/server-technologies";
 
 /// The identifier at the end of the link of a reference.
 fn link_id(reference: &Value) -> String {
@@ -107,11 +110,15 @@ fn key_of(segment: &str, item: &Value) -> Vec<String> {
     if segment == "signature-sets" {
         return vec![link_id(&item["signatureSetReference"])];
     }
+    if segment == "server-technologies" {
+        return vec![link_id(&item["serverTechnologyReference"])];
+    }
     if OF_A_URL.contains(&segment) {
         return vec![link_id(&item["urlReference"])];
     }
     let fields: &[&str] = match segment {
-        "urls" => &["protocol", "name"],
+        "urls" | "websocket-urls" => &["protocol", "name"],
+        "disallowed-geolocations" => &["countryCode"],
         _ => &["name"],
     };
     fields
@@ -162,13 +169,17 @@ impl Policies {
     /// A read of the policies route, or `None` for another route.
     #[must_use]
     pub fn get(&self, route: &str, query: &str) -> Option<Result<Value, (u16, String)>> {
-        if route == SIGNATURE_SETS {
+        let named = match route {
+            SIGNATURE_SETS => Some((&self.signature_sets, "name")),
+            TECHNOLOGIES => Some((&self.server_technologies, "serverTechnologyName")),
+            _ => None,
+        };
+        if let Some((all, field)) = named {
             let wanted = filter_path(query);
-            let items: Vec<Value> = self
-                .signature_sets
+            let items: Vec<Value> = all
                 .iter()
                 .filter(|(_, name)| wanted.as_ref().is_none_or(|w| w == *name))
-                .map(|(id, name)| json!({"id": id, "name": name}))
+                .map(|(id, name)| json!({"id": id, field: name}))
                 .collect();
             return Some(Ok(json!({"items": items})));
         }
@@ -246,6 +257,7 @@ impl Policies {
         self.next_part += 1;
         let next = format!("part{}", self.next_part);
         let sets = &self.signature_sets;
+        let technologies = &self.server_technologies;
         let policy = self
             .by_id
             .get_mut(id)
@@ -272,21 +284,8 @@ impl Policies {
                 }
                 let mut item = body.clone();
                 item["id"] = json!(next);
-                if segment == "signature-sets" {
-                    // A set is named by its link only; the reply adds the name.
-                    let set = sets
-                        .get(&key[0])
-                        .ok_or("Could not find the signature set")?;
-                    item["signatureSetReference"]["name"] = json!(set);
-                }
-                if OF_A_URL.contains(&segment) {
-                    let mut urls = policy.parts.get("urls").into_iter().flatten();
-                    let url = urls.find(|url| url["id"] == *key[0]);
-                    let url = url.ok_or("Could not find the URL")?;
-                    for name in ["name", "protocol"] {
-                        item["urlReference"][name] = url[name].clone();
-                    }
-                }
+                let urls = policy.parts.get("urls").map_or(&[][..], Vec::as_slice);
+                add_names(segment, &key[0], &mut item, [sets, technologies], urls)?;
                 let items = policy.parts.entry(segment.into()).or_default();
                 if segment == "urls" {
                     if item.get("protocol").is_none() {
@@ -361,6 +360,10 @@ impl Policies {
                         // A document names a signature set.
                         if let Some(set) = fields.remove("signatureSetReference") {
                             fields.insert("name".into(), set["name"].clone());
+                        }
+                        if let Some(it) = fields.remove("serverTechnologyReference") {
+                            let name = "serverTechnologyName";
+                            fields.insert(name.into(), it[name].clone());
                         }
                         if let Some(url) = fields.remove("urlReference") {
                             let url = json!({"name": url["name"], "protocol": url["protocol"]});
@@ -461,12 +464,54 @@ impl Policies {
     }
 }
 
+/// Adds what the reply says of the target of each link of a new part, and the
+/// name of a country.
+fn add_names(
+    segment: &str,
+    key: &str,
+    item: &mut Value,
+    [sets, technologies]: [&BTreeMap<String, String>; 2],
+    urls: &[Value],
+) -> Result<(), String> {
+    match segment {
+        // A set is named by its link only; the reply adds the name.
+        "signature-sets" => {
+            let set = sets.get(key).ok_or("Could not find the signature set")?;
+            item["signatureSetReference"]["name"] = json!(set);
+        }
+        "server-technologies" => {
+            let name = technologies.get(key);
+            let name = name.ok_or("internal data inconsistency was detected")?;
+            item["serverTechnologyReference"]["serverTechnologyName"] = json!(name);
+        }
+        // The device takes any text as a code. One that it does not know is
+        // the name too.
+        "disallowed-geolocations" => {
+            let name = if key == "NZ" { "New Zealand" } else { key };
+            item["countryName"] = json!(name);
+        }
+        _ if OF_A_URL.contains(&segment) => {
+            let url = urls.iter().find(|url| url["id"] == *key);
+            let url = url.ok_or("Could not find the URL")?;
+            for name in ["name", "protocol"] {
+                item["urlReference"][name] = url[name].clone();
+            }
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
 /// The fields of a settings resource with a switch, after a change. While the
 /// switch is off, the device keeps no other field, and it drops a change of
 /// one without an error. A switch to on gives each other field a value.
 fn switched(segment: &str, settings: &mut Map<String, Value>) {
     match segment {
         "policy-builder" => {
+            // Only automatic learning has an automatic apply.
+            let automatic = settings.get("learningMode") == Some(&json!("automatic"));
+            let apply = [("autoApply", json!({"frequency": "real-time"}))];
+            keep(settings, automatic, apply);
             if let Some(Value::Object(apply)) = settings.get_mut("autoApply") {
                 auto_apply(apply);
             }
@@ -476,6 +521,12 @@ fn switched(segment: &str, settings: &mut Map<String, Value>) {
             let details = ["dynamicSessionIdInUrl", "dynamicSessionIdDescription"];
             let on = settings.get("useDynamicSessionIdInUrl") == Some(&json!(true));
             keep(settings, on, details.map(|name| (name, json!(""))));
+            if let Some(Value::Array(all)) = settings.get_mut("allowedResponseCodes") {
+                all.sort_by_key(Value::as_u64);
+            }
+            if let Some(Value::Array(all)) = settings.get_mut("customXffHeaders") {
+                all.sort_by_key(ToString::to_string);
+            }
             return;
         }
         _ => {}

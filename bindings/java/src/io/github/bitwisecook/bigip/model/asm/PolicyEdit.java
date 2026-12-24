@@ -352,7 +352,7 @@ public final class PolicyEdit extends Edit {
     }
 
     /**
-     * Sets: Custom XFF headers. One header on each line.
+     * Sets: Custom XFF headers. One header on each line. The order has no meaning.
      *
      * @param value the value. Null is refused: call <code>clearCustomXffHeaders</code>
      */
@@ -763,6 +763,86 @@ public final class PolicyEdit extends Edit {
     }
 
     /**
+     * Sets: Data guard: URLs of the list. One URL on each line. data-guard-enforcement-mode tells
+     * what the list does.
+     *
+     * @param value the value. Null is refused: call <code>clearDataGuardEnforcementUrls</code>
+     */
+    public void setDataGuardEnforcementUrls(String value) {
+        change("data-guard-enforcement-urls", value, "clearDataGuardEnforcementUrls");
+    }
+
+    /** Clears <code>data-guard-enforcement-urls</code>: the field takes its default. */
+    public void clearDataGuardEnforcementUrls() {
+        clearField("data-guard-enforcement-urls");
+    }
+
+    /**
+     * Sets: Data guard: custom patterns to protect. One regular expression on each line. BIG-IP
+     * keeps it only while data-guard-custom-patterns is true.
+     *
+     * @param value the value. Null is refused: call <code>clearDataGuardCustomPatternList</code>
+     */
+    public void setDataGuardCustomPatternList(String value) {
+        change("data-guard-custom-pattern-list", value, "clearDataGuardCustomPatternList");
+    }
+
+    /** Clears <code>data-guard-custom-pattern-list</code>: the field takes its default. */
+    public void clearDataGuardCustomPatternList() {
+        clearField("data-guard-custom-pattern-list");
+    }
+
+    /**
+     * Sets: Data guard: first characters of a custom pattern to show. BIG-IP keeps it only while
+     * data-guard-custom-patterns is true.
+     *
+     * @param value the value
+     */
+    public void setDataGuardFirstCustomCharactersToExpose(long value) {
+        change("data-guard-first-custom-characters-to-expose", Value.of(value));
+    }
+
+    /**
+     * Clears <code>data-guard-first-custom-characters-to-expose</code>: the field takes its
+     * default.
+     */
+    public void clearDataGuardFirstCustomCharactersToExpose() {
+        clearField("data-guard-first-custom-characters-to-expose");
+    }
+
+    /**
+     * Sets: Data guard: last characters of a custom pattern to show. BIG-IP keeps it only while
+     * data-guard-custom-patterns is true.
+     *
+     * @param value the value
+     */
+    public void setDataGuardLastCustomCharactersToExpose(long value) {
+        change("data-guard-last-custom-characters-to-expose", Value.of(value));
+    }
+
+    /**
+     * Clears <code>data-guard-last-custom-characters-to-expose</code>: the field takes its default.
+     */
+    public void clearDataGuardLastCustomCharactersToExpose() {
+        clearField("data-guard-last-custom-characters-to-expose");
+    }
+
+    /**
+     * Sets: Data guard: patterns that it does not protect. One regular expression on each line.
+     * BIG-IP keeps it only while data-guard-exception-patterns is true.
+     *
+     * @param value the value. Null is refused: call <code>clearDataGuardExceptionPatternList</code>
+     */
+    public void setDataGuardExceptionPatternList(String value) {
+        change("data-guard-exception-pattern-list", value, "clearDataGuardExceptionPatternList");
+    }
+
+    /** Clears <code>data-guard-exception-pattern-list</code>: the field takes its default. */
+    public void clearDataGuardExceptionPatternList() {
+        clearField("data-guard-exception-pattern-list");
+    }
+
+    /**
      * Sets: CSRF protection.
      *
      * @param value the value
@@ -802,6 +882,38 @@ public final class PolicyEdit extends Edit {
     /** Clears <code>csrf-ssl-only</code>: the field takes its default. */
     public void clearCsrfSslOnly() {
         clearField("csrf-ssl-only");
+    }
+
+    /**
+     * Sets: Login enforcement: URLs that need a login. One URL on each line.
+     *
+     * @param value the value. Null is refused: call <code>clearLoginEnforcementAuthenticatedUrls
+     *     </code>
+     */
+    public void setLoginEnforcementAuthenticatedUrls(String value) {
+        change(
+                "login-enforcement-authenticated-urls",
+                value,
+                "clearLoginEnforcementAuthenticatedUrls");
+    }
+
+    /** Clears <code>login-enforcement-authenticated-urls</code>: the field takes its default. */
+    public void clearLoginEnforcementAuthenticatedUrls() {
+        clearField("login-enforcement-authenticated-urls");
+    }
+
+    /**
+     * Sets: Login enforcement: expiration time, in seconds.
+     *
+     * @param value the value
+     */
+    public void setLoginEnforcementExpirationTime(long value) {
+        change("login-enforcement-expiration-time", Value.of(value));
+    }
+
+    /** Clears <code>login-enforcement-expiration-time</code>: the field takes its default. */
+    public void clearLoginEnforcementExpirationTime() {
+        clearField("login-enforcement-expiration-time");
     }
 
     /**
@@ -874,5 +986,59 @@ public final class PolicyEdit extends Edit {
      */
     public PartsEdit<PolicyHostNameEdit> hostNames() {
         return parts("host-names", PolicyHostNameEdit::new);
+    }
+
+    /**
+     * Disallowed geolocations. Each country that is not here is allowed.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyDisallowedGeolocationEdit> disallowedGeolocations() {
+        return parts("disallowed-geolocations", PolicyDisallowedGeolocationEdit::new);
+    }
+
+    /**
+     * Server technologies.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyServerTechnologyEdit> serverTechnologies() {
+        return parts("server-technologies", PolicyServerTechnologyEdit::new);
+    }
+
+    /**
+     * XML profiles.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyXmlProfileEdit> xmlProfiles() {
+        return parts("xml-profiles", PolicyXmlProfileEdit::new);
+    }
+
+    /**
+     * WebSocket URLs.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyWebsocketUrlEdit> websocketUrls() {
+        return parts("websocket-urls", PolicyWebsocketUrlEdit::new);
+    }
+
+    /**
+     * Login pages.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyLoginPageEdit> loginPages() {
+        return parts("login-pages", PolicyLoginPageEdit::new);
+    }
+
+    /**
+     * Brute force protection.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyBruteForceEdit> bruteForceProtections() {
+        return parts("brute-force-protections", PolicyBruteForceEdit::new);
     }
 }

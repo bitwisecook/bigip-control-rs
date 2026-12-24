@@ -165,4 +165,74 @@ public final class PolicyUrlEdit extends Edit {
     public void clearClickjackingProtection() {
         clearField("clickjacking-protection");
     }
+
+    /**
+     * Sets: Refuse an upload of an executable file.
+     *
+     * @param value the value
+     */
+    public void setDisallowFileUploadOfExecutables(boolean value) {
+        change("disallow-file-upload-of-executables", Value.of(value));
+    }
+
+    /** Clears <code>disallow-file-upload-of-executables</code>: the field takes its default. */
+    public void clearDisallowFileUploadOfExecutables() {
+        clearField("disallow-file-upload-of-executables");
+    }
+
+    /**
+     * Sets: Body is mandatory.
+     *
+     * @param value the value
+     */
+    public void setMandatoryBody(boolean value) {
+        change("mandatory-body", Value.of(value));
+    }
+
+    /** Clears <code>mandatory-body</code>: the field takes its default. */
+    public void clearMandatoryBody() {
+        clearField("mandatory-body");
+    }
+
+    /**
+     * Sets: Override the methods of the policy.
+     *
+     * @param value the value
+     */
+    public void setOverrideMethods(boolean value) {
+        change("override-methods", Value.of(value));
+    }
+
+    /** Clears <code>override-methods</code>: the field takes its default. */
+    public void clearOverrideMethods() {
+        clearField("override-methods");
+    }
+
+    /**
+     * Sets: Wildcard matches a slash. Only a wildcard has it.
+     *
+     * @param value the value
+     */
+    public void setWildcardIncludesSlash(boolean value) {
+        change("wildcard-includes-slash", Value.of(value));
+    }
+
+    /** Clears <code>wildcard-includes-slash</code>: the field takes its default. */
+    public void clearWildcardIncludesSlash() {
+        clearField("wildcard-includes-slash");
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: enforcement.
+     *
+     * @param value the value. Null is refused: call <code>clearCorsEnforcementMode</code>
+     */
+    public void setCorsEnforcementMode(String value) {
+        change("cors-enforcement-mode", value, "clearCorsEnforcementMode");
+    }
+
+    /** Clears <code>cors-enforcement-mode</code>: the field takes its default. */
+    public void clearCorsEnforcementMode() {
+        clearField("cors-enforcement-mode");
+    }
 }

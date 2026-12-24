@@ -152,11 +152,6 @@
         fields {
         }
     }
-    PoliciesBruteForceAttackPreventions {
-        kind asm/policies/brute-force-attack-preventions access refer
-        fields {
-        }
-    }
     PoliciesCharacterSets {
         kind asm/policies/character-sets access refer
         fields {
@@ -179,11 +174,6 @@
     }
     PoliciesDisabledActionItems {
         kind asm/policies/disabled-action-items access refer
-        fields {
-        }
-    }
-    PoliciesDisallowedGeolocations {
-        kind asm/policies/disallowed-geolocations access refer
         fields {
         }
     }
@@ -227,11 +217,6 @@
         fields {
         }
     }
-    PoliciesLoginPages {
-        kind asm/policies/login-pages access refer
-        fields {
-        }
-    }
     PoliciesMicroservices {
         kind asm/policies/microservices access refer
         fields {
@@ -269,11 +254,6 @@
     }
     PoliciesSensitiveParameters {
         kind asm/policies/sensitive-parameters access refer
-        fields {
-        }
-    }
-    PoliciesServerTechnologies {
-        kind asm/policies/server-technologies access refer
         fields {
         }
     }
@@ -327,18 +307,8 @@
         fields {
         }
     }
-    PoliciesWebsocketUrls {
-        kind asm/policies/websocket-urls access refer
-        fields {
-        }
-    }
     PoliciesWhitelistIps {
         kind asm/policies/whitelist-ips access refer
-        fields {
-        }
-    }
-    PoliciesXmlProfiles {
-        kind asm/policies/xml-profiles access refer
         fields {
         }
     }
@@ -402,9 +372,16 @@
             data_guard_enforcement_mode {data-guard-enforcement-mode text 1 clear_data_guard_enforcement_mode {} {}}
             data_guard_last_ccn_digits_to_expose {data-guard-last-ccn-digits-to-expose integer 1 clear_data_guard_last_ccn_digits_to_expose {} {}}
             data_guard_last_ssn_digits_to_expose {data-guard-last-ssn-digits-to-expose integer 1 clear_data_guard_last_ssn_digits_to_expose {} {}}
+            data_guard_enforcement_urls {data-guard-enforcement-urls text 1 clear_data_guard_enforcement_urls {} {}}
+            data_guard_custom_pattern_list {data-guard-custom-pattern-list text 1 clear_data_guard_custom_pattern_list {} {}}
+            data_guard_first_custom_characters_to_expose {data-guard-first-custom-characters-to-expose integer 1 clear_data_guard_first_custom_characters_to_expose {} {}}
+            data_guard_last_custom_characters_to_expose {data-guard-last-custom-characters-to-expose integer 1 clear_data_guard_last_custom_characters_to_expose {} {}}
+            data_guard_exception_pattern_list {data-guard-exception-pattern-list text 1 clear_data_guard_exception_pattern_list {} {}}
             csrf_protection_enabled {csrf-protection-enabled flag 1 clear_csrf_protection_enabled {} {}}
             csrf_expiration_time {csrf-expiration-time integer 1 clear_csrf_expiration_time {} {}}
             csrf_ssl_only {csrf-ssl-only flag 1 clear_csrf_ssl_only {} {}}
+            login_enforcement_authenticated_urls {login-enforcement-authenticated-urls text 1 clear_login_enforcement_authenticated_urls {} {}}
+            login_enforcement_expiration_time {login-enforcement-expiration-time integer 1 clear_login_enforcement_expiration_time {} {}}
             urls {urls parts 1 clear_urls ::bigip::model::asm::PolicyUrl ::bigip::model::asm::PolicyUrlEdit}
             parameters {parameters parts 1 clear_parameters ::bigip::model::asm::PolicyParameter ::bigip::model::asm::PolicyParameterEdit}
             headers {headers parts 1 clear_headers ::bigip::model::asm::PolicyHeader ::bigip::model::asm::PolicyHeaderEdit}
@@ -413,6 +390,12 @@
             methods {methods parts 1 clear_methods ::bigip::model::asm::PolicyMethod ::bigip::model::asm::PolicyMethodEdit}
             signature_sets {signature-sets parts 1 clear_signature_sets ::bigip::model::asm::PolicySignatureSet ::bigip::model::asm::PolicySignatureSetEdit}
             host_names {host-names parts 1 clear_host_names ::bigip::model::asm::PolicyHostName ::bigip::model::asm::PolicyHostNameEdit}
+            disallowed_geolocations {disallowed-geolocations parts 1 clear_disallowed_geolocations ::bigip::model::asm::PolicyDisallowedGeolocation ::bigip::model::asm::PolicyDisallowedGeolocationEdit}
+            server_technologies {server-technologies parts 1 clear_server_technologies ::bigip::model::asm::PolicyServerTechnology ::bigip::model::asm::PolicyServerTechnologyEdit}
+            xml_profiles {xml-profiles parts 1 clear_xml_profiles ::bigip::model::asm::PolicyXmlProfile ::bigip::model::asm::PolicyXmlProfileEdit}
+            websocket_urls {websocket-urls parts 1 clear_websocket_urls ::bigip::model::asm::PolicyWebsocketUrl ::bigip::model::asm::PolicyWebsocketUrlEdit}
+            login_pages {login-pages parts 1 clear_login_pages ::bigip::model::asm::PolicyLoginPage ::bigip::model::asm::PolicyLoginPageEdit}
+            brute_force_protections {brute-force-protections parts 1 clear_brute_force_protections ::bigip::model::asm::PolicyBruteForce ::bigip::model::asm::PolicyBruteForceEdit}
         }
     }
     PolicyBuildingDisallowedFiletypes {
@@ -435,6 +418,39 @@
         fields {
         }
     }
+    PolicyBruteForce {
+        kind asm/policy/brute-force access manage
+        fields {
+            url {url text 1 clear_url {} {}}
+            for_all_login_pages {for-all-login-pages flag 1 clear_for_all_login_pages {} {}}
+            same_user_enabled {same-user-enabled flag 1 clear_same_user_enabled {} {}}
+            same_user_action {same-user-action text 1 clear_same_user_action {} {}}
+            same_user_threshold {same-user-threshold integer 1 clear_same_user_threshold {} {}}
+            same_device_id_enabled {same-device-id-enabled flag 1 clear_same_device_id_enabled {} {}}
+            same_device_id_action {same-device-id-action text 1 clear_same_device_id_action {} {}}
+            same_device_id_threshold {same-device-id-threshold integer 1 clear_same_device_id_threshold {} {}}
+            same_ip_enabled {same-ip-enabled flag 1 clear_same_ip_enabled {} {}}
+            same_ip_action {same-ip-action text 1 clear_same_ip_action {} {}}
+            same_ip_threshold {same-ip-threshold integer 1 clear_same_ip_threshold {} {}}
+            client_side_integrity_bypass_enabled {client-side-integrity-bypass-enabled flag 1 clear_client_side_integrity_bypass_enabled {} {}}
+            client_side_integrity_bypass_action {client-side-integrity-bypass-action text 1 clear_client_side_integrity_bypass_action {} {}}
+            client_side_integrity_bypass_threshold {client-side-integrity-bypass-threshold integer 1 clear_client_side_integrity_bypass_threshold {} {}}
+            captcha_bypass_enabled {captcha-bypass-enabled flag 1 clear_captcha_bypass_enabled {} {}}
+            captcha_bypass_action {captcha-bypass-action text 1 clear_captcha_bypass_action {} {}}
+            captcha_bypass_threshold {captcha-bypass-threshold integer 1 clear_captcha_bypass_threshold {} {}}
+            leaked_credentials_enabled {leaked-credentials-enabled flag 1 clear_leaked_credentials_enabled {} {}}
+            leaked_credentials_action {leaked-credentials-action text 1 clear_leaked_credentials_action {} {}}
+            distributed_attack_action {distributed-attack-action text 1 clear_distributed_attack_action {} {}}
+            detect_distributed_attack {detect-distributed-attack flag 1 clear_detect_distributed_attack {} {}}
+            failed_login_attempts_rate {failed-login-attempts-rate integer 1 clear_failed_login_attempts_rate {} {}}
+            detect_credential_stuffing {detect-credential-stuffing flag 1 clear_detect_credential_stuffing {} {}}
+            credential_stuffing_matches {credential-stuffing-matches integer 1 clear_credential_stuffing_matches {} {}}
+            measurement_period {measurement-period integer 1 clear_measurement_period {} {}}
+            source_based_detection_period {source-based-detection-period integer 1 clear_source_based_detection_period {} {}}
+            re_enable_login_after {re-enable-login-after integer 1 clear_re_enable_login_after {} {}}
+            prevention_duration {prevention-duration text 1 clear_prevention_duration {} {}}
+        }
+    }
     PolicyCookie {
         kind asm/policy/cookie access manage
         fields {
@@ -448,6 +464,13 @@
             accessible_only_through_the_http_protocol {accessible-only-through-the-http-protocol flag 1 clear_accessible_only_through_the_http_protocol {} {}}
             decode_value_as_base64 {decode-value-as-base64 text 1 clear_decode_value_as_base64 {} {}}
             mask_value_in_logs {mask-value-in-logs flag 1 clear_mask_value_in_logs {} {}}
+        }
+    }
+    PolicyDisallowedGeolocation {
+        kind asm/policy/disallowed-geolocation access manage
+        fields {
+            country_code {country-code text 1 clear_country_code {} {}}
+            country_name {country-name text 0 clear_country_name {} {}}
         }
     }
     PolicyFiletype {
@@ -492,6 +515,28 @@
             include_subdomains {include-subdomains flag 1 clear_include_subdomains {} {}}
         }
     }
+    PolicyLoginPage {
+        kind asm/policy/login-page access manage
+        fields {
+            url {url text 1 clear_url {} {}}
+            authentication_type {authentication-type text 1 clear_authentication_type {} {}}
+            username_parameter_name {username-parameter-name text 1 clear_username_parameter_name {} {}}
+            password_parameter_name {password-parameter-name text 1 clear_password_parameter_name {} {}}
+            username_regex {username-regex text 1 clear_username_regex {} {}}
+            password_regex {password-regex text 1 clear_password_regex {} {}}
+            response_contains {response-contains text 1 clear_response_contains {} {}}
+            response_omits {response-omits text 1 clear_response_omits {} {}}
+            response_http_status {response-http-status text 1 clear_response_http_status {} {}}
+            response_http_status_omits {response-http-status-omits text 1 clear_response_http_status_omits {} {}}
+            header_contains {header-contains text 1 clear_header_contains {} {}}
+            header_contains_match_condition {header-contains-match-condition text 1 clear_header_contains_match_condition {} {}}
+            header_omits {header-omits text 1 clear_header_omits {} {}}
+            header_omits_match_condition {header-omits-match-condition text 1 clear_header_omits_match_condition {} {}}
+            cookie_contains {cookie-contains text 1 clear_cookie_contains {} {}}
+            parameter_contains {parameter-contains text 1 clear_parameter_contains {} {}}
+            is_referenced {is-referenced flag 0 clear_is_referenced {} {}}
+        }
+    }
     PolicyMethod {
         kind asm/policy/method access manage
         fields {
@@ -516,6 +561,12 @@
             check_metachars {check-metachars flag 1 clear_check_metachars {} {}}
         }
     }
+    PolicyServerTechnology {
+        kind asm/policy/server-technology access manage
+        fields {
+            server_technology {server-technology link 1 clear_server_technology {} {}}
+        }
+    }
     PolicySignatureSet {
         kind asm/policy/signature-set access manage
         fields {
@@ -537,6 +588,45 @@
             perform_staging {perform-staging flag 1 clear_perform_staging {} {}}
             attack_signatures_check {attack-signatures-check flag 1 clear_attack_signatures_check {} {}}
             clickjacking_protection {clickjacking-protection flag 1 clear_clickjacking_protection {} {}}
+            disallow_file_upload_of_executables {disallow-file-upload-of-executables flag 1 clear_disallow_file_upload_of_executables {} {}}
+            mandatory_body {mandatory-body flag 1 clear_mandatory_body {} {}}
+            override_methods {override-methods flag 1 clear_override_methods {} {}}
+            wildcard_includes_slash {wildcard-includes-slash flag 1 clear_wildcard_includes_slash {} {}}
+            cors_enforcement_mode {cors-enforcement-mode text 1 clear_cors_enforcement_mode {} {}}
+        }
+    }
+    PolicyWebsocketUrl {
+        kind asm/policy/websocket-url access manage
+        fields {
+            protocol {protocol text 1 clear_protocol {} {}}
+            name_value {name text 1 clear_name {} {}}
+            type {type text 1 clear_type {} {}}
+            description {description text 1 clear_description {} {}}
+            is_allowed {is-allowed flag 1 clear_is_allowed {} {}}
+            perform_staging {perform-staging flag 1 clear_perform_staging {} {}}
+            attack_signatures_check {attack-signatures-check flag 1 clear_attack_signatures_check {} {}}
+            check_payload {check-payload flag 1 clear_check_payload {} {}}
+            allow_text_message {allow-text-message flag 1 clear_allow_text_message {} {}}
+            allow_json_message {allow-json-message flag 1 clear_allow_json_message {} {}}
+            allow_binary_message {allow-binary-message flag 1 clear_allow_binary_message {} {}}
+            unsupported_extensions {unsupported-extensions text 1 clear_unsupported_extensions {} {}}
+            check_message_frame_max_size {check-message-frame-max-size flag 1 clear_check_message_frame_max_size {} {}}
+            message_frame_max_size {message-frame-max-size integer 1 clear_message_frame_max_size {} {}}
+            check_message_frame_max_count {check-message-frame-max-count flag 1 clear_check_message_frame_max_count {} {}}
+            message_frame_max_count {message-frame-max-count integer 1 clear_message_frame_max_count {} {}}
+            check_binary_message_max_size {check-binary-message-max-size flag 1 clear_check_binary_message_max_size {} {}}
+            binary_message_max_size {binary-message-max-size integer 1 clear_binary_message_max_size {} {}}
+            wildcard_includes_slash {wildcard-includes-slash flag 1 clear_wildcard_includes_slash {} {}}
+            cors_enforcement_mode {cors-enforcement-mode text 1 clear_cors_enforcement_mode {} {}}
+        }
+    }
+    PolicyXmlProfile {
+        kind asm/policy/xml-profile access manage
+        fields {
+            name_value {name text 1 clear_name {} {}}
+            description {description text 1 clear_description {} {}}
+            inspect_soap_attachments {inspect-soap-attachments flag 1 clear_inspect_soap_attachments {} {}}
+            attachments_in_soap_messages {attachments-in-soap-messages flag 1 clear_attachments_in_soap_messages {} {}}
         }
     }
     PredefinedPolicy {

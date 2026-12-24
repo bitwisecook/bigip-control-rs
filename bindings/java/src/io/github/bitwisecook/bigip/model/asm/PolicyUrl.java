@@ -134,4 +134,54 @@ public final class PolicyUrl extends TypedObject {
     public Optional<Boolean> clickjackingProtection() {
         return readFlag("clickjacking-protection");
     }
+
+    /**
+     * Refuse an upload of an executable file.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> disallowFileUploadOfExecutables() {
+        return readFlag("disallow-file-upload-of-executables");
+    }
+
+    /**
+     * Body is mandatory.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> mandatoryBody() {
+        return readFlag("mandatory-body");
+    }
+
+    /**
+     * Override the methods of the policy.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> overrideMethods() {
+        return readFlag("override-methods");
+    }
+
+    /**
+     * Wildcard matches a slash. Only a wildcard has it.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> wildcardIncludesSlash() {
+        return readFlag("wildcard-includes-slash");
+    }
+
+    /**
+     * HTML5 cross-domain requests: enforcement.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> corsEnforcementMode() {
+        return readText("cors-enforcement-mode");
+    }
 }

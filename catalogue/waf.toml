@@ -192,7 +192,7 @@ name = "custom-xff-headers"
 form = "text"
 rest = "general/customXffHeaders"
 display = "Custom XFF headers"
-summary = "One header on each line."
+summary = "One header on each line. The order has no meaning."
 
 # While the first of these is off, the device does not give the other two.
 [[kind.field]]
@@ -515,6 +515,39 @@ to = ["asm/policy/host-name"]
 display = "Host names"
 
 [[kind.field]]
+name = "disallowed-geolocations"
+form = "parts"
+# The reply names the collection `disallowedGeolocationReference`.
+rest = "disallowedGeolocation"
+to = ["asm/policy/disallowed-geolocation"]
+display = "Disallowed geolocations"
+summary = "Each country that is not here is allowed."
+
+[[kind.field]]
+name = "server-technologies"
+form = "parts"
+# The reply names the collection `serverTechnologyReference`.
+rest = "serverTechnology"
+to = ["asm/policy/server-technology"]
+display = "Server technologies"
+
+[[kind.field]]
+name = "xml-profiles"
+form = "parts"
+# The reply names the collection `xmlProfileReference`.
+rest = "xmlProfile"
+to = ["asm/policy/xml-profile"]
+display = "XML profiles"
+
+[[kind.field]]
+name = "websocket-urls"
+form = "parts"
+# The reply names the collection `websocketUrlReference`.
+rest = "websocketUrl"
+to = ["asm/policy/websocket-url"]
+display = "WebSocket URLs"
+
+[[kind.field]]
 name = "login-pages"
 form = "parts"
 # The reply names the collection `loginPageReference`.
@@ -597,6 +630,37 @@ form = "flag"
 default = "false"
 rest = "clickjackingProtection"
 display = "Clickjacking protection"
+
+[[kind.field]]
+name = "disallow-file-upload-of-executables"
+form = "flag"
+rest = "disallowFileUploadOfExecutables"
+display = "Refuse an upload of an executable file"
+
+[[kind.field]]
+name = "mandatory-body"
+form = "flag"
+rest = "mandatoryBody"
+display = "Body is mandatory"
+
+[[kind.field]]
+name = "override-methods"
+form = "flag"
+rest = "methodsOverrideOnUrlCheck"
+display = "Override the methods of the policy"
+
+[[kind.field]]
+name = "wildcard-includes-slash"
+form = "flag"
+rest = "wildcardIncludesSlash"
+display = "Wildcard matches a slash"
+summary = "Only a wildcard has it."
+
+[[kind.field]]
+name = "cors-enforcement-mode"
+form = "text"
+rest = "html5CrossOriginRequestsEnforcement/enforcementMode"
+display = "HTML5 cross-domain requests: enforcement"
 
 [[kind]]
 id = "asm/policy/parameter"
@@ -1333,3 +1397,213 @@ form = "text"
 rest = "preventionDuration"
 display = "Duration of the prevention, in seconds"
 summary = "The service gives this number as text."
+
+# A field without a default is one that LAB-91 shows only for one new URL.
+[[kind]]
+id = "asm/policy/websocket-url"
+display = "WebSocket URL"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/websocket-urls"
+tm = "tm:asm:policies:websocket-urls:websocket-urlstate"
+unique = ["protocol", "name"]
+aliases = "asm/policies/websocket-urls"
+
+[[kind.field]]
+name = "protocol"
+form = "text"
+keywords = ["ws", "wss"]
+replace-only = true
+display = "Protocol"
+
+[[kind.field]]
+name = "name"
+form = "text"
+replace-only = true
+display = "WebSocket URL"
+
+[[kind.field]]
+name = "type"
+form = "text"
+default = "explicit"
+keywords = ["explicit", "wildcard"]
+replace-only = true
+display = "Type"
+
+[[kind.field]]
+name = "description"
+form = "text"
+display = "Description"
+
+[[kind.field]]
+name = "is-allowed"
+form = "flag"
+rest = "isAllowed"
+display = "Allowed"
+
+[[kind.field]]
+name = "perform-staging"
+form = "flag"
+rest = "performStaging"
+display = "Staging"
+
+[[kind.field]]
+name = "attack-signatures-check"
+form = "flag"
+rest = "attackSignaturesCheck"
+display = "Check attack signatures"
+
+[[kind.field]]
+name = "check-payload"
+form = "flag"
+rest = "checkPayload"
+display = "Check the payload of messages"
+
+[[kind.field]]
+name = "allow-text-message"
+form = "flag"
+rest = "allowTextMessage"
+display = "Allow plain text messages"
+
+[[kind.field]]
+name = "allow-json-message"
+form = "flag"
+rest = "allowJsonMessage"
+display = "Allow JSON messages"
+
+[[kind.field]]
+name = "allow-binary-message"
+form = "flag"
+rest = "allowBinaryMessage"
+display = "Allow binary messages"
+
+[[kind.field]]
+name = "unsupported-extensions"
+form = "text"
+rest = "unsupportedExtensions"
+display = "Action on an extension that is not supported"
+
+[[kind.field]]
+name = "check-message-frame-max-size"
+form = "flag"
+rest = "checkMessageFrameMaxSize"
+display = "Check the largest size of a message frame"
+
+[[kind.field]]
+name = "message-frame-max-size"
+form = "integer"
+rest = "messageFrameMaxSize"
+display = "Largest size of a message frame, in bytes"
+
+[[kind.field]]
+name = "check-message-frame-max-count"
+form = "flag"
+rest = "checkMessageFrameMaxCount"
+display = "Check the largest number of frames of a message"
+
+[[kind.field]]
+name = "message-frame-max-count"
+form = "integer"
+rest = "messageFrameMaxCount"
+display = "Largest number of frames of a message"
+
+[[kind.field]]
+name = "check-binary-message-max-size"
+form = "flag"
+rest = "checkBinaryMessageMaxSize"
+display = "Check the largest size of a binary message"
+summary = "The service gives it only while allow-binary-message is true."
+
+[[kind.field]]
+name = "binary-message-max-size"
+form = "integer"
+rest = "binaryMessageMaxSize"
+display = "Largest size of a binary message, in bytes"
+summary = "The service gives it only while allow-binary-message is true."
+
+[[kind.field]]
+name = "wildcard-includes-slash"
+form = "flag"
+rest = "wildcardIncludesSlash"
+display = "Wildcard matches a slash"
+summary = "Only a wildcard has it."
+
+[[kind.field]]
+name = "cors-enforcement-mode"
+form = "text"
+rest = "html5CrossOriginRequestsEnforcement/enforcementMode"
+display = "HTML5 cross-domain requests: enforcement"
+
+# The service takes a code or a name, and gives both.
+[[kind]]
+id = "asm/policy/disallowed-geolocation"
+display = "Disallowed geolocation"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/disallowed-geolocations"
+tm = "tm:asm:policies:disallowed-geolocations:disallowed-geolocationstate"
+unique = ["country-code"]
+aliases = "asm/policies/disallowed-geolocations"
+
+[[kind.field]]
+name = "country-code"
+form = "text"
+rest = "countryCode"
+replace-only = true
+display = "Country code"
+summary = "The ISO code, such as NZ."
+
+[[kind.field]]
+name = "country-name"
+form = "text"
+rest = "countryName"
+device = true
+display = "Country"
+
+[[kind]]
+id = "asm/policy/server-technology"
+display = "Server technology of a policy"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/server-technologies"
+tm = "tm:asm:policies:server-technologies:server-technologystate"
+unique = ["server-technology"]
+aliases = "asm/policies/server-technologies"
+
+[[kind.field]]
+name = "server-technology"
+form = "link"
+to = ["asm/server-technologies"]
+rest = "serverTechnologyReference"
+replace-only = true
+display = "Server technology"
+
+[[kind]]
+id = "asm/policy/xml-profile"
+display = "XML profile"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/xml-profiles"
+tm = "tm:asm:policies:xml-profiles:xml-profilestate"
+unique = ["name"]
+aliases = "asm/policies/xml-profiles"
+
+[[kind.field]]
+name = "name"
+form = "text"
+replace-only = true
+display = "Profile name"
+
+[[kind.field]]
+name = "description"
+form = "text"
+display = "Description"
+
+[[kind.field]]
+name = "inspect-soap-attachments"
+form = "flag"
+rest = "inspectSoapAttachments"
+display = "Inspect SOAP attachments with antivirus"
+summary = "The GUI shows the profile as protected only when attachments-in-soap-messages is true too."
+
+[[kind.field]]
+name = "attachments-in-soap-messages"
+form = "flag"
+rest = "attachmentsInSoapMessages"
+display = "Allow attachments in SOAP messages"

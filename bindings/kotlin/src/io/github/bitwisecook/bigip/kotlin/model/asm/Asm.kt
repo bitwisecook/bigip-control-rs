@@ -15,8 +15,12 @@ import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.kotlin.model.writeOnly
 import io.github.bitwisecook.bigip.model.PartsEdit
 import io.github.bitwisecook.bigip.model.asm.Policy
+import io.github.bitwisecook.bigip.model.asm.PolicyBruteForce
+import io.github.bitwisecook.bigip.model.asm.PolicyBruteForceEdit
 import io.github.bitwisecook.bigip.model.asm.PolicyCookie
 import io.github.bitwisecook.bigip.model.asm.PolicyCookieEdit
+import io.github.bitwisecook.bigip.model.asm.PolicyDisallowedGeolocation
+import io.github.bitwisecook.bigip.model.asm.PolicyDisallowedGeolocationEdit
 import io.github.bitwisecook.bigip.model.asm.PolicyEdit
 import io.github.bitwisecook.bigip.model.asm.PolicyFiletype
 import io.github.bitwisecook.bigip.model.asm.PolicyFiletypeEdit
@@ -24,14 +28,22 @@ import io.github.bitwisecook.bigip.model.asm.PolicyHeader
 import io.github.bitwisecook.bigip.model.asm.PolicyHeaderEdit
 import io.github.bitwisecook.bigip.model.asm.PolicyHostName
 import io.github.bitwisecook.bigip.model.asm.PolicyHostNameEdit
+import io.github.bitwisecook.bigip.model.asm.PolicyLoginPage
+import io.github.bitwisecook.bigip.model.asm.PolicyLoginPageEdit
 import io.github.bitwisecook.bigip.model.asm.PolicyMethod
 import io.github.bitwisecook.bigip.model.asm.PolicyMethodEdit
 import io.github.bitwisecook.bigip.model.asm.PolicyParameter
 import io.github.bitwisecook.bigip.model.asm.PolicyParameterEdit
+import io.github.bitwisecook.bigip.model.asm.PolicyServerTechnology
+import io.github.bitwisecook.bigip.model.asm.PolicyServerTechnologyEdit
 import io.github.bitwisecook.bigip.model.asm.PolicySignatureSet
 import io.github.bitwisecook.bigip.model.asm.PolicySignatureSetEdit
 import io.github.bitwisecook.bigip.model.asm.PolicyUrl
 import io.github.bitwisecook.bigip.model.asm.PolicyUrlEdit
+import io.github.bitwisecook.bigip.model.asm.PolicyWebsocketUrl
+import io.github.bitwisecook.bigip.model.asm.PolicyWebsocketUrlEdit
+import io.github.bitwisecook.bigip.model.asm.PolicyXmlProfile
+import io.github.bitwisecook.bigip.model.asm.PolicyXmlProfileEdit
 
 /** Description. */
 val Policy.description: String?
@@ -129,7 +141,7 @@ val Policy.learningMode: String?
 val Policy.allowedResponseCodes: String?
     get() = allowedResponseCodes().orElse(null)
 
-/** Custom XFF headers. One header on each line. */
+/** Custom XFF headers. One header on each line. The order has no meaning. */
 val Policy.customXffHeaders: String?
     get() = customXffHeaders().orElse(null)
 
@@ -274,6 +286,41 @@ val Policy.dataGuardLastCcnDigitsToExpose: Long?
 val Policy.dataGuardLastSsnDigitsToExpose: Long?
     get() = dataGuardLastSsnDigitsToExpose().orNull()
 
+/**
+ * Data guard: URLs of the list. One URL on each line. data-guard-enforcement-mode tells what the
+ * list does.
+ */
+val Policy.dataGuardEnforcementUrls: String?
+    get() = dataGuardEnforcementUrls().orElse(null)
+
+/**
+ * Data guard: custom patterns to protect. One regular expression on each line. BIG-IP keeps it only
+ * while data-guard-custom-patterns is true.
+ */
+val Policy.dataGuardCustomPatternList: String?
+    get() = dataGuardCustomPatternList().orElse(null)
+
+/**
+ * Data guard: first characters of a custom pattern to show. BIG-IP keeps it only while
+ * data-guard-custom-patterns is true.
+ */
+val Policy.dataGuardFirstCustomCharactersToExpose: Long?
+    get() = dataGuardFirstCustomCharactersToExpose().orNull()
+
+/**
+ * Data guard: last characters of a custom pattern to show. BIG-IP keeps it only while
+ * data-guard-custom-patterns is true.
+ */
+val Policy.dataGuardLastCustomCharactersToExpose: Long?
+    get() = dataGuardLastCustomCharactersToExpose().orNull()
+
+/**
+ * Data guard: patterns that it does not protect. One regular expression on each line. BIG-IP keeps
+ * it only while data-guard-exception-patterns is true.
+ */
+val Policy.dataGuardExceptionPatternList: String?
+    get() = dataGuardExceptionPatternList().orElse(null)
+
 /** CSRF protection. */
 val Policy.csrfProtectionEnabled: Boolean?
     get() = csrfProtectionEnabled().orElse(null)
@@ -285,6 +332,14 @@ val Policy.csrfExpirationTime: Long?
 /** CSRF protection for HTTPS only. */
 val Policy.csrfSslOnly: Boolean?
     get() = csrfSslOnly().orElse(null)
+
+/** Login enforcement: URLs that need a login. One URL on each line. */
+val Policy.loginEnforcementAuthenticatedUrls: String?
+    get() = loginEnforcementAuthenticatedUrls().orElse(null)
+
+/** Login enforcement: expiration time, in seconds. */
+val Policy.loginEnforcementExpirationTime: Long?
+    get() = loginEnforcementExpirationTime().orNull()
 
 /** URLs. */
 val Policy.urls: Map<String, PolicyUrl>
@@ -317,6 +372,30 @@ val Policy.signatureSets: Map<String, PolicySignatureSet>
 /** Host names. */
 val Policy.hostNames: Map<String, PolicyHostName>
     get() = hostNames()
+
+/** Disallowed geolocations. Each country that is not here is allowed. */
+val Policy.disallowedGeolocations: Map<String, PolicyDisallowedGeolocation>
+    get() = disallowedGeolocations()
+
+/** Server technologies. */
+val Policy.serverTechnologies: Map<String, PolicyServerTechnology>
+    get() = serverTechnologies()
+
+/** XML profiles. */
+val Policy.xmlProfiles: Map<String, PolicyXmlProfile>
+    get() = xmlProfiles()
+
+/** WebSocket URLs. */
+val Policy.websocketUrls: Map<String, PolicyWebsocketUrl>
+    get() = websocketUrls()
+
+/** Login pages. */
+val Policy.loginPages: Map<String, PolicyLoginPage>
+    get() = loginPages()
+
+/** Brute force protection. */
+val Policy.bruteForceProtections: Map<String, PolicyBruteForce>
+    get() = bruteForceProtections()
 
 /** Returns the edit of a `asm/policy` in this transaction. No I/O. */
 fun Transaction.edit(target: Policy): PolicyEdit = edit(target.key(), ::PolicyEdit)
@@ -431,7 +510,7 @@ var PolicyEdit.allowedResponseCodes: String
     get() = writeOnly("allowed-response-codes")
     set(value) = setAllowedResponseCodes(value)
 
-/** Custom XFF headers. One header on each line. */
+/** Custom XFF headers. One header on each line. The order has no meaning. */
 var PolicyEdit.customXffHeaders: String
     get() = writeOnly("custom-xff-headers")
     set(value) = setCustomXffHeaders(value)
@@ -604,6 +683,46 @@ var PolicyEdit.dataGuardLastSsnDigitsToExpose: Long
     get() = writeOnly("data-guard-last-ssn-digits-to-expose")
     set(value) = setDataGuardLastSsnDigitsToExpose(value)
 
+/**
+ * Data guard: URLs of the list. One URL on each line. data-guard-enforcement-mode tells what the
+ * list does.
+ */
+var PolicyEdit.dataGuardEnforcementUrls: String
+    get() = writeOnly("data-guard-enforcement-urls")
+    set(value) = setDataGuardEnforcementUrls(value)
+
+/**
+ * Data guard: custom patterns to protect. One regular expression on each line. BIG-IP keeps it only
+ * while data-guard-custom-patterns is true.
+ */
+var PolicyEdit.dataGuardCustomPatternList: String
+    get() = writeOnly("data-guard-custom-pattern-list")
+    set(value) = setDataGuardCustomPatternList(value)
+
+/**
+ * Data guard: first characters of a custom pattern to show. BIG-IP keeps it only while
+ * data-guard-custom-patterns is true.
+ */
+var PolicyEdit.dataGuardFirstCustomCharactersToExpose: Long
+    get() = writeOnly("data-guard-first-custom-characters-to-expose")
+    set(value) = setDataGuardFirstCustomCharactersToExpose(value)
+
+/**
+ * Data guard: last characters of a custom pattern to show. BIG-IP keeps it only while
+ * data-guard-custom-patterns is true.
+ */
+var PolicyEdit.dataGuardLastCustomCharactersToExpose: Long
+    get() = writeOnly("data-guard-last-custom-characters-to-expose")
+    set(value) = setDataGuardLastCustomCharactersToExpose(value)
+
+/**
+ * Data guard: patterns that it does not protect. One regular expression on each line. BIG-IP keeps
+ * it only while data-guard-exception-patterns is true.
+ */
+var PolicyEdit.dataGuardExceptionPatternList: String
+    get() = writeOnly("data-guard-exception-pattern-list")
+    set(value) = setDataGuardExceptionPatternList(value)
+
 /** CSRF protection. */
 var PolicyEdit.csrfProtectionEnabled: Boolean
     get() = writeOnly("csrf-protection-enabled")
@@ -618,6 +737,16 @@ var PolicyEdit.csrfExpirationTime: Long
 var PolicyEdit.csrfSslOnly: Boolean
     get() = writeOnly("csrf-ssl-only")
     set(value) = setCsrfSslOnly(value)
+
+/** Login enforcement: URLs that need a login. One URL on each line. */
+var PolicyEdit.loginEnforcementAuthenticatedUrls: String
+    get() = writeOnly("login-enforcement-authenticated-urls")
+    set(value) = setLoginEnforcementAuthenticatedUrls(value)
+
+/** Login enforcement: expiration time, in seconds. */
+var PolicyEdit.loginEnforcementExpirationTime: Long
+    get() = writeOnly("login-enforcement-expiration-time")
+    set(value) = setLoginEnforcementExpirationTime(value)
 
 /** URLs. */
 val PolicyEdit.urls: PartsEdit<PolicyUrlEdit>
@@ -650,6 +779,288 @@ val PolicyEdit.signatureSets: PartsEdit<PolicySignatureSetEdit>
 /** Host names. */
 val PolicyEdit.hostNames: PartsEdit<PolicyHostNameEdit>
     get() = hostNames()
+
+/** Disallowed geolocations. Each country that is not here is allowed. */
+val PolicyEdit.disallowedGeolocations: PartsEdit<PolicyDisallowedGeolocationEdit>
+    get() = disallowedGeolocations()
+
+/** Server technologies. */
+val PolicyEdit.serverTechnologies: PartsEdit<PolicyServerTechnologyEdit>
+    get() = serverTechnologies()
+
+/** XML profiles. */
+val PolicyEdit.xmlProfiles: PartsEdit<PolicyXmlProfileEdit>
+    get() = xmlProfiles()
+
+/** WebSocket URLs. */
+val PolicyEdit.websocketUrls: PartsEdit<PolicyWebsocketUrlEdit>
+    get() = websocketUrls()
+
+/** Login pages. */
+val PolicyEdit.loginPages: PartsEdit<PolicyLoginPageEdit>
+    get() = loginPages()
+
+/** Brute force protection. */
+val PolicyEdit.bruteForceProtections: PartsEdit<PolicyBruteForceEdit>
+    get() = bruteForceProtections()
+
+/**
+ * Login page. The name of a URL of the policy, such as https:/login, or default. Only a replacement
+ * of the object changes it.
+ */
+val PolicyBruteForce.url: String?
+    get() = url().orElse(null)
+
+/** Protect all login pages. Only the entry default has it. */
+val PolicyBruteForce.forAllLoginPages: Boolean?
+    get() = forAllLoginPages().orElse(null)
+
+/** Username: on. */
+val PolicyBruteForce.sameUserEnabled: Boolean?
+    get() = sameUserEnabled().orElse(null)
+
+/** Username: action. */
+val PolicyBruteForce.sameUserAction: String?
+    get() = sameUserAction().orElse(null)
+
+/** Username: threshold. */
+val PolicyBruteForce.sameUserThreshold: Long?
+    get() = sameUserThreshold().orNull()
+
+/** Device ID: on. */
+val PolicyBruteForce.sameDeviceIdEnabled: Boolean?
+    get() = sameDeviceIdEnabled().orElse(null)
+
+/** Device ID: action. */
+val PolicyBruteForce.sameDeviceIdAction: String?
+    get() = sameDeviceIdAction().orElse(null)
+
+/** Device ID: threshold. */
+val PolicyBruteForce.sameDeviceIdThreshold: Long?
+    get() = sameDeviceIdThreshold().orNull()
+
+/** IP address: on. */
+val PolicyBruteForce.sameIpEnabled: Boolean?
+    get() = sameIpEnabled().orElse(null)
+
+/** IP address: action. */
+val PolicyBruteForce.sameIpAction: String?
+    get() = sameIpAction().orElse(null)
+
+/** IP address: threshold. */
+val PolicyBruteForce.sameIpThreshold: Long?
+    get() = sameIpThreshold().orNull()
+
+/** Client-side integrity bypass: on. */
+val PolicyBruteForce.clientSideIntegrityBypassEnabled: Boolean?
+    get() = clientSideIntegrityBypassEnabled().orElse(null)
+
+/** Client-side integrity bypass: action. */
+val PolicyBruteForce.clientSideIntegrityBypassAction: String?
+    get() = clientSideIntegrityBypassAction().orElse(null)
+
+/** Client-side integrity bypass: threshold. */
+val PolicyBruteForce.clientSideIntegrityBypassThreshold: Long?
+    get() = clientSideIntegrityBypassThreshold().orNull()
+
+/** CAPTCHA bypass: on. */
+val PolicyBruteForce.captchaBypassEnabled: Boolean?
+    get() = captchaBypassEnabled().orElse(null)
+
+/** CAPTCHA bypass: action. */
+val PolicyBruteForce.captchaBypassAction: String?
+    get() = captchaBypassAction().orElse(null)
+
+/** CAPTCHA bypass: threshold. */
+val PolicyBruteForce.captchaBypassThreshold: Long?
+    get() = captchaBypassThreshold().orNull()
+
+/** Leaked credentials: on. */
+val PolicyBruteForce.leakedCredentialsEnabled: Boolean?
+    get() = leakedCredentialsEnabled().orElse(null)
+
+/** Leaked credentials: action. */
+val PolicyBruteForce.leakedCredentialsAction: String?
+    get() = leakedCredentialsAction().orElse(null)
+
+/** Distributed attack: action. */
+val PolicyBruteForce.distributedAttackAction: String?
+    get() = distributedAttackAction().orElse(null)
+
+/** Distributed attack: detect a distributed attack. */
+val PolicyBruteForce.detectDistributedAttack: Boolean?
+    get() = detectDistributedAttack().orElse(null)
+
+/** Distributed attack: failed logins that show an attack. */
+val PolicyBruteForce.failedLoginAttemptsRate: Long?
+    get() = failedLoginAttemptsRate().orNull()
+
+/** Distributed attack: detect credential stuffing. */
+val PolicyBruteForce.detectCredentialStuffing: Boolean?
+    get() = detectCredentialStuffing().orElse(null)
+
+/** Distributed attack: matches that show credential stuffing. */
+val PolicyBruteForce.credentialStuffingMatches: Long?
+    get() = credentialStuffingMatches().orNull()
+
+/** Measurement period, in seconds. */
+val PolicyBruteForce.measurementPeriod: Long?
+    get() = measurementPeriod().orNull()
+
+/** Detection period of a source, in seconds. */
+val PolicyBruteForce.sourceBasedDetectionPeriod: Long?
+    get() = sourceBasedDetectionPeriod().orNull()
+
+/** Time until a login is possible again, in seconds. */
+val PolicyBruteForce.reEnableLoginAfter: Long?
+    get() = reEnableLoginAfter().orNull()
+
+/** Duration of the prevention, in seconds. The service gives this number as text. */
+val PolicyBruteForce.preventionDuration: String?
+    get() = preventionDuration().orElse(null)
+
+/**
+ * Login page. The name of a URL of the policy, such as https:/login, or default. Only a replacement
+ * of the object changes it.
+ */
+var PolicyBruteForceEdit.url: String
+    get() = writeOnly("url")
+    set(value) = setUrl(value)
+
+/** Protect all login pages. Only the entry default has it. */
+var PolicyBruteForceEdit.forAllLoginPages: Boolean
+    get() = writeOnly("for-all-login-pages")
+    set(value) = setForAllLoginPages(value)
+
+/** Username: on. */
+var PolicyBruteForceEdit.sameUserEnabled: Boolean
+    get() = writeOnly("same-user-enabled")
+    set(value) = setSameUserEnabled(value)
+
+/** Username: action. */
+var PolicyBruteForceEdit.sameUserAction: String
+    get() = writeOnly("same-user-action")
+    set(value) = setSameUserAction(value)
+
+/** Username: threshold. */
+var PolicyBruteForceEdit.sameUserThreshold: Long
+    get() = writeOnly("same-user-threshold")
+    set(value) = setSameUserThreshold(value)
+
+/** Device ID: on. */
+var PolicyBruteForceEdit.sameDeviceIdEnabled: Boolean
+    get() = writeOnly("same-device-id-enabled")
+    set(value) = setSameDeviceIdEnabled(value)
+
+/** Device ID: action. */
+var PolicyBruteForceEdit.sameDeviceIdAction: String
+    get() = writeOnly("same-device-id-action")
+    set(value) = setSameDeviceIdAction(value)
+
+/** Device ID: threshold. */
+var PolicyBruteForceEdit.sameDeviceIdThreshold: Long
+    get() = writeOnly("same-device-id-threshold")
+    set(value) = setSameDeviceIdThreshold(value)
+
+/** IP address: on. */
+var PolicyBruteForceEdit.sameIpEnabled: Boolean
+    get() = writeOnly("same-ip-enabled")
+    set(value) = setSameIpEnabled(value)
+
+/** IP address: action. */
+var PolicyBruteForceEdit.sameIpAction: String
+    get() = writeOnly("same-ip-action")
+    set(value) = setSameIpAction(value)
+
+/** IP address: threshold. */
+var PolicyBruteForceEdit.sameIpThreshold: Long
+    get() = writeOnly("same-ip-threshold")
+    set(value) = setSameIpThreshold(value)
+
+/** Client-side integrity bypass: on. */
+var PolicyBruteForceEdit.clientSideIntegrityBypassEnabled: Boolean
+    get() = writeOnly("client-side-integrity-bypass-enabled")
+    set(value) = setClientSideIntegrityBypassEnabled(value)
+
+/** Client-side integrity bypass: action. */
+var PolicyBruteForceEdit.clientSideIntegrityBypassAction: String
+    get() = writeOnly("client-side-integrity-bypass-action")
+    set(value) = setClientSideIntegrityBypassAction(value)
+
+/** Client-side integrity bypass: threshold. */
+var PolicyBruteForceEdit.clientSideIntegrityBypassThreshold: Long
+    get() = writeOnly("client-side-integrity-bypass-threshold")
+    set(value) = setClientSideIntegrityBypassThreshold(value)
+
+/** CAPTCHA bypass: on. */
+var PolicyBruteForceEdit.captchaBypassEnabled: Boolean
+    get() = writeOnly("captcha-bypass-enabled")
+    set(value) = setCaptchaBypassEnabled(value)
+
+/** CAPTCHA bypass: action. */
+var PolicyBruteForceEdit.captchaBypassAction: String
+    get() = writeOnly("captcha-bypass-action")
+    set(value) = setCaptchaBypassAction(value)
+
+/** CAPTCHA bypass: threshold. */
+var PolicyBruteForceEdit.captchaBypassThreshold: Long
+    get() = writeOnly("captcha-bypass-threshold")
+    set(value) = setCaptchaBypassThreshold(value)
+
+/** Leaked credentials: on. */
+var PolicyBruteForceEdit.leakedCredentialsEnabled: Boolean
+    get() = writeOnly("leaked-credentials-enabled")
+    set(value) = setLeakedCredentialsEnabled(value)
+
+/** Leaked credentials: action. */
+var PolicyBruteForceEdit.leakedCredentialsAction: String
+    get() = writeOnly("leaked-credentials-action")
+    set(value) = setLeakedCredentialsAction(value)
+
+/** Distributed attack: action. */
+var PolicyBruteForceEdit.distributedAttackAction: String
+    get() = writeOnly("distributed-attack-action")
+    set(value) = setDistributedAttackAction(value)
+
+/** Distributed attack: detect a distributed attack. */
+var PolicyBruteForceEdit.detectDistributedAttack: Boolean
+    get() = writeOnly("detect-distributed-attack")
+    set(value) = setDetectDistributedAttack(value)
+
+/** Distributed attack: failed logins that show an attack. */
+var PolicyBruteForceEdit.failedLoginAttemptsRate: Long
+    get() = writeOnly("failed-login-attempts-rate")
+    set(value) = setFailedLoginAttemptsRate(value)
+
+/** Distributed attack: detect credential stuffing. */
+var PolicyBruteForceEdit.detectCredentialStuffing: Boolean
+    get() = writeOnly("detect-credential-stuffing")
+    set(value) = setDetectCredentialStuffing(value)
+
+/** Distributed attack: matches that show credential stuffing. */
+var PolicyBruteForceEdit.credentialStuffingMatches: Long
+    get() = writeOnly("credential-stuffing-matches")
+    set(value) = setCredentialStuffingMatches(value)
+
+/** Measurement period, in seconds. */
+var PolicyBruteForceEdit.measurementPeriod: Long
+    get() = writeOnly("measurement-period")
+    set(value) = setMeasurementPeriod(value)
+
+/** Detection period of a source, in seconds. */
+var PolicyBruteForceEdit.sourceBasedDetectionPeriod: Long
+    get() = writeOnly("source-based-detection-period")
+    set(value) = setSourceBasedDetectionPeriod(value)
+
+/** Time until a login is possible again, in seconds. */
+var PolicyBruteForceEdit.reEnableLoginAfter: Long
+    get() = writeOnly("re-enable-login-after")
+    set(value) = setReEnableLoginAfter(value)
+
+/** Duration of the prevention, in seconds. The service gives this number as text. */
+var PolicyBruteForceEdit.preventionDuration: String
+    get() = writeOnly("prevention-duration")
+    set(value) = setPreventionDuration(value)
 
 /** Cookie name. Only a replacement of the object changes it. */
 val PolicyCookie.nameValue: String?
@@ -740,6 +1151,19 @@ var PolicyCookieEdit.decodeValueAsBase64: String
 var PolicyCookieEdit.maskValueInLogs: Boolean
     get() = writeOnly("mask-value-in-logs")
     set(value) = setMaskValueInLogs(value)
+
+/** Country code. The ISO code, such as NZ. Only a replacement of the object changes it. */
+val PolicyDisallowedGeolocation.countryCode: String?
+    get() = countryCode().orElse(null)
+
+/** Country. The device sets it. */
+val PolicyDisallowedGeolocation.countryName: String?
+    get() = countryName().orElse(null)
+
+/** Country code. The ISO code, such as NZ. Only a replacement of the object changes it. */
+var PolicyDisallowedGeolocationEdit.countryCode: String
+    get() = writeOnly("country-code")
+    set(value) = setCountryCode(value)
 
 /** File type. Only a replacement of the object changes it. */
 val PolicyFiletype.nameValue: String?
@@ -984,6 +1408,172 @@ var PolicyHostNameEdit.includeSubdomains: Boolean
     get() = writeOnly("include-subdomains")
     set(value) = setIncludeSubdomains(value)
 
+/**
+ * Login URL. The name of a URL of the policy, such as https:/login. Only a replacement of the
+ * object changes it.
+ */
+val PolicyLoginPage.url: String?
+    get() = url().orElse(null)
+
+/** Authentication type. */
+val PolicyLoginPage.authenticationType: String?
+    get() = authenticationType().orElse(null)
+
+/** Username parameter name. */
+val PolicyLoginPage.usernameParameterName: String?
+    get() = usernameParameterName().orElse(null)
+
+/** Password parameter name. */
+val PolicyLoginPage.passwordParameterName: String?
+    get() = passwordParameterName().orElse(null)
+
+/**
+ * Regular expression of the username. With one group. BIG-IP uses it only with the authentication
+ * type request-body.
+ */
+val PolicyLoginPage.usernameRegex: String?
+    get() = usernameRegex().orElse(null)
+
+/**
+ * Regular expression of the password. With one group. BIG-IP uses it only with the authentication
+ * type request-body.
+ */
+val PolicyLoginPage.passwordRegex: String?
+    get() = passwordRegex().orElse(null)
+
+/** Access validation: text that the response must have. */
+val PolicyLoginPage.responseContains: String?
+    get() = responseContains().orElse(null)
+
+/** Access validation: text that the response must not have. */
+val PolicyLoginPage.responseOmits: String?
+    get() = responseOmits().orElse(null)
+
+/** Access validation: status code that the response must have. */
+val PolicyLoginPage.responseHttpStatus: String?
+    get() = responseHttpStatus().orElse(null)
+
+/** Access validation: status codes that the response must not have. One code on each line. */
+val PolicyLoginPage.responseHttpStatusOmits: String?
+    get() = responseHttpStatusOmits().orElse(null)
+
+/** Access validation: header that the response must have. */
+val PolicyLoginPage.headerContains: String?
+    get() = headerContains().orElse(null)
+
+/** Access validation: match of the header that the response must have. */
+val PolicyLoginPage.headerContainsMatchCondition: String?
+    get() = headerContainsMatchCondition().orElse(null)
+
+/** Access validation: header that the response must not have. */
+val PolicyLoginPage.headerOmits: String?
+    get() = headerOmits().orElse(null)
+
+/** Access validation: match of the header that the response must not have. */
+val PolicyLoginPage.headerOmitsMatchCondition: String?
+    get() = headerOmitsMatchCondition().orElse(null)
+
+/** Access validation: domain cookie that the response must have. */
+val PolicyLoginPage.cookieContains: String?
+    get() = cookieContains().orElse(null)
+
+/** Access validation: parameter that the page must have. */
+val PolicyLoginPage.parameterContains: String?
+    get() = parameterContains().orElse(null)
+
+/** In use. The device sets it. */
+val PolicyLoginPage.isReferenced: Boolean?
+    get() = isReferenced().orElse(null)
+
+/**
+ * Login URL. The name of a URL of the policy, such as https:/login. Only a replacement of the
+ * object changes it.
+ */
+var PolicyLoginPageEdit.url: String
+    get() = writeOnly("url")
+    set(value) = setUrl(value)
+
+/** Authentication type. */
+var PolicyLoginPageEdit.authenticationType: String
+    get() = writeOnly("authentication-type")
+    set(value) = setAuthenticationType(value)
+
+/** Username parameter name. */
+var PolicyLoginPageEdit.usernameParameterName: String
+    get() = writeOnly("username-parameter-name")
+    set(value) = setUsernameParameterName(value)
+
+/** Password parameter name. */
+var PolicyLoginPageEdit.passwordParameterName: String
+    get() = writeOnly("password-parameter-name")
+    set(value) = setPasswordParameterName(value)
+
+/**
+ * Regular expression of the username. With one group. BIG-IP uses it only with the authentication
+ * type request-body.
+ */
+var PolicyLoginPageEdit.usernameRegex: String
+    get() = writeOnly("username-regex")
+    set(value) = setUsernameRegex(value)
+
+/**
+ * Regular expression of the password. With one group. BIG-IP uses it only with the authentication
+ * type request-body.
+ */
+var PolicyLoginPageEdit.passwordRegex: String
+    get() = writeOnly("password-regex")
+    set(value) = setPasswordRegex(value)
+
+/** Access validation: text that the response must have. */
+var PolicyLoginPageEdit.responseContains: String
+    get() = writeOnly("response-contains")
+    set(value) = setResponseContains(value)
+
+/** Access validation: text that the response must not have. */
+var PolicyLoginPageEdit.responseOmits: String
+    get() = writeOnly("response-omits")
+    set(value) = setResponseOmits(value)
+
+/** Access validation: status code that the response must have. */
+var PolicyLoginPageEdit.responseHttpStatus: String
+    get() = writeOnly("response-http-status")
+    set(value) = setResponseHttpStatus(value)
+
+/** Access validation: status codes that the response must not have. One code on each line. */
+var PolicyLoginPageEdit.responseHttpStatusOmits: String
+    get() = writeOnly("response-http-status-omits")
+    set(value) = setResponseHttpStatusOmits(value)
+
+/** Access validation: header that the response must have. */
+var PolicyLoginPageEdit.headerContains: String
+    get() = writeOnly("header-contains")
+    set(value) = setHeaderContains(value)
+
+/** Access validation: match of the header that the response must have. */
+var PolicyLoginPageEdit.headerContainsMatchCondition: String
+    get() = writeOnly("header-contains-match-condition")
+    set(value) = setHeaderContainsMatchCondition(value)
+
+/** Access validation: header that the response must not have. */
+var PolicyLoginPageEdit.headerOmits: String
+    get() = writeOnly("header-omits")
+    set(value) = setHeaderOmits(value)
+
+/** Access validation: match of the header that the response must not have. */
+var PolicyLoginPageEdit.headerOmitsMatchCondition: String
+    get() = writeOnly("header-omits-match-condition")
+    set(value) = setHeaderOmitsMatchCondition(value)
+
+/** Access validation: domain cookie that the response must have. */
+var PolicyLoginPageEdit.cookieContains: String
+    get() = writeOnly("cookie-contains")
+    set(value) = setCookieContains(value)
+
+/** Access validation: parameter that the page must have. */
+var PolicyLoginPageEdit.parameterContains: String
+    get() = writeOnly("parameter-contains")
+    set(value) = setParameterContains(value)
+
 /** Method. Only a replacement of the object changes it. */
 val PolicyMethod.nameValue: String?
     get() = nameValue().orElse(null)
@@ -1110,6 +1700,15 @@ var PolicyParameterEdit.checkMetachars: Boolean
     get() = writeOnly("check-metachars")
     set(value) = setCheckMetachars(value)
 
+/** Server technology. Only a replacement of the object changes it. */
+val PolicyServerTechnology.serverTechnology: String?
+    get() = serverTechnology().orElse(null)
+
+/** Server technology. Only a replacement of the object changes it. */
+var PolicyServerTechnologyEdit.serverTechnology: String
+    get() = writeOnly("server-technology")
+    set(value) = setServerTechnology(value)
+
 /** Signature set. Only a replacement of the object changes it. */
 val PolicySignatureSet.signatureSet: String?
     get() = signatureSet().orElse(null)
@@ -1182,6 +1781,26 @@ val PolicyUrl.attackSignaturesCheck: Boolean?
 val PolicyUrl.clickjackingProtection: Boolean?
     get() = clickjackingProtection().orElse(null)
 
+/** Refuse an upload of an executable file. */
+val PolicyUrl.disallowFileUploadOfExecutables: Boolean?
+    get() = disallowFileUploadOfExecutables().orElse(null)
+
+/** Body is mandatory. */
+val PolicyUrl.mandatoryBody: Boolean?
+    get() = mandatoryBody().orElse(null)
+
+/** Override the methods of the policy. */
+val PolicyUrl.overrideMethods: Boolean?
+    get() = overrideMethods().orElse(null)
+
+/** Wildcard matches a slash. Only a wildcard has it. */
+val PolicyUrl.wildcardIncludesSlash: Boolean?
+    get() = wildcardIncludesSlash().orElse(null)
+
+/** HTML5 cross-domain requests: enforcement. */
+val PolicyUrl.corsEnforcementMode: String?
+    get() = corsEnforcementMode().orElse(null)
+
 /** Protocol. Only a replacement of the object changes it. */
 var PolicyUrlEdit.protocol: String
     get() = writeOnly("protocol")
@@ -1226,3 +1845,262 @@ var PolicyUrlEdit.attackSignaturesCheck: Boolean
 var PolicyUrlEdit.clickjackingProtection: Boolean
     get() = writeOnly("clickjacking-protection")
     set(value) = setClickjackingProtection(value)
+
+/** Refuse an upload of an executable file. */
+var PolicyUrlEdit.disallowFileUploadOfExecutables: Boolean
+    get() = writeOnly("disallow-file-upload-of-executables")
+    set(value) = setDisallowFileUploadOfExecutables(value)
+
+/** Body is mandatory. */
+var PolicyUrlEdit.mandatoryBody: Boolean
+    get() = writeOnly("mandatory-body")
+    set(value) = setMandatoryBody(value)
+
+/** Override the methods of the policy. */
+var PolicyUrlEdit.overrideMethods: Boolean
+    get() = writeOnly("override-methods")
+    set(value) = setOverrideMethods(value)
+
+/** Wildcard matches a slash. Only a wildcard has it. */
+var PolicyUrlEdit.wildcardIncludesSlash: Boolean
+    get() = writeOnly("wildcard-includes-slash")
+    set(value) = setWildcardIncludesSlash(value)
+
+/** HTML5 cross-domain requests: enforcement. */
+var PolicyUrlEdit.corsEnforcementMode: String
+    get() = writeOnly("cors-enforcement-mode")
+    set(value) = setCorsEnforcementMode(value)
+
+/** Protocol. Only a replacement of the object changes it. */
+val PolicyWebsocketUrl.protocol: String?
+    get() = protocol().orElse(null)
+
+/** WebSocket URL. Only a replacement of the object changes it. */
+val PolicyWebsocketUrl.nameValue: String?
+    get() = nameValue().orElse(null)
+
+/** Type. Default: `explicit`. Only a replacement of the object changes it. */
+val PolicyWebsocketUrl.type: String?
+    get() = type().orElse(null)
+
+/** Description. */
+val PolicyWebsocketUrl.description: String?
+    get() = description().orElse(null)
+
+/** Allowed. */
+val PolicyWebsocketUrl.isAllowed: Boolean?
+    get() = isAllowed().orElse(null)
+
+/** Staging. */
+val PolicyWebsocketUrl.performStaging: Boolean?
+    get() = performStaging().orElse(null)
+
+/** Check attack signatures. */
+val PolicyWebsocketUrl.attackSignaturesCheck: Boolean?
+    get() = attackSignaturesCheck().orElse(null)
+
+/** Check the payload of messages. */
+val PolicyWebsocketUrl.checkPayload: Boolean?
+    get() = checkPayload().orElse(null)
+
+/** Allow plain text messages. */
+val PolicyWebsocketUrl.allowTextMessage: Boolean?
+    get() = allowTextMessage().orElse(null)
+
+/** Allow JSON messages. */
+val PolicyWebsocketUrl.allowJsonMessage: Boolean?
+    get() = allowJsonMessage().orElse(null)
+
+/** Allow binary messages. */
+val PolicyWebsocketUrl.allowBinaryMessage: Boolean?
+    get() = allowBinaryMessage().orElse(null)
+
+/** Action on an extension that is not supported. */
+val PolicyWebsocketUrl.unsupportedExtensions: String?
+    get() = unsupportedExtensions().orElse(null)
+
+/** Check the largest size of a message frame. */
+val PolicyWebsocketUrl.checkMessageFrameMaxSize: Boolean?
+    get() = checkMessageFrameMaxSize().orElse(null)
+
+/** Largest size of a message frame, in bytes. */
+val PolicyWebsocketUrl.messageFrameMaxSize: Long?
+    get() = messageFrameMaxSize().orNull()
+
+/** Check the largest number of frames of a message. */
+val PolicyWebsocketUrl.checkMessageFrameMaxCount: Boolean?
+    get() = checkMessageFrameMaxCount().orElse(null)
+
+/** Largest number of frames of a message. */
+val PolicyWebsocketUrl.messageFrameMaxCount: Long?
+    get() = messageFrameMaxCount().orNull()
+
+/**
+ * Check the largest size of a binary message. The service gives it only while allow-binary-message
+ * is true.
+ */
+val PolicyWebsocketUrl.checkBinaryMessageMaxSize: Boolean?
+    get() = checkBinaryMessageMaxSize().orElse(null)
+
+/**
+ * Largest size of a binary message, in bytes. The service gives it only while allow-binary-message
+ * is true.
+ */
+val PolicyWebsocketUrl.binaryMessageMaxSize: Long?
+    get() = binaryMessageMaxSize().orNull()
+
+/** Wildcard matches a slash. Only a wildcard has it. */
+val PolicyWebsocketUrl.wildcardIncludesSlash: Boolean?
+    get() = wildcardIncludesSlash().orElse(null)
+
+/** HTML5 cross-domain requests: enforcement. */
+val PolicyWebsocketUrl.corsEnforcementMode: String?
+    get() = corsEnforcementMode().orElse(null)
+
+/** Protocol. Only a replacement of the object changes it. */
+var PolicyWebsocketUrlEdit.protocol: String
+    get() = writeOnly("protocol")
+    set(value) = setProtocol(value)
+
+/** WebSocket URL. Only a replacement of the object changes it. */
+var PolicyWebsocketUrlEdit.nameValue: String
+    get() = writeOnly("name")
+    set(value) = setNameValue(value)
+
+/** Type. Default: `explicit`. Only a replacement of the object changes it. */
+var PolicyWebsocketUrlEdit.type: String
+    get() = writeOnly("type")
+    set(value) = setType(value)
+
+/** Description. */
+var PolicyWebsocketUrlEdit.description: String
+    get() = writeOnly("description")
+    set(value) = setDescription(value)
+
+/** Allowed. */
+var PolicyWebsocketUrlEdit.isAllowed: Boolean
+    get() = writeOnly("is-allowed")
+    set(value) = setIsAllowed(value)
+
+/** Staging. */
+var PolicyWebsocketUrlEdit.performStaging: Boolean
+    get() = writeOnly("perform-staging")
+    set(value) = setPerformStaging(value)
+
+/** Check attack signatures. */
+var PolicyWebsocketUrlEdit.attackSignaturesCheck: Boolean
+    get() = writeOnly("attack-signatures-check")
+    set(value) = setAttackSignaturesCheck(value)
+
+/** Check the payload of messages. */
+var PolicyWebsocketUrlEdit.checkPayload: Boolean
+    get() = writeOnly("check-payload")
+    set(value) = setCheckPayload(value)
+
+/** Allow plain text messages. */
+var PolicyWebsocketUrlEdit.allowTextMessage: Boolean
+    get() = writeOnly("allow-text-message")
+    set(value) = setAllowTextMessage(value)
+
+/** Allow JSON messages. */
+var PolicyWebsocketUrlEdit.allowJsonMessage: Boolean
+    get() = writeOnly("allow-json-message")
+    set(value) = setAllowJsonMessage(value)
+
+/** Allow binary messages. */
+var PolicyWebsocketUrlEdit.allowBinaryMessage: Boolean
+    get() = writeOnly("allow-binary-message")
+    set(value) = setAllowBinaryMessage(value)
+
+/** Action on an extension that is not supported. */
+var PolicyWebsocketUrlEdit.unsupportedExtensions: String
+    get() = writeOnly("unsupported-extensions")
+    set(value) = setUnsupportedExtensions(value)
+
+/** Check the largest size of a message frame. */
+var PolicyWebsocketUrlEdit.checkMessageFrameMaxSize: Boolean
+    get() = writeOnly("check-message-frame-max-size")
+    set(value) = setCheckMessageFrameMaxSize(value)
+
+/** Largest size of a message frame, in bytes. */
+var PolicyWebsocketUrlEdit.messageFrameMaxSize: Long
+    get() = writeOnly("message-frame-max-size")
+    set(value) = setMessageFrameMaxSize(value)
+
+/** Check the largest number of frames of a message. */
+var PolicyWebsocketUrlEdit.checkMessageFrameMaxCount: Boolean
+    get() = writeOnly("check-message-frame-max-count")
+    set(value) = setCheckMessageFrameMaxCount(value)
+
+/** Largest number of frames of a message. */
+var PolicyWebsocketUrlEdit.messageFrameMaxCount: Long
+    get() = writeOnly("message-frame-max-count")
+    set(value) = setMessageFrameMaxCount(value)
+
+/**
+ * Check the largest size of a binary message. The service gives it only while allow-binary-message
+ * is true.
+ */
+var PolicyWebsocketUrlEdit.checkBinaryMessageMaxSize: Boolean
+    get() = writeOnly("check-binary-message-max-size")
+    set(value) = setCheckBinaryMessageMaxSize(value)
+
+/**
+ * Largest size of a binary message, in bytes. The service gives it only while allow-binary-message
+ * is true.
+ */
+var PolicyWebsocketUrlEdit.binaryMessageMaxSize: Long
+    get() = writeOnly("binary-message-max-size")
+    set(value) = setBinaryMessageMaxSize(value)
+
+/** Wildcard matches a slash. Only a wildcard has it. */
+var PolicyWebsocketUrlEdit.wildcardIncludesSlash: Boolean
+    get() = writeOnly("wildcard-includes-slash")
+    set(value) = setWildcardIncludesSlash(value)
+
+/** HTML5 cross-domain requests: enforcement. */
+var PolicyWebsocketUrlEdit.corsEnforcementMode: String
+    get() = writeOnly("cors-enforcement-mode")
+    set(value) = setCorsEnforcementMode(value)
+
+/** Profile name. Only a replacement of the object changes it. */
+val PolicyXmlProfile.nameValue: String?
+    get() = nameValue().orElse(null)
+
+/** Description. */
+val PolicyXmlProfile.description: String?
+    get() = description().orElse(null)
+
+/**
+ * Inspect SOAP attachments with antivirus. The GUI shows the profile as protected only when
+ * attachments-in-soap-messages is true too.
+ */
+val PolicyXmlProfile.inspectSoapAttachments: Boolean?
+    get() = inspectSoapAttachments().orElse(null)
+
+/** Allow attachments in SOAP messages. */
+val PolicyXmlProfile.attachmentsInSoapMessages: Boolean?
+    get() = attachmentsInSoapMessages().orElse(null)
+
+/** Profile name. Only a replacement of the object changes it. */
+var PolicyXmlProfileEdit.nameValue: String
+    get() = writeOnly("name")
+    set(value) = setNameValue(value)
+
+/** Description. */
+var PolicyXmlProfileEdit.description: String
+    get() = writeOnly("description")
+    set(value) = setDescription(value)
+
+/**
+ * Inspect SOAP attachments with antivirus. The GUI shows the profile as protected only when
+ * attachments-in-soap-messages is true too.
+ */
+var PolicyXmlProfileEdit.inspectSoapAttachments: Boolean
+    get() = writeOnly("inspect-soap-attachments")
+    set(value) = setInspectSoapAttachments(value)
+
+/** Allow attachments in SOAP messages. */
+var PolicyXmlProfileEdit.attachmentsInSoapMessages: Boolean
+    get() = writeOnly("attachments-in-soap-messages")
+    set(value) = setAttachmentsInSoapMessages(value)

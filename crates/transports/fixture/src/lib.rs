@@ -864,6 +864,7 @@ fn cycle_route(method: &str, route: &str) -> bool {
     let read = method == "GET"
         && [
             "/mgmt/tm/asm/policies",
+            "/mgmt/tm/asm/server-technologies",
             "/mgmt/tm/asm/signature-sets",
             "/mgmt/tm/apm/profile/access",
             "/mgmt/tm/apm/policy/",

@@ -221,13 +221,6 @@ read_kind! {
 }
 
 read_kind! {
-    /// asm/policies/brute-force-attack-preventions.
-    ///
-    /// Kind `asm/policies/brute-force-attack-preventions`. Access: refer.
-    PoliciesBruteForceAttackPreventions, "asm/policies/brute-force-attack-preventions", Refer
-}
-
-read_kind! {
     /// asm/policies/character-sets.
     ///
     /// Kind `asm/policies/character-sets`. Access: refer.
@@ -260,13 +253,6 @@ read_kind! {
     ///
     /// Kind `asm/policies/disabled-action-items`. Access: refer.
     PoliciesDisabledActionItems, "asm/policies/disabled-action-items", Refer
-}
-
-read_kind! {
-    /// asm/policies/disallowed-geolocations.
-    ///
-    /// Kind `asm/policies/disallowed-geolocations`. Access: refer.
-    PoliciesDisallowedGeolocations, "asm/policies/disallowed-geolocations", Refer
 }
 
 read_kind! {
@@ -326,13 +312,6 @@ read_kind! {
 }
 
 read_kind! {
-    /// asm/policies/login-pages.
-    ///
-    /// Kind `asm/policies/login-pages`. Access: refer.
-    PoliciesLoginPages, "asm/policies/login-pages", Refer
-}
-
-read_kind! {
     /// asm/policies/microservices.
     ///
     /// Kind `asm/policies/microservices`. Access: refer.
@@ -386,13 +365,6 @@ read_kind! {
     ///
     /// Kind `asm/policies/sensitive-parameters`. Access: refer.
     PoliciesSensitiveParameters, "asm/policies/sensitive-parameters", Refer
-}
-
-read_kind! {
-    /// asm/policies/server-technologies.
-    ///
-    /// Kind `asm/policies/server-technologies`. Access: refer.
-    PoliciesServerTechnologies, "asm/policies/server-technologies", Refer
 }
 
 read_kind! {
@@ -466,24 +438,10 @@ read_kind! {
 }
 
 read_kind! {
-    /// asm/policies/websocket-urls.
-    ///
-    /// Kind `asm/policies/websocket-urls`. Access: refer.
-    PoliciesWebsocketUrls, "asm/policies/websocket-urls", Refer
-}
-
-read_kind! {
     /// asm/policies/whitelist-ips.
     ///
     /// Kind `asm/policies/whitelist-ips`. Access: refer.
     PoliciesWhitelistIps, "asm/policies/whitelist-ips", Refer
-}
-
-read_kind! {
-    /// asm/policies/xml-profiles.
-    ///
-    /// Kind `asm/policies/xml-profiles`. Access: refer.
-    PoliciesXmlProfiles, "asm/policies/xml-profiles", Refer
 }
 
 read_kind! {
@@ -693,7 +651,7 @@ impl<'v> Policy<'v> {
         self.0.text("allowed-response-codes")
     }
 
-    /// Custom XFF headers. One header on each line.
+    /// Custom XFF headers. One header on each line. The order has no meaning.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -919,6 +877,48 @@ impl<'v> Policy<'v> {
         self.0.integer("data-guard-last-ssn-digits-to-expose")
     }
 
+    /// Data guard: URLs of the list. One URL on each line. data-guard-enforcement-mode tells what the list does.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn data_guard_enforcement_urls(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("data-guard-enforcement-urls")
+    }
+
+    /// Data guard: custom patterns to protect. One regular expression on each line. BIG-IP keeps it only while data-guard-custom-patterns is true.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn data_guard_custom_pattern_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("data-guard-custom-pattern-list")
+    }
+
+    /// Data guard: first characters of a custom pattern to show. BIG-IP keeps it only while data-guard-custom-patterns is true.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn data_guard_first_custom_characters_to_expose(&self) -> Result<Option<i64>, Error> {
+        self.0
+            .integer("data-guard-first-custom-characters-to-expose")
+    }
+
+    /// Data guard: last characters of a custom pattern to show. BIG-IP keeps it only while data-guard-custom-patterns is true.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn data_guard_last_custom_characters_to_expose(&self) -> Result<Option<i64>, Error> {
+        self.0
+            .integer("data-guard-last-custom-characters-to-expose")
+    }
+
+    /// Data guard: patterns that it does not protect. One regular expression on each line. BIG-IP keeps it only while data-guard-exception-patterns is true.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn data_guard_exception_pattern_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("data-guard-exception-pattern-list")
+    }
+
     /// CSRF protection.
     ///
     /// # Errors
@@ -941,6 +941,22 @@ impl<'v> Policy<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn csrf_ssl_only(&self) -> Result<Option<bool>, Error> {
         self.0.flag("csrf-ssl-only")
+    }
+
+    /// Login enforcement: URLs that need a login. One URL on each line.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn login_enforcement_authenticated_urls(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("login-enforcement-authenticated-urls")
+    }
+
+    /// Login enforcement: expiration time, in seconds.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn login_enforcement_expiration_time(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("login-enforcement-expiration-time")
     }
 
     /// URLs.
@@ -988,6 +1004,42 @@ impl<'v> Policy<'v> {
     /// Host names.
     #[must_use]
     pub fn host_names(&self) -> BTreeMap<&'v str, PolicyHostName<'v>> {
+        self.0.parts()
+    }
+
+    /// Disallowed geolocations. Each country that is not here is allowed.
+    #[must_use]
+    pub fn disallowed_geolocations(&self) -> BTreeMap<&'v str, PolicyDisallowedGeolocation<'v>> {
+        self.0.parts()
+    }
+
+    /// Server technologies.
+    #[must_use]
+    pub fn server_technologies(&self) -> BTreeMap<&'v str, PolicyServerTechnology<'v>> {
+        self.0.parts()
+    }
+
+    /// XML profiles.
+    #[must_use]
+    pub fn xml_profiles(&self) -> BTreeMap<&'v str, PolicyXmlProfile<'v>> {
+        self.0.parts()
+    }
+
+    /// WebSocket URLs.
+    #[must_use]
+    pub fn websocket_urls(&self) -> BTreeMap<&'v str, PolicyWebsocketUrl<'v>> {
+        self.0.parts()
+    }
+
+    /// Login pages.
+    #[must_use]
+    pub fn login_pages(&self) -> BTreeMap<&'v str, PolicyLoginPage<'v>> {
+        self.0.parts()
+    }
+
+    /// Brute force protection.
+    #[must_use]
+    pub fn brute_force_protections(&self) -> BTreeMap<&'v str, PolicyBruteForce<'v>> {
         self.0.parts()
     }
 }
@@ -1320,7 +1372,7 @@ impl PolicyEdit<'_> {
 
     /// Sets `custom-xff-headers`.
     ///
-    /// Custom XFF headers. One header on each line.
+    /// Custom XFF headers. One header on each line. The order has no meaning.
     pub fn set_custom_xff_headers(&mut self, value: impl Into<Box<str>>) -> &mut Self {
         self.0.set("custom-xff-headers", Value::Text(value.into()));
         self
@@ -1732,6 +1784,90 @@ impl PolicyEdit<'_> {
         self
     }
 
+    /// Sets `data-guard-enforcement-urls`.
+    ///
+    /// Data guard: URLs of the list. One URL on each line. data-guard-enforcement-mode tells what the list does.
+    pub fn set_data_guard_enforcement_urls(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("data-guard-enforcement-urls", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `data-guard-enforcement-urls`.
+    pub fn clear_data_guard_enforcement_urls(&mut self) -> &mut Self {
+        self.0.clear("data-guard-enforcement-urls");
+        self
+    }
+
+    /// Sets `data-guard-custom-pattern-list`.
+    ///
+    /// Data guard: custom patterns to protect. One regular expression on each line. BIG-IP keeps it only while data-guard-custom-patterns is true.
+    pub fn set_data_guard_custom_pattern_list(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("data-guard-custom-pattern-list", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `data-guard-custom-pattern-list`.
+    pub fn clear_data_guard_custom_pattern_list(&mut self) -> &mut Self {
+        self.0.clear("data-guard-custom-pattern-list");
+        self
+    }
+
+    /// Sets `data-guard-first-custom-characters-to-expose`.
+    ///
+    /// Data guard: first characters of a custom pattern to show. BIG-IP keeps it only while data-guard-custom-patterns is true.
+    pub fn set_data_guard_first_custom_characters_to_expose(&mut self, value: i64) -> &mut Self {
+        self.0.set(
+            "data-guard-first-custom-characters-to-expose",
+            Value::Integer(value),
+        );
+        self
+    }
+
+    /// Clears `data-guard-first-custom-characters-to-expose`.
+    pub fn clear_data_guard_first_custom_characters_to_expose(&mut self) -> &mut Self {
+        self.0.clear("data-guard-first-custom-characters-to-expose");
+        self
+    }
+
+    /// Sets `data-guard-last-custom-characters-to-expose`.
+    ///
+    /// Data guard: last characters of a custom pattern to show. BIG-IP keeps it only while data-guard-custom-patterns is true.
+    pub fn set_data_guard_last_custom_characters_to_expose(&mut self, value: i64) -> &mut Self {
+        self.0.set(
+            "data-guard-last-custom-characters-to-expose",
+            Value::Integer(value),
+        );
+        self
+    }
+
+    /// Clears `data-guard-last-custom-characters-to-expose`.
+    pub fn clear_data_guard_last_custom_characters_to_expose(&mut self) -> &mut Self {
+        self.0.clear("data-guard-last-custom-characters-to-expose");
+        self
+    }
+
+    /// Sets `data-guard-exception-pattern-list`.
+    ///
+    /// Data guard: patterns that it does not protect. One regular expression on each line. BIG-IP keeps it only while data-guard-exception-patterns is true.
+    pub fn set_data_guard_exception_pattern_list(
+        &mut self,
+        value: impl Into<Box<str>>,
+    ) -> &mut Self {
+        self.0.set(
+            "data-guard-exception-pattern-list",
+            Value::Text(value.into()),
+        );
+        self
+    }
+
+    /// Clears `data-guard-exception-pattern-list`.
+    pub fn clear_data_guard_exception_pattern_list(&mut self) -> &mut Self {
+        self.0.clear("data-guard-exception-pattern-list");
+        self
+    }
+
     /// Sets `csrf-protection-enabled`.
     ///
     /// CSRF protection.
@@ -1774,6 +1910,41 @@ impl PolicyEdit<'_> {
         self
     }
 
+    /// Sets `login-enforcement-authenticated-urls`.
+    ///
+    /// Login enforcement: URLs that need a login. One URL on each line.
+    pub fn set_login_enforcement_authenticated_urls(
+        &mut self,
+        value: impl Into<Box<str>>,
+    ) -> &mut Self {
+        self.0.set(
+            "login-enforcement-authenticated-urls",
+            Value::Text(value.into()),
+        );
+        self
+    }
+
+    /// Clears `login-enforcement-authenticated-urls`.
+    pub fn clear_login_enforcement_authenticated_urls(&mut self) -> &mut Self {
+        self.0.clear("login-enforcement-authenticated-urls");
+        self
+    }
+
+    /// Sets `login-enforcement-expiration-time`.
+    ///
+    /// Login enforcement: expiration time, in seconds.
+    pub fn set_login_enforcement_expiration_time(&mut self, value: i64) -> &mut Self {
+        self.0
+            .set("login-enforcement-expiration-time", Value::Integer(value));
+        self
+    }
+
+    /// Clears `login-enforcement-expiration-time`.
+    pub fn clear_login_enforcement_expiration_time(&mut self) -> &mut Self {
+        self.0.clear("login-enforcement-expiration-time");
+        self
+    }
+
     /// URLs.
     pub fn urls(&mut self) -> PartsEdit<'_, PolicyUrlEdit<'_>> {
         self.0.parts("urls")
@@ -1813,6 +1984,38 @@ impl PolicyEdit<'_> {
     pub fn host_names(&mut self) -> PartsEdit<'_, PolicyHostNameEdit<'_>> {
         self.0.parts("host-names")
     }
+
+    /// Disallowed geolocations. Each country that is not here is allowed.
+    pub fn disallowed_geolocations(
+        &mut self,
+    ) -> PartsEdit<'_, PolicyDisallowedGeolocationEdit<'_>> {
+        self.0.parts("disallowed-geolocations")
+    }
+
+    /// Server technologies.
+    pub fn server_technologies(&mut self) -> PartsEdit<'_, PolicyServerTechnologyEdit<'_>> {
+        self.0.parts("server-technologies")
+    }
+
+    /// XML profiles.
+    pub fn xml_profiles(&mut self) -> PartsEdit<'_, PolicyXmlProfileEdit<'_>> {
+        self.0.parts("xml-profiles")
+    }
+
+    /// WebSocket URLs.
+    pub fn websocket_urls(&mut self) -> PartsEdit<'_, PolicyWebsocketUrlEdit<'_>> {
+        self.0.parts("websocket-urls")
+    }
+
+    /// Login pages.
+    pub fn login_pages(&mut self) -> PartsEdit<'_, PolicyLoginPageEdit<'_>> {
+        self.0.parts("login-pages")
+    }
+
+    /// Brute force protection.
+    pub fn brute_force_protections(&mut self) -> PartsEdit<'_, PolicyBruteForceEdit<'_>> {
+        self.0.parts("brute-force-protections")
+    }
 }
 
 read_kind! {
@@ -1841,6 +2044,658 @@ read_kind! {
     ///
     /// Kind `asm/policy-templates`. Access: refer.
     PolicyTemplates, "asm/policy-templates", Refer
+}
+
+read_kind! {
+    /// Brute force protection of a login page.
+    ///
+    /// Kind `asm/policy/brute-force`. Access: manage.
+    PolicyBruteForce, "asm/policy/brute-force", Manage
+}
+
+impl<'v> PolicyBruteForce<'v> {
+    /// Login page. The name of a URL of the policy, such as https:/login, or default. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn url(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("url")
+    }
+
+    /// Protect all login pages. Only the entry default has it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn for_all_login_pages(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("for-all-login-pages")
+    }
+
+    /// Username: on.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn same_user_enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("same-user-enabled")
+    }
+
+    /// Username: action.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn same_user_action(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("same-user-action")
+    }
+
+    /// Username: threshold.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn same_user_threshold(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("same-user-threshold")
+    }
+
+    /// Device ID: on.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn same_device_id_enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("same-device-id-enabled")
+    }
+
+    /// Device ID: action.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn same_device_id_action(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("same-device-id-action")
+    }
+
+    /// Device ID: threshold.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn same_device_id_threshold(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("same-device-id-threshold")
+    }
+
+    /// IP address: on.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn same_ip_enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("same-ip-enabled")
+    }
+
+    /// IP address: action.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn same_ip_action(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("same-ip-action")
+    }
+
+    /// IP address: threshold.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn same_ip_threshold(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("same-ip-threshold")
+    }
+
+    /// Client-side integrity bypass: on.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn client_side_integrity_bypass_enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("client-side-integrity-bypass-enabled")
+    }
+
+    /// Client-side integrity bypass: action.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn client_side_integrity_bypass_action(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("client-side-integrity-bypass-action")
+    }
+
+    /// Client-side integrity bypass: threshold.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn client_side_integrity_bypass_threshold(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("client-side-integrity-bypass-threshold")
+    }
+
+    /// CAPTCHA bypass: on.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn captcha_bypass_enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("captcha-bypass-enabled")
+    }
+
+    /// CAPTCHA bypass: action.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn captcha_bypass_action(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("captcha-bypass-action")
+    }
+
+    /// CAPTCHA bypass: threshold.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn captcha_bypass_threshold(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("captcha-bypass-threshold")
+    }
+
+    /// Leaked credentials: on.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn leaked_credentials_enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("leaked-credentials-enabled")
+    }
+
+    /// Leaked credentials: action.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn leaked_credentials_action(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("leaked-credentials-action")
+    }
+
+    /// Distributed attack: action.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn distributed_attack_action(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("distributed-attack-action")
+    }
+
+    /// Distributed attack: detect a distributed attack.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn detect_distributed_attack(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("detect-distributed-attack")
+    }
+
+    /// Distributed attack: failed logins that show an attack.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn failed_login_attempts_rate(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("failed-login-attempts-rate")
+    }
+
+    /// Distributed attack: detect credential stuffing.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn detect_credential_stuffing(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("detect-credential-stuffing")
+    }
+
+    /// Distributed attack: matches that show credential stuffing.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn credential_stuffing_matches(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("credential-stuffing-matches")
+    }
+
+    /// Measurement period, in seconds.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn measurement_period(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("measurement-period")
+    }
+
+    /// Detection period of a source, in seconds.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn source_based_detection_period(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("source-based-detection-period")
+    }
+
+    /// Time until a login is possible again, in seconds.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn re_enable_login_after(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("re-enable-login-after")
+    }
+
+    /// Duration of the prevention, in seconds. The service gives this number as text.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn prevention_duration(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("prevention-duration")
+    }
+}
+
+edit_kind! {
+    /// The changes to one `asm/policy/brute-force` in a transaction. A \`set_\` method sets a field,
+    /// and a \`clear_\` method clears it.
+    PolicyBruteForceEdit, "asm/policy/brute-force"
+}
+
+impl PolicyBruteForceEdit<'_> {
+    /// Sets `url`.
+    ///
+    /// Login page. The name of a URL of the policy, such as https:/login, or default. Only a replacement of the object changes it.
+    pub fn set_url(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("url", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `url`.
+    pub fn clear_url(&mut self) -> &mut Self {
+        self.0.clear("url");
+        self
+    }
+
+    /// Sets `for-all-login-pages`.
+    ///
+    /// Protect all login pages. Only the entry default has it.
+    pub fn set_for_all_login_pages(&mut self, value: bool) -> &mut Self {
+        self.0.set("for-all-login-pages", Value::Flag(value));
+        self
+    }
+
+    /// Clears `for-all-login-pages`.
+    pub fn clear_for_all_login_pages(&mut self) -> &mut Self {
+        self.0.clear("for-all-login-pages");
+        self
+    }
+
+    /// Sets `same-user-enabled`.
+    ///
+    /// Username: on.
+    pub fn set_same_user_enabled(&mut self, value: bool) -> &mut Self {
+        self.0.set("same-user-enabled", Value::Flag(value));
+        self
+    }
+
+    /// Clears `same-user-enabled`.
+    pub fn clear_same_user_enabled(&mut self) -> &mut Self {
+        self.0.clear("same-user-enabled");
+        self
+    }
+
+    /// Sets `same-user-action`.
+    ///
+    /// Username: action.
+    pub fn set_same_user_action(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("same-user-action", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `same-user-action`.
+    pub fn clear_same_user_action(&mut self) -> &mut Self {
+        self.0.clear("same-user-action");
+        self
+    }
+
+    /// Sets `same-user-threshold`.
+    ///
+    /// Username: threshold.
+    pub fn set_same_user_threshold(&mut self, value: i64) -> &mut Self {
+        self.0.set("same-user-threshold", Value::Integer(value));
+        self
+    }
+
+    /// Clears `same-user-threshold`.
+    pub fn clear_same_user_threshold(&mut self) -> &mut Self {
+        self.0.clear("same-user-threshold");
+        self
+    }
+
+    /// Sets `same-device-id-enabled`.
+    ///
+    /// Device ID: on.
+    pub fn set_same_device_id_enabled(&mut self, value: bool) -> &mut Self {
+        self.0.set("same-device-id-enabled", Value::Flag(value));
+        self
+    }
+
+    /// Clears `same-device-id-enabled`.
+    pub fn clear_same_device_id_enabled(&mut self) -> &mut Self {
+        self.0.clear("same-device-id-enabled");
+        self
+    }
+
+    /// Sets `same-device-id-action`.
+    ///
+    /// Device ID: action.
+    pub fn set_same_device_id_action(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("same-device-id-action", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `same-device-id-action`.
+    pub fn clear_same_device_id_action(&mut self) -> &mut Self {
+        self.0.clear("same-device-id-action");
+        self
+    }
+
+    /// Sets `same-device-id-threshold`.
+    ///
+    /// Device ID: threshold.
+    pub fn set_same_device_id_threshold(&mut self, value: i64) -> &mut Self {
+        self.0
+            .set("same-device-id-threshold", Value::Integer(value));
+        self
+    }
+
+    /// Clears `same-device-id-threshold`.
+    pub fn clear_same_device_id_threshold(&mut self) -> &mut Self {
+        self.0.clear("same-device-id-threshold");
+        self
+    }
+
+    /// Sets `same-ip-enabled`.
+    ///
+    /// IP address: on.
+    pub fn set_same_ip_enabled(&mut self, value: bool) -> &mut Self {
+        self.0.set("same-ip-enabled", Value::Flag(value));
+        self
+    }
+
+    /// Clears `same-ip-enabled`.
+    pub fn clear_same_ip_enabled(&mut self) -> &mut Self {
+        self.0.clear("same-ip-enabled");
+        self
+    }
+
+    /// Sets `same-ip-action`.
+    ///
+    /// IP address: action.
+    pub fn set_same_ip_action(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("same-ip-action", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `same-ip-action`.
+    pub fn clear_same_ip_action(&mut self) -> &mut Self {
+        self.0.clear("same-ip-action");
+        self
+    }
+
+    /// Sets `same-ip-threshold`.
+    ///
+    /// IP address: threshold.
+    pub fn set_same_ip_threshold(&mut self, value: i64) -> &mut Self {
+        self.0.set("same-ip-threshold", Value::Integer(value));
+        self
+    }
+
+    /// Clears `same-ip-threshold`.
+    pub fn clear_same_ip_threshold(&mut self) -> &mut Self {
+        self.0.clear("same-ip-threshold");
+        self
+    }
+
+    /// Sets `client-side-integrity-bypass-enabled`.
+    ///
+    /// Client-side integrity bypass: on.
+    pub fn set_client_side_integrity_bypass_enabled(&mut self, value: bool) -> &mut Self {
+        self.0
+            .set("client-side-integrity-bypass-enabled", Value::Flag(value));
+        self
+    }
+
+    /// Clears `client-side-integrity-bypass-enabled`.
+    pub fn clear_client_side_integrity_bypass_enabled(&mut self) -> &mut Self {
+        self.0.clear("client-side-integrity-bypass-enabled");
+        self
+    }
+
+    /// Sets `client-side-integrity-bypass-action`.
+    ///
+    /// Client-side integrity bypass: action.
+    pub fn set_client_side_integrity_bypass_action(
+        &mut self,
+        value: impl Into<Box<str>>,
+    ) -> &mut Self {
+        self.0.set(
+            "client-side-integrity-bypass-action",
+            Value::Text(value.into()),
+        );
+        self
+    }
+
+    /// Clears `client-side-integrity-bypass-action`.
+    pub fn clear_client_side_integrity_bypass_action(&mut self) -> &mut Self {
+        self.0.clear("client-side-integrity-bypass-action");
+        self
+    }
+
+    /// Sets `client-side-integrity-bypass-threshold`.
+    ///
+    /// Client-side integrity bypass: threshold.
+    pub fn set_client_side_integrity_bypass_threshold(&mut self, value: i64) -> &mut Self {
+        self.0.set(
+            "client-side-integrity-bypass-threshold",
+            Value::Integer(value),
+        );
+        self
+    }
+
+    /// Clears `client-side-integrity-bypass-threshold`.
+    pub fn clear_client_side_integrity_bypass_threshold(&mut self) -> &mut Self {
+        self.0.clear("client-side-integrity-bypass-threshold");
+        self
+    }
+
+    /// Sets `captcha-bypass-enabled`.
+    ///
+    /// CAPTCHA bypass: on.
+    pub fn set_captcha_bypass_enabled(&mut self, value: bool) -> &mut Self {
+        self.0.set("captcha-bypass-enabled", Value::Flag(value));
+        self
+    }
+
+    /// Clears `captcha-bypass-enabled`.
+    pub fn clear_captcha_bypass_enabled(&mut self) -> &mut Self {
+        self.0.clear("captcha-bypass-enabled");
+        self
+    }
+
+    /// Sets `captcha-bypass-action`.
+    ///
+    /// CAPTCHA bypass: action.
+    pub fn set_captcha_bypass_action(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("captcha-bypass-action", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `captcha-bypass-action`.
+    pub fn clear_captcha_bypass_action(&mut self) -> &mut Self {
+        self.0.clear("captcha-bypass-action");
+        self
+    }
+
+    /// Sets `captcha-bypass-threshold`.
+    ///
+    /// CAPTCHA bypass: threshold.
+    pub fn set_captcha_bypass_threshold(&mut self, value: i64) -> &mut Self {
+        self.0
+            .set("captcha-bypass-threshold", Value::Integer(value));
+        self
+    }
+
+    /// Clears `captcha-bypass-threshold`.
+    pub fn clear_captcha_bypass_threshold(&mut self) -> &mut Self {
+        self.0.clear("captcha-bypass-threshold");
+        self
+    }
+
+    /// Sets `leaked-credentials-enabled`.
+    ///
+    /// Leaked credentials: on.
+    pub fn set_leaked_credentials_enabled(&mut self, value: bool) -> &mut Self {
+        self.0.set("leaked-credentials-enabled", Value::Flag(value));
+        self
+    }
+
+    /// Clears `leaked-credentials-enabled`.
+    pub fn clear_leaked_credentials_enabled(&mut self) -> &mut Self {
+        self.0.clear("leaked-credentials-enabled");
+        self
+    }
+
+    /// Sets `leaked-credentials-action`.
+    ///
+    /// Leaked credentials: action.
+    pub fn set_leaked_credentials_action(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("leaked-credentials-action", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `leaked-credentials-action`.
+    pub fn clear_leaked_credentials_action(&mut self) -> &mut Self {
+        self.0.clear("leaked-credentials-action");
+        self
+    }
+
+    /// Sets `distributed-attack-action`.
+    ///
+    /// Distributed attack: action.
+    pub fn set_distributed_attack_action(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("distributed-attack-action", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `distributed-attack-action`.
+    pub fn clear_distributed_attack_action(&mut self) -> &mut Self {
+        self.0.clear("distributed-attack-action");
+        self
+    }
+
+    /// Sets `detect-distributed-attack`.
+    ///
+    /// Distributed attack: detect a distributed attack.
+    pub fn set_detect_distributed_attack(&mut self, value: bool) -> &mut Self {
+        self.0.set("detect-distributed-attack", Value::Flag(value));
+        self
+    }
+
+    /// Clears `detect-distributed-attack`.
+    pub fn clear_detect_distributed_attack(&mut self) -> &mut Self {
+        self.0.clear("detect-distributed-attack");
+        self
+    }
+
+    /// Sets `failed-login-attempts-rate`.
+    ///
+    /// Distributed attack: failed logins that show an attack.
+    pub fn set_failed_login_attempts_rate(&mut self, value: i64) -> &mut Self {
+        self.0
+            .set("failed-login-attempts-rate", Value::Integer(value));
+        self
+    }
+
+    /// Clears `failed-login-attempts-rate`.
+    pub fn clear_failed_login_attempts_rate(&mut self) -> &mut Self {
+        self.0.clear("failed-login-attempts-rate");
+        self
+    }
+
+    /// Sets `detect-credential-stuffing`.
+    ///
+    /// Distributed attack: detect credential stuffing.
+    pub fn set_detect_credential_stuffing(&mut self, value: bool) -> &mut Self {
+        self.0.set("detect-credential-stuffing", Value::Flag(value));
+        self
+    }
+
+    /// Clears `detect-credential-stuffing`.
+    pub fn clear_detect_credential_stuffing(&mut self) -> &mut Self {
+        self.0.clear("detect-credential-stuffing");
+        self
+    }
+
+    /// Sets `credential-stuffing-matches`.
+    ///
+    /// Distributed attack: matches that show credential stuffing.
+    pub fn set_credential_stuffing_matches(&mut self, value: i64) -> &mut Self {
+        self.0
+            .set("credential-stuffing-matches", Value::Integer(value));
+        self
+    }
+
+    /// Clears `credential-stuffing-matches`.
+    pub fn clear_credential_stuffing_matches(&mut self) -> &mut Self {
+        self.0.clear("credential-stuffing-matches");
+        self
+    }
+
+    /// Sets `measurement-period`.
+    ///
+    /// Measurement period, in seconds.
+    pub fn set_measurement_period(&mut self, value: i64) -> &mut Self {
+        self.0.set("measurement-period", Value::Integer(value));
+        self
+    }
+
+    /// Clears `measurement-period`.
+    pub fn clear_measurement_period(&mut self) -> &mut Self {
+        self.0.clear("measurement-period");
+        self
+    }
+
+    /// Sets `source-based-detection-period`.
+    ///
+    /// Detection period of a source, in seconds.
+    pub fn set_source_based_detection_period(&mut self, value: i64) -> &mut Self {
+        self.0
+            .set("source-based-detection-period", Value::Integer(value));
+        self
+    }
+
+    /// Clears `source-based-detection-period`.
+    pub fn clear_source_based_detection_period(&mut self) -> &mut Self {
+        self.0.clear("source-based-detection-period");
+        self
+    }
+
+    /// Sets `re-enable-login-after`.
+    ///
+    /// Time until a login is possible again, in seconds.
+    pub fn set_re_enable_login_after(&mut self, value: i64) -> &mut Self {
+        self.0.set("re-enable-login-after", Value::Integer(value));
+        self
+    }
+
+    /// Clears `re-enable-login-after`.
+    pub fn clear_re_enable_login_after(&mut self) -> &mut Self {
+        self.0.clear("re-enable-login-after");
+        self
+    }
+
+    /// Sets `prevention-duration`.
+    ///
+    /// Duration of the prevention, in seconds. The service gives this number as text.
+    pub fn set_prevention_duration(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("prevention-duration", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `prevention-duration`.
+    pub fn clear_prevention_duration(&mut self) -> &mut Self {
+        self.0.clear("prevention-duration");
+        self
+    }
 }
 
 read_kind! {
@@ -2082,6 +2937,53 @@ impl PolicyCookieEdit<'_> {
     /// Clears `mask-value-in-logs`.
     pub fn clear_mask_value_in_logs(&mut self) -> &mut Self {
         self.0.clear("mask-value-in-logs");
+        self
+    }
+}
+
+read_kind! {
+    /// Disallowed geolocation.
+    ///
+    /// Kind `asm/policy/disallowed-geolocation`. Access: manage.
+    PolicyDisallowedGeolocation, "asm/policy/disallowed-geolocation", Manage
+}
+
+impl<'v> PolicyDisallowedGeolocation<'v> {
+    /// Country code. The ISO code, such as NZ. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn country_code(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("country-code")
+    }
+
+    /// Country. The device sets it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn country_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("country-name")
+    }
+}
+
+edit_kind! {
+    /// The changes to one `asm/policy/disallowed-geolocation` in a transaction. A \`set_\` method sets a field,
+    /// and a \`clear_\` method clears it.
+    PolicyDisallowedGeolocationEdit, "asm/policy/disallowed-geolocation"
+}
+
+impl PolicyDisallowedGeolocationEdit<'_> {
+    /// Sets `country-code`.
+    ///
+    /// Country code. The ISO code, such as NZ. Only a replacement of the object changes it.
+    pub fn set_country_code(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("country-code", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `country-code`.
+    pub fn clear_country_code(&mut self) -> &mut Self {
+        self.0.clear("country-code");
         self
     }
 }
@@ -2733,6 +3635,389 @@ impl PolicyHostNameEdit<'_> {
 }
 
 read_kind! {
+    /// Login page.
+    ///
+    /// Kind `asm/policy/login-page`. Access: manage.
+    PolicyLoginPage, "asm/policy/login-page", Manage
+}
+
+impl<'v> PolicyLoginPage<'v> {
+    /// Login URL. The name of a URL of the policy, such as https:/login. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn url(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("url")
+    }
+
+    /// Authentication type.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn authentication_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("authentication-type")
+    }
+
+    /// Username parameter name.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn username_parameter_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("username-parameter-name")
+    }
+
+    /// Password parameter name.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn password_parameter_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("password-parameter-name")
+    }
+
+    /// Regular expression of the username. With one group. BIG-IP uses it only with the authentication type request-body.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn username_regex(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("username-regex")
+    }
+
+    /// Regular expression of the password. With one group. BIG-IP uses it only with the authentication type request-body.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn password_regex(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("password-regex")
+    }
+
+    /// Access validation: text that the response must have.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn response_contains(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("response-contains")
+    }
+
+    /// Access validation: text that the response must not have.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn response_omits(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("response-omits")
+    }
+
+    /// Access validation: status code that the response must have.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn response_http_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("response-http-status")
+    }
+
+    /// Access validation: status codes that the response must not have. One code on each line.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn response_http_status_omits(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("response-http-status-omits")
+    }
+
+    /// Access validation: header that the response must have.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn header_contains(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("header-contains")
+    }
+
+    /// Access validation: match of the header that the response must have.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn header_contains_match_condition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("header-contains-match-condition")
+    }
+
+    /// Access validation: header that the response must not have.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn header_omits(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("header-omits")
+    }
+
+    /// Access validation: match of the header that the response must not have.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn header_omits_match_condition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("header-omits-match-condition")
+    }
+
+    /// Access validation: domain cookie that the response must have.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn cookie_contains(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("cookie-contains")
+    }
+
+    /// Access validation: parameter that the page must have.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn parameter_contains(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("parameter-contains")
+    }
+
+    /// In use. The device sets it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn is_referenced(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-referenced")
+    }
+}
+
+edit_kind! {
+    /// The changes to one `asm/policy/login-page` in a transaction. A \`set_\` method sets a field,
+    /// and a \`clear_\` method clears it.
+    PolicyLoginPageEdit, "asm/policy/login-page"
+}
+
+impl PolicyLoginPageEdit<'_> {
+    /// Sets `url`.
+    ///
+    /// Login URL. The name of a URL of the policy, such as https:/login. Only a replacement of the object changes it.
+    pub fn set_url(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("url", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `url`.
+    pub fn clear_url(&mut self) -> &mut Self {
+        self.0.clear("url");
+        self
+    }
+
+    /// Sets `authentication-type`.
+    ///
+    /// Authentication type.
+    pub fn set_authentication_type(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("authentication-type", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `authentication-type`.
+    pub fn clear_authentication_type(&mut self) -> &mut Self {
+        self.0.clear("authentication-type");
+        self
+    }
+
+    /// Sets `username-parameter-name`.
+    ///
+    /// Username parameter name.
+    pub fn set_username_parameter_name(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("username-parameter-name", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `username-parameter-name`.
+    pub fn clear_username_parameter_name(&mut self) -> &mut Self {
+        self.0.clear("username-parameter-name");
+        self
+    }
+
+    /// Sets `password-parameter-name`.
+    ///
+    /// Password parameter name.
+    pub fn set_password_parameter_name(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("password-parameter-name", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `password-parameter-name`.
+    pub fn clear_password_parameter_name(&mut self) -> &mut Self {
+        self.0.clear("password-parameter-name");
+        self
+    }
+
+    /// Sets `username-regex`.
+    ///
+    /// Regular expression of the username. With one group. BIG-IP uses it only with the authentication type request-body.
+    pub fn set_username_regex(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("username-regex", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `username-regex`.
+    pub fn clear_username_regex(&mut self) -> &mut Self {
+        self.0.clear("username-regex");
+        self
+    }
+
+    /// Sets `password-regex`.
+    ///
+    /// Regular expression of the password. With one group. BIG-IP uses it only with the authentication type request-body.
+    pub fn set_password_regex(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("password-regex", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `password-regex`.
+    pub fn clear_password_regex(&mut self) -> &mut Self {
+        self.0.clear("password-regex");
+        self
+    }
+
+    /// Sets `response-contains`.
+    ///
+    /// Access validation: text that the response must have.
+    pub fn set_response_contains(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("response-contains", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `response-contains`.
+    pub fn clear_response_contains(&mut self) -> &mut Self {
+        self.0.clear("response-contains");
+        self
+    }
+
+    /// Sets `response-omits`.
+    ///
+    /// Access validation: text that the response must not have.
+    pub fn set_response_omits(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("response-omits", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `response-omits`.
+    pub fn clear_response_omits(&mut self) -> &mut Self {
+        self.0.clear("response-omits");
+        self
+    }
+
+    /// Sets `response-http-status`.
+    ///
+    /// Access validation: status code that the response must have.
+    pub fn set_response_http_status(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("response-http-status", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `response-http-status`.
+    pub fn clear_response_http_status(&mut self) -> &mut Self {
+        self.0.clear("response-http-status");
+        self
+    }
+
+    /// Sets `response-http-status-omits`.
+    ///
+    /// Access validation: status codes that the response must not have. One code on each line.
+    pub fn set_response_http_status_omits(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("response-http-status-omits", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `response-http-status-omits`.
+    pub fn clear_response_http_status_omits(&mut self) -> &mut Self {
+        self.0.clear("response-http-status-omits");
+        self
+    }
+
+    /// Sets `header-contains`.
+    ///
+    /// Access validation: header that the response must have.
+    pub fn set_header_contains(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("header-contains", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `header-contains`.
+    pub fn clear_header_contains(&mut self) -> &mut Self {
+        self.0.clear("header-contains");
+        self
+    }
+
+    /// Sets `header-contains-match-condition`.
+    ///
+    /// Access validation: match of the header that the response must have.
+    pub fn set_header_contains_match_condition(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("header-contains-match-condition", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `header-contains-match-condition`.
+    pub fn clear_header_contains_match_condition(&mut self) -> &mut Self {
+        self.0.clear("header-contains-match-condition");
+        self
+    }
+
+    /// Sets `header-omits`.
+    ///
+    /// Access validation: header that the response must not have.
+    pub fn set_header_omits(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("header-omits", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `header-omits`.
+    pub fn clear_header_omits(&mut self) -> &mut Self {
+        self.0.clear("header-omits");
+        self
+    }
+
+    /// Sets `header-omits-match-condition`.
+    ///
+    /// Access validation: match of the header that the response must not have.
+    pub fn set_header_omits_match_condition(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("header-omits-match-condition", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `header-omits-match-condition`.
+    pub fn clear_header_omits_match_condition(&mut self) -> &mut Self {
+        self.0.clear("header-omits-match-condition");
+        self
+    }
+
+    /// Sets `cookie-contains`.
+    ///
+    /// Access validation: domain cookie that the response must have.
+    pub fn set_cookie_contains(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("cookie-contains", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `cookie-contains`.
+    pub fn clear_cookie_contains(&mut self) -> &mut Self {
+        self.0.clear("cookie-contains");
+        self
+    }
+
+    /// Sets `parameter-contains`.
+    ///
+    /// Access validation: parameter that the page must have.
+    pub fn set_parameter_contains(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("parameter-contains", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `parameter-contains`.
+    pub fn clear_parameter_contains(&mut self) -> &mut Self {
+        self.0.clear("parameter-contains");
+        self
+    }
+}
+
+read_kind! {
     /// Method.
     ///
     /// Kind `asm/policy/method`. Access: manage.
@@ -3076,6 +4361,45 @@ impl PolicyParameterEdit<'_> {
 }
 
 read_kind! {
+    /// Server technology of a policy.
+    ///
+    /// Kind `asm/policy/server-technology`. Access: manage.
+    PolicyServerTechnology, "asm/policy/server-technology", Manage
+}
+
+impl<'v> PolicyServerTechnology<'v> {
+    /// Server technology. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn server_technology(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("server-technology")
+    }
+}
+
+edit_kind! {
+    /// The changes to one `asm/policy/server-technology` in a transaction. A \`set_\` method sets a field,
+    /// and a \`clear_\` method clears it.
+    PolicyServerTechnologyEdit, "asm/policy/server-technology"
+}
+
+impl PolicyServerTechnologyEdit<'_> {
+    /// Sets `server-technology`.
+    ///
+    /// Server technology. Only a replacement of the object changes it.
+    pub fn set_server_technology(&mut self, path: &str) -> &mut Self {
+        self.0.set("server-technology", link(path));
+        self
+    }
+
+    /// Clears `server-technology`.
+    pub fn clear_server_technology(&mut self) -> &mut Self {
+        self.0.clear("server-technology");
+        self
+    }
+}
+
+read_kind! {
     /// Signature set of a policy.
     ///
     /// Kind `asm/policy/signature-set`. Access: manage.
@@ -3259,6 +4583,46 @@ impl<'v> PolicyUrl<'v> {
     pub fn clickjacking_protection(&self) -> Result<Option<bool>, Error> {
         self.0.flag("clickjacking-protection")
     }
+
+    /// Refuse an upload of an executable file.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn disallow_file_upload_of_executables(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("disallow-file-upload-of-executables")
+    }
+
+    /// Body is mandatory.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn mandatory_body(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("mandatory-body")
+    }
+
+    /// Override the methods of the policy.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn override_methods(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("override-methods")
+    }
+
+    /// Wildcard matches a slash. Only a wildcard has it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn wildcard_includes_slash(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("wildcard-includes-slash")
+    }
+
+    /// HTML5 cross-domain requests: enforcement.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn cors_enforcement_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("cors-enforcement-mode")
+    }
 }
 
 edit_kind! {
@@ -3391,6 +4755,646 @@ impl PolicyUrlEdit<'_> {
     /// Clears `clickjacking-protection`.
     pub fn clear_clickjacking_protection(&mut self) -> &mut Self {
         self.0.clear("clickjacking-protection");
+        self
+    }
+
+    /// Sets `disallow-file-upload-of-executables`.
+    ///
+    /// Refuse an upload of an executable file.
+    pub fn set_disallow_file_upload_of_executables(&mut self, value: bool) -> &mut Self {
+        self.0
+            .set("disallow-file-upload-of-executables", Value::Flag(value));
+        self
+    }
+
+    /// Clears `disallow-file-upload-of-executables`.
+    pub fn clear_disallow_file_upload_of_executables(&mut self) -> &mut Self {
+        self.0.clear("disallow-file-upload-of-executables");
+        self
+    }
+
+    /// Sets `mandatory-body`.
+    ///
+    /// Body is mandatory.
+    pub fn set_mandatory_body(&mut self, value: bool) -> &mut Self {
+        self.0.set("mandatory-body", Value::Flag(value));
+        self
+    }
+
+    /// Clears `mandatory-body`.
+    pub fn clear_mandatory_body(&mut self) -> &mut Self {
+        self.0.clear("mandatory-body");
+        self
+    }
+
+    /// Sets `override-methods`.
+    ///
+    /// Override the methods of the policy.
+    pub fn set_override_methods(&mut self, value: bool) -> &mut Self {
+        self.0.set("override-methods", Value::Flag(value));
+        self
+    }
+
+    /// Clears `override-methods`.
+    pub fn clear_override_methods(&mut self) -> &mut Self {
+        self.0.clear("override-methods");
+        self
+    }
+
+    /// Sets `wildcard-includes-slash`.
+    ///
+    /// Wildcard matches a slash. Only a wildcard has it.
+    pub fn set_wildcard_includes_slash(&mut self, value: bool) -> &mut Self {
+        self.0.set("wildcard-includes-slash", Value::Flag(value));
+        self
+    }
+
+    /// Clears `wildcard-includes-slash`.
+    pub fn clear_wildcard_includes_slash(&mut self) -> &mut Self {
+        self.0.clear("wildcard-includes-slash");
+        self
+    }
+
+    /// Sets `cors-enforcement-mode`.
+    ///
+    /// HTML5 cross-domain requests: enforcement.
+    pub fn set_cors_enforcement_mode(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("cors-enforcement-mode", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `cors-enforcement-mode`.
+    pub fn clear_cors_enforcement_mode(&mut self) -> &mut Self {
+        self.0.clear("cors-enforcement-mode");
+        self
+    }
+}
+
+read_kind! {
+    /// WebSocket URL.
+    ///
+    /// Kind `asm/policy/websocket-url`. Access: manage.
+    PolicyWebsocketUrl, "asm/policy/websocket-url", Manage
+}
+
+impl<'v> PolicyWebsocketUrl<'v> {
+    /// Protocol. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn protocol(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("protocol")
+    }
+
+    /// WebSocket URL. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn name_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("name")
+    }
+
+    /// Type. Default: `explicit`. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("type")
+    }
+
+    /// Description.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// Allowed.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn is_allowed(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-allowed")
+    }
+
+    /// Staging.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn perform_staging(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("perform-staging")
+    }
+
+    /// Check attack signatures.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn attack_signatures_check(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("attack-signatures-check")
+    }
+
+    /// Check the payload of messages.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn check_payload(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("check-payload")
+    }
+
+    /// Allow plain text messages.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn allow_text_message(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("allow-text-message")
+    }
+
+    /// Allow JSON messages.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn allow_json_message(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("allow-json-message")
+    }
+
+    /// Allow binary messages.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn allow_binary_message(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("allow-binary-message")
+    }
+
+    /// Action on an extension that is not supported.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn unsupported_extensions(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("unsupported-extensions")
+    }
+
+    /// Check the largest size of a message frame.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn check_message_frame_max_size(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("check-message-frame-max-size")
+    }
+
+    /// Largest size of a message frame, in bytes.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn message_frame_max_size(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("message-frame-max-size")
+    }
+
+    /// Check the largest number of frames of a message.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn check_message_frame_max_count(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("check-message-frame-max-count")
+    }
+
+    /// Largest number of frames of a message.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn message_frame_max_count(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("message-frame-max-count")
+    }
+
+    /// Check the largest size of a binary message. The service gives it only while allow-binary-message is true.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn check_binary_message_max_size(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("check-binary-message-max-size")
+    }
+
+    /// Largest size of a binary message, in bytes. The service gives it only while allow-binary-message is true.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn binary_message_max_size(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("binary-message-max-size")
+    }
+
+    /// Wildcard matches a slash. Only a wildcard has it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn wildcard_includes_slash(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("wildcard-includes-slash")
+    }
+
+    /// HTML5 cross-domain requests: enforcement.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn cors_enforcement_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("cors-enforcement-mode")
+    }
+}
+
+edit_kind! {
+    /// The changes to one `asm/policy/websocket-url` in a transaction. A \`set_\` method sets a field,
+    /// and a \`clear_\` method clears it.
+    PolicyWebsocketUrlEdit, "asm/policy/websocket-url"
+}
+
+impl PolicyWebsocketUrlEdit<'_> {
+    /// Sets `protocol`.
+    ///
+    /// Protocol. Only a replacement of the object changes it.
+    pub fn set_protocol(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("protocol", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `protocol`.
+    pub fn clear_protocol(&mut self) -> &mut Self {
+        self.0.clear("protocol");
+        self
+    }
+
+    /// Sets `name`.
+    ///
+    /// WebSocket URL. Only a replacement of the object changes it.
+    pub fn set_name(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("name", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `name`.
+    pub fn clear_name(&mut self) -> &mut Self {
+        self.0.clear("name");
+        self
+    }
+
+    /// Sets `type`.
+    ///
+    /// Type. Default: `explicit`. Only a replacement of the object changes it.
+    pub fn set_type(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("type", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `type`.
+    pub fn clear_type(&mut self) -> &mut Self {
+        self.0.clear("type");
+        self
+    }
+
+    /// Sets `description`.
+    ///
+    /// Description.
+    pub fn set_description(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("description", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `description`.
+    pub fn clear_description(&mut self) -> &mut Self {
+        self.0.clear("description");
+        self
+    }
+
+    /// Sets `is-allowed`.
+    ///
+    /// Allowed.
+    pub fn set_is_allowed(&mut self, value: bool) -> &mut Self {
+        self.0.set("is-allowed", Value::Flag(value));
+        self
+    }
+
+    /// Clears `is-allowed`.
+    pub fn clear_is_allowed(&mut self) -> &mut Self {
+        self.0.clear("is-allowed");
+        self
+    }
+
+    /// Sets `perform-staging`.
+    ///
+    /// Staging.
+    pub fn set_perform_staging(&mut self, value: bool) -> &mut Self {
+        self.0.set("perform-staging", Value::Flag(value));
+        self
+    }
+
+    /// Clears `perform-staging`.
+    pub fn clear_perform_staging(&mut self) -> &mut Self {
+        self.0.clear("perform-staging");
+        self
+    }
+
+    /// Sets `attack-signatures-check`.
+    ///
+    /// Check attack signatures.
+    pub fn set_attack_signatures_check(&mut self, value: bool) -> &mut Self {
+        self.0.set("attack-signatures-check", Value::Flag(value));
+        self
+    }
+
+    /// Clears `attack-signatures-check`.
+    pub fn clear_attack_signatures_check(&mut self) -> &mut Self {
+        self.0.clear("attack-signatures-check");
+        self
+    }
+
+    /// Sets `check-payload`.
+    ///
+    /// Check the payload of messages.
+    pub fn set_check_payload(&mut self, value: bool) -> &mut Self {
+        self.0.set("check-payload", Value::Flag(value));
+        self
+    }
+
+    /// Clears `check-payload`.
+    pub fn clear_check_payload(&mut self) -> &mut Self {
+        self.0.clear("check-payload");
+        self
+    }
+
+    /// Sets `allow-text-message`.
+    ///
+    /// Allow plain text messages.
+    pub fn set_allow_text_message(&mut self, value: bool) -> &mut Self {
+        self.0.set("allow-text-message", Value::Flag(value));
+        self
+    }
+
+    /// Clears `allow-text-message`.
+    pub fn clear_allow_text_message(&mut self) -> &mut Self {
+        self.0.clear("allow-text-message");
+        self
+    }
+
+    /// Sets `allow-json-message`.
+    ///
+    /// Allow JSON messages.
+    pub fn set_allow_json_message(&mut self, value: bool) -> &mut Self {
+        self.0.set("allow-json-message", Value::Flag(value));
+        self
+    }
+
+    /// Clears `allow-json-message`.
+    pub fn clear_allow_json_message(&mut self) -> &mut Self {
+        self.0.clear("allow-json-message");
+        self
+    }
+
+    /// Sets `allow-binary-message`.
+    ///
+    /// Allow binary messages.
+    pub fn set_allow_binary_message(&mut self, value: bool) -> &mut Self {
+        self.0.set("allow-binary-message", Value::Flag(value));
+        self
+    }
+
+    /// Clears `allow-binary-message`.
+    pub fn clear_allow_binary_message(&mut self) -> &mut Self {
+        self.0.clear("allow-binary-message");
+        self
+    }
+
+    /// Sets `unsupported-extensions`.
+    ///
+    /// Action on an extension that is not supported.
+    pub fn set_unsupported_extensions(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("unsupported-extensions", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `unsupported-extensions`.
+    pub fn clear_unsupported_extensions(&mut self) -> &mut Self {
+        self.0.clear("unsupported-extensions");
+        self
+    }
+
+    /// Sets `check-message-frame-max-size`.
+    ///
+    /// Check the largest size of a message frame.
+    pub fn set_check_message_frame_max_size(&mut self, value: bool) -> &mut Self {
+        self.0
+            .set("check-message-frame-max-size", Value::Flag(value));
+        self
+    }
+
+    /// Clears `check-message-frame-max-size`.
+    pub fn clear_check_message_frame_max_size(&mut self) -> &mut Self {
+        self.0.clear("check-message-frame-max-size");
+        self
+    }
+
+    /// Sets `message-frame-max-size`.
+    ///
+    /// Largest size of a message frame, in bytes.
+    pub fn set_message_frame_max_size(&mut self, value: i64) -> &mut Self {
+        self.0.set("message-frame-max-size", Value::Integer(value));
+        self
+    }
+
+    /// Clears `message-frame-max-size`.
+    pub fn clear_message_frame_max_size(&mut self) -> &mut Self {
+        self.0.clear("message-frame-max-size");
+        self
+    }
+
+    /// Sets `check-message-frame-max-count`.
+    ///
+    /// Check the largest number of frames of a message.
+    pub fn set_check_message_frame_max_count(&mut self, value: bool) -> &mut Self {
+        self.0
+            .set("check-message-frame-max-count", Value::Flag(value));
+        self
+    }
+
+    /// Clears `check-message-frame-max-count`.
+    pub fn clear_check_message_frame_max_count(&mut self) -> &mut Self {
+        self.0.clear("check-message-frame-max-count");
+        self
+    }
+
+    /// Sets `message-frame-max-count`.
+    ///
+    /// Largest number of frames of a message.
+    pub fn set_message_frame_max_count(&mut self, value: i64) -> &mut Self {
+        self.0.set("message-frame-max-count", Value::Integer(value));
+        self
+    }
+
+    /// Clears `message-frame-max-count`.
+    pub fn clear_message_frame_max_count(&mut self) -> &mut Self {
+        self.0.clear("message-frame-max-count");
+        self
+    }
+
+    /// Sets `check-binary-message-max-size`.
+    ///
+    /// Check the largest size of a binary message. The service gives it only while allow-binary-message is true.
+    pub fn set_check_binary_message_max_size(&mut self, value: bool) -> &mut Self {
+        self.0
+            .set("check-binary-message-max-size", Value::Flag(value));
+        self
+    }
+
+    /// Clears `check-binary-message-max-size`.
+    pub fn clear_check_binary_message_max_size(&mut self) -> &mut Self {
+        self.0.clear("check-binary-message-max-size");
+        self
+    }
+
+    /// Sets `binary-message-max-size`.
+    ///
+    /// Largest size of a binary message, in bytes. The service gives it only while allow-binary-message is true.
+    pub fn set_binary_message_max_size(&mut self, value: i64) -> &mut Self {
+        self.0.set("binary-message-max-size", Value::Integer(value));
+        self
+    }
+
+    /// Clears `binary-message-max-size`.
+    pub fn clear_binary_message_max_size(&mut self) -> &mut Self {
+        self.0.clear("binary-message-max-size");
+        self
+    }
+
+    /// Sets `wildcard-includes-slash`.
+    ///
+    /// Wildcard matches a slash. Only a wildcard has it.
+    pub fn set_wildcard_includes_slash(&mut self, value: bool) -> &mut Self {
+        self.0.set("wildcard-includes-slash", Value::Flag(value));
+        self
+    }
+
+    /// Clears `wildcard-includes-slash`.
+    pub fn clear_wildcard_includes_slash(&mut self) -> &mut Self {
+        self.0.clear("wildcard-includes-slash");
+        self
+    }
+
+    /// Sets `cors-enforcement-mode`.
+    ///
+    /// HTML5 cross-domain requests: enforcement.
+    pub fn set_cors_enforcement_mode(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("cors-enforcement-mode", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `cors-enforcement-mode`.
+    pub fn clear_cors_enforcement_mode(&mut self) -> &mut Self {
+        self.0.clear("cors-enforcement-mode");
+        self
+    }
+}
+
+read_kind! {
+    /// XML profile.
+    ///
+    /// Kind `asm/policy/xml-profile`. Access: manage.
+    PolicyXmlProfile, "asm/policy/xml-profile", Manage
+}
+
+impl<'v> PolicyXmlProfile<'v> {
+    /// Profile name. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn name_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("name")
+    }
+
+    /// Description.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// Inspect SOAP attachments with antivirus. The GUI shows the profile as protected only when attachments-in-soap-messages is true too.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn inspect_soap_attachments(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("inspect-soap-attachments")
+    }
+
+    /// Allow attachments in SOAP messages.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn attachments_in_soap_messages(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("attachments-in-soap-messages")
+    }
+}
+
+edit_kind! {
+    /// The changes to one `asm/policy/xml-profile` in a transaction. A \`set_\` method sets a field,
+    /// and a \`clear_\` method clears it.
+    PolicyXmlProfileEdit, "asm/policy/xml-profile"
+}
+
+impl PolicyXmlProfileEdit<'_> {
+    /// Sets `name`.
+    ///
+    /// Profile name. Only a replacement of the object changes it.
+    pub fn set_name(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("name", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `name`.
+    pub fn clear_name(&mut self) -> &mut Self {
+        self.0.clear("name");
+        self
+    }
+
+    /// Sets `description`.
+    ///
+    /// Description.
+    pub fn set_description(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("description", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `description`.
+    pub fn clear_description(&mut self) -> &mut Self {
+        self.0.clear("description");
+        self
+    }
+
+    /// Sets `inspect-soap-attachments`.
+    ///
+    /// Inspect SOAP attachments with antivirus. The GUI shows the profile as protected only when attachments-in-soap-messages is true too.
+    pub fn set_inspect_soap_attachments(&mut self, value: bool) -> &mut Self {
+        self.0.set("inspect-soap-attachments", Value::Flag(value));
+        self
+    }
+
+    /// Clears `inspect-soap-attachments`.
+    pub fn clear_inspect_soap_attachments(&mut self) -> &mut Self {
+        self.0.clear("inspect-soap-attachments");
+        self
+    }
+
+    /// Sets `attachments-in-soap-messages`.
+    ///
+    /// Allow attachments in SOAP messages.
+    pub fn set_attachments_in_soap_messages(&mut self, value: bool) -> &mut Self {
+        self.0
+            .set("attachments-in-soap-messages", Value::Flag(value));
+        self
+    }
+
+    /// Clears `attachments-in-soap-messages`.
+    pub fn clear_attachments_in_soap_messages(&mut self) -> &mut Self {
+        self.0.clear("attachments-in-soap-messages");
         self
     }
 }
