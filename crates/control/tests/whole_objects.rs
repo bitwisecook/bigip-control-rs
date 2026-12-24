@@ -6,7 +6,7 @@
 
 use std::collections::BTreeMap;
 
-use bigip_control::blocking::{Adaptor, Device, Providers};
+use bigip_control::blocking::{Adaptor, CommitOutcome, Device, Providers, Transaction};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
@@ -428,7 +428,7 @@ fn a_delete_promises_only_what_the_public_records_allow() {
         ("ltm/profile/http", "/P/own", back, None),
         ("gtm/pool/a", "/P/own", none, None),
         ("gtm/wideip/a", "/P/own", none, None),
-        ("ltm/data-group/internal", "/P/own", none, Some(none)),
+        ("ltm/data-group/internal", "/P/own", back, Some(back)),
     ] {
         for (driver, expected) in [("rest", Some(rest)), ("tmsh", tmsh)] {
             let Some(expected) = expected else {
@@ -437,7 +437,8 @@ fn a_delete_promises_only_what_the_public_records_allow() {
             let fixture = Fixture::with_pool("/P/shop", &[("/P/a:80", 1)]);
             fixture.add_listener("/P/web", "192.0.2.10:80");
             let mut state = fixture.state();
-            let groups = [("/P/own".to_owned(), ([].into(), 5))];
+            let records = [("k".to_owned(), "v".to_owned())];
+            let groups = [("/P/own".to_owned(), (records.into(), 5))];
             state.data_groups = groups.into();
             drop(state);
             for (kind, name, fields) in &objects {
@@ -569,5 +570,74 @@ fn a_list_of_a_profile_is_the_same_in_another_order_and_goes_back() {
         }
         assert!(made.revert(&call).unwrap().is_committed(), "{kind}");
         assert!(fixture.state().gtm[kind].is_empty(), "{kind}");
+    }
+}
+
+/// BIG-IP can write the name of an entry in another form (WB-097), and another
+/// writer can remove one. The revert puts back the rest and names each of them.
+#[test]
+fn a_revert_names_what_the_run_made_and_what_is_gone() {
+    let call = Call::new();
+    for driver in ["rest", "tmsh"] {
+        let fixture = Fixture::with_pool("/P/shop", &[("/P/a:80", 1)]);
+        let device = device(&fixture, driver);
+        let pool = |name| ObjectRef::new("ltm/pool", name);
+        let member = |owner: &ObjectRef, name| owner.clone().part("ltm/pool/members", name);
+        let commit = |edits: &dyn Fn(&mut Transaction)| {
+            let mut tx = device.transaction(None);
+            edits(&mut tx);
+            tx.commit(&call).unwrap()
+        };
+        let address = || [("address".to_owned(), "192.0.2.7".into())];
+        let revert = |made: &CommitOutcome| {
+            let reverted = made.revert(&call).unwrap();
+            let status = reverted.run().status().unwrap();
+            (reverted.is_committed(), status.state, status.cause)
+        };
+        let shop = pool("/P/shop");
+        let names = || -> Vec<String> {
+            let state = fixture.state();
+            state.pools["/P/shop"].members.keys().cloned().collect()
+        };
+        let add = |tx: &mut Transaction| {
+            for name in ["/P/b:80", "/P/c:80", "/P/d:80"] {
+                tx.add(&member(&shop, name), address());
+            }
+        };
+
+        let made = commit(&add);
+        assert_eq!(revert(&made), (true, "committed".into(), None), "{driver}");
+        assert_eq!(names(), ["/P/a:80"], "{driver}");
+
+        let made = commit(&add);
+        {
+            let mut state = fixture.state();
+            let members = &mut state.pools.get_mut("/P/shop").unwrap().members;
+            let renamed = members.remove("/P/b:80").unwrap();
+            members.insert("/P/b.new:80".into(), renamed);
+            members.remove("/P/c:80");
+        }
+        let (committed, state, cause) = revert(&made);
+        let cause = cause.unwrap();
+        assert!(committed && state == "committed", "{driver}");
+        assert_eq!(cause.code, "bigip.revert.gone");
+        for (name, named) in [("/P/b:80", true), ("/P/c:80", true), ("/P/d:80", false)] {
+            assert_eq!(cause.message.contains(name), named, "{driver}: {cause}");
+        }
+        assert_eq!(names(), ["/P/a:80", "/P/b.new:80"], "{driver}");
+
+        // An object stands for its entries, and a revert with nothing left to do
+        // says so too.
+        let new = pool("/P/new");
+        let made = commit(&|tx: &mut Transaction| {
+            tx.add(&new, []);
+            tx.add(&member(&new, "/P/e:80"), address());
+        });
+        commit(&|tx: &mut Transaction| tx.delete(&new));
+        let (committed, state, cause) = revert(&made);
+        let cause = cause.unwrap();
+        assert!(!committed && state == "satisfied", "{driver}");
+        assert!(cause.message.contains("ltm pool /P/new,"), "{cause}");
+        assert!(!cause.message.contains("/P/e:80"), "{cause}");
     }
 }

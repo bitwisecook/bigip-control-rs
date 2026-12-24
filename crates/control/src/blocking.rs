@@ -33,7 +33,7 @@ use bigip_adaptor::files::{
     Fetched, Transfer,
     artefact::{self, Artefact, ArtefactRef},
 };
-use bigip_adaptor::port::Unit;
+use bigip_adaptor::port::{Guarantee, Unit};
 use bigip_adaptor::{Appliance, Bound, ObservationSource, Preview, Read, Source, View};
 use bigip_call::credential::CredentialProvider;
 use bigip_call::secret::SecretToken;
@@ -47,6 +47,7 @@ use bigip_execution::{
 use bigip_object::{FieldState, ObjectRef, Observation, Value};
 use bigip_planner::{Change, Desired, Edit, FieldPath};
 use bigip_secrets::SecretResolver;
+use bigip_transport::HttpExchange;
 use serde_json::{Value as Json, json};
 
 use crate::transport::Connection;
@@ -63,6 +64,7 @@ pub use drivers::{Driver, Drivers};
 pub use release::{TrafficControl, TrafficScopes};
 
 pub use bigip_execution::estate::{Closure, EstateState, Phase, ReleasePolicy, SyncParticipant};
+pub use bigip_execution::{InQuestion, RunClosure, RunReview};
 pub use estate::{EstatePreview, EstateStatus, PreparedEstate};
 pub use traffic::{Cohort, EstateGuarantee, ServingPath, TrafficPlan};
 
@@ -219,6 +221,7 @@ struct Registered {
     /// The writes in parallel of this process on the appliance.
     gate: Arc<Gate>,
     connections: Vec<Connection>,
+    rest: Option<Arc<dyn HttpExchange>>,
 }
 
 struct Shared {
@@ -302,6 +305,7 @@ impl Adaptor {
                     place: Place::Any,
                     gate: Arc::new(Gate::default()),
                     connections: entry.connections(),
+                    rest: entry.rest(),
                 },
             );
         }
@@ -355,9 +359,9 @@ impl Adaptor {
             |r| r.appliance.with_reads(reads.clone()),
         );
         // A new source keeps the gate, so the writes that run now still hold it.
-        let (gate, connections) = devices.get(authority).map_or_else(
-            || (Arc::new(Gate::default()), Vec::new()),
-            |r| (Arc::clone(&r.gate), r.connections.clone()),
+        let (gate, connections, rest) = devices.get(authority).map_or_else(
+            || (Arc::new(Gate::default()), Vec::new(), None),
+            |r| (Arc::clone(&r.gate), r.connections.clone(), r.rest.clone()),
         );
         devices.insert(
             authority.into(),
@@ -366,6 +370,7 @@ impl Adaptor {
                 place,
                 gate,
                 connections,
+                rest,
             },
         );
     }
@@ -443,7 +448,8 @@ impl Adaptor {
     }
 
     /// Continues each run of the journal that has no final outcome, and
-    /// removes the fences of ended runs once no late commit can use them.
+    /// removes what ended runs left on the device: their locks, and their
+    /// fences once no late commit can use them.
     ///
     /// While the device still works on a commit, it can hold the read of its
     /// transaction for about 60 seconds, so this call can take a minute or more. If
@@ -501,25 +507,45 @@ impl Adaptor {
         work(&Executor::new(self.0.store.as_ref(), &appliance).gated(&gate))
     }
 
+    /// The exchange of the first REST driver of an authority, if it has one.
+    fn rest(&self, authority: &str) -> Result<Option<Arc<dyn HttpExchange>>, Error> {
+        let devices = self
+            .0
+            .devices
+            .read()
+            .unwrap_or_else(PoisonError::into_inner);
+        let registered = devices
+            .get(authority)
+            .ok_or_else(|| no_drivers(authority))?;
+        Ok(registered.rest.clone())
+    }
+
     fn appliance_and_gate(&self, authority: &str) -> Result<(Arc<Appliance>, Arc<Gate>), Error> {
         let devices = self
             .0
             .devices
             .read()
             .unwrap_or_else(PoisonError::into_inner);
-        let registered = devices.get(authority).ok_or_else(|| {
-            Problem::new(
-                Class::NotFound,
-                "bigip.adaptor.authority",
-                format!("no drivers for {authority}"),
-            )
-        })?;
+        let registered = devices
+            .get(authority)
+            .ok_or_else(|| no_drivers(authority))?;
         Ok((
             Arc::clone(&registered.appliance),
             Arc::clone(&registered.gate),
         ))
     }
 }
+
+fn no_drivers(authority: &str) -> Problem {
+    Problem::new(
+        Class::NotFound,
+        "bigip.adaptor.authority",
+        format!("no drivers for {authority}"),
+    )
+}
+
+/// Samples and the LTM log of one device, over its REST driver.
+pub type Samples = bigip_adaptor::stats::rest::RestSamples<Arc<dyn HttpExchange>>;
 
 /// One device. Every verb for one device is on it.
 #[derive(Clone, Debug)]
@@ -544,6 +570,26 @@ impl Device {
             view,
             &bigip_object::Kind::new(kind),
         )?)
+    }
+
+    /// Opens a reader of iRule timing, connections and the LTM log. It uses
+    /// the first REST driver of this device and its login, and each read
+    /// checks that the same member with the same build answers.
+    ///
+    /// # Errors
+    /// `unsupported`, code `bigip.connection.carrier`, for a device without a
+    /// REST driver, or a problem of the read of the identity.
+    pub fn samples(&self, call: &Call) -> Result<Samples, Error> {
+        let rest = self.adaptor.rest(&self.authority)?.ok_or_else(|| {
+            Problem::new(
+                Class::Unsupported,
+                "bigip.connection.carrier",
+                "this device has no REST driver for samples",
+            )
+            .device(&self.authority)
+        })?;
+        let samples = Samples::connect(call, rest);
+        Ok(samples.map_err(|problem| problem.device(&self.authority))?)
     }
 
     /// Finds the catalogue file areas that this connection can read and write.
@@ -1175,6 +1221,32 @@ impl Device {
     pub fn change_device_group(
         &self,
         step: &crate::baseline::device_groups::GroupStep,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.draft_step(step, request_id)
+    }
+
+    /// Reads the settings of each floating traffic group, and the devices that
+    /// can take one.
+    ///
+    /// # Errors
+    /// The problem of the driver, or an incomplete list.
+    pub fn traffic_groups(
+        &self,
+        call: &Call,
+    ) -> Result<crate::baseline::traffic_groups::Observed, Error> {
+        use bigip_planner::baseline::traffic_groups;
+        self.step_state::<traffic_groups::TrafficGroupStep>(call, &traffic_groups::key())
+    }
+
+    /// Drafts the creation, change or removal of one traffic group with its HA
+    /// order. The step does not sync the group or save the configuration.
+    ///
+    /// # Errors
+    /// A name or a setting outside the reviewed form.
+    pub fn change_traffic_group(
+        &self,
+        step: &crate::baseline::traffic_groups::TrafficGroupStep,
         request_id: Option<&str>,
     ) -> Result<Transaction, Error> {
         self.draft_step(step, request_id)
@@ -1969,7 +2041,7 @@ impl Device {
         let active: Vec<RunRecord> = store
             .all()?
             .into_iter()
-            .filter(|run| run.authority == self.authority && !run.state.is_final())
+            .filter(|run| run.authority == self.authority && run.is_open())
             .collect();
         let mut claims = Vec::new();
         for key in keys {
@@ -2648,12 +2720,18 @@ impl Transaction {
     /// the same run.
     ///
     /// # Errors
-    /// As [`Self::qualify`], or `conflict` for a reused request ID.
+    /// As [`Self::qualify`], or `conflict` for a reused request ID. A request ID
+    /// whose run committed is also refused when the device no longer has the
+    /// change, as after a restore.
     pub fn submit(&mut self, call: &Call) -> Result<Run, Error> {
         if let Some(run) = &self.run {
             return Ok(run.clone());
         }
+        let is_committed = self.has_committed()?;
         let preview = self.qualify(call)?;
+        if is_committed {
+            self.check_change_is_there(&preview)?;
+        }
         preview.admit_ordered(self.ordered)?;
         preview.admit_irreversible(
             self.irreversible == Irreversible::Accept,
@@ -2676,6 +2754,48 @@ impl Transaction {
         };
         self.run = Some(run.clone());
         Ok(run)
+    }
+
+    /// Whether the journal has a run of this request ID that committed.
+    fn has_committed(&self) -> Result<bool, Error> {
+        let id = bigip_execution::run_id(&self.request_id);
+        let run = self.device.adaptor.0.store.get(&id)?;
+        Ok(run.is_some_and(|run| run.state == RunState::Committed))
+    }
+
+    /// Refuses the request ID of a run that committed before this read, when the
+    /// read still shows the baseline of that run. A restore of the device does
+    /// this. The outcome of the run is then not the state of the device.
+    fn check_change_is_there(&self, preview: &Preview) -> Result<(), Error> {
+        let id = bigip_execution::run_id(&self.request_id);
+        let is_same = self
+            .device
+            .adaptor
+            .0
+            .store
+            .get(&id)?
+            .is_some_and(|run| run.digest == preview.digest());
+        let mut units = preview.units_for_execution().iter().flat_map(Unit::each);
+        // A read does not show a secret, so only another change is proof.
+        let is_missing = units.any(|unit| {
+            unit.guarantee == Guarantee::AtomicFenced
+                && unit
+                    .operations
+                    .iter()
+                    .any(|op| !matches!(op.change, Change::Secret(_)))
+        });
+        if !is_same || !is_missing {
+            return Ok(());
+        }
+        Err(Problem::new(
+            Class::Conflict,
+            "bigip.request.reused",
+            format!(
+                "{id} committed with this request ID, but the device does not have its change now, as after a restore; use a new request ID to make the change again"
+            ),
+        )
+        .operation("adaptor.submit")
+        .into())
     }
 
     /// Finds the run that this request ID already has for the same change,
@@ -2779,7 +2899,11 @@ impl Transaction {
             )
             .into());
         }
+        let is_committed = self.has_committed()?;
         let preview = self.qualify(call)?;
+        if is_committed {
+            self.check_change_is_there(&preview)?;
+        }
         preview.admit_ordered(self.ordered)?;
         preview.admit_irreversible(
             self.irreversible == Irreversible::Accept,
@@ -2942,15 +3066,19 @@ pub struct RunStatus {
     /// The number of attempts.
     pub attempts: usize,
     /// Why the run did not commit or is in doubt. `None` for a commit and for
-    /// a run that has not ended.
+    /// a run that has not ended. A revert that committed, or that had nothing
+    /// to do, has `bigip.revert.gone` here when the device no longer shows an
+    /// object or an entry that the reverted run made. The message names each.
     pub cause: Option<Problem>,
+    /// Who ended this run in doubt with [`Run::close`], and why.
+    pub closed: Option<RunClosure>,
 }
 
 impl From<RunRecord> for RunStatus {
     fn from(record: RunRecord) -> Self {
         let cause = match record.state {
             RunState::Admitted | RunState::Prepared => None,
-            _ => problem_of(&record),
+            _ => problem_of(&record).or_else(|| bigip_execution::not_found(&record)),
         };
         let state = serde_json::to_value(record.state)
             .ok()
@@ -2961,6 +3089,7 @@ impl From<RunRecord> for RunStatus {
             state,
             attempts: record.attempts.len(),
             cause,
+            closed: record.closed,
         }
     }
 }
@@ -3008,6 +3137,41 @@ impl Run {
     pub fn stop(&self) -> Result<RunStatus, Error> {
         self.adaptor
             .with_executor(&self.authority, |e| Ok(e.stop(&self.id)?.into()))
+    }
+
+    /// Reads what the device shows for a run in doubt that no later read can
+    /// settle: a change of an iApp service or an iApps LX block whose answer
+    /// was lost. The digest of the review is the input of [`Self::close`].
+    /// It changes nothing on the device.
+    ///
+    /// # Errors
+    /// `conflict` with `bigip.run.not-closable` for each other run, or the
+    /// problem of the read or the journal.
+    pub fn review(&self, call: &Call) -> Result<RunReview, Error> {
+        self.adaptor
+            .with_executor(&self.authority, |e| Ok(e.review(call, &self.id)?))
+    }
+
+    /// Ends a run in doubt that a person reviewed. The run no longer holds the
+    /// device and is never sent again. Its state stays `in-doubt`, because the
+    /// result is still not known. It changes nothing on the device, and gives
+    /// no owner to an object that the run made: [`Device::adopt`] does.
+    ///
+    /// # Errors
+    /// `stale` with `bigip.preview.changed` if the device shows something else
+    /// than the review; `conflict` with `bigip.lock.held` before
+    /// [`RunReview::close_after`]; `invalid` with `bigip.run.closure` without
+    /// an actor or a reason; or as [`Self::review`].
+    pub fn close(
+        &self,
+        call: &Call,
+        digest: &str,
+        actor: &str,
+        reason: &str,
+    ) -> Result<RunStatus, Error> {
+        self.adaptor.with_executor(&self.authority, |e| {
+            Ok(e.close(call, &self.id, digest, (actor, reason))?.into())
+        })
     }
 }
 
@@ -3144,6 +3308,10 @@ impl CommitOutcome {
 
     /// A new transaction that restores the values before the run, with its own
     /// request ID. A `Satisfied` run owns nothing, so it has no revert.
+    ///
+    /// The status of the run of the revert has the cause `bigip.revert.gone` if
+    /// an object or an entry that this run made is no longer there under its
+    /// name. The revert puts back all the rest.
     ///
     /// A revert that ended and changed nothing, such as for a change of another
     /// writer, can run again when its reason is gone.

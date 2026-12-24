@@ -11,6 +11,7 @@
 
 pub mod allocation;
 mod claim;
+mod closing;
 pub mod config_sync;
 mod created_claims;
 mod deferred_switch;
@@ -28,6 +29,7 @@ pub use claim::{
     Claim, Creation, claim_changed, claim_id, claimed_by_other, claims_against, claims_inside,
     no_claims, owned_object,
 };
+pub use closing::{InQuestion, RunClosure, RunReview};
 pub use created_claims::unclaimable;
 pub use gate::{Gate, PARALLEL, Pass};
 use prepare::arrange_request;
@@ -45,7 +47,8 @@ use bigip_adaptor::audit::{Audit, Verdict};
 use bigip_adaptor::port::{Outcome, Proof, Receipt, Recorder, Transactions, Unit};
 use bigip_adaptor::{Appliance, CreationClaims, Preview};
 use bigip_call::{Call, Class, Delivery, Problem, RunRef};
-use bigip_planner::{Change, Desired, Edit, FieldPath};
+use bigip_object::ObjectRef;
+use bigip_planner::{Change, Classification, Desired, Edit, FieldPath, Proposed};
 use serde::{Deserialize, Serialize};
 use serde_json::Value as Json;
 use sha2::{Digest, Sha256};
@@ -162,12 +165,25 @@ pub struct RunRecord {
     /// commit.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub clear: Vec<String>,
+    /// What the reverted run made and this revert did not find.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub gone: Vec<String>,
     /// Why nothing took effect, for a run that did not commit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub proof: Option<String>,
     /// Seconds since 1970 of the next check of a run in doubt.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub next_check: Option<u64>,
+    /// Seconds since 1970 when the run was first in doubt.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub doubt_since: Option<u64>,
+    /// The longest time in seconds after which a review found that the request
+    /// in doubt can still take effect.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub late_request: Option<u64>,
+    /// The decision of a person that this run in doubt does not go on.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub closed: Option<RunClosure>,
     /// The audit of the last recovery, with the three images of each field.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub audit: Option<Json>,
@@ -200,6 +216,13 @@ pub struct RunRecord {
 }
 
 impl RunRecord {
+    /// True for a run that can still have an effect or an outcome: it is not
+    /// final, and no person closed it.
+    #[must_use]
+    pub fn is_open(&self) -> bool {
+        !self.state.is_final() && self.closed.is_none()
+    }
+
     /// The places that the device gave to new entries of the run.
     #[must_use]
     pub fn places(&self) -> Vec<bigip_adaptor::port::Expect> {
@@ -254,7 +277,7 @@ impl RunRecord {
     /// True for an ended run with fences on the device and no draft that a
     /// recovery still removes.
     fn keeps_fences(&self) -> bool {
-        self.state.is_final()
+        !self.is_open()
             && !self.released
             && self.draft_left != Some(DraftLeft::NotRemoved)
             && self.fenced().next().is_some()
@@ -1336,7 +1359,7 @@ fn not_completed(units: &[Json]) -> String {
 }
 
 fn unsettled_effect(run: &RunRecord) -> bool {
-    !run.state.is_final()
+    run.is_open()
         && (matches!(run.state, RunState::InDoubt | RunState::Prepared)
             || !run.locks.is_empty()
             || run
@@ -1554,6 +1577,10 @@ impl<'a> Executor<'a> {
             .operation("execution.admit"));
         }
         let digest = preview.digest();
+        let gone = match reverted_run(request_id) {
+            Some(source) if self.store.get(source)?.is_some() => gone(preview, edits),
+            _ => vec![],
+        };
         let edits: Vec<Json> = edits.iter().map(edit_json).collect();
         let record = RunRecord {
             id: id.clone(),
@@ -1577,8 +1604,12 @@ impl<'a> Executor<'a> {
             readback: None,
             placed: vec![],
             clear: vec![],
+            gone,
             proof: None,
             next_check: None,
+            doubt_since: None,
+            late_request: None,
+            closed: None,
             audit: None,
             done: 0,
             switch,
@@ -1780,6 +1811,8 @@ impl<'a> Executor<'a> {
         }
         record.done += 1;
         record.committed_at = Some(now());
+        record.doubt_since = None;
+        record.late_request = None;
         self.store.put(&record)?;
         Ok(true)
     }
@@ -2010,7 +2043,7 @@ impl<'a> Executor<'a> {
 
     fn drive_with(&self, call: &Call, run: &RunRef, proceed: bool) -> Result<RunRecord, Problem> {
         let record = self.status(run)?;
-        if !proceed && record.state.is_final() {
+        if !proceed && !record.is_open() {
             return Ok(record);
         }
         let guard = self.execution_guard(call, &record)?;
@@ -2040,7 +2073,7 @@ impl<'a> Executor<'a> {
             }
         }
         self.check_deferred_dispatch(call, &record)?;
-        if record.state.is_final() {
+        if !record.is_open() {
             return Ok(record);
         }
         self.check_unsettled(call, &record, &guard)?;
@@ -2367,6 +2400,7 @@ impl<'a> Executor<'a> {
                 ..
             } => {
                 record.state = RunState::InDoubt;
+                record.doubt_since.get_or_insert_with(now);
                 record.next_check = next_check
                     .duration_since(std::time::UNIX_EPOCH)
                     .ok()
@@ -2381,8 +2415,9 @@ impl<'a> Executor<'a> {
         Ok(record)
     }
 
-    /// Continues every run without a final state, and removes the fences of
-    /// the committed units of ended runs that no late commit can still use.
+    /// Continues every run without a final state, and removes what ended runs
+    /// left: their locks, also one whose request had no reply, and the fences of
+    /// the committed units that no late commit can still use.
     ///
     /// # Errors
     /// The problem of the store.
@@ -2399,12 +2434,10 @@ impl<'a> Executor<'a> {
             let run = RunRef(record.id.clone());
             let result = if record.state == RunState::Prepared {
                 self.keep(call, &run).map(Some)
-            } else if !record.state.is_final() {
+            } else if record.is_open() {
                 self.drive(call, &run).map(Some)
-            } else if record.draft_left == Some(DraftLeft::NotRemoved) {
-                self.remove_left_draft(call, &run)
             } else {
-                self.reap(call, &run, &record, late_commit)
+                self.clean_up(call, &run, &record, late_commit)
             };
             match result {
                 Ok(Some(record)) => out.push(record),
@@ -2416,6 +2449,27 @@ impl<'a> Executor<'a> {
             }
         }
         Ok(out)
+    }
+
+    /// Removes one kind of object that an ended run left on the device: a lock, a
+    /// draft or its fences.
+    fn clean_up(
+        &self,
+        call: &Call,
+        run: &RunRef,
+        record: &RunRecord,
+        late_commit: Duration,
+    ) -> Result<Option<RunRecord>, Problem> {
+        if record.has_open_locks()
+            && let Some(record) = self.release_left_locks(call, run, late_commit)?
+        {
+            return Ok(Some(record));
+        }
+        if record.draft_left == Some(DraftLeft::NotRemoved) {
+            self.remove_left_draft(call, run)
+        } else {
+            self.reap(call, run, record, late_commit)
+        }
     }
 
     /// Removes the fences of an ended run. Every attempt of the run is settled
@@ -2504,6 +2558,51 @@ pub fn material(old: &Unit, new: &Unit) -> bool {
             .iter()
             .zip(&new.joined)
             .any(|(a, b)| material(a, b))
+}
+
+/// The targets that a revert deletes and that the device no longer shows. An
+/// object stands for its parts.
+fn gone(preview: &Preview, edits: &[Edit]) -> Vec<String> {
+    let absent = |key: &ObjectRef| {
+        preview.differences.iter().any(|one| {
+            one.key == *key
+                && one.path.0.is_empty()
+                && one.proposed == Proposed::Absent
+                && one.classification == Classification::NoChange
+        })
+    };
+    let keys: Vec<&ObjectRef> = edits
+        .iter()
+        .filter(|edit| matches!(edit, Edit::Delete { .. }))
+        .map(Edit::key)
+        .filter(|key| absent(key))
+        .collect();
+    let in_other = |key: &ObjectRef| {
+        let owners = std::iter::successors(key.parent.as_deref(), |key| key.parent.as_deref());
+        owners.into_iter().any(|owner| keys.contains(&owner))
+    };
+    // The inverse has the last entry of the run first.
+    let named = keys.iter().rev().filter(|key| !in_other(key));
+    named.map(ToString::to_string).collect()
+}
+
+/// What a revert that ended well did not find, as a problem for the program.
+#[must_use]
+pub fn not_found(run: &RunRecord) -> Option<Problem> {
+    let ended = matches!(run.state, RunState::Committed | RunState::Satisfied);
+    (ended && !run.gone.is_empty()).then(|| {
+        Problem::new(
+            Class::Stale,
+            "bigip.revert.gone",
+            format!(
+                "the run made {}, and the device no longer shows it under this name: it was removed, or it stays on the device under another name",
+                run.gone.join(", ")
+            ),
+        )
+        .delivered(Delivery::Answered)
+        .operation("adaptor.commit")
+        .device(&run.authority)
+    })
 }
 
 /// The problem that a final state gives to `commit`, or `None` for a commit.

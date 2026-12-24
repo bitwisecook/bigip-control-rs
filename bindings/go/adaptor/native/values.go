@@ -546,7 +546,8 @@ type RunStatus struct {
 	State string
 	// Attempts is the number of attempts.
 	Attempts uint32
-	// Cause is why the run did not commit or is in doubt, or nil.
+	// Cause is why the run did not commit or is in doubt, or what a revert did
+	// not find, or nil.
 	Cause error
 }
 

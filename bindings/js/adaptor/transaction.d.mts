@@ -23,6 +23,11 @@ export class Pending {
   readonly source: string;
 }
 
+/** The request ID of the program. Keep it before the commit: `draft.findRun` finds the run with it. */
+export interface RequestIdentity {
+  requestId: string;
+}
+
 /** Options of a new transaction. */
 export interface TransactionOptions {
   /** Request ID. A second submit with it finds the same run. */
@@ -51,37 +56,17 @@ export class Prepared implements AsyncDisposable {
   [Symbol.asyncDispose](): Promise<void>;
 }
 
-/** A transaction: a draft bound to a device and its journal. `await using` discards a draft without a submit. */
-export class Transaction implements AsyncDisposable {
-  private constructor();
+/**
+ * A change that the journal can hold: the edits of a `Transaction`, or a workload. `await using` discards a draft without
+ * a submit.
+ */
+export class Draft implements AsyncDisposable {
+  protected constructor();
   /** The request ID. A second submit with it finds the same run. */
   readonly requestId: string;
   /** The run, from admission or from `findRun`, or null before it. No I/O. */
   readonly run: Run | null;
-  /** Sets a field. Null is not a value: use `clear`. */
-  set(key: Key, path: FieldPath, value: FieldInput): void;
-  /** Gives a field back its default. */
-  clear(key: Key, path: FieldPath): void;
-  /** A value that another resource gives later. Qualify refuses until a later edit gives it. */
-  pending(key: Key, path: FieldPath, source: string): void;
-  /** Creates an object with these fields. */
-  add(key: Key, fields: Readonly<Record<string, FieldInput>>): void;
-  /** Deletes an object. */
-  delete(key: Key): void;
-  /**
-   * Sets how the change of an owner that traffic uses, a WAF policy or an access profile, goes into effect. With
-   * `in-place` the store and the apply run before the switch, and `preview().inPlace` lists the owner. No I/O.
-   */
-  activation(key: Key, mode: "copy" | "in-place"): void;
-  /**
-   * Makes each managed field have its desired value. A managed field with no desired value is cleared, and a field
-   * that is not managed does not change. Without `managed`, the fields given are managed.
-   */
-  converge(key: Key, desired: Readonly<Record<string, FieldInput | Pending | null>>,
-    options?: { managed?: readonly string[] | null | undefined }): void;
-  /** Sets a field for a secret to a token. Only the driver gets the value, from the resolver of the providers. */
-  secret(key: Key, path: FieldPath, token: SecretToken): void;
-  /** The stored form of the preview, with no secret. `device.restore(stored)` gives the transaction again. */
+  /** The stored form of the preview, with no secret. `device.restore(stored)` gives the draft again. */
   stored(): StoredPreview;
   /** The pure preview. It does no I/O. */
   preview(): Preview;
@@ -124,4 +109,32 @@ export class Transaction implements AsyncDisposable {
   /** Discards a draft without a submit. After a submit, the run continues. */
   close(): Promise<void>;
   [Symbol.asyncDispose](): Promise<void>;
+}
+
+/** A draft of edits to objects. */
+export class Transaction extends Draft {
+  private constructor();
+  /** Sets a field. Null is not a value: use `clear`. */
+  set(key: Key, path: FieldPath, value: FieldInput): void;
+  /** Gives a field back its default. */
+  clear(key: Key, path: FieldPath): void;
+  /** A value that another resource gives later. Qualify refuses until a later edit gives it. */
+  pending(key: Key, path: FieldPath, source: string): void;
+  /** Creates an object with these fields. */
+  add(key: Key, fields: Readonly<Record<string, FieldInput>>): void;
+  /** Deletes an object. */
+  delete(key: Key): void;
+  /**
+   * Sets how the change of an owner that traffic uses, a WAF policy or an access profile, goes into effect. With
+   * `in-place` the store and the apply run before the switch, and `preview().inPlace` lists the owner. No I/O.
+   */
+  activation(key: Key, mode: "copy" | "in-place"): void;
+  /**
+   * Makes each managed field have its desired value. A managed field with no desired value is cleared, and a field
+   * that is not managed does not change. Without `managed`, the fields given are managed.
+   */
+  converge(key: Key, desired: Readonly<Record<string, FieldInput | Pending | null>>,
+    options?: { managed?: readonly string[] | null | undefined }): void;
+  /** Sets a field for a secret to a token. Only the driver gets the value, from the resolver of the providers. */
+  secret(key: Key, path: FieldPath, token: SecretToken): void;
 }

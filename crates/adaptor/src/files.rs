@@ -291,7 +291,7 @@ impl FileName {
     pub fn new(name: &str) -> Result<Self, FileError> {
         let good = !name.is_empty()
             && name.len() <= 128
-            && !name.starts_with('.')
+            && !name.starts_with(['.', '-'])
             && name
                 .bytes()
                 .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b));
@@ -301,7 +301,9 @@ impl FileName {
             Err(never(Problem::new(
                 Class::Invalid,
                 "bigip.file.name",
-                format!("{name:?} is not a file name: use letters, digits, '.', '_' and '-'"),
+                format!(
+                    "{name:?} is not a file name: use letters, digits, '.', '_' and '-', and begin with a letter, a digit or '_'"
+                ),
             )))
         }
     }
@@ -655,14 +657,18 @@ impl fmt::Debug for Transfer {
     }
 }
 
-/// Whether tmsh can take the text as the passphrase of a UCS in one line
-/// of input. A line break would start a second command.
-///
-/// BIG-IP 21.1.0.4 refuses the four other characters in the lab, and possibly
-/// more.
-fn is_passphrase(text: &str) -> bool {
-    !text.is_empty()
-        && !text.contains(|c: char| c.is_control() || matches!(c, '\'' | '"' | '$' | '\\'))
+/// The socket that `gpg-agent` leaves in the home folder of an account after
+/// an encrypted save over tmsh. It stops later UCS saves over REST.
+fn agent_socket(account: &str) -> Option<String> {
+    let plain = account.starts_with(|c: char| c.is_ascii_alphanumeric())
+        && account
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b));
+    let home = match account {
+        "root" => "/root".into(),
+        _ => format!("/home/{account}"),
+    };
+    plain.then(|| format!("{home}/.gnupg/S.gpg-agent"))
 }
 
 fn quote(path: &str) -> String {

@@ -5,17 +5,19 @@
 //! locks of the run, and one native transaction switches the pool and gives
 //! up the locks before its fence (layers.md "Virtual transactions").
 
-use std::sync::Arc;
+use std::sync::{Arc, Barrier};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use bigip_adaptor::codec::rest::{RestCodec, pool};
 use bigip_adaptor::lock::{LockOp, held_group, lock_group};
 use bigip_adaptor::port::Transactions;
 use bigip_adaptor::{Appliance, Bound, Writes};
-use bigip_call::{Call, RunRef};
-use bigip_execution::{Executor, LockState, MemoryStore, RunState};
+use bigip_call::{Call, Problem, RunRef};
+use bigip_execution::{Executor, LATE_COMMIT, LockState, MemoryStore, RunRecord, RunState, Store};
 use bigip_object::{ObjectRef, Value};
 use bigip_planner::{Edit, FieldPath};
-use bigip_transport_fixture::Device;
+use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
+use bigip_transport_fixture::{Device, Point};
 
 const POOL: &str = "/P/checkout";
 const WEB1: &str = "/P/web1:8443";
@@ -34,7 +36,11 @@ fn device() -> Device {
 }
 
 fn appliance(device: &Device) -> Appliance {
-    let codec = RestCodec::new(device.clone());
+    appliance_over(device.clone())
+}
+
+fn appliance_over<E: HttpExchange + Clone + Send + Sync + 'static>(exchange: E) -> Appliance {
+    let codec = RestCodec::new(exchange);
     let writes = Writes {
         transactions: Arc::new(codec.clone()),
         source: Arc::new(codec.clone()),
@@ -84,25 +90,24 @@ fn first(device: &Device, matches: impl Fn(&str, &str) -> bool) -> Option<usize>
 
 fn admitted(device: &Device, store: &MemoryStore, hold: bool) -> (Appliance, RunRef) {
     let appliance = appliance(device);
+    let run = admit(&appliance, store, "req-1", hold);
+    (appliance, run)
+}
+
+fn admit(appliance: &Appliance, store: &MemoryStore, request: &str, hold: bool) -> RunRef {
     let call = Call::new();
     let view = appliance.load(&call, &[item(), pool(POOL)]).unwrap();
     let edits = edits();
     let preview = appliance
         .qualify(&call, &appliance.preview(&view, &edits), &edits)
         .unwrap();
-    let executor = Executor::new(store, &appliance);
-    let run = if hold {
-        executor.prepare(
-            "req-1",
-            &preview,
-            &edits,
-            std::time::Duration::from_secs(300),
-        )
+    let executor = Executor::new(store, appliance);
+    if hold {
+        executor.prepare(request, &preview, &edits, Duration::from_secs(300))
     } else {
-        executor.admit("req-1", &preview, &edits)
+        executor.admit(request, &preview, &edits)
     }
-    .unwrap();
-    (appliance, run)
+    .unwrap()
 }
 
 #[test]
@@ -220,12 +225,7 @@ fn a_change_of_one_unit_is_held_as_its_own_switch() {
         .unwrap();
     let executor = Executor::new(&store, &appliance);
     let run = executor
-        .prepare(
-            "req-1",
-            &preview,
-            &edits,
-            std::time::Duration::from_secs(300),
-        )
+        .prepare("req-1", &preview, &edits, Duration::from_secs(300))
         .unwrap();
     // The prepare takes only the locks: nothing comes before the switch.
     let record = executor.drive(&call, &run).unwrap();
@@ -243,7 +243,6 @@ fn a_change_of_one_unit_is_held_as_its_own_switch() {
 
 #[test]
 fn a_lock_near_its_expiry_is_renewed_before_the_next_unit() {
-    use bigip_execution::Store;
     let device = device();
     let store = MemoryStore::default();
     let (appliance, run) = admitted(&device, &store, true);
@@ -267,7 +266,6 @@ fn a_lock_near_its_expiry_is_renewed_before_the_next_unit() {
 
 #[test]
 fn keep_renews_a_prepared_run_and_aborts_it_at_the_hold_limit() {
-    use bigip_execution::Store;
     let device = device();
     let store = MemoryStore::default();
     let (appliance, run) = admitted(&device, &store, true);
@@ -296,4 +294,182 @@ fn keep_renews_a_prepared_run_and_aborts_it_at_the_hold_limit() {
     );
     assert_eq!(locks(&device), Vec::<String>::new());
     assert_eq!(ratio(&device), 2);
+}
+
+const TRANSACTION: &str = "/mgmt/tm/transaction/";
+
+/// A run whose first request for a lock has no reply yet: the device did not
+/// commit it.
+fn lost_lock(device: &Device, store: &MemoryStore) -> (Appliance, RunRef) {
+    device.fault_at("PATCH", TRANSACTION, Point::AfterSend);
+    let (appliance, run) = admitted(device, store, false);
+    let executor = Executor::new(store, &appliance);
+    let record = executor.drive(&Call::new(), &run).unwrap();
+    assert_eq!(record.state, RunState::NotCommitted);
+    assert_eq!(states(&record), [LockState::Acquiring]);
+    assert_eq!(locks(device), Vec::<String>::new());
+    (appliance, run)
+}
+
+/// The device commits the request that it had.
+fn lock_arrives(device: &Device) {
+    let first = first(device, |m, p| m == "PATCH" && p.starts_with(TRANSACTION)).unwrap();
+    let path = device.state().log[first].1.clone();
+    let commit = HttpRequest::new("PATCH", path);
+    let status = device.exchange(&Call::new(), &commit).unwrap().status;
+    assert_eq!(status, 200);
+    assert_eq!(locks(device).len(), 2, "the lock and its held object");
+}
+
+fn states(record: &RunRecord) -> Vec<LockState> {
+    record.locks.iter().map(|lock| lock.state).collect()
+}
+
+/// Another program takes the lock of the policy item, with an expiry this many
+/// seconds from now.
+fn other_program_holds(device: &Device, seconds: i64) {
+    let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap();
+    let expiry = now.as_secs().checked_add_signed(seconds).unwrap();
+    RestCodec::new(device.clone())
+        .lock(&Call::new(), LockOp::Acquire, &item(), "other1", expiry)
+        .unwrap();
+}
+
+#[test]
+fn a_recovery_gives_up_a_lock_that_arrives_after_the_run_ended() {
+    let device = device();
+    let store = MemoryStore::default();
+    let (appliance, run) = lost_lock(&device, &store);
+    let executor = Executor::new(&store, &appliance);
+    assert_eq!(
+        executor.recover(&Call::new(), LATE_COMMIT).unwrap().len(),
+        0
+    );
+
+    lock_arrives(&device);
+    let recovered = executor.recover(&Call::new(), LATE_COMMIT).unwrap();
+    assert_eq!(recovered.len(), 1);
+    assert_eq!(recovered[0].id, run.0);
+    assert_eq!(states(&recovered[0]), [LockState::Released]);
+    assert_eq!(locks(&device), Vec::<String>::new());
+    assert_eq!(
+        executor.recover(&Call::new(), LATE_COMMIT).unwrap().len(),
+        0
+    );
+}
+
+#[test]
+fn a_lock_that_did_not_arrive_in_time_is_settled() {
+    let device = device();
+    let store = MemoryStore::default();
+    let (appliance, _) = lost_lock(&device, &store);
+    let executor = Executor::new(&store, &appliance);
+    let recovered = executor.recover(&Call::new(), Duration::ZERO).unwrap();
+    assert_eq!(states(&recovered[0]), [LockState::Released]);
+    assert_eq!(
+        executor
+            .recover(&Call::new(), Duration::ZERO)
+            .unwrap()
+            .len(),
+        0
+    );
+}
+
+#[test]
+fn the_next_run_of_a_journal_takes_the_lock_of_an_ended_run_at_once() {
+    let device = device();
+    let store = MemoryStore::default();
+    let (appliance, _) = lost_lock(&device, &store);
+    lock_arrives(&device);
+    let run = admit(&appliance, &store, "req-2", false);
+    let executor = Executor::new(&store, &appliance);
+    let record = executor.drive(&Call::new(), &run).unwrap();
+    assert_eq!(record.state, RunState::Committed, "{record:#?}");
+    assert_eq!(locks(&device), Vec::<String>::new());
+}
+
+#[test]
+fn a_run_goes_on_with_a_lock_that_arrived_after_its_process_stopped() {
+    for arrived in [true, false] {
+        let device = device();
+        let store = MemoryStore::default();
+        let (appliance, run) = lost_lock(&device, &store);
+        if arrived {
+            lock_arrives(&device);
+        }
+        let mut record = store.get(&run.0).unwrap().unwrap();
+        record.state = RunState::Admitted;
+        record.cause = None;
+        store.put(&record).unwrap();
+        let executor = Executor::new(&store, &appliance);
+        let record = executor.drive(&Call::new(), &run).unwrap();
+        assert_eq!(record.state, RunState::Committed, "{record:#?}");
+        assert_eq!(record.locks.len(), if arrived { 3 } else { 4 });
+        assert_eq!(locks(&device), Vec::<String>::new());
+    }
+}
+
+#[test]
+fn an_expired_lock_is_taken_over_only_after_the_time_of_a_late_commit() {
+    let device = device();
+    other_program_holds(&device, -200);
+    let store = MemoryStore::default();
+    let (appliance, run) = admitted(&device, &store, false);
+    let executor = Executor::new(&store, &appliance);
+    let refused = executor.drive(&Call::new(), &run).unwrap();
+    assert_eq!(refused.state, RunState::NotCommitted);
+    let (code, message) = refused.cause.unwrap();
+    assert_eq!(code, "bigip.lock.held");
+    assert!(message.contains("another run can take it in"), "{message}");
+    let other = RestCodec::new(device.clone());
+    other.unlock(&Call::new(), &item(), "other1").unwrap();
+
+    other_program_holds(&device, -300);
+    let run = admit(&appliance, &store, "req-2", true);
+    let prepared = executor.drive(&Call::new(), &run).unwrap();
+    assert_eq!(prepared.state, RunState::Prepared, "{prepared:#?}");
+    let late = other.unlock(&Call::new(), &item(), "other1").unwrap_err();
+    assert_eq!(late.code, "bigip.lock.lost");
+    let done = executor.proceed(&Call::new(), &run).unwrap();
+    assert_eq!(done.state, RunState::Committed, "{done:#?}");
+    assert_eq!(locks(&device), Vec::<String>::new());
+}
+
+/// Waits after each read of a lock until both programs have read it.
+#[derive(Clone)]
+struct ReadTogether(Device, Arc<Barrier>);
+
+impl HttpExchange for ReadTogether {
+    fn exchange(&self, call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        let reply = self.0.exchange(call, request);
+        if request.method == "GET" && request.path.contains("bigip_lock_") {
+            self.1.wait();
+        }
+        reply
+    }
+}
+
+#[test]
+fn of_two_programs_that_take_over_a_lock_together_one_gets_it() {
+    let device = device();
+    other_program_holds(&device, -400);
+    let both = Arc::new(Barrier::new(2));
+    // Each program has its own journal, and both use the same request ID.
+    let program = || {
+        let appliance = appliance_over(ReadTogether(device.clone(), both.clone()));
+        let store = MemoryStore::default();
+        let run = admit(&appliance, &store, "req-1", true);
+        let executor = Executor::new(&store, &appliance);
+        executor.drive(&Call::new(), &run).unwrap()
+    };
+    let records = std::thread::scope(|scope| {
+        let programs = [scope.spawn(program), scope.spawn(program)];
+        programs.map(|program| program.join().unwrap())
+    });
+    let winners = records.iter().filter(|r| r.state == RunState::Prepared);
+    assert_eq!(winners.count(), 1, "{records:#?}");
+    let loser = records.iter().find(|r| r.state == RunState::NotCommitted);
+    let cause = loser.unwrap().cause.as_ref().unwrap();
+    assert_eq!(cause.0, "bigip.lock.held");
+    assert_eq!(locks(&device).len(), 6, "three locks of the winner");
 }

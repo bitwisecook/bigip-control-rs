@@ -276,24 +276,8 @@ static napi_value tx_set_hold_limit(napi_env env, napi_callback_info info) {
     ARGS(2)
     handle *tx = handle_of(env, args[0], H_TX);
     if (tx == NULL) return NULL;
-    napi_valuetype kind;
-    uint64_t seconds = 0;
-    bool lossless = true;
-    if (napi_typeof(env, args[1], &kind) != napi_ok) return NULL;
-    if (kind == napi_bigint) {
-        if (napi_get_value_bigint_uint64(env, args[1], &seconds, &lossless) != napi_ok || !lossless) {
-            napi_throw_range_error(env, NULL, "a hold limit is a whole number of seconds from 0");
-            return NULL;
-        }
-    } else {
-        double number;
-        if (kind != napi_number || napi_get_value_double(env, args[1], &number) != napi_ok || !(number >= 0) ||
-            !(number <= 9007199254740991.0) || number != (double)(uint64_t)number) {
-            napi_throw_range_error(env, NULL, "a hold limit is a whole number of seconds from 0");
-            return NULL;
-        }
-        seconds = (uint64_t)number;
-    }
+    uint64_t seconds;
+    if (!count_arg(env, args[1], &seconds, "a hold limit is a whole number of seconds from 0")) return NULL;
     bigip_error *error = NULL;
     if (bigip_transaction_set_hold_limit(tx->ptr, seconds, &error) != BIGIP_SUCCEEDED) return failed(env, error);
     return pair(env, NULL, NULL);

@@ -1,7 +1,7 @@
 /* Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
  * SPDX-License-Identifier: MIT
  *
- * A device: a key, a load, and a new or a restored transaction.
+ * A device: a key, a load, a transaction, and the drafts and the reads of the baseline and of a workload.
  */
 
 /* A key of the device from its texts: the kind and the name of the object, then those of a part of
@@ -148,24 +148,178 @@ static napi_value device_transaction(napi_env env, napi_callback_info info) {
     return result == BIGIP_SUCCEEDED ? pair(env, NULL, transaction_value(env, tx)) : failed(env, error);
 }
 
-/* deviceDeclaredWorkload(device, document, owner, requestId|null) gives [handle, requestId]. */
-static napi_value device_declared_workload(napi_env env, napi_callback_info info) {
-    ARGS(4)
-    arena texts = {0};
+/* The drafts of the baseline and of a workload. `texts` has the arguments in the order of control.h, and the request
+ * ID last. `tokens` is the number of secret tokens. */
+typedef enum {
+    NATIVE, DECLARED, DECLARED_RETIREMENT, IAPP, IAPP_CHANGE, IAPP_RETIREMENT, LX, LX_INPUTS, LX_ACTION,
+    PASSWORD, PROVISION, NETWORK, ONBOARD, PACKAGE, PACKAGE_CHANGE, PACKAGE_REMOVAL, SOFTWARE
+} draft;
+
+static const struct {
+    const char *name;
+    size_t texts;
+    bool generation;
+    size_t tokens;
+} drafts[] = {
+    [NATIVE] = {"native", 3, false, 0},
+    [DECLARED] = {"declared", 3, false, 0},
+    [DECLARED_RETIREMENT] = {"retireDeclared", 3, false, 0},
+    [IAPP] = {"createIapp", 4, true, 1},
+    [IAPP_CHANGE] = {"reconfigureIapp", 4, true, 1},
+    [IAPP_RETIREMENT] = {"retireIapp", 3, false, 0},
+    [LX] = {"createIappLx", 4, true, 1},
+    [LX_INPUTS] = {"updateIappLx", 3, false, 1},
+    [LX_ACTION] = {"setIappLx", 4, false, 0},
+    [PASSWORD] = {"replacePassword", 1, false, 2},
+    [PROVISION] = {"provision", 3, false, 0},
+    [NETWORK] = {"setNetwork", 2, false, 0},
+    [ONBOARD] = {"onboard", 2, false, 1},
+    [PACKAGE] = {"installPackage", 3, false, 0},
+    [PACKAGE_CHANGE] = {"upgradePackage", 4, false, 0},
+    [PACKAGE_REMOVAL] = {"uninstallPackage", 2, false, 0},
+    [SOFTWARE] = {"installSoftware", 4, false, 0},
+};
+
+/* A secret token from [secret, source|null, version|null]. False with a pending exception. */
+static bool token_arg(napi_env env, napi_value value, arena *texts, bigip_secret_token *token) {
+    napi_value part[3];
     bool ok = false;
-    handle *device = handle_of(env, args[0], H_DEVICE);
-    char *document = device != NULL ? text_arg(env, args[1], &texts) : NULL;
-    char *owner = document != NULL ? text_arg(env, args[2], &texts) : NULL;
-    char *id = owner != NULL ? optional_text(env, args[3], &texts, &ok) : NULL;
-    if (!ok) {
-        arena_free(&texts);
-        return NULL;
+    for (uint32_t i = 0; i < 3; ++i) {
+        if (napi_get_element(env, value, i, &part[i]) != napi_ok) return false;
     }
+    if ((token->secret = text_arg(env, part[0], texts)) == NULL) return false;
+    token->source = optional_text(env, part[1], texts, &ok);
+    if (ok) token->version = optional_text(env, part[2], texts, &ok);
+    return ok;
+}
+
+/* deviceDraft(device, name, texts, generation|null, tokens) gives [handle, requestId]. A token is
+ * [secret, source, version]. */
+static napi_value device_draft(napi_env env, napi_callback_info info) {
+    ARGS(5)
+    arena texts = {0};
+    const char **text = NULL;
+    size_t length = 0, kind = 0;
+    uint64_t generation = 0;
+    bigip_secret_token token[2] = {0};
+    handle *device = handle_of(env, args[0], H_DEVICE);
+    char *name = device != NULL ? text_arg(env, args[1], &texts) : NULL;
+    if (name == NULL || !texts_arg(env, args[2], &texts, &text, &length)) goto refused;
+    while (kind < sizeof drafts / sizeof drafts[0] && strcmp(drafts[kind].name, name) != 0) ++kind;
+    if (kind == sizeof drafts / sizeof drafts[0] || length != drafts[kind].texts) {
+        napi_throw_type_error(env, NULL, "unknown draft");
+        goto refused;
+    }
+    if (drafts[kind].generation &&
+        !count_arg(env, args[3], &generation, "the generation of a template is a whole number from 0")) {
+        goto refused;
+    }
+    for (uint32_t i = 0; i < drafts[kind].tokens; ++i) {
+        napi_value item;
+        if (napi_get_element(env, args[4], i, &item) != napi_ok || !token_arg(env, item, &texts, &token[i])) goto refused;
+    }
+
     bigip_transaction *tx = NULL;
     bigip_error *error = NULL;
-    const bigip_result result = bigip_device_declared_workload(device->ptr, document, owner, id, &tx, &error);
+    bigip_result result = BIGIP_FAILED;
+    void *on = device->ptr;
+    switch ((draft)kind) {
+    case NATIVE: result = bigip_device_workload(on, text[0], text[1], text[2], &tx, &error); break;
+    case DECLARED: result = bigip_device_declared_workload(on, text[0], text[1], text[2], &tx, &error); break;
+    case DECLARED_RETIREMENT:
+        result = bigip_device_declared_retirement(on, text[0], text[1], text[2], &tx, &error);
+        break;
+    case IAPP:
+        result = bigip_device_iapp_creation(on, text[0], text[1], generation, token, text[2], text[3], &tx, &error);
+        break;
+    case IAPP_CHANGE:
+        result =
+            bigip_device_iapp_reconfiguration(on, text[0], text[1], generation, token, text[2], text[3], &tx, &error);
+        break;
+    case IAPP_RETIREMENT: result = bigip_device_iapp_retirement(on, text[0], text[1], text[2], &tx, &error); break;
+    case LX:
+        result = bigip_device_iapps_lx_creation(on, text[0], text[1], generation, token, text[2], text[3], &tx, &error);
+        break;
+    case LX_INPUTS:
+        result = bigip_device_iapps_lx_input_update(on, text[0], token, text[1], text[2], &tx, &error);
+        break;
+    case LX_ACTION:
+        result = bigip_device_iapps_lx_lifecycle(on, text[0], text[1], text[2], text[3], &tx, &error);
+        break;
+    case PASSWORD:
+        result = bigip_device_first_contact_password(on, &token[0], &token[1], text[0], &tx, &error);
+        break;
+    case PROVISION: result = bigip_device_provisioning(on, text[0], text[1], text[2], &tx, &error); break;
+    case NETWORK: result = bigip_device_network_baseline(on, text[0], text[1], &tx, &error); break;
+    case ONBOARD: result = bigip_device_onboarding(on, text[0], token, text[1], &tx, &error); break;
+    case PACKAGE:
+        result = bigip_device_extension_with_digest(on, text[0], NULL, text[1], text[2], &tx, &error);
+        break;
+    case PACKAGE_CHANGE:
+        result = bigip_device_extension_with_digest(on, text[0], text[1], text[2], text[3], &tx, &error);
+        break;
+    case PACKAGE_REMOVAL: result = bigip_device_extension_package(on, "uninstall", text[0], text[1], &tx, &error); break;
+    case SOFTWARE:
+        result = bigip_device_software_install(on, text[0], text[1], text[2], text[3], &tx, &error);
+        break;
+    }
     arena_free(&texts);
     return result == BIGIP_SUCCEEDED ? pair(env, NULL, transaction_value(env, tx)) : failed(env, error);
+
+refused:
+    arena_free(&texts);
+    return NULL;
+}
+
+/* deviceWorkloadStatus(sync, call, device, document, placement) gives the report as JSON. */
+static napi_value device_workload_status(napi_env env, napi_callback_info info) {
+    ARGS(5)
+    bool sync;
+    wait_call *call;
+    if (!form_of(env, args, &sync, &call)) return NULL;
+    job *self = new_job(env, OP_WORKLOAD_STATUS, args[2], H_DEVICE);
+    if (self == NULL) return NULL;
+    self->call = wait_call_retain(call);
+    if ((self->document = text_arg(env, args[3], &self->texts)) == NULL ||
+        (self->placement = text_arg(env, args[4], &self->texts)) == NULL) {
+        job_free(env, self);
+        return NULL;
+    }
+    return run_job(env, self, sync);
+}
+
+/* deviceBaseline(sync, call, device, read, service|token|null) gives a report of the baseline as JSON. */
+static napi_value device_baseline(napi_env env, napi_callback_info info) {
+    static const struct {
+        const char *name;
+        int op;
+    } reads[] = {
+        {"readiness", OP_READINESS}, {"license", OP_LICENSE}, {"firstContact", OP_FIRST_CONTACT},
+        {"network", OP_NETWORK}, {"software", OP_SOFTWARE},
+    };
+    ARGS(5)
+    bool sync;
+    wait_call *call;
+    size_t kind = 0;
+    if (!form_of(env, args, &sync, &call)) return NULL;
+    job *self = new_job(env, 0, args[2], H_DEVICE);
+    if (self == NULL) return NULL;
+    self->call = wait_call_retain(call);
+    char *name = text_arg(env, args[3], &self->texts);
+    if (name == NULL) goto refused;
+    while (kind < sizeof reads / sizeof reads[0] && strcmp(reads[kind].name, name) != 0) ++kind;
+    if (kind == sizeof reads / sizeof reads[0]) {
+        napi_throw_type_error(env, NULL, "unknown read");
+        goto refused;
+    }
+    self->op = reads[kind].op;
+    if (self->op == OP_NETWORK && (self->service = text_arg(env, args[4], &self->texts)) == NULL) goto refused;
+    if (self->op == OP_FIRST_CONTACT && !token_arg(env, args[4], &self->texts, &self->token)) goto refused;
+    return run_job(env, self, sync);
+
+refused:
+    job_free(env, self);
+    return NULL;
 }
 
 /* deviceRestore(device, stored) gives [handle, requestId]. */

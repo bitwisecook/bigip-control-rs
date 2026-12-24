@@ -6,7 +6,11 @@
 
 [API and driver coverage](../coverage.md)
 
-Use Node.js 18 or later and import `index.mjs`.
+Use a supported version of Node.js, and import `index.mjs`: 22, 24, or 26 from
+26.15.1. Earlier releases of 26 have
+[CVE-2026-143945](https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability),
+a fault in `JSON.parse` that can run code from a malformed document. The binding
+refuses to load its native module on them.
 For TypeScript, see the [TypeScript guide](typescript.md).
 
 ```js
@@ -35,8 +39,8 @@ the [Wasm guide](../wasm/README.md).
 `index.mjs` exports all of the binding. Each layer also has a module in a
 folder with the name of the layer. In the package, import a layer by its
 subpath, for example `bigip-control/adaptor`. The subpaths are `transport`,
-`driver`, `model`, `adaptor`, `application`, `estate`, `secret`, `profile`
-and `sync`. Each module of the catalogue has a subpath of the model, such as
+`driver`, `model`, `adaptor`, `baseline`, `workload`, `application`, `estate`,
+`secret`, `profile` and `sync`. Each module of the catalogue has a subpath of the model, such as
 `bigip-control/model/ltm`: see [Typed classes for each kind](#typed-classes-for-each-kind). The examples and the tests are in folders with the same names.
 The [layers guide](../../docs/design/layers.md) tells what each layer does.
 
@@ -65,7 +69,7 @@ try {
   await tx.load();
   console.log(tx.preview().changes);
   const outcome = await tx.commit({ signal: AbortSignal.timeout(30_000) });
-  console.log(outcome.committed, tx.run.id);
+  console.log(outcome.state, tx.run.id);
 } finally {
   await adaptor.close();
 }
@@ -180,9 +184,99 @@ const outcome = earlier ? await earlier.outcome() : await tx.commit();
   and sends no second change.
 - `earlier.outcome()` rejects with the error of the run if it did not commit.
   That answer does not change. Correct the cause, then use a new ID.
+- An outcome always means that the device has the values. `outcome.state` is
+  `"committed"`, or `"satisfied"` if no evidence shows that this run made them.
+  `outcome.committed` is then false, which is not a failure, and `revert()`
+  rejects with `bigip.revert.not-owned`. After a crash, a declaration of the
+  Declarative API ends as `satisfied`, because the device does not record who
+  sent it.
+- A run can stay in doubt: `earlier.outcome()` then rejects with an
+  `InDoubtError` each time. This can occur if the answer to a change of an iApp
+  service or an iApps LX block was lost. No call ends such a run yet. Until then, each
+  change of that device through the same journal is refused with
+  `bigip.lock.held`. The run is never sent again.
   `(await run.status()).cause` gives the same error without a throw.
 - `adaptor.runForRequest(id)` is for a tool that has only the ID. It gives the
   run or null, and compares nothing.
+
+### Set up a device
+
+`device.baseline` has the setup of a device. A read gives a report. In a
+report, null means that the device gave no evidence, and it is not false:
+
+```js
+const { baseline } = device;
+const readiness = await baseline.readiness();
+if (!readiness.configurationReady) throw new Error(`not ready: ${readiness.mcpPhase}`);
+const draft = baseline.setNetwork({ requestId: "dns-1", service: "dns", nameServers: ["192.0.2.53"] });
+await draft.load();
+console.log(draft.preview().irreversible);     // review these before the next line
+draft.acceptIrreversible();
+await draft.commit();
+```
+
+| Read | Report |
+|---|---|
+| `readiness()` | The MCP phase, and whether the device can take configuration |
+| `license()` | The version and the dates of the licence |
+| `firstContact(token)` | Whether a password is `active`, `expired` or `unconfirmed` |
+| `network("dns")` and `network("ntp")` | The management lists. It needs tmsh. |
+| `software()` | The images and the boot volumes. It needs tmsh. |
+
+| Method | Draft |
+|---|---|
+| `replacePassword({ current, replacement, requestId })` | A new password in place of an expired one, from two tokens with versions |
+| `provision({ module, level, requestId })` | The level of a module |
+| `setNetwork({ service, …, requestId })` | `nameServers` and `search` of `dns`, or `servers` of `ntp` |
+| `onboard({ reviewed, document, requestId })` | Declarative Onboarding: the reviewed text, and the token of the same document |
+| `installPackage`, `upgradePackage` and `uninstallPackage` | An extension package. An install and an upgrade need the `sha256` of the staged RPM. |
+| `installSoftware({ image, sha256, volume, requestId })` | A staged image on a volume that is not active |
+
+- These changes need `Providers.journal(directory)`. A change can end the
+  session that sent it, and the program then finds the run in the journal with
+  [`findRun`](#continue-after-a-crash).
+- A list that `setNetwork` does not get stays as it is.
+
+### Deploy a workload
+
+`device.workloads` has the applications of a device. Each method that changes
+the device gives a `Draft`: the steps of a transaction, without the edits. It
+does no I/O until `load`, and its `requestId` is necessary.
+
+```js
+import { defineWorkload } from "./index.mjs";
+
+const shop = defineWorkload({
+  version: 1, application: "shop", owner: "payments",
+  components: {
+    service: { kind: "ltm/pool", role: "edge", name: "/Common/shop", spec: { "load-balancing-mode": "ratio-member" } },
+  },
+});
+const placement = { edge: "east-a" };          // the authority of each role
+const draft = device.workloads.native(shop, { placement, requestId: "change-2" });
+const earlier = await draft.findRun();
+const outcome = earlier ? await earlier.outcome() : await draft.commit();
+for (const status of await device.workloads.status(shop, { placement })) {
+  console.log(status.key.name, status.state, status.noStatus);
+}
+```
+
+| Method | Draft |
+|---|---|
+| `native(document, { placement, requestId })` | The objects of a document: an object, or YAML or JSON text |
+| `declared(document, { owner, requestId })` and `retireDeclared(path, …)` | An application of the Declarative API |
+| `createIapp`, `reconfigureIapp` and `retireIapp` | An iApp service |
+| `createIappLx`, `updateIappLx` and `setIappLx` | An iApps LX block |
+
+- The names in a document are those of the
+  [application schema](../../docs/design/application-schema.md), such as
+  `for_each`. `defineWorkload` returns its argument, and gives TypeScript the
+  roles and the names of the components.
+- `status` changes nothing. A `state` is `available`, `offline`, `absent` or
+  `unknown`, and `noStatus` tells why a state is unknown.
+- The parameters of an iApp and the inputs of an iApps LX block are a
+  `SecretToken`. The resolver of the providers gives the value.
+- `device.restore(stored)` also gives a `Draft`.
 
 ### The sync entry
 
@@ -435,7 +529,7 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
 
 `Declaration.plan` opens no connection. For the plan that goes back,
 exchange the two declarations.
-Draft changes with `device.declaredWorkload(document, { owner, requestId })`.
+Draft changes with `device.workloads.declared(document, { owner, requestId })`.
 Use a durable journal, load the baseline and review the preview before committing.
 Inspect the outcome and its run after the commit.
 

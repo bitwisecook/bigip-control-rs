@@ -1,9 +1,13 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! iRule timing and connection samples from one verified REST appliance.
+//! iRule timing, connection samples and the LTM log from one verified REST appliance.
 
-use std::{net::IpAddr, str::FromStr};
+use std::{
+    net::IpAddr,
+    str::FromStr,
+    time::{SystemTime, UNIX_EPOCH},
+};
 
 use bigip_call::{Call, Class, Delivery, DeviceIdentity, Problem};
 use bigip_conf_tree::value::{IPAddress, ValueError};
@@ -20,6 +24,9 @@ use bigip_transport::{HttpExchange, HttpRequest};
 use serde::Serialize;
 
 const RULE_STATS: &str = "/mgmt/tm/ltm/rule/{resource-id}/stats";
+const LOG_KIND: &str = "tm:sys:log:logstats";
+/// The start of the text of a 400 for a range without a record.
+const NO_RECORD: &str = "No log message found";
 
 /// A qualified iRule and its bound statistics route.
 #[derive(Clone, Debug)]
@@ -56,10 +63,17 @@ impl FromStr for Rule {
 }
 
 /// A REST sampler pinned to the member and running build it opened on.
-#[derive(Debug)]
 pub struct RestSamples<E> {
     driver: RestDriver<E>,
     identity: DeviceIdentity,
+}
+
+impl<E> std::fmt::Debug for RestSamples<E> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RestSamples")
+            .field("identity", &self.identity)
+            .finish_non_exhaustive()
+    }
 }
 
 impl<E: HttpExchange> RestSamples<E> {
@@ -129,6 +143,38 @@ impl<E: HttpExchange> RestSamples<E> {
         })
     }
 
+    /// Reads the LTM log from a time to now, newest record first, as the
+    /// device sends it. A range without a record gives an empty text. The time
+    /// goes to the device in whole seconds, rounded down.
+    /// # Errors
+    /// A time before 1970, a role or transport error, an invalid reply, or a
+    /// change of identity.
+    pub fn ltm_log(&self, call: &Call, since: SystemTime) -> Result<String, Problem> {
+        let since = utc(since).ok_or_else(|| {
+            Problem::new(
+                Class::Invalid,
+                "bigip.transport.request",
+                "the start of the log range is before 1970 or after 9999",
+            )
+            .delivered(Delivery::NotSent)
+        })?;
+        let path = format!("/mgmt/tm/sys/log/ltm/stats?options=range,{since}");
+        let log = self.read(call, &path, |body, _| {
+            if body.get("kind")?.as_str()? != LOG_KIND {
+                return None;
+            }
+            let text = body.pointer("/apiRawValues/apiAnonymous")?;
+            text.as_str().map(str::to_owned)
+        });
+        match log {
+            Err(problem) if no_record(&problem) => {
+                self.driver.verify_appliance(call, &self.identity, &path)?;
+                Ok(String::new())
+            }
+            log => log,
+        }
+    }
+
     fn read<T>(
         &self,
         call: &Call,
@@ -157,6 +203,34 @@ impl<E: HttpExchange> RestSamples<E> {
         self.driver.verify_appliance(call, &self.identity, path)?;
         Ok(value)
     }
+}
+
+fn no_record(problem: &Problem) -> bool {
+    let text = problem.native.text.as_deref();
+    problem.native.status == Some(400) && text.is_some_and(|text| text.starts_with(NO_RECORD))
+}
+
+/// The time in UTC, such as `2026-12-24T15:04:05Z`.
+fn utc(time: SystemTime) -> Option<String> {
+    let seconds = time.duration_since(UNIX_EPOCH).ok()?.as_secs();
+    let (days, rest) = (seconds / 86_400, seconds % 86_400);
+    // The calendar repeats each 400 years. Here a year starts in March, so
+    // that the leap day is its last day.
+    let day = days + 719_468;
+    let (era, day) = (day / 146_097, day % 146_097);
+    let year = (day - day / 1_460 + day / 36_524 - day / 146_096) / 365;
+    let day = day - (365 * year + year / 4 - year / 100);
+    let month = (5 * day + 2) / 153;
+    let date = day - (153 * month + 2) / 5 + 1;
+    let (month, next) = if month < 10 {
+        (month + 3, 0)
+    } else {
+        (month - 9, 1)
+    };
+    let year = era * 400 + year + next;
+    let (hour, minute, second) = (rest / 3_600, rest / 60 % 60, rest % 60);
+    (year <= 9_999)
+        .then(|| format!("{year:04}-{month:02}-{date:02}T{hour:02}:{minute:02}:{second:02}Z"))
 }
 
 /// Whether the reply has only its kind, its link and the title of an empty

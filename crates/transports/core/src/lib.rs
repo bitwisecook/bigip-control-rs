@@ -257,14 +257,13 @@ pub trait TmshCarrier: Send + Sync {
     /// A problem with the delivery of the request.
     fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem>;
 
-    /// Identifies a qualified exclusive reboot writer for the exact reviewed
-    /// boot instance and native command. The scope must bind the same appliance
-    /// across reconnects and exclude outside software changes and reboot
-    /// writers through recovery. Its identifier must be nonsecret and must
-    /// change if the exclusion or appliance identity changes.
+    /// Names the only writer that reboots the device, for the exact reviewed
+    /// boot instance and native command. It must exclude outside software
+    /// changes and other reboots until the boot has settled. The name must be
+    /// nonsecret, and must change if the exclusion changes.
     ///
-    /// The carrier must qualify the native acknowledgement semantics before
-    /// supplying a scope. Built-in carriers leave this capability disabled.
+    /// Without a name a reboot is refused. Built-in carriers have none: the
+    /// program gives it to its connection.
     fn software_boot_scope(&self, _boot_id: &str, _command: &str) -> Option<String> {
         None
     }
@@ -314,7 +313,7 @@ pub trait TmshReadCarrier: Send + Sync {
 }
 
 /// One command line for the shell of the device.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct ShellRequest {
     /// The command line, for `bash -c`.
     pub command: String,
@@ -324,6 +323,16 @@ pub struct ShellRequest {
     /// The input holds a secret. A carrier that would put the input in a
     /// command line refuses the request before it sends it.
     pub secret: bool,
+}
+
+impl fmt::Debug for ShellRequest {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("ShellRequest")
+            .field("command", &self.command)
+            .field("secret", &self.secret)
+            .finish_non_exhaustive()
+    }
 }
 
 impl ShellRequest {

@@ -96,7 +96,10 @@ impl PyFixture {
         reason = "a Python list arrives by value"
     )]
     fn add_firewall_policy(&self, name: &str, rules: Vec<(String, String)>, on_demand: bool) {
-        let rules: Vec<_> = rules.iter().map(|(r, l)| (r.as_str(), l.as_str())).collect();
+        let rules: Vec<_> = rules
+            .iter()
+            .map(|(r, l)| (r.as_str(), l.as_str()))
+            .collect();
         self.0.add_firewall_policy(name, &rules);
         self.0.state().firewall.on_demand = [on_demand; 2];
     }

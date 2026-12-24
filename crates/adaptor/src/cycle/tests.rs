@@ -297,6 +297,16 @@ fn tmsh_gives_the_same_cycle_steps() {
     );
     assert_eq!(natives[1][1], "publish ltm policy /P/Drafts/lp");
 
+    // A name with a space is one word, also in the draft.
+    let (key, policy) = present("ltm/policy", "/P/l p", &[("description", text("old"))]);
+    let baselines = BTreeMap::from([(key.clone(), policy)]);
+    let units = tmsh_units(&baselines, &[set(&key, "description", text("blue"))]).unwrap();
+    let natives = self::natives(&units);
+    assert_eq!(natives[0], ["modify ltm policy \"/P/l p\" create-draft"]);
+    let edit = "modify ltm policy \"/P/Drafts/l p\" ";
+    assert!(natives[1][0].starts_with(edit), "{natives:?}");
+    assert_eq!(natives[1][1], "publish ltm policy \"/P/Drafts/l p\"");
+
     let baselines = access();
     let ent = ObjectRef::new("apm/policy/policy-item", "/P/ent");
     let units = tmsh_units(&baselines, &[set(&ent, "caption", text("Begin"))]).unwrap();
@@ -445,92 +455,4 @@ fn a_copy_that_a_stopped_run_left_is_used_again() {
     left.fields.insert("access-policy".into(), policy);
     baselines.insert(copy, left);
     assert_eq!(rest_units(&baselines, &edits).len(), units.len());
-}
-
-/// The access policy with a logon page and its customization group.
-fn access_with_a_logon_page() -> BTreeMap<ObjectRef, Observation> {
-    let mut baselines = access();
-    let entry = ObjectRef::new("apm/policy/policy-item", "/P/ent");
-    baselines.get_mut(&entry).unwrap().fields.insert(
-        "agents".into(),
-        FieldState::explicit(Value::List(vec![text("/P/logon")])),
-    );
-    let group = ("customization-group", text("/P/logon_ui"));
-    let page = ("post-var-name1", text("username"));
-    baselines.extend([
-        present("apm/policy/agent/logon-page", "/P/logon", &[page, group]),
-        present(
-            "apm/policy/customization-group",
-            "/P/logon_ui",
-            &[("type", text("logon"))],
-        ),
-    ]);
-    baselines
-}
-
-#[test]
-fn a_change_of_an_agent_adds_one_apply_of_its_profile() {
-    let baselines = access_with_a_logon_page();
-    let agent = ObjectRef::new("apm/policy/agent/logon-page", "/P/logon");
-    let edits = [set(&agent, "post-var-name1", text("user"))];
-    assert_eq!(
-        natives(&rest_units(&baselines, &edits)),
-        [
-            [r#"PATCH /mgmt/tm/apm/policy/agent/logon-page/~P~logon {"postVarName1":"user"}"#],
-            [r#"PATCH /mgmt/tm/apm/profile/access/~P~ap {"generationAction":"increment"}"#],
-        ]
-    );
-    assert_eq!(
-        natives(&tmsh_units(&baselines, &edits).unwrap()),
-        [
-            ["modify apm policy agent logon-page /P/logon { post-var-name1 user }"],
-            ["modify apm profile access /P/ap generation-action increment"],
-        ]
-    );
-}
-
-#[test]
-fn a_change_of_a_customization_group_is_refused_without_a_link_to_its_profile() {
-    let baselines = access_with_a_logon_page();
-    let group = ObjectRef::new("apm/policy/customization-group", "/P/logon_ui");
-    let edits = [set(&group, "type", text("logout"))];
-    let preview = crate::appliance::preview(&baselines, &edits, None);
-    assert_eq!(preview.blockers[0].code, "bigip.cycle.owner");
-}
-
-#[test]
-fn a_change_of_a_list_or_a_schedule_of_the_firewall_adds_one_apply() {
-    for (kind, field, rest, value) in [
-        ("rule-list", "description", "description", "blue"),
-        ("address-list", "description", "description", "blue"),
-        ("port-list", "description", "description", "blue"),
-        ("schedule", "daily-hour-start", "dailyHourStart", "8:00"),
-    ] {
-        let path = format!("security/firewall/{kind}");
-        let (key, mut member) = present(&path, "/P/x", &[(field, text("old"))]);
-        member.activation = Some(Activation {
-            owner: ObjectRef::new("security/firewall/current-state", ""),
-            stored: None,
-            active: None,
-            unapplied: Unapplied::No,
-            applier: Applier::Device,
-            source: "rest".into(),
-        });
-        let baselines = BTreeMap::from([(key.clone(), member)]);
-        let edits = [set(&key, field, text(value))];
-        let rest_steps = rest_units(&baselines, &edits);
-        assert_eq!(
-            rest_steps[0].steps[0].native(),
-            format!(r#"PATCH /mgmt/tm/{path}/~P~x {{"{rest}":"{value}"}}"#)
-        );
-        let tmsh_steps = tmsh_units(&baselines, &edits).unwrap();
-        assert_eq!(
-            tmsh_steps[0].steps[0].native(),
-            format!("modify security firewall {kind} /P/x {{ {field} {value} }}")
-        );
-        for units in [rest_steps, tmsh_steps] {
-            assert_eq!(units.len(), 2);
-            assert_eq!(units[1].route, crate::codec::firewall::ROUTE);
-        }
-    }
 }

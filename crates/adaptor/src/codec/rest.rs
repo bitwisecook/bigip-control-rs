@@ -770,6 +770,7 @@ impl<E: HttpExchange> RestCodec<E> {
             | bigip_planner::baseline::trust::KIND
             | bigip_planner::baseline::device_groups::KIND
             | bigip_planner::baseline::failover::KIND
+            | bigip_planner::baseline::traffic_groups::KIND
             | bigip_planner::baseline::counters::KIND
             | bigip_planner::baseline::file_objects::KIND => {
                 return Err(Problem::new(
@@ -2138,6 +2139,31 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         }
     }
 
+    fn holder(&self, call: &Call, key: &ObjectRef) -> Result<Option<crate::lock::Holder>, Problem> {
+        let path = format!(
+            "/mgmt/tm/ltm/data-group/internal/~{}~{}",
+            crate::lock::partition(key),
+            crate::lock::lock_group(key)
+        );
+        let group = match self.driver.get(call, &path) {
+            Ok(group) => group,
+            Err(problem) if is_absent(&problem) => return Ok(None),
+            Err(problem) => return Err(problem),
+        };
+        let records: Vec<(String, String)> = group["records"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|record| {
+                Some((
+                    record["name"].as_str()?.to_owned(),
+                    record["data"].as_str()?.to_owned(),
+                ))
+            })
+            .collect();
+        Ok(crate::lock::holder(&records))
+    }
+
     fn release_steps(&self, held: &[(ObjectRef, String)]) -> Result<Vec<Step>, Problem> {
         let mut steps = Vec::new();
         for (key, token) in held {
@@ -2405,5 +2431,49 @@ mod typed_writes {
         };
         assert_eq!(body, &json!({"rules": []}));
         assert_eq!(unit.needs[0].operation, "clear-field");
+    }
+
+    /// The device shows a cleared field as the value that the clear sent, or as
+    /// an empty text where that is `none`. Each one has to read as cleared, or the
+    /// next preview sends the clear again and a revert takes it for the change of
+    /// another writer.
+    #[test]
+    fn each_field_reads_as_cleared_after_its_clear() {
+        let (mut seen, mut wrong) = (0, Vec::new());
+        // The operands of an LTM policy are written as the text of a rule.
+        let kinds = crate::schema().kinds();
+        for known in kinds.filter(|known| !known.kind.path().starts_with("ltm/policy")) {
+            let key = ObjectRef::new(known.kind.clone(), "/P/x");
+            for field in &known.fields {
+                let Ok((name, sent)) = rest_field(&known.kind, &key, &field.name, &Change::Clear)
+                else {
+                    continue;
+                };
+                if name != rest_name_of(&known.kind, &field.name) {
+                    continue;
+                }
+                let sent = match &sent {
+                    Json::String(text) => text.clone(),
+                    Json::Number(number) => number.to_string(),
+                    _ => continue,
+                };
+                let empty = (sent == "none").then(String::new);
+                for text in [Some(sent), empty].into_iter().flatten() {
+                    seen += 1;
+                    let state = crate::state_of(field, &text);
+                    if state != FieldState::Unset
+                        && !bigip_planner::rule_text::is_cleared(field, &state)
+                    {
+                        wrong.push(format!(
+                            "{} {} {text:?}: {state}",
+                            key.kind.path(),
+                            field.name
+                        ));
+                    }
+                }
+            }
+        }
+        assert!(seen > 1000, "{seen}");
+        assert_eq!(wrong, <[String; 0]>::default());
     }
 }

@@ -44,6 +44,7 @@ mod network_objects;
 mod services;
 mod software;
 mod software_boot;
+mod traffic_groups;
 mod trust;
 
 /// The route of a fenced `cli transaction`.
@@ -2616,6 +2617,24 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
                     || problem.native.message_id.as_deref() == Some(crate::MISSING_ID) =>
             {
                 Ok(false)
+            }
+            Err(problem) => Err(problem),
+        }
+    }
+
+    fn holder(&self, call: &Call, key: &ObjectRef) -> Result<Option<crate::lock::Holder>, Problem> {
+        let name = format!(
+            "/{}/{}",
+            crate::lock::partition(key),
+            crate::lock::lock_group(key)
+        );
+        match self.driver.list(call, "ltm data-group internal", &name) {
+            Ok(text) => Ok(crate::lock::holder(&records(&text))),
+            Err(problem)
+                if problem.class == Class::NotFound
+                    || problem.native.message_id.as_deref() == Some(crate::MISSING_ID) =>
+            {
+                Ok(None)
             }
             Err(problem) => Err(problem),
         }

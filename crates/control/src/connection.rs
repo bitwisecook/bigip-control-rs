@@ -49,6 +49,8 @@ struct Inner {
     shell_rest_origin: Option<Connection>,
     files: Option<Arc<dyn FileCarrier>>,
     bytes: Option<Arc<dyn ByteSource>>,
+    /// The name of the program that alone reboots the device.
+    reboot_writer: Option<String>,
 }
 
 /// What the connection is made from again when its account changes.
@@ -85,6 +87,7 @@ impl Inner {
             shell_rest_origin: None,
             files: None,
             bytes: None,
+            reboot_writer: None,
         }
     }
 
@@ -236,6 +239,21 @@ impl Connection {
         };
         inner.rebuild()?;
         Ok(Self::new(inner))
+    }
+
+    /// The connection as the only one that reboots the device, under a name
+    /// that is no secret, such as `upgrade-lab1`. Without it a boot into
+    /// another volume is refused.
+    ///
+    /// The name is your promise: until the boot has settled, no other program
+    /// or person reboots the device or changes its software. The SDK checks the
+    /// boot volumes again just before the command, but it cannot stop another
+    /// writer. The journal keeps the name, so use the same one to recover the
+    /// run. The name has no effect without a carrier of tmsh.
+    #[must_use]
+    pub fn with_reboot_writer(self, name: &str) -> Self {
+        self.change(|inner| inner.reboot_writer = Some(name.into()))
+            .expect("the authority is valid")
     }
 
     /// The device shell and tmsh through the iControl REST driver of an
@@ -527,10 +545,9 @@ impl TmshCarrier for Connection {
     }
 
     fn software_boot_scope(&self, boot_id: &str, command: &str) -> Option<String> {
-        self.0
-            .tmsh
-            .as_deref()?
-            .software_boot_scope(boot_id, command)
+        let carrier = self.0.tmsh.as_deref()?;
+        let name = self.0.reboot_writer.clone();
+        name.or_else(|| carrier.software_boot_scope(boot_id, command))
     }
 }
 

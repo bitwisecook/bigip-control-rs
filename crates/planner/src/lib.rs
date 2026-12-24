@@ -1013,10 +1013,10 @@ impl Planner<'_> {
                     ..
                 } => true,
                 // A device can show a default as it shows a value.
-                FieldState::Known { value, .. } => {
-                    self.default_of(&object.key.kind, &field).as_ref() == Some(value)
-                }
-                _ => false,
+                before => self
+                    .schema
+                    .and_then(|schema| schema.get(&object.key.kind)?.get(&field))
+                    .is_some_and(|known| rule_text::is_cleared(known, before)),
             },
         };
         if !same {
@@ -1057,11 +1057,6 @@ impl Planner<'_> {
             },
             baseline: baseline.provenance.revision,
         });
-    }
-
-    fn default_of(&self, kind: &bigip_object::Kind, field: &str) -> Option<Value> {
-        let field = self.schema?.get(kind)?.get(field)?;
-        Some(field.form.read(field.omitted.as_deref()?))
     }
 
     /// A secret field of an object that this plan creates. The delete of the

@@ -10,7 +10,7 @@ use std::time::Duration;
 
 use bigip_call::secret::SecretToken;
 use bigip_call::{Advice, Call, Class, Delivery, Problem, RetryClass};
-use bigip_conf_tree::{objects::quote, tmsh};
+use bigip_conf_tree::tmsh;
 use bigip_driver_tmsh::TmshDriver;
 use bigip_secrets::SecretResolver;
 use bigip_transport::{TmshCarrier, TmshRequest};
@@ -100,7 +100,9 @@ fn invalid(code: &str, message: String) -> Problem {
 }
 
 fn filter_word(filter: &str) -> Result<String, Problem> {
+    // tcpdump would read a word with a hyphen in front as an option.
     let good = filter.len() <= 256
+        && !filter.split(' ').any(|word| word.starts_with('-'))
         && filter
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || b" .:/-_".contains(&b));
@@ -109,9 +111,22 @@ fn filter_word(filter: &str) -> Result<String, Problem> {
     } else {
         Err(invalid(
             "bigip.artefact.filter",
-            "a capture filter has only letters, digits, spaces and . : / - _".into(),
+            "a capture filter has only letters, digits, spaces and . : / - _, and no word begins with -".into(),
         ))
     }
+}
+
+fn interface_word(interface: &str) -> Result<&str, Problem> {
+    let good = interface.starts_with(|c: char| c.is_ascii_alphanumeric() || c == '/')
+        && interface
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"._:/-".contains(&b));
+    good.then_some(interface).ok_or_else(|| {
+        invalid(
+            "bigip.artefact.filter",
+            "the interface of a capture has only letters, digits and . : / - _, and does not begin with -".into(),
+        )
+    })
 }
 
 impl Artefact {
@@ -180,7 +195,7 @@ impl Artefact {
                 }
                 let mut command = format!(
                     "run util tcpdump -i {} -c {count} -s {snaplen} -G {seconds} -W 1 -w /shared/tmp/{}",
-                    quote(interface),
+                    interface_word(interface)?,
                     name.as_str()
                 );
                 if let Some(filter) = filter {
@@ -240,6 +255,10 @@ impl Artefact {
 /// has no passphrase. It is removed through the device shell. After a refusal,
 /// each new file is removed too.
 ///
+/// An encrypted UCS leaves a socket of `gpg-agent` in the home folder of the
+/// account. If it was not there before, it is removed through the device shell,
+/// because it stops later UCS saves over REST. Without a shell it stays.
+///
 /// # Errors
 /// `denied`, code `bigip.artefact.passphrase`, for a UCS or an SCF without a
 /// passphrase on a device that does not permit its export; `invalid`, with the
@@ -263,7 +282,25 @@ pub fn make(
         if artefact.is_open_configuration() {
             permits_export(call, &driver)?;
         }
-        Ok(((), save_tmsh(call, &driver, resolver, plan)?))
+        let socket = plan
+            .passphrase
+            .as_ref()
+            .and_then(|_| super::agent_socket(&access.account.name))
+            .filter(|socket| is_absent(transfer, call, socket));
+        let saved = save_tmsh(call, &driver, resolver, plan);
+        // After a lost reply, the save can still use its agent.
+        let ended = match &saved {
+            Ok(_) => true,
+            Err(problem) => problem.delivery == Delivery::Answered,
+        };
+        let left = socket.filter(|socket| {
+            ended && transfer.discard(call, std::slice::from_ref(socket)).is_err()
+        });
+        let mut warnings = saved?;
+        warnings.extend(left.map(|socket| {
+            format!("{socket} can still be on the device, where it stops later UCS saves over REST; remove it")
+        }));
+        Ok(((), warnings))
     })
     .map(|(artefact, ())| artefact)
 }
@@ -380,6 +417,15 @@ pub(super) fn make_with<T>(
     Ok((made, evidence))
 }
 
+/// Whether the device shell says that there is no such file. False without a
+/// shell.
+fn is_absent(transfer: &Transfer, call: &Call, path: &String) -> bool {
+    matches!(
+        transfer.absent(call, std::slice::from_ref(path)),
+        Ok(Some(absent)) if !absent.is_empty()
+    )
+}
+
 /// Removes the new files of a refused command.
 fn clear(transfer: &Transfer, call: &Call, new: &[String], mut problem: Problem) -> Problem {
     if transfer.discard(call, new).is_err() {
@@ -454,14 +500,14 @@ fn save_tmsh<C: TmshCarrier>(
             let text = value.reveal_text().map_err(|_| {
                 invalid("bigip.secret.resolve", "the passphrase is not text".into())
             })?;
-            if !super::is_passphrase(text) {
-                return Err(invalid(
+            let word = bigip_secrets::ucs_passphrase(text).ok_or_else(|| {
+                invalid(
                     "bigip.artefact.passphrase",
-                    "the passphrase of a UCS cannot be empty, and it cannot have a quote, a dollar sign, a backslash or a control character".into(),
-                ));
-            }
+                    bigip_secrets::UCS_PASSPHRASE.into(),
+                )
+            })?;
             line.push_str(" passphrase ");
-            line.push_str(&quote(text));
+            line.push_str(&word);
             true
         }
         None => false,

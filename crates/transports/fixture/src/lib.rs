@@ -216,6 +216,16 @@ pub enum Point {
     ReplyAfterApply(u16, &'static str),
 }
 
+/// The generations after a [`restore`](Device::restore) of the device.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Generations {
+    /// Those of the archive, so a number can come back with other content.
+    Archived,
+    /// One new generation for each pool, data group and monitor, later than
+    /// each one before.
+    New,
+}
+
 /// A fault for one exchange, matched by method and a part of the path. The path
 /// `publish` is the publish of a draft.
 #[derive(Clone, Debug)]
@@ -256,7 +266,7 @@ pub enum Bare {
 }
 
 /// The state of the device.
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub struct State {
     /// The generation counter of the device.
     pub generation: u64,
@@ -397,6 +407,43 @@ impl Device {
     /// If the lock is poisoned.
     pub fn state(&self) -> MutexGuard<'_, State> {
         self.0.lock().unwrap()
+    }
+
+    /// The configuration now, as an archive for [`restore`](Self::restore).
+    #[must_use]
+    pub fn archive(&self) -> State {
+        self.state().clone()
+    }
+
+    /// Restores the configuration of an archive, as `load sys ucs` does. The
+    /// fences of the archive come back with it, the later ones go, and an open
+    /// transaction ends. The log and the number of commits go on.
+    pub fn restore(&self, archive: &State, generations: Generations) {
+        let mut state = self.state();
+        let mut back = archive.clone();
+        back.transactions.clear();
+        back.drafts_written = None;
+        back.next_transaction = state.next_transaction;
+        back.log = std::mem::take(&mut state.log);
+        back.commits = state.commits;
+        back.faults = std::mem::take(&mut state.faults);
+        if generations == Generations::New {
+            let new = state.generation.max(back.generation) + 1;
+            back.generation = new;
+            for pool in back.pools.values_mut() {
+                pool.generation = new;
+                for member in pool.members.values_mut() {
+                    member.generation = new;
+                }
+            }
+            for (_, generation) in back.data_groups.values_mut() {
+                *generation = new;
+            }
+            for monitor in back.monitors.values_mut() {
+                monitor.generation = new;
+            }
+        }
+        *state = back;
     }
 
     /// Adds a fault: after the device applies the request when
@@ -2443,7 +2490,12 @@ fn tmsh_group_line(
             "01020066:3: The requested value list ({full}) already exists in partition {partition}."
         )),
         ("create", _) => {
-            let (_, records) = tmsh_records(line);
+            // The settings of a new object can be in a block of their own.
+            let flat = line.split_once(" { type ").and_then(|(head, rest)| {
+                let rest = rest.trim_end().strip_suffix('}')?;
+                Some(format!("{head} type {rest}"))
+            });
+            let (_, records) = tmsh_records(flat.as_deref().unwrap_or(line));
             state.data_groups.insert(full, (records, generation));
             Ok(())
         }

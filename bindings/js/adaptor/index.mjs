@@ -9,7 +9,7 @@ export { FixtureDevice } from "./fixture.mjs";
 export { Key } from "./key.mjs";
 export { Providers } from "./providers.mjs";
 export { Run } from "./run.mjs";
-export { Pending, Prepared, Transaction } from "./transaction.mjs";
+export { Draft, Pending, Prepared, Transaction } from "./transaction.mjs";
 export { ObservedObject, View } from "./view.mjs";
 export {
   BigipError, CancelledError, ConflictError, DeadlineError, DeniedError, ExhaustedError, InDoubtError,

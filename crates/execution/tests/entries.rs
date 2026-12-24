@@ -836,3 +836,51 @@ fn a_deleted_object_comes_back_with_its_parts_in_order() {
         assert_eq!(stored(), before, "{kind}");
     }
 }
+
+/// BIG-IP shows a cleared field as `none` or as an empty text. That is no change of
+/// another writer, and nothing to clear again.
+#[test]
+fn a_clear_shows_as_cleared_and_goes_back() {
+    let device = dns();
+    let records = [("one", "1"), ("two", "none"), ("three", "")];
+    let records = records.map(|(name, data)| (name.to_owned(), data.to_owned()));
+    device.state().data_groups = [("/P/hosts".to_owned(), (records.into(), 5))].into();
+    device.add_object(
+        "ltm/profile/client-ssl",
+        "/P/tls",
+        &json!({"serverName": "www.example.net", "cipherGroup": "/Common/f5-default"}),
+    );
+    let hosts = ObjectRef::new("ltm/data-group/internal", "/P/hosts");
+    let tls = ObjectRef::new("ltm/profile/client-ssl", "/P/tls");
+    for (key, path, value) in [
+        (&hosts, &["records", "one", "data"][..], "1"),
+        (&tls, &["server-name"], "www.example.net"),
+        (&tls, &["cipher-group"], "/Common/f5-default"),
+    ] {
+        let path = FieldPath::new(path.iter().copied());
+        let stored = || {
+            let state = device.state();
+            let tls = &state.gtm["ltm/profile/client-ssl"]["/P/tls"];
+            let words = ["serverName", "cipherGroup"].map(|word| tls[word].clone());
+            (state.data_groups["/P/hosts"].0.clone(), words)
+        };
+        let before = stored();
+        let clear = [Edit::Clear {
+            key: key.clone(),
+            path: path.clone(),
+        }];
+        let back = [Edit::Set {
+            key: key.clone(),
+            path: path.clone(),
+            value: value.into(),
+        }];
+        let store = MemoryStore::default();
+        let cleared = run(&device, &store, "clear", &clear);
+        assert_eq!(cleared.state, RunState::Committed, "{cleared:#?}");
+        assert_ne!(stored(), before, "{key} {path}");
+        assert_eq!(preview(&device, &clear).units, [], "{key} {path}");
+        let undone = run(&device, &store, &format!("revert-{}", cleared.id), &back);
+        assert_eq!(undone.state, RunState::Committed, "{undone:#?}");
+        assert_eq!(stored(), before, "{key} {path}");
+    }
+}
