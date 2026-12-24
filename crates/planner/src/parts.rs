@@ -364,6 +364,9 @@ pub(crate) fn check_servers(plan: &mut Plan) {
 /// property that is read only in tmsh (WB-085). A create gives each again.
 #[must_use]
 pub fn is_reported(kind: &Kind, name: &str, state: &FieldState) -> bool {
+    if is_read_only(kind, name) {
+        return true;
+    }
     let text = match state {
         FieldState::Opaque(text)
         | FieldState::Known {
@@ -374,21 +377,8 @@ pub fn is_reported(kind: &Kind, name: &str, state: &FieldState) -> bool {
     };
     match name {
         crate::iapps::OWNER => text == "none",
-        // The name of the object has it.
-        "partition" | "tm-partition" => true,
-        "creation-time"
-        | "creationTime"
-        | "last-modified-time"
-        | "lastModifiedTime"
-        | "syn-cookie-status"
-        | "synCookieStatus"
-        | "traffic-acceleration-status"
-        | "vs-index"
-        | "vsIndex" => kind.path() == "ltm/virtual",
-        "inherit-ca-certkeychain" | "inherit-certkeychain" => {
-            kind.path() == "ltm/profile/client-ssl"
-        }
-        "app-project" | "appProject" => kind.path() == "ltm/rule",
+        // tmsh lists this word and refuses it in a create.
+        "compatibility" => kind.path() == "ltm/monitor/https" && text == "none",
         "session" => kind.path() == "ltm/pool/members" && text == "monitor-enabled",
         // The field `snat` has the whole translation.
         "snatpool" | "source-address-translation" | "sourceAddressTranslation" => {
@@ -396,6 +386,34 @@ pub fn is_reported(kind: &Kind, name: &str, state: &FieldState) -> bool {
         }
         _ => false,
     }
+}
+
+/// Whether tmsh refuses the property in a create of this kind as read only, or
+/// the reference says that the system sets it.
+fn is_read_only(kind: &Kind, name: &str) -> bool {
+    // The name of the object has its partition.
+    if matches!(name, "partition" | "tm-partition") {
+        return true;
+    }
+    let names: &[&str] = match kind.path().as_str() {
+        "ltm/profile/client-ssl" => &["inherit-ca-certkeychain", "inherit-certkeychain"],
+        "ltm/rule" => &["app-project", "appProject"],
+        "ltm/virtual" => &[
+            "creation-time",
+            "creationTime",
+            "last-modified-time",
+            "lastModifiedTime",
+            "syn-cookie-status",
+            "synCookieStatus",
+            "traffic-acceleration-status",
+            "vs-index",
+            "vsIndex",
+        ],
+        "net/self" => &["floating", "inherited-traffic-group", "unit"],
+        "net/vlan" => &["fwd-mode", "fwdMode", "if-index"],
+        _ => &[],
+    };
+    names.contains(&name)
 }
 
 /// Whether BIG-IP made the node or the pool member from the answer of DNS for a

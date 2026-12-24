@@ -15,7 +15,7 @@ use bigip_adaptor::{Appliance, Bound, Preview, Writes};
 use bigip_call::{Call, Problem};
 use bigip_execution::{Claim, Executor, MemoryStore, RunRecord, RunState, Store, claims_against};
 use bigip_object::{ObjectRef, Value};
-use bigip_planner::{Change, Edit, FieldPath};
+use bigip_planner::{Change, Edit, FieldPath, Operation};
 use bigip_transport_fixture::{Device, Point, gtm};
 use serde_json::{Value as Json, json};
 
@@ -315,7 +315,8 @@ fn a_new_pool_takes_its_members_and_its_inverse_removes_all() {
     let undo = inverse(&record);
     assert_eq!(preview(&device, &undo).irreversible, vec![]);
 
-    // A member of another writer has no inverse here, so the plan says so.
+    // The delete also takes a member of another writer. The plan shows it, and
+    // can give it back.
     let fields = json!({"name": "/P/other:80"});
     let mut state = device.state();
     let pool = state.pools.get_mut(POOL).unwrap();
@@ -325,10 +326,10 @@ fn a_new_pool_takes_its_members_and_its_inverse_removes_all() {
     pool.members
         .insert(fields["name"].as_str().unwrap().into(), other);
     drop(state);
-    assert_eq!(
-        preview(&device, &undo).irreversible[0].code,
-        "bigip.preview.irreversible"
-    );
+    let wider = preview(&device, &undo);
+    assert_eq!(wider.irreversible, vec![]);
+    let gone = |op: &Operation| op.target == member("/P/other:80") && op.change == Change::Delete;
+    assert!(wider.units_for_execution()[0].operations.iter().any(gone));
     device.state().pools.get_mut(POOL).unwrap().members = kept;
     let record = run(&device, &store, "undo", &undo);
     assert_eq!(record.state, RunState::Committed, "{record:#?}");
@@ -720,4 +721,59 @@ fn a_claim_of_an_entry_stops_each_edit_that_reaches_it() {
     // A claim on the pool includes each entry in it.
     store.put_claim(&claim(&pool, "search"), None).unwrap();
     assert_eq!(against(delete(&member("/P/web2:8443")), "payments"), other);
+}
+
+/// The delete names only the object, and its inverse gives back each part
+/// (WB-086).
+#[test]
+fn a_deleted_object_comes_back_with_its_parts_in_order() {
+    let device = dns();
+    device.add_wide_ip("/P/www.example.net", &[("/P/two", true), ("/P/one", true)]);
+    let records = [("a", "1"), ("b", ""), ("c d", "x y")];
+    let records = records.map(|(name, data)| (name.to_owned(), data.to_owned()));
+    let groups = [("/P/hosts".to_owned(), (records.into(), 5))];
+    device.state().data_groups = groups.into();
+    let stored = || {
+        let state = device.state();
+        let names = |kind: &str, name: &str, list: &str| {
+            let object = &state.gtm[kind].get(name)?[list];
+            let items = object.get("items").unwrap_or(object).as_array()?;
+            let items = items.iter().map(|item| {
+                let name = item["name"].as_str().unwrap().rsplit('/').next();
+                let order = item.get("memberOrder").or(item.get("order"));
+                (
+                    name.unwrap().to_owned(),
+                    order.cloned(),
+                    item["ratio"].clone(),
+                )
+            });
+            Some(items.collect::<Vec<_>>())
+        };
+        (
+            names("gtm/pool/a", "/P/answers", "membersReference"),
+            names("gtm/wideip/a", "/P/www.example.net", "pools"),
+            state
+                .data_groups
+                .get("/P/hosts")
+                .map(|(all, _)| all.clone()),
+        )
+    };
+    let before = stored();
+    for (kind, name) in [
+        ("gtm/pool/a", "/P/answers"),
+        ("gtm/wideip/a", "/P/www.example.net"),
+        ("ltm/data-group/internal", "/P/hosts"),
+    ] {
+        let store = MemoryStore::default();
+        let delete = [Edit::Delete {
+            key: ObjectRef::new(kind, name),
+        }];
+        assert_eq!(preview(&device, &delete).irreversible, [], "{kind}");
+        let record = run(&device, &store, "delete", &delete);
+        assert_eq!(record.state, RunState::Committed, "{kind}: {record:#?}");
+        assert_ne!(stored(), before, "{kind}");
+        let record = run(&device, &store, "undo", &inverse(&record));
+        assert_eq!(record.state, RunState::Committed, "{kind}: {record:#?}");
+        assert_eq!(stored(), before, "{kind}");
+    }
 }

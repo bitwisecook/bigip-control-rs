@@ -314,6 +314,10 @@ impl<C: TmshCarrier> crate::codec::zonerunner::Shell for ViaTmsh<'_, C> {
     }
 }
 
+fn goes_whole(op: &Operation) -> bool {
+    op.target.parent.is_none() && op.change == Change::Delete
+}
+
 impl<C: TmshCarrier> TmshCodec<C> {
     fn submit_merge(
         &self,
@@ -1708,8 +1712,11 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
             Some(stanza) => vec![Step::TmshMerge { stanza }],
             None => object_steps(object, &ops)?,
         };
+        // The delete of an object takes its parts with it, in one command.
+        let whole = ops.iter().any(|op| goes_whole(op));
         let mut needs: Vec<Need> = ops
             .iter()
+            .filter(|op| !whole || goes_whole(op))
             .map(|op| Need {
                 kind: crate::codec::recorded_kind(op),
                 operation: operation_name(op).into(),
