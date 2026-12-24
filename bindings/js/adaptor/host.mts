@@ -63,6 +63,15 @@ export interface RawView {
   readonly differences?: readonly RawDifference[] | null;
 }
 
+/** The place of an object in a view: its index, then the index of a part of it, and so on. */
+export type ObjectIndex = readonly number[];
+
+/** One link: the name that it gives, the key of the object, the field, and why it leads to no object. */
+export type RawLink = readonly [name: string | null, key: RawKey | null, field: string, error: NativeError | null];
+
+/** Links in the order of the device. `complete` is false if the view can lack some of them. */
+export interface RawLinks { readonly complete: boolean; readonly entries: readonly RawLink[] }
+
 export type RawRun = readonly [handle: RunHandle, id: string];
 export type RawOutcome = readonly [handle: OutcomeHandle, committed: boolean, attempt: string | null];
 export type RawPrepared = readonly [handle: PreparedHandle, run: RawRun, preview: RawPreview];
@@ -204,5 +213,10 @@ export interface Native {
   callNew(limitMs: number): CallHandle;
   callId(call: CallHandle): number;
   callCancel(call: CallHandle): void;
+  viewLinks(view: ViewHandle, at: ObjectIndex, field: string, through: string | null, kind: string | null): Result<RawLinks>;
+  viewUsers(view: ViewHandle, at: ObjectIndex): Result<RawLinks>;
+  viewCheckField(view: ViewHandle, at: ObjectIndex, field: string): Result<null>;
+  viewCheckKind(view: ViewHandle, kind: string): Result<null>;
+  viewIsPair(certificateView: ViewHandle, certificate: ObjectIndex, keyView: ViewHandle, key: ObjectIndex): Result<boolean>;
   interfaceModule(module: string): Result<string>;
 }

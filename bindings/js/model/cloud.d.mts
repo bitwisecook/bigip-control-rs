@@ -15,7 +15,7 @@ import * as $kinds from "./_kinds.mjs";
  *
  * Kind `cloud/cm/device-group`. Access: refer.
  */
-export class CmDeviceGroup extends $kinds.KindObject {
+export class CmDeviceGroup extends $kinds.KindObject<"cloud/cm/device-group"> {
   static readonly KIND: "cloud/cm/device-group";
   static readonly ACCESS: "refer";
 }
@@ -25,7 +25,8 @@ export class CmDeviceGroup extends $kinds.KindObject {
  *
  * Kind `cloud/ltm/node-addresses`. Access: refer.
  */
-export class LtmNodeAddresses extends $kinds.KindObject {
+export class LtmNodeAddresses
+  extends $kinds.KindObject<"cloud/ltm/node-addresses"> {
   static readonly KIND: "cloud/ltm/node-addresses";
   static readonly ACCESS: "refer";
 }
@@ -35,7 +36,8 @@ export class LtmNodeAddresses extends $kinds.KindObject {
  *
  * Kind `cloud/ltm/pool-members`. Access: refer.
  */
-export class LtmPoolMembers extends $kinds.KindObject {
+export class LtmPoolMembers
+  extends $kinds.KindObject<"cloud/ltm/pool-members"> {
   static readonly KIND: "cloud/ltm/pool-members";
   static readonly ACCESS: "refer";
 }
@@ -45,7 +47,7 @@ export class LtmPoolMembers extends $kinds.KindObject {
  *
  * Kind `cloud/ltm/pools`. Access: refer.
  */
-export class LtmPools extends $kinds.KindObject {
+export class LtmPools extends $kinds.KindObject<"cloud/ltm/pools"> {
   static readonly KIND: "cloud/ltm/pools";
   static readonly ACCESS: "refer";
 }
@@ -55,7 +57,8 @@ export class LtmPools extends $kinds.KindObject {
  *
  * Kind `cloud/ltm/virtual-servers`. Access: refer.
  */
-export class LtmVirtualServers extends $kinds.KindObject {
+export class LtmVirtualServers
+  extends $kinds.KindObject<"cloud/ltm/virtual-servers"> {
   static readonly KIND: "cloud/ltm/virtual-servers";
   static readonly ACCESS: "refer";
 }
@@ -65,7 +68,7 @@ export class LtmVirtualServers extends $kinds.KindObject {
  *
  * Kind `cloud/services/iapp`. Access: refer.
  */
-export class ServicesIapp extends $kinds.KindObject {
+export class ServicesIapp extends $kinds.KindObject<"cloud/services/iapp"> {
   static readonly KIND: "cloud/services/iapp";
   static readonly ACCESS: "refer";
 }

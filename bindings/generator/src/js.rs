@@ -1,12 +1,16 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! The JavaScript modules of `bigip-control/model/<module>`. Each module
-//! builds its classes at the first import from the compiled catalogue, with
-//! `classesOf` of `model/_kinds.mjs`, and has a generated `.d.mts` with the
+//! The JavaScript modules of `bigip-control/model/<module>`. Each module has a
+//! table of its kinds and their fields, from which `define` of
+//! `model/_kinds.mjs` builds its classes, and a generated `.d.mts` with the
 //! types.
 
-use std::{collections::BTreeSet, fmt::Write as _, path::PathBuf};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    fmt::Write as _,
+    path::PathBuf,
+};
 
 use bigip_control_generator::{Access, Field, Form, Interface, Kind, Language, Module};
 
@@ -25,6 +29,7 @@ const RUNTIME: &[&str] = &["index", "kinds", "_kinds", "_catalogue"];
 pub(crate) fn files(interface: &Interface) -> Files {
     let mut files = Files::new();
     let mut names = Vec::new();
+    let owners = owners(interface);
     for module in &interface.modules {
         let name = module.name(JS);
         assert!(
@@ -32,20 +37,24 @@ pub(crate) fn files(interface: &Interface) -> Files {
             "the module {} has the name of a file of the runtime",
             module.name
         );
-        files.insert(PathBuf::from(format!("{name}.mjs")), module_file(module));
+        files.insert(
+            PathBuf::from(format!("{name}.mjs")),
+            module_file(interface, module),
+        );
         files.insert(
             PathBuf::from(format!("{name}.d.mts")),
-            types_file(interface, module),
+            types_file(interface, module, &owners),
         );
         names.push((module.name.to_string(), name));
     }
-    let (index, types) = catalogue_files(&interface.digest, &names);
+    let (index, types) = catalogue_files(interface, &names);
     files.insert(PathBuf::from("_catalogue.mjs"), index);
     files.insert(PathBuf::from("_catalogue.d.mts"), types);
     files
 }
 
-fn catalogue_files(digest: &str, names: &[(String, String)]) -> (String, String) {
+fn catalogue_files(interface: &Interface, names: &[(String, String)]) -> (String, String) {
+    let digest = &interface.digest;
     let mut index = String::from(HEADER);
     index.push_str("/** The digest of the compiled catalogue of the generated types. */\n");
     let _ = writeln!(index, "export const CATALOGUE = {};\n", quote(digest));
@@ -67,7 +76,14 @@ fn catalogue_files(digest: &str, names: &[(String, String)]) -> (String, String)
     for (module, name) in names {
         let _ = writeln!(types, "  {}: {};", quote(module), quote(name));
     }
-    types.push_str("}>;\n");
+    types.push_str(
+        "}>;\n\n/** Each kind of the catalogue, such as `ltm/pool`, and each kind of a part. */\n",
+    );
+    types.push_str("export type KindName =");
+    for kind in interface.modules.iter().flat_map(|module| &module.kinds) {
+        let _ = write!(types, "\n  | {}", quote(&kind.id));
+    }
+    types.push_str(";\n");
     (index, types)
 }
 
@@ -119,25 +135,11 @@ fn exports(module: &Module) -> Vec<String> {
     names
 }
 
-fn module_file(module: &Module) -> String {
-    let mut out = String::from(HEADER);
-    out.push_str(&comment(
-        &format!(
-            "The kinds of the module `{}`: a class that reads each kind, and an edit class for each kind that\n\
-             the library can manage. The first import builds the classes from the compiled catalogue; `{}.d.mts`\n\
-             has their types.\n\
-             @module bigip-control/model/{}",
-            module.name,
-            module.name(JS),
-            module.name(JS)
-        )
-    ));
-    out.push_str("\nimport { classesOf } from \"./_kinds.mjs\";\n\nexport const {\n");
-    for name in exports(module) {
-        let _ = writeln!(out, "  {name},");
-    }
-    let _ = writeln!(out, "}} = classesOf({});", quote(&module.name));
-    out
+/// The unit of a field that holds a point in time, which is a `Date`.
+const SINCE_1970: &str = "seconds since 1970";
+
+fn is_time(field: &Field) -> bool {
+    field.unit.as_deref() == Some(SINCE_1970)
 }
 
 /// The part kind of a parts field.
@@ -145,72 +147,469 @@ fn part<'i>(interface: &'i Interface, field: &Field) -> Option<&'i Kind> {
     field.to.first().and_then(|id| interface.kind(id))
 }
 
-/// The type of a value that a field reads.
-fn read_type(form: Form) -> &'static str {
-    match form {
-        Form::Integer => "bigint",
-        Form::Flag => "boolean",
-        Form::Links => "$kinds.Links",
-        Form::Link
-        | Form::Parts
-        | Form::Text
-        | Form::Address
-        | Form::Endpoint
-        | Form::Network
-        | Form::Monitors
-        | Form::Code
-        | Form::Structure => "string",
-    }
+/// Whether an edit can change a field.
+fn editable(interface: &Interface, field: &Field) -> bool {
+    field.editable()
+        && (field.form != Form::Parts
+            || part(interface, field).is_some_and(|part| part.access == Access::Manage))
 }
 
-/// The type of a value that an edit sets.
-fn edit_type(form: Form) -> &'static str {
-    match form {
-        Form::Integer => "bigint | number",
-        Form::Flag => "boolean",
-        Form::Link => "$kinds.LinkInput",
-        Form::Links => "readonly $kinds.LinkInput[]",
-        Form::Parts
-        | Form::Text
-        | Form::Address
-        | Form::Endpoint
-        | Form::Network
-        | Form::Monitors
-        | Form::Code
-        | Form::Structure => "string",
-    }
+/// A JavaScript array of texts.
+fn array<T: AsRef<str>>(texts: &[T]) -> String {
+    let texts: Vec<String> = texts.iter().map(|text| quote(text.as_ref())).collect();
+    format!("[{}]", texts.join(", "))
 }
 
-/// The name of the module of another kind in a `.d.mts`.
-fn alias(kind: &Kind) -> String {
-    format!(
-        "${}",
-        bigip_control_generator::module_name(JS, &kind.module)
-    )
-}
-
-/// A reference to the class of a kind: its bare name in this module, or its
-/// name in the namespace of its module, which the file imports.
-fn reference(module: &Module, kind: &Kind, suffix: &str, imports: &mut BTreeSet<String>) -> String {
-    if *kind.module == *module.name {
-        format!("{}{suffix}", kind.class(JS))
-    } else {
-        imports.insert(kind.module.to_string());
-        format!("{}.{}{suffix}", alias(kind), kind.class(JS))
-    }
-}
-
-fn types_file(interface: &Interface, module: &Module) -> String {
-    let mut body = String::new();
-    let mut imports = BTreeSet::new();
-    for kind in &module.kinds {
-        body.push('\n');
-        read_types(&mut body, interface, module, kind, &mut imports);
-        if kind.access == Access::Manage {
-            body.push('\n');
-            edit_types(&mut body, interface, module, kind, &mut imports);
+/// The lists of kinds that more than one field of a module has, with a name
+/// for each.
+fn shared(module: &Module) -> BTreeMap<&[Box<str>], String> {
+    let mut counts: BTreeMap<&[Box<str>], usize> = BTreeMap::new();
+    for field in module.kinds.iter().flat_map(|kind| &kind.fields) {
+        if field.to.len() > 3 {
+            *counts.entry(&field.to).or_default() += 1;
         }
     }
+    let lists = counts.into_iter().filter(|(_, count)| *count > 1);
+    lists
+        .enumerate()
+        .map(|(index, (list, _))| (list, format!("KINDS_{}", index + 1)))
+        .collect()
+}
+
+/// One row of the table: the names of the field, its form and its other facts.
+fn row(interface: &Interface, field: &Field, shared: &BTreeMap<&[Box<str>], String>) -> String {
+    let form = if field.secret {
+        "secret"
+    } else if is_time(field) {
+        "time"
+    } else {
+        field.form.as_str()
+    };
+    let mut facts = Vec::new();
+    if !field.to.is_empty() && field.form != Form::Endpoint {
+        let kinds = shared.get(&*field.to).cloned();
+        facts.push(format!("to: {}", kinds.unwrap_or_else(|| array(&field.to))));
+    }
+    if let Some(link) = &field.through {
+        facts.push(format!("through: {}", quote(link)));
+    }
+    if let Some((on, off)) = field.words.switch() {
+        facts.push(format!("switch: {}", array(&[on, off])));
+    } else if field.words.closed || field.form == Form::Integer && !field.words.known.is_empty() {
+        facts.push(format!("words: {}", array(&field.words.known)));
+    }
+    if !editable(interface, field) {
+        facts.push("fixed: true".into());
+    }
+    let facts = if facts.is_empty() {
+        String::new()
+    } else {
+        format!(", {{ {} }}", facts.join(", "))
+    };
+    let (name, id) = (field.name(JS), &field.id);
+    format!("[{}, {}, {}{facts}]", quote(&name), quote(id), quote(form))
+}
+
+fn module_file(interface: &Interface, module: &Module) -> String {
+    let mut out = String::from(HEADER);
+    // One line for each field keeps the table easy to read.
+    out.push_str("// deno-fmt-ignore-file\n\n");
+    out.push_str(&comment(&format!(
+        "The kinds of the module `{}`: a class that reads each kind, and an edit class for each kind that\n\
+         the library can manage. `{}.d.mts` has their types.\n\
+         @module bigip-control/model/{}",
+        module.name,
+        module.name(JS),
+        module.name(JS)
+    )));
+    out.push_str("\nimport { define } from \"./_kinds.mjs\";\n\n");
+    let shared = shared(module);
+    for (kinds, name) in &shared {
+        let _ = writeln!(out, "const {name} = {};\n", array(kinds));
+    }
+    out.push_str("export const {\n");
+    for name in exports(module) {
+        let _ = writeln!(out, "  {name},");
+    }
+    out.push_str("} = define([\n");
+    for kind in &module.kinds {
+        let (class, id) = (quote(&kind.class(JS)), quote(&kind.id));
+        let _ = write!(out, "  [{class}, {id}, {}, [", quote(kind.access.as_str()));
+        let start = out.len();
+        for field in &kind.fields {
+            if field.form == Form::Parts && part(interface, field).is_none() {
+                continue;
+            }
+            let _ = write!(out, "\n    {},", row(interface, field, &shared));
+        }
+        out.push_str(if out.len() == start {
+            "]],\n"
+        } else {
+            "\n  ]],\n"
+        });
+    }
+    out.push_str("]);\n");
+    out
+}
+
+/// For each kind of a part, the kinds that have it.
+fn owners(interface: &Interface) -> BTreeMap<&str, Vec<&Kind>> {
+    let mut owners: BTreeMap<&str, Vec<&Kind>> = BTreeMap::new();
+    for kind in interface.modules.iter().flat_map(|module| &module.kinds) {
+        for field in kind.fields.iter().filter(|field| field.form == Form::Parts) {
+            if let Some(part) = field.to.first() {
+                owners.entry(part).or_default().push(kind);
+            }
+        }
+    }
+    owners
+}
+
+/// The `.d.mts` of one module.
+struct Types<'i> {
+    interface: &'i Interface,
+    module: &'i Module,
+    owners: &'i BTreeMap<&'i str, Vec<&'i Kind>>,
+    /// The modules of the classes that this one names.
+    imports: BTreeSet<String>,
+    /// Each union that has a name of its own, and its members.
+    unions: BTreeMap<String, String>,
+}
+
+/// The words of a field as a union of texts, if an edit accepts no other.
+fn words(field: &Field) -> Option<String> {
+    let words = &field.words;
+    let known = words.closed && words.switch().is_none();
+    known.then(|| union(words.known.iter().map(|word| quote(word))))
+}
+
+fn union(members: impl Iterator<Item = String>) -> String {
+    members.collect::<Vec<_>>().join(" | ")
+}
+
+impl Types<'_> {
+    /// The class of a kind: its bare name in this module, or its name in the
+    /// namespace of its module, which the file imports.
+    fn reference(&mut self, kind: &Kind, suffix: &str) -> String {
+        if *kind.module == *self.module.name {
+            format!("{}{suffix}", kind.class(JS))
+        } else {
+            self.imports.insert(kind.module.to_string());
+            let module = bigip_control_generator::module_name(JS, &kind.module);
+            format!("${module}.{}{suffix}", kind.class(JS))
+        }
+    }
+
+    /// The class of each kind that a link can lead to. More than three kinds
+    /// have a type of their own, such as `VirtualProfilesTarget`.
+    fn target(&mut self, kind: &Kind, field: &Field) -> String {
+        let interface = self.interface;
+        let kinds: Vec<&Kind> = field
+            .to
+            .iter()
+            .filter_map(|id| interface.kind(id))
+            .collect();
+        if kinds.is_empty() {
+            return "$kinds.KindObject".into();
+        }
+        let classes = union(kinds.iter().map(|kind| self.reference(kind, "")));
+        if kinds.len() <= 3 {
+            return classes;
+        }
+        let name = format!("{}{}Target", kind.class(JS), capital(&field.name(JS)));
+        self.unions.insert(name.clone(), classes);
+        name
+    }
+
+    /// The type of a value that a field reads.
+    fn read(&mut self, kind: &Kind, field: &Field) -> String {
+        if field.secret {
+            return "never".into();
+        }
+        let value = match field.form {
+            _ if field.words.switch().is_some() => "boolean".into(),
+            Form::Integer if is_time(field) => "Date".into(),
+            Form::Integer => {
+                let words = field.words.known.iter().map(|word| quote(word));
+                union(std::iter::once("number".to_owned()).chain(words))
+            }
+            Form::Flag => "boolean".into(),
+            Form::Links => return format!("$kinds.Links<{}>", self.target(kind, field)),
+            Form::Link => {
+                let target = self.target(kind, field);
+                let words = field.words.known.iter().filter(|word| ***word != *"none");
+                union(std::iter::once(target).chain(words.map(|word| quote(word))))
+            }
+            Form::Monitors => format!("$kinds.MonitorRule<{}>", self.target(kind, field)),
+            Form::Endpoint => "$kinds.Endpoint".into(),
+            _ => words(field)
+                .map_or_else(|| "string".into(), |words| format!("$kinds.Word<{words}>")),
+        };
+        format!("{value} | null")
+    }
+
+    /// The type of a value that an edit sets.
+    fn input(&mut self, kind: &Kind, field: &Field) -> String {
+        if field.secret {
+            return "$kinds.SecretToken".into();
+        }
+        let kinds = |this: &mut Self| {
+            if field.to.is_empty() {
+                "string".into()
+            } else if field.to.len() <= 3 {
+                union(field.to.iter().map(|id| quote(id)))
+            } else {
+                format!("{}[\"kind\"]", this.target(kind, field))
+            }
+        };
+        match field.form {
+            _ if field.words.switch().is_some() => "boolean".into(),
+            Form::Integer if is_time(field) => "Date".into(),
+            Form::Integer => {
+                let words = field.words.known.iter().map(|word| quote(word));
+                union(
+                    ["number".to_owned(), "bigint".to_owned()]
+                        .into_iter()
+                        .chain(words),
+                )
+            }
+            Form::Flag => "boolean".into(),
+            Form::Link => format!("$kinds.LinkInput<{}>", kinds(self)),
+            Form::Links => format!("$kinds.LinksInput<{}>", kinds(self)),
+            Form::Monitors => "$kinds.MonitorRule | string".into(),
+            Form::Endpoint => "$kinds.Endpoint | string".into(),
+            _ => words(field).unwrap_or_else(|| "string".into()),
+        }
+    }
+
+    fn read_class(&mut self, out: &mut String, kind: &Kind) {
+        let interface = self.interface;
+        out.push_str(&comment(&kind.doc()));
+        let _ = writeln!(
+            out,
+            "export class {} extends $kinds.KindObject<{id}> {{\n  static readonly KIND: {id};\n  \
+             static readonly ACCESS: {};",
+            kind.class(JS),
+            quote(kind.access.as_str()),
+            id = quote(&kind.id),
+        );
+        if let Some(owners) = self.owners.get(&*kind.id) {
+            let owners = union(owners.iter().map(|owner| self.reference(owner, "")));
+            let _ = writeln!(
+                out,
+                "  /** The object that has this part. */\n  get parent(): {owners};"
+            );
+        }
+        let mut entries = String::new();
+        for field in &kind.fields {
+            let name = field.name(JS);
+            let mut doc = field.doc();
+            if field.form != Form::Parts {
+                if field.secret {
+                    doc.push_str("\n\nNo read gives a secret, so this always throws.");
+                }
+                let read = self.read(kind, field);
+                let _ = writeln!(out, "{}  get {name}(): {read};", comment(&doc));
+                if field.form == Form::Link {
+                    let _ = writeln!(
+                        out,
+                        "  /** The full path that `{name}` gives, also if the load did not read the object. */\n  \
+                         get {name}Name(): string | null;"
+                    );
+                }
+                continue;
+            }
+            let Some(part) = part(interface, field) else {
+                continue;
+            };
+            let class = self.reference(part, "");
+            if let Some(link) = &field.through {
+                let link = part.fields.iter().find(|field| field.id == *link);
+                let link = link.expect("the part has its link");
+                let target = self.target(part, link);
+                let _ = write!(doc, "\n\n`links.{name}` has the settings of each link.");
+                let _ = writeln!(
+                    out,
+                    "{}  get {name}(): $kinds.Links<{target}>;",
+                    comment(&doc)
+                );
+                let _ = write!(entries, " readonly {name}: $kinds.Parts<{class}>;");
+            } else {
+                let _ = writeln!(
+                    out,
+                    "{}  get {name}(): $kinds.Parts<{class}>;",
+                    comment(&doc)
+                );
+            }
+        }
+        if !entries.is_empty() {
+            let _ = writeln!(
+                out,
+                "  /** The links that have settings: each entry, by the name of its object. */\n  \
+                 get links(): {{{entries} }};"
+            );
+        }
+        if &*kind.id == "sys/file/ssl-cert" {
+            out.push_str(
+                "  /**\n   * True if the key belongs to the certificate: both have the same public key. It throws if the source does\n   \
+                 * not give one of the two, such as for a key with a passphrase.\n   */\n  \
+                 matches(key: FileSslKey): boolean;\n",
+            );
+        }
+        out.push_str("}\n");
+    }
+
+    fn edit_class(&mut self, out: &mut String, kind: &Kind) {
+        let interface = self.interface;
+        let class = kind.class(JS);
+        let id = quote(&kind.id);
+        let mut fields = String::new();
+        let mut parts = String::new();
+        let mut getters = String::new();
+        for field in kind
+            .fields
+            .iter()
+            .filter(|field| editable(interface, field))
+        {
+            let name = field.name(JS);
+            let doc = comment(&field.doc());
+            if field.form == Form::Parts {
+                let part = part(interface, field).expect("the field has a part");
+                let input = self.input_of(part);
+                let _ = writeln!(parts, "{doc}  {name}?: Readonly<Record<string, {input}>>;");
+                let edit = self.reference(part, "Edit");
+                let _ = writeln!(
+                    getters,
+                    "{doc}  get {name}(): $kinds.PartsEdit<{edit}, {input}>;"
+                );
+            } else {
+                let input = self.input(kind, field);
+                let _ = writeln!(fields, "{doc}  {name}?: {input};");
+            }
+        }
+        let has_fields = !fields.is_empty();
+        if has_fields {
+            let _ = writeln!(
+                out,
+                "/** The fields of `{}` that an edit can set. */\nexport interface {class}Fields {{\n{fields}}}\n",
+                kind.id
+            );
+        }
+        if !parts.is_empty() {
+            let _ = writeln!(
+                out,
+                "/** The parts of `{}` that an edit can set, by name. A part that is not here stays as it is. */\n\
+                 export interface {class}Parts {{\n{parts}}}\n",
+                kind.id
+            );
+        }
+        let input = self.input_of(kind);
+        let names = if has_fields {
+            format!("keyof {class}Fields")
+        } else {
+            "never".into()
+        };
+        let _ = writeln!(
+            out,
+            "/** The changes to one `{}` in a transaction. */\n\
+             export class {class}Edit extends $kinds.KindEdit<{id}, {input}, {names}> {{\n  static readonly KIND: {id};",
+            kind.id,
+        );
+        if !self.owners.contains_key(&*kind.id) {
+            let _ = writeln!(
+                out,
+                "  /** Creates the object with these fields. No I/O. */\n  \
+                 static add(tx: $kinds.EditTarget, key: $kinds.Key<{id}>, fields?: {input}): {class}Edit;"
+            );
+        }
+        out.push_str(&getters);
+        out.push_str("}\n");
+    }
+
+    /// The type of the fields and the parts that an edit of a kind takes.
+    fn input_of(&mut self, kind: &Kind) -> String {
+        let interface = self.interface;
+        let has = |parts: bool| {
+            let mut fields = kind
+                .fields
+                .iter()
+                .filter(|field| editable(interface, field));
+            fields.any(|field| (field.form == Form::Parts) == parts)
+        };
+        match (has(false), has(true)) {
+            (true, true) => format!(
+                "{} & {}",
+                self.reference(kind, "Fields"),
+                self.reference(kind, "Parts")
+            ),
+            (true, false) => self.reference(kind, "Fields"),
+            (false, true) => self.reference(kind, "Parts"),
+            (false, false) => "Record<string, never>".into(),
+        }
+    }
+}
+
+fn capital(name: &str) -> String {
+    let mut chars = name.chars();
+    chars.next().map_or_else(String::new, |first| {
+        first.to_uppercase().chain(chars).collect()
+    })
+}
+
+/// Each class, interface and type that a file declares has its own name, and no
+/// field hides the name of a link.
+fn check_names(module: &Module, declared: &str) {
+    let mut names = BTreeSet::new();
+    for line in declared.lines() {
+        let words: Vec<&str> = line.split([' ', '<']).collect();
+        if let ["export", "class" | "interface" | "type", name, ..] = words.as_slice() {
+            assert!(
+                names.insert(*name),
+                "{}: two types have the name {name}",
+                module.name
+            );
+        }
+    }
+    for kind in &module.kinds {
+        for link in kind.fields.iter().filter(|field| field.form == Form::Link) {
+            let name = format!("{}Name", link.name(JS));
+            assert!(
+                kind.fields.iter().all(|field| field.name(JS) != name),
+                "{}: a field has the name {name} of a link",
+                kind.id
+            );
+        }
+    }
+}
+
+fn types_file(
+    interface: &Interface,
+    module: &Module,
+    owners: &BTreeMap<&str, Vec<&Kind>>,
+) -> String {
+    let mut types = Types {
+        interface,
+        module,
+        owners,
+        imports: BTreeSet::new(),
+        unions: BTreeMap::new(),
+    };
+    let mut body = String::new();
+    for kind in &module.kinds {
+        body.push('\n');
+        types.read_class(&mut body, kind);
+        if kind.access == Access::Manage {
+            body.push('\n');
+            types.edit_class(&mut body, kind);
+        }
+    }
+    for (name, members) in &types.unions {
+        let _ = writeln!(
+            body,
+            "\n/** Each class that the link can lead to. `kind` tells them apart. */\nexport type {name} = {members};"
+        );
+    }
+    check_names(module, &body);
     let mut out = String::from(HEADER);
     out.push_str(&comment(&format!(
         "The types of the kinds of the module `{}`.\n@module bigip-control/model/{}",
@@ -218,87 +617,10 @@ fn types_file(interface: &Interface, module: &Module) -> String {
         module.name(JS)
     )));
     out.push_str("\nimport * as $kinds from \"./_kinds.mjs\";\n");
-    for import in &imports {
+    for import in &types.imports {
         let name = bigip_control_generator::module_name(JS, import);
-        let _ = writeln!(out, "import * as ${name} from \"./{name}.mjs\";");
+        let _ = writeln!(out, "import type * as ${name} from \"./{name}.mjs\";");
     }
     out.push_str(&body);
     out
-}
-
-fn read_types(
-    out: &mut String,
-    interface: &Interface,
-    module: &Module,
-    kind: &Kind,
-    imports: &mut BTreeSet<String>,
-) {
-    out.push_str(&comment(&kind.doc()));
-    let _ = writeln!(
-        out,
-        "export class {} extends $kinds.KindObject {{\n  static readonly KIND: {};\n  static readonly ACCESS: {};",
-        kind.class(JS),
-        quote(&kind.id),
-        quote(kind.access.as_str())
-    );
-    for field in &kind.fields {
-        let result = if field.form == Form::Parts {
-            let Some(part) = part(interface, field) else {
-                continue;
-            };
-            format!("$kinds.Parts<{}>", reference(module, part, "", imports))
-        } else {
-            format!("{} | null", read_type(field.form))
-        };
-        out.push_str(&comment(&field.doc()));
-        let _ = writeln!(out, "  get {}(): {result};", field.name(JS));
-    }
-    out.push_str("}\n");
-}
-
-fn edit_types(
-    out: &mut String,
-    interface: &Interface,
-    module: &Module,
-    kind: &Kind,
-    imports: &mut BTreeSet<String>,
-) {
-    out.push_str(&comment(
-        &format!(
-            "The changes to one `{}` in a transaction. Set a field to set it, and call its `clear` method to\n\
-             clear it.",
-            kind.id
-        )
-    ));
-    let _ = writeln!(
-        out,
-        "export class {}Edit extends $kinds.KindEdit {{\n  static readonly KIND: {};",
-        kind.class(JS),
-        quote(&kind.id)
-    );
-    for field in kind.fields.iter().filter(|f| f.editable()) {
-        let name = field.name(JS);
-        if field.form == Form::Parts {
-            let Some(part) = part(interface, field).filter(|p| p.access == Access::Manage) else {
-                continue;
-            };
-            let class = reference(module, part, "Edit", imports);
-            out.push_str(&comment(&field.doc()));
-            let _ = writeln!(out, "  get {name}(): $kinds.PartsEdit<{class}>;");
-            continue;
-        }
-        out.push_str(&comment(&field.doc()));
-        let _ = writeln!(
-            out,
-            "  get {name}(): never;\n  set {name}(value: {});",
-            edit_type(field.form)
-        );
-        let _ = writeln!(
-            out,
-            "  /** Clears `{}`. */\n  {}(): void;",
-            field.label,
-            field.clear_name(JS)
-        );
-    }
-    out.push_str("}\n");
 }

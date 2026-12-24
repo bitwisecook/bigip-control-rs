@@ -15,7 +15,7 @@ import * as $kinds from "./_kinds.mjs";
  *
  * Kind `wam`. Access: refer.
  */
-export class Wam extends $kinds.KindObject {
+export class Wam extends $kinds.KindObject<"wam"> {
   static readonly KIND: "wam";
   static readonly ACCESS: "refer";
 }
@@ -25,7 +25,7 @@ export class Wam extends $kinds.KindObject {
  *
  * Kind `wam/ad-policy`. Access: read.
  */
-export class AdPolicy extends $kinds.KindObject {
+export class AdPolicy extends $kinds.KindObject<"wam/ad-policy"> {
   static readonly KIND: "wam/ad-policy";
   static readonly ACCESS: "read";
   /** ad-insertion-order. Default: `sequential`. */
@@ -43,7 +43,7 @@ export class AdPolicy extends $kinds.KindObject {
  *
  * Kind `wam/application`. Access: read.
  */
-export class Application extends $kinds.KindObject {
+export class Application extends $kinds.KindObject<"wam/application"> {
   static readonly KIND: "wam/application";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -59,9 +59,9 @@ export class Application extends $kinds.KindObject {
   /** hints. Default: `0`. */
   get hints(): string | null;
   /** ibr-adaptive-lifetime. Default: `864000`. */
-  get ibrAdaptiveLifetime(): bigint | null;
+  get ibrAdaptiveLifetime(): number | null;
   /** ibr-default-lifetime. Default: `15724800`. */
-  get ibrDefaultLifetime(): bigint | null;
+  get ibrDefaultLifetime(): number | null;
   /** ibr-prefix. Default: `;wa`. */
   get ibrPrefix(): string | null;
   /** info-header. Default: `none`. */
@@ -73,7 +73,7 @@ export class Application extends $kinds.KindObject {
   /** perf-monitor. */
   get perfMonitor(): string | null;
   /** perf-monitor-data-retention-period. Default: `30`. */
-  get perfMonitorDataRetentionPeriod(): bigint | null;
+  get perfMonitorDataRetentionPeriod(): number | null;
   /** policy. */
   get policy(): string | null;
   /** predefined. Default: `no`. */
@@ -99,7 +99,7 @@ export class Application extends $kinds.KindObject {
  *
  * Kind `wam/domain/list`. Access: refer.
  */
-export class DomainList extends $kinds.KindObject {
+export class DomainList extends $kinds.KindObject<"wam/domain/list"> {
   static readonly KIND: "wam/domain/list";
   static readonly ACCESS: "refer";
 }
@@ -109,7 +109,7 @@ export class DomainList extends $kinds.KindObject {
  *
  * Kind `wam/object-type`. Access: read.
  */
-export class ObjectType extends $kinds.KindObject {
+export class ObjectType extends $kinds.KindObject<"wam/object-type"> {
   static readonly KIND: "wam/object-type";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -135,7 +135,7 @@ export class ObjectType extends $kinds.KindObject {
  *
  * Kind `wam/policy`. Access: read.
  */
-export class Policy extends $kinds.KindObject {
+export class Policy extends $kinds.KindObject<"wam/policy"> {
   static readonly KIND: "wam/policy";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -153,7 +153,7 @@ export class Policy extends $kinds.KindObject {
   /** predefined. Default: `no`. */
   get predefined(): string | null;
   /** publish-build. */
-  get publishBuild(): bigint | null;
+  get publishBuild(): number | null;
   /** publish-comment. */
   get publishComment(): string | null;
   /** published-on. */
@@ -169,7 +169,7 @@ export class Policy extends $kinds.KindObject {
  *
  * Kind `wam/policy/nodes`. Access: read.
  */
-export class PolicyNodes extends $kinds.KindObject {
+export class PolicyNodes extends $kinds.KindObject<"wam/policy/nodes"> {
   static readonly KIND: "wam/policy/nodes";
   static readonly ACCESS: "read";
   /** invalidations. */
@@ -191,7 +191,8 @@ export class PolicyNodes extends $kinds.KindObject {
  *
  * Kind `wam/policy/nodes/invalidations`. Access: read.
  */
-export class PolicyNodesInvalidations extends $kinds.KindObject {
+export class PolicyNodesInvalidations
+  extends $kinds.KindObject<"wam/policy/nodes/invalidations"> {
   static readonly KIND: "wam/policy/nodes/invalidations";
   static readonly ACCESS: "read";
   /** active. */
@@ -213,7 +214,8 @@ export class PolicyNodesInvalidations extends $kinds.KindObject {
  *
  * Kind `wam/policy/nodes/invalidations/cache-content`. Access: read.
  */
-export class PolicyNodesInvalidationsCacheContent extends $kinds.KindObject {
+export class PolicyNodesInvalidationsCacheContent
+  extends $kinds.KindObject<"wam/policy/nodes/invalidations/cache-content"> {
   static readonly KIND: "wam/policy/nodes/invalidations/cache-content";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -225,7 +227,7 @@ export class PolicyNodesInvalidationsCacheContent extends $kinds.KindObject {
   /** arg-name. */
   get argName(): string | null;
   /** arg-ordinal. Default: `0`. */
-  get argOrdinal(): bigint | null;
+  get argOrdinal(): number | null;
   /** description. */
   get description(): string | null;
   /** request-data-alias. */
@@ -235,7 +237,7 @@ export class PolicyNodesInvalidationsCacheContent extends $kinds.KindObject {
   /** request-data-name. */
   get requestDataName(): string | null;
   /** request-data-ordinal. Default: `0`. */
-  get requestDataOrdinal(): bigint | null;
+  get requestDataOrdinal(): number | null;
   /** request-data-type. Default: `undefined`. */
   get requestDataType(): string | null;
   /** value-case-sensitive. Default: `no`. */
@@ -247,7 +249,8 @@ export class PolicyNodesInvalidationsCacheContent extends $kinds.KindObject {
  *
  * Kind `wam/policy/nodes/invalidations/request`. Access: read.
  */
-export class PolicyNodesInvalidationsRequest extends $kinds.KindObject {
+export class PolicyNodesInvalidationsRequest
+  extends $kinds.KindObject<"wam/policy/nodes/invalidations/request"> {
   static readonly KIND: "wam/policy/nodes/invalidations/request";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -259,7 +262,7 @@ export class PolicyNodesInvalidationsRequest extends $kinds.KindObject {
   /** arg-name. */
   get argName(): string | null;
   /** arg-ordinal. Default: `0`. */
-  get argOrdinal(): bigint | null;
+  get argOrdinal(): number | null;
   /** description. */
   get description(): string | null;
   /** value-case-sensitive. Default: `no`. */
@@ -271,7 +274,8 @@ export class PolicyNodesInvalidationsRequest extends $kinds.KindObject {
  *
  * Kind `wam/policy/nodes/matching`. Access: read.
  */
-export class PolicyNodesMatching extends $kinds.KindObject {
+export class PolicyNodesMatching
+  extends $kinds.KindObject<"wam/policy/nodes/matching"> {
   static readonly KIND: "wam/policy/nodes/matching";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -283,7 +287,7 @@ export class PolicyNodesMatching extends $kinds.KindObject {
   /** arg-name. */
   get argName(): string | null;
   /** arg-ordinal. Default: `0`. */
-  get argOrdinal(): bigint | null;
+  get argOrdinal(): number | null;
   /** description. */
   get description(): string | null;
   /** value-case-sensitive. Default: `no`. */
@@ -295,7 +299,8 @@ export class PolicyNodesMatching extends $kinds.KindObject {
  *
  * Kind `wam/policy/nodes/proxy`. Access: read.
  */
-export class PolicyNodesProxy extends $kinds.KindObject {
+export class PolicyNodesProxy
+  extends $kinds.KindObject<"wam/policy/nodes/proxy"> {
   static readonly KIND: "wam/policy/nodes/proxy";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -307,7 +312,7 @@ export class PolicyNodesProxy extends $kinds.KindObject {
   /** arg-name. */
   get argName(): string | null;
   /** arg-ordinal. Default: `0`. */
-  get argOrdinal(): bigint | null;
+  get argOrdinal(): number | null;
   /** description. */
   get description(): string | null;
   /** value-case-sensitive. Default: `no`. */
@@ -319,7 +324,8 @@ export class PolicyNodesProxy extends $kinds.KindObject {
  *
  * Kind `wam/policy/nodes/proxy-override`. Access: read.
  */
-export class PolicyNodesProxyOverride extends $kinds.KindObject {
+export class PolicyNodesProxyOverride
+  extends $kinds.KindObject<"wam/policy/nodes/proxy-override"> {
   static readonly KIND: "wam/policy/nodes/proxy-override";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -331,7 +337,7 @@ export class PolicyNodesProxyOverride extends $kinds.KindObject {
   /** arg-name. */
   get argName(): string | null;
   /** arg-ordinal. Default: `0`. */
-  get argOrdinal(): bigint | null;
+  get argOrdinal(): number | null;
   /** description. */
   get description(): string | null;
   /** value-case-sensitive. Default: `no`. */
@@ -343,7 +349,8 @@ export class PolicyNodesProxyOverride extends $kinds.KindObject {
  *
  * Kind `wam/policy/nodes/substitutions`. Access: read.
  */
-export class PolicyNodesSubstitutions extends $kinds.KindObject {
+export class PolicyNodesSubstitutions
+  extends $kinds.KindObject<"wam/policy/nodes/substitutions"> {
   static readonly KIND: "wam/policy/nodes/substitutions";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -357,7 +364,7 @@ export class PolicyNodesSubstitutions extends $kinds.KindObject {
   /** dst-name. */
   get dstName(): string | null;
   /** dst-ordinal. Default: `0`. */
-  get dstOrdinal(): bigint | null;
+  get dstOrdinal(): number | null;
   /** dst-type. */
   get dstType(): string | null;
   /** dst-urls. */
@@ -369,7 +376,7 @@ export class PolicyNodesSubstitutions extends $kinds.KindObject {
   /** src-name. */
   get srcName(): string | null;
   /** src-ordinal. Default: `0`. */
-  get srcOrdinal(): bigint | null;
+  get srcOrdinal(): number | null;
   /** src-type. */
   get srcType(): string | null;
   /** src-url. Default: `absolute`. */
@@ -381,7 +388,8 @@ export class PolicyNodesSubstitutions extends $kinds.KindObject {
  *
  * Kind `wam/policy/nodes/variation`. Access: read.
  */
-export class PolicyNodesVariation extends $kinds.KindObject {
+export class PolicyNodesVariation
+  extends $kinds.KindObject<"wam/policy/nodes/variation"> {
   static readonly KIND: "wam/policy/nodes/variation";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -397,7 +405,7 @@ export class PolicyNodesVariation extends $kinds.KindObject {
   /** arg-name. */
   get argName(): string | null;
   /** arg-ordinal. Default: `0`. */
-  get argOrdinal(): bigint | null;
+  get argOrdinal(): number | null;
   /** description. */
   get description(): string | null;
   /** value-case-sensitive. Default: `no`. */
@@ -409,7 +417,8 @@ export class PolicyNodesVariation extends $kinds.KindObject {
  *
  * Kind `wam/resource/concat-set`. Access: read.
  */
-export class ResourceConcatSet extends $kinds.KindObject {
+export class ResourceConcatSet
+  extends $kinds.KindObject<"wam/resource/concat-set"> {
   static readonly KIND: "wam/resource/concat-set";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -429,7 +438,8 @@ export class ResourceConcatSet extends $kinds.KindObject {
  *
  * Kind `wam/resource/domain-list`. Access: read.
  */
-export class ResourceDomainList extends $kinds.KindObject {
+export class ResourceDomainList
+  extends $kinds.KindObject<"wam/resource/domain-list"> {
   static readonly KIND: "wam/resource/domain-list";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -447,7 +457,7 @@ export class ResourceDomainList extends $kinds.KindObject {
  *
  * Kind `wam/resource/url`. Access: read.
  */
-export class ResourceUrl extends $kinds.KindObject {
+export class ResourceUrl extends $kinds.KindObject<"wam/resource/url"> {
   static readonly KIND: "wam/resource/url";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -465,7 +475,7 @@ export class ResourceUrl extends $kinds.KindObject {
  *
  * Kind `wam/roi-statistics`. Access: read.
  */
-export class RoiStatistics extends $kinds.KindObject {
+export class RoiStatistics extends $kinds.KindObject<"wam/roi-statistics"> {
   static readonly KIND: "wam/roi-statistics";
   static readonly ACCESS: "read";
   /** app-service. */

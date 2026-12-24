@@ -6,7 +6,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
   Adaptor, BigipError, ChainSecretResolver, Connection, EnvSecretResolver, Exchange, RestDriver, SecretToken,
-  type SecretLookup, type SecretResolver,
+  type KindName, type SecretLookup, type SecretResolver,
 } from "bigip-control";
 
 // A resolver for secrets that another program, such as Vault Agent, writes to files.
@@ -55,7 +55,7 @@ const resolver = new ChainSecretResolver(new EnvSecretResolver("SHOP_"), new Dir
 const appliance = await Adaptor.open({ site: driver }, { journal, secrets: resolver });
 try {
   const device = appliance.device("site");
-  const key = device.key(component.trim().replace(/ +/g, "/"), path);
+  const key = device.key(component.trim().replace(/ +/g, "/") as KindName, path);
   const transaction = device.transaction();
   transaction.secret(key, [field], new SecretToken(secret));
   transaction.acceptIrreversible();

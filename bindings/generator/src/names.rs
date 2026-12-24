@@ -215,6 +215,7 @@ const fn reference(language: Language) -> &'static str {
     match language {
         // `ref` is a reserved word.
         Language::Rust => "object_ref",
+        Language::JavaScript => "ref",
         _ => "key",
     }
 }

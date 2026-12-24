@@ -55,7 +55,8 @@ static bool adaptor_init(napi_env env, napi_value exports) {
         {"fixtureAddPortal", fixture_add_portal}, {"fixtureServe", fixture_serve},
         {"fixtureVirtualProfiles", fixture_virtual_profiles}, {"fixtureLocks", fixture_locks},
         {"fixtureAnswer", fixture_answer}, {"callNew", call_new}, {"callId", call_id}, {"callCancel", call_cancel},
-        {"interfaceModule", interface_module}, {"errorFromRecord", error_from_record},
+        {"viewLinks", view_links}, {"viewUsers", view_users}, {"viewCheckField", view_check_field},
+        {"viewCheckKind", view_check_kind}, {"viewIsPair", view_is_pair}, {"interfaceModule", interface_module}, {"errorFromRecord", error_from_record},
     };
     napi_value adaptor;
     if (napi_create_object(env, &adaptor) != napi_ok) return false;

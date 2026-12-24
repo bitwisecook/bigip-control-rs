@@ -15,7 +15,7 @@ import * as $kinds from "./_kinds.mjs";
  *
  * Kind `analytics`. Access: refer.
  */
-export class Analytics extends $kinds.KindObject {
+export class Analytics extends $kinds.KindObject<"analytics"> {
   static readonly KIND: "analytics";
   static readonly ACCESS: "refer";
 }
@@ -25,7 +25,8 @@ export class Analytics extends $kinds.KindObject {
  *
  * Kind `analytics/afm-sweeper/report`. Access: read.
  */
-export class AfmSweeperReport extends $kinds.KindObject {
+export class AfmSweeperReport
+  extends $kinds.KindObject<"analytics/afm-sweeper/report"> {
   static readonly KIND: "analytics/afm-sweeper/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -45,7 +46,7 @@ export class AfmSweeperReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -63,7 +64,8 @@ export class AfmSweeperReport extends $kinds.KindObject {
  *
  * Kind `analytics/afm-sweeper/scheduled-report`. Access: read.
  */
-export class AfmSweeperScheduledReport extends $kinds.KindObject {
+export class AfmSweeperScheduledReport
+  extends $kinds.KindObject<"analytics/afm-sweeper/scheduled-report"> {
   static readonly KIND: "analytics/afm-sweeper/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -101,7 +103,8 @@ export class AfmSweeperScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/apm-api-protection/scheduled-report`. Access: refer.
  */
-export class ApmApiProtectionScheduledReport extends $kinds.KindObject {
+export class ApmApiProtectionScheduledReport
+  extends $kinds.KindObject<"analytics/apm-api-protection/scheduled-report"> {
   static readonly KIND: "analytics/apm-api-protection/scheduled-report";
   static readonly ACCESS: "refer";
 }
@@ -111,7 +114,8 @@ export class ApmApiProtectionScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/application-security-anomalies/report`. Access: read.
  */
-export class ApplicationSecurityAnomaliesReport extends $kinds.KindObject {
+export class ApplicationSecurityAnomaliesReport
+  extends $kinds.KindObject<"analytics/application-security-anomalies/report"> {
   static readonly KIND: "analytics/application-security-anomalies/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -131,7 +135,7 @@ export class ApplicationSecurityAnomaliesReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -150,7 +154,9 @@ export class ApplicationSecurityAnomaliesReport extends $kinds.KindObject {
  * Kind `analytics/application-security-anomalies/scheduled-report`. Access: read.
  */
 export class ApplicationSecurityAnomaliesScheduledReport
-  extends $kinds.KindObject {
+  extends $kinds.KindObject<
+    "analytics/application-security-anomalies/scheduled-report"
+  > {
   static readonly KIND:
     "analytics/application-security-anomalies/scheduled-report";
   static readonly ACCESS: "read";
@@ -189,7 +195,8 @@ export class ApplicationSecurityAnomaliesScheduledReport
  *
  * Kind `analytics/application-security-incidents/report`. Access: read.
  */
-export class ApplicationSecurityIncidentsReport extends $kinds.KindObject {
+export class ApplicationSecurityIncidentsReport
+  extends $kinds.KindObject<"analytics/application-security-incidents/report"> {
   static readonly KIND: "analytics/application-security-incidents/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -209,7 +216,7 @@ export class ApplicationSecurityIncidentsReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -227,7 +234,8 @@ export class ApplicationSecurityIncidentsReport extends $kinds.KindObject {
  *
  * Kind `analytics/application-security-network/report`. Access: read.
  */
-export class ApplicationSecurityNetworkReport extends $kinds.KindObject {
+export class ApplicationSecurityNetworkReport
+  extends $kinds.KindObject<"analytics/application-security-network/report"> {
   static readonly KIND: "analytics/application-security-network/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -247,7 +255,7 @@ export class ApplicationSecurityNetworkReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -266,7 +274,9 @@ export class ApplicationSecurityNetworkReport extends $kinds.KindObject {
  * Kind `analytics/application-security-network/scheduled-report`. Access: read.
  */
 export class ApplicationSecurityNetworkScheduledReport
-  extends $kinds.KindObject {
+  extends $kinds.KindObject<
+    "analytics/application-security-network/scheduled-report"
+  > {
   static readonly KIND:
     "analytics/application-security-network/scheduled-report";
   static readonly ACCESS: "read";
@@ -305,7 +315,8 @@ export class ApplicationSecurityNetworkScheduledReport
  *
  * Kind `analytics/application-security/report`. Access: read.
  */
-export class ApplicationSecurityReport extends $kinds.KindObject {
+export class ApplicationSecurityReport
+  extends $kinds.KindObject<"analytics/application-security/report"> {
   static readonly KIND: "analytics/application-security/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -325,7 +336,7 @@ export class ApplicationSecurityReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -343,7 +354,8 @@ export class ApplicationSecurityReport extends $kinds.KindObject {
  *
  * Kind `analytics/application-security/scheduled-report`. Access: read.
  */
-export class ApplicationSecurityScheduledReport extends $kinds.KindObject {
+export class ApplicationSecurityScheduledReport
+  extends $kinds.KindObject<"analytics/application-security/scheduled-report"> {
   static readonly KIND: "analytics/application-security/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -381,7 +393,8 @@ export class ApplicationSecurityScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/asm-bypass/report`. Access: read.
  */
-export class AsmBypassReport extends $kinds.KindObject {
+export class AsmBypassReport
+  extends $kinds.KindObject<"analytics/asm-bypass/report"> {
   static readonly KIND: "analytics/asm-bypass/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -401,7 +414,7 @@ export class AsmBypassReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -419,7 +432,8 @@ export class AsmBypassReport extends $kinds.KindObject {
  *
  * Kind `analytics/asm-bypass/scheduled-report`. Access: read.
  */
-export class AsmBypassScheduledReport extends $kinds.KindObject {
+export class AsmBypassScheduledReport
+  extends $kinds.KindObject<"analytics/asm-bypass/scheduled-report"> {
   static readonly KIND: "analytics/asm-bypass/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -457,7 +471,8 @@ export class AsmBypassScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/asm-cpu/report`. Access: read.
  */
-export class AsmCpuReport extends $kinds.KindObject {
+export class AsmCpuReport
+  extends $kinds.KindObject<"analytics/asm-cpu/report"> {
   static readonly KIND: "analytics/asm-cpu/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -477,7 +492,7 @@ export class AsmCpuReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -495,7 +510,8 @@ export class AsmCpuReport extends $kinds.KindObject {
  *
  * Kind `analytics/asm-cpu/scheduled-report`. Access: read.
  */
-export class AsmCpuScheduledReport extends $kinds.KindObject {
+export class AsmCpuScheduledReport
+  extends $kinds.KindObject<"analytics/asm-cpu/scheduled-report"> {
   static readonly KIND: "analytics/asm-cpu/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -533,7 +549,8 @@ export class AsmCpuScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/asm-enforced-entities/report`. Access: read.
  */
-export class AsmEnforcedEntitiesReport extends $kinds.KindObject {
+export class AsmEnforcedEntitiesReport
+  extends $kinds.KindObject<"analytics/asm-enforced-entities/report"> {
   static readonly KIND: "analytics/asm-enforced-entities/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -553,7 +570,7 @@ export class AsmEnforcedEntitiesReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -571,7 +588,8 @@ export class AsmEnforcedEntitiesReport extends $kinds.KindObject {
  *
  * Kind `analytics/asm-learning-suggestions/report`. Access: read.
  */
-export class AsmLearningSuggestionsReport extends $kinds.KindObject {
+export class AsmLearningSuggestionsReport
+  extends $kinds.KindObject<"analytics/asm-learning-suggestions/report"> {
   static readonly KIND: "analytics/asm-learning-suggestions/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -591,7 +609,7 @@ export class AsmLearningSuggestionsReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -609,7 +627,8 @@ export class AsmLearningSuggestionsReport extends $kinds.KindObject {
  *
  * Kind `analytics/asm-memory/report`. Access: read.
  */
-export class AsmMemoryReport extends $kinds.KindObject {
+export class AsmMemoryReport
+  extends $kinds.KindObject<"analytics/asm-memory/report"> {
   static readonly KIND: "analytics/asm-memory/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -629,7 +648,7 @@ export class AsmMemoryReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -647,7 +666,8 @@ export class AsmMemoryReport extends $kinds.KindObject {
  *
  * Kind `analytics/asm-memory/scheduled-report`. Access: read.
  */
-export class AsmMemoryScheduledReport extends $kinds.KindObject {
+export class AsmMemoryScheduledReport
+  extends $kinds.KindObject<"analytics/asm-memory/scheduled-report"> {
   static readonly KIND: "analytics/asm-memory/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -685,7 +705,8 @@ export class AsmMemoryScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/asm-policy-changes/report`. Access: read.
  */
-export class AsmPolicyChangesReport extends $kinds.KindObject {
+export class AsmPolicyChangesReport
+  extends $kinds.KindObject<"analytics/asm-policy-changes/report"> {
   static readonly KIND: "analytics/asm-policy-changes/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -705,7 +726,7 @@ export class AsmPolicyChangesReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -723,7 +744,8 @@ export class AsmPolicyChangesReport extends $kinds.KindObject {
  *
  * Kind `analytics/asm-violation/report`. Access: refer.
  */
-export class AsmViolationReport extends $kinds.KindObject {
+export class AsmViolationReport
+  extends $kinds.KindObject<"analytics/asm-violation/report"> {
   static readonly KIND: "analytics/asm-violation/report";
   static readonly ACCESS: "refer";
 }
@@ -733,7 +755,8 @@ export class AsmViolationReport extends $kinds.KindObject {
  *
  * Kind `analytics/asm-violation/scheduled-report`. Access: refer.
  */
-export class AsmViolationScheduledReport extends $kinds.KindObject {
+export class AsmViolationScheduledReport
+  extends $kinds.KindObject<"analytics/asm-violation/scheduled-report"> {
   static readonly KIND: "analytics/asm-violation/scheduled-report";
   static readonly ACCESS: "refer";
 }
@@ -743,7 +766,8 @@ export class AsmViolationScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/bot-defense-event/report`. Access: refer.
  */
-export class BotDefenseEventReport extends $kinds.KindObject {
+export class BotDefenseEventReport
+  extends $kinds.KindObject<"analytics/bot-defense-event/report"> {
   static readonly KIND: "analytics/bot-defense-event/report";
   static readonly ACCESS: "refer";
 }
@@ -753,7 +777,8 @@ export class BotDefenseEventReport extends $kinds.KindObject {
  *
  * Kind `analytics/cpu-per-vip/report`. Access: refer.
  */
-export class CpuPerVipReport extends $kinds.KindObject {
+export class CpuPerVipReport
+  extends $kinds.KindObject<"analytics/cpu-per-vip/report"> {
   static readonly KIND: "analytics/cpu-per-vip/report";
   static readonly ACCESS: "refer";
 }
@@ -763,7 +788,7 @@ export class CpuPerVipReport extends $kinds.KindObject {
  *
  * Kind `analytics/cpu/report`. Access: read.
  */
-export class CpuReport extends $kinds.KindObject {
+export class CpuReport extends $kinds.KindObject<"analytics/cpu/report"> {
   static readonly KIND: "analytics/cpu/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -783,7 +808,7 @@ export class CpuReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -801,7 +826,8 @@ export class CpuReport extends $kinds.KindObject {
  *
  * Kind `analytics/cpu/scheduled-report`. Access: read.
  */
-export class CpuScheduledReport extends $kinds.KindObject {
+export class CpuScheduledReport
+  extends $kinds.KindObject<"analytics/cpu/scheduled-report"> {
   static readonly KIND: "analytics/cpu/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -839,7 +865,8 @@ export class CpuScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/device-traffic/report`. Access: refer.
  */
-export class DeviceTrafficReport extends $kinds.KindObject {
+export class DeviceTrafficReport
+  extends $kinds.KindObject<"analytics/device-traffic/report"> {
   static readonly KIND: "analytics/device-traffic/report";
   static readonly ACCESS: "refer";
 }
@@ -849,7 +876,8 @@ export class DeviceTrafficReport extends $kinds.KindObject {
  *
  * Kind `analytics/device-traffic/scheduled-report`. Access: refer.
  */
-export class DeviceTrafficScheduledReport extends $kinds.KindObject {
+export class DeviceTrafficScheduledReport
+  extends $kinds.KindObject<"analytics/device-traffic/scheduled-report"> {
   static readonly KIND: "analytics/device-traffic/scheduled-report";
   static readonly ACCESS: "refer";
 }
@@ -859,7 +887,8 @@ export class DeviceTrafficScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/disk-info/report`. Access: read.
  */
-export class DiskInfoReport extends $kinds.KindObject {
+export class DiskInfoReport
+  extends $kinds.KindObject<"analytics/disk-info/report"> {
   static readonly KIND: "analytics/disk-info/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -879,7 +908,7 @@ export class DiskInfoReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -897,7 +926,8 @@ export class DiskInfoReport extends $kinds.KindObject {
  *
  * Kind `analytics/disk-info/scheduled-report`. Access: read.
  */
-export class DiskInfoScheduledReport extends $kinds.KindObject {
+export class DiskInfoScheduledReport
+  extends $kinds.KindObject<"analytics/disk-info/scheduled-report"> {
   static readonly KIND: "analytics/disk-info/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -935,7 +965,8 @@ export class DiskInfoScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/dns-cache-resolver/report`. Access: read.
  */
-export class DnsCacheResolverReport extends $kinds.KindObject {
+export class DnsCacheResolverReport
+  extends $kinds.KindObject<"analytics/dns-cache-resolver/report"> {
   static readonly KIND: "analytics/dns-cache-resolver/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -955,7 +986,7 @@ export class DnsCacheResolverReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -973,7 +1004,8 @@ export class DnsCacheResolverReport extends $kinds.KindObject {
  *
  * Kind `analytics/dns-dos/report`. Access: read.
  */
-export class DnsDosReport extends $kinds.KindObject {
+export class DnsDosReport
+  extends $kinds.KindObject<"analytics/dns-dos/report"> {
   static readonly KIND: "analytics/dns-dos/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -993,7 +1025,7 @@ export class DnsDosReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -1011,7 +1043,8 @@ export class DnsDosReport extends $kinds.KindObject {
  *
  * Kind `analytics/dns-profile/report`. Access: read.
  */
-export class DnsProfileReport extends $kinds.KindObject {
+export class DnsProfileReport
+  extends $kinds.KindObject<"analytics/dns-profile/report"> {
   static readonly KIND: "analytics/dns-profile/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1031,7 +1064,7 @@ export class DnsProfileReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -1049,7 +1082,8 @@ export class DnsProfileReport extends $kinds.KindObject {
  *
  * Kind `analytics/dns-protocol/report`. Access: read.
  */
-export class DnsProtocolReport extends $kinds.KindObject {
+export class DnsProtocolReport
+  extends $kinds.KindObject<"analytics/dns-protocol/report"> {
   static readonly KIND: "analytics/dns-protocol/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1069,7 +1103,7 @@ export class DnsProtocolReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -1087,7 +1121,8 @@ export class DnsProtocolReport extends $kinds.KindObject {
  *
  * Kind `analytics/dns-protocol/scheduled-report`. Access: refer.
  */
-export class DnsProtocolScheduledReport extends $kinds.KindObject {
+export class DnsProtocolScheduledReport
+  extends $kinds.KindObject<"analytics/dns-protocol/scheduled-report"> {
   static readonly KIND: "analytics/dns-protocol/scheduled-report";
   static readonly ACCESS: "refer";
 }
@@ -1097,7 +1132,8 @@ export class DnsProtocolScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/dns-rpz/report`. Access: refer.
  */
-export class DnsRpzReport extends $kinds.KindObject {
+export class DnsRpzReport
+  extends $kinds.KindObject<"analytics/dns-rpz/report"> {
   static readonly KIND: "analytics/dns-rpz/report";
   static readonly ACCESS: "refer";
 }
@@ -1107,7 +1143,7 @@ export class DnsRpzReport extends $kinds.KindObject {
  *
  * Kind `analytics/dns/report`. Access: read.
  */
-export class DnsReport extends $kinds.KindObject {
+export class DnsReport extends $kinds.KindObject<"analytics/dns/report"> {
   static readonly KIND: "analytics/dns/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1127,7 +1163,7 @@ export class DnsReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -1145,7 +1181,8 @@ export class DnsReport extends $kinds.KindObject {
  *
  * Kind `analytics/dns/scheduled-report`. Access: read.
  */
-export class DnsScheduledReport extends $kinds.KindObject {
+export class DnsScheduledReport
+  extends $kinds.KindObject<"analytics/dns/scheduled-report"> {
   static readonly KIND: "analytics/dns/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1183,7 +1220,7 @@ export class DnsScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/dos-l3/report`. Access: read.
  */
-export class DosL3Report extends $kinds.KindObject {
+export class DosL3Report extends $kinds.KindObject<"analytics/dos-l3/report"> {
   static readonly KIND: "analytics/dos-l3/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1203,7 +1240,7 @@ export class DosL3Report extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -1221,7 +1258,8 @@ export class DosL3Report extends $kinds.KindObject {
  *
  * Kind `analytics/dos-l3/scheduled-report`. Access: read.
  */
-export class DosL3ScheduledReport extends $kinds.KindObject {
+export class DosL3ScheduledReport
+  extends $kinds.KindObject<"analytics/dos-l3/scheduled-report"> {
   static readonly KIND: "analytics/dos-l3/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1259,7 +1297,7 @@ export class DosL3ScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/dos-l7/report`. Access: read.
  */
-export class DosL7Report extends $kinds.KindObject {
+export class DosL7Report extends $kinds.KindObject<"analytics/dos-l7/report"> {
   static readonly KIND: "analytics/dos-l7/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1279,7 +1317,7 @@ export class DosL7Report extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -1297,7 +1335,8 @@ export class DosL7Report extends $kinds.KindObject {
  *
  * Kind `analytics/dos-vis-attacks/report`. Access: read.
  */
-export class DosVisAttacksReport extends $kinds.KindObject {
+export class DosVisAttacksReport
+  extends $kinds.KindObject<"analytics/dos-vis-attacks/report"> {
   static readonly KIND: "analytics/dos-vis-attacks/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1317,7 +1356,7 @@ export class DosVisAttacksReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -1335,7 +1374,8 @@ export class DosVisAttacksReport extends $kinds.KindObject {
  *
  * Kind `analytics/dos-vis-common/report`. Access: read.
  */
-export class DosVisCommonReport extends $kinds.KindObject {
+export class DosVisCommonReport
+  extends $kinds.KindObject<"analytics/dos-vis-common/report"> {
   static readonly KIND: "analytics/dos-vis-common/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1355,7 +1395,7 @@ export class DosVisCommonReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -1373,7 +1413,8 @@ export class DosVisCommonReport extends $kinds.KindObject {
  *
  * Kind `analytics/dos-vis-vips/report`. Access: read.
  */
-export class DosVisVipsReport extends $kinds.KindObject {
+export class DosVisVipsReport
+  extends $kinds.KindObject<"analytics/dos-vis-vips/report"> {
   static readonly KIND: "analytics/dos-vis-vips/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1393,7 +1434,7 @@ export class DosVisVipsReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -1411,7 +1452,7 @@ export class DosVisVipsReport extends $kinds.KindObject {
  *
  * Kind `analytics/fw-nat/report`. Access: refer.
  */
-export class FwNatReport extends $kinds.KindObject {
+export class FwNatReport extends $kinds.KindObject<"analytics/fw-nat/report"> {
   static readonly KIND: "analytics/fw-nat/report";
   static readonly ACCESS: "refer";
 }
@@ -1421,7 +1462,8 @@ export class FwNatReport extends $kinds.KindObject {
  *
  * Kind `analytics/fw-nat/scheduled-report`. Access: refer.
  */
-export class FwNatScheduledReport extends $kinds.KindObject {
+export class FwNatScheduledReport
+  extends $kinds.KindObject<"analytics/fw-nat/scheduled-report"> {
   static readonly KIND: "analytics/fw-nat/scheduled-report";
   static readonly ACCESS: "refer";
 }
@@ -1431,19 +1473,20 @@ export class FwNatScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/global-settings`. Access: read.
  */
-export class GlobalSettings extends $kinds.KindObject {
+export class GlobalSettings
+  extends $kinds.KindObject<"analytics/global-settings"> {
   static readonly KIND: "analytics/global-settings";
   static readonly ACCESS: "read";
   /** avrd-debug-mode. Default: `disabled`. */
   get avrdDebugMode(): string | null;
   /** avrd-interval. Default: `300`. */
-  get avrdInterval(): bigint | null;
+  get avrdInterval(): number | null;
   /** disable-all-internal-logging. Default: `disabled`. */
   get disableAllInternalLogging(): string | null;
   /** ecm-address. */
   get ecmAddress(): string | null;
   /** ecm-port. */
-  get ecmPort(): bigint | null;
+  get ecmPort(): number | null;
   /** external-logging-publisher. */
   get externalLoggingPublisher(): string | null;
   /** tm-name. */
@@ -1463,7 +1506,8 @@ export class GlobalSettings extends $kinds.KindObject {
  *
  * Kind `analytics/gtm-wideip/report`. Access: read.
  */
-export class GtmWideipReport extends $kinds.KindObject {
+export class GtmWideipReport
+  extends $kinds.KindObject<"analytics/gtm-wideip/report"> {
   static readonly KIND: "analytics/gtm-wideip/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1483,7 +1527,7 @@ export class GtmWideipReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -1501,7 +1545,7 @@ export class GtmWideipReport extends $kinds.KindObject {
  *
  * Kind `analytics/gui-widget`. Access: read.
  */
-export class GuiWidget extends $kinds.KindObject {
+export class GuiWidget extends $kinds.KindObject<"analytics/gui-widget"> {
   static readonly KIND: "analytics/gui-widget";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1515,7 +1559,7 @@ export class GuiWidget extends $kinds.KindObject {
   /** drilldown-values. */
   get drilldownValues(): string | null;
   /** entity-show-count. Default: `10`. */
-  get entityShowCount(): bigint | null;
+  get entityShowCount(): number | null;
   /** gui-pagecode. */
   get guiPagecode(): string | null;
   /** metrics. */
@@ -1523,15 +1567,15 @@ export class GuiWidget extends $kinds.KindObject {
   /** module. */
   get module(): string | null;
   /** order-on-page. */
-  get orderOnPage(): bigint | null;
+  get orderOnPage(): number | null;
   /** period. */
-  get period(): bigint | null;
+  get period(): number | null;
   /** username. */
   get username(): string | null;
   /** view-by. */
   get viewBy(): string | null;
   /** widget-type. */
-  get widgetType(): bigint | null;
+  get widgetType(): number | null;
 }
 
 /**
@@ -1539,7 +1583,7 @@ export class GuiWidget extends $kinds.KindObject {
  *
  * Kind `analytics/http/report`. Access: read.
  */
-export class HttpReport extends $kinds.KindObject {
+export class HttpReport extends $kinds.KindObject<"analytics/http/report"> {
   static readonly KIND: "analytics/http/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1559,7 +1603,7 @@ export class HttpReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -1577,7 +1621,8 @@ export class HttpReport extends $kinds.KindObject {
  *
  * Kind `analytics/http/scheduled-report`. Access: read.
  */
-export class HttpScheduledReport extends $kinds.KindObject {
+export class HttpScheduledReport
+  extends $kinds.KindObject<"analytics/http/scheduled-report"> {
   static readonly KIND: "analytics/http/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1615,7 +1660,8 @@ export class HttpScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/ip-intelligence/report`. Access: read.
  */
-export class IpIntelligenceReport extends $kinds.KindObject {
+export class IpIntelligenceReport
+  extends $kinds.KindObject<"analytics/ip-intelligence/report"> {
   static readonly KIND: "analytics/ip-intelligence/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1635,7 +1681,7 @@ export class IpIntelligenceReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -1653,7 +1699,8 @@ export class IpIntelligenceReport extends $kinds.KindObject {
  *
  * Kind `analytics/ip-intelligence/scheduled-report`. Access: read.
  */
-export class IpIntelligenceScheduledReport extends $kinds.KindObject {
+export class IpIntelligenceScheduledReport
+  extends $kinds.KindObject<"analytics/ip-intelligence/scheduled-report"> {
   static readonly KIND: "analytics/ip-intelligence/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1691,7 +1738,8 @@ export class IpIntelligenceScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/ip-layer/report`. Access: read.
  */
-export class IpLayerReport extends $kinds.KindObject {
+export class IpLayerReport
+  extends $kinds.KindObject<"analytics/ip-layer/report"> {
   static readonly KIND: "analytics/ip-layer/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1711,7 +1759,7 @@ export class IpLayerReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -1729,7 +1777,8 @@ export class IpLayerReport extends $kinds.KindObject {
  *
  * Kind `analytics/ip-layer/scheduled-report`. Access: read.
  */
-export class IpLayerScheduledReport extends $kinds.KindObject {
+export class IpLayerScheduledReport
+  extends $kinds.KindObject<"analytics/ip-layer/scheduled-report"> {
   static readonly KIND: "analytics/ip-layer/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1767,7 +1816,8 @@ export class IpLayerScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/lsn-pool/report`. Access: read.
  */
-export class LsnPoolReport extends $kinds.KindObject {
+export class LsnPoolReport
+  extends $kinds.KindObject<"analytics/lsn-pool/report"> {
   static readonly KIND: "analytics/lsn-pool/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1787,7 +1837,7 @@ export class LsnPoolReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -1805,7 +1855,8 @@ export class LsnPoolReport extends $kinds.KindObject {
  *
  * Kind `analytics/lsn-pool/scheduled-report`. Access: read.
  */
-export class LsnPoolScheduledReport extends $kinds.KindObject {
+export class LsnPoolScheduledReport
+  extends $kinds.KindObject<"analytics/lsn-pool/scheduled-report"> {
   static readonly KIND: "analytics/lsn-pool/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1843,7 +1894,8 @@ export class LsnPoolScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/memory-per-process/report`. Access: refer.
  */
-export class MemoryPerProcessReport extends $kinds.KindObject {
+export class MemoryPerProcessReport
+  extends $kinds.KindObject<"analytics/memory-per-process/report"> {
   static readonly KIND: "analytics/memory-per-process/report";
   static readonly ACCESS: "refer";
 }
@@ -1853,7 +1905,7 @@ export class MemoryPerProcessReport extends $kinds.KindObject {
  *
  * Kind `analytics/memory/report`. Access: read.
  */
-export class MemoryReport extends $kinds.KindObject {
+export class MemoryReport extends $kinds.KindObject<"analytics/memory/report"> {
   static readonly KIND: "analytics/memory/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1873,7 +1925,7 @@ export class MemoryReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -1891,7 +1943,8 @@ export class MemoryReport extends $kinds.KindObject {
  *
  * Kind `analytics/memory/scheduled-report`. Access: read.
  */
-export class MemoryScheduledReport extends $kinds.KindObject {
+export class MemoryScheduledReport
+  extends $kinds.KindObject<"analytics/memory/scheduled-report"> {
   static readonly KIND: "analytics/memory/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1929,7 +1982,8 @@ export class MemoryScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/network/report`. Access: read.
  */
-export class NetworkReport extends $kinds.KindObject {
+export class NetworkReport
+  extends $kinds.KindObject<"analytics/network/report"> {
   static readonly KIND: "analytics/network/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1949,7 +2003,7 @@ export class NetworkReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -1967,7 +2021,8 @@ export class NetworkReport extends $kinds.KindObject {
  *
  * Kind `analytics/network/scheduled-report`. Access: read.
  */
-export class NetworkScheduledReport extends $kinds.KindObject {
+export class NetworkScheduledReport
+  extends $kinds.KindObject<"analytics/network/scheduled-report"> {
   static readonly KIND: "analytics/network/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2005,15 +2060,16 @@ export class NetworkScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/network/stale-rules`. Access: read.
  */
-export class NetworkStaleRules extends $kinds.KindObject {
+export class NetworkStaleRules
+  extends $kinds.KindObject<"analytics/network/stale-rules"> {
   static readonly KIND: "analytics/network/stale-rules";
   static readonly ACCESS: "read";
   /** drilldown. */
   get drilldown(): string | null;
   /** first-rule-number. */
-  get firstRuleNumber(): bigint | null;
+  get firstRuleNumber(): number | null;
   /** number-of-rules. */
-  get numberOfRules(): bigint | null;
+  get numberOfRules(): number | null;
   /** range. */
   get range(): string | null;
   /** type. Default: `enforced`. */
@@ -2025,7 +2081,7 @@ export class NetworkStaleRules extends $kinds.KindObject {
  *
  * Kind `analytics/pem/report`. Access: read.
  */
-export class PemReport extends $kinds.KindObject {
+export class PemReport extends $kinds.KindObject<"analytics/pem/report"> {
   static readonly KIND: "analytics/pem/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2045,7 +2101,7 @@ export class PemReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -2063,7 +2119,8 @@ export class PemReport extends $kinds.KindObject {
  *
  * Kind `analytics/pem/scheduled-report`. Access: read.
  */
-export class PemScheduledReport extends $kinds.KindObject {
+export class PemScheduledReport
+  extends $kinds.KindObject<"analytics/pem/scheduled-report"> {
   static readonly KIND: "analytics/pem/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2101,7 +2158,8 @@ export class PemScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/pool-traffic/report`. Access: read.
  */
-export class PoolTrafficReport extends $kinds.KindObject {
+export class PoolTrafficReport
+  extends $kinds.KindObject<"analytics/pool-traffic/report"> {
   static readonly KIND: "analytics/pool-traffic/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2121,7 +2179,7 @@ export class PoolTrafficReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -2139,7 +2197,8 @@ export class PoolTrafficReport extends $kinds.KindObject {
  *
  * Kind `analytics/pool-traffic/scheduled-report`. Access: read.
  */
-export class PoolTrafficScheduledReport extends $kinds.KindObject {
+export class PoolTrafficScheduledReport
+  extends $kinds.KindObject<"analytics/pool-traffic/scheduled-report"> {
   static readonly KIND: "analytics/pool-traffic/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2177,7 +2236,8 @@ export class PoolTrafficScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/predefined-report`. Access: read.
  */
-export class PredefinedReport extends $kinds.KindObject {
+export class PredefinedReport
+  extends $kinds.KindObject<"analytics/predefined-report"> {
   static readonly KIND: "analytics/predefined-report";
   static readonly ACCESS: "read";
   /** absolute-time-range. */
@@ -2197,7 +2257,7 @@ export class PredefinedReport extends $kinds.KindObject {
   /** is-proxy-log-filter. Default: `disabled`. */
   get isProxyLogFilter(): string | null;
   /** limit. Default: `10`. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** module. Default: `asm`. */
@@ -2209,7 +2269,7 @@ export class PredefinedReport extends $kinds.KindObject {
   /** tm-partition. */
   get tmPartition(): string | null;
   /** relative-time-range. Default: `0`. */
-  get relativeTimeRange(): bigint | null;
+  get relativeTimeRange(): number | null;
   /** request-type. Default: `regular`. */
   get requestType(): string | null;
   /** view-by. */
@@ -2221,7 +2281,8 @@ export class PredefinedReport extends $kinds.KindObject {
  *
  * Kind `analytics/proc-cpu/report`. Access: read.
  */
-export class ProcCpuReport extends $kinds.KindObject {
+export class ProcCpuReport
+  extends $kinds.KindObject<"analytics/proc-cpu/report"> {
   static readonly KIND: "analytics/proc-cpu/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2241,7 +2302,7 @@ export class ProcCpuReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -2259,7 +2320,8 @@ export class ProcCpuReport extends $kinds.KindObject {
  *
  * Kind `analytics/proc-cpu/scheduled-report`. Access: read.
  */
-export class ProcCpuScheduledReport extends $kinds.KindObject {
+export class ProcCpuScheduledReport
+  extends $kinds.KindObject<"analytics/proc-cpu/scheduled-report"> {
   static readonly KIND: "analytics/proc-cpu/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2297,7 +2359,8 @@ export class ProcCpuScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/protocol-inspection/report`. Access: refer.
  */
-export class ProtocolInspectionReport extends $kinds.KindObject {
+export class ProtocolInspectionReport
+  extends $kinds.KindObject<"analytics/protocol-inspection/report"> {
   static readonly KIND: "analytics/protocol-inspection/report";
   static readonly ACCESS: "refer";
 }
@@ -2307,7 +2370,8 @@ export class ProtocolInspectionReport extends $kinds.KindObject {
  *
  * Kind `analytics/protocol-security-http/report`. Access: read.
  */
-export class ProtocolSecurityHttpReport extends $kinds.KindObject {
+export class ProtocolSecurityHttpReport
+  extends $kinds.KindObject<"analytics/protocol-security-http/report"> {
   static readonly KIND: "analytics/protocol-security-http/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2327,7 +2391,7 @@ export class ProtocolSecurityHttpReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -2345,7 +2409,10 @@ export class ProtocolSecurityHttpReport extends $kinds.KindObject {
  *
  * Kind `analytics/protocol-security-http/scheduled-report`. Access: read.
  */
-export class ProtocolSecurityHttpScheduledReport extends $kinds.KindObject {
+export class ProtocolSecurityHttpScheduledReport
+  extends $kinds.KindObject<
+    "analytics/protocol-security-http/scheduled-report"
+  > {
   static readonly KIND: "analytics/protocol-security-http/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2383,7 +2450,8 @@ export class ProtocolSecurityHttpScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/protocol-security/report`. Access: read.
  */
-export class ProtocolSecurityReport extends $kinds.KindObject {
+export class ProtocolSecurityReport
+  extends $kinds.KindObject<"analytics/protocol-security/report"> {
   static readonly KIND: "analytics/protocol-security/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2403,7 +2471,7 @@ export class ProtocolSecurityReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -2421,7 +2489,8 @@ export class ProtocolSecurityReport extends $kinds.KindObject {
  *
  * Kind `analytics/protocol-security/scheduled-report`. Access: read.
  */
-export class ProtocolSecurityScheduledReport extends $kinds.KindObject {
+export class ProtocolSecurityScheduledReport
+  extends $kinds.KindObject<"analytics/protocol-security/scheduled-report"> {
   static readonly KIND: "analytics/protocol-security/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2459,7 +2528,7 @@ export class ProtocolSecurityScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/report`. Access: read.
  */
-export class Report extends $kinds.KindObject {
+export class Report extends $kinds.KindObject<"analytics/report"> {
   static readonly KIND: "analytics/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2479,7 +2548,7 @@ export class Report extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -2497,7 +2566,8 @@ export class Report extends $kinds.KindObject {
  *
  * Kind `analytics/sip-dos/report`. Access: read.
  */
-export class SipDosReport extends $kinds.KindObject {
+export class SipDosReport
+  extends $kinds.KindObject<"analytics/sip-dos/report"> {
   static readonly KIND: "analytics/sip-dos/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2517,7 +2587,7 @@ export class SipDosReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -2535,7 +2605,8 @@ export class SipDosReport extends $kinds.KindObject {
  *
  * Kind `analytics/sip-dos/scheduled-report`. Access: read.
  */
-export class SipDosScheduledReport extends $kinds.KindObject {
+export class SipDosScheduledReport
+  extends $kinds.KindObject<"analytics/sip-dos/scheduled-report"> {
   static readonly KIND: "analytics/sip-dos/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2573,7 +2644,7 @@ export class SipDosScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/sip/report`. Access: read.
  */
-export class SipReport extends $kinds.KindObject {
+export class SipReport extends $kinds.KindObject<"analytics/sip/report"> {
   static readonly KIND: "analytics/sip/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2593,7 +2664,7 @@ export class SipReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -2611,7 +2682,8 @@ export class SipReport extends $kinds.KindObject {
  *
  * Kind `analytics/sip/scheduled-report`. Access: read.
  */
-export class SipScheduledReport extends $kinds.KindObject {
+export class SipScheduledReport
+  extends $kinds.KindObject<"analytics/sip/scheduled-report"> {
   static readonly KIND: "analytics/sip/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2649,7 +2721,10 @@ export class SipScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/ssl-orchestrator-service-virtual/report`. Access: refer.
  */
-export class SslOrchestratorServiceVirtualReport extends $kinds.KindObject {
+export class SslOrchestratorServiceVirtualReport
+  extends $kinds.KindObject<
+    "analytics/ssl-orchestrator-service-virtual/report"
+  > {
   static readonly KIND: "analytics/ssl-orchestrator-service-virtual/report";
   static readonly ACCESS: "refer";
 }
@@ -2660,7 +2735,9 @@ export class SslOrchestratorServiceVirtualReport extends $kinds.KindObject {
  * Kind `analytics/ssl-orchestrator-service-virtual/scheduled-report`. Access: refer.
  */
 export class SslOrchestratorServiceVirtualScheduledReport
-  extends $kinds.KindObject {
+  extends $kinds.KindObject<
+    "analytics/ssl-orchestrator-service-virtual/scheduled-report"
+  > {
   static readonly KIND:
     "analytics/ssl-orchestrator-service-virtual/scheduled-report";
   static readonly ACCESS: "refer";
@@ -2671,7 +2748,8 @@ export class SslOrchestratorServiceVirtualScheduledReport
  *
  * Kind `analytics/ssl-orchestrator/report`. Access: read.
  */
-export class SslOrchestratorReport extends $kinds.KindObject {
+export class SslOrchestratorReport
+  extends $kinds.KindObject<"analytics/ssl-orchestrator/report"> {
   static readonly KIND: "analytics/ssl-orchestrator/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2691,7 +2769,7 @@ export class SslOrchestratorReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -2709,7 +2787,8 @@ export class SslOrchestratorReport extends $kinds.KindObject {
  *
  * Kind `analytics/ssl-orchestrator/scheduled-report`. Access: read.
  */
-export class SslOrchestratorScheduledReport extends $kinds.KindObject {
+export class SslOrchestratorScheduledReport
+  extends $kinds.KindObject<"analytics/ssl-orchestrator/scheduled-report"> {
   static readonly KIND: "analytics/ssl-orchestrator/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2747,7 +2826,8 @@ export class SslOrchestratorScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/swg-blocked/report`. Access: read.
  */
-export class SwgBlockedReport extends $kinds.KindObject {
+export class SwgBlockedReport
+  extends $kinds.KindObject<"analytics/swg-blocked/report"> {
   static readonly KIND: "analytics/swg-blocked/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2767,7 +2847,7 @@ export class SwgBlockedReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -2785,7 +2865,8 @@ export class SwgBlockedReport extends $kinds.KindObject {
  *
  * Kind `analytics/swg-blocked/scheduled-report`. Access: read.
  */
-export class SwgBlockedScheduledReport extends $kinds.KindObject {
+export class SwgBlockedScheduledReport
+  extends $kinds.KindObject<"analytics/swg-blocked/scheduled-report"> {
   static readonly KIND: "analytics/swg-blocked/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2823,7 +2904,7 @@ export class SwgBlockedScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/swg/report`. Access: read.
  */
-export class SwgReport extends $kinds.KindObject {
+export class SwgReport extends $kinds.KindObject<"analytics/swg/report"> {
   static readonly KIND: "analytics/swg/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2843,7 +2924,7 @@ export class SwgReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -2861,7 +2942,8 @@ export class SwgReport extends $kinds.KindObject {
  *
  * Kind `analytics/swg/scheduled-report`. Access: read.
  */
-export class SwgScheduledReport extends $kinds.KindObject {
+export class SwgScheduledReport
+  extends $kinds.KindObject<"analytics/swg/scheduled-report"> {
   static readonly KIND: "analytics/swg/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2899,7 +2981,8 @@ export class SwgScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/system-monitor/report`. Access: read.
  */
-export class SystemMonitorReport extends $kinds.KindObject {
+export class SystemMonitorReport
+  extends $kinds.KindObject<"analytics/system-monitor/report"> {
   static readonly KIND: "analytics/system-monitor/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2919,7 +3002,7 @@ export class SystemMonitorReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -2937,7 +3020,8 @@ export class SystemMonitorReport extends $kinds.KindObject {
  *
  * Kind `analytics/tcp-analytics/report`. Access: read.
  */
-export class TcpAnalyticsReport extends $kinds.KindObject {
+export class TcpAnalyticsReport
+  extends $kinds.KindObject<"analytics/tcp-analytics/report"> {
   static readonly KIND: "analytics/tcp-analytics/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2957,7 +3041,7 @@ export class TcpAnalyticsReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -2975,7 +3059,8 @@ export class TcpAnalyticsReport extends $kinds.KindObject {
  *
  * Kind `analytics/tcp-analytics/scheduled-report`. Access: read.
  */
-export class TcpAnalyticsScheduledReport extends $kinds.KindObject {
+export class TcpAnalyticsScheduledReport
+  extends $kinds.KindObject<"analytics/tcp-analytics/scheduled-report"> {
   static readonly KIND: "analytics/tcp-analytics/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3013,7 +3098,7 @@ export class TcpAnalyticsScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/tcp/report`. Access: read.
  */
-export class TcpReport extends $kinds.KindObject {
+export class TcpReport extends $kinds.KindObject<"analytics/tcp/report"> {
   static readonly KIND: "analytics/tcp/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -3033,7 +3118,7 @@ export class TcpReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -3051,7 +3136,8 @@ export class TcpReport extends $kinds.KindObject {
  *
  * Kind `analytics/tcp/scheduled-report`. Access: read.
  */
-export class TcpScheduledReport extends $kinds.KindObject {
+export class TcpScheduledReport
+  extends $kinds.KindObject<"analytics/tcp/scheduled-report"> {
   static readonly KIND: "analytics/tcp/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3089,7 +3175,8 @@ export class TcpScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/tmm-dns-zone/report`. Access: read.
  */
-export class TmmDnsZoneReport extends $kinds.KindObject {
+export class TmmDnsZoneReport
+  extends $kinds.KindObject<"analytics/tmm-dns-zone/report"> {
   static readonly KIND: "analytics/tmm-dns-zone/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -3109,7 +3196,7 @@ export class TmmDnsZoneReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -3127,7 +3214,8 @@ export class TmmDnsZoneReport extends $kinds.KindObject {
  *
  * Kind `analytics/traffic-classification/report`. Access: read.
  */
-export class TrafficClassificationReport extends $kinds.KindObject {
+export class TrafficClassificationReport
+  extends $kinds.KindObject<"analytics/traffic-classification/report"> {
   static readonly KIND: "analytics/traffic-classification/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -3147,7 +3235,7 @@ export class TrafficClassificationReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -3165,7 +3253,10 @@ export class TrafficClassificationReport extends $kinds.KindObject {
  *
  * Kind `analytics/traffic-classification/scheduled-report`. Access: read.
  */
-export class TrafficClassificationScheduledReport extends $kinds.KindObject {
+export class TrafficClassificationScheduledReport
+  extends $kinds.KindObject<
+    "analytics/traffic-classification/scheduled-report"
+  > {
   static readonly KIND: "analytics/traffic-classification/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3203,7 +3294,7 @@ export class TrafficClassificationScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/udp/report`. Access: read.
  */
-export class UdpReport extends $kinds.KindObject {
+export class UdpReport extends $kinds.KindObject<"analytics/udp/report"> {
   static readonly KIND: "analytics/udp/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -3223,7 +3314,7 @@ export class UdpReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -3241,7 +3332,8 @@ export class UdpReport extends $kinds.KindObject {
  *
  * Kind `analytics/udp/scheduled-report`. Access: read.
  */
-export class UdpScheduledReport extends $kinds.KindObject {
+export class UdpScheduledReport
+  extends $kinds.KindObject<"analytics/udp/scheduled-report"> {
   static readonly KIND: "analytics/udp/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3279,7 +3371,7 @@ export class UdpScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/uri-type`. Access: refer.
  */
-export class UriType extends $kinds.KindObject {
+export class UriType extends $kinds.KindObject<"analytics/uri-type"> {
   static readonly KIND: "analytics/uri-type";
   static readonly ACCESS: "refer";
 }
@@ -3289,7 +3381,7 @@ export class UriType extends $kinds.KindObject {
  *
  * Kind `analytics/vcmp/report`. Access: read.
  */
-export class VcmpReport extends $kinds.KindObject {
+export class VcmpReport extends $kinds.KindObject<"analytics/vcmp/report"> {
   static readonly KIND: "analytics/vcmp/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -3309,7 +3401,7 @@ export class VcmpReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -3327,7 +3419,8 @@ export class VcmpReport extends $kinds.KindObject {
  *
  * Kind `analytics/vcmp/scheduled-report`. Access: read.
  */
-export class VcmpScheduledReport extends $kinds.KindObject {
+export class VcmpScheduledReport
+  extends $kinds.KindObject<"analytics/vcmp/scheduled-report"> {
   static readonly KIND: "analytics/vcmp/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3365,7 +3458,8 @@ export class VcmpScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/virtual/report`. Access: read.
  */
-export class VirtualReport extends $kinds.KindObject {
+export class VirtualReport
+  extends $kinds.KindObject<"analytics/virtual/report"> {
   static readonly KIND: "analytics/virtual/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -3385,7 +3479,7 @@ export class VirtualReport extends $kinds.KindObject {
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -3403,7 +3497,8 @@ export class VirtualReport extends $kinds.KindObject {
  *
  * Kind `analytics/virtual/scheduled-report`. Access: read.
  */
-export class VirtualScheduledReport extends $kinds.KindObject {
+export class VirtualScheduledReport
+  extends $kinds.KindObject<"analytics/virtual/scheduled-report"> {
   static readonly KIND: "analytics/virtual/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */

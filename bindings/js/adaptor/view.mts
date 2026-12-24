@@ -6,7 +6,7 @@
 import type { InspectOptionsStylized } from "node:util";
 import { FixedMap, frozen, inspect, mark, plainOf, shown } from "../internal.mjs";
 import type { Inspect } from "../internal.mjs";
-import type { RawDifference, RawObject, RawView, ViewHandle } from "./host.mjs";
+import type { ObjectIndex, RawDifference, RawObject, RawView, ViewHandle } from "./host.mjs";
 import { keyFrom, keyOf, lookupName } from "./key.mjs";
 import type { Key, KeyRecord } from "./key.mjs";
 
@@ -89,10 +89,24 @@ function shownField(field: Field): unknown {
 
 const shownValue = (value: Value): unknown => (value.type === "list" ? value.items.map(shownValue) : value.value);
 
-export let observedOf: (raw: RawObject, differences?: Differences) => ObservedObject;
+/** The place of an object in the native view of its load, for its links. */
+export interface Place {
+  readonly view: ViewHandle;
+  readonly index: ObjectIndex;
+  /** The object that has this part, or null. */
+  readonly parent: ObservedObject | null;
+  /** The object or the part of a key, also of a part. */
+  find(key: Key): ObservedObject | undefined;
+}
+
+/** The place of an object, or null if its view is not from a load. */
+export let placeOf: (observed: ObservedObject) => Place | null;
+
+let observedOf: (raw: RawObject, differences: Differences, place: Place | null) => ObservedObject;
 
 /** The facts about one object from one source. It never changes, and access does no I/O. */
 export class ObservedObject {
+  readonly #place: Place | null;
   readonly key: Key;
   /** Source of the facts, such as `rest` or `archive`. */
   readonly source: string;
@@ -115,15 +129,20 @@ export class ObservedObject {
    */
   readonly differences: ReadonlyMap<string, readonly SourceValue[]>;
 
-  static { observedOf = (raw, differences = new Map()) => new ObservedObject(raw, differences); }
+  static {
+    observedOf = (raw, differences, place) => new ObservedObject(raw, differences, place);
+    placeOf = observed => observed.#place;
+  }
 
-  private constructor(raw: RawObject, differences: Differences) {
+  private constructor(raw: RawObject, differences: Differences, place: Place | null) {
+    this.#place = place;
     this.key = keyFrom(raw.key);
     this.source = raw.source;
     this.presence = raw.presence;
     this.revision = raw.revision;
     this.fields = new FixedMap(raw.fields.map(field => [field.name, frozen(field)]));
-    this.parts = new FixedMap(raw.parts.map(([name, part]) => [name, new ObservedObject(part, differences)]));
+    this.parts = new FixedMap(raw.parts.map(([name, part], index) => [name, new ObservedObject(part, differences,
+      place && { ...place, index: [...place.index, index], parent: this })]));
     this.sources = new FixedMap(raw.sources);
     this.differences = differences.get(lookupName(this.key)) ?? new FixedMap();
     Object.freeze(this);
@@ -167,6 +186,10 @@ function sourceDifferences(raw: readonly RawDifference[]): readonly SourceDiffer
   }));
 }
 
+/** Each part of an object, and each part of a part, by the text of its key. */
+const partsOf = (observed: ObservedObject): [string, ObservedObject][] =>
+  [...observed.parts.values()].flatMap(part => [[lookupName(part.key), part], ...partsOf(part)]);
+
 export let viewOf: (raw: RawView) => View;
 
 /** The native view of a View from a load, or null. */
@@ -178,6 +201,8 @@ export let nativeView: (view: View) => ViewHandle | null;
  */
 export class View implements Iterable<ObservedObject> {
   readonly #objects: ReadonlyMap<string, ObservedObject>;
+  /** Each part of each object, from the first use of a key of a part. */
+  #parts: ReadonlyMap<string, ObservedObject> | null = null;
   readonly #differences: readonly SourceDifference[];
   readonly #handle: ViewHandle | null;
   readonly authority: string;
@@ -199,17 +224,24 @@ export class View implements Iterable<ObservedObject> {
       byKey.set(name, found);
     }
     const differences = new Map([...byKey].map(([name, fields]) => [name, new FixedMap(fields)]));
-    const objects = raw.observations.map(observed => observedOf(observed, differences));
+    const view = this.#handle;
+    const find = (key: Key): ObservedObject | undefined => this.get(key);
+    const objects = raw.observations.map((observed, index) =>
+      observedOf(observed, differences, view && { view, index: [index], parent: null, find }));
     this.#objects = new Map(objects.map(observed => [lookupName(observed.key), observed]));
     Object.freeze(this);
   }
 
   /** Number of objects. */
   get size(): number { return this.#objects.size; }
-  /** The object of a key, or undefined if the view does not have it. */
-  get(key: Key): ObservedObject | undefined { return this.#objects.get(lookupName(keyOf(key))); }
-  /** True if the view has the object of the key. */
-  has(key: Key): boolean { return this.#objects.has(lookupName(keyOf(key))); }
+  /** The object or the part of a key, or undefined if the view does not have it. */
+  get(key: Key): ObservedObject | undefined {
+    if (keyOf(key).parent === null) return this.#objects.get(lookupName(key));
+    this.#parts ??= new Map([...this.#objects.values()].flatMap(partsOf));
+    return this.#parts.get(lookupName(key));
+  }
+  /** True if the view has the object or the part of the key. */
+  has(key: Key): boolean { return this.get(key) !== undefined; }
   /** The keys, in key order. */
   keys(): Key[] { return [...this.#objects.values()].map(observed => observed.key); }
   /** The objects, in key order. */

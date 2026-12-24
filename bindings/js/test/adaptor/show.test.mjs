@@ -41,7 +41,7 @@ test("a view, an object and a key show their fields, and a secret field shows no
 
   const typed = new Pool(view.get(pool));
   assert.ok(inspect(typed).startsWith(`Pool ${POOL} {`) && inspect(typed).includes("loadBalancingMode: 'round-robin'"));
-  assert.equal(JSON.parse(JSON.stringify(typed)).members[WEB1].ratio, "2");
+  assert.equal(JSON.parse(JSON.stringify(typed)).members[WEB1].ratio, 2);
 
   const all = [shown, JSON.stringify(view), inspect(tx.preview(), { depth: null }), JSON.stringify(tx.preview())];
   assert.ok(all.every(text => !text.includes(SECRET)));
