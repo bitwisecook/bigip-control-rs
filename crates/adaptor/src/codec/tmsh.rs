@@ -1931,15 +1931,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
     /// of the key stand for it. A unit that returns an object to an earlier
     /// state still gets a new fence, because the commit before it added one.
     fn epoch(&self, call: &Call, key: &ObjectRef) -> Result<u64, Problem> {
-        let partition = key
-            .name
-            .as_deref()
-            .unwrap_or_default()
-            .trim_start_matches('/')
-            .split('/')
-            .next()
-            .unwrap_or("Common")
-            .to_owned();
+        let partition = crate::lock::first_folder(key);
         let pattern = format!("/{partition}/{}*", crate::port::fence_prefix(key));
         let text = match self.driver.list(call, "ltm data-group internal", &pattern) {
             Ok(text) => text,

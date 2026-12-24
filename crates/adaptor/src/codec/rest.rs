@@ -2159,14 +2159,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
     }
 
     fn fence_epoch(&self, call: &Call, key: &ObjectRef) -> Result<Option<u64>, Problem> {
-        let partition = key
-            .name
-            .as_deref()
-            .unwrap_or_default()
-            .trim_start_matches('/')
-            .split('/')
-            .next()
-            .unwrap_or("Common");
+        let partition = crate::lock::first_folder(key);
         let prefix = crate::port::fence_prefix(key);
         let reply = match self.driver.get(
             call,

@@ -4,10 +4,10 @@
 //! Database variables from REST, tmsh and an archive. The variables with a
 //! name that starts with `lab` do not exist on a device.
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use bigip_adaptor::codec::{archive::ArchiveCodec, rest, rest::RestCodec, tmsh, tmsh::TmshCodec};
-use bigip_adaptor::port::{ChangeSet, Step, Unit, unchanged};
+use bigip_adaptor::port::{ChangeSet, Step, Transactions, Unit, unchanged};
 use bigip_adaptor::{Bound, Read, Source, View, load, lock, variable};
 use bigip_call::{Call, Class, Problem};
 use bigip_object::{
@@ -338,4 +338,49 @@ fn a_value_and_a_default_have_the_type_of_the_range() {
     let saved = saved();
     let no_range = variable::value(find(&saved, "lab.count")).unwrap_err();
     assert_eq!(no_range.code, bigip_adaptor::field::NOT_PROVIDED);
+}
+
+/// A device without fences, with the requests that it got.
+#[derive(Clone, Default)]
+struct NoFences(Arc<Mutex<Vec<String>>>);
+
+impl HttpExchange for NoFences {
+    fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        self.0.lock().unwrap().push(request.path.clone());
+        Ok(HttpReply {
+            status: 200,
+            headers: vec![],
+            body: b"{}".to_vec(),
+        })
+    }
+}
+
+impl TmshCarrier for NoFences {
+    fn run(&self, _: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+        self.0.lock().unwrap().push(format!("{request:?}"));
+        Ok(TmshReply {
+            stdout: String::new(),
+            stderr: String::new(),
+            exit: Some(0),
+        })
+    }
+}
+
+#[test]
+fn each_driver_finds_the_fences_of_a_variable_in_common() {
+    let key = ObjectRef::new("sys/db", "lab.count");
+    let device = NoFences::default();
+    let codecs: [Box<dyn Transactions>; 2] = [
+        Box::new(RestCodec::new(device.clone())),
+        Box::new(TmshCodec::new(device.clone())),
+    ];
+    for codec in codecs {
+        codec.fence_epoch(&Call::new(), &key).unwrap();
+        let requests = std::mem::take(&mut *device.0.lock().unwrap());
+        assert_eq!(requests.len(), 2, "{requests:?}");
+        for request in requests {
+            assert!(request.contains("Common"), "{request}");
+            assert!(!request.contains("lab.count"), "{request}");
+        }
+    }
 }
