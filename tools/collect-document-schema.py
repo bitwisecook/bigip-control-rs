@@ -9,13 +9,16 @@ CHECKOUT is a clone of https://github.com/F5Networks/f5-declarative-onboarding,
 which F5 publishes under the Apache License 2.0. The output has names, types and
 limits, and none of the text of F5. The three values that the schema calls a
 number are whole numbers. The links, the units and the secrets come from the
-reviewed file catalogue/documents/do.toml.
+reviewed file catalogue/documents/do.toml. The native object of each class and
+the native field of each property come from src/lib/configItems.json, with which
+DO reads the device, and from the same reviewed file for what DO has only in code.
 """
 
 import argparse
 import hashlib
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tomllib
@@ -41,6 +44,7 @@ FORMATS = {
     frozenset({"ipv4", "ipv6"}): {"type": "address"},
     frozenset({"uri"}): {"type": "url"},
 }
+ITEMS = "src/lib/configItems.json"
 LENGTHS = {"minLength": "min_length", "maxLength": "max_length"}
 
 
@@ -274,6 +278,18 @@ def walk(path, shape, classes=None):
         yield from walk(path + {"list": "[]", "map": ".*"}[kind], inner, classes)
 
 
+def relative(block):
+    """Takes the native field from a block that gets a name. The fields of its
+    properties then start with `/`, so one block has the fields of each place."""
+    place = block.pop("field", None)
+    if place is None:
+        return {}
+    for _, shape in walk("", block):
+        if str(shape.get("field", "")).startswith(f"{place}/"):
+            shape["field"] = shape["field"].removeprefix(place)
+    return {"field": place}
+
+
 def review(classes, reviewed):
     """Adds the links, the units and the secrets. Each path must exist."""
     found = {}
@@ -306,6 +322,7 @@ def review(classes, reviewed):
     # Last, because a named block has the facts of its values.
     for block in reviewed.get("block", ()):
         shapes = [shape for path in block["paths"] for shape in values(path)]
+        places = [relative(shape) for shape in shapes]
         # The schema refuses other names in some of the places only.
         if not all(shape.get("closed") for shape in shapes):
             for shape in shapes:
@@ -315,17 +332,184 @@ def review(classes, reviewed):
         if block["name"] in classes:
             raise SystemExit(f"{REVIEWED.name}: {block['name']} is a class of the schema")
         classes[block["name"]] = dict(shapes[0])
-        for shape in shapes:
+        for shape, place in zip(shapes, places):
             shape.clear()
-            shape.update({"type": "block", "class": block["name"]})
+            shape.update({"type": "block", "class": block["name"], **place})
+
+
+def kebab(name):
+    """The native name of a property of REST: `l3L4Errors` is `l3-l4-errors`."""
+    return re.sub(r"(?<!^)([A-Z])", r"-\1", name).lower()
+
+
+def members(shape):
+    """Each block that one value can have: its own, those of its variants, and
+    those of the entries of a list."""
+    if shape["type"] == "block":
+        yield shape
+        for variant in shape.get("variants", {"of": {}})["of"].values():
+            yield variant
+    elif shape["type"] == "list":
+        yield from members(shape["of"])
+    elif shape["type"] == "choice":
+        for part in shape["of"]:
+            yield from members(part)
+
+
+def find(blocks, path):
+    """The shapes of the property at a path such as `authentication.password`."""
+    first, _, rest = path.partition(".")
+    found = [block["properties"][first] for block in blocks if first in block["properties"]]
+    return find([inner for shape in found for inner in members(shape)], rest) if rest else found
+
+
+def kind_of(item, reviewed):
+    """The native kind of an entry of F5, or None."""
+    kind = item.get("path", "").removeprefix("/tm/").partition("/~")[0]
+    return None if kind in reviewed["unknown"] else reviewed["kinds"].get(kind, kind)
+
+
+class Fields:
+    """Gives each property its native field, from the rows of F5."""
+
+    def __init__(self, classes, reviewed):
+        self.classes = classes
+        self.ignored = {(row["class"], name) for row in reviewed["ignore"] for name in row["ids"]}
+        self.reviewed = reviewed
+        self.used = set()
+
+    def add(self, item):
+        title, kind = item["schemaClass"], kind_of(item, self.reviewed)
+        if not kind or title not in self.classes:
+            return
+        merge = item.get("schemaMerge", {})
+        blocks = list(members(self.classes[title]))
+        specific = merge.get("specificTo")
+        if specific:
+            variants = self.classes[title]["variants"]
+            assert variants["by"] == specific["property"]
+            blocks = [self.classes[title], variants["of"][specific["value"]]]
+        if merge.get("path"):
+            blocks = [inner for shape in find(blocks, ".".join(merge["path"])) for inner in members(shape)]
+        self.rows(title, item["properties"], blocks, f"{kind}#", item.get("references", {}))
+        # A word of the document that is another word on the device.
+        names = {row["id"]: row.get("newId", row["id"]) for row in item["properties"]}
+        for row in (item.get("declaration") or {}).get("properties", ()):
+            for shape in find(blocks, names[row["id"]]) if "replaceIfValue" in row else ():
+                shape["as"] = {row["newValue"]: row["replaceIfValue"]}
+
+    def rows(self, title, rows, blocks, prefix, references):
+        for row in (row for row in rows if row["id"] != "class"):
+            name = row.get("dereferenceId", row.get("newId", row["id"]))
+            native = prefix + kebab(row["id"].removesuffix("Reference"))
+            shapes = find(blocks, name)
+            if not shapes:
+                if (title, row["id"]) not in self.ignored:
+                    raise SystemExit(f"{REVIEWED.name}: {title} has no property for {row['id']}")
+                self.used.add((title, row["id"]))
+                continue
+            inner = [block for shape in shapes for block in members(shape)]
+            if "dereferenceId" in row:
+                # The entries of the list are objects of their own kind.
+                entries = f"{native.replace('#', '/')}#"
+                self.rows(title, references[row["id"]], inner, entries, {})
+                self.fill(inner, entries)
+            elif "transform" in row and inner:
+                self.rows(title, row["transform"], inner, f"{native}/", {})
+            elif "transformBooleanOrStringToObject" in row:
+                (part,) = row["transform"]
+                native = f"{native}/{kebab(part['id'])}"
+                row = {**row, **part}
+            for shape in shapes:
+                self.set(shape, native, row)
+
+    def set(self, shape, native, row):
+        if shape.get("field", native) != native:
+            known = shape["field"] if isinstance(shape["field"], list) else [shape["field"]]
+            native = sorted({*known, native})
+        shape["field"] = native
+        if shape["type"] == "flag" and isinstance(row.get("truth"), str):
+            shape["flag"] = [row["truth"], row["falsehood"]]
+        if isinstance(native, str):
+            self.fill(members(shape), f"{native}/")
+
+    def fill(self, blocks, prefix):
+        """F5 names only the block, so its properties have the native names."""
+        for block in blocks:
+            for name, shape in block["properties"].items():
+                if "field" not in shape and name not in self.reviewed["unmapped"]["names"]:
+                    self.set(shape, prefix + kebab(name), {})
+
+
+def objects(items, classes, reviewed):
+    """The native objects of each class, the main one first."""
+    by_hand = {}
+    for row in reviewed["object"]:
+        facts = {key: value for key, value in row.items() if key not in ("class", "word")}
+        by_hand.setdefault((row["class"], row.get("word"), row["kind"]), []).append(facts)
+    found = {}
+    for item in items:
+        title, kind = item["schemaClass"], kind_of(item, reviewed)
+        if not kind or title not in classes:
+            continue
+        merge = item.get("schemaMerge", {})
+        word = merge.get("specificTo", {}).get("value")
+        name = "device" if "{{deviceName}}" in item["path"] else "only" if item.get("nameless") else "key"
+        facts = {"kind": kind, "name": name}
+        if merge.get("path"):
+            facts["at"] = ".".join(merge["path"])
+        found.setdefault((title, word), []).extend(by_hand.pop((title, word, kind), [facts]))
+    for (title, word, _), rows in by_hand.items():
+        found.setdefault((title, word), []).extend(rows)
+    for (title, word), rows in found.items():
+        shape = classes[title]
+        if word:
+            # A variant has its own list, which also has the objects of the class.
+            shape = shape["variants"]["of"][word]
+            rows = found.get((title, None), []) + rows
+        shape["objects"] = rows
+
+
+def native(items, classes, reviewed):
+    fields = Fields(classes, reviewed)
+    for item in items:
+        fields.add(item)
+    if fields.ignored - fields.used:
+        raise SystemExit(f"{REVIEWED.name}: F5 has no row for {sorted(fields.ignored - fields.used)}")
+    values = {}
+    for title, shape in classes.items():
+        for path, value in walk(title, shape):
+            values.setdefault(path, []).append(value)
+    for row in reviewed["field"]:
+        for path in row["paths"]:
+            if path not in values:
+                raise SystemExit(f"{REVIEWED.name}: the schema has no {path}")
+            for value in values[path]:
+                for key in ("field", "flag", "as", "packed"):
+                    if key in row:
+                        value[key] = row[key]
+                if "none" in row:
+                    value.pop("field", None)
+    objects(items, classes, reviewed)
+    reasons = {path for row in reviewed["field"] if "none" in row for path in row["paths"]}
+    reasons |= {path for path in values if path.rpartition(".")[2] in reviewed["unmapped"]["names"]}
+    open_paths = sorted(
+        path for path, shapes in values.items()
+        if path.rpartition(".")[2] not in ("class", "*") and "." in path and not path.endswith("[]")
+        and path.partition(".")[0] not in reviewed["unmapped"]["classes"]
+        and path not in reasons and not all("field" in shape for shape in shapes)
+    )
+    if open_paths:
+        raise SystemExit(f"{REVIEWED.name}: no native field and no reason: {', '.join(open_paths)}")
 
 
 def catalogue(checkout, reviewed):
     schemas = Schemas(checkout / "src/schema/latest")
     base = schemas.documents["base.schema.json"]
     classes = {name: with_class(name, schemas.shape([node])) for name, node in schemas.classes()}
-    settings = json.loads((checkout / "src/lib/configItems.json").read_text())
-    for item in settings:
+    source = (checkout / ITEMS).read_bytes()
+    items = json.loads(source)
+    for item in items:
         if item.get("nameless") and item.get("schemaClass") in classes:
             classes[item["schemaClass"]]["single"] = True
     objects = {name: name for name in sorted(classes)}
@@ -344,6 +528,7 @@ def catalogue(checkout, reviewed):
     sent = {name: value for name, value in remote["properties"].items() if name != "declaration"}
     classes["DO"] = with_class("DO", schemas.shape([(dict(remote, properties=sent), "remote.schema.json")]))
     classes["DO"]["properties"]["declaration"] = {"type": "block", "class": "Device"}
+    native(items, classes, reviewed["native"])
     review(classes, reviewed)
     version = base["properties"]["schemaVersion"]["enum"][0]
     commit = subprocess.run(
@@ -356,6 +541,11 @@ def catalogue(checkout, reviewed):
         "source": f"{REPOSITORY}/tree/{commit}/src/schema/latest",
         "sha256": schemas.digest.hexdigest(),
         "license": "Apache-2.0",
+        "native": {
+            "source": f"{REPOSITORY}/blob/{commit}/{ITEMS}",
+            "sha256": hashlib.sha256(source).hexdigest(),
+            "license": "Apache-2.0",
+        },
         "root": {"type": "choice", "of": [
             {"type": "block", "class": "Device"}, {"type": "block", "class": "DO"},
         ]},
