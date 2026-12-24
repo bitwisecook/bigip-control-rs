@@ -136,7 +136,7 @@ pub fn takes_none(kind: &Kind, field: &str) -> bool {
 }
 
 /// An address and its prefix length. Without one, it is the prefix of one address.
-fn prefix(text: &str) -> Option<String> {
+pub(crate) fn prefix(text: &str) -> Option<String> {
     if text.contains('/') {
         return canonical_prefix(text);
     }
