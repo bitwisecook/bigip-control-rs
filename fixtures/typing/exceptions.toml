@@ -630,7 +630,6 @@ reason = "F5's tmsh reference gives any string for the value."
   "preshared-key",
   "preshared-key-encrypted",
 ]
-"net/vlan" = ["customer-tag"]
 "pem/forwarding-endpoint" = ["persistence/hash-settings/tcl-value"]
 "pem/global-settings/quota-mgmt" = ["service-context-id"]
 "pem/profile/diameter-endpoint" = [
@@ -912,7 +911,6 @@ reason = "F5's tmsh reference gives any string for the value."
 "sys/log-rotate" = [
   "common-include",
   "ilx-include",
-  "ilx-rotations",
   "ilx-size",
   "include",
   "mysql-include",

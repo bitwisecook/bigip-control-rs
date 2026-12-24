@@ -619,7 +619,7 @@ facts = { name = "prefetch" }
 part = "model"
 record = "field"
 id = "net/dns-resolver#qname-minimisation"
-facts = { form = "text", keywords = ["no"], default = "no" }
+facts = { form = "text", keywords = ["no", "yes"], default = "no" }
 
 [[record]]
 part = "rest"
@@ -667,7 +667,7 @@ facts = { keywords = ["yes", "no"], closed = true }
 part = "model"
 record = "field"
 id = "net/dns-validating-resolver#answer-default-zones"
-facts = { form = "text", default = "no" }
+facts = { form = "text", keywords = ["no", "yes"], default = "no" }
 
 [[record]]
 part = "rest"
@@ -763,7 +763,7 @@ facts = { name = "outboundMsgRetry" }
 part = "model"
 record = "field"
 id = "net/dns-validating-resolver#prefetch"
-facts = { form = "text", default = "no" }
+facts = { form = "text", keywords = ["no", "yes"], default = "no" }
 
 [[record]]
 part = "rest"
@@ -775,7 +775,7 @@ facts = { name = "prefetch" }
 part = "model"
 record = "field"
 id = "net/dns-validating-resolver#prefetch-key"
-facts = { form = "text", default = "yes" }
+facts = { form = "text", keywords = ["no", "yes"], default = "yes" }
 
 [[record]]
 part = "rest"
@@ -787,7 +787,7 @@ facts = { name = "prefetchKey" }
 part = "model"
 record = "field"
 id = "net/dns-validating-resolver#qname-minimisation"
-facts = { form = "text", default = "no" }
+facts = { form = "text", keywords = ["no", "yes"], default = "no" }
 
 [[record]]
 part = "rest"
@@ -799,7 +799,7 @@ facts = { name = "qnameMinimisation" }
 part = "model"
 record = "field"
 id = "net/dns-validating-resolver#randomize-query-name-case"
-facts = { form = "text", default = "yes" }
+facts = { form = "text", keywords = ["no", "yes"], default = "yes" }
 
 [[record]]
 part = "rest"
@@ -811,7 +811,7 @@ facts = { name = "randomizeQueryNameCase" }
 part = "model"
 record = "field"
 id = "net/dns-validating-resolver#route-domain"
-facts = { form = "text" }
+facts = { form = "link", to = ["net/route-domain"] }
 
 [[record]]
 part = "rest"
@@ -835,7 +835,7 @@ facts = { name = "trustAnchors" }
 part = "model"
 record = "field"
 id = "net/dns-validating-resolver#use-ipv4"
-facts = { form = "text", default = "yes" }
+facts = { form = "text", keywords = ["no", "yes"], default = "yes" }
 
 [[record]]
 part = "rest"
@@ -847,7 +847,7 @@ facts = { name = "useIpv4" }
 part = "model"
 record = "field"
 id = "net/dns-validating-resolver#use-ipv6"
-facts = { form = "text", default = "yes" }
+facts = { form = "text", keywords = ["no", "yes"], default = "yes" }
 
 [[record]]
 part = "rest"
@@ -859,7 +859,7 @@ facts = { name = "useIpv6" }
 part = "model"
 record = "field"
 id = "net/dns-validating-resolver#use-tcp"
-facts = { form = "text", default = "yes" }
+facts = { form = "text", keywords = ["no", "yes"], default = "yes" }
 
 [[record]]
 part = "rest"
@@ -871,7 +871,7 @@ facts = { name = "useTcp" }
 part = "model"
 record = "field"
 id = "net/dns-validating-resolver#use-udp"
-facts = { form = "text", default = "yes" }
+facts = { form = "text", keywords = ["no", "yes"], default = "yes" }
 
 [[record]]
 part = "rest"
@@ -1519,7 +1519,7 @@ facts = { name = "ip6Dns" }
 part = "model"
 record = "field"
 id = "net/ipsec/ike-peer#is-access-ipsec"
-facts = { form = "text", keywords = ["false"], default = "false" }
+facts = { form = "text", keywords = ["false", "true"], default = "false" }
 
 [[record]]
 part = "rest"
@@ -1573,7 +1573,7 @@ facts = { keywords = ["on", "off", "force"], closed = true }
 part = "model"
 record = "field"
 id = "net/ipsec/ike-peer#ocsp-cert-validator"
-facts = { form = "text" }
+facts = { form = "link", to = ["ltm/profile/ocsp-stapling-params", "sys/crypto/cert-validator/ocsp"] }
 
 [[record]]
 part = "rest"
@@ -1675,13 +1675,13 @@ facts = { keywords = ["pre-shared-key", "rsa-signature", "dss", "ecdsa-256", "ec
 part = "model"
 record = "field"
 id = "net/ipsec/ike-peer#phase1-encrypt-algorithm"
-facts = { keywords = ["3des", "aes", "blowfish", "camellia", "cast128", "des"] }
+facts = { keywords = ["3des", "aes", "aes-gcm128", "aes-gcm192", "aes-gcm256", "aes128", "aes192", "aes256", "blowfish", "camellia", "cast128", "des"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "net/ipsec/ike-peer#phase1-hash-algorithm"
-facts = { keywords = ["md5", "sha1", "sha256", "sha384", "sha512"] }
+facts = { keywords = ["aes-gcm128", "aes-gcm192", "aes-gcm256", "md5", "sha1", "sha256", "sha384", "sha512"] }
 
 [[record]]
 part = "model"
@@ -1801,7 +1801,7 @@ facts = { keywords = ["deflate", "none", "null"], closed = true }
 part = "model"
 record = "field"
 id = "net/ipsec/ipsec-policy#is-access-ipsec"
-facts = { form = "text", keywords = ["false"], default = "false" }
+facts = { form = "text", keywords = ["false", "true"], default = "false" }
 
 [[record]]
 part = "rest"
@@ -1819,7 +1819,7 @@ facts = { keywords = ["transport", "tunnel", "interface"], closed = true }
 part = "model"
 record = "field"
 id = "net/ipsec/ipsec-policy#protocol"
-facts = { keywords = ["esp"] }
+facts = { keywords = ["ah", "esp"] }
 
 [[record]]
 part = "model"
@@ -1890,6 +1890,12 @@ facts = { to = ["net/ipsec/ipsec-policy"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "net/ipsec/manual-security-association#protocol"
+facts = { keywords = ["ah"] }
+
+[[record]]
+part = "model"
+record = "field"
 id = "net/ipsec/manual-security-association#source-address"
 facts = { keywords = ["any6"], form = "address" }
 
@@ -1897,7 +1903,7 @@ facts = { keywords = ["any6"], form = "address" }
 part = "model"
 record = "field"
 id = "net/ipsec/traffic-selector#action"
-facts = { keywords = ["protect"] }
+facts = { keywords = ["discard", "protect"] }
 
 [[record]]
 part = "model"
@@ -1927,7 +1933,7 @@ facts = { to = ["net/ipsec/ipsec-policy"], form = "link" }
 part = "model"
 record = "field"
 id = "net/ipsec/traffic-selector#is-access-ipsec"
-facts = { form = "text", keywords = ["false"], default = "false" }
+facts = { form = "text", keywords = ["false", "true"], default = "false" }
 
 [[record]]
 part = "rest"
@@ -2148,6 +2154,12 @@ facts = { to = ["net/rate-shaping/shaping-policy"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "net/rate-shaping/color-policer#action"
+facts = { keywords = ["default"] }
+
+[[record]]
+part = "model"
+record = "field"
 id = "net/rate-shaping/color-policer#app-service"
 facts = { to = ["sys/application/service"] }
 
@@ -2299,7 +2311,7 @@ facts = { to = ["security/nat/policy"], form = "link" }
 part = "model"
 record = "field"
 id = "net/route-domain#security-packet-filter-policy"
-facts = { form = "text" }
+facts = { form = "link", to = ["security/packet-filter/policy"] }
 
 [[record]]
 part = "rest"
@@ -3127,7 +3139,7 @@ facts = { name = "entries" }
 part = "model"
 record = "field"
 id = "net/routing/as-path#route-domain"
-facts = { form = "text" }
+facts = { form = "link", to = ["net/route-domain"] }
 
 [[record]]
 part = "rest"
@@ -4111,7 +4123,7 @@ facts = { name = "peerGroup" }
 part = "model"
 record = "field"
 id = "net/routing/bgp#profile"
-facts = { form = "text" }
+facts = { form = "link", to = ["net/routing/profile/bgp"] }
 
 [[record]]
 part = "rest"
@@ -5743,7 +5755,7 @@ facts = { name = "enforceMultihop" }
 part = "model"
 record = "field"
 id = "net/routing/bgp/peer-group#fall-over"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", keywords = ["bfd", "bfd-multihop", "none"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -5947,7 +5959,7 @@ facts = { name = "routeDomain" }
 part = "model"
 record = "field"
 id = "net/routing/community-list#type"
-facts = { form = "text", default = "standard" }
+facts = { form = "text", keywords = ["expanded", "standard"], default = "standard" }
 
 [[record]]
 part = "rest"
@@ -6091,7 +6103,7 @@ facts = { name = "routeDomain" }
 part = "model"
 record = "field"
 id = "net/routing/extcommunity-list#type"
-facts = { form = "text", default = "standard" }
+facts = { form = "text", keywords = ["expanded", "standard"], default = "standard" }
 
 [[record]]
 part = "rest"
@@ -6835,7 +6847,7 @@ facts = { name = "metric" }
 part = "model"
 record = "member"
 id = "net/routing/route-map/entries#match/origin"
-facts = { form = "text" }
+facts = { form = "text", keywords = ["egp", "igp", "incomplete", "none"] }
 
 [[record]]
 part = "rest"
@@ -6847,7 +6859,7 @@ facts = { name = "origin" }
 part = "model"
 record = "member"
 id = "net/routing/route-map/entries#match/route-type"
-facts = { form = "text" }
+facts = { form = "text", keywords = ["external-type-1", "external-type-2", "none"] }
 
 [[record]]
 part = "rest"
@@ -7195,7 +7207,7 @@ facts = { name = "local" }
 part = "model"
 record = "member"
 id = "net/routing/route-map/entries#set/level"
-facts = { form = "text" }
+facts = { form = "text", keywords = ["level-1", "level-1-2", "level-2", "none"] }
 
 [[record]]
 part = "rest"
@@ -7231,7 +7243,7 @@ facts = { name = "metric" }
 part = "model"
 record = "member"
 id = "net/routing/route-map/entries#set/metric/type"
-facts = { form = "text" }
+facts = { form = "text", keywords = ["external", "internal", "none", "type-1", "type-2"] }
 
 [[record]]
 part = "rest"
@@ -7255,7 +7267,7 @@ facts = { name = "value" }
 part = "model"
 record = "member"
 id = "net/routing/route-map/entries#set/origin"
-facts = { form = "text" }
+facts = { form = "text", keywords = ["egp", "igp", "incomplete", "none"] }
 
 [[record]]
 part = "rest"
@@ -7933,7 +7945,7 @@ facts = { name = "appService" }
 part = "model"
 record = "field"
 id = "net/sfc/chain#chain-type"
-facts = { form = "text", default = "symmetric" }
+facts = { form = "text", keywords = ["asymmetric", "symmetric"], default = "symmetric" }
 
 [[record]]
 part = "rest"
@@ -8113,7 +8125,7 @@ facts = { name = "description" }
 part = "model"
 record = "field"
 id = "net/sfc/hop#hopkey"
-facts = { form = "text", default = "service-index" }
+facts = { form = "text", keywords = ["interface", "service-index"], default = "service-index" }
 
 [[record]]
 part = "rest"
@@ -8665,7 +8677,7 @@ facts = { to = ["net/tunnels/gre"], form = "link" }
 part = "model"
 record = "field"
 id = "net/tunnels/gre#encapsulation"
-facts = { keywords = ["standard", "nvgre"] }
+facts = { keywords = ["nvgre", "standard", "transparent-ethernet-bridging"] }
 
 [[record]]
 part = "model"
@@ -8791,13 +8803,13 @@ facts = { to = ["net/tunnels/ppp"], form = "link" }
 part = "model"
 record = "field"
 id = "net/tunnels/ppp#ipcp"
-facts = { keywords = ["enabled"] }
+facts = { keywords = ["disabled", "enabled"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "net/tunnels/ppp#ipv6cp"
-facts = { keywords = ["enabled"] }
+facts = { keywords = ["disabled", "enabled"] }
 
 [[record]]
 part = "model"
@@ -8978,6 +8990,12 @@ part = "model"
 record = "field"
 id = "net/vlan#cmp-hash"
 facts = { keywords = ["default", "dst-ip", "src-ip", "ipport"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/vlan#customer-tag"
+facts = { keywords = ["none"], default = "none", form = "integer" }
 
 [[record]]
 part = "model"
@@ -9193,7 +9211,7 @@ facts = { name = "proxyExcludes" }
 part = "model"
 record = "field"
 id = "net/vlan-group#vwire-propagate-linkstatus"
-facts = { form = "text", default = "disabled" }
+facts = { form = "text", keywords = ["disabled", "enabled"], default = "disabled" }
 
 [[record]]
 part = "rest"
