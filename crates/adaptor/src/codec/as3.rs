@@ -1,0 +1,938 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! The deployment of one AS3 tenant, its task, and what settles a lost reply.
+//!
+//! The stored declaration of AS3 does not prove what the device has: AS3 also
+//! writes it for a request that failed, and does not write it when a restart
+//! stops the request. So only our own finished task decides, or a comparison of
+//! the document with the device.
+
+use std::collections::BTreeSet;
+use std::time::Duration;
+
+use bigip_application::as3::Declaration;
+use bigip_application::as3::deployment::{
+    Answer, Failure, Info, Outcome as Result_, StoredTenant, Task, TaskState, TenantDocument,
+    TenantResult, UnknownReply, accepted, fill, removal,
+};
+use bigip_call::secret::SecretToken;
+use bigip_call::{Call, Class, Delivery, DeviceIdentity, Problem};
+use bigip_driver_rest::{is_absent, is_no_kind, proves_absence, routes::encode_object_name};
+use bigip_object::{Input, ObjectRef};
+use bigip_planner::as3::files::{FOLDER, FileNames, FileState, FilesBefore, Reason, TemporaryFile};
+use bigip_planner::as3::{self as model, Action, ObjectChange, Request, Review, Stored};
+use bigip_transport::{HttpExchange, HttpReply, HttpRequest, ShellCarrier as _, ShellRequest};
+use bigip_transport_shell_over_rest::ShellOverRest;
+use serde_json::Value as Json;
+
+use super::AS3_ROUTE as ROUTE;
+use super::rest::RestCodec;
+use crate::port::{
+    ChangeSet, Evidence, Guarantee, Need, Outcome, Proof, Receipt, Recorder, Step, Unit,
+    baseline_digest, next_check,
+};
+use crate::{Batch, Native, Read};
+
+const DECLARE: &str = "/mgmt/shared/appsvcs/declare";
+const INFO: &str = "/mgmt/shared/appsvcs/info";
+const TASKS: &str = "/mgmt/shared/appsvcs/task";
+const PARTITIONS: &str = "/mgmt/tm/auth/partition";
+/// How long a recovery waits for the requests of other programs.
+const OTHER_TASKS: Duration = Duration::from_mins(5);
+
+/// The document of a request, with its tokens.
+enum Document {
+    New(Box<TenantDocument>),
+    Stored(Box<StoredTenant>),
+}
+
+impl Document {
+    fn of(tenant: &str, action: &Action) -> Result<Option<Self>, Problem> {
+        Ok(Some(match action {
+            Action::Deploy(declaration) => {
+                let declaration =
+                    Declaration::from_json(declaration.clone()).map_err(|_| invalid())?;
+                let found = TenantDocument::split(&declaration).map_err(|_| invalid())?;
+                let [one] = <[_; 1]>::try_from(found).map_err(|_| invalid())?;
+                if one.tenant() != tenant {
+                    return Err(invalid());
+                }
+                Self::New(Box::new(one))
+            }
+            Action::Restore(declaration) => {
+                let stored = StoredTenant::from_declaration(tenant, declaration.clone());
+                Self::Stored(Box::new(stored.map_err(|_| invalid())?))
+            }
+            Action::Remove => return Ok(None),
+        }))
+    }
+
+    fn deploy(&self, attempt: &str, lock_key: Option<&str>) -> Json {
+        match self {
+            Self::New(one) => one.deploy(attempt, lock_key),
+            Self::Stored(one) => one.restore(attempt, lock_key),
+        }
+    }
+
+    fn declaration(&self) -> &Json {
+        match self {
+            Self::New(one) => one.declaration(),
+            Self::Stored(one) => one.declaration(),
+        }
+    }
+
+    fn dry_run(&self) -> Json {
+        match self {
+            Self::New(one) => one.dry_run(),
+            Self::Stored(one) => one.dry_run(),
+        }
+    }
+
+    fn tokens(&self) -> Vec<SecretToken> {
+        match self {
+            Self::New(one) => one.protected().iter().map(|p| p.token.clone()).collect(),
+            Self::Stored(_) => vec![],
+        }
+    }
+
+    /// Puts the secrets in the copy of a request that goes out.
+    fn fill(&self, body: &mut Json, values: &[bigip_secrets::SecretValue]) -> Result<(), Problem> {
+        let Self::New(one) = self else {
+            return Ok(());
+        };
+        for (protected, value) in one.protected().iter().zip(values) {
+            super::exact::as3(protected, value.reveal())?;
+            if !fill(body, protected, value.reveal()) {
+                return Err(bigip_call::secret::problem(
+                    "invalid_value",
+                    format!("the value for {} is not text", protected.path),
+                ));
+            }
+        }
+        Ok(())
+    }
+}
+
+/// The checked parts of a unit.
+struct Checked<'a> {
+    tenant: &'a str,
+    document: Option<Document>,
+    review: Review,
+}
+
+impl Checked<'_> {
+    /// The body of one attempt. A removal takes no declaration, so it has no ID.
+    fn body_of(&self, attempt: &str) -> Json {
+        let lock_key = self.review.lock_key.as_deref();
+        let document = self.document.as_ref();
+        document.map_or_else(removal, |document| document.deploy(attempt, lock_key))
+    }
+}
+
+fn checked(unit: &Unit) -> Result<Checked<'_>, Problem> {
+    let [operation] = unit.operations.as_slice() else {
+        return Err(invalid());
+    };
+    let tenant = model::tenant(&unit.key).ok_or_else(invalid)?;
+    let Request { action, review } = model::of_operation(operation).ok_or_else(invalid)?;
+    let review = review.ok_or_else(invalid)?;
+    let document = Document::of(tenant, &action)?;
+    if operation.target != unit.key
+        || !unit.joined.is_empty()
+        || unit.steps != [step(tenant, document.as_ref(), &review)]
+    {
+        return Err(invalid());
+    }
+    Ok(Checked {
+        tenant,
+        document,
+        review,
+    })
+}
+
+fn file_names(request: &Checked<'_>) -> FileNames {
+    let declaration = request.document.as_ref().map(Document::declaration);
+    declaration.map_or_else(FileNames::default, |one| FileNames::of(request.tenant, one))
+}
+
+fn declare(tenant: &str) -> String {
+    format!("{DECLARE}/{}", encode_object_name(tenant))
+}
+
+/// The request as the preview shows it. The ID of the attempt is not known yet.
+fn step(tenant: &str, document: Option<&Document>, review: &Review) -> Step {
+    let mut body = document.map_or_else(removal, |document| {
+        document.deploy("", review.lock_key.as_deref())
+    });
+    if let Some(declaration) = body.get_mut("declaration").and_then(Json::as_object_mut) {
+        declaration.remove("id");
+    }
+    Step::Rest {
+        method: "POST".into(),
+        path: format!("{}?async=true", declare(tenant)),
+        body,
+    }
+}
+
+pub(super) fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
+    change
+        .operations
+        .iter()
+        .map(|operation| {
+            let key = &operation.target;
+            let mut baselines = change.baselines.iter();
+            let baseline = baselines
+                .find(|baseline| baseline.key == *key)
+                .ok_or_else(invalid)?;
+            let tenant = model::tenant(key).ok_or_else(invalid)?;
+            let Some(Request {
+                action,
+                review: Some(review),
+            }) = model::of_operation(operation)
+            else {
+                return Err(invalid());
+            };
+            let document = Document::of(tenant, &action)?;
+            let changed = review.changes.iter().map(|one| one.path.clone());
+            let footprint: BTreeSet<_> =
+                [format!("/{tenant}")].into_iter().chain(changed).collect();
+            Ok(Unit {
+                key: key.clone(),
+                route: ROUTE.into(),
+                driver: None,
+                guarantee: Guarantee::PerStep,
+                baseline: None,
+                baseline_digest: baseline_digest(baseline),
+                fence: String::new(),
+                guard: vec![],
+                joined: vec![],
+                steps: vec![step(tenant, document.as_ref(), &review)],
+                footprint: footprint.into_iter().collect(),
+                expect: vec![],
+                needs: vec![Need {
+                    kind: model::KIND.into(),
+                    // A record is for one version of AS3 and one of BIG-IP.
+                    operation: format!(
+                        "{}@{}",
+                        match action {
+                            Action::Deploy(_) => "deploy",
+                            Action::Restore(_) => "restore",
+                            Action::Remove => "remove",
+                        },
+                        review.version
+                    ),
+                    route: ROUTE.into(),
+                }],
+                operations: vec![operation.clone()],
+            })
+        })
+        .collect()
+}
+
+/// Whether the request of a unit has a token in place of a secret.
+pub(crate) fn is_protected(unit: &Unit) -> bool {
+    unit.route == ROUTE
+        && checked(unit).is_ok_and(|unit| {
+            let document = unit.document.as_ref();
+            document.is_some_and(|document| !document.tokens().is_empty())
+        })
+}
+
+/// Whether AS3 itself wrote the reply, also one with an error status.
+fn is_answer(reply: &HttpReply) -> bool {
+    let body: Json = serde_json::from_slice(&reply.body).unwrap_or_default();
+    body["results"].is_array() || (body["code"].is_u64() && body["declarationId"].is_string())
+}
+
+impl<E: HttpExchange> RestCodec<E> {
+    fn as3_get(&self, call: &Call, path: &str) -> Result<Json, Problem> {
+        self.driver.get(call, path).map_err(safe_error)
+    }
+
+    /// The declaration that AS3 stored for a tenant.
+    fn as3_declaration(&self, call: &Call, tenant: &str) -> Result<Option<StoredTenant>, Problem> {
+        let path = format!("{}?showHash=true", declare(tenant));
+        match self.driver.get(call, &path) {
+            Ok(Json::Null) => Ok(None),
+            Ok(reply) => StoredTenant::from_reply(tenant, reply)
+                .map(Some)
+                .map_err(bad_reply),
+            Err(problem) if is_absent(&problem) && !is_no_kind(&problem) => Ok(None),
+            Err(problem) => Err(safe_error(problem)),
+        }
+    }
+
+    fn has_partition(&self, call: &Call, tenant: &str) -> Result<bool, Problem> {
+        let path = format!("{PARTITIONS}/{}", encode_object_name(tenant));
+        match self.driver.get(call, &path) {
+            Ok(_) => Ok(true),
+            Err(problem) if proves_absence(&problem, PARTITIONS) => Ok(false),
+            Err(problem) => Err(problem),
+        }
+    }
+
+    pub(super) fn as3_read_into(
+        &self,
+        call: &Call,
+        key: &ObjectRef,
+        batch: &mut Batch,
+    ) -> Result<(), Problem> {
+        let tenant = model::tenant(key).ok_or_else(invalid)?;
+        let declaration = match self.as3_declaration(call, tenant) {
+            Err(problem) if is_no_kind(&problem) => return Err(problem),
+            found => found?,
+        };
+        let stored = Stored {
+            partition: self.has_partition(call, tenant)?,
+            lock_key: declaration.as_ref().map(|one| one.lock_key().to_owned()),
+            declaration: declaration
+                .filter(|one| !one.has_secret())
+                .map(|one| without_id(one.declaration().clone())),
+        };
+        if stored == Stored::default() {
+            batch.absent.push(key.clone());
+            return Ok(());
+        }
+        let mut input = Input::new(key.kind.clone(), key.name.as_deref().unwrap_or_default());
+        let state = serde_json::json!(stored).to_string();
+        input.words.insert(model::STATE.into(), state.into());
+        batch.inputs.push(Native {
+            input,
+            revision: None,
+        });
+        Ok(())
+    }
+
+    /// Compares a document with the device. AS3 changes nothing of the tenant,
+    /// but it makes and removes objects of its own.
+    fn as3_dry_run(
+        &self,
+        call: &Call,
+        tenant: &str,
+        document: &Document,
+    ) -> Result<Vec<ObjectChange>, Problem> {
+        let sent = self.driver.send_document(
+            call,
+            HttpRequest::new("POST", declare(tenant)),
+            document.dry_run(),
+            &document.tokens(),
+            |body, values| document.fill(body, values),
+            is_answer,
+        );
+        let (_, reply) = sent.map_err(safe_error)?;
+        let answer = Answer::from_reply(&reply).map_err(bad_reply)?;
+        if let Some(failed) = answer.failure() {
+            return Err(refusal(tenant, failed));
+        }
+        let unchanged = answer
+            .results
+            .iter()
+            .all(|one| one.outcome == Result_::NoChange);
+        match answer.changes {
+            Some(changes) => Ok(changes),
+            None if unchanged => Ok(vec![]),
+            None => Err(bad_reply(UnknownReply("difference"))),
+        }
+    }
+
+    /// Compares a request with the device, for its preview. This sends one or
+    /// two dry runs, so the account needs the right to deploy.
+    ///
+    /// # Errors
+    /// The refusal of AS3, or a declaration that changed at the same time.
+    pub fn as3_review(
+        &self,
+        call: &Call,
+        key: &ObjectRef,
+        action: &Action,
+    ) -> Result<Review, Problem> {
+        let tenant = model::tenant(key).ok_or_else(invalid)?;
+        let document = Document::of(tenant, action)?;
+        let info = Info::from_reply(&self.as3_get(call, INFO)?).map_err(bad_reply)?;
+        // A dry run can write its ID to the stored declaration, so this is first.
+        let stored = self.as3_declaration(call, tenant)?;
+        let lock_key = stored.as_ref().map(|one| one.lock_key().to_owned());
+        let drift = match stored {
+            Some(stored) => self.as3_dry_run(call, tenant, &Document::Stored(Box::new(stored)))?,
+            None => vec![],
+        };
+        let changes = match &document {
+            Some(document) => self.as3_dry_run(call, tenant, document)?,
+            None => vec![],
+        };
+        let after = self.as3_declaration(call, tenant)?;
+        if after.as_ref().map(StoredTenant::lock_key) != lock_key.as_deref() {
+            return Err(changed(tenant).delivered(Delivery::Answered));
+        }
+        Ok(Review {
+            version: format!("{}-{}", info.version, info.release),
+            lock_key,
+            changes,
+            drift,
+        })
+    }
+
+    /// The digest of what AS3 has for a tenant now.
+    fn as3_digest(&self, call: &Call, key: &ObjectRef) -> Result<Option<String>, Problem> {
+        let view = crate::read_codec(call, "as3", self, &Read::key(key.clone()))?;
+        Ok(view.observation(key).map(baseline_digest))
+    }
+
+    pub(super) fn as3_submit(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        attempt: &str,
+        recorder: &dyn Recorder,
+    ) -> Outcome {
+        let not_sent = |cause| Outcome::NotCommitted {
+            proof: Proof::NotSent,
+            cause,
+        };
+        let request = match checked(unit) {
+            Ok(request) => request,
+            Err(problem) => return not_sent(problem),
+        };
+        match self.as3_digest(call, &unit.key) {
+            Err(problem) => return not_sent(problem),
+            Ok(digest) if digest.as_ref() != Some(&unit.baseline_digest) => {
+                return Outcome::NotCommitted {
+                    proof: Proof::Stale,
+                    cause: changed(request.tenant),
+                };
+            }
+            Ok(_) => {}
+        }
+        let device = match self.driver.appliance_identity(call) {
+            Ok(device) => device,
+            Err(problem) => return not_sent(problem),
+        };
+        let names = file_names(&request);
+        let before = (!names.is_empty()).then(|| self.files_before(call, &names));
+        let receipt = |task| Receipt::As3 {
+            task,
+            device: Some(device.clone()),
+            sent: true,
+            before: before.clone(),
+            files: vec![],
+        };
+        let pending = receipt(None);
+        if let Err(problem) = recorder.receipt(attempt, &pending) {
+            return not_sent(problem);
+        }
+        let Some(Step::Rest { method, path, .. }) = unit.steps.first() else {
+            return not_sent(invalid());
+        };
+        let document = request.document.as_ref();
+        let sent = self.driver.send_document(
+            call,
+            HttpRequest::new(method, path.as_str()),
+            request.body_of(attempt),
+            &document.map_or_else(Vec::new, Document::tokens),
+            |body, values| document.map_or(Ok(()), |document| document.fill(body, values)),
+            is_answer,
+        );
+        let (status, reply) = match sent {
+            Ok(answered) => answered,
+            Err(problem) if problem.delivery == Delivery::NotSent => {
+                return not_sent(safe_error(problem));
+            }
+            Err(problem) => return in_doubt(Some(&pending), safe_error(problem)),
+        };
+        if status != 202 {
+            return match Answer::from_reply(&reply) {
+                Ok(answer) => match answer.failure() {
+                    Some(failed) => failed_outcome(request.tenant, failed, &pending),
+                    None => in_doubt(Some(&pending), bad_reply(UnknownReply("task"))),
+                },
+                Err(unknown) => in_doubt(Some(&pending), bad_reply(unknown)),
+            };
+        }
+        let task = match accepted(&reply) {
+            Ok(task) => task,
+            Err(unknown) => return in_doubt(Some(&pending), bad_reply(unknown)),
+        };
+        let receipt = receipt(Some(task));
+        if let Err(problem) = recorder.receipt(attempt, &receipt) {
+            return in_doubt(Some(&pending), problem);
+        }
+        self.as3_settle(call, &request, attempt, &receipt, false)
+    }
+
+    /// The plain files of the folder that AS3 writes to. A link is not one.
+    fn as3_files(&self, call: &Call) -> Result<BTreeSet<String>, Problem> {
+        let command = format!("cd '{FOLDER}' && find . -maxdepth 1 -type f -printf '%f\\n'");
+        let reply = self.shell().read(call, &ShellRequest::new(command))?;
+        let reply = reply.finished()?;
+        if reply.exit != Some(0) {
+            return Err(unknown("the device did not list its temporary files"));
+        }
+        let names = String::from_utf8_lossy(&reply.stdout);
+        Ok(names.lines().map(str::to_owned).collect())
+    }
+
+    fn shell(&self) -> ShellOverRest<&E> {
+        let driver = bigip_driver_rest::RestDriver::new(self.driver.exchange());
+        ShellOverRest::new(driver.with_classifier(crate::classify))
+    }
+
+    fn as3_tasks(&self, call: &Call) -> Result<Vec<Task>, Problem> {
+        Task::list_from_reply(&self.as3_get(call, TASKS)?).map_err(bad_reply)
+    }
+
+    fn files_before(&self, call: &Call, names: &FileNames) -> FilesBefore {
+        let tasks = self.as3_tasks(call);
+        let runs = |tasks: &Vec<Task>| tasks.iter().any(|one| one.state == TaskState::Running);
+        let Some(tasks) = tasks.ok().filter(|tasks| !runs(tasks)) else {
+            return FilesBefore::default();
+        };
+        let found = self.as3_files(call).ok();
+        let known = |name: &String| names.is_own(name) || names.is_shared(name);
+        FilesBefore {
+            names: found.map(|found| found.into_iter().filter(known).collect()),
+            tasks: tasks.into_iter().map(|task| task.id).collect(),
+        }
+    }
+
+    /// Removes each file that only this attempt can have written. While the
+    /// outcome is in doubt, a late request can still need them.
+    pub(super) fn as3_tidy(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        attempt: &str,
+        receipt: &Receipt,
+        outcome: &Outcome,
+    ) -> Option<Receipt> {
+        let Receipt::As3 {
+            task,
+            device,
+            sent: true,
+            before: Some(before),
+            files,
+        } = receipt
+        else {
+            return None;
+        };
+        let is_settled = !matches!(
+            outcome,
+            Outcome::InDoubt { .. } | Outcome::NotCommitted { .. }
+        );
+        if !is_settled || !files.is_empty() {
+            return None;
+        }
+        let names = file_names(&checked(unit).ok()?);
+        let files = self.as3_removed(call, &names, before, attempt, task.as_deref());
+        (!files.is_empty()).then(|| Receipt::As3 {
+            task: task.clone(),
+            device: device.clone(),
+            sent: true,
+            before: Some(before.clone()),
+            files,
+        })
+    }
+
+    fn as3_removed(
+        &self,
+        call: &Call,
+        names: &FileNames,
+        before: &FilesBefore,
+        attempt: &str,
+        task: Option<&str>,
+    ) -> Vec<TemporaryFile> {
+        let left = |reason| FileState::Left(reason);
+        let all = names.own().chain(names.shared());
+        let Ok(found) = self.as3_files(call) else {
+            let no_access = left(Reason::NoAccess);
+            return all
+                .map(|name| TemporaryFile::new(name, no_access))
+                .collect();
+        };
+        let others = self.other_request(call, before, attempt, task);
+        let state = |name: &str| {
+            if !names.is_own(name) {
+                return left(Reason::NoTenantInName);
+            }
+            if let Some(reason) = others {
+                return left(reason);
+            }
+            let Some(earlier) = &before.names else {
+                return left(Reason::NoAccess);
+            };
+            if earlier.contains(name) {
+                return left(Reason::WasThereBefore);
+            }
+            // The name has only letters, digits, `_`, `-` and `.`.
+            let command = format!("rm -f -- '{FOLDER}/{name}'");
+            let reply = self.shell().run(call, &ShellRequest::new(command));
+            match reply.map(|reply| reply.exit) {
+                Ok(Some(0)) => FileState::Removed,
+                _ => left(Reason::Failed),
+            }
+        };
+        let known = found
+            .iter()
+            .filter(|name| names.is_own(name) || names.is_shared(name));
+        known
+            .map(|name| TemporaryFile::new(name, state(name)))
+            .collect()
+    }
+
+    /// Why a file can be of another request than this attempt. `None` if AS3 ran
+    /// only this one since the look.
+    fn other_request(
+        &self,
+        call: &Call,
+        before: &FilesBefore,
+        attempt: &str,
+        task: Option<&str>,
+    ) -> Option<Reason> {
+        let Ok(tasks) = self.as3_tasks(call) else {
+            return Some(Reason::InDoubt);
+        };
+        let is_own = |one: &Task| {
+            task == Some(one.id.as_str())
+                || (task.is_none() && one.attempt.as_deref() == Some(attempt))
+        };
+        if !tasks.iter().any(is_own) {
+            return Some(Reason::InDoubt);
+        }
+        let mut others = tasks.iter().filter(|one| !is_own(one));
+        let other =
+            others.any(|one| one.state == TaskState::Running || !before.tasks.contains(&one.id));
+        other.then_some(Reason::OtherRequest)
+    }
+
+    /// Settles an attempt after a lost reply or a stop of the program.
+    pub(super) fn as3_resolve(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        attempt: &str,
+        receipt: Option<&Receipt>,
+    ) -> Outcome {
+        let request = match checked(unit) {
+            Ok(request) => request,
+            Err(problem) => return in_doubt(receipt, problem),
+        };
+        let Some(
+            receipt @ Receipt::As3 {
+                device: Some(device),
+                sent: true,
+                ..
+            },
+        ) = receipt
+        else {
+            return in_doubt(receipt, unknown("no receipt says what this attempt sent"));
+        };
+        if let Err(problem) = self.same_device(call, device) {
+            return in_doubt(Some(receipt), problem);
+        }
+        self.as3_settle(call, &request, attempt, receipt, true)
+    }
+
+    fn same_device(&self, call: &Call, device: &DeviceIdentity) -> Result<(), Problem> {
+        self.driver.verify_appliance(call, device, TASKS)
+    }
+
+    /// The outcome of an attempt that was sent. Only a recovery can compare the
+    /// document with the device, one time.
+    fn as3_settle(
+        &self,
+        call: &Call,
+        request: &Checked<'_>,
+        attempt: &str,
+        receipt: &Receipt,
+        recovery: bool,
+    ) -> Outcome {
+        let Receipt::As3 { task, .. } = receipt else {
+            return in_doubt(Some(receipt), invalid());
+        };
+        let found = match task {
+            Some(id) => self.as3_task(call, id),
+            None => self.as3_attempt(call, request, attempt),
+        };
+        let found = match found {
+            Ok(found) => found,
+            Err(problem) => return in_doubt(Some(receipt), problem),
+        };
+        match found.as_ref().map(|task| (task.state, task)) {
+            Some((TaskState::Running, _)) => {
+                in_doubt(Some(receipt), unknown("the AS3 task still runs"))
+            }
+            Some((TaskState::Finished, task)) => {
+                self.as3_finished(call, request, attempt, task, receipt)
+            }
+            Some((TaskState::Cancelled, _)) | None if recovery => {
+                self.as3_compared(call, request, receipt)
+            }
+            Some((TaskState::Cancelled, _)) | None => in_doubt(
+                Some(receipt),
+                unknown(
+                    "AS3 does not have the task any more, so recover the run to compare the device",
+                ),
+            ),
+        }
+    }
+
+    /// Reads a task until it ends. `None` if AS3 does not have it, as after a
+    /// restart.
+    fn as3_task(&self, call: &Call, id: &str) -> Result<Option<Task>, Problem> {
+        let path = format!("{TASKS}/{}", encode_object_name(id));
+        let running = |task: &Option<Task>| {
+            let state = task.as_ref().map(|task| task.state);
+            state == Some(TaskState::Running)
+        };
+        crate::task::wait(call, crate::task::LIMIT, running, || {
+            match self.driver.get(call, &path) {
+                Ok(reply) => Task::from_reply(&reply).map(Some).map_err(bad_reply),
+                Err(problem) if is_absent(&problem) && !is_no_kind(&problem) => Ok(None),
+                Err(problem) => Err(safe_error(problem)),
+            }
+        })
+    }
+
+    /// The task of an attempt whose reply was lost. A task shows its attempt
+    /// only when it is finished, so this waits for each one that runs.
+    fn as3_attempt(
+        &self,
+        call: &Call,
+        request: &Checked<'_>,
+        attempt: &str,
+    ) -> Result<Option<Task>, Problem> {
+        // AS3 gives a removal an ID of its own.
+        let own = |task: &Task| {
+            request.document.is_some() && !task.dry_run && task.attempt.as_deref() == Some(attempt)
+        };
+        let runs = |tasks: &Vec<Task>| {
+            !tasks.iter().any(own) && tasks.iter().any(|one| one.state == TaskState::Running)
+        };
+        let tasks = crate::task::wait(call, OTHER_TASKS, runs, || self.as3_tasks(call))?;
+        if runs(&tasks) {
+            return Err(unknown("another AS3 task still runs"));
+        }
+        Ok(tasks.into_iter().find(own))
+    }
+
+    fn as3_finished(
+        &self,
+        call: &Call,
+        request: &Checked<'_>,
+        attempt: &str,
+        task: &Task,
+        receipt: &Receipt,
+    ) -> Outcome {
+        let failed = |one: &&TenantResult| matches!(one.outcome, Result_::Failed(_));
+        if let Some(failed) = task.results.iter().find(failed) {
+            return failed_outcome(request.tenant, failed, receipt);
+        }
+        if task.outcome(request.tenant).is_none() {
+            return in_doubt(
+                Some(receipt),
+                unknown("the AS3 task has no result for the tenant"),
+            );
+        }
+        // AS3 says `no change` for a tenant that it does not know, and leaves it.
+        if request.document.is_none() {
+            match self.has_partition(call, request.tenant) {
+                Ok(false) => {}
+                Ok(true) => return in_doubt(Some(receipt), partition_stays(request.tenant)),
+                Err(problem) => return in_doubt(Some(receipt), problem),
+            }
+        }
+        // The undo needs this to see a later change. Without it, there is no undo.
+        let key = model::key(request.tenant);
+        let digest = key.and_then(|key| self.as3_digest(call, &key).ok().flatten());
+        Outcome::Committed {
+            attempt: attempt.into(),
+            readback: Evidence {
+                digest,
+                ..evidence(vec![])
+            },
+        }
+    }
+
+    /// Settles an attempt without a task by what the device has.
+    fn as3_compared(&self, call: &Call, request: &Checked<'_>, receipt: &Receipt) -> Outcome {
+        let doubt = |problem| in_doubt(Some(receipt), problem);
+        let Some(document) = &request.document else {
+            return match self.has_partition(call, request.tenant) {
+                Ok(false) => Outcome::Satisfied {
+                    readback: evidence(vec![]),
+                },
+                Ok(true) => doubt(partition_stays(request.tenant)),
+                Err(problem) => doubt(problem),
+            };
+        };
+        let changes = match self.as3_dry_run(call, request.tenant, document) {
+            Ok(changes) => changes,
+            Err(problem) => return doubt(problem.delivered(Delivery::MaybeDelivered)),
+        };
+        if let Some(problem) = unsettled(&request.review, &changes) {
+            return doubt(problem);
+        }
+        let mut open: Vec<_> = changes.iter().flat_map(properties).collect();
+        // A restart before AS3 stored the declaration. A removal then leaves the
+        // partition until the same declaration is deployed again.
+        match self.as3_declaration(call, request.tenant) {
+            Ok(Some(_)) => {}
+            Ok(None) => open.push(format!("/{} stored declaration", request.tenant)),
+            Err(problem) => return doubt(problem),
+        }
+        Outcome::Satisfied {
+            readback: evidence(open),
+        }
+    }
+}
+
+/// Each request writes its ID, also one for another tenant or a comparison.
+fn without_id(mut declaration: Json) -> Json {
+    if let Some(declaration) = declaration.as_object_mut() {
+        declaration.remove("id");
+    }
+    declaration
+}
+
+fn properties(change: &ObjectChange) -> impl Iterator<Item = String> {
+    let names = change.properties.iter();
+    names.map(|name| format!("{} {}", change.path, name))
+}
+
+/// Why a comparison after a lost task does not prove the deployment.
+fn unsettled(review: &Review, now: &[ObjectChange]) -> Option<Problem> {
+    let other: Vec<_> = now
+        .iter()
+        .filter(|one| !one.is_only_secrets())
+        .map(|one| format!("{} {}", one.kind, one.path))
+        .collect();
+    if !other.is_empty() {
+        return Some(unknown(&format!(
+            "the device still differs from the declaration: {}",
+            other.join(", ")
+        )));
+    }
+    // AS3 always shows a secret as changed. Only another change that is there
+    // now proves that the declaration reached the device.
+    let proof = review.changes.iter().any(|one| !one.is_only_secrets());
+    (!now.is_empty() && !proof).then(|| {
+        unknown(
+            "the deployment changes only secrets, and no comparison shows if the device has them",
+        )
+    })
+}
+
+fn evidence(drift: Vec<String>) -> Evidence {
+    Evidence {
+        revision: None,
+        digest: None,
+        drift,
+        clear: vec![],
+        audit: None,
+    }
+}
+
+fn failed_outcome(tenant: &str, failed: &TenantResult, receipt: &Receipt) -> Outcome {
+    let problem = refusal(tenant, failed);
+    match failed.outcome {
+        Result_::Failed(Failure::Unknown) => in_doubt(Some(receipt), problem),
+        _ => Outcome::Refused {
+            step: None,
+            problem,
+        },
+    }
+}
+
+/// The error of a request that AS3 refused. The text of the device can have a
+/// secret, so only the number of its message goes in.
+fn refusal(tenant: &str, failed: &TenantResult) -> Problem {
+    let Result_::Failed(failure) = failed.outcome else {
+        return unknown("AS3 gave no failure");
+    };
+    let mut problem = match failure {
+        Failure::Busy => Problem::new(
+            Class::Conflict,
+            "bigip.as3.busy",
+            "AS3 runs another request, and it did not start this one: send it again later",
+        ),
+        Failure::Changed => changed(tenant),
+        Failure::Invalid => Problem::new(
+            Class::Invalid,
+            "bigip.as3.invalid",
+            format!("the installed AS3 does not accept the declaration of {tenant}"),
+        ),
+        Failure::Unsupported => Problem::new(
+            Class::Unsupported,
+            "bigip.as3.unsupported",
+            "the installed AS3 cannot deploy on this version of BIG-IP, and it changed nothing",
+        ),
+        Failure::Refused => Problem::new(
+            Class::Refused,
+            "bigip.commit.failed",
+            format!(
+                "BIG-IP refused the configuration of {tenant}. The run lists its temporary files, and those that stay on the device"
+            ),
+        ),
+        Failure::Unknown => unknown("AS3 failed and does not say what it changed"),
+    };
+    problem.native.status = Some(failed.code);
+    problem.native.message_id.clone_from(&failed.message_id);
+    if problem.delivery != Delivery::MaybeDelivered {
+        problem = problem.delivered(Delivery::Answered);
+    }
+    problem.target(format!("/{tenant}")).source("codec:as3")
+}
+
+fn changed(tenant: &str) -> Problem {
+    Problem::new(
+        Class::Stale,
+        "bigip.preview.changed",
+        format!("the stored declaration of {tenant} changed after the comparison"),
+    )
+}
+
+fn partition_stays(tenant: &str) -> Problem {
+    unknown(&format!(
+        "the partition /{tenant} is still there after the removal"
+    ))
+}
+
+fn unknown(message: &str) -> Problem {
+    Problem::new(Class::Unavailable, "bigip.commit.unknown", message)
+        .delivered(Delivery::MaybeDelivered)
+        .source("codec:as3")
+}
+
+fn in_doubt(receipt: Option<&Receipt>, cause: Problem) -> Outcome {
+    Outcome::InDoubt {
+        next_check: next_check(),
+        receipt: receipt.cloned(),
+        cause,
+    }
+}
+
+fn invalid() -> Problem {
+    Problem::new(
+        Class::Invalid,
+        "bigip.preview.path",
+        "invalid request for an AS3 tenant",
+    )
+}
+
+fn bad_reply(unknown: UnknownReply) -> Problem {
+    Problem::new(Class::Integrity, "bigip.rest.reply", unknown.to_string())
+        .delivered(Delivery::Answered)
+        .source("codec:as3")
+}
+
+/// The problem without the text of the device, which can have a secret.
+fn safe_error(mut error: Problem) -> Problem {
+    if is_no_kind(&error) {
+        "bigip.rest.no-kind".clone_into(&mut error.code);
+    }
+    error.native.text = None;
+    error.source("codec:as3")
+}
+
+#[cfg(test)]
+mod tests;
