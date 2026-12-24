@@ -323,7 +323,7 @@ module BigIP
     def ready?: () -> bool
     def blocker_codes: () -> Array[String]
     def units: () -> Array[untyped]
-    def requirements: () -> Array[untyped]
+    def requirements: () -> Array[String]
     def to_h: () -> Hash[String, untyped]
   end
 

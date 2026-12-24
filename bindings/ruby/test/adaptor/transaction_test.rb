@@ -21,9 +21,15 @@ class TransactionTest < AdaptorCase
     assert_raises(ArgumentError) { tx.set(pool, ratio_path, nil) }
     assert_raises(TypeError) { tx.set(pool, ratio_path, 1.5) }
 
+    unread = tx.preview
+    refute unread.ready?
+    assert_empty unread.blockers
+    assert_equal ["ltm pool #{POOL}"], unread.requirements
+
     tx.load
     preview = tx.preview
     assert preview.ready?
+    assert_empty preview.requirements
     assert_equal 1, preview.changes.size
     change = preview.changes.first
     assert_equal ["managed_change", "ltm/pool", POOL], [change.classification, change.key.kind, change.key.name]

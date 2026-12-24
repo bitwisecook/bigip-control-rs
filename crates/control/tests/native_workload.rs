@@ -2715,13 +2715,63 @@ fn a_managed_waf_bridge_gives_the_rule_the_profile_and_the_policy() {
     assert_eq!(preview.to_json()["entries"].as_array().unwrap().len(), 3);
 }
 
+/// The web security profile that the bridge adds needs an HTTP profile.
+#[test]
+fn a_managed_waf_bridge_says_that_an_http_profile_is_missing() {
+    let shown = |exists: bool, profiles: &str| {
+        let text = WAF_BRIDGE
+            .replace(
+                "entry: waf}",
+                "entry: shop, management: managed, spec: {ordinal: 1}}",
+            )
+            .replace(
+                "{description: protected}",
+                &format!("{{destination: '192.0.2.10:443'{profiles}}}"),
+            );
+        let (device, fixture) = fixture();
+        fixture.add_waf_policy_at("w1", "/P/protection", &serde_json::json!({}));
+        fixture.add_ltm_policy("/P/routing", &[("rest", "5", "/P/protection")]);
+        if exists {
+            fixture.add_listener("/P/listener", "192.0.2.10:443");
+            let before = vec!["/Common/tcp".to_owned(), "/Common/http".to_owned()];
+            let mut state = fixture.state();
+            state.virtuals.insert("/P/listener".into(), before);
+        }
+        let mut tx = device.workload(&workload(&text), Some("waf")).unwrap();
+        tx.load(&Call::new()).unwrap();
+        let blockers = tx.preview().blockers;
+        blockers
+            .iter()
+            .any(|one| one.message.contains("needs an HTTP profile"))
+    };
+    assert!(shown(false, ""));
+    assert!(shown(
+        false,
+        ", profiles: {/Common/tcp: {}, /Common/clientssl: {}}"
+    ));
+    assert!(!shown(
+        false,
+        ", profiles: {/Common/tcp: {}, /Common/http: {}}"
+    ));
+    // The name does not say what type it is.
+    assert!(!shown(false, ", profiles: {/P/shop: {}}"));
+    // An existing virtual server has it already.
+    assert!(!shown(true, ""));
+}
+
 /// The policy goes before the rule that the bridge puts in it.
 #[test]
 fn a_managed_waf_bridge_takes_a_policy_of_the_document() {
-    let text = WAF_BRIDGE.replace(
-        "entry: waf}",
-        "entry: shop, management: managed, spec: {ordinal: 1}}",
-    ) + "  z-routing: {kind: ltm/policy, role: edge, name: /P/routing, spec: {strategy: /Common/first-match}}\n";
+    let text = WAF_BRIDGE
+        .replace(
+            "entry: waf}",
+            "entry: shop, management: managed, spec: {ordinal: 1}}",
+        )
+        .replace(
+            "{description: protected}",
+            "{description: protected, profiles: {/Common/http: {}}}",
+        )
+        + "  z-routing: {kind: ltm/policy, role: edge, name: /P/routing, spec: {strategy: /Common/first-match}}\n";
     let (device, fixture) = fixture();
     fixture.add_waf_policy_at("w1", "/P/protection", &serde_json::json!({}));
     let mut tx = device.workload(&workload(&text), Some("waf")).unwrap();
@@ -2734,7 +2784,6 @@ fn a_managed_waf_bridge_takes_a_policy_of_the_document() {
 }
 
 #[test]
-#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with add-part and remove-part of ltm/policy/rules and ltm/virtual/policies on route:rest-part:1"]
 fn a_managed_waf_bridge_is_made_one_time_and_reverted() {
     let call = Call::new();
     let (device, fixture) = fixture();
@@ -2796,7 +2845,6 @@ fn a_managed_waf_bridge_is_made_one_time_and_reverted() {
 /// BIG-IP keeps the web security profile after a detach, so the revert removes it,
 /// and only if the run added it. The profile of the WAF policy goes by itself.
 #[test]
-#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with add-part and remove-part of ltm/policy/rules and ltm/virtual/policies on route:rest-part:1"]
 fn a_managed_waf_bridge_gives_an_existing_virtual_server_back() {
     let call = Call::new();
     let web = "/Common/websecurity";
@@ -3517,10 +3565,7 @@ fn a_document_gives_the_rules_of_an_ltm_policy() {
     }
     let publish = r#"{"command":"publish","name":"/P/Drafts/a-routing"}"#;
     assert!(preview.units[3].native.contains(publish));
-    let [problem] = &preview.blockers[..] else {
-        panic!("{:?}", preview.blockers);
-    };
-    assert!(problem.message.contains("add-part of ltm/policy/rules"));
+    assert_eq!(preview.blockers, []);
 }
 
 #[test]
@@ -3918,7 +3963,7 @@ fn one_commit_that_adds_and_removes_a_dns_member_is_reverted() {
 /// The records of a data group, the DNS entry of a managed bridge and a WAF policy of a
 /// virtual server: each from the document to the revert, over each driver.
 #[test]
-#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with the records of ltm/data-group/internal, gtm/server, gtm/pool/a, ltm/policy/rules and ltm/virtual/policies on route:rest-part:1 and route:tmsh-transaction:1"]
+#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with the records of ltm/data-group/internal, gtm/server and gtm/pool/a on route:rest-part:1 and route:tmsh-transaction:1"]
 fn a_document_of_entries_is_made_one_time_and_reverted_over_each_driver() {
     let call = Call::new();
     let waf = WAF_BRIDGE

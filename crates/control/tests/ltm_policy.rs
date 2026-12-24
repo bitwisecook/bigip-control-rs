@@ -68,33 +68,21 @@ fn stored(fixture: &Device) -> Option<Json> {
     Some(state.ltm_policies.get(POLICY)?["rulesReference"]["items"].clone())
 }
 
-/// A record for the policy does not permit a change of its rules.
+/// BIG-IP refuses a new draft with rules and its publish in one transaction.
 #[test]
-fn a_rule_needs_a_record_of_its_own() -> Result<(), Error> {
+fn a_new_policy_with_rules_is_a_draft_and_then_a_publish() -> Result<(), Error> {
     for (_, device) in devices()? {
         let mut tx = device.transaction(None);
-        add(
-            &mut tx,
-            &policy(),
-            [("strategy", "/Common/first-match".into())],
-        );
+        add(&mut tx, &policy(), [("strategy", "first-match".into())]);
         add(&mut tx, &rule("shop"), [("actions", text(&[FORWARD]))]);
         tx.load(&Call::new())?;
-        assert_eq!(tx.preview().units.len(), 2, "the draft, then the publish");
-        if device_makes_rules() {
-            continue;
-        }
-        let [problem] = &tx.preview().blockers[..] else {
-            panic!("{:?}", tx.preview().blockers);
-        };
-        assert_eq!(problem.code, "bigip.qualify.capability");
-        assert!(problem.message.contains("add-part of ltm/policy/rules"));
+        assert_eq!(tx.preview().units.len(), 2);
+        assert_eq!(tx.preview().blockers, []);
     }
     Ok(())
 }
 
 #[test]
-#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with add-part, remove-part, set-member-field and clear-member-field of ltm/policy/rules on route:rest-part:1 and route:tmsh-transaction:1"]
 fn the_rules_of_a_policy_change_and_come_back() -> Result<(), Error> {
     let call = Call::new();
     for (fixture, device) in devices()? {
@@ -201,47 +189,28 @@ fn two_rules_with_one_ordinal_are_refused() -> Result<(), Error> {
     Ok(())
 }
 
-/// Without a record that permits to make a rule, no revert could give the rules
-/// back, so the preview says it. The delete itself has a record over REST.
 #[test]
-fn a_delete_of_a_policy_with_rules_says_that_it_cannot_be_undone() -> Result<(), Error> {
-    if device_makes_rules() {
-        return Ok(());
-    }
+fn a_deleted_policy_comes_back_with_its_rules() -> Result<(), Error> {
     for (fixture, device) in devices()? {
-        fixture.add_ltm_policy(POLICY, &[("waf", "0", "/P/protection")]);
-        // No condition of the rule needs the word that the fixture gives.
-        fixture.state().ltm_policies.get_mut(POLICY).unwrap()["requires"] = Json::Null;
         let mut tx = device.transaction(None);
-        tx.delete(&rule("waf"));
+        add(&mut tx, &policy(), [("strategy", "first-match".into())]);
+        add(&mut tx, &rule("shop"), [("actions", text(&[FORWARD]))]);
+        tx.commit(&Call::new())?;
+        let before = stored(&fixture);
+        let mut tx = device.transaction(None);
         tx.delete(&policy());
-        tx.load(&Call::new())?;
-        let preview = tx.preview();
-        // Over tmsh the delete of the entry needs a record too.
-        let mut blockers = preview.blockers.iter();
-        assert!(blockers.all(|one| one.message.contains("remove-part of ltm/policy/rules")));
-        let [problem] = &preview.irreversible[..] else {
-            panic!("{:?}", preview.irreversible);
-        };
-        assert!(
-            problem.message.contains("no capability record"),
-            "{problem}"
-        );
+        let removed = tx.commit(&Call::new())?;
+        assert_eq!(stored(&fixture), None);
+        assert!(removed.revert(&Call::new())?.is_committed());
+        assert_eq!(stored(&fixture), before);
     }
     Ok(())
-}
-
-fn device_makes_rules() -> bool {
-    bigip_adaptor::appliance::capabilities()
-        .iter()
-        .any(|record| record.kind == "ltm/policy/rules" && record.operation == "add-part")
 }
 
 /// The write of the draft and its publish are two steps, so a run can stop between
 /// them. A refused publish removes the draft. A lost reply leaves it, and the
 /// recovery finishes the run.
 #[test]
-#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with add-part and remove-part of ltm/policy/rules on route:rest-part:1 and route:tmsh-transaction:1"]
 fn a_stop_before_the_publish_leaves_no_draft() -> Result<(), Error> {
     let call = Call::new();
     for tmsh in [false, true] {
@@ -330,7 +299,6 @@ fn a_new_policy_reverts_with_each_name_of_its_strategy() -> Result<(), Error> {
 
 /// BIG-IP adds `requires { http }` for a forward action.
 #[test]
-#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with add-part and remove-part of ltm/policy/rules on route:rest-part:1 and route:tmsh-transaction:1"]
 fn a_new_policy_with_only_a_forward_action_reverts() -> Result<(), Error> {
     let call = Call::new();
     for (fixture, device) in devices()? {
@@ -381,13 +349,16 @@ fn stop_without_connection(
     Ok(())
 }
 
-/// The recovery removes the draft, and leaves it where another writer changed it.
+/// The recovery removes the draft, and leaves one that another writer changed.
 fn recover_draft(fixture: &Device, adaptor: &blocking::Adaptor, foreign: bool) {
     let call = Call::new();
     let [ended] = &adaptor.recover(&call).unwrap()[..] else {
         panic!("one run has something to do");
     };
     assert_ne!(ended.state, "committed");
+    // The status has no cause. The outcome of the run gives it.
+    let cause = adaptor.run(&ended.id).unwrap().outcome(&call).unwrap_err();
+    assert_eq!(cause.to_string().contains("no longer shows"), foreign);
     assert_eq!(fixture.state().ltm_policies.contains_key(DRAFT), foreign);
     assert!(adaptor.recover(&call).unwrap().is_empty(), "it is settled");
 }
@@ -418,7 +389,6 @@ fn a_recovery_removes_the_draft_of_a_changed_policy() -> Result<(), Error> {
 }
 
 #[test]
-#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with add-part of ltm/policy/rules on route:rest-part:1 and route:tmsh-transaction:1"]
 fn a_recovery_removes_the_draft_of_a_new_policy() -> Result<(), Error> {
     for tmsh in [false, true] {
         for foreign in [false, true] {
@@ -442,9 +412,35 @@ fn a_recovery_removes_the_draft_of_a_new_policy() -> Result<(), Error> {
     Ok(())
 }
 
+/// The device never receives the commit of the publish over REST. The recovery proves
+/// it, and then removes the draft.
+#[test]
+fn a_lost_publish_of_a_new_policy_leaves_no_draft() -> Result<(), Error> {
+    let call = Call::new();
+    for foreign in [false, true] {
+        let (fixture, adaptor) = open(false)?;
+        let mut tx = adaptor.device("east-a")?.transaction(Some("lost"));
+        add(&mut tx, &policy(), [("strategy", "first-match".into())]);
+        add(&mut tx, &rule("shop"), [("actions", text(&[FORWARD]))]);
+        tx.load(&call)?;
+        // The first transaction makes the draft.
+        let second = "/mgmt/tm/transaction/1700000002";
+        fixture.fault_at("PATCH", second, Point::AfterSend);
+        let error = tx.commit(&call).unwrap_err();
+        assert!(matches!(error, Error::InDoubt(_)), "{error:?}");
+        if foreign {
+            let mut state = fixture.state();
+            let draft = state.ltm_policies.get_mut(DRAFT).unwrap();
+            draft["strategy"] = "/Common/best-match".into();
+        }
+        recover_draft(&fixture, &adaptor, foreign);
+        assert!(!fixture.state().ltm_policies.contains_key(POLICY));
+    }
+    Ok(())
+}
+
 /// A draft that no run of this session made stays, and the next run says so.
 #[test]
-#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with add-part of ltm/policy/rules on route:rest-part:1 and route:tmsh-transaction:1"]
 fn a_draft_of_another_writer_stops_a_new_policy() -> Result<(), Error> {
     let call = Call::new();
     for tmsh in [false, true] {

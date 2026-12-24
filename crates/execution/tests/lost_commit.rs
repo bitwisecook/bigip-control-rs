@@ -30,6 +30,12 @@ enum Says {
     Truth,
     /// This state.
     State(&'static str),
+    /// The service starts, and does not have its paths yet.
+    Starting,
+    /// The service starts, and has every path except the one of the fence.
+    FenceStarting,
+    /// Another account made the transaction.
+    Refused,
     /// The queue of another run.
     OtherQueue,
     /// The commit arrives just before the delete.
@@ -59,6 +65,31 @@ impl HttpExchange for Cut {
         if on_transaction && method == "DELETE" && says == Says::CommitsFirst {
             self.device
                 .exchange(call, &HttpRequest::new("PATCH", &request.path))?;
+        }
+        let starting = match says {
+            Says::Starting => true,
+            Says::FenceStarting => request.path.contains("/ltm/data-group/"),
+            _ => false,
+        };
+        if on_transaction && says == Says::Refused {
+            return Ok(HttpReply {
+                status: 403,
+                headers: vec![],
+                body: json!({"code": 403, "message": "Forbidden"})
+                    .to_string()
+                    .into_bytes(),
+            });
+        }
+        if starting && method == "GET" {
+            let path = request.path.trim_start_matches("/mgmt");
+            let text = format!("URI path {path} not registered.  Please verify URI is supported");
+            return Ok(HttpReply {
+                status: 404,
+                headers: vec![],
+                body: json!({"code": 404, "message": text})
+                    .to_string()
+                    .into_bytes(),
+            });
         }
         let mut reply = self.device.exchange(call, request)?;
         if on_transaction && method == "GET" {
@@ -290,6 +321,36 @@ fn a_transaction_that_is_gone_settles_after_its_longest_life() {
 }
 
 #[test]
+fn a_service_that_starts_proves_nothing_about_the_commit() {
+    for says in [Says::Starting, Says::FenceStarting] {
+        both(|lost| {
+            // The commit took effect, and its transaction is gone.
+            let late = HttpRequest::new("PATCH", lost.transaction());
+            lost.cut.device.exchange(&Call::new(), &late).unwrap();
+            lost.expire();
+            lost.sent_at(|at| Some(at - 420));
+            lost.says(says);
+            assert_eq!(lost.recover().state, RunState::InDoubt, "{says:?}");
+            lost.says(Says::Truth);
+            assert_eq!(lost.recover().state, RunState::Committed, "{says:?}");
+        });
+    }
+}
+
+#[test]
+fn a_refused_read_of_the_transaction_keeps_the_doubt() {
+    both(|lost| {
+        lost.sent_at(|at| Some(at - 420));
+        lost.says(Says::Refused);
+        assert_eq!(lost.recover().state, RunState::InDoubt);
+        assert_eq!(lost.deletes(), 0);
+        lost.says(Says::Truth);
+        let record = lost.recover();
+        lost.settled_as_not_committed(&record);
+    });
+}
+
+#[test]
 fn a_journal_without_the_time_of_the_commit_keeps_the_doubt() {
     both(|lost| {
         lost.sent_at(|_| None);
@@ -306,4 +367,36 @@ fn a_transaction_of_another_run_is_never_deleted() {
         assert_eq!(lost.recover().state, RunState::InDoubt);
         assert_eq!(lost.deletes(), 0);
     });
+}
+
+/// The recovery can come long after the run, so another writer can own the draft.
+#[test]
+fn a_settled_publish_leaves_a_draft_that_another_writer_changed() {
+    let lost = Lost::new(true);
+    lost.cut.device.state().ltm_policies.get_mut(DRAFT).unwrap()["strategy"] =
+        json!("/Common/best-match");
+    let record = lost.recover();
+    assert_eq!(record.state, RunState::NotCommitted, "{record:#?}");
+    assert!(lost.drafted() && !lost.changed());
+    let problem = problem_of(&record).unwrap();
+    assert!(problem.message.contains("no longer shows"), "{problem}");
+    assert_eq!(lost.recover().draft_left, record.draft_left);
+    assert!(lost.drafted());
+}
+
+/// The cleanup after a settled publish fails, and the next recovery ends it.
+#[test]
+fn a_draft_that_stays_after_a_settled_publish_goes_later() {
+    let lost = Lost::new(true);
+    for _ in 0..4 {
+        let point = Point::BeforeSend;
+        let draft = "/mgmt/tm/ltm/policy/~P~Drafts~lp";
+        lost.cut.device.fault_at("DELETE", draft, point);
+    }
+    let record = lost.recover();
+    lost.cut.device.clear_faults();
+    assert_eq!(record.state, RunState::NotCommitted, "{record:#?}");
+    assert!(lost.drafted());
+    let record = lost.recover();
+    lost.settled_as_not_committed(&record);
 }

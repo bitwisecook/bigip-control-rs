@@ -919,13 +919,14 @@ pub trait Transactions {                  // in the adaptor; execution calls it 
 |---|---|---|
 | `COMPLETED` | Reads the fence and the objects | `Committed` |
 | `FAILED` | Reads the fence | `Refused`, or `LostRace` |
-| `STARTED`, and its queue has the fence of this attempt | Deletes the transaction, then reads the fence | `NotCommitted` with the proof `revoked`. With the fence, `Committed`. |
-| `STARTED`, with another queue | Deletes nothing | `InDoubt` |
-| `VALIDATING`, `COMMITTING` or another state | Waits | `InDoubt` |
-| Not found | Reads the fence | With the fence, `Committed`. Without it, `InDoubt` until 420 s after the commit was sent, then `NotCommitted` with the proof `revoked`. |
+| `STARTED` or `UPDATING`, and its queue has the fence of this attempt | Deletes the transaction, then reads the fence | `NotCommitted` with the proof `revoked`. With the fence, `Committed`. |
+| `STARTED` or `UPDATING`, with another queue | Deletes nothing | `InDoubt` |
+| `VALIDATING`, `COMMITTING` or another state, or no answer | Waits | `InDoubt` |
+| A refusal, because another account made it | Waits | `InDoubt` |
+| Not found, and the service has the path | Reads the fence | With the fence, `Committed`. Without it, `InDoubt` until 420 s after the commit was sent, then `NotCommitted` with the proof `revoked`. |
 
 - **The fence is read last.** A commit can end just before the transaction goes. An absent fence is proof only in a partition that the account sees.
-- **Not found needs time.** Another account does not see the transaction, and a restart of the REST service can hide a commit that still runs. The idle limit of 120 s and the execution limit of 300 s together exclude both. A journal without the time of the commit stays in doubt.
+- **Not found needs time.** A restart of the REST service can hide a commit that still runs. The idle limit of 120 s and the execution limit of 300 s together exclude this. While the service starts, a 404 with the text `URI path … not registered` says nothing about the transaction, the fence or an object, so it is not `Not found`. A journal without the time of the commit stays in doubt.
 - **The run ends.** After this proof, the run is `not-committed` and removes what its earlier units made before the switch, such as the draft of a policy. It does not make a new attempt. The program can run the change again.
 - **A unit without a fence stays in doubt.** Nothing shows that the open transaction is its own, or that a commit did not end first.
 
@@ -1184,7 +1185,7 @@ The catalogue gives, for each kind, how the adaptor changes it. A kind is in the
   - A revert of a switch to a copy gives traffic back to the object that it used before, and `current` names that object again. The copy stays, without traffic. The fields that the run changed have their earlier values in the original, or get them again before the switch. When a later change has replaced the copy, the revert stops with `bigip.revert.copy`: revert the later run first.
   - For a WAF policy, a copy is the default, so this applies after the first change of an attached policy. A program that repeats a change by the old name gets an empty plan while the values are equal, and the blocker when it asks for a new value. It then uses the name that the blocker gives, which is also the record `current` of the generations.
   - The store and the apply run after admission, in the phase `in place` before the switch, and they have an effect on traffic.
-  - An abort or a `stop` after the store started cannot remove the change. The run records what took effect. Only the inverse, a new store and apply of the old values, undoes it, and that inverse is a candidate until the lab proves it. A stage of an estate with the policy `revert` runs that inverse when a participant refuses after the decision. An abort before the decision does not run it.
+  - An abort or a `stop` after the store started cannot remove the change. The run records what took effect. Only the inverse, a new store and apply of the old values, undoes it, and that inverse is a candidate until the lab proves it. A stage of an estate with the policy `revert` runs that inverse when a participant refuses after the decision, and also when the stage is aborted before the decision. With the policies `hold` and `retry`, the stage names each device that keeps the change, with its objects.
 
 Neither is always right, so the choice is a qualified strategy, with its costs in the preview. A copy changes the native name that the users see. Thus a copy needs:
 
@@ -1314,7 +1315,7 @@ on the caller. The draft closure runs synchronously.
 #### Two phases with a durable decision
 
 1. **Prepare.** Admission records each run ID in the estate journal before preparation sends a change. Participants stage, apply copies, lock and validate the switch in parallel when their sources permit worker threads. The lease of each lock is longer than the expected commit. At most ten devices of a stage prepare at the same time. `Estate::parallel` changes this limit.
-2. **Decision.** When every participant is prepared, the execution journal records the decision `commit`. This record is the commit point of the estate. Before it, any failure aborts every participant. This has no effect on traffic, except for a change [in place](#each-kind-in-the-switch), which stays.
+2. **Decision.** When every participant is prepared, the execution journal records the decision `commit`. This record is the commit point of the estate. Before it, any failure aborts every participant. This has no effect on traffic, except for a change [in place](#each-kind-in-the-switch). With the policy `revert`, the stage undoes that change after every participant stopped. The stage is not final until each undo has a known result, so `recover()` goes on with an undo in doubt.
 3. **Switch.** After the decision, the coordinator switches each participant in the order of the release. Each switch has a fence, so the coordinator can try it again after `resolve`. A participant in doubt is resolved, never switched again without proof.
 4. **Finish.** Readback, then save and sync on each device, then the release of old copies after the window.
 

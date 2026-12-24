@@ -933,7 +933,8 @@ void bigip_preview_free(bigip_preview *preview);
 const char *bigip_preview_digest(const bigip_preview *preview);
 /** True when nothing blocks the change. */
 bool bigip_preview_ready(const bigip_preview *preview);
-/** Whole preview as JSON: changes, units, requirements and blockers. */
+/** Whole preview as JSON: changes, units, requirements and blockers. "requirements" is there only
+ *  when a load must still read objects, and names each one. */
 const char *bigip_preview_json(const bigip_preview *preview);
 size_t bigip_preview_change_count(const bigip_preview *preview);
 const bigip_change *bigip_preview_change_at(const bigip_preview *preview, size_t index);

@@ -30,7 +30,7 @@ pub use claim::{
 };
 pub use created_claims::unclaimable;
 pub use gate::{Gate, PARALLEL, Pass};
-pub use prepare::{LOCK_SECONDS, LockRecord, LockState, arrange};
+pub use prepare::{DraftLeft, LOCK_SECONDS, LockRecord, LockState, arrange};
 pub use writer::{LastWriter, Unproven, last_writer};
 
 use std::collections::BTreeMap;
@@ -177,10 +177,10 @@ pub struct RunRecord {
     /// it prepare, under the locks of the run.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub switch: Option<usize>,
-    /// True while a draft of the run stays on the device because its removal
-    /// failed.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub draft_left: bool,
+    /// Why a draft of the run stayed on the device, for a run that did not
+    /// publish it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub draft_left: Option<DraftLeft>,
     /// The locks of a virtual transaction.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub locks: Vec<LockRecord>,
@@ -1457,7 +1457,7 @@ impl<'a> Executor<'a> {
             audit: None,
             done: 0,
             switch,
-            draft_left: false,
+            draft_left: None,
             locks: vec![],
             hold,
             held_until: None,
@@ -2144,8 +2144,8 @@ impl<'a> Executor<'a> {
             } else {
                 p.explained()
             };
-            if record.draft_left {
-                message += "; the draft of this run stays until a recovery removes it";
+            if let Some(left) = record.draft_left {
+                message = format!("{message}; {}", left.explained());
             }
             record.cause = Some((p.code.clone(), message));
             record.cause_class = Some(p.class.as_str().to_owned());
@@ -2231,7 +2231,7 @@ impl<'a> Executor<'a> {
                 self.keep(call, &run).map(Some)
             } else if !record.state.is_final() {
                 self.drive(call, &run).map(Some)
-            } else if record.draft_left {
+            } else if record.draft_left == Some(DraftLeft::NotRemoved) {
                 self.remove_left_draft(call, &run)
             } else {
                 self.reap(call, &run, &record, late_commit)
