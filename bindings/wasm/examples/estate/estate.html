@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
+<!-- Select a document and an operation. The page plans a release or rehearses a deployment, and it connects to no device. -->
 <title>BIG-IP offline estate and release plan</title>
 <form id="example">
   <label>Document <input id="document" type="file" accept=".json,application/json" required></label>
@@ -23,10 +24,15 @@
   const mode = document.querySelector("#mode");
   const result = document.querySelector("#result");
   form.addEventListener("submit", async event => {
+    // Stay on this page. The browser must not send the form to a server.
     event.preventDefault();
     try {
       const fixture = JSON.parse(await file.files[0].text());
+
+      // Plan the release, or run the deployment on devices in memory.
       const report = mode.value === "plan" ? await planCanary(fixture) : await runEstate(fixture, mode.value);
+
+      // Show the report. JSON has no form for a Map, so make an object from it.
       result.textContent = JSON.stringify(report, (_key, value) =>
         value instanceof Map ? Object.fromEntries(value) : value, 2);
     } catch (error) {

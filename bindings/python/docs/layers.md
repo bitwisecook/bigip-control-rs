@@ -14,8 +14,9 @@ device use its drivers. The path, folder and partition are subclasses of `str`. 
 endpoint gives a native IP address. It keeps the difference between no route domain or
 port and an explicit zero.
 
-- `ltm.Pool(view.get(key))` gives the typed fields of an object.
-- `objects.View.from_observations(view)` gives typed objects with their links.
+- `view.all(ltm.Pool)` and `view.get(ltm.Pool, path)` give typed objects. Their properties
+  follow the links to other objects.
+- `objects.View.from_observations(view)` gives drafts, which plan a rename or a deletion.
 - `ObjectId` gives the identity for an estate. The identity contains the authority,
   partition, kind and path. It has no connection. Thus you can put it in a manifest,
   print it in a diagnostic, or compare it between reads.

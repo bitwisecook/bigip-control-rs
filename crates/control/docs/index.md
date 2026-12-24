@@ -86,6 +86,45 @@ A list of drivers for one authority, such as
 `Drivers::from([Driver::from(TmshDriver::new(ssh)), Driver::from(RestDriver::new(https))])`,
 reaches the device through each driver in that order.
 
+A program that does not choose a driver gives connections. `Drivers::over([https, ssh])`
+takes the driver of each one, in this order:
+
+```rust,no_run
+use bigip_control::blocking::{Adaptor, Drivers, Estate, Providers};
+use bigip_control::model::{self, ltm};
+use bigip_control::{Call, Error, Read, transport::Connection};
+
+fn pools(https: Connection, ssh: Connection) -> Result<(), Error> {
+    // HTTPS is first. SSH gives what iControl REST does not have.
+    let adaptor = Adaptor::open([("east", Drivers::over([https, ssh]))], Providers::in_memory())?;
+
+    // Read two kinds from every device. A device can refuse one of them, for
+    // example because of the role of the account.
+    let read = Read::all_of(["ltm/pool", "ltm/rule"]).partial();
+    for (name, view) in Estate::new(adaptor, vec![]).load(&Call::new(), read) {
+        // A device that does not answer has an error here. Go on with the others.
+        let view = match view {
+            Ok(view) => view,
+            Err(error) => {
+                println!("{name}: {error}");
+                continue;
+            }
+        };
+
+        // A refused kind is an error with the reason of the device, and never an empty list.
+        println!("{name}: {} pools", model::all::<ltm::Pool>(&view)?.len());
+        for (kind, refusal) in view.refused() {
+            println!("{name}: {} was refused: {}", kind.path(), refusal.message);
+        }
+    }
+    Ok(())
+}
+```
+
+`device.identity(&call)?` is one small read that shows if the device answers.
+`device.access(&call)?` gives the roles of the account. Use `sees_all_partitions` before
+you mark a read with `whole`.
+
 ## Share one REST session between processes
 
 BIG-IP limits the number of tokens for each user. A host that starts a process
@@ -380,32 +419,60 @@ that you use, to keep the compile time short.
 bigip-control = { version = "0.1", features = ["model-ltm"] }
 ```
 
-Each kind has a type that reads an observation of a view. Each kind that the
+Each kind has a type that reads an object of a view. Each kind that the
 library can manage also has an edit type, which changes it through a
 `blocking::Transaction`.
 
 ```rust,ignore
 use bigip_control::model::{self, ltm};
 
+// Load one pool. This is the only step that reads from the device.
 let key = device.key(ltm::Pool::KIND, "/Common/checkout")?;
 let view = device.load(&call, &[key.clone()])?;
 let checkout: ltm::Pool = model::get(&view, &key)?;
-checkout.load_balancing_mode()?;       // Some("round-robin"), or None when it is not set
-checkout.members()["/Common/web1:80"].ratio()?;
 
+// Read the method that selects a member. The value is None if the device does not set it.
+let mode = checkout.load_balancing_mode()?;
+
+// Read the ratio of one member. The key is the full path of the node and the port.
+let ratio = checkout.members()["/Common/web1:80"].ratio()?;
+
+// Put two changes in one transaction. The device does not change yet.
 let mut tx = device.transaction(None);
 let mut edit = ltm::PoolEdit::new(&mut tx, &key)?;
 edit.members().at("/Common/web1:80").set_ratio(5);
 edit.clear_description();
+
+// Send the changes. The device makes all of them or none of them.
 tx.commit(&call)?;
 ```
 
-- A field gives `Ok(None)` when it is not set or is null. A field that the load
-  did not read gives the error `bigip.view.not-loaded`, so an absent value
-  never looks empty. A value that does not fit the field gives
+A link gives the object that it names. This program goes from a virtual server
+to its certificate and key, and shows if the two are a pair:
+
+<!-- example: source crates/control/examples/certificate_path.rs -->
+
+- A field gives `Ok(None)` when it is not set or is null. A value that is not
+  there for another reason is an error with the object, the field and the source:
+  `bigip.view.not-loaded` when the load did not read it, `bigip.view.not-provided`
+  when the source never gives it, and `bigip.view.not-readable` when the source has
+  it and cannot read it. A value that does not fit the field gives
   `bigip.view.not-recognised`.
-- `model::all::<ltm::Pool>(&view)` gives each pool in a view, by its full path.
-  `ltm::Pool::try_from(observation)` refuses an observation of another kind.
+- A link to one kind gives the type of that kind, such as `ltm::Pool`. A link that
+  can have more kinds gives `model::Any`, and `get::<ltm::ProfileTcp>()` gives it as
+  a type. The method with the suffix `_name` gives only the path, and the load does
+  not need the target for it.
+- A list of links is a `model::Links`. Each link has its own result, so one object
+  that is not there hides no other. `of::<ltm::ProfileClientSsl>()` gives the
+  targets of one kind.
+- `profiles()` of a virtual server gives the profiles. `profiles_links()` gives each
+  link with its settings, such as the side of the connection.
+- `used_by()` gives the objects of the view that link to an object.
+- A field with fixed words is an enum. A word of a later version is `Other`. A field
+  with two opposite words, such as `enabled` and `disabled`, is a `bool`.
+- `model::all::<ltm::Pool>(&view)?` gives each pool in a view, by its full path.
+  It is an error if the load did not read the kind, or if the device refused it.
+  `ltm::Pool::try_from(object)` refuses an object of another kind.
 - A field takes the name of the catalogue in snake case. A field with the name
   of a member, such as `name`, gets the suffix `_value`. A reserved word gets
   the suffix `_`, such as `type_`.
@@ -413,7 +480,7 @@ tx.commit(&call)?;
   a `clear_` method. A parts field, such as `members`, gives a `PartsEdit`:
   `at(name)` edits one part, and `remove(name)` removes it.
 - `bigip-control-generate rust crates/control/src/model` writes the modules.
-  `runtime.rs` in that folder is written by hand.
+  `runtime.rs`, `link.rs` and `tls.rs` in that folder are written by hand.
 
 ## Follow linked objects and plan changes
 

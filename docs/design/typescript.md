@@ -1,6 +1,6 @@
 # TypeScript binding
 
-This page is part of the [design](workspace.md). The steward approved it for chunk 9 on 2026-12-24, with the changes that [Decisions](#decisions) lists. The `requirements` of a preview and steps 1 to 3 of the [order of work](#order-of-work) exist in code.
+This page is part of the [design](workspace.md). The steward approved it for chunk 9 on 2026-12-24, with the changes that [Decisions](#decisions) lists. All steps of the [order of work](#order-of-work) exist in code.
 
 [Layers](layers.md) · [Async calls](async-calls.md) · [Retries and errors](errors.md) · [Native types](native-types.md) · [Application schema](application-schema.md) · [The API of today](../../bindings/js/typescript.md)
 
@@ -43,7 +43,7 @@ Onboarding changes a device. A workload changes an application on it. Different 
 
 ```ts
 import {
-  Adaptor, Connection, Providers, TmshDriver, type Draft, type Outcome, type Readiness, type ReadyPreview,
+  Adaptor, Connection, TmshDriver, type Draft, type Outcome, type Readiness, type ReadyPreview,
 } from "bigip-control";
 
 function report(readiness: Readiness): string {
@@ -71,9 +71,9 @@ export async function onboard(
   host: string, change: string, password: () => Promise<string>,
   approve: (preview: ReadyPreview) => Promise<boolean>, signal: AbortSignal,
 ): Promise<void> {
-  const providers = Providers.journal("/var/lib/bigip").credentials(password);
+  const settings = { journal: "/var/lib/bigip", credentials: password, signal };
   const ssh = Connection.ssh(host, "admin", "/etc/bigip/known_hosts");     // REST can stop during a module change
-  await using adaptor = await Adaptor.open({ "east-a": new TmshDriver(ssh) }, { providers, signal });
+  await using adaptor = await Adaptor.open({ "east-a": new TmshDriver(ssh) }, settings);
   const { baseline } = adaptor.device("east-a");
 
   const readiness = await baseline.readiness({ signal });
@@ -134,8 +134,8 @@ export async function deploy(adaptor: Adaptor, requestId: string, signal: AbortS
   const waiting = (await device.workloads.status(checkout, { placement, signal }))
     .flatMap(status => status.state === "unknown" ? [`${status.key.name}: ${status.noStatus}`] : []);
   const view = await device.load({ keys: [Pool.keyOf(device, "/P/backend")], signal });
-  const ratios = [...Pool.find(view, "/P/backend")?.members.values() ?? []].map(member => member.ratio ?? 1n);
-  return `total ratio ${ratios.reduce((sum, ratio) => sum + ratio, 0n)}, no state for ${waiting.join() || "none"}`;
+  const ratios = [...Pool.find(view, "/P/backend")?.members.values() ?? []].map(member => member.ratio ?? 1);
+  return `total ratio ${ratios.reduce((sum, ratio) => sum + ratio, 0)}, no state for ${waiting.join() || "none"}`;
 }
 ```
 
@@ -205,15 +205,18 @@ The edit of a change is also closed: `set`, `clear`, `add`, `delete` or `secret`
 
 ```ts
 const pool = Pool.keyOf(device, "/P/backend");           // Key<"ltm/pool">
-new PoolEdit(tx, pool).serviceDownAction = "reselect";
-new VirtualEdit(tx, virtual).defaultPool = pool;         // a key of a virtual server does not compile
+new PoolEdit(tx, pool).set({ serviceDownAction: "reselect" });
+new VirtualEdit(tx, virtual).set({ defaultPool: pool }); // a key of a virtual server does not compile
 PoolEdit.add(tx, Pool.keyOf(device, "/P/new"), { serviceDownAction: "reselect" });
 const found = Pool.find(view, "/P/backend");             // Pool | undefined
 ```
 
 - The class is the one place that joins the kind at run time to its type. Thus no table of all kinds is necessary, and a program loads only the module that it imports.
-- `Pool.isKey(key)` narrows a key whose kind the compiler does not know.
-- `find` and `isKey` are new in the base class. `PoolFields` and `PoolEdit.add` come from the generator, and use the keywords and the link targets that the catalogue has.
+- `PoolFields`, `PoolEdit` and the type of each link come from the generator, and use the keywords and the link targets that the catalogue has.
+- **A link is the object that it leads to.** `server.defaultPool` is a `Pool`, and `entry.cert` is a `FileSslCert`, so an editor completes the path from a virtual server to a certificate. The core follows the link in the view, and the call does no I/O. `usedBy` goes back.
+- **`null` means that the device has no value.** A value that a source cannot give, and a target that the load did not read, are errors with the name of the object, the field and the source.
+- **An edit takes an object with `set`, and names with `clear`.** The first version had a setter for each field and a method such as `clearDescription`. An object is the form that a JavaScript program expects for a set of changes, the compiler finds a misspelt name in it, and an assignment to an object that holds only changes looked like a read object.
+- **The tables are data.** Each module of the model has one table of fields, and `_kinds.mts` builds the classes from it at import, in about 20 ms for `ltm`. The declarations are generated separately, so the types cost nothing at run time.
 - The untyped form with paths stays, for kinds and fields that a program learns at run time.
 
 ## Checks at run time
@@ -241,7 +244,7 @@ The sync entry stays, with `{ timeout }` in milliseconds, and gets both boundari
 
 The classes and their names stay. Three things change:
 
-1. **One family.** `BindingError` goes. A raw call of a driver rejects with the same classes as the adaptor. `TmshError` and `SecretError` get the brand and the fields of the taxonomy, and keep `delivery` and `reason`.
+1. **One family.** `BindingError` goes. A raw call of a driver rejects with the same classes as the adaptor. `TmshError` and `SecretError` go too: `delivery` tells how far a change came, and the code has the reason of a secret, such as `bigip.secret.not-found`. An argument that the package itself refuses is an `InvalidError`, and `retryAfterMs` is in milliseconds. A raw change whose error does not say how far it came is `maybe-delivered`.
 2. **`AnyBigipError`** is the union of all classes, and `isBigipError` narrows `unknown` to it. Each class has its own literal for `kind` and `class`.
 3. **`kind` comes first.** An error in doubt keeps the `class` of its last try. In the union, `class === "unavailable"` therefore also matches `InDoubtError`, and the compiler says so. After `kind === "error"`, the class selects one type.
 
@@ -259,11 +262,13 @@ A class that the package does not know gives `UnknownBigipError` with the class 
 
 ## Exact values
 
-- A 64-bit integer is a `bigint` when the program reads it. TypeScript refuses `count + 1` and accepts `count + 1n`, so no digit is lost without a message.
+- An integer of a typed class is a `number`, because a ratio or a time limit is a number to each JavaScript program. A value above 2⁵³ − 1 is an `InvalidRangeError`, and the field by its name still gives it. No digit is lost without a message.
+- A counter, a revision and an integer of a field by its name are a `bigint`. TypeScript refuses `count + 1` and accepts `count + 1n`.
 - A program can set an integer with a safe `number` or a `bigint`.
 - `JSON.stringify` refuses a `bigint`. `JSON.stringify(value, (_, v) => typeof v === "bigint" ? String(v) : v)` writes all the digits as text. The manual gives this line, and the library adds no serialiser. `JSON.rawJSON` can write them as a JSON number, but only TypeScript 7 with the library `ES2026` has its type.
 - The profiler has two forms of the same counters: decimal strings in snake_case from `invoke`, and `bigint` in camelCase from the classes. `invoke` and its types move to `bigip-control/protocol`, so the main entry has only the second form.
 - A time limit that a program gives is in milliseconds, as in all of Node.js. `setHoldLimit(seconds)` becomes `setHoldLimitMs`, and `limitSeconds` of the tmsh writer becomes `limitMs`.
+- A time of the program, the journal or a statistic is a `Date`: `claim.at`, `sample.time` and the `at` of a failed try.
 - `Temporal` is not in this version. Node.js 26 has it, and 24 does not. Durations from a device stay a `bigint` with the unit in the documentation.
 
 ## Package
@@ -272,13 +277,13 @@ A class that the package does not know gives `UnknownBigipError` with the class 
 {
   "name": "bigip-control",
   "type": "module",
-  "engines": { "node": "^22.0.0 || ^24.0.0 || >=26.15.1" },
+  "engines": { "node": "^22.12.0 || ^24.0.0 || >=26.15.1" },
   "exports": {
     ".": { "types": "./dist/index.d.mts", "default": "./dist/index.mjs" },
     "./baseline": { "types": "./dist/baseline/index.d.mts", "default": "./dist/baseline/index.mjs" },
     "./workload": { "types": "./dist/workload/index.d.mts", "default": "./dist/workload/index.mjs" }
   },
-  "files": ["dist", "native", "README.md", "LICENSE"],
+  "files": ["dist", "native/*/bigip.node"],
   "peerDependencies": { "@types/node": ">=22" },
   "peerDependenciesMeta": { "@types/node": { "optional": true } }
 }
@@ -286,10 +291,14 @@ A class that the package does not know gives `UnknownBigipError` with the class 
 
 The other subpaths of today stay. `private: true` stays until James asks for a publication.
 
-- **Source in TypeScript.** The `.mjs` files and their `.d.mts` files are now written by hand, two files for each fact, and nothing compares them. The source becomes `.mts`, and `tsc` writes both. The source uses only types that Node.js can strip, so the tests run from the source with no build. The generated model stays as it is, because its declarations come from the catalogue.
+- **Source in TypeScript.** The source is `.mts`, and `npm run build` writes the `.mjs` and `.d.mts` files of `dist`. The tests and the examples import `bigip-control` by name, so they use the same files as a program. The generated model stays as it is, because its declarations come from the catalogue. `tools/node_binding.py` builds the native module and `dist`.
+- **Each entry works alone.** A program that imports only `bigip-control/estate` gets the native module too. A test calls each entry in its own process, with `import` and with `require()`.
+- **Two sets of classes.** The classes of `bigip-control/sync` have their own declarations, so an async call cannot come into a synchronous program. Both sets share one implementation.
+- **One reference.** TypeDoc reads the source and makes one API reference for JavaScript and TypeScript.
+- **Not in this version:** npm packages with a native module for each platform. A bundle has the module of its own platform.
 - **ES modules only.** `require("bigip-control")` also works in current Node.js, because the package has no top-level `await`. A test keeps it so. A second CommonJS build would load two copies of each class.
 - **Node.js types.** The declarations use `AbortSignal`, `Response` and `URL`. Without `@types/node` or the DOM library, ten errors come from inside the package. An optional peer dependency states this.
-- **Compilers.** The package builds with TypeScript 7.1. The consumer tests also use 6.0 and 5.9. TypeDoc 0.28.20 accepts only up to 6.0, so the manual builds with 6.0.
+- **Compilers.** The package builds with TypeScript 7.1. The consumer tests also use 6.0 and 5.9. TypeDoc 0.28 accepts only up to 6.0, so the manual builds with 6.0.
 - **The browser** package does not change in this chunk. It has no device, so it has neither boundary.
 
 ## Verification
@@ -320,10 +329,10 @@ The requirements in the C JSON come first, before the final release candidate of
 3. `device.baseline`. **Done.** Two things differ from the first sketch:
    - `sha256` is required for the install and the upgrade of a package. The core accepts a draft without it and refuses the run, so the type finds the error earlier.
    - `baseline.software()` reads the images and the boot volumes, because `installSoftware` needs a volume that is not active.
-4. One family of errors for the raw calls, `bigip-control/protocol`, and the limits in milliseconds.
-5. `Key<K>`, `find`, and the fields and keywords from the generator.
-6. The source in TypeScript, one layer at a time, and the package.
-7. The consumer projects, the manual, and the examples of both boundaries.
+4. One family of errors for the raw calls, `bigip-control/protocol`, and the limits in milliseconds. **Done.**
+5. `Key<K>`, `find`, the links, and the fields and keywords from the generator. **Done.**
+6. The source in TypeScript, one layer at a time, and the package. **Done, before step 5.**
+7. The manual for both languages, the comments in the examples, and the review of the packed module by a program outside the repository. **Done.**
 
 Steps 2 and 3 add functions to `bindings/js/native` for calls that `bindings/c/bigip/control.h` already has. The readiness of one service, such as REST after a module change, is only in Rust today. It needs a C function first, so it is not in this design.
 
@@ -331,8 +340,8 @@ Steps 2 and 3 add functions to `bindings/js/native` for calls that `bindings/c/b
 
 The steward decided these on 2026-12-24.
 
-1. **Each supported line of Node.js works, from the oldest LTS to Current.** James decided this on 2026-12-24. On that day the lines are 22, 24 and 26, and 26 is the newest until 27 comes in April 2027. Version 22 ends in April 2027, and it cannot run `await using` without a compiler, so the tests and the examples for it close in a `finally`. The binding refuses 26 before 26.15.1, because `JSON.parse` has CVE-2026-143945 there.
-2. **Breaking changes have no aliases.** `BindingError`, `device.declaredWorkload`, `invoke` in the main entry and the names with seconds go.
+1. **Each supported line of Node.js works, from the oldest LTS to Current.** James decided this on 2026-12-24. On that day the lines are 22, 24 and 26, and 26 is the newest until 27 comes in April 2027. Version 22 ends in April 2027, and it cannot run `await using` without a compiler, so the tests and the examples for it close in a `finally`. The binding refuses 26 before 26.15.1, because `JSON.parse` has CVE-2026-143945 there. On 22 it needs 22.12, the first version where `require()` of an ES module works without a flag.
+2. **Breaking changes have no aliases.** `BindingError`, `TmshError`, `SecretError`, `Providers`, `device.declaredWorkload`, `invoke` in the main entry and the names with seconds go. The journal, the resolver and the credentials function are options of `Adaptor.open`, because a Node.js program expects an object of options.
 3. **The estate coordinator** is a separate item after this chunk. C, Go and Python can run a stage over more than one device, and Node.js can only preview.
 4. **`requestId` is required** in both boundaries, and stays optional in the other languages.
 5. **`bindings/generator/src/js.rs` and [errors](errors.md)** can change after batch 30 is on `main`.

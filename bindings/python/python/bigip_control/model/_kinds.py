@@ -4,62 +4,81 @@
 """The base of the generated classes of the model.
 
 ``bigip-control-generate python`` writes one module for each module of the
-catalogue, such as :mod:`bigip_control.model.ltm`. Each kind has a class that
-reads a loaded :class:`~bigip_control.Observation`, and each kind that the
-library can manage also has an edit class that changes it through a
-:class:`~bigip_control.Transaction`::
+catalogue, such as :mod:`bigip_control.model.ltm`. A view gives the objects,
+and each property has the type of its field::
 
-    from bigip_control.model import ltm
+    view = device.load(ltm.Virtual, follow=["default_pool.members"])
+    server = view.all(ltm.Virtual)["/Common/web"]
+    server.default_pool.members["/Common/web1:80"].ratio
 
-    pool = ltm.Pool(view.get(device.key("ltm/pool", "/Common/web")))
-    pool.load_balancing_mode                  # str, or None when it is not set
-
-    edit = ltm.PoolEdit(tx, pool.key)
-    edit.description = "checkout"
-    edit.members["/Common/web1:80"].ratio = 5
+    edit = tx.edit(server.default_pool)
+    edit.min_active_members = 2
+    edit.members["web1:80"].ratio = 5
     edit.clear_description()
 
-A field gives ``None`` when it is not set or is null. A field that the load did
-not read raises :class:`~bigip_control.errors.NotLoadedError`, so an absent
-value never looks empty. Every class has typed properties and slots, and no
-dynamic attributes.
+A property gives ``None`` when the field is not set. A field that the load did
+not read, or that the source does not give, raises an error of
+:mod:`bigip_control.errors`, so an absent value never looks empty.
 """
 
 from __future__ import annotations
 
 import importlib
-from collections.abc import Callable, Iterator, Mapping, Sequence
-from typing import TYPE_CHECKING, Any, ClassVar, Generic, TypeVar, overload
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from enum import StrEnum
+from functools import cache
+from types import MappingProxyType
+from typing import TYPE_CHECKING, Any, ClassVar, Generic, TypeVar, cast, overload
 
-from bigip_control._native import Key
-from bigip_control.errors import NotLoadedError, _Record
-from bigip_control.model import addresses
+from bigip_control import errors
+from bigip_control.model import addresses, parse_monitor_policy
 
 if TYPE_CHECKING:
     from typing_extensions import Self
 
-    import bigip_control
-    from bigip_control import Device, FieldState, Key, Transaction
+    from bigip_control import FieldState, Key, Observation, Transaction
+    from bigip_control._native import Followed, InterfaceField, Node
 
 T = TypeVar("T")
 O = TypeVar("O", bound="Object")
+K = TypeVar("K", bound="Object")
 E = TypeVar("E", bound="Edit")
+O_co = TypeVar("O_co", bound="Object", covariant=True)
 
 
-def _not_loaded(kind: str, field: str, why: str) -> NotLoadedError:
-    return NotLoadedError(
-        _Record(
-            code="bigip.view.not-loaded",
-            class_="invalid",
-            message=f"{kind} {field}: {why}; load it with device.load or device.extend",
-            retry="refresh",
-            delivery="not-sent",
-            retryable=False,
-        )
-    )
+class Word(StrEnum):
+    """One of the words of a field.
+
+    A device of a later version can give a word that is not in the catalogue. A
+    read then makes a member for it, whose ``is_known`` is false.
+    """
+
+    @classmethod
+    def _missing_(cls, value: object) -> Self | None:
+        if not isinstance(value, str):
+            return None
+        member = str.__new__(cls, value)
+        member._name_ = value
+        member._value_ = value
+        return member
+
+    @property
+    def is_known(self) -> bool:
+        """Whether the catalogue has the word."""
+        return self.value in type(self)._value2member_map_
 
 
-# Conversions from a value of an observation to the native type of a form.
+class Reason(StrEnum):
+    """Why a link leads to no object."""
+
+    NOT_CONFIGURED = "not-configured"
+    NOT_FOUND = "not-found"
+    NOT_LOADED = "not-loaded"
+
+
+# The conversions from the value of an observation to a property.
 
 
 def _text(value: object) -> str:
@@ -67,22 +86,25 @@ def _text(value: object) -> str:
 
 
 def _integer(value: object) -> int:
-    if isinstance(value, bool):
-        return int(value)
-    return value if isinstance(value, int) else int(str(value))
+    return int(value) if isinstance(value, int) else int(_text(value))
+
+
+def _integer_or_word(value: object) -> int | str:
+    try:
+        return _integer(value)
+    except ValueError:
+        return _text(value)
 
 
 _TRUE = frozenset(("true", "yes", "enabled", "enable"))
 
 
 def _flag(value: object) -> bool:
-    return value if isinstance(value, bool) else str(value).lower() in _TRUE
+    return bool(value) if isinstance(value, int) else _text(value).lower() in _TRUE
 
 
-def _address(value: object) -> addresses.Address:
-    text = _text(value)
-    ip, _, domain = text.partition("%")
-    return addresses.scoped_address(ip, int(domain) if domain else None)
+def _time(value: object) -> datetime:
+    return datetime.fromtimestamp(_integer(value), timezone.utc)
 
 
 def _endpoint(value: object) -> addresses.Destination:
@@ -94,177 +116,487 @@ def _endpoint(value: object) -> addresses.Destination:
     return addresses.destination(ip, int(port), int(domain) if domain else None)
 
 
-def _names(value: object) -> list[str]:
-    if isinstance(value, list):
-        return [_text(item) for item in value]
-    return [] if value in ("", "none") else [_text(value)]
+_READ: dict[str, Callable[[object], object]] = {
+    "integer": _integer,
+    "integer-or-word": _integer_or_word,
+    "flag": _flag,
+    "switch": _flag,
+    "time": _time,
+    "address": lambda value: addresses.parse_address(_text(value)),
+    "endpoint": _endpoint,
+    "network": lambda value: addresses.Network.parse(_text(value)),
+}
+"""The conversion of each shape that is not text."""
 
 
-class Field(Generic[T]):
-    """A field of a generated class: its value, read from the observation."""
+def _convert(node: Node, id: str, value: object, convert: Callable[[object], T]) -> T:
+    try:
+        return convert(value)
+    except (ValueError, OverflowError):
+        message = f"{node.kind} {id}: {value} does not fit the field"
+        raise errors.InvalidError(
+            errors._local("invalid", "bigip.view.not-recognised", message)
+        ) from None
 
-    __slots__ = ("id", "_convert")
 
-    def __init__(self, id: str, convert: Callable[[object], T]) -> None:
+# The properties of a class. Each has the documentation of its field for help(),
+# which an instance with slots cannot have.
+
+
+class _Property(Generic[T]):
+    def __init__(self, id: str, doc: str) -> None:
         self.id = id
-        self._convert = convert
+        self.__doc__ = doc
+
+    def read(self, node: Node) -> T:
+        raise NotImplementedError
 
     @overload
-    def __get__(self, obj: None, owner: type[Any] | None = None) -> Field[T]: ...
+    def __get__(self, obj: None, owner: type[Any] | None = None) -> Self: ...
     @overload
-    def __get__(self, obj: Object, owner: type[Any] | None = None) -> T | None: ...
-    def __get__(self, obj: Object | None, owner: type[Any] | None = None) -> Field[T] | T | None:
-        if obj is None:
-            return self
-        state = obj._observation.field(self.id)
-        match state.state:
-            case "known":
-                return self._convert(state.value)
-            case "null" | "unset":
-                return None
-            case "unread":
-                raise _not_loaded(obj.KIND, self.id, "the load did not read it")
-            case _:
-                raise _not_loaded(obj.KIND, self.id, "its value is opaque")
+    def __get__(self, obj: _Holder, owner: type[Any] | None = None) -> T: ...
+    def __get__(self, obj: _Holder | None, owner: type[Any] | None = None) -> Self | T:
+        return self if obj is None else self.read(obj._node)
 
-    def __set__(self, obj: Object, value: object) -> None:
+    def __set__(self, obj: _Holder, value: object) -> None:
         raise AttributeError(f"{self.id} is read-only here: change it through tx.edit")
 
 
-class PartsField(Generic[O]):
-    """The parts of an object, such as the members of a pool, by name."""
+class _Value(_Property[T | None]):
+    def __init__(self, id: str, doc: str, read: Callable[[object], T]) -> None:
+        super().__init__(id, doc)
+        self._read = read
 
-    __slots__ = ("id", "_part")
+    def read(self, node: Node) -> T | None:
+        value = node.value(self.id)
+        return None if value is None else _convert(node, self.id, value, self._read)
 
-    def __init__(self, id: str, part: type[O] | str) -> None:
-        self.id = id
-        self._part = part
 
-    def part_class(self, owner: type[Any]) -> type[O]:
-        if isinstance(self._part, str):
-            # A part kind that is later in the module, or in another module.
-            module, _, name = self._part.rpartition(".")
-            self._part = getattr(importlib.import_module(module), name)
-        return self._part  # type: ignore[return-value]
+class _Target(_Property["Object | str | None"]):
+    def __init__(self, id: str, doc: str, word: bool) -> None:
+        super().__init__(id, doc)
+        self._word = word
+
+    def read(self, node: Node) -> Object | str | None:
+        link = node.link(self.id)
+        if link.reason != Reason.NOT_CONFIGURED:
+            return _typed(link.node())
+        value = _text(node.value(self.id) or "none") if self._word else "none"
+        return None if value == "none" else value
+
+
+class _Targets(_Property["Links[Object]"]):
+    def __init__(self, id: str, doc: str, through: str | None) -> None:
+        super().__init__(id, doc)
+        self._through = through
+
+    def read(self, node: Node) -> Links[Object]:
+        return Links(node, self.id, self._through, None)
+
+
+class _Monitors(_Property["MonitorRule | None"]):
+    def read(self, node: Node) -> MonitorRule | None:
+        value = node.value(self.id)
+        return None if value is None else MonitorRule(node, self.id, _text(value))
+
+
+class _Parts(_Property["Mapping[str, Object]"]):
+    def __init__(self, id: str, doc: str, kind: str) -> None:
+        super().__init__(id, doc)
+        self._kind = kind
+
+    def read(self, node: Node) -> Mapping[str, Object]:
+        part = class_of(self._kind)
+        return MappingProxyType({name: part(found) for name, found in node.parts(self._kind)})
+
+
+class _State(_Property["Link[Object]"]):
+    def read(self, node: Node) -> Link[Object]:
+        return Link(node.link(self.id))
+
+
+class _States(_Property["tuple[Link[Object], ...]"]):
+    def read(self, node: Node) -> tuple[Link[Object], ...]:
+        return tuple(Link(link) for link in node.links(self.id))
+
+
+# The links.
+
+
+class Link(Generic[O_co]):
+    """The state of one link: its name, and the object or the reason for none."""
+
+    __slots__ = ("_link",)
+    __match_args__ = ("name", "reason")
+
+    def __init__(self, link: Followed) -> None:
+        self._link = link
+
+    @property
+    def name(self) -> str | None:
+        """The full path of the target, also of one that is not there."""
+        return self._link.name
+
+    @property
+    def reason(self) -> Reason | None:
+        """Why the link leads to no object, or ``None``."""
+        reason = self._link.reason
+        return None if reason is None else Reason(reason)
+
+    def get(self) -> O_co:
+        """The object. A link that leads to no object raises its error."""
+        return cast(O_co, _typed(self._link.node()))
+
+    def __repr__(self) -> str:
+        return f"<Link {self.name} {self.reason or 'found'}>"
+
+
+class Links(Sequence[O_co]):
+    """The objects that a field links to, in the order of the device.
+
+    An object that is not in the view raises its error when the program gets to
+    it. The property of the same name in ``links`` shows each link with its state.
+    """
+
+    __slots__ = ("_node", "_id", "_through", "_kind", "_found")
+
+    def __init__(self, node: Node, id: str, through: str | None, kind: str | None) -> None:
+        self._node = node
+        self._id = id
+        self._through = through
+        self._kind = kind
+        self._found = node.links(id, through, kind)
+
+    def of(self, kind: type[K]) -> Links[K]:
+        """The objects of one kind, such as the client SSL profiles.
+
+        An object that the load did not read is an error only if it can have
+        this kind.
+        """
+        return Links(self._node, self._id, self._through, kind.KIND)
+
+    @property
+    def names(self) -> tuple[str, ...]:
+        """The full path of each object, also of one that the load did not read."""
+        return tuple(link.name for link in self._found if link.name is not None)
+
+    def __len__(self) -> int:
+        return len(self._found)
+
+    def __iter__(self) -> Iterator[O_co]:
+        return (cast(O_co, _typed(link.node())) for link in self._found)
 
     @overload
-    def __get__(self, obj: None, owner: type[Any] | None = None) -> PartsField[O]: ...
+    def __getitem__(self, index: int) -> O_co: ...
     @overload
-    def __get__(self, obj: Object, owner: type[Any] | None = None) -> Mapping[str, O]: ...
-    def __get__(
-        self, obj: Object | None, owner: type[Any] | None = None
-    ) -> PartsField[O] | Mapping[str, O]:
-        if obj is None:
-            return self
-        part = self.part_class(type(obj))
-        return {
-            name: part(observation)
-            for name, observation in obj._observation.parts.items()
-            if observation.key.kind == part.KIND
-        }
+    def __getitem__(self, index: slice) -> tuple[O_co, ...]: ...
+    def __getitem__(self, index: int | slice) -> O_co | tuple[O_co, ...]:
+        if isinstance(index, slice):
+            return tuple(cast(O_co, _typed(link.node())) for link in self._found[index])
+        return cast(O_co, _typed(self._found[index].node()))
 
-    def __set__(self, obj: Object, value: object) -> None:
-        raise AttributeError(f"{self.id} is read-only here: change it through tx.edit")
+    def __repr__(self) -> str:
+        return f"<Links {self._id} {list(self.names)}>"
 
 
-class Object:
-    """An object of one kind, read from an observation of a view."""
+class MonitorRule:
+    """The rule that tells which monitors must succeed.
 
-    __slots__ = ("_observation",)
+    ``str()`` gives the text, such as ``/Common/http and /Common/tcp``.
+    """
+
+    __slots__ = ("_node", "_id", "_rule")
+
+    def __init__(self, node: Node, id: str, rule: str) -> None:
+        self._node = node
+        self._id = id
+        self._rule = rule
+
+    @property
+    def monitors(self) -> Links[Object]:
+        """Each monitor of the rule."""
+        return Links(self._node, self._id, None, None)
+
+    @property
+    def mode(self) -> str:
+        """``all``, ``minimum``, ``none`` or ``default``."""
+        return parse_monitor_policy(self._rule).mode
+
+    @property
+    def minimum(self) -> int | None:
+        """The number of monitors that must succeed, or ``None`` for each of them."""
+        return parse_monitor_policy(self._rule).minimum
+
+    def __str__(self) -> str:
+        return self._rule
+
+    def __eq__(self, other: object) -> bool:
+        return self._rule == other._rule if isinstance(other, MonitorRule) else NotImplemented
+
+    def __hash__(self) -> int:
+        return hash(self._rule)
+
+    def __repr__(self) -> str:
+        return f"<MonitorRule {self._rule}>"
+
+
+@dataclass(frozen=True, slots=True)
+class User:
+    """An object that uses another one, and the field that has the link."""
+
+    object: Object
+    """The object with the link. The user of a certificate is an entry of a
+    profile, and ``owner`` gives that profile."""
+    field: str
+    """The catalogue name of the field of the link."""
+
+    @property
+    def owner(self) -> Object:
+        """The object that has the user as a part, or the user itself."""
+        owner = self.object
+        while (parent := owner.parent) is not None:
+            owner = parent
+        return owner
+
+
+class Users(Sequence[User]):
+    """Each object of the view that links to an object."""
+
+    __slots__ = ("_users", "complete")
+
+    complete: bool
+    """Whether the load read every kind that can use the object. If not, an
+    empty list does not prove that nothing uses it."""
+
+    def __init__(self, users: Iterable[User], complete: bool) -> None:
+        self._users = tuple(users)
+        self.complete = complete
+
+    def __len__(self) -> int:
+        return len(self._users)
+
+    @overload
+    def __getitem__(self, index: int) -> User: ...
+    @overload
+    def __getitem__(self, index: slice) -> tuple[User, ...]: ...
+    def __getitem__(self, index: int | slice) -> User | tuple[User, ...]:
+        return self._users[index]
+
+    def __repr__(self) -> str:
+        return f"<Users {list(self._users)} complete={self.complete}>"
+
+
+# The objects.
+
+
+class _Holder:
+    __slots__ = ("_node",)
+
+    def __init__(self, node: Node) -> None:
+        self._node = node
+
+
+class ObjectLinks(_Holder):
+    """The state of each link of an object. No property here raises an error for
+    a link that leads to no object."""
+
+    __slots__ = ()
+
+
+class Object(_Holder):
+    """An object of a view. ``view.all``, ``view.get`` and the links give it."""
+
+    __slots__ = ()
+    __match_args__ = ("name",)
 
     KIND: ClassVar[str] = ""
     """The kind, such as ``ltm/pool``."""
     ACCESS: ClassVar[str] = "refer"
     """``manage``, ``read`` or ``refer``."""
+    _LINKS: ClassVar[type[ObjectLinks]] = ObjectLinks
 
-    def __init__(self, observation: bigip_control.Observation) -> None:
-        if observation.key.kind != self.KIND:
-            raise TypeError(f"{type(self).__name__} reads {self.KIND}, not {observation.key.kind}")
-        self._observation = observation
-
-    @classmethod
-    def key_of(cls, device: Device, path: str) -> Key:
-        """The key of the object of this kind at ``path``."""
-        return device.key(cls.KIND, path)
-
-    @classmethod
-    def all_in(cls, view: bigip_control.View) -> dict[str, Self]:
-        """Each object of this kind in the view, by its full path."""
-        found: dict[str, Self] = {}
-        for key in view.keys():
-            if key.kind == cls.KIND and key.name is not None:
-                observation = view.get(key)
-                if observation is not None:
-                    found[key.name] = cls(observation)
-        return found
+    def __init__(self, node: Node) -> None:
+        if self.KIND and node.kind != self.KIND:
+            raise TypeError(f"{type(self).__name__} reads {self.KIND}, not {node.kind}")
+        super().__init__(node)
 
     @property
-    def key(self) -> Key:
-        return self._observation.key
+    def ref(self) -> Key[Self]:
+        """The name of the object with its kind, for a call that takes a key."""
+        return self._node.key
 
     @property
-    def name(self) -> str | None:
-        """The full path, such as ``/Common/web``."""
-        return self._observation.key.name
+    def name(self) -> str:
+        """The full path, such as ``/Common/web``. It is empty for the only
+        object of its kind, such as the settings of the device."""
+        return self._node.name or ""
 
     @property
-    def observation(self) -> bigip_control.Observation:
-        return self._observation
+    def parent(self) -> Object | None:
+        """The object that has this one as a part, or ``None``."""
+        parent = self._node.parent
+        return None if parent is None else _typed(parent)
+
+    @property
+    def links(self) -> ObjectLinks:
+        """Each link of the object with its state."""
+        return self._LINKS(self._node)
+
+    @property
+    def used_by(self) -> Users:
+        """Each object of the view that links to this one."""
+        users, complete = self._node.users()
+        return Users((User(_typed(user), field) for user, field in users), complete)
+
+    @property
+    def observation(self) -> Observation | None:
+        """The facts of the load, or ``None`` if it did not read the object."""
+        return self._node.observation
 
     def field_state(self, field: str) -> FieldState:
         """The state of a field by its catalogue name, such as ``default-pool``."""
-        return self._observation.field(field)
+        return self._node.state(field)
 
     def __eq__(self, other: object) -> bool:
-        return type(other) is type(self) and other._observation.key == self._observation.key  # type: ignore[attr-defined]
+        return self._node == other._node if isinstance(other, Object) else NotImplemented
 
     def __hash__(self) -> int:
-        return hash((type(self), self._observation.key))
+        return hash(self._node)
 
     def __repr__(self) -> str:
-        return f"<{type(self).__module__}.{type(self).__name__} {self.name}>"
+        module = type(self).__module__.rpartition(".")[2]
+        shown = f"{module}.{type(self).__name__}" if self.KIND else self._node.kind
+        parent = self.parent
+        return f"<{shown} {self.name}>" if parent is None else f"<{shown} {self.name} of {parent.name}>"
 
 
-# Edits.
+class Certificate(Object):
+    """The part of ``sys.FileSslCert`` that no field has."""
+
+    __slots__ = ()
+
+    def matches(self, key: Object) -> bool:
+        """Whether the key belongs to the certificate: both have the same public key.
+
+        It raises an error if the source does not give one of the two public
+        keys, or if the key has a passphrase.
+        """
+        if key.KIND != "sys/file/ssl-key":
+            raise TypeError(f"matches takes a sys.FileSslKey, not {key!r}")
+        return self._node.is_pair(key._node)
 
 
-def _native(value: object, id: str = "", to: Sequence[str] = ()) -> object:
-    """The value that a transaction takes. An object must have a kind that the field can name."""
-    if isinstance(value, Object | Key):
-        kind = value.KIND if isinstance(value, Object) else value.kind
-        if to and kind not in to:
-            raise TypeError(f"{id} takes {' or '.join(to)}, not {kind}")
-        return value.name
-    if isinstance(value, bool | int | str):
+_BASES: dict[str, type[Object]] = {"sys/file/ssl-cert": Certificate}
+
+
+@cache
+def class_of(kind: str) -> type[Object]:
+    """The class of a kind. A kind that the catalogue does not have gives
+    :class:`Object`."""
+    from bigip_control import _native
+
+    found = _native.interface_class(kind)
+    if found is None:
+        return Object
+    module, name = found
+    return cast(
+        "type[Object]", getattr(importlib.import_module(f"bigip_control.model.{module}"), name)
+    )
+
+
+def _typed(node: Node) -> Object:
+    return class_of(node.kind)(node)
+
+
+# The edits.
+
+
+def _native(value: object) -> object:
+    """The value that a transaction takes."""
+    if isinstance(value, bool | int):
         return value
-    if isinstance(value, Sequence):
-        return [_native(item, id, to) for item in value]
-    # An address or a destination of `addresses` gives the BIG-IP text.
     return str(value)
 
 
-class EditField(Generic[T]):
-    """A field of an edit class: an assignment sets the value in the transaction."""
+def _name(id: str, to: Sequence[str], value: object) -> str:
+    """The full path of an object, a key or a path, with a check of its kind."""
+    from bigip_control import _native as native
 
-    __slots__ = ("id", "to")
+    if isinstance(value, Object):
+        value = value.ref
+    if not isinstance(value, native.Key):
+        return _text(value)
+    if to and value.kind not in to:
+        raise TypeError(f"{id} takes {' or '.join(to)}, not {value.kind}")
+    return value.name or ""
 
-    def __init__(self, id: str, to: Sequence[str] = ()) -> None:
+
+def _writer(field: InterfaceField, word: type[Word] | None) -> Callable[[Any], object]:
+    """The conversion of the value of a property to that of a transaction."""
+    id = field["id"]
+    to = field.get("to", ())
+
+    def flag(value: object) -> bool:
+        if not isinstance(value, bool):
+            raise TypeError(f"{id} takes True or False, not {value!r}")
+        return value
+
+    match field["shape"]:
+        case "flag":
+            return flag
+        case "switch":
+            on, off = field["switch"]
+            return lambda value: on if flag(value) else off
+        case "words":
+            assert word is not None
+            words = word
+
+            def known(value: str) -> str:
+                if not (member := words(value)).is_known:
+                    known = ", ".join(words)
+                    raise ValueError(f"{id} takes one of {known}, not {value!r}")
+                return member.value
+
+            return known
+        case "link" | "link-or-word":
+            return lambda value: _name(id, to, value)
+        case "links":
+
+            def names(value: Iterable[object]) -> list[str]:
+                if isinstance(value, str):
+                    raise TypeError(f"{id} takes a list")
+                return [_name(id, to, item) for item in value]
+
+            return names
+        case "monitors":
+            return lambda value: _name(id, to, value)
+        case "time":
+            return lambda value: int(value.timestamp())
+        case _:
+            return _native
+
+
+class _EditProperty(Generic[T]):
+    # An assignment sets the value in the transaction. A read gives the value
+    # that the transaction sets, or None.
+    def __init__(
+        self, id: str, doc: str, read: Callable[[object], T], write: Callable[[Any], object]
+    ) -> None:
         self.id = id
-        self.to = to
+        self.__doc__ = doc
+        self._read = read
+        self._write = write
 
-    @overload
-    def __get__(self, obj: None, owner: type[Any] | None = None) -> EditField[T]: ...
-    @overload
-    def __get__(self, obj: Edit, owner: type[Any] | None = None) -> T | None: ...
-    def __get__(self, obj: Edit | None, owner: type[Any] | None = None) -> EditField[T] | T | None:
+    def __get__(self, obj: Edit | None, owner: type[Any] | None = None) -> Self | T | None:
         if obj is None:
             return self
-        raise AttributeError(f"{self.id}: an edit holds only changes; read the field from the view")
+        value = obj._tx.edited(obj._key, [*obj._path, self.id])
+        return None if value is None else self._read(value)
 
-    def __set__(self, obj: Edit, value: T) -> None:
+    def __set__(self, obj: Edit, value: object) -> None:
         if value is None:
-            raise TypeError(f"None cannot set {self.id}: call clear_ for the field")
-        obj._set(self.id, _native(value, self.id, self.to))
+            raise TypeError(f"None cannot set {self.id}: call its clear_ method")
+        obj._tx.set(obj._key, [*obj._path, self.id], self._write(value))  # type: ignore[arg-type]
 
 
 class PartsEdit(Generic[E]):
@@ -277,44 +609,52 @@ class PartsEdit(Generic[E]):
         self._id = id
         self._part = part
 
+    def _full(self, name: str) -> str:
+        from bigip_control import _native
+
+        # Only a member of a pool has the partition of its pool.
+        return (
+            _native.member_name(self._owner._key, name) if self._part.KIND in _MEMBERS else name
+        )
+
     def __getitem__(self, name: str) -> E:
-        return self._part(self._owner._tx, self._owner._key, (*self._owner._path, self._id, name))
+        """The edit of one part, by its full name. The name of a member can be
+        short, and is then in the partition of the pool."""
+        owner = self._owner
+        return self._part(owner._tx, owner._key, (*owner._path, self._id, self._full(name)))
 
     def __delitem__(self, name: str) -> None:
         """Removes one part, and leaves the others."""
-        self._owner._tx.delete(self._owner._key.part(self._part.KIND, name))
+        self._owner._tx.delete(self._owner._key.part(self._part.KIND, self._full(name)))
 
 
-class PartsEditField(Generic[E]):
-    __slots__ = ("id", "_part")
+_MEMBERS = frozenset(("ltm/pool/members",))
 
-    def __init__(self, id: str, part: type[E] | str) -> None:
+
+class _PartsEditProperty(Generic[E]):
+    def __init__(self, id: str, doc: str, kind: str) -> None:
         self.id = id
-        self._part = part
+        self.__doc__ = doc
+        self._kind = kind
 
-    @overload
-    def __get__(self, obj: None, owner: type[Any] | None = None) -> PartsEditField[E]: ...
-    @overload
-    def __get__(self, obj: Edit, owner: type[Any] | None = None) -> PartsEdit[E]: ...
-    def __get__(
-        self, obj: Edit | None, owner: type[Any] | None = None
-    ) -> PartsEditField[E] | PartsEdit[E]:
+    def __get__(self, obj: Edit | None, owner: type[Any] | None = None) -> Self | PartsEdit[E]:
         if obj is None:
             return self
-        if isinstance(self._part, str):
-            module, _, name = self._part.rpartition(".")
-            self._part = getattr(importlib.import_module(module), name)
-        return PartsEdit(obj, self.id, self._part)  # type: ignore[arg-type]
+        return PartsEdit(obj, self.id, cast("type[E]", _edit_class(self._kind)))
+
+    def __set__(self, obj: Edit, value: object) -> None:
+        raise AttributeError(f"{self.id}: change one part, such as edit.{self.id}[name]")
 
 
 class Edit:
-    """The changes to one object, held in a transaction."""
+    """The changes to one object, held in a transaction. ``tx.edit`` gives it."""
 
     __slots__ = ("_tx", "_key", "_path")
 
     KIND: ClassVar[str] = ""
 
-    def __init__(self, tx: Transaction, key: Key, path: tuple[str, ...] = ()) -> None:
+    def __init__(self, tx: Transaction, key: Key[Any] | Object, path: tuple[str, ...] = ()) -> None:
+        key = key.ref if isinstance(key, Object) else key
         if not path and key.kind != self.KIND:
             raise TypeError(f"{type(self).__name__} edits {self.KIND}, not {key.kind}")
         self._tx = tx
@@ -322,86 +662,128 @@ class Edit:
         self._path = path
 
     @property
-    def key(self) -> Key:
+    def ref(self) -> Key[Any]:
+        """The name of the edited object with its kind. A part gives its owner."""
         return self._key
-
-    def _set(self, field: str, value: object) -> None:
-        self._tx.set(self._key, [*self._path, field], value)  # type: ignore[arg-type]
-
-    def _clear(self, field: str) -> None:
-        self._tx.clear(self._key, [*self._path, field])
 
     def __repr__(self) -> str:
         return f"<{type(self).__module__}.{type(self).__name__} {self._key.name}>"
 
 
-_READ: dict[str, Callable[[object], object]] = {
-    "integer": _integer,
-    "flag": _flag,
-    "address": _address,
-    "endpoint": _endpoint,
-    "links": _names,
-}
-"""The conversion of each form that is not text."""
+def _edit_class(kind: str) -> type[Edit]:
+    found = class_of(kind)
+    edit = getattr(importlib.import_module(found.__module__), f"{found.__name__}Edit", None)
+    if edit is None:
+        raise TypeError(f"the library cannot change {kind}: use tx.set for a field of it")
+    return cast("type[Edit]", edit)
+
+
+def edit(tx: Transaction, key: Key[Any]) -> Edit:
+    """The edit of one object, for ``tx.edit``."""
+    return _edit_class(key.kind)(tx, key)
+
+
+# The classes of one module.
 
 
 def _clearer(id: str, name: str, owner: str) -> Callable[[Edit], None]:
     def clear(self: Edit) -> None:
-        self._clear(id)
+        self._tx.clear(self._key, [*self._path, id])
 
     clear.__name__ = name
     clear.__qualname__ = f"{owner}.{name}"
-    clear.__doc__ = f"Clears ``{id}``."
+    clear.__doc__ = f"Gives ``{id}`` its default."
     return clear
+
+
+def _property(field: InterfaceField, word: type[Word] | None) -> _Property[Any]:
+    id, doc, shape = field["id"], field["doc"], field["shape"]
+    match shape:
+        case "link" | "link-or-word":
+            return _Target(id, doc, shape == "link-or-word")
+        case "links" | "attachments":
+            return _Targets(id, doc, field.get("through"))
+        case "monitors":
+            return _Monitors(id, doc)
+        case "parts":
+            return _Parts(id, doc, field["part"])
+        case "words":
+            assert word is not None
+            return _Value(id, doc, word)
+        case _:
+            return _Value(id, doc, _READ.get(shape, _text))
+
+
+def _link_property(field: InterfaceField) -> _Property[Any] | None:
+    id, doc = field["id"], field["doc"]
+    match field["shape"]:
+        case "link" | "link-or-word":
+            return _State(id, doc)
+        case "links":
+            return _States(id, doc)
+        case "attachments":
+            return _Parts(id, f"{doc} Each entry with its settings.", field["part"])
+        case _:
+            return None
 
 
 def build(namespace: dict[str, Any], module: str) -> None:
     """Builds the classes of one module of the catalogue into a namespace.
 
-    Each class has typed descriptors and empty slots, so an assignment to a
-    misspelt field is an error.
+    Each class has properties and empty slots, so an assignment to a misspelt
+    field is an error.
     """
     from bigip_control import _native
 
-    exported: list[str] = []
     where = namespace["__name__"]
-    for class_name, kind, access, doc, fields in _native.interface_module(module):
-        reads: dict[str, Any] = {
-            "__slots__": (),
-            "__doc__": doc,
-            "__module__": where,
-            "__qualname__": class_name,
-            "KIND": kind,
-            "ACCESS": access,
+    exported: list[str] = []
+
+    def define(name: str, base: type, doc: str, members: dict[str, Any]) -> Any:
+        members = {
+            "__slots__": (), "__doc__": doc, "__module__": where, "__qualname__": name, **members,
         }
-        edits: dict[str, Any] = {
-            "__slots__": (),
-            "__doc__": f"The changes to one ``{kind}`` in a transaction. Assign a field to set "
-            "it, and call its ``clear_`` method to clear it.",
-            "__module__": where,
-            "__qualname__": f"{class_name}Edit",
-            "KIND": kind,
-        }
-        for name, id, form, part, part_edit, editable, clear, _, to in fields:
-            if form == "parts":
-                reads[name] = PartsField(id, part)
-                if editable and part_edit is not None:
-                    edits[name] = PartsEditField(id, part_edit)
+        made = type(name, (base,), members)
+        namespace[name] = made
+        exported.append(name)
+        return made
+
+    for class_name, kind, access, doc, links_name, fields in _native.interface_module(module):
+        reads: dict[str, Any] = {"KIND": kind, "ACCESS": access}
+        edits: dict[str, Any] = {"KIND": kind}
+        links: dict[str, Any] = {}
+        for field in fields:
+            name, id, shape = field["name"], field["id"], field["shape"]
+            word: type[Word] | None = None
+            if words := field.get("words"):
+                word_name = field["word_class"]
+                word = Word(word_name, words, module=where, qualname=word_name)  # type: ignore[call-overload]
+                namespace[word_name] = word
+                exported.append(word_name)
+            reads[name] = _property(field, word)
+            if (link := _link_property(field)) is not None:
+                links[name] = link
+            clear = field.get("clear")
+            if access != "manage" or clear is None:
                 continue
-            reads[name] = Field(id, _READ.get(form, _text))
-            if editable:
-                edits[name] = EditField(id, to)
-                edits[clear] = _clearer(id, clear, f"{class_name}Edit")
-        namespace[class_name] = type(class_name, (Object,), reads)
-        exported.append(class_name)
+            if shape in ("parts", "attachments"):
+                if field["managed"]:
+                    edits[name] = _PartsEditProperty(id, field["doc"], field["part"])
+                continue
+            read = word if word is not None else _READ.get(shape, _names if shape == "links" else _text)
+            edits[name] = _EditProperty(id, field["doc"], read, _writer(field, word))
+            edits[clear] = _clearer(id, clear, f"{class_name}Edit")
+        if links_name is not None:
+            text = f"The state of each link of a ``{kind}``."
+            reads["_LINKS"] = define(links_name, ObjectLinks, text, links)
+        define(class_name, _BASES.get(kind, Object), doc, reads)
         if access == "manage":
-            namespace[f"{class_name}Edit"] = type(f"{class_name}Edit", (Edit,), edits)
-            exported.append(f"{class_name}Edit")
+            text = (
+                f"The changes to one ``{kind}`` in a transaction. Assign a property to set the "
+                "field, and call its ``clear_`` method to give it its default."
+            )
+            define(f"{class_name}Edit", Edit, text, edits)
     namespace["__all__"] = sorted(exported)
 
 
-def kinds_of(module: object) -> Iterator[type[Object]]:
-    """Each generated class of a module."""
-    for value in vars(module).values():
-        if isinstance(value, type) and issubclass(value, Object) and value.KIND:
-            yield value
+def _names(value: object) -> list[str]:
+    return [_text(item) for item in value] if isinstance(value, list) else [_text(value)]

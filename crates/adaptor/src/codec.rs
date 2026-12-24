@@ -201,6 +201,56 @@ pub(crate) fn leave_ungiven(input: &mut Input) {
     }
 }
 
+/// Writes a serial number as the archive codec does, and marks the facts of a
+/// certificate or of a key that only its file gives. No reply of a device has
+/// them.
+pub(crate) fn device_file(input: &mut Input) {
+    let fields: &[&str] = match input.kind.path().as_str() {
+        "sys/file/ssl-cert" | "sys/file/ssl-cert/bundle-certificates" => {
+            &["not-before", "public-key"]
+        }
+        "sys/file/ssl-key" => &["public-key"],
+        _ => return,
+    };
+    // Only a reply with the facts of the certificate has its fingerprint. BIG-IP
+    // leaves out a serial number of zero.
+    if input.words.contains_key("fingerprint") {
+        let given = input.words.remove("serial-number");
+        let given = given.unwrap_or_else(|| "none".into());
+        if let Some(serial) = serial_number(&given) {
+            input.words.insert("serial-number".into(), serial.into());
+        } else {
+            let reason = format!("{given} is not a serial number");
+            input.failed.insert("serial-number".into(), reason.into());
+        }
+    }
+    input
+        .not_given
+        .extend(fields.iter().map(|field| (*field).into()));
+    input.parts.iter_mut().for_each(device_file);
+}
+
+/// The bytes of a serial number as upper-case hexadecimal digits. BIG-IP writes
+/// a number of up to 64 bits as a decimal number with a sign, and a longer one as
+/// pairs with colons. Thus a negative number has its high bit set. The lab
+/// compared 906 certificates with openssl (21.1.0.4). BIG-IP writes a certificate
+/// with a real negative number, which RFC 5280 does not permit, in the same way.
+fn serial_number(given: &str) -> Option<String> {
+    let digits = if given == "none" {
+        "0".to_owned()
+    } else if let Ok(number) = given.parse::<i64>() {
+        format!("{number:X}")
+    } else if let Ok(number) = given.parse::<u64>() {
+        format!("{number:X}")
+    } else {
+        let pairs = given.replace(':', "").to_uppercase();
+        pairs.trim_start_matches('0').to_owned()
+    };
+    let known = !digits.is_empty() && digits.bytes().all(|byte| byte.is_ascii_hexdigit());
+    let zero = if digits.len() % 2 == 1 { "0" } else { "" };
+    known.then(|| format!("{zero}{digits}"))
+}
+
 /// Takes away the folder that the text reader puts before the bare name of an
 /// object that is in no partition, and before each reference to one.
 pub(crate) fn bare_names(input: &mut Input, folder: &str) {
@@ -281,4 +331,50 @@ pub fn text_entries(kind: &Kind) -> impl Iterator<Item = (&'static str, Kind)> +
     fields
         .iter()
         .map(move |field| (*field, Kind::new(&format!("{path}/{field}"))))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_serial_number_has_the_form_of_an_archive() {
+        for (given, bytes) in [
+            ("1242546945", "4A0FC301"),
+            ("39713", "9B21"),
+            ("10", "0A"),
+            ("0", "00"),
+            ("none", "00"),
+            ("9223372036854775807", "7FFFFFFFFFFFFFFF"),
+            ("-9223372036854775808", "8000000000000000"),
+            ("-3254542028318338238", "D2D58B44BF819342"),
+            ("11:d2:bb:03:00:00:00:00:01", "11D2BB030000000001"),
+            ("01:d2:bb:03:00:00:00:00:01", "01D2BB030000000001"),
+        ] {
+            assert_eq!(serial_number(given).as_deref(), Some(bytes), "{given}");
+        }
+        assert_eq!(serial_number("(Negative)05:00"), None);
+        assert_eq!(serial_number(""), None);
+    }
+
+    #[test]
+    fn a_missing_serial_number_is_zero_only_in_a_reply_with_the_certificate() {
+        let file = |words: &[(&str, &str)]| {
+            let mut input = Input {
+                words: words
+                    .iter()
+                    .map(|(k, v)| ((*k).into(), (*v).into()))
+                    .collect(),
+                ..Input::new("sys/file/ssl-cert", "/Common/www.crt")
+            };
+            device_file(&mut input);
+            input
+        };
+        let read = file(&[("fingerprint", "SHA256/00")]);
+        assert_eq!(&*read.words["serial-number"], "00");
+        assert!(read.not_given.contains("public-key"));
+        assert!(!file(&[]).words.contains_key("serial-number"));
+        let strange = file(&[("fingerprint", "SHA256/00"), ("serial-number", "?")]);
+        assert!(strange.failed.contains_key("serial-number"));
+    }
 }

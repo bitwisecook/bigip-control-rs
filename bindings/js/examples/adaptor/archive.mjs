@@ -1,64 +1,68 @@
 // SPDX-License-Identifier: MIT
 
-// Reads a virtual server with its pool, monitors and iRules from an archive.
+// Show a virtual server with its pool, its monitors and its iRules, and two objects of BIG-IP DNS.
+//
+// The program reads an SCF, a UCS or a QKView. It does not connect to a device, and it changes nothing.
+//
+//     node archive.mjs ucs backup.ucs /Tenant/App
 
-import { Adaptor, ArchiveDriver, Connection, MonitorPolicy } from "../../index.mjs";
-import { PoolA, WideipA } from "../../model/gtm.mjs";
-import { Pool, Virtual } from "../../model/ltm.mjs";
+import { Adaptor, ArchiveDriver, Connection } from "bigip-control";
+import { PoolA, WideipA } from "bigip-control/model/gtm";
+import { MonitorTcp, Virtual } from "bigip-control/model/ltm";
 
 const [format, path, folder = "/Tenant/App"] = process.argv.slice(2);
 if ((format !== "scf" && format !== "ucs" && format !== "qkview") || !path) {
-  throw new Error("usage: archive.mjs scf|ucs|qkview PATH [FOLDER]");
+  throw new Error("usage: archive scf|ucs|qkview PATH [FOLDER]");
 }
+
+// Open the archive as a device. A live device uses the same steps after this one.
 const adaptor = await Adaptor.open({ archive: new ArchiveDriver(Connection.file(path), { format }) });
 const device = adaptor.device("archive");
+
+// Load each virtual server, and follow its links to the pool, the monitors and the iRules.
+// Each step after this one uses the view, and does not read the archive.
 const view = await device.load({ kind: "ltm/virtual", follow: ["default-pool.monitor", "rules"] });
+const server = Virtual.find(view, `${folder}/checkout`);
+const pool = server?.defaultPool;
+if (!server || !pool) throw new Error(`${folder}/checkout is not in the archive, or it has no pool`);
 
-function object(kind, name) {
-  const found = view.get(device.key(kind, name));
-  if (found === undefined) throw new Error(`the view has no ${kind} ${name}`);
-  return found;
-}
-
-function text(field) {
-  if (field.state !== "known" || field.value.type === "list") throw new Error(`${field.name} is ${field.state}`);
-  return String(field.value.value);
-}
-
-// The pools of a wide IP, or the members of a DNS pool.
-function partNames(observed) {
-  return [...observed.parts.values()].map(part => part.key.name);
-}
-
-const virtual = new Virtual(object("ltm/virtual", `${folder}/checkout`));
-console.log(virtual.destination);
-if (virtual.defaultPool === null) throw new Error(`${virtual.name} has no default pool`);
-const pool = new Pool(object("ltm/pool", virtual.defaultPool));
+// Show the address and the port of the virtual server, and its pool.
+console.log(String(server.destination));
 console.log(pool.name);
-for (const name of virtual.rules ?? []) {
-  console.log(name);
-  console.log(text(object("ltm/rule", name).field("code")));
-}
-for (const [name, member] of pool.members) console.log(name, member.node);
-const policy = MonitorPolicy.parse(pool.monitor ?? "default");
-console.log(policy.mode);
-const monitors = policy.monitors.map(String);
-for (const found of view) {
-  // A monitor name does not tell its kind.
-  const { kind, name } = found.key;
-  if (!kind.startsWith("ltm/monitor/") || !monitors.includes(name)) continue;
-  console.log(kind.split("/").at(-1), text(found.field("interval")), text(found.field("timeout")));
+
+// Show each iRule with its source code, in the order in which BIG-IP runs them.
+for (const rule of server.rules) {
+  console.log(rule.name);
+  console.log(rule.definition);
 }
 
-const wideIps = await device.load({ keys: [device.key("gtm/wideip/a", `${folder}/checkout.example.test`)] });
-for (const wideIp of WideipA.allIn(wideIps).values()) {
-  console.log(wideIp.key.kind, wideIp.poolLbMode, ...partNames(wideIp.observation));
+// Show each member of the pool, and the node that has its address.
+for (const [name, member] of pool.members) console.log(name, member.nodeName);
+
+// Show how many monitors must succeed, then the times of each TCP monitor.
+// The kind of a monitor is in its link, because its name does not tell it.
+if (pool.monitor !== null) {
+  console.log(pool.monitor.policy.mode);
+  for (const { interval, timeout } of pool.monitor.monitors.of(MonitorTcp)) console.log("tcp", interval, timeout);
 }
+
+/** The name of each part of an object: the pools of a wide IP, or the members of a DNS pool. */
+function partNames({ parts }) {
+  return [...parts.values()].map(({ key }) => key.name);
+}
+
+// Load one wide IP by its key. BIG-IP DNS has one kind of wide IP for each record type.
+const key = WideipA.keyOf(device, `${folder}/checkout.example.test`);
+const wideIp = WideipA.find(await device.load({ keys: [key] }), key);
+if (wideIp) console.log(wideIp.kind, wideIp.poolLbMode, ...partNames(wideIp.observation));
+
+// Load each DNS pool of A records, and show the virtual servers that it uses.
 for (const dns of PoolA.allIn(await device.load({ kind: "gtm/pool/a" })).values()) {
-  console.log(dns.key.kind, dns.loadBalancingMode, ...partNames(dns.observation));
+  console.log(dns.kind, dns.loadBalancingMode, ...partNames(dns.observation));
 }
 
-// A QKView can leave data out. Then the field is unread, and `Virtual.rules` throws.
-const omitted = object("ltm/virtual", `${folder}/without-rules`).field("rules");
-console.log(omitted.state === "unset" ? "no rules" : `rules are ${omitted.state}`);
+// A QKView can leave data out. Then the field is `unread`, which is not the same as a field that is not set.
+// Test the state first, because `rules` throws an error for a field that the archive does not have.
+const state = Virtual.find(view, `${folder}/without-rules`)?.fieldState("rules").state;
+console.log(state === "unset" ? "no rules" : `rules are ${state}`);
 await adaptor.close();

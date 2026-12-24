@@ -187,6 +187,22 @@ impl Appliance {
         Ok(Some(self.access.get_or_init(|| access)))
     }
 
+    /// The version and the build of the device, from the source of the reads.
+    ///
+    /// # Errors
+    /// `unavailable` for a device that does not answer, and `unsupported` for
+    /// an archive or a source of the customer.
+    pub fn identity(&self, call: &Call) -> Result<DeviceIdentity, Problem> {
+        match &self.reads {
+            Bound::Codec(source) => source.identity(call),
+            Bound::Observations(source) => Err(Problem::new(
+                Class::Unsupported,
+                "bigip.archive.identity",
+                format!("the source {} has no live identity", source.name()),
+            )),
+        }
+    }
+
     /// Attaches a probe for the account of the management connection.
     #[must_use]
     pub fn with_first_contact(mut self, probe: crate::baseline::first_contact::Probe) -> Self {

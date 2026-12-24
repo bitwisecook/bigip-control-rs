@@ -44,7 +44,7 @@ try {
   assert.deepEqual(facet.samples[0].object, { kind, name: "/Tenant/App/checkout", parent: null });
   assert.equal(facet.samples[0].values[statistic], 9_007_199_254_740_993n);
   assert.equal(facet.samples[0].source, "tmstat");
-  assert.equal(facet.samples[0].timeUnixNs, null);
+  assert.equal(facet.samples[0].time, null);
   assert.equal(facet.samples[0].epoch, null);
   assert.deepEqual(facet.unjoined, [{ kind, keys: { name: "/Tenant/App/unseen" }, matches: [] }]);
   assert.deepEqual(facet.refused, []);

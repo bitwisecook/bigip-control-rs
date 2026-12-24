@@ -6,7 +6,7 @@
 
 import { createInterface } from "node:readline";
 
-const entry = process.argv[2] === "sync" ? "../../sync/index.mjs" : "../../index.mjs";
+const entry = process.argv[2] === "sync" ? "bigip-control/sync" : "bigip-control";
 const { Adaptor, BigipError, Connection, FixtureDevice, isRetryable, RestDriver } = await import(entry);
 
 const POOL = "/P/checkout";

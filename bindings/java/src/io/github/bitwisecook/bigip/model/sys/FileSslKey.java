@@ -47,6 +47,66 @@ public final class FileSslKey extends TypedObject {
     }
 
     /**
+     * Key type. Default: <code>rsa-private</code>. The device sets it.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> keyType() {
+        return readText("key-type");
+    }
+
+    /**
+     * Key size. Unit: bits. The device sets it.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public OptionalLong keySize() {
+        return readInteger("key-size");
+    }
+
+    /**
+     * Curve. Default: <code>none</code>. The device sets it.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> curveName() {
+        return readText("curve-name");
+    }
+
+    /**
+     * Cache path.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> cachePath() {
+        return readText("cache-path");
+    }
+
+    /**
+     * System path. The device sets it.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> systemPath() {
+        return readText("system-path");
+    }
+
+    /**
+     * Digest of the public key. The device sets it.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> publicKey() {
+        return readText("public-key");
+    }
+
+    /**
      * app-service.
      *
      * @return the value, or empty when it is not set or is null
@@ -54,16 +114,6 @@ public final class FileSslKey extends TypedObject {
      */
     public Optional<String> appService() {
         return readText("app-service");
-    }
-
-    /**
-     * cache-path.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> cachePath() {
-        return readText("cache-path");
     }
 
     /**
@@ -97,16 +147,6 @@ public final class FileSslKey extends TypedObject {
     }
 
     /**
-     * curve-name. Default: <code>none</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> curveName() {
-        return readText("curve-name");
-    }
-
-    /**
      * is-dynamic. Default: <code>false</code>.
      *
      * @return the value, or empty when it is not set or is null
@@ -114,26 +154,6 @@ public final class FileSslKey extends TypedObject {
      */
     public Optional<String> isDynamic() {
         return readText("is-dynamic");
-    }
-
-    /**
-     * key-size.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public OptionalLong keySize() {
-        return readInteger("key-size");
-    }
-
-    /**
-     * key-type. Default: <code>rsa-private</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> keyType() {
-        return readText("key-type");
     }
 
     /**
@@ -214,16 +234,6 @@ public final class FileSslKey extends TypedObject {
      */
     public Optional<String> sourcePath() {
         return readText("source-path");
-    }
-
-    /**
-     * system-path.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> systemPath() {
-        return readText("system-path");
     }
 
     /**

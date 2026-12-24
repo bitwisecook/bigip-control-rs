@@ -15,7 +15,7 @@ import * as $kinds from "./_kinds.mjs";
  *
  * Kind `auth`. Access: refer.
  */
-export class Auth extends $kinds.KindObject {
+export class Auth extends $kinds.KindObject<"auth"> {
   static readonly KIND: "auth";
   static readonly ACCESS: "refer";
 }
@@ -25,7 +25,7 @@ export class Auth extends $kinds.KindObject {
  *
  * Kind `auth/apm-auth`. Access: read.
  */
-export class ApmAuth extends $kinds.KindObject {
+export class ApmAuth extends $kinds.KindObject<"auth/apm-auth"> {
   static readonly KIND: "auth/apm-auth";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -45,7 +45,7 @@ export class ApmAuth extends $kinds.KindObject {
  *
  * Kind `auth/cert-ldap`. Access: read.
  */
-export class CertLdap extends $kinds.KindObject {
+export class CertLdap extends $kinds.KindObject<"auth/cert-ldap"> {
   static readonly KIND: "auth/cert-ldap";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -55,7 +55,7 @@ export class CertLdap extends $kinds.KindObject {
   /** bind-pw. */
   get bindPw(): string | null;
   /** bind-timeout. Default: `30`. */
-  get bindTimeout(): bigint | null;
+  get bindTimeout(): number | null;
   /** check-host-attr. Default: `disabled`. */
   get checkHostAttr(): string | null;
   /** check-roles-group. Default: `disabled`. */
@@ -67,7 +67,7 @@ export class CertLdap extends $kinds.KindObject {
   /** filter. */
   get filter(): string | null;
   /** idle-timeout. Default: `3600`. */
-  get idleTimeout(): bigint | null;
+  get idleTimeout(): number | null;
   /** ignore-auth-info-unavail. Default: `no`. */
   get ignoreAuthInfoUnavail(): string | null;
   /** ignore-unknown-user. Default: `disabled`. */
@@ -81,13 +81,13 @@ export class CertLdap extends $kinds.KindObject {
   /** tm-partition. */
   get tmPartition(): string | null;
   /** port. Default: `389`. */
-  get port(): bigint | null;
+  get port(): number | null;
   /** scope. Default: `sub`. */
   get scope(): string | null;
   /** search-base-dn. */
   get searchBaseDn(): string | null;
   /** search-timeout. Default: `30`. */
-  get searchTimeout(): bigint | null;
+  get searchTimeout(): number | null;
   /** servers. */
   get servers(): string | null;
   /** ssl. Default: `disabled`. */
@@ -109,7 +109,7 @@ export class CertLdap extends $kinds.KindObject {
   /** sso. Default: `off`. */
   get sso(): string | null;
   /** version. Default: `3`. */
-  get version(): bigint | null;
+  get version(): number | null;
   /** warnings. Default: `enabled`. */
   get warnings(): string | null;
 }
@@ -119,7 +119,7 @@ export class CertLdap extends $kinds.KindObject {
  *
  * Kind `auth/ldap`. Access: read.
  */
-export class Ldap extends $kinds.KindObject {
+export class Ldap extends $kinds.KindObject<"auth/ldap"> {
   static readonly KIND: "auth/ldap";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -129,7 +129,7 @@ export class Ldap extends $kinds.KindObject {
   /** bind-pw. */
   get bindPw(): string | null;
   /** bind-timeout. Default: `30`. */
-  get bindTimeout(): bigint | null;
+  get bindTimeout(): number | null;
   /** check-host-attr. Default: `disabled`. */
   get checkHostAttr(): string | null;
   /** check-roles-group. Default: `disabled`. */
@@ -145,7 +145,7 @@ export class Ldap extends $kinds.KindObject {
   /** group-member-attribute. */
   get groupMemberAttribute(): string | null;
   /** idle-timeout. Default: `3600`. */
-  get idleTimeout(): bigint | null;
+  get idleTimeout(): number | null;
   /** ignore-auth-info-unavail. Default: `no`. */
   get ignoreAuthInfoUnavail(): string | null;
   /** ignore-unknown-user. Default: `disabled`. */
@@ -155,13 +155,13 @@ export class Ldap extends $kinds.KindObject {
   /** tm-partition. */
   get tmPartition(): string | null;
   /** port. Default: `389`. */
-  get port(): bigint | null;
+  get port(): number | null;
   /** scope. Default: `sub`. */
   get scope(): string | null;
   /** search-base-dn. */
   get searchBaseDn(): string | null;
   /** search-timeout. Default: `30`. */
-  get searchTimeout(): bigint | null;
+  get searchTimeout(): number | null;
   /** servers. */
   get servers(): string | null;
   /** ssl. Default: `disabled`. */
@@ -179,7 +179,7 @@ export class Ldap extends $kinds.KindObject {
   /** user-template. */
   get userTemplate(): string | null;
   /** version. Default: `3`. */
-  get version(): bigint | null;
+  get version(): number | null;
   /** warnings. Default: `enabled`. */
   get warnings(): string | null;
 }
@@ -189,7 +189,7 @@ export class Ldap extends $kinds.KindObject {
  *
  * Kind `auth/login-failures`. Access: read.
  */
-export class LoginFailures extends $kinds.KindObject {
+export class LoginFailures extends $kinds.KindObject<"auth/login-failures"> {
   static readonly KIND: "auth/login-failures";
   static readonly ACCESS: "read";
   /** tm-partition. */
@@ -201,11 +201,11 @@ export class LoginFailures extends $kinds.KindObject {
  *
  * Kind `auth/partition`. Access: read.
  */
-export class Partition extends $kinds.KindObject {
+export class Partition extends $kinds.KindObject<"auth/partition"> {
   static readonly KIND: "auth/partition";
   static readonly ACCESS: "read";
   /** default-route-domain. Default: `0`. */
-  get defaultRouteDomain(): bigint | null;
+  get defaultRouteDomain(): number | null;
   /** description. */
   get description(): string | null;
 }
@@ -215,7 +215,7 @@ export class Partition extends $kinds.KindObject {
  *
  * Kind `auth/password`. Access: read.
  */
-export class Password extends $kinds.KindObject {
+export class Password extends $kinds.KindObject<"auth/password"> {
   static readonly KIND: "auth/password";
   static readonly ACCESS: "read";
   /** tm-partition. */
@@ -227,33 +227,33 @@ export class Password extends $kinds.KindObject {
  *
  * Kind `auth/password-policy`. Access: read.
  */
-export class PasswordPolicy extends $kinds.KindObject {
+export class PasswordPolicy extends $kinds.KindObject<"auth/password-policy"> {
   static readonly KIND: "auth/password-policy";
   static readonly ACCESS: "read";
   /** description. */
   get description(): string | null;
   /** expiration-warning. */
-  get expirationWarning(): bigint | null;
+  get expirationWarning(): number | null;
   /** max-duration. */
-  get maxDuration(): bigint | null;
+  get maxDuration(): number | null;
   /** max-login-failures. */
-  get maxLoginFailures(): bigint | null;
+  get maxLoginFailures(): number | null;
   /** min-duration. */
-  get minDuration(): bigint | null;
+  get minDuration(): number | null;
   /** minimum-length. */
-  get minimumLength(): bigint | null;
+  get minimumLength(): number | null;
   /** password-memory. */
-  get passwordMemory(): bigint | null;
+  get passwordMemory(): number | null;
   /** policy-enforcement. */
   get policyEnforcement(): string | null;
   /** required-lowercase. */
-  get requiredLowercase(): bigint | null;
+  get requiredLowercase(): number | null;
   /** required-numeric. */
-  get requiredNumeric(): bigint | null;
+  get requiredNumeric(): number | null;
   /** required-special. */
-  get requiredSpecial(): bigint | null;
+  get requiredSpecial(): number | null;
   /** required-uppercase. */
-  get requiredUppercase(): bigint | null;
+  get requiredUppercase(): number | null;
 }
 
 /**
@@ -261,7 +261,7 @@ export class PasswordPolicy extends $kinds.KindObject {
  *
  * Kind `auth/radius`. Access: read.
  */
-export class Radius extends $kinds.KindObject {
+export class Radius extends $kinds.KindObject<"auth/radius"> {
   static readonly KIND: "auth/radius";
   static readonly ACCESS: "read";
   /** accounting-bug. Default: `disabled`. */
@@ -277,11 +277,11 @@ export class Radius extends $kinds.KindObject {
   /** tm-partition. */
   get tmPartition(): string | null;
   /** retries. Default: `3`. */
-  get retries(): bigint | null;
+  get retries(): number | null;
   /** service-type. Default: `authenticate-only`. */
   get serviceType(): string | null;
   /** servers. */
-  get servers(): $kinds.Links | null;
+  get servers(): $kinds.Links<RadiusServer>;
 }
 
 /**
@@ -289,7 +289,7 @@ export class Radius extends $kinds.KindObject {
  *
  * Kind `auth/radius-server`. Access: read.
  */
-export class RadiusServer extends $kinds.KindObject {
+export class RadiusServer extends $kinds.KindObject<"auth/radius-server"> {
   static readonly KIND: "auth/radius-server";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -299,13 +299,17 @@ export class RadiusServer extends $kinds.KindObject {
   /** tm-partition. */
   get tmPartition(): string | null;
   /** port. Default: `1812`. */
-  get port(): bigint | null;
-  /** secret. */
-  get secret(): string | null;
+  get port(): number | null;
+  /**
+   * secret.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get secret(): never;
   /** server. */
   get server(): string | null;
   /** timeout. Default: `3`. */
-  get timeout(): bigint | null;
+  get timeout(): number | null;
 }
 
 /**
@@ -313,7 +317,7 @@ export class RadiusServer extends $kinds.KindObject {
  *
  * Kind `auth/remote-role`. Access: read.
  */
-export class RemoteRole extends $kinds.KindObject {
+export class RemoteRole extends $kinds.KindObject<"auth/remote-role"> {
   static readonly KIND: "auth/remote-role";
   static readonly ACCESS: "read";
   /** description. */
@@ -327,7 +331,8 @@ export class RemoteRole extends $kinds.KindObject {
  *
  * Kind `auth/remote-role/role-info`. Access: read.
  */
-export class RemoteRoleRoleInfo extends $kinds.KindObject {
+export class RemoteRoleRoleInfo
+  extends $kinds.KindObject<"auth/remote-role/role-info"> {
   static readonly KIND: "auth/remote-role/role-info";
   static readonly ACCESS: "read";
   /** attribute. */
@@ -339,7 +344,7 @@ export class RemoteRoleRoleInfo extends $kinds.KindObject {
   /** description. */
   get description(): string | null;
   /** line-order. */
-  get lineOrder(): bigint | null;
+  get lineOrder(): number | null;
   /** role. */
   get role(): string | null;
   /** user-partition. */
@@ -351,7 +356,7 @@ export class RemoteRoleRoleInfo extends $kinds.KindObject {
  *
  * Kind `auth/remote-user`. Access: read.
  */
-export class RemoteUser extends $kinds.KindObject {
+export class RemoteUser extends $kinds.KindObject<"auth/remote-user"> {
   static readonly KIND: "auth/remote-user";
   static readonly ACCESS: "read";
   /** default-partition. */
@@ -369,7 +374,7 @@ export class RemoteUser extends $kinds.KindObject {
  *
  * Kind `auth/source`. Access: read.
  */
-export class Source extends $kinds.KindObject {
+export class Source extends $kinds.KindObject<"auth/source"> {
   static readonly KIND: "auth/source";
   static readonly ACCESS: "read";
   /** description. */
@@ -385,7 +390,7 @@ export class Source extends $kinds.KindObject {
  *
  * Kind `auth/tacacs`. Access: read.
  */
-export class Tacacs extends $kinds.KindObject {
+export class Tacacs extends $kinds.KindObject<"auth/tacacs"> {
   static readonly KIND: "auth/tacacs";
   static readonly ACCESS: "read";
   /** accounting. Default: `send-to-first-server`. */
@@ -404,14 +409,18 @@ export class Tacacs extends $kinds.KindObject {
   get tmPartition(): string | null;
   /** protocol. */
   get protocol(): string | null;
-  /** secret. */
-  get secret(): string | null;
+  /**
+   * secret.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get secret(): never;
   /** servers. */
   get servers(): string | null;
   /** service. */
   get service(): string | null;
   /** timeout. Default: `10`. */
-  get timeout(): bigint | null;
+  get timeout(): number | null;
 }
 
 /**
@@ -419,19 +428,31 @@ export class Tacacs extends $kinds.KindObject {
  *
  * Kind `auth/user`. Access: read.
  */
-export class User extends $kinds.KindObject {
+export class User extends $kinds.KindObject<"auth/user"> {
   static readonly KIND: "auth/user";
   static readonly ACCESS: "read";
   /** description. */
   get description(): string | null;
-  /** encrypted-password. */
-  get encryptedPassword(): string | null;
+  /**
+   * encrypted-password.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get encryptedPassword(): never;
   /** tm-partition. */
   get tmPartition(): string | null;
-  /** password. */
-  get password(): string | null;
-  /** prompt-for-password. */
-  get promptForPassword(): boolean | null;
+  /**
+   * password.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get password(): never;
+  /**
+   * prompt-for-password.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get promptForPassword(): never;
   /** shell. */
   get shell(): string | null;
 }

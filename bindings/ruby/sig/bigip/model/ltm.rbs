@@ -293,9 +293,6 @@ module BigIP
         # app-service.
         def app_service: () -> String?
 
-        # null. The device sets it.
-        def null: () -> String?
-
         # configuration.
         def configuration: () -> String?
 
@@ -1181,6 +1178,20 @@ module BigIP
 
         # type.
         def `type`: () -> String?
+
+        # records.
+        def records: () -> Hash[String, ::BigIP::Model::Ltm::DataGroupInternalRecords]
+      end
+
+      # ltm/data-group/internal/records.
+      #
+      # Kind <tt>ltm/data-group/internal/records</tt>. Access: read.
+      class DataGroupInternalRecords < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # data.
+        def data: () -> String?
       end
 
       # ltm/default-node-monitor.
@@ -4764,6 +4775,21 @@ module BigIP
 
         # tm-partition.
         def tm_partition: () -> String?
+
+        # fqdn. Default: <tt>none</tt>. Only a replacement of the object changes it.
+        def fqdn: () -> String?
+
+        # fqdn-address-family. Default: <tt>ipv4</tt>. Only a replacement of the object changes it.
+        def fqdn_address_family: () -> String?
+
+        # fqdn-autopopulate. Default: <tt>disabled</tt>. Only a replacement of the object changes it.
+        def fqdn_autopopulate: () -> String?
+
+        # fqdn-down-interval. Default: <tt>5</tt>.
+        def fqdn_down_interval: () -> Integer?
+
+        # fqdn-interval. Default: <tt>3600</tt>.
+        def fqdn_interval: () -> String?
       end
 
       # The changes to one <tt>ltm/node</tt> in a transaction. Assign a field to set it, and call its
@@ -4830,6 +4856,31 @@ module BigIP
         def tm_partition=: (String value) -> String
         # Clears <tt>tm-partition</tt>.
         def clear_tm_partition: () -> self
+
+        # fqdn. Default: <tt>none</tt>. Only a replacement of the object changes it.
+        def fqdn=: (String value) -> String
+        # Clears <tt>fqdn</tt>.
+        def clear_fqdn: () -> self
+
+        # fqdn-address-family. Default: <tt>ipv4</tt>. Only a replacement of the object changes it.
+        def fqdn_address_family=: (String value) -> String
+        # Clears <tt>fqdn-address-family</tt>.
+        def clear_fqdn_address_family: () -> self
+
+        # fqdn-autopopulate. Default: <tt>disabled</tt>. Only a replacement of the object changes it.
+        def fqdn_autopopulate=: (String value) -> String
+        # Clears <tt>fqdn-autopopulate</tt>.
+        def clear_fqdn_autopopulate: () -> self
+
+        # fqdn-down-interval. Default: <tt>5</tt>.
+        def fqdn_down_interval=: (Integer value) -> Integer
+        # Clears <tt>fqdn-down-interval</tt>.
+        def clear_fqdn_down_interval: () -> self
+
+        # fqdn-interval. Default: <tt>3600</tt>.
+        def fqdn_interval=: (String value) -> String
+        # Clears <tt>fqdn-interval</tt>.
+        def clear_fqdn_interval: () -> self
       end
 
       # ltm/persistence/cookie.
@@ -5389,7 +5440,7 @@ module BigIP
         def strategy: () -> String?
 
         # rules.
-        def rules: () -> String?
+        def rules: () -> Hash[String, ::BigIP::Model::Ltm::PolicyRules]
       end
 
       # ltm/policy-strategy.
@@ -6191,7 +6242,7 @@ module BigIP
         def major: () -> bool?
 
         # matches. Default: <tt>equals</tt>.
-        def matches: () -> bool?
+        def matches_value: () -> bool?
 
         # minor. Default: <tt>all</tt>.
         def minor: () -> bool?
@@ -6617,6 +6668,12 @@ module BigIP
 
         # profiles.
         def profiles: () -> Array[String]?
+
+        # fqdn. Default: <tt>none</tt>. Only a replacement of the object changes it.
+        def fqdn: () -> String?
+
+        # fqdn-autopopulate. Default: <tt>disabled</tt>. Only a replacement of the object changes it.
+        def fqdn_autopopulate: () -> String?
       end
 
       # The changes to one <tt>ltm/pool/members</tt> in a transaction. Assign a field to set it, and call its
@@ -6703,6 +6760,16 @@ module BigIP
         def profiles=: (Array[::BigIP::Model::KindObject | String] value) -> Array[::BigIP::Model::KindObject | String]
         # Clears <tt>profiles</tt>.
         def clear_profiles: () -> self
+
+        # fqdn. Default: <tt>none</tt>. Only a replacement of the object changes it.
+        def fqdn=: (String value) -> String
+        # Clears <tt>fqdn</tt>.
+        def clear_fqdn: () -> self
+
+        # fqdn-autopopulate. Default: <tt>disabled</tt>. Only a replacement of the object changes it.
+        def fqdn_autopopulate=: (String value) -> String
+        # Clears <tt>fqdn-autopopulate</tt>.
+        def clear_fqdn_autopopulate: () -> self
       end
 
       # ltm/profile/aimcp.
@@ -7187,6 +7254,9 @@ module BigIP
 
         # source-ip-whitelist.
         def source_ip_whitelist: () -> String?
+
+        # cert-key-chain.
+        def cert_key_chain: () -> Hash[String, ::BigIP::Model::Ltm::ProfileClientSslCertKeyChain]
       end
 
       # The changes to one <tt>ltm/profile/client-ssl</tt> in a transaction. Assign a field to set it, and call its
@@ -7578,6 +7648,63 @@ module BigIP
         def source_ip_whitelist=: (String value) -> String
         # Clears <tt>source-ip-whitelist</tt>.
         def clear_source_ip_whitelist: () -> self
+
+        # cert-key-chain.
+        def cert_key_chain: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Ltm::ProfileClientSslCertKeyChainEdit]
+      end
+
+      # ltm/profile/client-ssl/cert-key-chain.
+      #
+      # Kind <tt>ltm/profile/client-ssl/cert-key-chain</tt>. Access: manage.
+      class ProfileClientSslCertKeyChain < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # cert.
+        def cert: () -> String?
+
+        # key.
+        def key_value: () -> String?
+
+        # chain. Default: <tt>none</tt>.
+        def chain: () -> String?
+
+        # passphrase.
+        def passphrase: () -> String?
+
+        # usage. Default: <tt>SERVER</tt>. Only a replacement of the object changes it.
+        def usage: () -> String?
+      end
+
+      # The changes to one <tt>ltm/profile/client-ssl/cert-key-chain</tt> in a transaction. Assign a field to set it, and call its
+      # <tt>clear_</tt> method to clear it.
+      class ProfileClientSslCertKeyChainEdit < ::BigIP::Model::KindEdit
+        KIND: String
+
+        # cert.
+        def cert=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
+        # Clears <tt>cert</tt>.
+        def clear_cert: () -> self
+
+        # key.
+        def key_value=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
+        # Clears <tt>key</tt>.
+        def clear_key: () -> self
+
+        # chain. Default: <tt>none</tt>.
+        def chain=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
+        # Clears <tt>chain</tt>.
+        def clear_chain: () -> self
+
+        # passphrase.
+        def passphrase=: (String value) -> String
+        # Clears <tt>passphrase</tt>.
+        def clear_passphrase: () -> self
+
+        # usage. Default: <tt>SERVER</tt>. Only a replacement of the object changes it.
+        def usage=: (String value) -> String
+        # Clears <tt>usage</tt>.
+        def clear_usage: () -> self
       end
 
       # ltm/profile/connector.
@@ -7957,7 +8084,7 @@ module BigIP
 
       # ltm/profile/fastl4.
       #
-      # Kind <tt>ltm/profile/fastl4</tt>. Access: read.
+      # Kind <tt>ltm/profile/fastl4</tt>. Access: manage.
       class ProfileFastl4 < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
@@ -8105,6 +8232,252 @@ module BigIP
 
         # timeout-recovery. Default: <tt>disconnect</tt>.
         def timeout_recovery: () -> String?
+      end
+
+      # The changes to one <tt>ltm/profile/fastl4</tt> in a transaction. Assign a field to set it, and call its
+      # <tt>clear_</tt> method to clear it.
+      class ProfileFastl4Edit < ::BigIP::Model::KindEdit
+        KIND: String
+
+        # app-service.
+        def app_service=: (String value) -> String
+        # Clears <tt>app-service</tt>.
+        def clear_app_service: () -> self
+
+        # client-timeout. Default: <tt>30</tt>.
+        def client_timeout=: (Integer value) -> Integer
+        # Clears <tt>client-timeout</tt>.
+        def clear_client_timeout: () -> self
+
+        # defaults-from.
+        def defaults_from=: (String value) -> String
+        # Clears <tt>defaults-from</tt>.
+        def clear_defaults_from: () -> self
+
+        # description.
+        def description=: (String value) -> String
+        # Clears <tt>description</tt>.
+        def clear_description: () -> self
+
+        # explicit-flow-migration. Default: <tt>disabled</tt>.
+        def explicit_flow_migration=: (String value) -> String
+        # Clears <tt>explicit-flow-migration</tt>.
+        def clear_explicit_flow_migration: () -> self
+
+        # hardware-syn-cookie. Default: <tt>disabled</tt>.
+        def hardware_syn_cookie=: (String value) -> String
+        # Clears <tt>hardware-syn-cookie</tt>.
+        def clear_hardware_syn_cookie: () -> self
+
+        # idle-timeout. Default: <tt>300</tt>.
+        def idle_timeout=: (String value) -> String
+        # Clears <tt>idle-timeout</tt>.
+        def clear_idle_timeout: () -> self
+
+        # ip-df-mode. Default: <tt>preserve</tt>.
+        def ip_df_mode=: (String value) -> String
+        # Clears <tt>ip-df-mode</tt>.
+        def clear_ip_df_mode: () -> self
+
+        # ip-tos-to-client. Default: <tt>65535</tt>.
+        def ip_tos_to_client=: (String value) -> String
+        # Clears <tt>ip-tos-to-client</tt>.
+        def clear_ip_tos_to_client: () -> self
+
+        # ip-tos-to-server. Default: <tt>65535</tt>.
+        def ip_tos_to_server=: (String value) -> String
+        # Clears <tt>ip-tos-to-server</tt>.
+        def clear_ip_tos_to_server: () -> self
+
+        # ip-ttl-mode. Default: <tt>decrement</tt>.
+        def ip_ttl_mode=: (String value) -> String
+        # Clears <tt>ip-ttl-mode</tt>.
+        def clear_ip_ttl_mode: () -> self
+
+        # ip-ttl-v4. Default: <tt>255</tt>.
+        def ip_ttl_v4=: (Integer value) -> Integer
+        # Clears <tt>ip-ttl-v4</tt>.
+        def clear_ip_ttl_v4: () -> self
+
+        # ip-ttl-v6. Default: <tt>64</tt>.
+        def ip_ttl_v6=: (Integer value) -> Integer
+        # Clears <tt>ip-ttl-v6</tt>.
+        def clear_ip_ttl_v6: () -> self
+
+        # keep-alive-interval. Default: <tt>0</tt>.
+        def keep_alive_interval=: (String value) -> String
+        # Clears <tt>keep-alive-interval</tt>.
+        def clear_keep_alive_interval: () -> self
+
+        # late-binding. Default: <tt>disabled</tt>.
+        def late_binding=: (String value) -> String
+        # Clears <tt>late-binding</tt>.
+        def clear_late_binding: () -> self
+
+        # link-qos-to-client. Default: <tt>65535</tt>.
+        def link_qos_to_client=: (String value) -> String
+        # Clears <tt>link-qos-to-client</tt>.
+        def clear_link_qos_to_client: () -> self
+
+        # link-qos-to-server. Default: <tt>65535</tt>.
+        def link_qos_to_server=: (String value) -> String
+        # Clears <tt>link-qos-to-server</tt>.
+        def clear_link_qos_to_server: () -> self
+
+        # loose-close. Default: <tt>disabled</tt>.
+        def loose_close=: (String value) -> String
+        # Clears <tt>loose-close</tt>.
+        def clear_loose_close: () -> self
+
+        # loose-initialization. Default: <tt>disabled</tt>.
+        def loose_initialization=: (String value) -> String
+        # Clears <tt>loose-initialization</tt>.
+        def clear_loose_initialization: () -> self
+
+        # mss-override. Default: <tt>0</tt>.
+        def mss_override=: (Integer value) -> Integer
+        # Clears <tt>mss-override</tt>.
+        def clear_mss_override: () -> self
+
+        # tm-partition.
+        def tm_partition=: (String value) -> String
+        # Clears <tt>tm-partition</tt>.
+        def clear_tm_partition: () -> self
+
+        # priority-to-client. Default: <tt>65535</tt>.
+        def priority_to_client=: (String value) -> String
+        # Clears <tt>priority-to-client</tt>.
+        def clear_priority_to_client: () -> self
+
+        # priority-to-server. Default: <tt>65535</tt>.
+        def priority_to_server=: (String value) -> String
+        # Clears <tt>priority-to-server</tt>.
+        def clear_priority_to_server: () -> self
+
+        # pva-acceleration. Default: <tt>full</tt>.
+        def pva_acceleration=: (String value) -> String
+        # Clears <tt>pva-acceleration</tt>.
+        def clear_pva_acceleration: () -> self
+
+        # pva-dynamic-client-packets. Default: <tt>1</tt>.
+        def pva_dynamic_client_packets=: (Integer value) -> Integer
+        # Clears <tt>pva-dynamic-client-packets</tt>.
+        def clear_pva_dynamic_client_packets: () -> self
+
+        # pva-dynamic-server-packets. Default: <tt>0</tt>.
+        def pva_dynamic_server_packets=: (Integer value) -> Integer
+        # Clears <tt>pva-dynamic-server-packets</tt>.
+        def clear_pva_dynamic_server_packets: () -> self
+
+        # pva-flow-aging. Default: <tt>enabled</tt>.
+        def pva_flow_aging=: (String value) -> String
+        # Clears <tt>pva-flow-aging</tt>.
+        def clear_pva_flow_aging: () -> self
+
+        # pva-flow-evict. Default: <tt>enabled</tt>.
+        def pva_flow_evict=: (String value) -> String
+        # Clears <tt>pva-flow-evict</tt>.
+        def clear_pva_flow_evict: () -> self
+
+        # pva-offload-dynamic. Default: <tt>enabled</tt>.
+        def pva_offload_dynamic=: (String value) -> String
+        # Clears <tt>pva-offload-dynamic</tt>.
+        def clear_pva_offload_dynamic: () -> self
+
+        # pva-offload-state. Default: <tt>embryonic</tt>.
+        def pva_offload_state=: (String value) -> String
+        # Clears <tt>pva-offload-state</tt>.
+        def clear_pva_offload_state: () -> self
+
+        # reassemble-fragments. Default: <tt>enabled</tt>.
+        def reassemble_fragments=: (String value) -> String
+        # Clears <tt>reassemble-fragments</tt>.
+        def clear_reassemble_fragments: () -> self
+
+        # receive-window-size.
+        def receive_window_size=: (Integer value) -> Integer
+        # Clears <tt>receive-window-size</tt>.
+        def clear_receive_window_size: () -> self
+
+        # reset-on-timeout.
+        def reset_on_timeout=: (String value) -> String
+        # Clears <tt>reset-on-timeout</tt>.
+        def clear_reset_on_timeout: () -> self
+
+        # rtt-from-client. Default: <tt>disabled</tt>.
+        def rtt_from_client=: (String value) -> String
+        # Clears <tt>rtt-from-client</tt>.
+        def clear_rtt_from_client: () -> self
+
+        # rtt-from-server. Default: <tt>disabled</tt>.
+        def rtt_from_server=: (String value) -> String
+        # Clears <tt>rtt-from-server</tt>.
+        def clear_rtt_from_server: () -> self
+
+        # server-sack. Default: <tt>disabled</tt>.
+        def server_sack=: (String value) -> String
+        # Clears <tt>server-sack</tt>.
+        def clear_server_sack: () -> self
+
+        # server-timestamp. Default: <tt>disabled</tt>.
+        def server_timestamp=: (String value) -> String
+        # Clears <tt>server-timestamp</tt>.
+        def clear_server_timestamp: () -> self
+
+        # software-syn-cookie. Default: <tt>disabled</tt>.
+        def software_syn_cookie=: (String value) -> String
+        # Clears <tt>software-syn-cookie</tt>.
+        def clear_software_syn_cookie: () -> self
+
+        # syn-cookie-enable. Default: <tt>enabled</tt>.
+        def syn_cookie_enable=: (String value) -> String
+        # Clears <tt>syn-cookie-enable</tt>.
+        def clear_syn_cookie_enable: () -> self
+
+        # syn-cookie-whitelist. Default: <tt>disabled</tt>.
+        def syn_cookie_whitelist=: (String value) -> String
+        # Clears <tt>syn-cookie-whitelist</tt>.
+        def clear_syn_cookie_whitelist: () -> self
+
+        # tcp-close-timeout. Default: <tt>5</tt>.
+        def tcp_close_timeout=: (String value) -> String
+        # Clears <tt>tcp-close-timeout</tt>.
+        def clear_tcp_close_timeout: () -> self
+
+        # tcp-generate-isn.
+        def tcp_generate_isn=: (String value) -> String
+        # Clears <tt>tcp-generate-isn</tt>.
+        def clear_tcp_generate_isn: () -> self
+
+        # tcp-handshake-timeout. Default: <tt>5</tt>.
+        def tcp_handshake_timeout=: (String value) -> String
+        # Clears <tt>tcp-handshake-timeout</tt>.
+        def clear_tcp_handshake_timeout: () -> self
+
+        # tcp-strip-sack.
+        def tcp_strip_sack=: (String value) -> String
+        # Clears <tt>tcp-strip-sack</tt>.
+        def clear_tcp_strip_sack: () -> self
+
+        # tcp-time-wait-timeout. Default: <tt>0</tt>.
+        def tcp_time_wait_timeout=: (Integer value) -> Integer
+        # Clears <tt>tcp-time-wait-timeout</tt>.
+        def clear_tcp_time_wait_timeout: () -> self
+
+        # tcp-timestamp-mode. Default: <tt>preserve</tt>.
+        def tcp_timestamp_mode=: (String value) -> String
+        # Clears <tt>tcp-timestamp-mode</tt>.
+        def clear_tcp_timestamp_mode: () -> self
+
+        # tcp-wscale-mode. Default: <tt>preserve</tt>.
+        def tcp_wscale_mode=: (String value) -> String
+        # Clears <tt>tcp-wscale-mode</tt>.
+        def clear_tcp_wscale_mode: () -> self
+
+        # timeout-recovery. Default: <tt>disconnect</tt>.
+        def timeout_recovery=: (String value) -> String
+        # Clears <tt>timeout-recovery</tt>.
+        def clear_timeout_recovery: () -> self
       end
 
       # ltm/profile/fix.
@@ -8257,7 +8630,7 @@ module BigIP
 
       # ltm/profile/http.
       #
-      # Kind <tt>ltm/profile/http</tt>. Access: read.
+      # Kind <tt>ltm/profile/http</tt>. Access: manage.
       class ProfileHttp < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
@@ -8341,9 +8714,145 @@ module BigIP
         def xff_alternative_names: () -> String?
       end
 
+      # The changes to one <tt>ltm/profile/http</tt> in a transaction. Assign a field to set it, and call its
+      # <tt>clear_</tt> method to clear it.
+      class ProfileHttpEdit < ::BigIP::Model::KindEdit
+        KIND: String
+
+        # accept-xff. Default: <tt>disabled</tt>.
+        def accept_xff=: (String value) -> String
+        # Clears <tt>accept-xff</tt>.
+        def clear_accept_xff: () -> self
+
+        # app-service.
+        def app_service=: (String value) -> String
+        # Clears <tt>app-service</tt>.
+        def clear_app_service: () -> self
+
+        # basic-auth-realm.
+        def basic_auth_realm=: (String value) -> String
+        # Clears <tt>basic-auth-realm</tt>.
+        def clear_basic_auth_realm: () -> self
+
+        # defaults-from.
+        def defaults_from=: (String value) -> String
+        # Clears <tt>defaults-from</tt>.
+        def clear_defaults_from: () -> self
+
+        # description.
+        def description=: (String value) -> String
+        # Clears <tt>description</tt>.
+        def clear_description: () -> self
+
+        # encrypt-cookie-secret.
+        def encrypt_cookie_secret=: (String value) -> String
+        # Clears <tt>encrypt-cookie-secret</tt>.
+        def clear_encrypt_cookie_secret: () -> self
+
+        # encrypt-cookies.
+        def encrypt_cookies=: (String value) -> String
+        # Clears <tt>encrypt-cookies</tt>.
+        def clear_encrypt_cookies: () -> self
+
+        # fallback-host.
+        def fallback_host=: (String value) -> String
+        # Clears <tt>fallback-host</tt>.
+        def clear_fallback_host: () -> self
+
+        # fallback-status-codes.
+        def fallback_status_codes=: (String value) -> String
+        # Clears <tt>fallback-status-codes</tt>.
+        def clear_fallback_status_codes: () -> self
+
+        # header-erase.
+        def header_erase=: (String value) -> String
+        # Clears <tt>header-erase</tt>.
+        def clear_header_erase: () -> self
+
+        # header-insert.
+        def header_insert=: (String value) -> String
+        # Clears <tt>header-insert</tt>.
+        def clear_header_insert: () -> self
+
+        # insert-xforwarded-for. Default: <tt>disabled</tt>.
+        def insert_xforwarded_for=: (String value) -> String
+        # Clears <tt>insert-xforwarded-for</tt>.
+        def clear_insert_xforwarded_for: () -> self
+
+        # lws-separator.
+        def lws_separator=: (String value) -> String
+        # Clears <tt>lws-separator</tt>.
+        def clear_lws_separator: () -> self
+
+        # lws-width. Default: <tt>80</tt>.
+        def lws_width=: (Integer value) -> Integer
+        # Clears <tt>lws-width</tt>.
+        def clear_lws_width: () -> self
+
+        # oneconnect-transformations.
+        def oneconnect_transformations=: (String value) -> String
+        # Clears <tt>oneconnect-transformations</tt>.
+        def clear_oneconnect_transformations: () -> self
+
+        # tm-partition.
+        def tm_partition=: (String value) -> String
+        # Clears <tt>tm-partition</tt>.
+        def clear_tm_partition: () -> self
+
+        # proxy-type. Default: <tt>reverse</tt>.
+        def proxy_type=: (String value) -> String
+        # Clears <tt>proxy-type</tt>.
+        def clear_proxy_type: () -> self
+
+        # redirect-rewrite. Default: <tt>none</tt>.
+        def redirect_rewrite=: (String value) -> String
+        # Clears <tt>redirect-rewrite</tt>.
+        def clear_redirect_rewrite: () -> self
+
+        # request-chunking. Default: <tt>preserve</tt>.
+        def request_chunking=: (String value) -> String
+        # Clears <tt>request-chunking</tt>.
+        def clear_request_chunking: () -> self
+
+        # response-chunking. Default: <tt>preserve</tt>.
+        def response_chunking=: (String value) -> String
+        # Clears <tt>response-chunking</tt>.
+        def clear_response_chunking: () -> self
+
+        # response-headers-permitted.
+        def response_headers_permitted=: (String value) -> String
+        # Clears <tt>response-headers-permitted</tt>.
+        def clear_response_headers_permitted: () -> self
+
+        # server-agent-name. Default: <tt>BigIP</tt>.
+        def server_agent_name=: (String value) -> String
+        # Clears <tt>server-agent-name</tt>.
+        def clear_server_agent_name: () -> self
+
+        # via-host-name.
+        def via_host_name=: (String value) -> String
+        # Clears <tt>via-host-name</tt>.
+        def clear_via_host_name: () -> self
+
+        # via-request. Default: <tt>preserve</tt>.
+        def via_request=: (String value) -> String
+        # Clears <tt>via-request</tt>.
+        def clear_via_request: () -> self
+
+        # via-response. Default: <tt>preserve</tt>.
+        def via_response=: (String value) -> String
+        # Clears <tt>via-response</tt>.
+        def clear_via_response: () -> self
+
+        # xff-alternative-names.
+        def xff_alternative_names=: (String value) -> String
+        # Clears <tt>xff-alternative-names</tt>.
+        def clear_xff_alternative_names: () -> self
+      end
+
       # ltm/profile/http-compression.
       #
-      # Kind <tt>ltm/profile/http-compression</tt>. Access: read.
+      # Kind <tt>ltm/profile/http-compression</tt>. Access: manage.
       class ProfileHttpCompression < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
@@ -8415,6 +8924,122 @@ module BigIP
         def vary_header: () -> String?
       end
 
+      # The changes to one <tt>ltm/profile/http-compression</tt> in a transaction. Assign a field to set it, and call its
+      # <tt>clear_</tt> method to clear it.
+      class ProfileHttpCompressionEdit < ::BigIP::Model::KindEdit
+        KIND: String
+
+        # allow-http-10.
+        def allow_http_10=: (String value) -> String
+        # Clears <tt>allow-http-10</tt>.
+        def clear_allow_http_10: () -> self
+
+        # app-service.
+        def app_service=: (String value) -> String
+        # Clears <tt>app-service</tt>.
+        def clear_app_service: () -> self
+
+        # browser-workarounds.
+        def browser_workarounds=: (String value) -> String
+        # Clears <tt>browser-workarounds</tt>.
+        def clear_browser_workarounds: () -> self
+
+        # buffer-size.
+        def buffer_size=: (Integer value) -> Integer
+        # Clears <tt>buffer-size</tt>.
+        def clear_buffer_size: () -> self
+
+        # content-type-exclude.
+        def content_type_exclude=: (String value) -> String
+        # Clears <tt>content-type-exclude</tt>.
+        def clear_content_type_exclude: () -> self
+
+        # content-type-include.
+        def content_type_include=: (String value) -> String
+        # Clears <tt>content-type-include</tt>.
+        def clear_content_type_include: () -> self
+
+        # cpu-saver.
+        def cpu_saver=: (String value) -> String
+        # Clears <tt>cpu-saver</tt>.
+        def clear_cpu_saver: () -> self
+
+        # cpu-saver-high. Default: <tt>90</tt>.
+        def cpu_saver_high=: (Integer value) -> Integer
+        # Clears <tt>cpu-saver-high</tt>.
+        def clear_cpu_saver_high: () -> self
+
+        # cpu-saver-low. Default: <tt>75</tt>.
+        def cpu_saver_low=: (Integer value) -> Integer
+        # Clears <tt>cpu-saver-low</tt>.
+        def clear_cpu_saver_low: () -> self
+
+        # defaults-from.
+        def defaults_from=: (String value) -> String
+        # Clears <tt>defaults-from</tt>.
+        def clear_defaults_from: () -> self
+
+        # description.
+        def description=: (String value) -> String
+        # Clears <tt>description</tt>.
+        def clear_description: () -> self
+
+        # gzip-level.
+        def gzip_level=: (Integer value) -> Integer
+        # Clears <tt>gzip-level</tt>.
+        def clear_gzip_level: () -> self
+
+        # gzip-memory-level.
+        def gzip_memory_level=: (Integer value) -> Integer
+        # Clears <tt>gzip-memory-level</tt>.
+        def clear_gzip_memory_level: () -> self
+
+        # gzip-window-size.
+        def gzip_window_size=: (Integer value) -> Integer
+        # Clears <tt>gzip-window-size</tt>.
+        def clear_gzip_window_size: () -> self
+
+        # keep-accept-encoding.
+        def keep_accept_encoding=: (String value) -> String
+        # Clears <tt>keep-accept-encoding</tt>.
+        def clear_keep_accept_encoding: () -> self
+
+        # method-prefer. Default: <tt>deflate</tt>.
+        def method_prefer=: (String value) -> String
+        # Clears <tt>method-prefer</tt>.
+        def clear_method_prefer: () -> self
+
+        # min-size.
+        def min_size=: (Integer value) -> Integer
+        # Clears <tt>min-size</tt>.
+        def clear_min_size: () -> self
+
+        # tm-partition.
+        def tm_partition=: (String value) -> String
+        # Clears <tt>tm-partition</tt>.
+        def clear_tm_partition: () -> self
+
+        # selective.
+        def selective=: (String value) -> String
+        # Clears <tt>selective</tt>.
+        def clear_selective: () -> self
+
+        # uri-exclude.
+        def uri_exclude=: (String value) -> String
+        # Clears <tt>uri-exclude</tt>.
+        def clear_uri_exclude: () -> self
+
+        # uri-include.
+        def uri_include=: (String value) -> String
+        # Clears <tt>uri-include</tt>.
+        def clear_uri_include: () -> self
+
+        # vary-header.
+        def vary_header=: (String value) -> String
+        # Clears <tt>vary-header</tt>.
+        def clear_vary_header: () -> self
+      end
+
       # ltm/profile/http-proxy-connect.
       #
       # Kind <tt>ltm/profile/http-proxy-connect</tt>. Access: read.
@@ -8440,7 +9065,7 @@ module BigIP
 
       # ltm/profile/http2.
       #
-      # Kind <tt>ltm/profile/http2</tt>. Access: read.
+      # Kind <tt>ltm/profile/http2</tt>. Access: manage.
       class ProfileHttp2 < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
@@ -8486,6 +9111,82 @@ module BigIP
 
         # write-size. Default: <tt>16384</tt>.
         def write_size: () -> Integer?
+      end
+
+      # The changes to one <tt>ltm/profile/http2</tt> in a transaction. Assign a field to set it, and call its
+      # <tt>clear_</tt> method to clear it.
+      class ProfileHttp2Edit < ::BigIP::Model::KindEdit
+        KIND: String
+
+        # activation-modes. Default: <tt>alpn npn</tt>.
+        def activation_modes=: (String value) -> String
+        # Clears <tt>activation-modes</tt>.
+        def clear_activation_modes: () -> self
+
+        # app-service.
+        def app_service=: (String value) -> String
+        # Clears <tt>app-service</tt>.
+        def clear_app_service: () -> self
+
+        # concurrent-streams-per-connection. Default: <tt>10</tt>.
+        def concurrent_streams_per_connection=: (Integer value) -> Integer
+        # Clears <tt>concurrent-streams-per-connection</tt>.
+        def clear_concurrent_streams_per_connection: () -> self
+
+        # connection-idle-timeout. Default: <tt>300</tt>.
+        def connection_idle_timeout=: (Integer value) -> Integer
+        # Clears <tt>connection-idle-timeout</tt>.
+        def clear_connection_idle_timeout: () -> self
+
+        # defaults-from.
+        def defaults_from=: (String value) -> String
+        # Clears <tt>defaults-from</tt>.
+        def clear_defaults_from: () -> self
+
+        # description.
+        def description=: (String value) -> String
+        # Clears <tt>description</tt>.
+        def clear_description: () -> self
+
+        # enforce-tls-requirements. Default: <tt>enabled</tt>.
+        def enforce_tls_requirements=: (String value) -> String
+        # Clears <tt>enforce-tls-requirements</tt>.
+        def clear_enforce_tls_requirements: () -> self
+
+        # frame-size. Default: <tt>2048</tt>.
+        def frame_size=: (Integer value) -> Integer
+        # Clears <tt>frame-size</tt>.
+        def clear_frame_size: () -> self
+
+        # header-table-size. Default: <tt>4096</tt>.
+        def header_table_size=: (Integer value) -> Integer
+        # Clears <tt>header-table-size</tt>.
+        def clear_header_table_size: () -> self
+
+        # insert-header. Default: <tt>disabled</tt>.
+        def insert_header=: (String value) -> String
+        # Clears <tt>insert-header</tt>.
+        def clear_insert_header: () -> self
+
+        # insert-header-name. Default: <tt>X-HTTP2-Enabled</tt>.
+        def insert_header_name=: (String value) -> String
+        # Clears <tt>insert-header-name</tt>.
+        def clear_insert_header_name: () -> self
+
+        # tm-partition.
+        def tm_partition=: (String value) -> String
+        # Clears <tt>tm-partition</tt>.
+        def clear_tm_partition: () -> self
+
+        # receive-window. Default: <tt>32</tt>.
+        def receive_window=: (Integer value) -> Integer
+        # Clears <tt>receive-window</tt>.
+        def clear_receive_window: () -> self
+
+        # write-size. Default: <tt>16384</tt>.
+        def write_size=: (Integer value) -> Integer
+        # Clears <tt>write-size</tt>.
+        def clear_write_size: () -> self
       end
 
       # ltm/profile/http3.
@@ -8938,7 +9639,7 @@ module BigIP
 
       # ltm/profile/one-connect.
       #
-      # Kind <tt>ltm/profile/one-connect</tt>. Access: read.
+      # Kind <tt>ltm/profile/one-connect</tt>. Access: manage.
       class ProfileOneConnect < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
@@ -8975,6 +9676,67 @@ module BigIP
 
         # source-mask.
         def source_mask: () -> String?
+      end
+
+      # The changes to one <tt>ltm/profile/one-connect</tt> in a transaction. Assign a field to set it, and call its
+      # <tt>clear_</tt> method to clear it.
+      class ProfileOneConnectEdit < ::BigIP::Model::KindEdit
+        KIND: String
+
+        # app-service.
+        def app_service=: (String value) -> String
+        # Clears <tt>app-service</tt>.
+        def clear_app_service: () -> self
+
+        # defaults-from.
+        def defaults_from=: (String value) -> String
+        # Clears <tt>defaults-from</tt>.
+        def clear_defaults_from: () -> self
+
+        # description.
+        def description=: (String value) -> String
+        # Clears <tt>description</tt>.
+        def clear_description: () -> self
+
+        # idle-timeout-override. Default: <tt>0</tt>.
+        def idle_timeout_override=: (String value) -> String
+        # Clears <tt>idle-timeout-override</tt>.
+        def clear_idle_timeout_override: () -> self
+
+        # limit-type. Default: <tt>none</tt>.
+        def limit_type=: (String value) -> String
+        # Clears <tt>limit-type</tt>.
+        def clear_limit_type: () -> self
+
+        # max-age. Default: <tt>-1</tt>.
+        def max_age=: (Integer value) -> Integer
+        # Clears <tt>max-age</tt>.
+        def clear_max_age: () -> self
+
+        # max-reuse. Default: <tt>-1</tt>.
+        def max_reuse=: (Integer value) -> Integer
+        # Clears <tt>max-reuse</tt>.
+        def clear_max_reuse: () -> self
+
+        # max-size. Default: <tt>-1</tt>.
+        def max_size=: (Integer value) -> Integer
+        # Clears <tt>max-size</tt>.
+        def clear_max_size: () -> self
+
+        # tm-partition.
+        def tm_partition=: (String value) -> String
+        # Clears <tt>tm-partition</tt>.
+        def clear_tm_partition: () -> self
+
+        # share-pools. Default: <tt>disabled</tt>.
+        def share_pools=: (String value) -> String
+        # Clears <tt>share-pools</tt>.
+        def clear_share_pools: () -> self
+
+        # source-mask.
+        def source_mask=: (String value) -> String
+        # Clears <tt>source-mask</tt>.
+        def clear_source_mask: () -> self
       end
 
       # ltm/profile/pcp.
@@ -10298,7 +11060,7 @@ module BigIP
 
       # ltm/profile/stream.
       #
-      # Kind <tt>ltm/profile/stream</tt>. Access: read.
+      # Kind <tt>ltm/profile/stream</tt>. Access: manage.
       class ProfileStream < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
@@ -10328,9 +11090,55 @@ module BigIP
         def tm_target: () -> String?
       end
 
+      # The changes to one <tt>ltm/profile/stream</tt> in a transaction. Assign a field to set it, and call its
+      # <tt>clear_</tt> method to clear it.
+      class ProfileStreamEdit < ::BigIP::Model::KindEdit
+        KIND: String
+
+        # app-service.
+        def app_service=: (String value) -> String
+        # Clears <tt>app-service</tt>.
+        def clear_app_service: () -> self
+
+        # chunk-size. Default: <tt>4096</tt>.
+        def chunk_size=: (Integer value) -> Integer
+        # Clears <tt>chunk-size</tt>.
+        def clear_chunk_size: () -> self
+
+        # chunking. Default: <tt>disabled</tt>.
+        def chunking=: (String value) -> String
+        # Clears <tt>chunking</tt>.
+        def clear_chunking: () -> self
+
+        # defaults-from.
+        def defaults_from=: (String value) -> String
+        # Clears <tt>defaults-from</tt>.
+        def clear_defaults_from: () -> self
+
+        # description.
+        def description=: (String value) -> String
+        # Clears <tt>description</tt>.
+        def clear_description: () -> self
+
+        # tm-partition.
+        def tm_partition=: (String value) -> String
+        # Clears <tt>tm-partition</tt>.
+        def clear_tm_partition: () -> self
+
+        # source.
+        def source=: (String value) -> String
+        # Clears <tt>source</tt>.
+        def clear_source: () -> self
+
+        # tm-target.
+        def tm_target=: (String value) -> String
+        # Clears <tt>tm-target</tt>.
+        def clear_tm_target: () -> self
+      end
+
       # ltm/profile/tcp.
       #
-      # Kind <tt>ltm/profile/tcp</tt>. Access: read.
+      # Kind <tt>ltm/profile/tcp</tt>. Access: manage.
       class ProfileTcp < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
@@ -10582,6 +11390,422 @@ module BigIP
         def zero_window_timeout: () -> Integer?
       end
 
+      # The changes to one <tt>ltm/profile/tcp</tt> in a transaction. Assign a field to set it, and call its
+      # <tt>clear_</tt> method to clear it.
+      class ProfileTcpEdit < ::BigIP::Model::KindEdit
+        KIND: String
+
+        # abc. Default: <tt>enabled</tt>.
+        def abc=: (String value) -> String
+        # Clears <tt>abc</tt>.
+        def clear_abc: () -> self
+
+        # ack-on-push. Default: <tt>disabled</tt>.
+        def ack_on_push=: (String value) -> String
+        # Clears <tt>ack-on-push</tt>.
+        def clear_ack_on_push: () -> self
+
+        # app-service.
+        def app_service=: (String value) -> String
+        # Clears <tt>app-service</tt>.
+        def clear_app_service: () -> self
+
+        # auto-proxy-buffer-size. Default: <tt>disabled</tt>.
+        def auto_proxy_buffer_size=: (String value) -> String
+        # Clears <tt>auto-proxy-buffer-size</tt>.
+        def clear_auto_proxy_buffer_size: () -> self
+
+        # auto-receive-window-size. Default: <tt>disabled</tt>.
+        def auto_receive_window_size=: (String value) -> String
+        # Clears <tt>auto-receive-window-size</tt>.
+        def clear_auto_receive_window_size: () -> self
+
+        # auto-send-buffer-size. Default: <tt>disabled</tt>.
+        def auto_send_buffer_size=: (String value) -> String
+        # Clears <tt>auto-send-buffer-size</tt>.
+        def clear_auto_send_buffer_size: () -> self
+
+        # close-wait-timeout.
+        def close_wait_timeout=: (Integer value) -> Integer
+        # Clears <tt>close-wait-timeout</tt>.
+        def clear_close_wait_timeout: () -> self
+
+        # cmetrics-cache. Default: <tt>enabled</tt>.
+        def cmetrics_cache=: (String value) -> String
+        # Clears <tt>cmetrics-cache</tt>.
+        def clear_cmetrics_cache: () -> self
+
+        # cmetrics-cache-timeout. Default: <tt>0</tt>.
+        def cmetrics_cache_timeout=: (Integer value) -> Integer
+        # Clears <tt>cmetrics-cache-timeout</tt>.
+        def clear_cmetrics_cache_timeout: () -> self
+
+        # congestion-control. Default: <tt>new-reno</tt>.
+        def congestion_control=: (String value) -> String
+        # Clears <tt>congestion-control</tt>.
+        def clear_congestion_control: () -> self
+
+        # defaults-from.
+        def defaults_from=: (String value) -> String
+        # Clears <tt>defaults-from</tt>.
+        def clear_defaults_from: () -> self
+
+        # deferred-accept.
+        def deferred_accept=: (String value) -> String
+        # Clears <tt>deferred-accept</tt>.
+        def clear_deferred_accept: () -> self
+
+        # delay-window-control. Default: <tt>disabled</tt>.
+        def delay_window_control=: (String value) -> String
+        # Clears <tt>delay-window-control</tt>.
+        def clear_delay_window_control: () -> self
+
+        # delayed-acks.
+        def delayed_acks=: (String value) -> String
+        # Clears <tt>delayed-acks</tt>.
+        def clear_delayed_acks: () -> self
+
+        # description.
+        def description=: (String value) -> String
+        # Clears <tt>description</tt>.
+        def clear_description: () -> self
+
+        # dsack.
+        def dsack=: (String value) -> String
+        # Clears <tt>dsack</tt>.
+        def clear_dsack: () -> self
+
+        # early-retransmit. Default: <tt>disabled</tt>.
+        def early_retransmit=: (String value) -> String
+        # Clears <tt>early-retransmit</tt>.
+        def clear_early_retransmit: () -> self
+
+        # ecn.
+        def ecn=: (String value) -> String
+        # Clears <tt>ecn</tt>.
+        def clear_ecn: () -> self
+
+        # enhanced-loss-recovery. Default: <tt>disabled</tt>.
+        def enhanced_loss_recovery=: (String value) -> String
+        # Clears <tt>enhanced-loss-recovery</tt>.
+        def clear_enhanced_loss_recovery: () -> self
+
+        # fast-open. Default: <tt>disabled</tt>.
+        def fast_open=: (String value) -> String
+        # Clears <tt>fast-open</tt>.
+        def clear_fast_open: () -> self
+
+        # fast-open-cookie-expiration. Default: <tt>21600</tt>.
+        def fast_open_cookie_expiration=: (Integer value) -> Integer
+        # Clears <tt>fast-open-cookie-expiration</tt>.
+        def clear_fast_open_cookie_expiration: () -> self
+
+        # fin-wait-2-timeout. Default: <tt>300</tt>.
+        def fin_wait_2_timeout=: (Integer value) -> Integer
+        # Clears <tt>fin-wait-2-timeout</tt>.
+        def clear_fin_wait_2_timeout: () -> self
+
+        # fin-wait-timeout.
+        def fin_wait_timeout=: (Integer value) -> Integer
+        # Clears <tt>fin-wait-timeout</tt>.
+        def clear_fin_wait_timeout: () -> self
+
+        # hardware-syn-cookie. Default: <tt>enabled</tt>.
+        def hardware_syn_cookie=: (String value) -> String
+        # Clears <tt>hardware-syn-cookie</tt>.
+        def clear_hardware_syn_cookie: () -> self
+
+        # idle-timeout. Default: <tt>300</tt>.
+        def idle_timeout=: (Integer value) -> Integer
+        # Clears <tt>idle-timeout</tt>.
+        def clear_idle_timeout: () -> self
+
+        # init-cwnd. Default: <tt>0</tt>.
+        def init_cwnd=: (Integer value) -> Integer
+        # Clears <tt>init-cwnd</tt>.
+        def clear_init_cwnd: () -> self
+
+        # init-rwnd. Default: <tt>0</tt>.
+        def init_rwnd=: (Integer value) -> Integer
+        # Clears <tt>init-rwnd</tt>.
+        def clear_init_rwnd: () -> self
+
+        # ip-df-mode. Default: <tt>pmtu</tt>.
+        def ip_df_mode=: (String value) -> String
+        # Clears <tt>ip-df-mode</tt>.
+        def clear_ip_df_mode: () -> self
+
+        # ip-tos-to-client. Default: <tt>0</tt>.
+        def ip_tos_to_client=: (String value) -> String
+        # Clears <tt>ip-tos-to-client</tt>.
+        def clear_ip_tos_to_client: () -> self
+
+        # ip-ttl-mode. Default: <tt>proxy</tt>.
+        def ip_ttl_mode=: (String value) -> String
+        # Clears <tt>ip-ttl-mode</tt>.
+        def clear_ip_ttl_mode: () -> self
+
+        # ip-ttl-v4. Default: <tt>255</tt>.
+        def ip_ttl_v4=: (Integer value) -> Integer
+        # Clears <tt>ip-ttl-v4</tt>.
+        def clear_ip_ttl_v4: () -> self
+
+        # ip-ttl-v6. Default: <tt>64</tt>.
+        def ip_ttl_v6=: (Integer value) -> Integer
+        # Clears <tt>ip-ttl-v6</tt>.
+        def clear_ip_ttl_v6: () -> self
+
+        # keep-alive-interval.
+        def keep_alive_interval=: (Integer value) -> Integer
+        # Clears <tt>keep-alive-interval</tt>.
+        def clear_keep_alive_interval: () -> self
+
+        # limited-transmit. Default: <tt>enabled</tt>.
+        def limited_transmit=: (String value) -> String
+        # Clears <tt>limited-transmit</tt>.
+        def clear_limited_transmit: () -> self
+
+        # link-qos-to-client. Default: <tt>0</tt>.
+        def link_qos_to_client=: (String value) -> String
+        # Clears <tt>link-qos-to-client</tt>.
+        def clear_link_qos_to_client: () -> self
+
+        # max-retrans.
+        def max_retrans=: (Integer value) -> Integer
+        # Clears <tt>max-retrans</tt>.
+        def clear_max_retrans: () -> self
+
+        # max-segment-size. Default: <tt>1460</tt>.
+        def max_segment_size=: (Integer value) -> Integer
+        # Clears <tt>max-segment-size</tt>.
+        def clear_max_segment_size: () -> self
+
+        # md5-signature. Default: <tt>disabled</tt>.
+        def md5_signature=: (String value) -> String
+        # Clears <tt>md5-signature</tt>.
+        def clear_md5_signature: () -> self
+
+        # md5-signature-passphrase.
+        def md5_signature_passphrase=: (String value) -> String
+        # Clears <tt>md5-signature-passphrase</tt>.
+        def clear_md5_signature_passphrase: () -> self
+
+        # minimum-rto. Default: <tt>0</tt>.
+        def minimum_rto=: (Integer value) -> Integer
+        # Clears <tt>minimum-rto</tt>.
+        def clear_minimum_rto: () -> self
+
+        # mptcp. Default: <tt>disabled</tt>.
+        def mptcp=: (String value) -> String
+        # Clears <tt>mptcp</tt>.
+        def clear_mptcp: () -> self
+
+        # mptcp-csum. Default: <tt>disabled</tt>.
+        def mptcp_csum=: (String value) -> String
+        # Clears <tt>mptcp-csum</tt>.
+        def clear_mptcp_csum: () -> self
+
+        # mptcp-csum-verify. Default: <tt>disabled</tt>.
+        def mptcp_csum_verify=: (String value) -> String
+        # Clears <tt>mptcp-csum-verify</tt>.
+        def clear_mptcp_csum_verify: () -> self
+
+        # mptcp-debug. Default: <tt>disabled</tt>.
+        def mptcp_debug=: (String value) -> String
+        # Clears <tt>mptcp-debug</tt>.
+        def clear_mptcp_debug: () -> self
+
+        # mptcp-fallback. Default: <tt>reset</tt>.
+        def mptcp_fallback=: (String value) -> String
+        # Clears <tt>mptcp-fallback</tt>.
+        def clear_mptcp_fallback: () -> self
+
+        # mptcp-fastjoin. Default: <tt>disabled</tt>.
+        def mptcp_fastjoin=: (String value) -> String
+        # Clears <tt>mptcp-fastjoin</tt>.
+        def clear_mptcp_fastjoin: () -> self
+
+        # mptcp-idle-timeout. Default: <tt>300</tt>.
+        def mptcp_idle_timeout=: (Integer value) -> Integer
+        # Clears <tt>mptcp-idle-timeout</tt>.
+        def clear_mptcp_idle_timeout: () -> self
+
+        # mptcp-join-max. Default: <tt>5</tt>.
+        def mptcp_join_max=: (Integer value) -> Integer
+        # Clears <tt>mptcp-join-max</tt>.
+        def clear_mptcp_join_max: () -> self
+
+        # mptcp-makeafterbreak. Default: <tt>disabled</tt>.
+        def mptcp_makeafterbreak=: (String value) -> String
+        # Clears <tt>mptcp-makeafterbreak</tt>.
+        def clear_mptcp_makeafterbreak: () -> self
+
+        # mptcp-nojoindssack. Default: <tt>disabled</tt>.
+        def mptcp_nojoindssack=: (String value) -> String
+        # Clears <tt>mptcp-nojoindssack</tt>.
+        def clear_mptcp_nojoindssack: () -> self
+
+        # mptcp-rtomax. Default: <tt>5</tt>.
+        def mptcp_rtomax=: (Integer value) -> Integer
+        # Clears <tt>mptcp-rtomax</tt>.
+        def clear_mptcp_rtomax: () -> self
+
+        # mptcp-rxmitmin. Default: <tt>1000</tt>.
+        def mptcp_rxmitmin=: (Integer value) -> Integer
+        # Clears <tt>mptcp-rxmitmin</tt>.
+        def clear_mptcp_rxmitmin: () -> self
+
+        # mptcp-subflowmax. Default: <tt>6</tt>.
+        def mptcp_subflowmax=: (Integer value) -> Integer
+        # Clears <tt>mptcp-subflowmax</tt>.
+        def clear_mptcp_subflowmax: () -> self
+
+        # mptcp-timeout. Default: <tt>3600</tt>.
+        def mptcp_timeout=: (Integer value) -> Integer
+        # Clears <tt>mptcp-timeout</tt>.
+        def clear_mptcp_timeout: () -> self
+
+        # nagle. Default: <tt>disabled</tt>.
+        def nagle=: (String value) -> String
+        # Clears <tt>nagle</tt>.
+        def clear_nagle: () -> self
+
+        # tm-partition.
+        def tm_partition=: (String value) -> String
+        # Clears <tt>tm-partition</tt>.
+        def clear_tm_partition: () -> self
+
+        # pkt-loss-ignore-burst. Default: <tt>0</tt>.
+        def pkt_loss_ignore_burst=: (Integer value) -> Integer
+        # Clears <tt>pkt-loss-ignore-burst</tt>.
+        def clear_pkt_loss_ignore_burst: () -> self
+
+        # pkt-loss-ignore-rate. Default: <tt>0</tt>.
+        def pkt_loss_ignore_rate=: (Integer value) -> Integer
+        # Clears <tt>pkt-loss-ignore-rate</tt>.
+        def clear_pkt_loss_ignore_rate: () -> self
+
+        # proxy-buffer-high. Default: <tt>16384</tt>.
+        def proxy_buffer_high=: (Integer value) -> Integer
+        # Clears <tt>proxy-buffer-high</tt>.
+        def clear_proxy_buffer_high: () -> self
+
+        # proxy-buffer-low. Default: <tt>4096</tt>.
+        def proxy_buffer_low=: (Integer value) -> Integer
+        # Clears <tt>proxy-buffer-low</tt>.
+        def clear_proxy_buffer_low: () -> self
+
+        # proxy-mss. Default: <tt>enabled</tt>.
+        def proxy_mss=: (String value) -> String
+        # Clears <tt>proxy-mss</tt>.
+        def clear_proxy_mss: () -> self
+
+        # proxy-options. Default: <tt>enabled</tt>.
+        def proxy_options=: (String value) -> String
+        # Clears <tt>proxy-options</tt>.
+        def clear_proxy_options: () -> self
+
+        # rate-pace. Default: <tt>disabled</tt>.
+        def rate_pace=: (String value) -> String
+        # Clears <tt>rate-pace</tt>.
+        def clear_rate_pace: () -> self
+
+        # rate-pace-max-rate. Default: <tt>0</tt>.
+        def rate_pace_max_rate=: (Integer value) -> Integer
+        # Clears <tt>rate-pace-max-rate</tt>.
+        def clear_rate_pace_max_rate: () -> self
+
+        # receive-window-size. Default: <tt>65535</tt>.
+        def receive_window_size=: (Integer value) -> Integer
+        # Clears <tt>receive-window-size</tt>.
+        def clear_receive_window_size: () -> self
+
+        # reset-on-timeout.
+        def reset_on_timeout=: (String value) -> String
+        # Clears <tt>reset-on-timeout</tt>.
+        def clear_reset_on_timeout: () -> self
+
+        # rexmt-thresh. Default: <tt>3</tt>.
+        def rexmt_thresh=: (Integer value) -> Integer
+        # Clears <tt>rexmt-thresh</tt>.
+        def clear_rexmt_thresh: () -> self
+
+        # selective-acks.
+        def selective_acks=: (String value) -> String
+        # Clears <tt>selective-acks</tt>.
+        def clear_selective_acks: () -> self
+
+        # selective-nack. Default: <tt>disabled</tt>.
+        def selective_nack=: (String value) -> String
+        # Clears <tt>selective-nack</tt>.
+        def clear_selective_nack: () -> self
+
+        # send-buffer-size. Default: <tt>65535</tt>.
+        def send_buffer_size=: (Integer value) -> Integer
+        # Clears <tt>send-buffer-size</tt>.
+        def clear_send_buffer_size: () -> self
+
+        # slow-start. Default: <tt>enabled</tt>.
+        def slow_start=: (String value) -> String
+        # Clears <tt>slow-start</tt>.
+        def clear_slow_start: () -> self
+
+        # syn-cookie-enable. Default: <tt>enabled</tt>.
+        def syn_cookie_enable=: (String value) -> String
+        # Clears <tt>syn-cookie-enable</tt>.
+        def clear_syn_cookie_enable: () -> self
+
+        # syn-cookie-whitelist. Default: <tt>disabled</tt>.
+        def syn_cookie_whitelist=: (String value) -> String
+        # Clears <tt>syn-cookie-whitelist</tt>.
+        def clear_syn_cookie_whitelist: () -> self
+
+        # syn-max-retrans.
+        def syn_max_retrans=: (Integer value) -> Integer
+        # Clears <tt>syn-max-retrans</tt>.
+        def clear_syn_max_retrans: () -> self
+
+        # syn-rto-base. Default: <tt>0</tt>.
+        def syn_rto_base=: (Integer value) -> Integer
+        # Clears <tt>syn-rto-base</tt>.
+        def clear_syn_rto_base: () -> self
+
+        # tail-loss-probe. Default: <tt>disabled</tt>.
+        def tail_loss_probe=: (String value) -> String
+        # Clears <tt>tail-loss-probe</tt>.
+        def clear_tail_loss_probe: () -> self
+
+        # tcp-options.
+        def tcp_options=: (String value) -> String
+        # Clears <tt>tcp-options</tt>.
+        def clear_tcp_options: () -> self
+
+        # time-wait-recycle.
+        def time_wait_recycle=: (String value) -> String
+        # Clears <tt>time-wait-recycle</tt>.
+        def clear_time_wait_recycle: () -> self
+
+        # time-wait-timeout. Default: <tt>2000</tt>.
+        def time_wait_timeout=: (String value) -> String
+        # Clears <tt>time-wait-timeout</tt>.
+        def clear_time_wait_timeout: () -> self
+
+        # timestamps. Default: <tt>enabled</tt>.
+        def timestamps=: (String value) -> String
+        # Clears <tt>timestamps</tt>.
+        def clear_timestamps: () -> self
+
+        # verified-accept. Default: <tt>disabled</tt>.
+        def verified_accept=: (String value) -> String
+        # Clears <tt>verified-accept</tt>.
+        def clear_verified_accept: () -> self
+
+        # zero-window-timeout. Default: <tt>20000</tt>.
+        def zero_window_timeout=: (Integer value) -> Integer
+        # Clears <tt>zero-window-timeout</tt>.
+        def clear_zero_window_timeout: () -> self
+      end
+
       # ltm/profile/tcp-analytics.
       #
       # Kind <tt>ltm/profile/tcp-analytics</tt>. Access: read.
@@ -10717,7 +11941,7 @@ module BigIP
 
       # ltm/profile/udp.
       #
-      # Kind <tt>ltm/profile/udp</tt>. Access: read.
+      # Kind <tt>ltm/profile/udp</tt>. Access: manage.
       class ProfileUdp < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
@@ -10774,6 +11998,97 @@ module BigIP
         def proxy_mss: () -> String?
       end
 
+      # The changes to one <tt>ltm/profile/udp</tt> in a transaction. Assign a field to set it, and call its
+      # <tt>clear_</tt> method to clear it.
+      class ProfileUdpEdit < ::BigIP::Model::KindEdit
+        KIND: String
+
+        # allow-no-payload. Default: <tt>disabled</tt>.
+        def allow_no_payload=: (String value) -> String
+        # Clears <tt>allow-no-payload</tt>.
+        def clear_allow_no_payload: () -> self
+
+        # app-service.
+        def app_service=: (String value) -> String
+        # Clears <tt>app-service</tt>.
+        def clear_app_service: () -> self
+
+        # buffer-max-bytes. Default: <tt>655350</tt>.
+        def buffer_max_bytes=: (Integer value) -> Integer
+        # Clears <tt>buffer-max-bytes</tt>.
+        def clear_buffer_max_bytes: () -> self
+
+        # buffer-max-packets. Default: <tt>0</tt>.
+        def buffer_max_packets=: (Integer value) -> Integer
+        # Clears <tt>buffer-max-packets</tt>.
+        def clear_buffer_max_packets: () -> self
+
+        # datagram-load-balancing. Default: <tt>disabled</tt>.
+        def datagram_load_balancing=: (String value) -> String
+        # Clears <tt>datagram-load-balancing</tt>.
+        def clear_datagram_load_balancing: () -> self
+
+        # defaults-from.
+        def defaults_from=: (String value) -> String
+        # Clears <tt>defaults-from</tt>.
+        def clear_defaults_from: () -> self
+
+        # description.
+        def description=: (String value) -> String
+        # Clears <tt>description</tt>.
+        def clear_description: () -> self
+
+        # idle-timeout. Default: <tt>60</tt>.
+        def idle_timeout=: (String value) -> String
+        # Clears <tt>idle-timeout</tt>.
+        def clear_idle_timeout: () -> self
+
+        # ip-df-mode. Default: <tt>pmtu</tt>.
+        def ip_df_mode=: (String value) -> String
+        # Clears <tt>ip-df-mode</tt>.
+        def clear_ip_df_mode: () -> self
+
+        # ip-tos-to-client. Default: <tt>0</tt>.
+        def ip_tos_to_client=: (String value) -> String
+        # Clears <tt>ip-tos-to-client</tt>.
+        def clear_ip_tos_to_client: () -> self
+
+        # ip-ttl-mode. Default: <tt>proxy</tt>.
+        def ip_ttl_mode=: (String value) -> String
+        # Clears <tt>ip-ttl-mode</tt>.
+        def clear_ip_ttl_mode: () -> self
+
+        # ip-ttl-v4. Default: <tt>255</tt>.
+        def ip_ttl_v4=: (Integer value) -> Integer
+        # Clears <tt>ip-ttl-v4</tt>.
+        def clear_ip_ttl_v4: () -> self
+
+        # ip-ttl-v6. Default: <tt>64</tt>.
+        def ip_ttl_v6=: (Integer value) -> Integer
+        # Clears <tt>ip-ttl-v6</tt>.
+        def clear_ip_ttl_v6: () -> self
+
+        # link-qos-to-client. Default: <tt>0</tt>.
+        def link_qos_to_client=: (String value) -> String
+        # Clears <tt>link-qos-to-client</tt>.
+        def clear_link_qos_to_client: () -> self
+
+        # no-checksum. Default: <tt>disabled</tt>.
+        def no_checksum=: (String value) -> String
+        # Clears <tt>no-checksum</tt>.
+        def clear_no_checksum: () -> self
+
+        # tm-partition.
+        def tm_partition=: (String value) -> String
+        # Clears <tt>tm-partition</tt>.
+        def clear_tm_partition: () -> self
+
+        # proxy-mss.
+        def proxy_mss=: (String value) -> String
+        # Clears <tt>proxy-mss</tt>.
+        def clear_proxy_mss: () -> self
+      end
+
       # ltm/profile/wa-cache.
       #
       # Kind <tt>ltm/profile/wa-cache</tt>. Access: refer.
@@ -10784,7 +12099,7 @@ module BigIP
 
       # ltm/profile/web-acceleration.
       #
-      # Kind <tt>ltm/profile/web-acceleration</tt>. Access: read.
+      # Kind <tt>ltm/profile/web-acceleration</tt>. Access: manage.
       class ProfileWebAcceleration < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
@@ -10839,6 +12154,97 @@ module BigIP
 
         # tm-partition.
         def tm_partition: () -> String?
+      end
+
+      # The changes to one <tt>ltm/profile/web-acceleration</tt> in a transaction. Assign a field to set it, and call its
+      # <tt>clear_</tt> method to clear it.
+      class ProfileWebAccelerationEdit < ::BigIP::Model::KindEdit
+        KIND: String
+
+        # app-service.
+        def app_service=: (String value) -> String
+        # Clears <tt>app-service</tt>.
+        def clear_app_service: () -> self
+
+        # applications.
+        def applications=: (String value) -> String
+        # Clears <tt>applications</tt>.
+        def clear_applications: () -> self
+
+        # cache-aging-rate.
+        def cache_aging_rate=: (Integer value) -> Integer
+        # Clears <tt>cache-aging-rate</tt>.
+        def clear_cache_aging_rate: () -> self
+
+        # cache-client-cache-control-mode. Default: <tt>none</tt>.
+        def cache_client_cache_control_mode=: (String value) -> String
+        # Clears <tt>cache-client-cache-control-mode</tt>.
+        def clear_cache_client_cache_control_mode: () -> self
+
+        # cache-insert-age-header. Default: <tt>disabled</tt>.
+        def cache_insert_age_header=: (String value) -> String
+        # Clears <tt>cache-insert-age-header</tt>.
+        def clear_cache_insert_age_header: () -> self
+
+        # cache-max-age.
+        def cache_max_age=: (Integer value) -> Integer
+        # Clears <tt>cache-max-age</tt>.
+        def clear_cache_max_age: () -> self
+
+        # cache-max-entries.
+        def cache_max_entries=: (Integer value) -> Integer
+        # Clears <tt>cache-max-entries</tt>.
+        def clear_cache_max_entries: () -> self
+
+        # cache-object-max-size.
+        def cache_object_max_size=: (Integer value) -> Integer
+        # Clears <tt>cache-object-max-size</tt>.
+        def clear_cache_object_max_size: () -> self
+
+        # cache-object-min-size.
+        def cache_object_min_size=: (Integer value) -> Integer
+        # Clears <tt>cache-object-min-size</tt>.
+        def clear_cache_object_min_size: () -> self
+
+        # cache-size.
+        def cache_size=: (Integer value) -> Integer
+        # Clears <tt>cache-size</tt>.
+        def clear_cache_size: () -> self
+
+        # cache-uri-exclude.
+        def cache_uri_exclude=: (String value) -> String
+        # Clears <tt>cache-uri-exclude</tt>.
+        def clear_cache_uri_exclude: () -> self
+
+        # cache-uri-include.
+        def cache_uri_include=: (String value) -> String
+        # Clears <tt>cache-uri-include</tt>.
+        def clear_cache_uri_include: () -> self
+
+        # cache-uri-include-override.
+        def cache_uri_include_override=: (String value) -> String
+        # Clears <tt>cache-uri-include-override</tt>.
+        def clear_cache_uri_include_override: () -> self
+
+        # cache-uri-pinned.
+        def cache_uri_pinned=: (String value) -> String
+        # Clears <tt>cache-uri-pinned</tt>.
+        def clear_cache_uri_pinned: () -> self
+
+        # defaults-from.
+        def defaults_from=: (String value) -> String
+        # Clears <tt>defaults-from</tt>.
+        def clear_defaults_from: () -> self
+
+        # metadata-cache-max-size. Default: <tt>25</tt>.
+        def metadata_cache_max_size=: (Integer value) -> Integer
+        # Clears <tt>metadata-cache-max-size</tt>.
+        def clear_metadata_cache_max_size: () -> self
+
+        # tm-partition.
+        def tm_partition=: (String value) -> String
+        # Clears <tt>tm-partition</tt>.
+        def clear_tm_partition: () -> self
       end
 
       # ltm/profile/web-security.
@@ -11538,9 +12944,6 @@ module BigIP
         # disabled. Stops accepting new connections while allowing existing connections to finish. Default: <tt>true</tt>.
         def disabled: () -> bool?
 
-        # null. The vendor table lists this label without defining a corresponding selector or behaviour. The device sets it.
-        def null: () -> String?
-
         # ip-intelligence-policy. Attached IP Intelligence policy.
         def ip_intelligence_policy: () -> String?
 
@@ -11587,10 +12990,10 @@ module BigIP
         def fw_staged_policy_rules: () -> String?
 
         # policies.
-        def policies: () -> Array[String]?
+        def policies: () -> Hash[String, ::BigIP::Model::Ltm::VirtualPolicies]
 
         # profiles. Profiles associated with the virtual. REST can return these as a subcollection reference.
-        def profiles: () -> String?
+        def profiles: () -> Hash[String, ::BigIP::Model::Ltm::VirtualProfiles]
 
         # security-nat-rules.
         def security_nat_rules: () -> String?
@@ -11859,12 +13262,12 @@ module BigIP
         def clear_tm_partition: () -> self
 
         # snat. Legacy SNAT automap setting. Use the source address translation group on supported builds.
-        def snat=: (String value) -> String
+        def snat=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
         # Clears <tt>snat</tt>.
         def clear_snat: () -> self
 
         # snatpool. Legacy SNAT pool name. See the source address translation group.
-        def snatpool=: (String value) -> String
+        def snatpool=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
         # Clears <tt>snatpool</tt>.
         def clear_snatpool: () -> self
 
@@ -11914,14 +13317,10 @@ module BigIP
         def clear_fw_staged_policy_rules: () -> self
 
         # policies.
-        def policies=: (Array[::BigIP::Model::KindObject | String] value) -> Array[::BigIP::Model::KindObject | String]
-        # Clears <tt>policies</tt>.
-        def clear_policies: () -> self
+        def policies: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Ltm::VirtualPoliciesEdit]
 
         # profiles. Profiles associated with the virtual. REST can return these as a subcollection reference.
-        def profiles=: (String value) -> String
-        # Clears <tt>profiles</tt>.
-        def clear_profiles: () -> self
+        def profiles: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Ltm::VirtualProfilesEdit]
 
         # security-nat-rules.
         def security_nat_rules=: (String value) -> String
@@ -12160,24 +13559,46 @@ module BigIP
 
       # ltm/virtual/policies.
       #
-      # Kind <tt>ltm/virtual/policies</tt>. Access: refer.
+      # Kind <tt>ltm/virtual/policies</tt>. Access: manage.
       class VirtualPolicies < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
 
+      # The changes to one <tt>ltm/virtual/policies</tt> in a transaction. Assign a field to set it, and call its
+      # <tt>clear_</tt> method to clear it.
+      class VirtualPoliciesEdit < ::BigIP::Model::KindEdit
+        KIND: String
+      end
+
       # ltm/virtual/profiles.
       #
-      # Kind <tt>ltm/virtual/profiles</tt>. Access: read.
+      # Kind <tt>ltm/virtual/profiles</tt>. Access: manage.
       class VirtualProfiles < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
-        # context. Default: <tt>all</tt>.
-        def context: () -> String?
+        # Profile.
+        def profile: () -> String?
 
-        # null. The device sets it.
-        def null: () -> String?
+        # Side of the connection. Default: <tt>all</tt>.
+        def context: () -> String?
+      end
+
+      # The changes to one <tt>ltm/virtual/profiles</tt> in a transaction. Assign a field to set it, and call its
+      # <tt>clear_</tt> method to clear it.
+      class VirtualProfilesEdit < ::BigIP::Model::KindEdit
+        KIND: String
+
+        # Profile.
+        def profile=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
+        # Clears <tt>profile</tt>.
+        def clear_profile: () -> self
+
+        # Side of the connection. Default: <tt>all</tt>.
+        def context=: (String value) -> String
+        # Clears <tt>context</tt>.
+        def clear_context: () -> self
       end
 
       # ltm/virtual/security-nat-rules.

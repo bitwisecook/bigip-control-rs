@@ -39,10 +39,10 @@ class ArchiveDriverTest(unittest.TestCase):
             encrypted = adaptor.device("encrypted")
             plain_key = plain.key("ltm/pool", POOL)
             key = encrypted.key("ltm/pool", POOL)
-            fields = plain.load(keys=[plain_key]).get(plain_key).fields
+            fields = plain.load(keys=[plain_key]).observation(plain_key).fields
             self.assertEqual(lookups, [])
             for _ in range(2):
-                observations = encrypted.load(keys=[key]).get(key)
+                observations = encrypted.load(keys=[key]).observation(key)
                 self.assertEqual(observations.presence, "present")
                 self.assertEqual(
                     {name: state.value for name, state in observations.fields.items()},
@@ -59,7 +59,7 @@ class ArchiveDriverTest(unittest.TestCase):
                 device = adaptor.device("encrypted")
                 key = device.key("ltm/pool", POOL)
                 view = await device.load(keys=[key])
-                self.assertEqual(view.get(key).presence, "present")
+                self.assertEqual(view.observation(key).presence, "present")
 
         asyncio.run(open_async())
         self.assertEqual(lookups, ["archive-passphrase"] * 3)
