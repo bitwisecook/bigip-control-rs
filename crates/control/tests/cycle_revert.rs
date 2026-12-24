@@ -1054,3 +1054,29 @@ fn a_transaction_that_names_the_original_profile_again_keeps_the_copy() -> Resul
     assert_eq!(access_in_effect(&device).0, PROFILE);
     Ok(())
 }
+
+/// A change of the WAF policy that traffic uses.
+fn change_waf(adaptor: &blocking::Adaptor) -> Result<blocking::Transaction, Error> {
+    let mut tx = adaptor.device("east-a")?.transaction(None);
+    tx.set(
+        &ObjectRef::new("asm/policy", WAF),
+        &["enforcement-mode"],
+        Value::Text("transparent".into()),
+    );
+    Ok(tx)
+}
+
+/// The plan finds the LTM policy, because the transaction does not name it.
+#[test]
+fn a_change_of_the_waf_policy_alone_commits_and_goes_back() -> Result<(), Error> {
+    let call = Call::new();
+    for (device, adaptor) in each_carrier()? {
+        let used = || device.ltm_policy_waf("/P/lp", "r1", "0").unwrap();
+        let outcome = change_waf(&adaptor)?.commit(&call)?;
+        assert!(outcome.is_committed());
+        assert_ne!(used(), WAF);
+        assert!(outcome.revert(&call)?.is_committed());
+        assert_eq!(used(), WAF);
+    }
+    Ok(())
+}

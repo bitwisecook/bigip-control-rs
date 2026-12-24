@@ -1062,7 +1062,7 @@ impl Appliance {
             }
         }
         let fresh = self.read_again(call, preview, edits)?;
-        if unfenced(fresh.units_for_execution()) != unfenced(preview.units_for_execution())
+        if !same_units(fresh.units_for_execution(), preview.units_for_execution())
             || !fresh.is_ready()
         {
             return Err(Problem::new(
@@ -1257,18 +1257,23 @@ fn engine_evidence<T: serde::de::DeserializeOwned>(
     Err(missing_engine_evidence(&observation.key))
 }
 
-/// The units without the names of their fences: the pure preview cannot
-/// read the epoch of a fence, so the names do not count when `qualify`
-/// compares it with a fresh read.
-fn unfenced(units: &[Unit]) -> Vec<Unit> {
-    units
-        .iter()
-        .cloned()
-        .map(|mut unit| {
+/// Whether a fresh read gives the units of the preview. The names of the fences do
+/// not count, because the pure preview cannot read the epoch of a fence. A read of
+/// a whole kind over tmsh gives no revision, so that a fresh read by name has one
+/// is no change.
+fn same_units(fresh: &[Unit], old: &[Unit]) -> bool {
+    let plain = |units: &[Unit], other: &[Unit]| -> Vec<Unit> {
+        let each = units.iter().cloned().enumerate();
+        each.map(|(at, mut unit)| {
             unit.fence.clear();
+            if other.get(at).is_some_and(|other| other.baseline.is_none()) {
+                unit.baseline = None;
+            }
             unit
         })
         .collect()
+    };
+    plain(fresh, old) == plain(old, &[])
 }
 
 /// The pure preview: the planner, then the units of the codec.

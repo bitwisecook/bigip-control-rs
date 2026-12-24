@@ -2793,6 +2793,18 @@ impl Device {
         })
     }
 
+    /// The LTM policy with this full name, or each one.
+    fn tmsh_ltm_policies(&self, name: &str) -> TmshReply {
+        let state = self.state();
+        let found = state.ltm_policies.iter();
+        let found = found.filter(|(one, _)| *one == name || !name.starts_with('/'));
+        shown(
+            found
+                .map(|(one, found)| policy::listing(one, found))
+                .collect(),
+        )
+    }
+
     fn answer_command(&self, request: &TmshRequest) -> TmshReply {
         if let Some(input) = request
             .input
@@ -2829,10 +2841,7 @@ impl Device {
             return shown(deleted.err().unwrap_or_default());
         }
         if let Some((_, rest)) = command.split_once("list ltm policy ") {
-            let name = rest.split(' ').next().unwrap_or_default();
-            let state = self.state();
-            let found = state.ltm_policies.get(name);
-            return shown(found.map_or_else(String::new, |found| policy::listing(name, found)));
+            return self.tmsh_ltm_policies(rest.split(' ').next().unwrap_or_default());
         }
         if let Some(rest) = command.strip_prefix("cd / ; list asm policy ") {
             return self.state().waf.tmsh_policy(rest);
