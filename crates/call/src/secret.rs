@@ -358,6 +358,46 @@ pub fn is_secret_field(name: &str) -> bool {
     NAMES.contains(&name.as_str()) || ENDINGS.iter().any(|ending| name.ends_with(ending))
 }
 
+/// Returns true if the value of a database variable, `sys/db`, is a secret.
+///
+/// `text` says if the range of the variable permits any text, and is `None`
+/// when no source gave the range. A number or a switch about passwords is no
+/// secret.
+#[must_use]
+pub fn is_secret_variable(name: &str, text: Option<bool>) -> bool {
+    const SECRETS: [&str; 5] = [
+        "config.auditing.forward.sharedsecret",
+        "configsync.password",
+        "license.registrationkey",
+        "proxy.password",
+        "security.configpassword",
+    ];
+    // The other names of 21.1.0.4 with one of the words below.
+    const SETTINGS: [&str; 15] = [
+        "password.dcredit",
+        "password.difok",
+        "password.lcredit",
+        "password.maxdays",
+        "password.maxloginfailures",
+        "password.mindays",
+        "password.minlen",
+        "password.ocredit",
+        "password.remember",
+        "password.ucredit",
+        "password.unlock_time",
+        "password.warndays",
+        "pvasyncookies.secretupdate.interval",
+        "users.remoteauth.enforcepasswordpolicy",
+        "users.strictpasswords",
+    ];
+    let name = name.to_lowercase();
+    SECRETS.contains(&name.as_str())
+        || ["password", "secret", "passphrase"]
+            .iter()
+            .any(|word| name.contains(word))
+            && text.unwrap_or(!SETTINGS.contains(&name.as_str()))
+}
+
 fn is_key_material(name: &str) -> bool {
     matches!(
         letters(name).as_str(),
@@ -435,6 +475,22 @@ mod tests {
             "key",
         ] {
             assert!(!is_secret_field(name), "{name}");
+        }
+    }
+
+    #[test]
+    fn a_variable_is_secret_by_its_name_and_its_range() {
+        for (name, text, secret) in [
+            ("ConfigSync.Password", Some(true), true),
+            ("license.registrationkey", None, true),
+            ("later.passphrase", Some(true), true),
+            ("later.passphrase", None, true),
+            ("later.password.days", Some(false), false),
+            ("password.minlen", None, false),
+            ("Users.StrictPasswords", None, false),
+            ("ui.advisory.text", Some(true), false),
+        ] {
+            assert_eq!(is_secret_variable(name, text), secret, "{name}");
         }
     }
 

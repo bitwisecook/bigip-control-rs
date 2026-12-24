@@ -923,7 +923,8 @@ impl Device {
     /// The submission refuses a database variable that the device does not
     /// have, before it sends the document. DO tries such a document again for
     /// hours, and it has no cancel. [`Self::onboarding_preview`] gives these
-    /// names in `unknown_variables`.
+    /// names in `unknown_variables`. It also refuses a value that the device does
+    /// not permit, and the preview gives the reason in `wrong_variables`.
     ///
     /// The run waits for the task of the device until the deadline of the
     /// call, or 10 minutes without a deadline. A run that stops before the

@@ -1576,8 +1576,38 @@ fn planned(
         &plan.operations,
         baselines,
     ));
+    warnings.extend(unproven_variables(&plan.operations, baselines));
     plan.blockers.extend(kept.blockers);
     (plan, warnings, choices)
+}
+
+/// A warning for each value of a database variable that only the device can
+/// check, such as a list of ports.
+fn unproven_variables(
+    operations: &[bigip_planner::Operation],
+    baselines: &BTreeMap<ObjectRef, Observation>,
+) -> Vec<Problem> {
+    let unproven = operations.iter().filter_map(|op| {
+        let bigip_planner::Change::Set(value) = &op.change else {
+            return None;
+        };
+        let variable = baselines
+            .get(&op.target)
+            .filter(|_| bigip_planner::variables::is_variable(&op.target.kind))?;
+        let range = bigip_planner::variables::range(variable)?;
+        bigip_planner::variables::is_unproven(variable, value).then(|| {
+            Problem::new(
+                Class::Invalid,
+                "bigip.preview.variable-unproven",
+                format!(
+                    "the plan cannot check the value of {}: the device permits {range}",
+                    op.target
+                ),
+            )
+            .target(op.target.to_string())
+        })
+    });
+    unproven.collect()
 }
 
 /// A warning for the protected inputs of an iApp. The plan has only their token,

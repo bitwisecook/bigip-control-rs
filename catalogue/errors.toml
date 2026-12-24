@@ -495,6 +495,12 @@ facts = { class = "any", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.archive.variable"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.artefact.exists"
 facts = { class = "conflict", advice = "never", template = "" }
 
@@ -1229,6 +1235,30 @@ part = "errors"
 record = "code"
 id = "bigip.preview.state"
 facts = { class = "conflict", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.variable-default"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.variable-fixed"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.variable-unproven"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.variable-value"
+facts = { class = "invalid", advice = "never", template = "" }
 
 [[record]]
 part = "errors"

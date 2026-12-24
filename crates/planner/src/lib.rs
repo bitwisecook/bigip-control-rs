@@ -24,6 +24,7 @@ pub mod parents;
 pub mod parts;
 pub mod policy_text;
 pub mod rule_text;
+pub mod variables;
 
 /// A path in an object, such as `members` / `/P/web1:8443` / `ratio`.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -575,7 +576,7 @@ struct Planner<'a> {
 }
 
 /// One field edit, after `converge` was expanded.
-enum FieldEdit<'e> {
+pub(crate) enum FieldEdit<'e> {
     Set(&'e Value),
     Null,
     Clear,
@@ -654,6 +655,11 @@ impl Planner<'_> {
                 self.field(baseline, path, &FieldEdit::Pending(source));
             }
             Edit::Clear { path, .. } => self.field(baseline, path, &FieldEdit::Clear),
+            Edit::Add { .. } | Edit::Restore { .. } | Edit::Delete { .. }
+                if variables::is_variable(&key.kind) =>
+            {
+                self.plan.blockers.push(variables::not_made(key));
+            }
             Edit::Add { fields, .. } => self.add(baseline, fields),
             Edit::Restore { fields, .. } => self.make(baseline, fields, true),
             Edit::Delete { .. } => self.delete(baseline),
@@ -979,6 +985,15 @@ impl Planner<'_> {
                 self.pending(baseline, path, source);
                 return;
             }
+            edit if variables::is_variable(&object.key.kind) => {
+                match variables::change(object, &field, edit) {
+                    Ok(change) => change,
+                    Err(problem) => {
+                        self.plan.blockers.push(problem);
+                        return;
+                    }
+                }
+            }
             FieldEdit::Set(value) => {
                 let value = parts::writable(&object.key.kind, &field, (*value).clone());
                 (Proposed::Value(value.clone()), Change::Set(value))
@@ -986,7 +1001,7 @@ impl Planner<'_> {
             FieldEdit::Null => (Proposed::Null, Change::Null),
             FieldEdit::Clear => (Proposed::Default, Change::Clear),
         };
-        if matches!(edit, FieldEdit::Set(_)) && is_secret_field(&field) {
+        if matches!(edit, FieldEdit::Set(_)) && variables::is_secret(object, &field) {
             self.plan.blockers.push(blocker(
                 Class::Invalid,
                 "bigip.preview.secret-value",
@@ -1109,7 +1124,7 @@ impl Planner<'_> {
         let Some((object, field)) = self.target(baseline, path) else {
             return;
         };
-        if !is_secret_field(&field) {
+        if !variables::is_secret(object, &field) {
             self.plan.blockers.push(no_secret_field(key, path));
             return;
         }

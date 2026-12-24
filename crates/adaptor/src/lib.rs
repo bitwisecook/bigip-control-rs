@@ -820,10 +820,15 @@ fn observe(
         provenance,
         &mut observation,
     );
-    for (name, state) in &mut observation.fields {
-        if bigip_call::secret::is_secret_field(name) {
-            *state = sealed(state);
-        }
+    let secret: Vec<Box<str>> = observation
+        .fields
+        .keys()
+        .filter(|name| bigip_planner::variables::is_secret(&observation, name))
+        .cloned()
+        .collect();
+    for name in secret {
+        let state = sealed(&observation.fields[&name]);
+        observation.fields.insert(name, state);
     }
     observation
 }
@@ -868,7 +873,7 @@ fn sealed(state: &FieldState) -> FieldState {
         other => return other.clone(),
     };
     match text.as_str() {
-        "" | "none" => FieldState::Unset,
+        "" | "none" | "<null>" => FieldState::Unset,
         t if t.bytes().all(|byte| byte == b'*') => FieldState::Unread(UnreadReason::NotVisible),
         t if t.starts_with("$M$") => {
             use sha2::Digest as _;
@@ -1314,6 +1319,7 @@ pub fn kinds(read: &Read) -> Result<BTreeSet<Kind>, Problem> {
         if key.kind.path() == PROVISION && module(key).is_none() {
             return Err(no_module(key));
         }
+        bigip_planner::variables::check_name(key)?;
     }
     let mut from: BTreeSet<Kind> = read.names.iter().map(|key| key.kind.clone()).collect();
     from.extend(read.kinds.iter().cloned());

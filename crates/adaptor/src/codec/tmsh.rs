@@ -27,6 +27,7 @@ use bigip_planner::{Change, Operation};
 use bigip_secrets::{SecretResolver, zeroize::Zeroizing};
 use bigip_transport::{TmshCarrier, TmshRequest};
 
+use crate::codec::variables;
 use crate::port::{
     ChangeSet, Fence, Guarantee, Need, Outcome, Proof, Receipt, Recorder, Step, Transactions, Unit,
     expect, fence_name, next_check, operation_name,
@@ -506,7 +507,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
         match listing {
             Ok(listing) => {
                 let one = read_text(
-                    &listing.text,
+                    &variables::readable(&listing.text),
                     &listing.folder,
                     &ReadPlan {
                         names: vec![key.clone()],
@@ -1132,7 +1133,8 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
                     kinds: std::collections::BTreeSet::from([kind.clone()]),
                     ..ReadPlan::default()
                 };
-                let all = read_text(&listing.text, &listing.folder, &plan, "tmsh");
+                let text = variables::readable(&listing.text);
+                let all = read_text(&text, &listing.folder, &plan, "tmsh");
                 batch.complete &= all.complete;
                 batch.inputs.extend(all.inputs);
             }

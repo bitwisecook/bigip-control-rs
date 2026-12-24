@@ -130,6 +130,10 @@ pub struct Preview {
     /// The database variables of the document that the device does not have.
     /// DO tries such a document again for hours, so a deployment refuses it.
     pub unknown_variables: BTreeSet<String>,
+    /// The database variables of the document with a value that the device does
+    /// not permit, and the reason, which does not have the value. A deployment
+    /// refuses such a document.
+    pub wrong_variables: BTreeMap<String, String>,
 }
 
 impl Preview {
@@ -179,6 +183,7 @@ impl Preview {
             side_effects,
             side_effects_known: original.record != Record::Unknown,
             unknown_variables: BTreeSet::new(),
+            wrong_variables: BTreeMap::new(),
         }
     }
 

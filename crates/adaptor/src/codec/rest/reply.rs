@@ -149,7 +149,12 @@ fn read_field(
                 {
                     value.to_string()
                 }
-                Some(Value::String(text)) if is_verbatim(&input.kind, name) => text.clone(),
+                Some(Value::String(text))
+                    if is_verbatim(&input.kind, name)
+                        || bigip_planner::variables::is_variable(&input.kind) =>
+                {
+                    text.clone()
+                }
                 Some(Value::String(text)) => unescape(text),
                 Some(value @ (Value::Bool(_) | Value::Number(_))) => value.to_string(),
                 _ => return Ok(()),
