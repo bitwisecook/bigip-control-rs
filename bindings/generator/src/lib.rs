@@ -557,6 +557,12 @@ pub fn constant_name(word: &str) -> String {
     names::constant(word)
 }
 
+/// The name of a field, or of a word, in a language.
+#[must_use]
+pub fn field_name(language: Language, id: &str) -> String {
+    names::field(language, id)
+}
+
 /// The class name of a path in a language, as a kind of that path has it.
 #[must_use]
 pub fn class_name(language: Language, path: &str) -> String {

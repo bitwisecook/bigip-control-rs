@@ -26,31 +26,35 @@ public final class Device: Sendable {
 
     /// Calls a function with the C handle of a key. No I/O.
     func withKey<R>(_ key: Key, _ body: (OpaquePointer) throws(BigipError) -> R) throws(BigipError) -> R {
-        let c = try key.make(on: handle.pointer)
+        let c = try key.make()
         defer { bigip_key_free(c) }
         return try body(c)
     }
 
-    /// Loads objects into a view: every object of a kind, or the keys, or both, and each
-    /// object that a link path reaches.
+    /// Loads objects into a view: every object of some kinds, or the keys, or both, and each
+    /// object that a link path reaches. `BigipModel` adds a load of its structs.
+    /// - Parameter kinds: Catalogue kinds, such as `ltm/pool`.
+    /// - Parameter follow: Paths of links, such as `profiles.cert-key-chain.cert`.
     /// - Parameter whole: The account sees every partition, so a missing object is absent.
-    public func load(kind: String? = nil, keys: [Key] = [], follow: [String] = [], whole: Bool = false)
-        async throws -> View
-    {
+    /// - Parameter partial: A kind that the device refuses does not fail the load, and
+    ///   `View.refused` has it.
+    public func load(
+        kinds: [String] = [], keys: [Key] = [], follow: [String] = [], whole: Bool = false, partial: Bool = false
+    ) async throws -> View {
         let handle = self.handle
-        let keyHandles = try keys.map { key throws(BigipError) in
-            Handle(try key.make(on: handle.pointer), free: bigip_key_free)
-        }
+        let keyHandles = try keyHandles(keys)
         return try await offThePool { call in
             let arena = Arena()
             defer { withExtendedLifetime(arena) {} }
             var options = bigip_load_options()
-            options.kind = arena.optionalCString(kind)
+            options.kinds = arena.strings(kinds)
+            options.kind_count = kinds.count
             options.keys = arena.buffer(keyHandles.map { Optional($0.pointer) })
             options.key_count = keyHandles.count
             options.follow = arena.strings(follow)
             options.follow_count = follow.count
             options.whole = whole
+            options.partial = partial
             options.call = call
             let view = try withExtendedLifetime((arena, keyHandles)) { () throws(BigipError) in
                 try make { bigip_device_load(handle.pointer, &options, $0, $1) }
@@ -59,22 +63,34 @@ public final class Device: Sendable {
         }
     }
 
+    /// Reads the version and the build of the device. It is one small read, so it also shows if the
+    /// device answers. An archive throws `BigipError.unsupported`.
+    public func identity() async throws -> DeviceIdentity {
+        let device = handle
+        return try await offThePool { call in
+            try document { bigip_device_identity(device.pointer, call, $0, $1) }
+        }
+    }
+
+    /// Reads what the account of the first connection can see. Nil for a device without an
+    /// account, such as an archive.
+    public func access() async throws -> AccountAccess? {
+        let device = handle
+        return try await offThePool { call in
+            try document { bigip_device_access(device.pointer, call, $0, $1) }
+        }
+    }
+
     /// Reads statistics for a catalogue kind against a view loaded from this device.
     public func statistics(_ view: View, kind: String) async throws -> Statistics {
         let device = handle
         let viewHandle = view.native.handle
         return try await offThePool { call in
-            var json: UnsafeMutablePointer<CChar>?
-            defer { bigip_text_free(json) }
-            try withExtendedLifetime((device, viewHandle)) { () throws(BigipError) in
-                try attempt { bigip_device_statistics(device.pointer, viewHandle.pointer, kind, call, &json, $0) }
+            try withExtendedLifetime((device, viewHandle)) {
+                try document {
+                    bigip_device_statistics(device.pointer, viewHandle.pointer, kind, call, $0, $1)
+                }
             }
-            guard let json else {
-                throw BigipError.internal(ErrorDetail(
-                    code: "bigip.swift.no-statistics", errorClass: "internal",
-                    message: "the call succeeded and gave no statistics"))
-            }
-            return try JSONDecoder().decode(Statistics.self, from: Data(String(cString: json).utf8))
         }
     }
 
@@ -144,9 +160,8 @@ public final class Device: Sendable {
     }
 
     private func keyHandles(_ keys: [Key]) throws(BigipError) -> [Handle] {
-        let handle = self.handle
         return try keys.map { key throws(BigipError) in
-            Handle(try key.make(on: handle.pointer), free: bigip_key_free)
+            Handle(try key.make(), free: bigip_key_free)
         }
     }
 
@@ -176,5 +191,45 @@ public final class Device: Sendable {
             }
             return Claim.taking(claims).compactMap { $0 }
         }
+    }
+}
+
+/// The value of a JSON document that a call gives.
+private func document<Value: Decodable>(
+    _ body: (UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>, UnsafeMutablePointer<OpaquePointer?>) -> bigip_result
+) throws -> Value {
+    var json: UnsafeMutablePointer<CChar>?
+    defer { bigip_text_free(json) }
+    try attempt { body(&json, $0) }
+    guard let json else {
+        throw BigipError.internal(ErrorDetail(
+            code: "bigip.swift.no-document", errorClass: "internal",
+            message: "the call succeeded and gave no document"))
+    }
+    return try JSONDecoder().decode(Value.self, from: Data(String(cString: json).utf8))
+}
+
+/// The software of a device.
+public struct DeviceIdentity: Sendable, Hashable, Decodable {
+    /// The version, such as `21.1.0`.
+    public let version: String
+    /// The build, such as `0.0.3`.
+    public let build: String
+}
+
+/// What the account of a connection can see.
+public struct AccountAccess: Sendable, Hashable, Decodable {
+    /// The name of the account.
+    public let account: String
+    /// The shell of the account, such as `bash`, or empty text.
+    public let shell: String
+    /// The role in each partition. The partition `all-partitions` is every one.
+    public let roles: [String: String]
+    /// True if the account sees every partition.
+    public let seesAllPartitions: Bool
+
+    private enum CodingKeys: String, CodingKey {
+        case account, shell, roles
+        case seesAllPartitions = "sees_all_partitions"
     }
 }

@@ -5,27 +5,49 @@
 
 import BigipAdaptor
 import BigipErrors
+import BigipSecret
+import Foundation
 
-/// The kinds of the module `util`: a struct that reads each kind from an observation, and an
-/// edit struct for each kind that the library can manage.
-public enum Util {}
+/// The kinds of the module `util`: a struct for the objects of each kind, and an edit struct
+/// for each kind that the library can manage.
+public enum Util {
+    static let kinds: [any BigipModel.TypedObject.Type] = [
+        Util.self,
+        Ccmode.self,
+        ClientsslCiphers.self,
+        Diadb.self,
+        Dnatutil.self,
+        EstablishAdfsTrust.self,
+        FinalizeCustomAmi.self,
+        Geodb.self,
+        Geoutil.self,
+        Ihealth.self,
+        Ipsecalgdb.self,
+        Lsndb.self,
+        PlatformCheck.self,
+        PlatformDiag.self,
+        Qkcloud.self,
+        ServersslCiphers.self,
+        Sipdb.self,
+        SshKeyswap.self,
+        TestMonitor.self,
+        VerifyEncryption.self,
+    ]
+}
 
 extension Util {
     /// util.
     ///
     /// Kind `util`. Access: refer.
-    public struct Util: BigipModel.ModelObject {
+    public struct Util: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "util"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Util.Util")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -33,18 +55,15 @@ extension Util {
     /// util/ccmode.
     ///
     /// Kind `util/ccmode`. Access: refer.
-    public struct Ccmode: BigipModel.ModelObject {
+    public struct Ccmode: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "util/ccmode"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Util.Ccmode")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -52,18 +71,15 @@ extension Util {
     /// util/clientssl-ciphers.
     ///
     /// Kind `util/clientssl-ciphers`. Access: refer.
-    public struct ClientsslCiphers: BigipModel.ModelObject {
+    public struct ClientsslCiphers: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "util/clientssl-ciphers"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Util.ClientsslCiphers")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -71,18 +87,15 @@ extension Util {
     /// util/diadb.
     ///
     /// Kind `util/diadb`. Access: refer.
-    public struct Diadb: BigipModel.ModelObject {
+    public struct Diadb: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "util/diadb"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Util.Diadb")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -90,18 +103,15 @@ extension Util {
     /// util/dnatutil.
     ///
     /// Kind `util/dnatutil`. Access: refer.
-    public struct Dnatutil: BigipModel.ModelObject {
+    public struct Dnatutil: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "util/dnatutil"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Util.Dnatutil")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -109,18 +119,15 @@ extension Util {
     /// util/establish/adfs/trust.
     ///
     /// Kind `util/establish/adfs/trust`. Access: refer.
-    public struct EstablishAdfsTrust: BigipModel.ModelObject {
+    public struct EstablishAdfsTrust: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "util/establish/adfs/trust"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Util.EstablishAdfsTrust")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -128,18 +135,15 @@ extension Util {
     /// util/finalize/custom/ami.
     ///
     /// Kind `util/finalize/custom/ami`. Access: refer.
-    public struct FinalizeCustomAmi: BigipModel.ModelObject {
+    public struct FinalizeCustomAmi: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "util/finalize/custom/ami"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Util.FinalizeCustomAmi")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -147,18 +151,15 @@ extension Util {
     /// util/geodb.
     ///
     /// Kind `util/geodb`. Access: refer.
-    public struct Geodb: BigipModel.ModelObject {
+    public struct Geodb: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "util/geodb"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Util.Geodb")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -166,18 +167,15 @@ extension Util {
     /// util/geoutil.
     ///
     /// Kind `util/geoutil`. Access: refer.
-    public struct Geoutil: BigipModel.ModelObject {
+    public struct Geoutil: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "util/geoutil"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Util.Geoutil")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -185,18 +183,15 @@ extension Util {
     /// util/ihealth.
     ///
     /// Kind `util/ihealth`. Access: refer.
-    public struct Ihealth: BigipModel.ModelObject {
+    public struct Ihealth: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "util/ihealth"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Util.Ihealth")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -204,18 +199,15 @@ extension Util {
     /// util/ipsecalgdb.
     ///
     /// Kind `util/ipsecalgdb`. Access: refer.
-    public struct Ipsecalgdb: BigipModel.ModelObject {
+    public struct Ipsecalgdb: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "util/ipsecalgdb"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Util.Ipsecalgdb")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -223,18 +215,15 @@ extension Util {
     /// util/lsndb.
     ///
     /// Kind `util/lsndb`. Access: refer.
-    public struct Lsndb: BigipModel.ModelObject {
+    public struct Lsndb: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "util/lsndb"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Util.Lsndb")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -242,18 +231,15 @@ extension Util {
     /// util/platform/check.
     ///
     /// Kind `util/platform/check`. Access: refer.
-    public struct PlatformCheck: BigipModel.ModelObject {
+    public struct PlatformCheck: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "util/platform/check"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Util.PlatformCheck")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -261,18 +247,15 @@ extension Util {
     /// util/platform/diag.
     ///
     /// Kind `util/platform/diag`. Access: refer.
-    public struct PlatformDiag: BigipModel.ModelObject {
+    public struct PlatformDiag: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "util/platform/diag"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Util.PlatformDiag")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -280,18 +263,15 @@ extension Util {
     /// util/qkcloud.
     ///
     /// Kind `util/qkcloud`. Access: refer.
-    public struct Qkcloud: BigipModel.ModelObject {
+    public struct Qkcloud: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "util/qkcloud"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Util.Qkcloud")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -299,18 +279,15 @@ extension Util {
     /// util/serverssl-ciphers.
     ///
     /// Kind `util/serverssl-ciphers`. Access: refer.
-    public struct ServersslCiphers: BigipModel.ModelObject {
+    public struct ServersslCiphers: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "util/serverssl-ciphers"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Util.ServersslCiphers")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -318,18 +295,15 @@ extension Util {
     /// util/sipdb.
     ///
     /// Kind `util/sipdb`. Access: refer.
-    public struct Sipdb: BigipModel.ModelObject {
+    public struct Sipdb: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "util/sipdb"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Util.Sipdb")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -337,18 +311,15 @@ extension Util {
     /// util/ssh/keyswap.
     ///
     /// Kind `util/ssh/keyswap`. Access: refer.
-    public struct SshKeyswap: BigipModel.ModelObject {
+    public struct SshKeyswap: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "util/ssh/keyswap"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Util.SshKeyswap")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -356,47 +327,41 @@ extension Util {
     /// util/test-monitor.
     ///
     /// Kind `util/test-monitor`. Access: read.
-    public struct TestMonitor: BigipModel.ModelObject {
+    public struct TestMonitor: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "util/test-monitor"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Util.TestMonitor")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// address.
         public var address: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "address") }
+            get throws(BigipErrors.BigipError) { try _text("address") }
         }
 
         /// port.
         public var port: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "port") }
+            get throws(BigipErrors.BigipError) { try _text("port") }
         }
     }
 
     /// util/verify/encryption.
     ///
     /// Kind `util/verify/encryption`. Access: refer.
-    public struct VerifyEncryption: BigipModel.ModelObject {
+    public struct VerifyEncryption: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "util/verify/encryption"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Util.VerifyEncryption")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }

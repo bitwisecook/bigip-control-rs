@@ -253,7 +253,9 @@ for language in "$@"; do
         swift)
             library_dir="${CARGO_TARGET_DIR:-$root/target}/debug"
             (cd bindings/swift && BIGIP_CONTROL_LIB_DIR="$library_dir" swift test >&2)
-            (cd bindings/swift/Examples/Consumer && BIGIP_CONTROL_LIB_DIR="$library_dir" swift run >&2)
+            (cd bindings/swift/Examples/Consumer && BIGIP_CONTROL_LIB_DIR="$library_dir" swift run Consumer >&2)
+            (cd bindings/swift/Examples/Consumer && BIGIP_CONTROL_LIB_DIR="$library_dir" swift run -q CertificatePath \
+                "$root/fixtures/tls-path/backup.ucs" /Shop/checkout) | grep -Fxq 'the pair matches'
             BIGIP_CONTROL_LIB_DIR="$library_dir" python3 bindings/tests/test_error_matrix.py swift -- \
                 swift run -q --package-path bindings/swift/Tests/ErrorMatrix >&2
             ;;

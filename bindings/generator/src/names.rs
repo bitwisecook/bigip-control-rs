@@ -282,7 +282,8 @@ const fn reference(language: Language) -> &'static str {
         | Language::Python
         | Language::Go
         | Language::Java
-        | Language::Kotlin => "ref",
+        | Language::Kotlin
+        | Language::Swift => "ref",
         _ => "key",
     }
 }
@@ -314,7 +315,7 @@ fn language_members(language: Language) -> &'static [&'static str] {
             "hashCode", "equals", "toString", "getClass", "wait", "notify",
         ],
         Language::Kotlin => &["hashCode", "equals", "toString"],
-        Language::Swift => &["description", "hash", "self"],
+        Language::Swift => &["hash", "self"],
         // The class methods of the runtime base in `bigip_control.model._kinds`.
         Language::Python => &["mro"],
         // The methods of `object` in the Go package `objects`.
@@ -614,6 +615,11 @@ pub(crate) fn singular(path: &str) -> Cow<'_, str> {
 /// The name of a module.
 pub(crate) fn module(language: Language, module: &str) -> String {
     match language {
+        // A namespace with one of these names would hide the `Task` of Swift or
+        // the transaction of the adaptor in each file that imports the model.
+        Language::Swift if ["task", "transaction"].contains(&module) => {
+            format!("{}Module", pascal(module))
+        }
         Language::Ruby | Language::Swift => pascal(module),
         Language::JavaScript => cased(Case::Camel, module),
         // A Java or Kotlin package is in lower case, without `_`.

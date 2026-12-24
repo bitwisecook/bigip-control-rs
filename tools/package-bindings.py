@@ -521,14 +521,14 @@ def swift_package(package, scratch, env):
     swift_env["BIGIP_ARCHIVE_FIXTURES"] = str(ROOT.parent / "bigip-archive-rs/fixtures")
     run("swift", "test", cwd=root / "swift", env=swift_env)
     consumer = root / "swift/Examples/Consumer"
-    output = run("swift", "run", "-q", cwd=consumer, env=swift_env, capture=True)
+    output = run("swift", "run", "-q", "Consumer", cwd=consumer, env=swift_env, capture=True)
     assert "committed: true" in output and "reverted: true" in output, output
     client = root / "swift/Tests/ErrorMatrix"
     run("swift", "build", cwd=client, env=swift_env)
     check_fault_table("swift", client / ".build/debug/ErrorMatrix", env=swift_env)
     # SwiftPM does not see a change of a system header, so each run is a new build.
     check_old_library(old / root.name, "c/bigip/call.h", "sh", "-c",
-                      'rm -rf "$0/.build" && swift run -q --package-path "$0"', "swift/Examples/Consumer", env=swift_env)
+                      'rm -rf "$0/.build" && swift run -q --package-path "$0" Consumer', "swift/Examples/Consumer", env=swift_env)
 
 
 def module_files(root, *entries):
