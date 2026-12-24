@@ -60,8 +60,18 @@ test("a native document becomes a draft without the edits of a transaction", { s
 
   const outcome = await draft.commit();
   assert.equal(outcome.committed, true);
+  assert.equal(outcome.state, "committed");
   assert.equal(lab.commits, 1);
   assert.equal((await same.findRun()).id, outcome.run.id);
+
+  // The device has the values already, so a new request sends nothing and owns nothing.
+  const later = workloads.native(shop(), { placement, requestId: "change-2" });
+  await later.load();
+  const kept = await later.commit();
+  assert.deepEqual([kept.state, kept.committed, kept.attempt], ["satisfied", false, null]);
+  assert.equal((await kept.run.status()).state, "satisfied");
+  await assert.rejects(kept.revert(), { code: "bigip.revert.not-owned" });
+  assert.equal(lab.commits, 1);
 
   // The stored form gives a draft too.
   const restored = adaptor.device("east-a").restore(same.stored());

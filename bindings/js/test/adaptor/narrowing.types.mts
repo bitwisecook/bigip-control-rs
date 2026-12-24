@@ -50,6 +50,8 @@ if (preview.ready) {
 }
 if (outcome.committed) outcome.attempt satisfies string;
 else outcome.attempt satisfies null;
+if (outcome.state === "committed") outcome.attempt satisfies string;
+else outcome.state satisfies "satisfied";
 if (syncOutcome.committed) syncOutcome.attempt satisfies string;
 outcome.run satisfies Run;
 syncOutcome.run satisfies sync.Run;

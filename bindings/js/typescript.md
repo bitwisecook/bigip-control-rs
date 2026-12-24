@@ -68,8 +68,9 @@ try {
   `device.claims` gives `readonly (Claim | null)[]`. `device.transaction` takes
   `TransactionOptions`, with `owner`.
 - `Preview` is a union. After `if (preview.ready)`, it is a `ReadyPreview` with
-  no blockers and no requirements. `Outcome` is a union on `committed`, and
-  `attempt` is a `string` only after a commit. Both are types only, so there is
+  no blockers and no requirements. `Outcome` is a union on `state` and
+  `committed`, and `attempt` is a `string` only after a commit. Both states mean
+  that the device has the values: a failure is always an error. Both are types only, so there is
   no `instanceof Preview`.
 - `RunState`, `ErrorKind`, `ErrorClass`, `Delivery` and `RetryAdvice` are closed
   unions. A `switch` on one of them can end with `satisfies never`.

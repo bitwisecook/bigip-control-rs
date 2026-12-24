@@ -58,8 +58,12 @@ interface OutcomeActions {
   revert(options?: WaitOptions): Promise<Outcome>;
 }
 
-/** The outcome of a run. `committed` is false when the device already had the values. */
+/**
+ * The outcome of a run. The device has the values of the change: a failure is always an error, and not an outcome.
+ * `committed` is false if no evidence shows that this run made the change. The device had the values before, or a
+ * declaration was sent and its answer was lost. The `state` is then `satisfied`, and there is nothing to revert.
+ */
 export type Outcome = OutcomeActions & (
-  | { readonly committed: true; readonly attempt: string }
-  | { readonly committed: false; readonly attempt: null }
+  | { readonly state: "committed"; readonly committed: true; readonly attempt: string }
+  | { readonly state: "satisfied"; readonly committed: false; readonly attempt: null }
 );

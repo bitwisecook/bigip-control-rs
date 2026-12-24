@@ -69,7 +69,7 @@ try {
   await tx.load();
   console.log(tx.preview().changes);
   const outcome = await tx.commit({ signal: AbortSignal.timeout(30_000) });
-  console.log(outcome.committed, tx.run.id);
+  console.log(outcome.state, tx.run.id);
 } finally {
   await adaptor.close();
 }
@@ -184,6 +184,17 @@ const outcome = earlier ? await earlier.outcome() : await tx.commit();
   and sends no second change.
 - `earlier.outcome()` rejects with the error of the run if it did not commit.
   That answer does not change. Correct the cause, then use a new ID.
+- An outcome always means that the device has the values. `outcome.state` is
+  `"committed"`, or `"satisfied"` if no evidence shows that this run made them.
+  `outcome.committed` is then false, which is not a failure, and `revert()`
+  rejects with `bigip.revert.not-owned`. After a crash, a declaration of the
+  Declarative API ends as `satisfied`, because the device does not record who
+  sent it.
+- A run can stay in doubt: `earlier.outcome()` then rejects with an
+  `InDoubtError` each time. This can occur if the answer to a change of an iApp
+  service or an iApps LX block was lost. No call ends such a run yet. Until then, each
+  change of that device through the same journal is refused with
+  `bigip.lock.held`. The run is never sent again.
   `(await run.status()).cause` gives the same error without a throw.
 - `adaptor.runForRequest(id)` is for a tool that has only the ID. It gives the
   run or null, and compares nothing.
