@@ -1328,30 +1328,45 @@ fn the_journal_records_the_secret_of_an_entry() -> Result<(), Error> {
     tx.set(&profile, &["description"], "one".into());
     assert!(tx.commit(&call)?.is_committed());
 
+    let entry = profile
+        .clone()
+        .part("ltm/profile/client-ssl/cert-key-chain", "web");
+    // A program can name the field from the profile or from the entry.
     let evidence = |name: &str| -> Result<String, Error> {
-        let mut tx = adaptor.device("east-a")?.transaction(None);
-        tx.secret(&profile, &path, token(name));
-        tx.load(&call)?;
-        Ok(tx.preview().to_json().to_string())
+        let mut found = Vec::new();
+        for (key, path) in [(&profile, &path[..]), (&entry, &["passphrase"])] {
+            let mut tx = adaptor.device("east-a")?.transaction(None);
+            tx.secret(key, path, token(name));
+            tx.load(&call)?;
+            let preview = tx.preview().to_json().to_string();
+            let words = ["recorded", "unknown"];
+            let word = words.map(|w| (w, preview.contains(&format!("\"evidence\":\"{w}\""))));
+            found.extend(
+                word.iter()
+                    .filter(|(_, is)| *is)
+                    .map(|(w, _)| (*w).to_owned()),
+            );
+        }
+        assert_eq!(found.len(), 2);
+        assert_eq!(found[0], found[1]);
+        Ok(found.remove(0))
     };
-    assert!(evidence("probe-v1")?.contains("\"evidence\":\"unknown\""));
+    assert_eq!(evidence("probe-v1")?, "unknown");
 
     // No public record permits this secret, so the test adds it to the run.
     let mut run = store.all()?.remove(0);
     let attempt = &mut run.attempts[0];
     let mut unit = Unit::from_json(&attempt.unit)?;
     unit.operations.push(Operation {
-        target: profile
-            .clone()
-            .part("ltm/profile/client-ssl/cert-key-chain", "web"),
+        target: entry.clone(),
         field: Some("passphrase".into()),
         change: Change::Secret(token("probe-v1")),
         inverse: Change::Irreversible,
     });
     attempt.unit = unit.to_json();
     store.put(&run)?;
-    assert!(evidence("probe-v1")?.contains("\"evidence\":\"recorded\""));
-    assert!(evidence("probe-v2")?.contains("\"evidence\":\"unknown\""));
+    assert_eq!(evidence("probe-v1")?, "recorded");
+    assert_eq!(evidence("probe-v2")?, "unknown");
     Ok(())
 }
 
