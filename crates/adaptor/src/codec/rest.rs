@@ -2409,4 +2409,48 @@ mod typed_writes {
         assert_eq!(body, &json!({"rules": []}));
         assert_eq!(unit.needs[0].operation, "clear-field");
     }
+
+    /// The device shows a cleared field as the value that the clear sent, or as
+    /// an empty text where that is `none`. Each one has to read as cleared, or the
+    /// next preview sends the clear again and a revert takes it for the change of
+    /// another writer.
+    #[test]
+    fn each_field_reads_as_cleared_after_its_clear() {
+        let (mut seen, mut wrong) = (0, Vec::new());
+        // The operands of an LTM policy are written as the text of a rule.
+        let kinds = crate::schema().kinds();
+        for known in kinds.filter(|known| !known.kind.path().starts_with("ltm/policy")) {
+            let key = ObjectRef::new(known.kind.clone(), "/P/x");
+            for field in &known.fields {
+                let Ok((name, sent)) = rest_field(&known.kind, &key, &field.name, &Change::Clear)
+                else {
+                    continue;
+                };
+                if name != rest_name_of(&known.kind, &field.name) {
+                    continue;
+                }
+                let sent = match &sent {
+                    Json::String(text) => text.clone(),
+                    Json::Number(number) => number.to_string(),
+                    _ => continue,
+                };
+                let empty = (sent == "none").then(String::new);
+                for text in [Some(sent), empty].into_iter().flatten() {
+                    seen += 1;
+                    let state = crate::state_of(field, &text);
+                    if state != FieldState::Unset
+                        && !bigip_planner::rule_text::is_cleared(field, &state)
+                    {
+                        wrong.push(format!(
+                            "{} {} {text:?}: {state}",
+                            key.kind.path(),
+                            field.name
+                        ));
+                    }
+                }
+            }
+        }
+        assert!(seen > 1000, "{seen}");
+        assert_eq!(wrong, <[String; 0]>::default());
+    }
 }
