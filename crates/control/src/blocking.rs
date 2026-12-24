@@ -2958,7 +2958,9 @@ pub struct RunStatus {
     /// The number of attempts.
     pub attempts: usize,
     /// Why the run did not commit or is in doubt. `None` for a commit and for
-    /// a run that has not ended.
+    /// a run that has not ended. A revert that committed, or that had nothing
+    /// to do, has `bigip.revert.gone` here when the device no longer shows an
+    /// object or an entry that the reverted run made. The message names each.
     pub cause: Option<Problem>,
 }
 
@@ -2966,7 +2968,7 @@ impl From<RunRecord> for RunStatus {
     fn from(record: RunRecord) -> Self {
         let cause = match record.state {
             RunState::Admitted | RunState::Prepared => None,
-            _ => problem_of(&record),
+            _ => problem_of(&record).or_else(|| bigip_execution::not_found(&record)),
         };
         let state = serde_json::to_value(record.state)
             .ok()
@@ -3160,6 +3162,10 @@ impl CommitOutcome {
 
     /// A new transaction that restores the values before the run, with its own
     /// request ID. A `Satisfied` run owns nothing, so it has no revert.
+    ///
+    /// The status of the run of the revert has the cause `bigip.revert.gone` if
+    /// an object or an entry that this run made is no longer there under its
+    /// name. The revert puts back all the rest.
     ///
     /// A revert that ended and changed nothing, such as for a change of another
     /// writer, can run again when its reason is gone.
