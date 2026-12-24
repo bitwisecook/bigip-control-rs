@@ -538,7 +538,7 @@ bigip_result bigip_view_declared(const bigip_view *view, size_t index, const big
  *
  * A field that the document does not give is unread. A secret has no text, and an SNMP community has
  * a name such as `hidden-1`.
- * @param engine `do`, for Declarative Onboarding.
+ * @param engine `do`, for Declarative Onboarding, or `declarative-api`.
  * @param authority Name for the objects, or NULL.
  * @param document JSON text of the document.
  * @param device Name of the object of the device itself, such as `/Common/bigip1.example.test`, or

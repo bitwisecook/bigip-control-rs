@@ -738,7 +738,17 @@ fn parts_of(sort: &Sort, list: &str, parts: &mut BTreeSet<String>) {
 /// The name of a class in `snake_case`, for a language that writes it so.
 #[must_use]
 pub fn snake(name: &str) -> String {
-    names::snake(&names::hyphenated(&name.replace("IRule", "Irule")))
+    names::snake(&words_of(name))
+}
+
+fn words_of(name: &str) -> String {
+    names::hyphenated(&name.replace("IRule", "Irule"))
+}
+
+/// The Go name of a class or of a word: `SelfIp` gives `SelfIP`.
+#[must_use]
+pub fn go(name: &str) -> String {
+    names::go(&words_of(name))
 }
 
 fn name(id: &str) -> String {

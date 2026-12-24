@@ -396,7 +396,7 @@ pub unsafe extern "C" fn bigip_document_parse(
         // An object that is not in a whole document has no name.
         let view = match class {
             Some(_) => Ok(None),
-            None => native_objects(engine, &document),
+            None => native_objects(engine, "", &document, None),
         };
         let view = view.map(|found| found.map(ViewHandle::native));
         Ok(DocumentHandle {

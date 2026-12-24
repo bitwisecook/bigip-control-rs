@@ -7,9 +7,7 @@ use std::collections::BTreeMap;
 use std::ffi::{CString, c_char};
 
 use bigip_control::application::declared::document_view;
-use bigip_control::application::document::Schema;
-use bigip_control::baseline::onboarding;
-use bigip_control::model::{NativeObjects, dynamic};
+use bigip_control::model::{NativeObjects, dynamic, native_objects};
 use bigip_control::{FieldState, ObjectRef, Observation, Presence, Problem};
 use bigip_control_protocol::model::ViewMessage;
 
@@ -345,21 +343,13 @@ pub unsafe extern "C" fn bigip_document_view(
                 optional(device, "device")?,
             )
         };
-        if engine != "do" {
-            return Err(invalid("only the engine do has native objects"));
-        }
         // The error of the parser can have a value of the document.
         let document =
             serde_json::from_str(document).map_err(|_| invalid("the document is not JSON"))?;
-        let schema = Schema::onboarding();
-        let found =
-            onboarding::document_view(schema, authority.unwrap_or_default(), &document, device)?;
-        let mut handle = ViewHandle::new(&found.view);
-        for object in found.objects {
-            let own = handle.blocks.entry(object.block).or_default();
-            own.push(object.key.map(KeyHandle::new));
-        }
-        Ok(handle)
+        let found = native_objects(engine, authority.unwrap_or_default(), &document, device)?;
+        found
+            .map(ViewHandle::native)
+            .ok_or_else(|| invalid("only a document of do or declarative-api has native objects"))
     })
 }
 

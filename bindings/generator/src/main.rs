@@ -30,6 +30,7 @@ mod c_documents;
 mod cpp;
 mod cpp_documents;
 mod go;
+mod go_documents;
 mod java;
 mod js;
 mod js_components;
@@ -73,6 +74,7 @@ fn documents(language: Language, interface: &Interface) -> Result<Files, String>
         Language::Python => python_documents::files(interface),
         Language::C => c_documents::files(),
         Language::Cpp => cpp_documents::files(interface),
+        Language::Go => go_documents::files(interface),
         _ => return Err(format!("no documents for {}", language.as_str())),
     })
 }
