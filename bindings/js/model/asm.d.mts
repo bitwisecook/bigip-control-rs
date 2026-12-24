@@ -1461,7 +1461,7 @@ export class PolicyUrl extends $kinds.KindObject<"asm/policy/url"> {
   get method(): string | null;
   /** Description. */
   get description(): string | null;
-  /** Allowed. Default: `true`. */
+  /** Allowed. Default: `true`. Only a replacement of the object changes it. */
   get isAllowed(): boolean | null;
   /** Staging. */
   get performStaging(): boolean | null;
@@ -1483,7 +1483,7 @@ export interface PolicyUrlFields {
   method?: string;
   /** Description. */
   description?: string;
-  /** Allowed. Default: `true`. */
+  /** Allowed. Default: `true`. Only a replacement of the object changes it. */
   isAllowed?: boolean;
   /** Staging. */
   performStaging?: boolean;

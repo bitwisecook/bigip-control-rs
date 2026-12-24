@@ -2256,7 +2256,7 @@ extension Ltm {
             self.observation = observation
         }
 
-        /// data.
+        /// data. Default: ``.
         public var data: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "data") }
         }
@@ -19320,9 +19320,57 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ciphers") }
         }
 
+        /// Frequency of server authentication.
+        public var authenticate: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "authenticate") }
+        }
+
         /// Options.
         public var options: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "options") }
+        }
+
+        /// Certificate chain depth.
+        public var authenticateDepth: Swift.Int64? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "authenticate-depth")
+            }
+        }
+
+        /// Name in the certificate of the server.
+        public var authenticateName: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "authenticate-name")
+            }
+        }
+
+        /// Trusted certificate authorities.
+        public var caFile: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ca-file") }
+        }
+
+        /// Expired server certificate. Default: `drop`.
+        public var expireCertResponseControl: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "expire-cert-response-control")
+            }
+        }
+
+        /// Server certificate. Default: `ignore`.
+        public var peerCertMode: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "peer-cert-mode") }
+        }
+
+        /// Server name.
+        public var serverName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "server-name") }
+        }
+
+        /// Untrusted server certificate. Default: `drop`.
+        public var untrustedCertResponseControl: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "untrusted-cert-response-control")
+            }
         }
 
         /// alert-timeout.
@@ -19342,25 +19390,6 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
         }
 
-        /// authenticate.
-        public var authenticate: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "authenticate") }
-        }
-
-        /// authenticate-depth.
-        public var authenticateDepth: Swift.Int64? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.integer(observation, Self.kind, "authenticate-depth")
-            }
-        }
-
-        /// authenticate-name.
-        public var authenticateName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "authenticate-name")
-            }
-        }
-
         /// bypass-on-client-cert-fail. Default: `disabled`.
         public var bypassOnClientCertFail: Swift.String? {
             get throws(BigipErrors.BigipError) {
@@ -19373,11 +19402,6 @@ extension Ltm {
             get throws(BigipErrors.BigipError) {
                 try BigipModel._Read.text(observation, Self.kind, "bypass-on-handshake-alert")
             }
-        }
-
-        /// ca-file.
-        public var caFile: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ca-file") }
         }
 
         /// cache-size.
@@ -19398,13 +19422,6 @@ extension Ltm {
         /// description.
         public var descriptionValue: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
-        }
-
-        /// expire-cert-response-control. Default: `drop`.
-        public var expireCertResponseControl: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "expire-cert-response-control")
-            }
         }
 
         /// generic-alert. Default: `enabled`.
@@ -19451,11 +19468,6 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "passphrase") }
         }
 
-        /// peer-cert-mode. Default: `ignore`.
-        public var peerCertMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "peer-cert-mode") }
-        }
-
         /// proxy-ssl. Default: `disabled`.
         public var proxySsl: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "proxy-ssl") }
@@ -19497,11 +19509,6 @@ extension Ltm {
             get throws(BigipErrors.BigipError) {
                 try BigipModel._Read.text(observation, Self.kind, "secure-renegotiation")
             }
-        }
-
-        /// server-name.
-        public var serverName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "server-name") }
         }
 
         /// session-mirroring. Default: `disabled`.
@@ -19553,13 +19560,6 @@ extension Ltm {
         /// unclean-shutdown.
         public var uncleanShutdown: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "unclean-shutdown") }
-        }
-
-        /// untrusted-cert-response-control. Default: `drop`.
-        public var untrustedCertResponseControl: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "untrusted-cert-response-control")
-            }
         }
     }
 
@@ -19620,12 +19620,72 @@ extension Ltm {
         /// Gives `ciphers` back its default.
         public func clearCiphers() throws(BigipErrors.BigipError) { try _target.clear("ciphers") }
 
+        /// Sets `authenticate`.
+        public func set(authenticate value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("authenticate", .text(value))
+        }
+        /// Gives `authenticate` back its default.
+        public func clearAuthenticate() throws(BigipErrors.BigipError) { try _target.clear("authenticate") }
+
         /// Sets `options`.
         public func set(options value: Swift.String) throws(BigipErrors.BigipError) {
             try _target.set("options", .text(value))
         }
         /// Gives `options` back its default.
         public func clearOptions() throws(BigipErrors.BigipError) { try _target.clear("options") }
+
+        /// Sets `authenticate-depth`.
+        public func set(authenticateDepth value: Swift.Int64) throws(BigipErrors.BigipError) {
+            try _target.set("authenticate-depth", .integer(value))
+        }
+        /// Gives `authenticate-depth` back its default.
+        public func clearAuthenticateDepth() throws(BigipErrors.BigipError) { try _target.clear("authenticate-depth") }
+
+        /// Sets `authenticate-name`.
+        public func set(authenticateName value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("authenticate-name", .text(value))
+        }
+        /// Gives `authenticate-name` back its default.
+        public func clearAuthenticateName() throws(BigipErrors.BigipError) { try _target.clear("authenticate-name") }
+
+        /// Sets `ca-file`.
+        public func set(caFile value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("ca-file", .text(value))
+        }
+        /// Gives `ca-file` back its default.
+        public func clearCaFile() throws(BigipErrors.BigipError) { try _target.clear("ca-file") }
+
+        /// Sets `expire-cert-response-control`.
+        public func set(expireCertResponseControl value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("expire-cert-response-control", .text(value))
+        }
+        /// Gives `expire-cert-response-control` back its default.
+        public func clearExpireCertResponseControl() throws(BigipErrors.BigipError) {
+            try _target.clear("expire-cert-response-control")
+        }
+
+        /// Sets `peer-cert-mode`.
+        public func set(peerCertMode value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("peer-cert-mode", .text(value))
+        }
+        /// Gives `peer-cert-mode` back its default.
+        public func clearPeerCertMode() throws(BigipErrors.BigipError) { try _target.clear("peer-cert-mode") }
+
+        /// Sets `server-name`.
+        public func set(serverName value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("server-name", .text(value))
+        }
+        /// Gives `server-name` back its default.
+        public func clearServerName() throws(BigipErrors.BigipError) { try _target.clear("server-name") }
+
+        /// Sets `untrusted-cert-response-control`.
+        public func set(untrustedCertResponseControl value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("untrusted-cert-response-control", .text(value))
+        }
+        /// Gives `untrusted-cert-response-control` back its default.
+        public func clearUntrustedCertResponseControl() throws(BigipErrors.BigipError) {
+            try _target.clear("untrusted-cert-response-control")
+        }
 
         /// Sets `alert-timeout`.
         public func set(alertTimeout value: Swift.String) throws(BigipErrors.BigipError) {
@@ -19648,27 +19708,6 @@ extension Ltm {
         /// Gives `app-service` back its default.
         public func clearAppService() throws(BigipErrors.BigipError) { try _target.clear("app-service") }
 
-        /// Sets `authenticate`.
-        public func set(authenticate value: Swift.String) throws(BigipErrors.BigipError) {
-            try _target.set("authenticate", .text(value))
-        }
-        /// Gives `authenticate` back its default.
-        public func clearAuthenticate() throws(BigipErrors.BigipError) { try _target.clear("authenticate") }
-
-        /// Sets `authenticate-depth`.
-        public func set(authenticateDepth value: Swift.Int64) throws(BigipErrors.BigipError) {
-            try _target.set("authenticate-depth", .integer(value))
-        }
-        /// Gives `authenticate-depth` back its default.
-        public func clearAuthenticateDepth() throws(BigipErrors.BigipError) { try _target.clear("authenticate-depth") }
-
-        /// Sets `authenticate-name`.
-        public func set(authenticateName value: Swift.String) throws(BigipErrors.BigipError) {
-            try _target.set("authenticate-name", .text(value))
-        }
-        /// Gives `authenticate-name` back its default.
-        public func clearAuthenticateName() throws(BigipErrors.BigipError) { try _target.clear("authenticate-name") }
-
         /// Sets `bypass-on-client-cert-fail`.
         public func set(bypassOnClientCertFail value: Swift.String) throws(BigipErrors.BigipError) {
             try _target.set("bypass-on-client-cert-fail", .text(value))
@@ -19686,13 +19725,6 @@ extension Ltm {
         public func clearBypassOnHandshakeAlert() throws(BigipErrors.BigipError) {
             try _target.clear("bypass-on-handshake-alert")
         }
-
-        /// Sets `ca-file`.
-        public func set(caFile value: Swift.String) throws(BigipErrors.BigipError) {
-            try _target.set("ca-file", .text(value))
-        }
-        /// Gives `ca-file` back its default.
-        public func clearCaFile() throws(BigipErrors.BigipError) { try _target.clear("ca-file") }
 
         /// Sets `cache-size`.
         public func set(cacheSize value: Swift.Int64) throws(BigipErrors.BigipError) {
@@ -19721,15 +19753,6 @@ extension Ltm {
         }
         /// Gives `description` back its default.
         public func clearDescription() throws(BigipErrors.BigipError) { try _target.clear("description") }
-
-        /// Sets `expire-cert-response-control`.
-        public func set(expireCertResponseControl value: Swift.String) throws(BigipErrors.BigipError) {
-            try _target.set("expire-cert-response-control", .text(value))
-        }
-        /// Gives `expire-cert-response-control` back its default.
-        public func clearExpireCertResponseControl() throws(BigipErrors.BigipError) {
-            try _target.clear("expire-cert-response-control")
-        }
 
         /// Sets `generic-alert`.
         public func set(genericAlert value: Swift.String) throws(BigipErrors.BigipError) {
@@ -19789,13 +19812,6 @@ extension Ltm {
         /// Gives `passphrase` back its default.
         public func clearPassphrase() throws(BigipErrors.BigipError) { try _target.clear("passphrase") }
 
-        /// Sets `peer-cert-mode`.
-        public func set(peerCertMode value: Swift.String) throws(BigipErrors.BigipError) {
-            try _target.set("peer-cert-mode", .text(value))
-        }
-        /// Gives `peer-cert-mode` back its default.
-        public func clearPeerCertMode() throws(BigipErrors.BigipError) { try _target.clear("peer-cert-mode") }
-
         /// Sets `proxy-ssl`.
         public func set(proxySsl value: Swift.String) throws(BigipErrors.BigipError) {
             try _target.set("proxy-ssl", .text(value))
@@ -19848,13 +19864,6 @@ extension Ltm {
         public func clearSecureRenegotiation() throws(BigipErrors.BigipError) {
             try _target.clear("secure-renegotiation")
         }
-
-        /// Sets `server-name`.
-        public func set(serverName value: Swift.String) throws(BigipErrors.BigipError) {
-            try _target.set("server-name", .text(value))
-        }
-        /// Gives `server-name` back its default.
-        public func clearServerName() throws(BigipErrors.BigipError) { try _target.clear("server-name") }
 
         /// Sets `session-mirroring`.
         public func set(sessionMirroring value: Swift.String) throws(BigipErrors.BigipError) {
@@ -19920,15 +19929,6 @@ extension Ltm {
         }
         /// Gives `unclean-shutdown` back its default.
         public func clearUncleanShutdown() throws(BigipErrors.BigipError) { try _target.clear("unclean-shutdown") }
-
-        /// Sets `untrusted-cert-response-control`.
-        public func set(untrustedCertResponseControl value: Swift.String) throws(BigipErrors.BigipError) {
-            try _target.set("untrusted-cert-response-control", .text(value))
-        }
-        /// Gives `untrusted-cert-response-control` back its default.
-        public func clearUntrustedCertResponseControl() throws(BigipErrors.BigipError) {
-            try _target.clear("untrusted-cert-response-control")
-        }
     }
 
     /// ltm/profile/service.
