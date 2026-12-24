@@ -10050,6 +10050,18 @@ facts = { keywords = ["accept", "accept-decisively", "drop", "reject"] }
 [[record]]
 part = "model"
 record = "member"
+id = "security/firewall/policy/rules#destination"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/policy/rules#destination"
+facts = { name = "destination" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/firewall/policy/rules#destination/address-lists"
 facts = { form = "links", to = ["net/address-list", "security/firewall/address-list"] }
 
@@ -10242,6 +10254,18 @@ facts = { name = "zones" }
 [[record]]
 part = "model"
 record = "member"
+id = "security/firewall/policy/rules#icmp"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/policy/rules#icmp"
+facts = { name = "icmp" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/firewall/policy/rules#icmp/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -10292,6 +10316,18 @@ part = "model"
 record = "field"
 id = "security/firewall/policy/rules#service-policy"
 facts = { to = ["net/service-policy"], form = "link" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/policy/rules#source"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/policy/rules#source"
+facts = { name = "source" }
 
 [[record]]
 part = "model"

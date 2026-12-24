@@ -4638,6 +4638,18 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "member"
+id = "apm/policy/access-policy#subroutine-properties"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/policy/access-policy#subroutine-properties"
+facts = { name = "subroutineProperties" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "apm/policy/access-policy#subroutine-properties/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -7598,6 +7610,18 @@ part = "model"
 record = "field"
 id = "apm/profile/access#restrict-to-single-client-ip"
 facts = { keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/access#sandboxes"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/access#sandboxes"
+facts = { name = "sandboxes" }
 
 [[record]]
 part = "model"

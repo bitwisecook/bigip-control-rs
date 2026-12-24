@@ -58,7 +58,9 @@ change which routes are available and the shapes of the fields.
   the REST replies of a device in the lab and F5's public tmsh reference prove.
   `tools/collect-types.py` writes them. `tools/tmsh_reference.py` reads the
   syntax of the reference, `tools/type-links.toml` gives the kinds that an
-  option names, and `tools/type-facts.tsv` has the corrections. A type there is
+  option names, and `tools/type-facts.tsv` has the corrections. A `reviewed` row
+  there lets in a new property of a kind that a reviewed pack describes, after
+  its owner compared it with the page and the lab. A type in these packs is
   for reading, and permits no write. A field with `unstated = "unread"` has no
   known default, so a configuration text that does not state it does not prove
   its value. `closed` stands only where the page gives all the words, and the
