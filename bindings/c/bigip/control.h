@@ -270,7 +270,7 @@ typedef bool (*bigip_credentials_function)(void *context, const char *authority,
 /**
  * Gives the providers the credentials function. When the adaptor opens, each connection without
  * one gets it. `release` frees the context after its last use, or is NULL. Returns false if an
- * argument is missing.
+ * argument is missing: the context is then still yours.
  */
 bool bigip_providers_set_credentials(bigip_providers *providers, bigip_credentials_function function,
                                      void *context, void (*release)(void *context));
@@ -984,7 +984,8 @@ const char *bigip_run_status_id(const bigip_run_status *status);
 /** State, such as `admitted`, `committed`, `satisfied` or `in-doubt`. */
 const char *bigip_run_status_state(const bigip_run_status *status);
 uint32_t bigip_run_status_attempts(const bigip_run_status *status);
-/** Why the run did not commit or is in doubt, lent until the status is freed, or NULL. */
+/** Why the run did not commit or is in doubt, or what a revert did not find. It is lent until the
+ * status is freed, or NULL. */
 const bigip_error *bigip_run_status_cause(const bigip_run_status *status);
 void bigip_run_status_free(bigip_run_status *status);
 

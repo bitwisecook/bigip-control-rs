@@ -16,11 +16,10 @@ async function open(Form) {
     const adaptor = await Form.open({ "east-a": new RestDriver(Connection.exchange(exchange)) },
       { providers: Providers.inMemory().secrets(resolver).credentials(credentials) });
     adaptor.close?.();
-    // The binding goes on without a refused credentials function, and a login then fails.
-    assert.equal(process.env.BIGIP_TEST_REFUSE, "credentials");
+    assert.fail("the adaptor opened");
   } catch (error) {
     if (error instanceof assert.AssertionError) throw error;
-    assert.match(error.message, /the library refused the (exchange|resolver)/);
+    assert.match(error.message, /refused the (exchange|resolver|secret resolver|credentials function)/);
   }
   return Object.entries({ exchange, resolver, credentials }).map(([name, object]) => [name, new WeakRef(object)]);
 }

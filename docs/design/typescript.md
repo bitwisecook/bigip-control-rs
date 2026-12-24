@@ -1,6 +1,6 @@
 # TypeScript binding
 
-This page is part of the [design](workspace.md). The steward approved it for chunk 9 on 2026-12-24, with the changes that [Decisions](#decisions) lists. The `requirements` of a preview and [step 1](#order-of-work) exist in code.
+This page is part of the [design](workspace.md). The steward approved it for chunk 9 on 2026-12-24, with the changes that [Decisions](#decisions) lists. The `requirements` of a preview and steps 1 to 3 of the [order of work](#order-of-work) exist in code.
 
 [Layers](layers.md) · [Async calls](async-calls.md) · [Retries and errors](errors.md) · [Native types](native-types.md) · [Application schema](application-schema.md) · [The API of today](../../bindings/js/typescript.md)
 
@@ -123,7 +123,7 @@ export async function deploy(adaptor: Adaptor, requestId: string, signal: AbortS
       if (!preview.ready) return `blocked: ${preview.blockers.map(blocker => blocker.code).join()}`;
     }
     const outcome = await (earlier ? earlier.outcome({ signal }) : draft.commit({ signal }));
-    if (!outcome.committed) return "the device already had this";
+    if (outcome.state === "satisfied") return "the device has this";
     console.log(`attempt ${outcome.attempt} of ${outcome.run.id}`);
   } catch (error) {
     if (signal.aborted && draft.run) return `still running: ${draft.run.id}`;   // the wait ended, not the run
@@ -178,6 +178,10 @@ The accepts stay methods with the same names as in the other languages. A review
 | The earlier run ended and did not commit | `outcome()` rejects with the error of that run, such as `RefusedError` or `StaleError` | Correct the cause, then use a **new ID** |
 
 I tested the row for a process that ended with the current module, a lost commit reply and a new adaptor on the same journal. The run went from `in-doubt` to `committed`, and the device had one commit.
+
+**An outcome is never a failure.** Its `state` is `committed` or `satisfied`. With `satisfied`, the device has the values, but nothing shows that this run made them, so `committed` is false and there is no revert. In the lab, each declaration of the Declarative API ended so after a crash. The name `committed` stays as in the other bindings.
+
+**A run can stay in doubt.** In the lab, a crash in the create of an iApp service or an iApps LX block had this result, because the device does not show who made it. The run is device-wide, so it stops each later change of that device through the same journal with `bigip.lock.held`. The core has no call that ends it. This is open.
 
 **A run that ended stays ended.** `once` with the ID of a run that did not commit rejects with the same error each time, and sends nothing. This is correct: the ID names one approved change, and its answer does not change. A new try is a new decision, so it needs a new ID. A draft that was never submitted has no run, so its ID is still free: for example, after a blocked preview or a refused approval.
 
@@ -268,14 +272,14 @@ A class that the package does not know gives `UnknownBigipError` with the class 
 {
   "name": "bigip-control",
   "type": "module",
-  "engines": { "node": ">=24" },
+  "engines": { "node": "^22.0.0 || ^24.0.0 || >=26.15.1" },
   "exports": {
     ".": { "types": "./dist/index.d.mts", "default": "./dist/index.mjs" },
     "./baseline": { "types": "./dist/baseline/index.d.mts", "default": "./dist/baseline/index.mjs" },
     "./workload": { "types": "./dist/workload/index.d.mts", "default": "./dist/workload/index.mjs" }
   },
   "files": ["dist", "native", "README.md", "LICENSE"],
-  "peerDependencies": { "@types/node": ">=24" },
+  "peerDependencies": { "@types/node": ">=22" },
   "peerDependenciesMeta": { "@types/node": { "optional": true } }
 }
 ```
@@ -301,9 +305,9 @@ The other subpaths of today stay. `private: true` stays until James asks for a p
 | Counters above 2⁵³ | Read, add, write as JSON and compare the digits |
 | Recovery in both boundaries | Abort after admission, and a lost commit reply. Then a new process makes the same draft and calls `findRun`. The fixture counts its writes and commits, and the resolver counts its calls: one commit, and no new call for a secret. The same ID with another owner, document or device is refused. A run that was refused gives its error again. |
 | Lifetime | An error in an `await using` block, and a Worker that ends during a wait |
-| Node.js | 24 and 26 |
+| Node.js | 22, 24 and 26 |
 
-The onboarding writes need the private capability overlay in [fixtures](../../fixtures/overlays/onboarding.toml), so that test uses a native module that is built with it.
+The onboarding writes need the private capability overlay in [fixtures](../../fixtures/overlays/onboarding.toml), so a test of that write in Node.js needs a native module that is built with it. The tests of step 3 cover the draft of `onboard` and not its write. `crates/control/tests/onboarding.rs` covers the write.
 
 The types of this design exist as a sketch with no code behind them. Both examples and 16 lines that must fail give the expected result with the three compilers, with the options in the table. The sketch is not in the repository.
 
@@ -312,8 +316,10 @@ The types of this design exist as a sketch with no code behind them. Both exampl
 The requirements in the C JSON come first, before the final release candidate of the rearchitecture. Every other step lands after that candidate, one at a time and each with its tests.
 
 1. `findRun` in the core and in C, `runForRequest`, the reason why a run ended, closed unions, the unions of preview and outcome, `kind` and `class`, and refusal of unknown options. This closes the cases that can send a change again. **Done.**
-2. `Draft` and `device.workloads`.
-3. `device.baseline`.
+2. `Draft` and `device.workloads`. **Done.**
+3. `device.baseline`. **Done.** Two things differ from the first sketch:
+   - `sha256` is required for the install and the upgrade of a package. The core accepts a draft without it and refuses the run, so the type finds the error earlier.
+   - `baseline.software()` reads the images and the boot volumes, because `installSoftware` needs a volume that is not active.
 4. One family of errors for the raw calls, `bigip-control/protocol`, and the limits in milliseconds.
 5. `Key<K>`, `find`, and the fields and keywords from the generator.
 6. The source in TypeScript, one layer at a time, and the package.
@@ -325,7 +331,7 @@ Steps 2 and 3 add functions to `bindings/js/native` for calls that `bindings/c/b
 
 The steward decided these on 2026-12-24.
 
-1. **Node.js 24 is the minimum**, also for JavaScript. It is 18 today, which ended in April 2025. Version 22 ends in April 2027, and it cannot run `await using` without a compiler. James can still change this.
+1. **Each supported line of Node.js works, from the oldest LTS to Current.** James decided this on 2026-12-24. On that day the lines are 22, 24 and 26, and 26 is the newest until 27 comes in April 2027. Version 22 ends in April 2027, and it cannot run `await using` without a compiler, so the tests and the examples for it close in a `finally`. The binding refuses 26 before 26.15.1, because `JSON.parse` has CVE-2026-143945 there.
 2. **Breaking changes have no aliases.** `BindingError`, `device.declaredWorkload`, `invoke` in the main entry and the names with seconds go.
 3. **The estate coordinator** is a separate item after this chunk. C, Go and Python can run a stage over more than one device, and Node.js can only preview.
 4. **`requestId` is required** in both boundaries, and stays optional in the other languages.

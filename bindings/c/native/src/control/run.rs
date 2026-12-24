@@ -147,8 +147,8 @@ pub extern "C" fn bigip_run_status_attempts(status: Option<&RunStatusHandle>) ->
     status.map_or(0, |s| s.attempts)
 }
 
-/// Why the run did not commit or is in doubt, lent until the status is freed,
-/// or NULL.
+/// Why the run did not commit or is in doubt, or what a revert did not find.
+/// It is lent until the status is freed, or NULL.
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_run_status_cause(status: Option<&RunStatusHandle>) -> Option<&ErrorHandle> {
     status.and_then(|s| s.cause.as_ref())

@@ -83,6 +83,22 @@ static bool texts_arg(napi_env env, napi_value value, arena *texts, const char *
     return true;
 }
 
+/* A count from 0: a safe integer or a bigint. False with a pending RangeError. */
+static bool count_arg(napi_env env, napi_value value, uint64_t *out, const char *refusal) {
+    napi_valuetype kind;
+    bool lossless = false;
+    double number;
+    if (napi_typeof(env, value, &kind) != napi_ok) return false;
+    if (kind == napi_bigint && napi_get_value_bigint_uint64(env, value, out, &lossless) == napi_ok && lossless) return true;
+    if (kind == napi_number && napi_get_value_double(env, value, &number) == napi_ok && number >= 0 &&
+        number <= 9007199254740991.0 && number == (double)(uint64_t)number) {
+        *out = (uint64_t)number;
+        return true;
+    }
+    napi_throw_range_error(env, NULL, refusal);
+    return false;
+}
+
 /* A value of a field: null, a Boolean, a safe integer, a bigint, a string, or an array of these. */
 static bool data_arg(napi_env env, napi_value value, arena *texts, bigip_data *out, bool nested) {
     napi_valuetype kind;

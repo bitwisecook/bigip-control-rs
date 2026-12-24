@@ -44,7 +44,8 @@ use bigip_adaptor::audit::{Audit, Verdict};
 use bigip_adaptor::port::{Outcome, Proof, Receipt, Recorder, Transactions, Unit};
 use bigip_adaptor::{Appliance, CreationClaims, Preview};
 use bigip_call::{Call, Class, Delivery, Problem, RunRef};
-use bigip_planner::{Change, Desired, Edit, FieldPath};
+use bigip_object::ObjectRef;
+use bigip_planner::{Change, Classification, Desired, Edit, FieldPath, Proposed};
 use serde::{Deserialize, Serialize};
 use serde_json::Value as Json;
 use sha2::{Digest, Sha256};
@@ -161,6 +162,9 @@ pub struct RunRecord {
     /// commit.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub clear: Vec<String>,
+    /// What the reverted run made and this revert did not find.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub gone: Vec<String>,
     /// Why nothing took effect, for a run that did not commit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub proof: Option<String>,
@@ -1553,6 +1557,10 @@ impl<'a> Executor<'a> {
             .operation("execution.admit"));
         }
         let digest = preview.digest();
+        let gone = match reverted_run(request_id) {
+            Some(source) if self.store.get(source)?.is_some() => gone(preview, edits),
+            _ => vec![],
+        };
         let edits: Vec<Json> = edits.iter().map(edit_json).collect();
         let record = RunRecord {
             id: id.clone(),
@@ -1576,6 +1584,7 @@ impl<'a> Executor<'a> {
             readback: None,
             placed: vec![],
             clear: vec![],
+            gone,
             proof: None,
             next_check: None,
             audit: None,
@@ -2502,6 +2511,51 @@ pub fn material(old: &Unit, new: &Unit) -> bool {
             .iter()
             .zip(&new.joined)
             .any(|(a, b)| material(a, b))
+}
+
+/// The targets that a revert deletes and that the device no longer shows. An
+/// object stands for its parts.
+fn gone(preview: &Preview, edits: &[Edit]) -> Vec<String> {
+    let absent = |key: &ObjectRef| {
+        preview.differences.iter().any(|one| {
+            one.key == *key
+                && one.path.0.is_empty()
+                && one.proposed == Proposed::Absent
+                && one.classification == Classification::NoChange
+        })
+    };
+    let keys: Vec<&ObjectRef> = edits
+        .iter()
+        .filter(|edit| matches!(edit, Edit::Delete { .. }))
+        .map(Edit::key)
+        .filter(|key| absent(key))
+        .collect();
+    let in_other = |key: &ObjectRef| {
+        let owners = std::iter::successors(key.parent.as_deref(), |key| key.parent.as_deref());
+        owners.into_iter().any(|owner| keys.contains(&owner))
+    };
+    // The inverse has the last entry of the run first.
+    let named = keys.iter().rev().filter(|key| !in_other(key));
+    named.map(ToString::to_string).collect()
+}
+
+/// What a revert that ended well did not find, as a problem for the program.
+#[must_use]
+pub fn not_found(run: &RunRecord) -> Option<Problem> {
+    let ended = matches!(run.state, RunState::Committed | RunState::Satisfied);
+    (ended && !run.gone.is_empty()).then(|| {
+        Problem::new(
+            Class::Stale,
+            "bigip.revert.gone",
+            format!(
+                "the run made {}, and the device no longer shows it under this name: it was removed, or it stays on the device under another name",
+                run.gone.join(", ")
+            ),
+        )
+        .delivered(Delivery::Answered)
+        .operation("adaptor.commit")
+        .device(&run.authority)
+    })
 }
 
 /// The problem that a final state gives to `commit`, or `None` for a commit.

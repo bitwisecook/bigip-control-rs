@@ -1131,7 +1131,7 @@ struct RunStatus {
     std::string id; /**< Run ID. */
     std::string state; /**< Such as `admitted`, `committed`, `satisfied` or `in-doubt`. */
     std::uint32_t attempts; /**< Number of attempts. */
-    std::optional<error> cause; /**< Why the run did not commit or is in doubt. */
+    std::optional<error> cause; /**< Why the run did not commit or is in doubt, or what a revert did not find. */
 };
 
 class Outcome;
