@@ -222,6 +222,8 @@ func TestDeclaredWorkloadCreatesAndRetiresThroughTheJournal(t *testing.T) {
 			return reply(200, `{"items":[{"selfDevice":true,"machineId":"fixture"}]}`)
 		case request.Method == "GET" && request.Target == "/mgmt/tm/sys/folder/~P":
 			return reply(200, `{"fullPath":"/P"}`)
+		case request.Method == "GET" && strings.HasPrefix(request.Target, "/mgmt/tm/sys/folder/~Common~appsvcs"):
+			return reply(404, `{"code":404}`) // The device has no AS3.
 		case request.Method == "GET" && request.Target == collection:
 			return reply(200, "[]")
 		case request.Method == "GET" && request.Target == collection+"/~P~shop":

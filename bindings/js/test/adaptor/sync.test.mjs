@@ -300,10 +300,10 @@ test("a sync adoption claims, blocks another owner and relinquishes", { skip }, 
 });
 
 test("the inputs of an iApp give a warning", { skip }, () => {
-  // A device with no iApp service, and a folder for it.
+  // A device with no iApp service and no AS3, and a folder for the service.
   const exchange = {
     send: ({ target }) => ({
-      status: target.includes("/application/service/") ? 404 : 200,
+      status: /\/application\/service\/|~appsvcs/.test(target) ? 404 : 200,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ fullPath: "/P" }),
     }),
