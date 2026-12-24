@@ -309,6 +309,10 @@ public class AdaptorTest {
                 tx.set(pool, ratioPath(WEB1), 5);
                 expectCode("bigip.c.argument", () -> tx.set(pool, ratioPath(WEB1), (Value) null));
 
+                var unread = tx.preview();
+                assert !unread.ready() && unread.blockers().isEmpty();
+                assert unread.json().contains("\"requirements\":[\"ltm pool " + POOL + "\"]") : unread.json();
+
                 tx.load();
                 var preview = tx.preview();
                 assert preview.ready() && preview.changes().size() == 1;

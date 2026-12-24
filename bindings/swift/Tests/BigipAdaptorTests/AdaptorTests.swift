@@ -217,6 +217,10 @@ final class Counter: Sendable {
             Edit.set(key, ["members", web1, "ratio"], 5)
         }
 
+        let unread = try tx.preview()
+        #expect(!unread.isReady && unread.blockers.isEmpty)
+        #expect(unread.json.contains("\"requirements\":[\"ltm pool \(pool)\"]"))
+
         try await tx.load()
         let preview = try tx.preview()
         #expect(preview.isReady && preview.changes.count == 1)
