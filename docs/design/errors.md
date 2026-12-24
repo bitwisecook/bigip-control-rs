@@ -151,7 +151,7 @@ Every error has the same fields in every language, with the names in the style o
 | `run` | The handle of the run, when a wait stopped after admission |
 | `device` | The authority, the name of the address, the build and the account |
 | `source` | The layer, the driver and the transport |
-| `native` | The HTTP status, the message ID, the native kind and the redacted native text. For people and tests only. |
+| `native` | The HTTP status, the message ID, the native kind and the redacted native text. For people and tests only. `os_error` is the POSIX name of the network error of this host, such as `ECONNREFUSED`, and is there only when the transport had one. |
 | `attempts` | The number of tries, and for each try its time, class and delivery |
 | `attempt` | For `InDoubtError`: an opaque reference to the attempt. Its text, for a person only, names the native transaction or task. The receipt stays in the journal. |
 | `audit` | For `InDoubtError` and `IntegrityError`: the [audit](layers.md#audit-after-recovery) of the readback, with the three values of each field |

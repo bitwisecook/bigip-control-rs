@@ -372,6 +372,9 @@ pub struct Native {
     pub message_id: Option<String>,
     /// The redacted native text.
     pub text: Option<String>,
+    /// The POSIX name of the network error of this host, such as
+    /// `ECONNREFUSED`, when the transport had one.
+    pub os_error: Option<Box<str>>,
     /// Each failed try of the exchange, with its time, class and delivery.
     pub attempts: Vec<Try>,
     /// The device: its authority.
@@ -380,7 +383,32 @@ pub struct Native {
     pub source: Option<Box<str>>,
 }
 
+/// The network errors that a problem names.
+const OS_ERRORS: [(std::io::ErrorKind, &str); 9] = {
+    use std::io::ErrorKind as K;
+    [
+        (K::ConnectionRefused, "ECONNREFUSED"),
+        (K::ConnectionReset, "ECONNRESET"),
+        (K::ConnectionAborted, "ECONNABORTED"),
+        (K::BrokenPipe, "EPIPE"),
+        (K::TimedOut, "ETIMEDOUT"),
+        (K::HostUnreachable, "EHOSTUNREACH"),
+        (K::NetworkUnreachable, "ENETUNREACH"),
+        (K::NetworkDown, "ENETDOWN"),
+        (K::AddrNotAvailable, "EADDRNOTAVAIL"),
+    ]
+};
+
 impl Native {
+    /// The POSIX name of a network error, such as `ECONNREFUSED`. It is the
+    /// same on each operating system. `None` for another error, such as a name
+    /// without an address.
+    #[must_use]
+    pub fn os_error_name(kind: std::io::ErrorKind) -> Option<&'static str> {
+        let found = OS_ERRORS.iter().find(|(one, _)| *one == kind);
+        found.map(|(_, name)| *name)
+    }
+
     /// Finds the message ID in native text: eight hexadecimal digits, then a
     /// colon and a severity digit. It reads no meaning from the text.
     #[must_use]
@@ -470,6 +498,13 @@ impl Problem {
         self
     }
 
+    /// Sets the network error, if the kind is one.
+    #[must_use]
+    pub fn os_error(mut self, kind: std::io::ErrorKind) -> Self {
+        self.native.os_error = Native::os_error_name(kind).map(Into::into);
+        self
+    }
+
     /// Sets the target.
     #[must_use]
     pub fn target(mut self, target: impl Into<String>) -> Self {
@@ -489,6 +524,7 @@ impl Problem {
             },
             device: native.device.or(before.device),
             source: native.source.or(before.source),
+            os_error: native.os_error.or(before.os_error),
             ..native
         });
         self
@@ -782,6 +818,11 @@ impl std::error::Error for Error {
 impl From<Error> for std::io::Error {
     fn from(error: Error) -> Self {
         use std::io::ErrorKind as K;
+        let named = |p: &Problem| {
+            let name = p.native.os_error.as_deref()?;
+            let found = OS_ERRORS.iter().find(|(_, one)| *one == name);
+            found.map(|(kind, _)| *kind)
+        };
         let kind = match &error {
             // A property that the view did not load: the fact is not found.
             Error::Invalid(p) if p.code == "bigip.view.not-loaded" => K::NotFound,
@@ -795,7 +836,8 @@ impl From<Error> for std::io::Error {
             Error::Exhausted(_) => K::ResourceBusy,
             Error::Cancelled(_) => K::Interrupted,
             Error::Integrity(_) => K::InvalidData,
-            // The kind of the cause: the transport names it in the code.
+            // The kind of the cause: the transport names it, or its code does.
+            Error::Unavailable(p) if let Some(kind) = named(p) => kind,
             Error::Unavailable(p) if p.code.ends_with(".refused") => K::ConnectionRefused,
             Error::Unavailable(p) if p.code.ends_with(".no-reply") => K::TimedOut,
             Error::Unavailable(_) => K::ConnectionReset,

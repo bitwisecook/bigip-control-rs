@@ -517,6 +517,7 @@ fn without_text(problem: Problem) -> Problem {
     hidden.native.message_id = problem.native.message_id;
     hidden.native.source = problem.native.source;
     hidden.native.attempts = problem.native.attempts;
+    hidden.native.os_error = problem.native.os_error;
     hidden
 }
 

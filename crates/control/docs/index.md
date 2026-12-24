@@ -67,6 +67,11 @@ let providers = Providers::in_memory().credentials(vault);
 let adaptor = blocking::Adaptor::open([("east-a", RestDriver::new(https))], providers)?;
 ```
 
+For an account that cannot get a token, put it in each iControl REST request
+with `https.with_account_in_each_request()`. The library then makes no login, and
+asks the credentials provider for the password for each request. It never
+changes to this by itself after a failed login.
+
 The certificate of a device must come from a public certificate authority. The
 `ca` of the options takes a `CaCertificates` with your own authorities, such as
 that of your company. Then only those are trusted. The first call fails with
