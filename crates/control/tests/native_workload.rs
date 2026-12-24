@@ -2715,13 +2715,63 @@ fn a_managed_waf_bridge_gives_the_rule_the_profile_and_the_policy() {
     assert_eq!(preview.to_json()["entries"].as_array().unwrap().len(), 3);
 }
 
+/// The web security profile that the bridge adds needs an HTTP profile.
+#[test]
+fn a_managed_waf_bridge_says_that_an_http_profile_is_missing() {
+    let shown = |exists: bool, profiles: &str| {
+        let text = WAF_BRIDGE
+            .replace(
+                "entry: waf}",
+                "entry: shop, management: managed, spec: {ordinal: 1}}",
+            )
+            .replace(
+                "{description: protected}",
+                &format!("{{destination: '192.0.2.10:443'{profiles}}}"),
+            );
+        let (device, fixture) = fixture();
+        fixture.add_waf_policy_at("w1", "/P/protection", &serde_json::json!({}));
+        fixture.add_ltm_policy("/P/routing", &[("rest", "5", "/P/protection")]);
+        if exists {
+            fixture.add_listener("/P/listener", "192.0.2.10:443");
+            let before = vec!["/Common/tcp".to_owned(), "/Common/http".to_owned()];
+            let mut state = fixture.state();
+            state.virtuals.insert("/P/listener".into(), before);
+        }
+        let mut tx = device.workload(&workload(&text), Some("waf")).unwrap();
+        tx.load(&Call::new()).unwrap();
+        let blockers = tx.preview().blockers;
+        blockers
+            .iter()
+            .any(|one| one.message.contains("needs an HTTP profile"))
+    };
+    assert!(shown(false, ""));
+    assert!(shown(
+        false,
+        ", profiles: {/Common/tcp: {}, /Common/clientssl: {}}"
+    ));
+    assert!(!shown(
+        false,
+        ", profiles: {/Common/tcp: {}, /Common/http: {}}"
+    ));
+    // The name does not say what type it is.
+    assert!(!shown(false, ", profiles: {/P/shop: {}}"));
+    // An existing virtual server has it already.
+    assert!(!shown(true, ""));
+}
+
 /// The policy goes before the rule that the bridge puts in it.
 #[test]
 fn a_managed_waf_bridge_takes_a_policy_of_the_document() {
-    let text = WAF_BRIDGE.replace(
-        "entry: waf}",
-        "entry: shop, management: managed, spec: {ordinal: 1}}",
-    ) + "  z-routing: {kind: ltm/policy, role: edge, name: /P/routing, spec: {strategy: /Common/first-match}}\n";
+    let text = WAF_BRIDGE
+        .replace(
+            "entry: waf}",
+            "entry: shop, management: managed, spec: {ordinal: 1}}",
+        )
+        .replace(
+            "{description: protected}",
+            "{description: protected, profiles: {/Common/http: {}}}",
+        )
+        + "  z-routing: {kind: ltm/policy, role: edge, name: /P/routing, spec: {strategy: /Common/first-match}}\n";
     let (device, fixture) = fixture();
     fixture.add_waf_policy_at("w1", "/P/protection", &serde_json::json!({}));
     let mut tx = device.workload(&workload(&text), Some("waf")).unwrap();

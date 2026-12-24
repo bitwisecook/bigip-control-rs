@@ -263,6 +263,103 @@ pub(crate) fn check_waf_rules(baselines: &BTreeMap<ObjectRef, Observation>, plan
     plan.blockers.extend(blockers);
 }
 
+/// The profiles of BIG-IP that a virtual server often has and that are not an HTTP
+/// profile.
+const NOT_HTTP: [&str; 17] = [
+    "clientssl",
+    "f5-tcp-lan",
+    "f5-tcp-mobile",
+    "f5-tcp-progressive",
+    "f5-tcp-wan",
+    "fastL4",
+    "http2",
+    "httpcompression",
+    "oneconnect",
+    "serverssl",
+    "stream",
+    "tcp",
+    "tcp-lan-optimized",
+    "tcp-mobile-optimized",
+    "tcp-wan-optimized",
+    "udp",
+    "webacceleration",
+];
+
+/// A blocker for each virtual server that gets the web security profile without an
+/// HTTP profile, which BIG-IP refuses (LAB-123). The name of a profile does not say
+/// its type, so a profile that nothing here knows counts as an HTTP profile.
+pub(crate) fn check_web_security(baselines: &BTreeMap<ObjectRef, Observation>, plan: &mut Plan) {
+    const PROFILES: &str = "ltm/virtual/profiles";
+    const HTTP: &str = "ltm/profile/http";
+    let is_profile = |key: &ObjectRef| key.kind.path() == PROFILES;
+    let changed: BTreeSet<&ObjectRef> = plan
+        .operations
+        .iter()
+        .filter(|op| is_profile(&op.target))
+        .filter_map(|op| op.target.parent.as_deref())
+        .collect();
+    let written = plan.operations.iter().map(|op| &op.target);
+    let known: BTreeSet<&ObjectRef> = baselines
+        .iter()
+        .filter(|(_, seen)| seen.presence == Presence::Present)
+        .map(|(key, _)| key)
+        .chain(written)
+        .filter(|key| key.parent.is_none() && key.kind.path().starts_with("ltm/profile/"))
+        .collect();
+    let can_be_http = |name: &str| {
+        let mut kinds = known
+            .iter()
+            .filter(|key| key.name.as_deref() == Some(name))
+            .map(|key| key.kind.path())
+            .peekable();
+        if kinds.peek().is_some() {
+            return kinds.any(|kind| kind == HTTP);
+        }
+        let supplied = name.strip_prefix("/Common/");
+        !supplied.is_some_and(|name| NOT_HTTP.contains(&name))
+    };
+    let mut blockers = Vec::new();
+    for server in changed {
+        let mut names: BTreeSet<&str> = baselines
+            .get(server)
+            .filter(|seen| seen.presence == Presence::Present)
+            .into_iter()
+            .flat_map(|seen| seen.parts.values())
+            .filter(|part| is_profile(&part.key) && !is_made(part))
+            .filter_map(|part| part.key.name.as_deref())
+            .collect();
+        for op in &plan.operations {
+            if !is_profile(&op.target) || op.target.parent.as_deref() != Some(server) {
+                continue;
+            }
+            let name = op.target.name.as_deref().unwrap_or_default();
+            match op.change {
+                Change::Create(_) => names.insert(name),
+                Change::Delete => names.remove(name),
+                _ => continue,
+            };
+        }
+        let secured = names.remove("/Common/websecurity");
+        // `ASM_<policy>` comes with the WAF policy.
+        let of_waf = |name: &str| {
+            name.rsplit('/')
+                .next()
+                .is_some_and(|n| n.starts_with("ASM_"))
+        };
+        if secured && !names.iter().any(|name| !of_waf(name) && can_be_http(name)) {
+            blockers.push(blocker(
+                Class::Invalid,
+                "bigip.preview.path",
+                format!(
+                    "{server} gets the profile /Common/websecurity, which needs an HTTP profile: add one, such as /Common/http"
+                ),
+                server,
+            ));
+        }
+    }
+    plan.blockers.extend(blockers);
+}
+
 /// One text field of each rule of a policy after the operations, or `None` if the
 /// read did not show one of them.
 fn texts(
