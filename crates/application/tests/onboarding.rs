@@ -158,14 +158,15 @@ fn a_text_of_the_error_or_the_debug_form_has_no_secret() {
 #[test]
 fn the_security_name_of_a_trap_is_a_text() {
     let read = read(&json!({"trap": {
-        "class": "SnmpTrapDestination", "version": "3", "destination": "192.0.2.10", "port": 8080,
+        "class": "SnmpTrapDestination", "version": "3", "destination": "192.0.2.10",
+        "port": 8080, "network": "management",
         "securityName": "someSnmpUser",
         "authentication": {"protocol": "sha", "password": "fixture-word"},
     }}));
     let trap = read.get::<SnmpTrapDestination>("trap").unwrap().unwrap();
     assert!(format!("{trap:?}").contains("someSnmpUser"));
     assert_eq!(read.link("trap", "securityName"), None);
-    assert!(read.warnings().is_empty());
+    assert_eq!(read.warnings(), []);
 }
 
 #[test]
