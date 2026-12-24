@@ -435,6 +435,19 @@ that generation is proof. A later generation is reported as outside the journal,
 with no name, because the device does not record one. Other cases stay unknown.
 The report covers the service or the block, not the objects that it made.
 
+**The end of an engine run in doubt.** When the answer to a change of a classic
+iApp or an iApps LX block is lost, no later read can settle the run, because the
+device does not show who made the change. The run then holds the whole device.
+`Run::review` reads the objects of the change and gives a digest. `Run::close`
+reads them again, and records the actor, the reason, the time and the digest. It
+refuses when the device shows something else, does not answer, or can still work
+on the request. The earliest close is 300 seconds after the run was first in
+doubt. This value is provisional, because no measurement shows how late the device
+can still act on a request of these engines. A later effect stays possible. The state stays `in-doubt`, the
+run holds nothing and sends nothing more, and it gives no owner to the instance.
+A run that can still settle, that has locks or a draft, or that belongs to a
+stage cannot be closed.
+
 **Objects of an engine.** BIG-IP marks an object of an iApp or of a declaration
 with `appService`. A direct edit of such an object, or of its parts, is refused
 with `bigip.ownership.other`. For an absent object, the read looks at the marker

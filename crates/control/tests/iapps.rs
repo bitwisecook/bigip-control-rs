@@ -810,3 +810,204 @@ fn a_create_in_doubt_records_no_owner() {
     assert_eq!(store.claims().unwrap(), []);
     std::fs::remove_dir_all(path).unwrap();
 }
+
+/// A journal with a create whose answer was lost, and its program.
+struct Doubt {
+    path: std::path::PathBuf,
+    store: bigip_control::journal::FileStore,
+    adaptor: Adaptor,
+    device: Device,
+    exchange: Arc<Exchange>,
+    run: String,
+}
+
+fn doubt(name: &str) -> Doubt {
+    use bigip_control::journal::{FileStore, RunState};
+
+    let path = std::env::temp_dir().join(format!("bigip-iapp-{name}-{}", std::process::id()));
+    let (_, exchange) = fixture_with(false, true);
+    let store = FileStore::open(&path).unwrap();
+    let driver = RestDriver::new(Connection::exchange(Arc::clone(&exchange)));
+    let adaptor = Adaptor::open(
+        [("edge", Drivers::from(driver))],
+        Providers::journal(&path).unwrap(),
+    )
+    .unwrap();
+    let device = adaptor.device("edge").unwrap();
+    let mut tx = create(&device, 5);
+    tx.load(&Call::new()).unwrap();
+    let run = settle(&store, codec(&exchange), &tx, "payments", "create-iapp");
+    assert_eq!(run.state, RunState::InDoubt);
+    Doubt {
+        path,
+        store,
+        adaptor,
+        device,
+        exchange,
+        run: run.id,
+    }
+}
+
+impl Doubt {
+    fn run(&self) -> bigip_control::blocking::Run {
+        self.adaptor.run(&self.run).unwrap()
+    }
+
+    /// Moves the start of the doubt back by the limit of a late request.
+    fn wait(&self) {
+        use bigip_control::journal::Store;
+
+        let mut record = self.store.get(&self.run).unwrap().unwrap();
+        *record.doubt_since.as_mut().unwrap() -= bigip_execution::LATE_ENGINE_REQUEST.as_secs();
+        self.store.put(&record).unwrap();
+    }
+
+    fn close(&self, digest: &str) -> Result<bigip_control::blocking::RunStatus, String> {
+        self.run()
+            .close(&Call::new(), digest, "engineer", "the service is there")
+            .map_err(|error| error.problem().code.clone())
+    }
+}
+
+#[test]
+fn a_person_ends_a_create_in_doubt_after_a_review() {
+    use bigip_adaptor::{Appliance, Bound, Writes};
+    use bigip_control::blocking::Adoption;
+
+    let call = Call::new();
+    let case = doubt("close");
+    let name = Name::parse("/P/shop").unwrap();
+    let key = bigip_control::ObjectRef::new("sys/application/service", &name.service());
+    let keys = std::slice::from_ref(&key);
+
+    let review = case.run().review(&call).unwrap();
+    assert_eq!(review.target, key);
+    assert_eq!(review.present.len(), 1);
+    assert_eq!(review.present[0].generation, Some(7));
+
+    // Another change of the device waits for the run.
+    let source = Arc::new(codec(&case.exchange));
+    let writes = Writes {
+        source: source.clone(),
+        transactions: source.clone(),
+    };
+    let appliance = Appliance::new("edge", Bound::Codec(source), Some(writes));
+    let mut retire = case
+        .device
+        .iapp_retirement(&name, "payments", Some("retire"))
+        .unwrap();
+    retire.load(&call).unwrap();
+    let edits: Vec<_> = retire.edits().cloned().collect();
+    let next = bigip_execution::Executor::new(&case.store, &appliance)
+        .for_owner(Some("payments"))
+        .admit("retire", &retire.preview(), &edits)
+        .unwrap();
+    let next = case.adaptor.run(&next.0).unwrap();
+    assert_eq!(
+        next.outcome(&call).unwrap_err().problem().code,
+        "bigip.lock.held"
+    );
+
+    let blank = case.run().close(&call, &review.digest, "engineer", " ");
+    assert_eq!(blank.unwrap_err().problem().code, "bigip.run.closure");
+    assert_eq!(case.close(&review.digest).unwrap_err(), "bigip.lock.held");
+    case.wait();
+    let status = case.close(&review.digest).unwrap();
+    assert_eq!(status.state, "in-doubt");
+    assert_eq!(status.closed.unwrap().digest, review.digest);
+
+    // The result is still not known, and the request is not sent again.
+    let outcome = case.run().outcome(&call).unwrap_err();
+    assert_eq!(outcome.problem().code, "bigip.commit.unknown");
+    assert_eq!(
+        case.close(&review.digest).unwrap_err(),
+        "bigip.run.not-closable"
+    );
+    assert_eq!(case.exchange.0.lock().unwrap().creates, 1);
+    assert_eq!(case.device.claims(keys).unwrap(), [None]);
+
+    let adoption = Adoption {
+        owner: "payments".into(),
+        managed: vec![],
+        actor: "engineer".into(),
+        approval: "fixture".into(),
+    };
+    case.device.adopt(&call, keys, &adoption, None).unwrap();
+    case.exchange.0.lock().unwrap().lost_reply = false;
+    // The next change no longer waits.
+    assert!(next.outcome(&call).unwrap().is_committed());
+    assert_eq!(case.exchange.0.lock().unwrap().deletes, 1);
+    case.device.relinquish(keys, &adoption).unwrap();
+    std::fs::remove_dir_all(&case.path).unwrap();
+}
+
+#[test]
+fn a_close_needs_the_same_device_as_its_review() {
+    use bigip_control::journal::{LastWriter, Unproven};
+
+    let call = Call::new();
+    let case = doubt("review");
+    let present = case.run().review(&call).unwrap();
+    case.wait();
+    case.exchange.0.lock().unwrap().revision += 1;
+    assert_eq!(
+        case.close(&present.digest).unwrap_err(),
+        "bigip.preview.changed"
+    );
+    case.exchange.0.lock().unwrap().exists = false;
+    assert_eq!(
+        case.close(&present.digest).unwrap_err(),
+        "bigip.preview.changed"
+    );
+    assert_eq!(case.run().status().unwrap().closed, None);
+
+    let absent = case.run().review(&call).unwrap();
+    assert_eq!(absent.present, []);
+    assert!(case.close(&absent.digest).is_ok());
+
+    case.exchange.0.lock().unwrap().exists = true;
+    let name = Name::parse("/P/shop").unwrap();
+    assert_eq!(
+        case.device.iapp_last_writer(&call, &name).unwrap(),
+        Some(LastWriter::Unknown(Unproven::NotCommitted(
+            case.run.clone()
+        )))
+    );
+    std::fs::remove_dir_all(&case.path).unwrap();
+}
+
+#[test]
+fn the_wait_of_an_older_journal_starts_at_its_first_review() {
+    use bigip_control::journal::Store;
+
+    let case = doubt("older");
+    let mut record = case.store.get(&case.run).unwrap().unwrap();
+    record.doubt_since = None;
+    case.store.put(&record).unwrap();
+    let review = case.run().review(&Call::new()).unwrap();
+    assert_eq!(case.close(&review.digest).unwrap_err(), "bigip.lock.held");
+    case.wait();
+    assert!(case.close(&review.digest).is_ok());
+    std::fs::remove_dir_all(&case.path).unwrap();
+}
+
+#[test]
+fn an_acknowledged_change_is_not_closed() {
+    use bigip_control::journal::Store;
+
+    let case = doubt("acknowledged");
+    let mut record = case.store.get(&case.run).unwrap().unwrap();
+    let known = Receipt::IappCreation {
+        sent: true,
+        generation: Some(7),
+    };
+    record.attempts[0].receipt = Some(known.to_json());
+    case.store.put(&record).unwrap();
+    let refused = case.run().review(&Call::new()).unwrap_err();
+    assert_eq!(refused.problem().code, "bigip.run.not-closable");
+    record.attempts[0].receipt = Some(json!({"later-version": {}}));
+    case.store.put(&record).unwrap();
+    let refused = case.run().review(&Call::new()).unwrap_err();
+    assert_eq!(refused.problem().code, "bigip.run.not-closable");
+    std::fs::remove_dir_all(&case.path).unwrap();
+}
