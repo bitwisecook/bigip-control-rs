@@ -169,8 +169,9 @@ func change(ctx context.Context, view *model.View, remove bool) (*model.ChangePl
 	draft.Reviewed(rule)
 	if remove {
 		draft.Delete(images)
-		// This call says that a person examined the policy, and that it does
-		// not use this pool.
+
+		// The policy has the path /Shop/images in a condition, which is also the name of the pool.
+		// This call says that a person examined the policy, and that it does not use the pool.
 		policy, err := view.Get(model.ObjectRef{Kind: "ltm policy", Name: "/Shop/paths"})
 		if err != nil {
 			return nil, err

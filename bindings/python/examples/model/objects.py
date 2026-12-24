@@ -92,7 +92,8 @@ def change(view, remove):
     draft.reviewed(view[objects.ObjectRef("ltm rule", "/Shop/route")])
     if remove:
         draft.delete(view.ltm.pools["/Shop/images"])
-        # A person examined the policy. It does not use this pool.
+        # The policy has the path /Shop/images in a condition, which is also the name of the pool.
+        # A person examined the policy: it does not use the pool.
         draft.reviewed(view[objects.ObjectRef("ltm policy", "/Shop/paths")])
     return draft.preview(move=move)
 
