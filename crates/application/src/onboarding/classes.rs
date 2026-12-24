@@ -3840,7 +3840,7 @@ pub struct RemoteAuthRole {
     /// `role`, `"no-access"` by default.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub role: Option<RemoteAuthRoleRole>,
-    /// `userPartition`, `"Common"` by default.
+    /// `userPartition`, the name of `auth/partition`, `"Common"` by default.
     #[serde(rename = "userPartition", skip_serializing_if = "Option::is_none")]
     pub user_partition: Option<String>,
 }
@@ -6040,7 +6040,7 @@ pub struct TrafficGroup {
     /// `haLoadFactor`, from 1 to 1000, `1` by default.
     #[serde(rename = "haLoadFactor", skip_serializing_if = "Option::is_none")]
     pub ha_load_factor: Option<i64>,
-    /// `haOrder`.
+    /// `haOrder`, the name of `cm/device`.
     #[serde(rename = "haOrder", skip_serializing_if = "Option::is_none")]
     pub ha_order: Option<Vec<String>>,
 }
@@ -6062,7 +6062,7 @@ pub struct Trunk {
     /// `distributionHash`, `"dst-mac"` by default.
     #[serde(rename = "distributionHash", skip_serializing_if = "Option::is_none")]
     pub distribution_hash: Option<TrunkDistributionHash>,
-    /// `interfaces`.
+    /// `interfaces`, the name of `net/interface`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub interfaces: Option<Vec<String>>,
     /// `lacpEnabled`, `false` by default.
@@ -6313,7 +6313,7 @@ pub enum TunnelTypeOfService {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct TunnelVxlan {
-    /// `defaultsFrom`, `"vxlan"` by default.
+    /// `defaultsFrom`, the name of `net/tunnels/vxlan`, `"vxlan"` by default.
     #[serde(rename = "defaultsFrom", skip_serializing_if = "Option::is_none")]
     pub defaults_from: Option<String>,
     /// `port`, from 0 to 65535, `4789` by default.
@@ -6539,7 +6539,7 @@ pub enum VlanFailsafeAction {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct VlanInterface {
-    /// `name`.
+    /// `name`, the name of `net/interface`.
     pub name: String,
     /// `tagged`.
     #[serde(skip_serializing_if = "Option::is_none")]

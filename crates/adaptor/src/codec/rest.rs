@@ -1912,6 +1912,12 @@ impl<E: HttpExchange> crate::codec::firewall::Compiler for RestCodec<E> {
         crate::codec::firewall::State::read(word)
     }
 
+    fn is_missing(&self, _: &Call, problem: &Problem) -> bool {
+        // The reply names the module that the device does not have.
+        is_no_kind(problem)
+            && (problem.native.text.as_deref()).is_some_and(|text| text.ends_with(": afm"))
+    }
+
     fn on_demand(
         &self,
         call: &Call,

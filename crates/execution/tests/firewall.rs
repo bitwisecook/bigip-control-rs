@@ -15,7 +15,10 @@ use bigip_call::Call;
 use bigip_execution::{Executor, MemoryStore, RunRecord, RunState};
 use bigip_object::{ObjectRef, Value};
 use bigip_planner::{Edit, FieldPath};
-use bigip_transport_fixture::{Device, Point, firewall::Rule};
+use bigip_transport_fixture::{
+    Device, Point,
+    firewall::{Module, Rule},
+};
 
 const POLICY: &str = "/P/edge";
 const OLD: &str = "/P/partners";
@@ -233,4 +236,51 @@ fn a_new_schedule_is_refused_only_while_the_compile_waits_for_a_run() {
             assert_eq!(refused, on_demand[0], "tmsh {tmsh}, {blockers:?}");
         }
     }
+}
+
+#[test]
+fn a_list_needs_no_apply_only_on_a_device_without_the_firewall() {
+    let key = ObjectRef::new("net/port-list", "/P/web");
+    let add = [Edit::Add {
+        key: key.clone(),
+        fields: BTreeMap::from([("description".into(), "web".into())]),
+    }];
+    for tmsh in [false, true] {
+        let bench = Bench::new(tmsh, [true; 2]);
+        let preview = || {
+            let view = bench
+                .appliance
+                .load(&Call::new(), std::slice::from_ref(&key))
+                .unwrap();
+            bench.appliance.preview(&view, &add)
+        };
+        assert_eq!(preview().units_for_execution().len(), 2, "tmsh: {tmsh}");
+
+        bench.device.state().firewall.module = Module::Missing;
+        let without = preview();
+        // No lab record permits this create yet. The cycle does not refuse it.
+        let mut codes = without.blockers.iter().map(|b| b.code.as_str());
+        assert!(
+            codes.all(|code| code == "bigip.qualify.capability"),
+            "tmsh: {tmsh}"
+        );
+        assert_eq!(without.units_for_execution().len(), 1, "tmsh: {tmsh}");
+    }
+}
+
+#[test]
+fn an_account_that_cannot_see_the_compiler_is_refused() {
+    let key = ObjectRef::new("net/port-list", "/P/web");
+    let bench = Bench::new(true, [true; 2]);
+    bench.device.state().firewall.module = Module::Hidden;
+    let view = bench
+        .appliance
+        .load(&Call::new(), std::slice::from_ref(&key))
+        .unwrap();
+    let add = [Edit::Add {
+        key,
+        fields: BTreeMap::new(),
+    }];
+    let preview = bench.appliance.preview(&view, &add);
+    assert_eq!(preview.blockers[0].code, "bigip.cycle.unknown");
 }
