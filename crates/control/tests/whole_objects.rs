@@ -406,7 +406,7 @@ fn a_delete_promises_only_what_the_public_records_allow() {
         ("gtm/pool/a", "/P/own", json!({})),
         ("gtm/wideip/a", "/P/own", json!({})),
     ];
-    let back = "comes back";
+    let (back, none) = ("comes back", "no capability record for delete");
     let owned = "belongs to application service /P/app.app/app";
     let quote = "BIG-IP does not keep a double quote";
     let part = "no capability record for add-part of ltm/profile/client-ssl";
@@ -426,8 +426,8 @@ fn a_delete_promises_only_what_the_public_records_allow() {
         ("ltm/profile/http", "/P/quote", quote, None),
         // The fixture has no tmsh for these.
         ("ltm/profile/http", "/P/own", back, None),
-        ("gtm/pool/a", "/P/own", back, None),
-        ("gtm/wideip/a", "/P/own", back, None),
+        ("gtm/pool/a", "/P/own", none, None),
+        ("gtm/wideip/a", "/P/own", none, None),
         ("ltm/data-group/internal", "/P/own", back, Some(back)),
     ] {
         for (driver, expected) in [("rest", Some(rest)), ("tmsh", tmsh)] {

@@ -457,7 +457,8 @@ pub fn schema() -> &'static Schema {
                 .field(Field::new(bigip_planner::baseline::step::STATE, Form::Text))
         });
         let records = KindSchema::new("ltm/data-group/internal/records")
-            .field(Field::new("data", Form::Text));
+            // A record without data has an empty text, and `none` is a word there.
+            .field(Field::new("data", Form::Text).omitted(""));
         let mut schema = Schema::new(
             catalogue
                 .kinds()

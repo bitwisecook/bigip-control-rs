@@ -1460,8 +1460,7 @@ route = "route:tmsh-transaction:1"
 version = "21.1.0.4"
 build = "0.0.3"
 
-# The records of an internal data group (LAB-124). The clear is the revert of a
-# record without data that got data.
+# The records of an internal data group (LAB-124). No run has a clear of the data.
 [[capability]]
 id = "ltm/data-group/internal#add-part@rest-part"
 operation = "add-part"
@@ -1582,24 +1581,6 @@ route = "route:tmsh-software-install:1"
 version = "21.1.0.4"
 build = "0.0.3"
 
-[[capability]]
-id = "ltm/data-group/internal#clear-member-field@rest-part"
-operation = "clear-member-field"
-kind = "ltm/data-group/internal"
-driver = "rest"
-route = "route:rest-part:1"
-version = "21.1.0.4"
-build = "0.0.3"
-
-[[capability]]
-id = "ltm/data-group/internal#clear-member-field@tmsh-transaction"
-operation = "clear-member-field"
-kind = "ltm/data-group/internal"
-driver = "tmsh"
-route = "route:tmsh-transaction:1"
-version = "21.1.0.4"
-build = "0.0.3"
-
 # Two more kinds of one object, with a stale change refused, over REST through
 # Terraform and Ansible (LAB-27). The text of a script changes in place through
 # the route of its replacement. Over tmsh no run has a stale change.
@@ -1653,15 +1634,6 @@ version = "21.1.0.4"
 
 # A field that goes back to its default over REST (WB-076).
 [[capability]]
-id = "ltm/profile/client-ssl#clear-field@rest-object"
-operation = "clear-field"
-kind = "ltm/profile/client-ssl"
-driver = "rest"
-route = "route:rest-object:1"
-version = "21.1.0.4"
-build = "0.0.3"
-
-[[capability]]
 id = "ltm/rule#clear-field@rest-object"
 operation = "clear-field"
 kind = "ltm/rule"
@@ -1697,8 +1669,8 @@ route = "route:rest-replace:1"
 version = "21.1.0.4"
 build = "0.0.3"
 
-# A data group, a DNS pool and a wide IP that come and go with their entries
-# (LAB-81, WB-086, WB-089). A delete after a change by hand is refused.
+# A data group that comes and goes with its records (WB-086). A delete after a
+# change by hand is refused.
 [[capability]]
 id = "ltm/data-group/internal#create@rest-object"
 operation = "create"
@@ -1730,107 +1702,6 @@ build = "0.0.3"
 id = "ltm/data-group/internal#delete@tmsh-transaction"
 operation = "delete"
 kind = "ltm/data-group/internal"
-driver = "tmsh"
-route = "route:tmsh-transaction:1"
-version = "21.1.0.4"
-build = "0.0.3"
-
-[[capability]]
-id = "gtm/pool/a#create@rest-object"
-operation = "create"
-kind = "gtm/pool/a"
-driver = "rest"
-route = "route:rest-object:1"
-version = "21.1.0.4"
-build = "0.0.3"
-
-[[capability]]
-id = "gtm/pool/a#delete@rest-object"
-operation = "delete"
-kind = "gtm/pool/a"
-driver = "rest"
-route = "route:rest-object:1"
-version = "21.1.0.4"
-build = "0.0.3"
-
-[[capability]]
-id = "gtm/pool/a#create@tmsh-transaction"
-operation = "create"
-kind = "gtm/pool/a"
-driver = "tmsh"
-route = "route:tmsh-transaction:1"
-version = "21.1.0.4"
-build = "0.0.3"
-
-[[capability]]
-id = "gtm/pool/a#delete@tmsh-transaction"
-operation = "delete"
-kind = "gtm/pool/a"
-driver = "tmsh"
-route = "route:tmsh-transaction:1"
-version = "21.1.0.4"
-build = "0.0.3"
-
-[[capability]]
-id = "gtm/wideip/a#create@rest-object"
-operation = "create"
-kind = "gtm/wideip/a"
-driver = "rest"
-route = "route:rest-object:1"
-version = "21.1.0.4"
-build = "0.0.3"
-
-[[capability]]
-id = "gtm/wideip/a#delete@rest-object"
-operation = "delete"
-kind = "gtm/wideip/a"
-driver = "rest"
-route = "route:rest-object:1"
-version = "21.1.0.4"
-build = "0.0.3"
-
-[[capability]]
-id = "gtm/wideip/a#create@tmsh-transaction"
-operation = "create"
-kind = "gtm/wideip/a"
-driver = "tmsh"
-route = "route:tmsh-transaction:1"
-version = "21.1.0.4"
-build = "0.0.3"
-
-[[capability]]
-id = "gtm/wideip/a#delete@tmsh-transaction"
-operation = "delete"
-kind = "gtm/wideip/a"
-driver = "tmsh"
-route = "route:tmsh-transaction:1"
-version = "21.1.0.4"
-build = "0.0.3"
-
-# The entries of a DNS pool and of a wide IP over tmsh (LAB-96). No run changes a
-# field of a wide IP entry over tmsh.
-[[capability]]
-id = "gtm/pool/a#set-member-field@tmsh-transaction"
-operation = "set-member-field"
-kind = "gtm/pool/a"
-driver = "tmsh"
-route = "route:tmsh-transaction:1"
-version = "21.1.0.4"
-build = "0.0.3"
-
-[[capability]]
-id = "gtm/wideip/a#add-part@tmsh-transaction"
-operation = "add-part"
-kind = "gtm/wideip/a"
-driver = "tmsh"
-route = "route:tmsh-transaction:1"
-version = "21.1.0.4"
-build = "0.0.3"
-
-[[capability]]
-id = "gtm/wideip/a#remove-part@tmsh-transaction"
-operation = "remove-part"
-kind = "gtm/wideip/a"
 driver = "tmsh"
 route = "route:tmsh-transaction:1"
 version = "21.1.0.4"
