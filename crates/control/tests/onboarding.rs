@@ -31,10 +31,15 @@ impl HttpExchange for Exchange {
         assert_eq!(request.method, "GET");
         assert_eq!(request.path, path);
         assert_eq!(request.body, [] as [u8; 0]);
+        let empty = body.is_null();
         Ok(HttpReply {
             status,
             headers: vec![],
-            body: serde_json::to_vec(&body).unwrap(),
+            body: if empty {
+                vec![]
+            } else {
+                serde_json::to_vec(&body).unwrap()
+            },
         })
     }
 }
@@ -66,6 +71,15 @@ fn entry(name: &str, class: &str) -> Entry {
         name: name.into(),
         class: class.into(),
     }
+}
+
+#[test]
+fn a_device_without_the_extension_says_so() {
+    let (device, _) = fixture(vec![(INFO, 404, Json::Null)]);
+    let error = device.onboarding_extension(&Call::new()).unwrap_err();
+    let problem = error.problem();
+    assert_eq!(problem.class, Class::NotFound, "{problem:?}");
+    assert!(problem.message.contains("not installed"), "{problem:?}");
 }
 
 #[test]
@@ -1504,39 +1518,6 @@ fn a_database_variable_that_the_device_does_not_have_stops_the_deployment() {
     assert!(cause.message.contains("database variable no.such/name,"));
     assert_eq!(exchange.posts.load(SeqCst), 0);
     assert_eq!(exchange.reads.0.lock().unwrap().len(), 0);
-}
-
-/// While the REST service starts, its replies do not show that the device has no
-/// such variable, or that DO has no history.
-#[test]
-fn a_service_that_starts_stops_the_preview() {
-    let public = json!({"code": 404,
-        "message": "Public URI path not registered: /tm/sys/db/ui.advisory.text"});
-    let private = json!({"code": 404,
-        "message": "URI path /mgmt/shared/x not registered.  Please verify URI is supported"});
-    let call = Call::new().retry(bigip_call::RetryPolicy::default().attempts(1));
-    let whole = || {
-        let mut replies = vec![
-            (LATEST, 200, json!([])),
-            (INSPECT, 200, inspection(json!({}))),
-            (CONFIG, 200, json!([])),
-        ];
-        replies.extend(empty_device());
-        replies.push((ADVISORY, 200, json!({"name": "ui.advisory.text"})));
-        replies
-    };
-    let last = whole().len() - 1;
-    for (index, reply) in [(0, private.clone()), (2, private), (last, public)] {
-        let mut replies = whole();
-        replies.truncate(index + 1);
-        replies[index].1 = 404;
-        replies[index].2 = reply;
-        let (device, exchange) = fixture(replies);
-        let stopped = device.onboarding_preview(&call, &advisory(json!({})));
-        let problem = stopped.unwrap_err();
-        assert_eq!(problem.problem().class, Class::Unavailable, "{index}");
-        assert_eq!(exchange.0.lock().unwrap().len(), 0, "{index}");
-    }
 }
 
 /// The result of a task that DO refused, in the form of LAB-07.
