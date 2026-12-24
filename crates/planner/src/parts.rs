@@ -569,7 +569,9 @@ pub(crate) fn needed_by_rules(
         .all(|word| match (name, word) {
             ("controls", "asm") => has(&actions, &|word| word == "asm"),
             ("controls", "forwarding") => has(&actions, &|word| word == "forward"),
-            ("requires", "http") => has(&conditions, &http) || has(&actions, &http),
+            ("requires", "http") => {
+                has(&conditions, &http) || has(&actions, &|word| http(word) || word == "forward")
+            }
             _ => false,
         });
     Some(known)

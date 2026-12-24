@@ -13,6 +13,8 @@ use bigip_planner::Change;
 use bigip_planner::policy_text::{self, ACTIONS, CONDITIONS, RULE, Term};
 use serde_json::{Map, Value as Json, json};
 
+pub(crate) const STRATEGY: &str = "strategy";
+
 const FIELDS: [&str; 2] = [CONDITIONS, ACTIONS];
 
 pub(crate) fn is_policy(kind: &Kind) -> bool {

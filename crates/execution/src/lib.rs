@@ -177,6 +177,10 @@ pub struct RunRecord {
     /// it prepare, under the locks of the run.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub switch: Option<usize>,
+    /// True while a draft of the run stays on the device because its removal
+    /// failed.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub draft_left: bool,
     /// The locks of a virtual transaction.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub locks: Vec<LockRecord>,
@@ -1412,6 +1416,7 @@ impl<'a> Executor<'a> {
             audit: None,
             done: 0,
             switch,
+            draft_left: false,
             locks: vec![],
             hold,
             held_until: None,
@@ -2081,11 +2086,14 @@ impl<'a> Executor<'a> {
         // on the device, such as a draft or a stored change not in effect.
         let (done, total) = (record.done, record.units.len());
         let fail = |record: &mut RunRecord, p: &Problem| {
-            let message = if done > 0 {
+            let mut message = if done > 0 {
                 format!("after {done} of {total} units committed: {}", p.explained())
             } else {
                 p.explained()
             };
+            if record.draft_left {
+                message += "; the draft of this run stays until a recovery removes it";
+            }
             record.cause = Some((p.code.clone(), message));
             record.cause_class = Some(p.class.as_str().to_owned());
             record.message_id.clone_from(&p.native.message_id);
@@ -2170,6 +2178,8 @@ impl<'a> Executor<'a> {
                 self.keep(call, &run).map(Some)
             } else if !record.state.is_final() {
                 self.drive(call, &run).map(Some)
+            } else if record.draft_left {
+                self.remove_left_draft(call, &run)
             } else {
                 self.reap(call, &run, &record, late_commit)
             };
