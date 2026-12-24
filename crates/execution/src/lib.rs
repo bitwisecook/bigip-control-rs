@@ -145,7 +145,8 @@ pub struct RunRecord {
     pub message_id: Option<String>,
     /// The winning attempt.
     pub winner: Option<String>,
-    /// Seconds since 1970 of the commit, for the release of fences.
+    /// Seconds since 1970 of the last commit of a unit, for the release of
+    /// fences.
     pub committed_at: Option<u64>,
     /// True once the fences of the run were removed.
     pub released: bool,
@@ -207,6 +208,26 @@ impl RunRecord {
             .collect()
     }
 
+    /// Whether the run ended with the proof that it changed nothing, so a new run can
+    /// make the same change. A refusal of a native transaction is such a proof. Steps
+    /// that go one by one can have an effect before the refusal.
+    #[must_use]
+    pub fn changed_nothing(&self) -> bool {
+        self.done == 0
+            && match self.state {
+                RunState::NotCommitted => true,
+                RunState::Refused => {
+                    let whole = |unit: &Json| {
+                        Unit::from_json(unit).is_ok_and(|unit| {
+                            unit.guarantee != bigip_adaptor::port::Guarantee::PerStep
+                        })
+                    };
+                    self.attempts.is_empty() || self.units.first().is_some_and(whole)
+                }
+                _ => false,
+            }
+    }
+
     /// The unit whose result is not known: the run sent it, or possibly sent
     /// it, and nothing settled it yet.
     ///
@@ -218,6 +239,24 @@ impl RunRecord {
             && (self.state == RunState::InDoubt || self.attempts.iter().any(sent));
         let unit = self.units.get(self.done).filter(|_| open);
         unit.map(Unit::from_json).transpose()
+    }
+
+    /// The attempts whose fences this run made: those of its committed units.
+    /// Any other attempt made none, and a fence with its name is of the run that
+    /// won the race.
+    fn fenced(&self) -> impl Iterator<Item = &AttemptRecord> {
+        let committed = self.done + usize::from(self.state == RunState::Committed);
+        let own = move |a: &&AttemptRecord| a.index < committed && !a.revoked;
+        self.attempts.iter().filter(own)
+    }
+
+    /// True for an ended run with fences on the device and no draft that a
+    /// recovery still removes.
+    fn keeps_fences(&self) -> bool {
+        self.state.is_final()
+            && !self.released
+            && self.draft_left != Some(DraftLeft::NotRemoved)
+            && self.fenced().next().is_some()
     }
 
     /// The committed units whose changes stay on the device, in order: every
@@ -822,6 +861,47 @@ pub fn run_id(request_id: &str) -> String {
     format!("run-{}", &hex::encode(Sha256::digest(request_id))[..16])
 }
 
+/// How often one run can be reverted, with each refused revert.
+const REVERTS: usize = 100;
+
+/// The request IDs of the reverts of a run, in order. A revert that changed nothing
+/// ends its run, so the next try has an ID of its own.
+fn revert_requests(run: &str) -> impl Iterator<Item = String> {
+    let first = format!("revert-{run}");
+    let later = (2..=REVERTS).map({
+        let first = first.clone();
+        move |count| format!("{first}/{count}")
+    });
+    std::iter::once(first).chain(later)
+}
+
+/// The run that a request reverts, for each ID of [`revert_requests`].
+fn reverted_run(request: &str) -> Option<&str> {
+    let run = request.strip_prefix("revert-")?;
+    Some(match run.rsplit_once('/') {
+        Some((run, count)) if count.parse::<usize>().is_ok() => run,
+        _ => run,
+    })
+}
+
+/// The request ID for a revert of this run now, and the run that already has it.
+/// An earlier revert keeps its ID, unless it ended and changed nothing.
+///
+/// # Errors
+/// The problem of the store.
+pub fn next_revert(store: &dyn Store, run: &str) -> Result<(String, Option<RunRecord>), Problem> {
+    let mut last = (format!("revert-{run}"), None);
+    for request in revert_requests(run) {
+        let earlier = store.get(&run_id(&request))?;
+        let again = earlier.as_ref().is_some_and(RunRecord::changed_nothing);
+        last = (request, earlier);
+        if !again {
+            break;
+        }
+    }
+    Ok(last)
+}
+
 /// Binds the edits of a typed plan to its owner. Earlier secret observations
 /// are evidence read during planning and do not change the desired edits.
 #[must_use]
@@ -830,21 +910,34 @@ pub fn intent_digest(
     edits: &[Edit],
     claims: Option<&CreationClaims>,
 ) -> String {
-    let edits = edits
-        .iter()
-        .map(|edit| {
-            let mut stored = edit_json(edit);
-            if matches!(edit, Edit::Secret { .. }) {
-                stored["recorded"] = Json::Null;
-            }
-            stored
-        })
-        .collect::<Vec<_>>();
+    let edits = desired(edits.iter().map(edit_json));
     let mut intent = serde_json::json!({"owner": owner, "edits": edits});
     if let Some(claims) = claims {
         intent["creation_claims"] = serde_json::json!(claims);
     }
     bigip_adaptor::stored_digest(&intent)
+}
+
+/// The stored edits without the evidence that a load adds to a secret.
+fn desired(edits: impl IntoIterator<Item = Json>) -> Vec<Json> {
+    edits
+        .into_iter()
+        .map(|mut edit| {
+            if edit["op"] == "secret" {
+                edit["recorded"] = Json::Null;
+            }
+            edit
+        })
+        .collect()
+}
+
+fn request_reused() -> Problem {
+    Problem::new(
+        Class::Conflict,
+        "bigip.request.reused",
+        "the request ID was used for a different preview",
+    )
+    .operation("execution.admit")
 }
 
 /// Refuses changes to a typed plan's edited objects, values, dependencies or owner.
@@ -1004,6 +1097,7 @@ pub fn edit_json(edit: &Edit) -> Json {
         Edit::SwitchBack { key, copy } => {
             serde_json::json!({"op": "switch-back", "key": key_json(key), "copy": key_json(copy)})
         }
+        Edit::AsNamed { key } => serde_json::json!({"op": "as-named", "key": key_json(key)}),
         Edit::Activation { key, mode } => {
             serde_json::json!({"op": "activation", "key": key_json(key), "mode": mode.as_str()})
         }
@@ -1071,6 +1165,7 @@ pub fn json_edit(value: &Json) -> Option<Edit> {
             key,
             copy: json_key(&value["copy"])?,
         },
+        "as-named" => Edit::AsNamed { key },
         "activation" => Edit::Activation {
             key,
             mode: bigip_planner::Activation::parse(value["mode"].as_str()?)?,
@@ -1221,6 +1316,22 @@ fn run_scope(record: &RunRecord) -> Result<Option<String>, Problem> {
         }
     }
     Ok(Some(key))
+}
+
+/// The part of a message that names the units without a commit.
+fn not_completed(units: &[Json]) -> String {
+    const SHOWN: usize = 5;
+    let units: Vec<_> = units.iter().flat_map(Unit::from_json).collect();
+    let mut names: Vec<_> = units.iter().flat_map(Unit::actions).collect();
+    if names.is_empty() {
+        return String::new();
+    }
+    let more = names.len().saturating_sub(SHOWN);
+    names.truncate(SHOWN);
+    if more > 0 {
+        names.push(format!("and {more} more"));
+    }
+    format!("; not completed: {}", names.join(", "))
 }
 
 fn unsettled_effect(run: &RunRecord) -> bool {
@@ -1496,14 +1607,36 @@ impl<'a> Executor<'a> {
             || existing.owner != record.owner
             || requirements(&existing.edits) != requirements(&record.edits)
         {
-            return Err(Problem::new(
-                Class::Conflict,
-                "bigip.request.reused",
-                "the request ID was used for a different preview",
-            )
-            .operation("execution.admit"));
+            return Err(request_reused());
         }
         Ok(RunRef(id))
+    }
+
+    /// Finds the run that a request ID already has for the same change, or
+    /// none. It compares the authority, the owner, the claims and the edits,
+    /// so it needs no baseline.
+    ///
+    /// # Errors
+    /// `conflict` with `bigip.request.reused` if the run is for another
+    /// change, or the problem of the store.
+    pub fn find(
+        &self,
+        request_id: &str,
+        edits: &[Edit],
+        claims: Option<&CreationClaims>,
+    ) -> Result<Option<RunRef>, Problem> {
+        let Some(record) = self.store.get(&run_id(request_id))? else {
+            return Ok(None);
+        };
+        if record.deferred_estate.is_some()
+            || record.authority != self.appliance.authority()
+            || record.owner.as_deref() != self.owner
+            || record.creation_claims.as_ref() != claims
+            || desired(record.edits) != desired(edits.iter().map(edit_json))
+        {
+            return Err(request_reused());
+        }
+        Ok(Some(RunRef(record.id)))
     }
 
     /// The record of a run.
@@ -1645,6 +1778,7 @@ impl<'a> Executor<'a> {
             return Ok(false);
         }
         record.done += 1;
+        record.committed_at = Some(now());
         self.store.put(&record)?;
         Ok(true)
     }
@@ -1821,7 +1955,7 @@ impl<'a> Executor<'a> {
             Problem::new(Class::Stale, "bigip.preview.changed", message)
                 .device(self.appliance.authority())
         };
-        if let Some(source) = request.strip_prefix("revert-") {
+        if let Some(source) = reverted_run(&request) {
             let Some(source) = earlier(source)?.filter(|run| run.state.is_final()) else {
                 return Ok(None);
             };
@@ -2173,6 +2307,11 @@ impl<'a> Executor<'a> {
             } else {
                 p.explained()
             };
+            if let Some(units) = record.units.get(done..).filter(|_| done > 0)
+                && matches!(record.state, RunState::NotCommitted | RunState::Refused)
+            {
+                message.push_str(&not_completed(units));
+            }
             if let Some(left) = record.draft_left {
                 message = format!("{message}; {}", left.explained());
             }
@@ -2241,7 +2380,7 @@ impl<'a> Executor<'a> {
     }
 
     /// Continues every run without a final state, and removes the fences of
-    /// committed runs that no late commit can still use.
+    /// the committed units of ended runs that no late commit can still use.
     ///
     /// # Errors
     /// The problem of the store.
@@ -2277,6 +2416,9 @@ impl<'a> Executor<'a> {
         Ok(out)
     }
 
+    /// Removes the fences of an ended run. Every attempt of the run is settled
+    /// then, and a transaction of another program with the same baseline cannot
+    /// commit any more once `late_commit` has passed since the last commit.
     fn reap(
         &self,
         call: &Call,
@@ -2285,11 +2427,10 @@ impl<'a> Executor<'a> {
         late_commit: Duration,
     ) -> Result<Option<RunRecord>, Problem> {
         let due = |record: &RunRecord| {
-            record.state == RunState::Committed
-                && !record.released
+            record.keeps_fences()
                 && record
                     .committed_at
-                    .is_some_and(|t| now().saturating_sub(t) >= late_commit.as_secs())
+                    .is_none_or(|t| now().saturating_sub(t) >= late_commit.as_secs())
         };
         if !due(record) {
             return Ok(None);
@@ -2300,6 +2441,12 @@ impl<'a> Executor<'a> {
             return Ok(None);
         }
         self.check_unsettled(call, &record, &guard)?;
+        // An older version did not record when the last unit committed.
+        if record.committed_at.is_none() {
+            record.committed_at = Some(now());
+            self.store.put(&record)?;
+            return Ok(None);
+        }
         let transactions = &self
             .appliance
             .writes()
@@ -2311,7 +2458,7 @@ impl<'a> Executor<'a> {
                 )
             })?
             .transactions;
-        for attempt in &record.attempts {
+        for attempt in record.fenced() {
             // A switch of several units has a fence for each.
             let unit = Unit::from_json(&attempt.unit)?;
             for one in unit.each() {
@@ -2401,4 +2548,44 @@ pub fn problem_of(run: &RunRecord) -> Option<Problem> {
         .operation("adaptor.commit");
     problem.native.message_id.clone_from(&run.message_id);
     Some(problem)
+}
+
+#[cfg(test)]
+mod tests {
+    use bigip_adaptor::codec::rest::access_apply_unit;
+    use bigip_object::ObjectRef;
+    use bigip_planner::Operation;
+
+    use super::*;
+
+    fn unit(change: Option<(Change, Change)>) -> Json {
+        let mut unit = access_apply_unit(ObjectRef::new("ltm/pool", "/P/a"), None);
+        if let Some((change, inverse)) = change {
+            unit.route = "route:rest-object:1".into();
+            unit.operations = vec![Operation {
+                target: unit.key.clone(),
+                field: None,
+                change,
+                inverse,
+            }];
+        }
+        unit.to_json()
+    }
+
+    #[test]
+    fn a_message_names_the_first_units_without_a_commit() {
+        let create = || Change::Create(BTreeMap::new());
+        let mut units = vec![
+            unit(Some((create(), Change::Delete))),
+            unit(Some((Change::Delete, create()))),
+            unit(None),
+        ];
+        assert_eq!(
+            not_completed(&units),
+            "; not completed: create ltm pool /P/a, delete ltm pool /P/a, apply ltm pool /P/a"
+        );
+        units.resize(7, unit(None));
+        assert!(not_completed(&units).ends_with(", and 2 more"));
+        assert_eq!(not_completed(&[]), "");
+    }
 }

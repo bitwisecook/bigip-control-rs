@@ -88,6 +88,26 @@ continues the run. If the run was a change with the activation `copy` and it
 stopped before the switch, traffic is still on the original. The same change in
 a new run uses the unfinished copy.
 
+After a change of a WAF policy with the activation `copy`, the rules of the LTM
+policies name the copy. A transaction can still name the original in the
+`actions` of such a rule. The rule then keeps the copy, and the preview has the
+warning `bigip.copy.kept` with both names. The same is true for a
+virtual server whose transaction names the original Access profile. Thus the same
+transaction can be applied again and changes nothing. To give the original its traffic again, revert
+the run that made the switch.
+
+A WAF policy cannot change through a copy while a device group of the device has
+`asm-sync` enabled. The preview then has the blocker `bigip.copy.synchronised`, and
+nothing is sent. The WAF synchronisation of BIG-IP can replace the copy on the other
+unit with a policy that has default values, which blocks other requests. Disable
+`asm-sync` in the device group first, and keep it disabled while traffic uses a
+copy. If the setting cannot be read, the blocker is `bigip.copy.sync-unread`, and
+its message has the reason.
+
+`adaptor.recover()` also removes the fences of each ended run, 300 seconds after
+its last unit committed. This includes a run that was refused or stopped after
+some of its units committed. Until then, a fence of the run stays on the device.
+
 For a run that did not commit or is in doubt, the `cause` of `run.status()` and
 of each status that `adaptor.recover()` gives is the error that says why.
 

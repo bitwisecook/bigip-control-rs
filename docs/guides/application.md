@@ -51,6 +51,36 @@ automatically from telemetry. It does not supply a durable service for a full
 release. The Python fixture uses the same checked branches with in-memory
 observations.
 
+## DNS that the release must not move
+
+Your program decides which DNS records and scopes a release must not move. The
+SDK cannot know each client or record that uses an address: a record can be in
+another DNS service, and a client can keep an old answer. Thus the SDK does not
+derive an exclusion from the addresses, and it gives no warning if one is
+missing.
+
+Before you make the stages, find each DNS name that gives an address of the
+release. If a name gives one address for blue and for green, a change of its
+answer cannot move traffic between them. Set the reason in `excluded` for that
+scope, and move the traffic at the listener.
+
+```python
+from bigip_control import release
+
+view: release.ReleaseView = {
+    "application": "checkout",
+    "blue_revision": "1",
+    "green_revision": "2",
+    "scopes": {
+        "dns": {"excluded": "the two revisions have one address"},
+        "edge": {},
+    },
+}
+```
+
+A stage that moves an excluded scope is refused before a device changes, and
+the error gives your reason. In Rust, the field is `Scope::excluded`.
+
 ## Rehearse a canary
 
 Preview the two-site fixture from the repository root.

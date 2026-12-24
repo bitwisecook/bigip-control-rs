@@ -1201,6 +1201,36 @@ pub extern "C" fn bigip_transaction_qualify(
     })
 }
 
+/// Finds the run that the request ID already has for the same change. The
+/// output is NULL if the journal has none.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_transaction_find_run(
+    tx: Option<&TransactionHandle>,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<RunHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    let mut found = None;
+    let result = done(error, || {
+        found = io(tx, call, |tx, _| {
+            let run = draft(tx)?.find_run()?;
+            if run.is_some() {
+                tx.run
+                    .lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .clone_from(&run);
+            }
+            Ok(run)
+        })?
+        .map(|run| Box::new(RunHandle::new(run)));
+        Ok(())
+    });
+    if let Some(out) = out {
+        out.write(found);
+    }
+    result
+}
+
 /// Qualifies, admits with the request ID, and gives the run without a wait.
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_transaction_submit(

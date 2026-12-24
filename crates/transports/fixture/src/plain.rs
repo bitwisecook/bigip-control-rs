@@ -297,6 +297,14 @@ pub(crate) fn defaults(kind: &str, object: &mut Value) {
             object.remove(&name);
         }
     }
+    // BIG-IP takes `none` for a DNS pool, and keeps `default`.
+    if kind == "gtm/pool/a"
+        && object
+            .get("monitor")
+            .is_none_or(|v| v.is_null() || v == "none")
+    {
+        object.insert("monitor".into(), json!("default"));
+    }
     if kind == "ltm/node" {
         name_no_monitor(object);
     }

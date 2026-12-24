@@ -31,8 +31,9 @@ use bigip_call::{Class, Problem};
 use bigip_object::catalogue::Part;
 use bigip_object::{Field, Form, Input, Kind, Value};
 
-/// REST returns `monitor none` of a node as this name, and tmsh as
-/// `Common/none` from the folder `/`. There is no monitor with this name.
+/// REST returns `monitor none` of a node, or of a member of a pool, as this
+/// name, and tmsh as `Common/none` from the folder `/`. There is no monitor
+/// with this name.
 const NO_MONITOR: &str = "/Common/none";
 
 /// The kinds whose objects are in no partition. A bare name of one, such as

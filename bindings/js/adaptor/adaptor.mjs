@@ -40,8 +40,8 @@ export class Adaptor {
    * @param {AbortSignal} [options.signal] Stops the wait.
    * @returns {Promise<Adaptor>}
    */
-  static async open(drivers, { providers = null, signal } = {}) {
-    return new Adaptor(new OpenAdaptor(await OpenAdaptor.open(drivers, { providers, signal }, false), false));
+  static async open(drivers, options) {
+    return new Adaptor(new OpenAdaptor(await OpenAdaptor.open(drivers, options, false), false));
   }
 
   /** The device of an authority. No I/O. */
@@ -49,6 +49,12 @@ export class Adaptor {
 
   /** Finds a run by its ID, from this or another process. */
   async run(id, options) { return this.#open.run(id, options); }
+
+  /**
+   * Finds the run of a request ID that a program gave to a transaction, or null. It reads only the journal, and it
+   * compares nothing else. `tx.findRun()` also compares the change.
+   */
+  async runForRequest(requestId, options) { return this.#open.runForRequest(requestId, options); }
 
   /** Continues each run of the journal that has no final outcome, and gives their statuses. */
   async recover(options) { return this.#open.recover(options); }

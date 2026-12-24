@@ -22,6 +22,8 @@
 //! - **Load.** [`rest_activation`] and [`tmsh_activation`] read the markers
 //!   that the catalogue names, so `load` gives the activation of each owner.
 
+pub(crate) mod draft;
+
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
@@ -381,7 +383,20 @@ pub fn arrange_with(
         digests: access_digests(baselines, &units),
         list: Vec::new(),
     };
-    for unit in units {
+    let is_copied = |unit: &Unit, cycle: &Cycle| {
+        cycle.apply == Apply::Task
+            && unit.route == crate::codec::asm::ROUTE
+            && !unit.operations.is_empty()
+            && baselines.get(&unit.key).is_some_and(crate::copy::attached)
+            && by_copy(&unit.key, cycle)
+    };
+    let mut rules = draft::Rules::default();
+    for unit in &units {
+        if cycle_of(&unit.key.kind).is_some_and(|cycle| is_copied(unit, cycle)) {
+            rules.copied(&unit.key, &waf_copy(unit));
+        }
+    }
+    for mut unit in units {
         let Some(cycle) = cycle_of(&unit.key.kind) else {
             out.push(unit);
             continue;
@@ -392,15 +407,17 @@ pub fn arrange_with(
                 .iter()
                 .any(|op| cycle.inside(&op.owner().kind, op.field.as_deref()));
         match cycle.apply {
-            Apply::Publish => out.extend(drafted(baselines, cycle, unit)?),
+            Apply::Publish => {
+                rules.write(&mut unit);
+                out.extend(drafted(baselines, cycle, unit)?);
+            }
             // The WAF service takes the apply as the last request of the
             // bulk task of the stores, so both commit together.
             Apply::Task
                 if unit.route == crate::codec::asm::ROUTE && !unit.operations.is_empty() =>
             {
                 pending(baselines, cycle, &unit.key)?;
-                let attached = baselines.get(&unit.key).is_some_and(crate::copy::attached);
-                if attached && by_copy(&unit.key, cycle) {
+                if is_copied(&unit, cycle) {
                     out.extend(waf_copied(baselines, unit, tmsh)?);
                 } else {
                     out.push(applied_in_task(unit));
@@ -452,19 +469,31 @@ pub fn arrange_with(
         }
     }
     compiled(baselines, &mut out, tmsh)?;
-    // Insert each apply after its last store, from the end, so the indexes
-    // hold.
+    insert_applies(baselines, &mut out, applies, &copies.list)?;
+    out.extend(switches(baselines, &copies.list, choices, tmsh)?);
+    draft::join(&mut out, &rules);
+    Ok(out)
+}
+
+/// Inserts the apply of each owner with a revision after its last store.
+fn insert_applies(
+    baselines: &BTreeMap<ObjectRef, Observation>,
+    out: &mut Vec<Unit>,
+    mut applies: Vec<(ObjectRef, &Cycle, Driver, usize)>,
+    copies: &[AccessCopy],
+) -> Result<(), Problem> {
     for (owner, cycle, ..) in &applies {
         // A copy that a stopped run left has stores of this same change, and
         // no traffic uses it.
-        if !copies.list.iter().any(|copy| copy.copy == *owner) {
+        if !copies.iter().any(|copy| copy.copy == *owner) {
             pending(baselines, cycle, owner)?;
         }
     }
+    // From the end, so the indexes hold.
     applies.sort_by_key(|entry| std::cmp::Reverse(entry.3));
     for (owner, cycle, driver, at) in applies {
         // A staged copy starts at generation 0.
-        let staged = copies.list.iter().any(|c| c.copy == owner);
+        let staged = copies.iter().any(|c| c.copy == owner);
         let active = baselines
             .get(&owner)
             .and_then(|o| o.activation.as_ref().and_then(|a| a.active))
@@ -475,10 +504,9 @@ pub fn arrange_with(
             Driver::Tmsh => tmsh_increment(owner.clone(), active),
         };
         out.insert(at, apply);
-        exposed_after(&mut out, &owner, at);
+        exposed_after(out, &owner, at);
     }
-    out.extend(switches(baselines, &copies.list, choices, tmsh)?);
-    Ok(out)
+    Ok(())
 }
 
 /// The switch of each copy, and of each object that gets traffic back: the
@@ -775,6 +803,13 @@ fn slash_copy(name: &str, digest: &str) -> String {
     format!("{folder}/{}", crate::copy::copy_name(short, digest))
 }
 
+/// The copy that a change of a WAF policy goes to.
+fn waf_copy(unit: &Unit) -> ObjectRef {
+    let source = unit.key.name.as_deref().unwrap_or_default();
+    let name = crate::copy::copy_name(source, &unit.baseline_digest);
+    ObjectRef::new(unit.key.kind.clone(), &name)
+}
+
 /// The units of a change of a WAF policy that traffic uses: stage a copy,
 /// store the change in it and apply it, then switch each LTM policy that
 /// enables the policy to the copy, with the record of generations.
@@ -794,8 +829,7 @@ fn waf_copied(
             &source,
         ));
     }
-    let copy_name = crate::copy::copy_name(&source_name, &unit.baseline_digest);
-    let copy = ObjectRef::new(source.kind.clone(), &copy_name);
+    let copy = waf_copy(&unit);
     let mut out = vec![crate::copy::waf_copy_unit(&source, &copy)];
     out.push(applied_in_task(rekeyed(unit, &source, &copy)));
     out.extend(waf_switch(baselines, &source, &copy, tmsh)?);

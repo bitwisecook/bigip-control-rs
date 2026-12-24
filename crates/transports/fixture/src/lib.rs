@@ -216,6 +216,16 @@ pub enum Point {
     ReplyAfterApply(u16, &'static str),
 }
 
+/// The generations after a [`restore`](Device::restore) of the device.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Generations {
+    /// Those of the archive, so a number can come back with other content.
+    Archived,
+    /// One new generation for each pool, data group and monitor, later than
+    /// each one before.
+    New,
+}
+
 /// A fault for one exchange, matched by method and a part of the path. The path
 /// `publish` is the publish of a draft.
 #[derive(Clone, Debug)]
@@ -256,7 +266,7 @@ pub enum Bare {
 }
 
 /// The state of the device.
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub struct State {
     /// The generation counter of the device.
     pub generation: u64,
@@ -272,6 +282,9 @@ pub struct State {
     pub monitors: BTreeMap<String, Monitor>,
     /// True if the exchange says that it protects secrets.
     pub verified: bool,
+    /// The `asm-sync` of the device group of a pair. Without a pair, the device has
+    /// only its trust group.
+    pub asm_sync: Option<&'static str>,
     /// What a read shows for a password.
     pub shown: Shown,
     /// True if the device refuses a password, and repeats it in its message.
@@ -394,6 +407,43 @@ impl Device {
     /// If the lock is poisoned.
     pub fn state(&self) -> MutexGuard<'_, State> {
         self.0.lock().unwrap()
+    }
+
+    /// The configuration now, as an archive for [`restore`](Self::restore).
+    #[must_use]
+    pub fn archive(&self) -> State {
+        self.state().clone()
+    }
+
+    /// Restores the configuration of an archive, as `load sys ucs` does. The
+    /// fences of the archive come back with it, the later ones go, and an open
+    /// transaction ends. The log and the number of commits go on.
+    pub fn restore(&self, archive: &State, generations: Generations) {
+        let mut state = self.state();
+        let mut back = archive.clone();
+        back.transactions.clear();
+        back.drafts_written = None;
+        back.next_transaction = state.next_transaction;
+        back.log = std::mem::take(&mut state.log);
+        back.commits = state.commits;
+        back.faults = std::mem::take(&mut state.faults);
+        if generations == Generations::New {
+            let new = state.generation.max(back.generation) + 1;
+            back.generation = new;
+            for pool in back.pools.values_mut() {
+                pool.generation = new;
+                for member in pool.members.values_mut() {
+                    member.generation = new;
+                }
+            }
+            for (_, generation) in back.data_groups.values_mut() {
+                *generation = new;
+            }
+            for monitor in back.monitors.values_mut() {
+                monitor.generation = new;
+            }
+        }
+        *state = back;
     }
 
     /// Adds a fault: after the device applies the request when
@@ -1931,6 +1981,15 @@ impl State {
         reply(200, &json!({"transId": id, "state": "COMPLETED"}))
     }
 
+    /// The device groups, each with its `asm-sync`.
+    fn device_groups(&self) -> Vec<(&'static str, &'static str)> {
+        let pair = self.asm_sync.map(|sync| ("pair", sync));
+        [("device_trust_group", "disabled")]
+            .into_iter()
+            .chain(pair)
+            .collect()
+    }
+
     /// Lists the internal data groups by name.
     fn list_data_groups(&self) -> HttpReply {
         let items: Vec<Value> = self
@@ -2170,6 +2229,13 @@ impl State {
             ("GET", r) if self.replies.contains_key(r) => reply(200, &self.replies[r]),
             ("GET", r) if r.starts_with("/mgmt/tm/ltm/snatpool/") => no_snat_pool(r),
             ("GET", r) if r.starts_with("/mgmt/tm/auth/user/") => self.get_user(r),
+            ("GET", "/mgmt/tm/cm/device-group") => {
+                let groups = self.device_groups().into_iter();
+                let items: Vec<_> = groups
+                    .map(|(name, sync)| json!({"fullPath": format!("/Common/{name}"), "asmSync": sync}))
+                    .collect();
+                reply(200, &json!({ "items": items }))
+            }
             ("GET", "/mgmt/tm/sys/version") => reply(
                 200,
                 &json!({"entries": {"https://localhost/mgmt/tm/sys/version/0": {"nestedStats": {"entries": {
@@ -2551,7 +2617,14 @@ fn shown(stdout: String) -> TmshReply {
 }
 
 /// The answer to a command that does not need the state of the device.
-fn fixed_answer(command: &str) -> Option<String> {
+fn fixed_answer(state: &State, command: &str) -> Option<String> {
+    if command.contains("list /cm device-group") {
+        let groups = state.device_groups().into_iter();
+        let shown = groups.map(|(name, sync)| {
+            format!("cm device-group Common/{name} {{\n    asm-sync {sync}\n    devices none\n}}\n")
+        });
+        return Some(shown.collect());
+    }
     if let Some((_, name)) = command.split_once("list sys folder /") {
         let name = name.split(' ').next().unwrap_or_default();
         return Some(format!(
@@ -2771,6 +2844,40 @@ impl Device {
         reply
     }
 
+    /// One change of a data group outside a transaction.
+    fn tmsh_group_change(&self, command: &str, words: &[String]) -> Option<TmshReply> {
+        let words: Vec<&str> = words.iter().map(String::as_str).collect();
+        let [
+            verb @ ("delete" | "modify"),
+            "ltm",
+            "data-group",
+            "internal",
+            name,
+            rest @ ..,
+        ] = words.as_slice()
+        else {
+            return None;
+        };
+        let done = tmsh_group_line(&mut self.state(), "/Common", command, verb, name, rest);
+        Some(TmshReply {
+            stdout: String::new(),
+            exit: Some(i32::from(done.is_err())),
+            stderr: done.err().unwrap_or_default(),
+        })
+    }
+
+    /// The LTM policy with this full name, or each one.
+    fn tmsh_ltm_policies(&self, name: &str) -> TmshReply {
+        let state = self.state();
+        let found = state.ltm_policies.iter();
+        let found = found.filter(|(one, _)| *one == name || !name.starts_with('/'));
+        shown(
+            found
+                .map(|(one, found)| policy::listing(one, found))
+                .collect(),
+        )
+    }
+
     fn answer_command(&self, request: &TmshRequest) -> TmshReply {
         if let Some(input) = request
             .input
@@ -2797,7 +2904,7 @@ impl Device {
         if let Some(reply) = self.state().firewall.tmsh(&command) {
             return reply;
         }
-        if let Some(text) = fixed_answer(&command) {
+        if let Some(text) = fixed_answer(&self.state(), &command) {
             return shown(text);
         }
         if let Some(name) = command.strip_prefix("delete ltm policy ") {
@@ -2807,10 +2914,7 @@ impl Device {
             return shown(deleted.err().unwrap_or_default());
         }
         if let Some((_, rest)) = command.split_once("list ltm policy ") {
-            let name = rest.split(' ').next().unwrap_or_default();
-            let state = self.state();
-            let found = state.ltm_policies.get(name);
-            return shown(found.map_or_else(String::new, |found| policy::listing(name, found)));
+            return self.tmsh_ltm_policies(rest.split(' ').next().unwrap_or_default());
         }
         if let Some(rest) = command.strip_prefix("cd / ; list asm policy ") {
             return self.state().waf.tmsh_policy(rest);
@@ -2828,6 +2932,9 @@ impl Device {
             };
         }
         let words = tmsh::words(&command);
+        if let Some(reply) = self.tmsh_group_change(&command, &words) {
+            return reply;
+        }
         let name = words
             .iter()
             .skip_while(|w| *w != "pool")

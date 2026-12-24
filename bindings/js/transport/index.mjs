@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-import { senders } from "../internal.mjs";
+import { optionsOf, senders } from "../internal.mjs";
 
 export { Connection } from "./connection.mjs";
 export { ArchiveDriver, RestDriver, TmctlDriver, TmshDriver, TmuiDriver } from "./transport.mjs";
@@ -79,7 +79,8 @@ export class Exchange {
    * @param {object} [options] Settings.
    * @param {boolean} [options.verifiesTls] True if `send` verifies the certificate of the appliance.
    */
-  constructor(send, { verifiesTls = false } = {}) {
+  constructor(send, options) {
+    const { verifiesTls = false } = optionsOf(options, ["verifiesTls"]);
     if (typeof send !== "function") throw new TypeError("expected a function that sends a request");
     senders.set(this, send);
     this.#verifiesTls = verifiesTls === true;

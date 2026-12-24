@@ -5,7 +5,7 @@
 import { steps } from "../adaptor/call.mjs";
 import { overDriver } from "../adaptor/drivers.mjs";
 import { isBigipError } from "../adaptor/errors.mjs";
-import { frozen, then } from "../internal.mjs";
+import { frozen, optionsOf, then } from "../internal.mjs";
 import { SecretError, SecretToken, resolving } from "../secret/secret.mjs";
 
 /**
@@ -144,7 +144,8 @@ export class TmshWriter {
   #limitSeconds;
   #sync;
 
-  constructor(driver, { limitSeconds = 30, providers = null } = {}, sync = false) {
+  constructor(driver, options, sync = false) {
+    const { limitSeconds = 30, providers = null } = optionsOf(options, ["limitSeconds", "providers"]);
     if (!(limitSeconds > 0 && Number.isFinite(limitSeconds))) throw new RangeError("limitSeconds must be more than zero");
     this.#driver = driver;
     this.#providers = providers;

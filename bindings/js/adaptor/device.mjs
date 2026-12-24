@@ -9,7 +9,7 @@ import { keyBrand, keyFrom, keyOf, keyTexts } from "./key.mjs";
 import { Transaction } from "./transaction.mjs";
 import { View, nativeView } from "./view.mjs";
 import { statisticsFacet } from "./statistics.mjs";
-import { then } from "../internal.mjs";
+import { optionsOf, then } from "../internal.mjs";
 
 /** A device of an adaptor. */
 export class Device {
@@ -31,15 +31,17 @@ export class Device {
   }
 
   /** Loads objects into an immutable view: every object of `kind`, or the `keys`, and each link of `follow`. */
-  load({ kind = null, keys = [], follow = [], whole = false, ...options } = {}) {
-    const names = [...keys].map(key => keyTexts(keyOf(key)));
+  load(options) {
+    const { kind, keys, follow, whole } = options ?? {};
+    const names = [...keys ?? []].map(key => keyTexts(keyOf(key)));
     const result = io(this.#sync, options, (sync, call) =>
-      native().deviceLoad(sync, call, this.#handle, kind, names, path(follow), whole === true));
+      native().deviceLoad(sync, call, this.#handle, kind ?? null, names, path(follow ?? []), whole === true),
+    ["kind", "keys", "follow", "whole"]);
     return this.#sync ? new View(result) : result.then(raw => new View(raw));
   }
 
   /** Reads statistics against a loaded view of this device. Integer values are bigint. */
-  statistics(view, kind, options = {}) {
+  statistics(view, kind, options) {
     const handle = view instanceof View ? nativeView(view) : null;
     if (handle === null) throw new TypeError("statistics takes a View from device.load");
     return then(io(this.#sync, options, (sync, call) =>
@@ -50,8 +52,9 @@ export class Device {
    * A transaction on the device. No I/O. With an `owner`, it changes objects for that owner: a claim of another owner
    * is a blocker. Without one, it changes only unclaimed objects.
    */
-  transaction({ requestId = null, owner = null } = {}) {
-    const raw = unwrap(native().deviceTransaction(this.#handle, requestId));
+  transaction(options) {
+    const { requestId, owner } = optionsOf(options, ["requestId", "owner"]);
+    const raw = unwrap(native().deviceTransaction(this.#handle, requestId ?? null));
     if (owner !== null && owner !== undefined) {
       try {
         unwrap(native().txSetOwner(raw[0], String(owner)));
@@ -72,7 +75,8 @@ export class Device {
    * (`bigip.adopt.changed`) for an object that changed since `expected`, and a `ConflictError`
    * (`bigip.ownership.other`) for an object of another owner.
    */
-  adopt(keys, { owner, actor, approval, managed = [], expected = null, ...options } = {}) {
+  adopt(keys, options) {
+    const { owner, actor, approval, managed, expected } = options ?? {};
     const names = [...keys].map(key => keyTexts(keyOf(key)));
     let view = null;
     if (expected !== null && expected !== undefined) {
@@ -82,7 +86,8 @@ export class Device {
     }
     const claims = raw => Object.freeze(raw.map(claimOf));
     const result = io(this.#sync, options, (sync, call) =>
-      native().deviceAdopt(sync, call, this.#handle, names, owner, path(managed), actor, approval, view));
+      native().deviceAdopt(sync, call, this.#handle, names, owner, path(managed ?? []), actor, approval, view),
+    ["owner", "actor", "approval", "managed", "expected"]);
     return this.#sync ? claims(result) : result.then(claims);
   }
 
@@ -97,14 +102,16 @@ export class Device {
    * for each key. A `NotFoundError` (`bigip.ownership.none`) is for an object with no claim. It reads and writes the
    * journal only, with no I/O on the device.
    */
-  relinquish(keys, { owner, actor, approval } = {}) {
+  relinquish(keys, options) {
+    const { owner, actor, approval } = optionsOf(options, ["owner", "actor", "approval"]);
     const names = [...keys].map(key => keyTexts(keyOf(key)));
     return Object.freeze(unwrap(native().deviceRelinquish(this.#handle, names, owner, actor, approval)).map(claimOf));
   }
 
   /** Drafts a Declarative API workload from JSON. No I/O. */
-  declaredWorkload(document, { owner, requestId = null } = {}) {
-    const raw = unwrap(native().deviceDeclaredWorkload(this.#handle, document, owner, requestId));
+  declaredWorkload(document, options) {
+    const { owner, requestId } = optionsOf(options, ["owner", "requestId"]);
+    const raw = unwrap(native().deviceDeclaredWorkload(this.#handle, document, owner, requestId ?? null));
     return new Transaction(keyBrand, raw, this.#handle, this.#sync);
   }
 

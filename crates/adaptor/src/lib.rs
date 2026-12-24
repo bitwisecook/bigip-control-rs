@@ -86,6 +86,7 @@ pub mod preview;
 #[doc(hidden)]
 pub mod projection;
 mod repeats;
+pub mod reviewed;
 pub mod stats;
 pub mod status;
 mod task;
@@ -269,6 +270,18 @@ pub trait Source: Send + Sync {
         _call: &Call,
         _group: &str,
     ) -> Result<Option<baseline::ha::GroupStatus>, Problem> {
+        Ok(None)
+    }
+
+    /// The device groups that synchronise WAF policies, with `asm-sync` enabled.
+    /// `None` if the source does not show that.
+    ///
+    /// # Errors
+    /// The problem of the driver, or a list without the setting of each group.
+    fn waf_sync_groups(
+        &self,
+        _call: &Call,
+    ) -> Result<Option<std::collections::BTreeSet<String>>, Problem> {
         Ok(None)
     }
 

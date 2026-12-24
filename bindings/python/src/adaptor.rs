@@ -91,8 +91,8 @@ impl PyAdaptor {
         core(py, self.0.run_for_request(request_id)).map(PyRun)
     }
 
-    /// Continues each run without a final outcome, and releases what
-    /// committed runs left once no late commit can use it.
+    /// Continues each run without a final outcome, and removes the fences of
+    /// ended runs once no late commit can use them.
     #[pyo3(signature = (*, timeout = None))]
     fn recover(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<Vec<PyRunStatus>> {
         let adaptor = self.0.clone();

@@ -57,11 +57,16 @@ export class Adaptor implements AsyncDisposable {
    * Opens an adaptor for drivers keyed by authority. A list is the order of the drivers of that authority. `providers`
    * has the journal, the resolver of secrets and the credentials function; by default the journal is in memory.
    */
-  static open(drivers: Drivers, options?: { providers?: Providers | null } & WaitOptions): Promise<Adaptor>;
+  static open(drivers: Drivers, options?: { providers?: Providers | null | undefined } & WaitOptions): Promise<Adaptor>;
   /** The device of an authority. No I/O. */
   device(authority: string): Device;
   /** Finds a run by its ID, from this or another process. */
   run(id: string, options?: WaitOptions): Promise<Run>;
+  /**
+   * Finds the run of a request ID that the program gave to a transaction, or null. It reads only the journal, and it
+   * compares nothing else. `tx.findRun()` also compares the change.
+   */
+  runForRequest(requestId: string, options?: WaitOptions): Promise<Run | null>;
   /** Continues each run of the journal that has no final outcome, and gives their statuses. */
   recover(options?: WaitOptions): Promise<readonly RunStatus[]>;
   /** Frees the adaptor. A device, a transaction or a run that it gave stays usable. */

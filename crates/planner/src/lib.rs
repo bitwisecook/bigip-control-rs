@@ -11,7 +11,7 @@ use std::fmt;
 use bigip_call::secret::{SecretToken, is_secret_field};
 use bigip_call::{Class, Problem};
 use bigip_object::{
-    FieldState, Kind, ObjectRef, Observation, Origin, Presence, Schema, UnreadReason, Value,
+    FieldState, Form, Kind, ObjectRef, Observation, Origin, Presence, Schema, UnreadReason, Value,
 };
 
 pub mod baseline;
@@ -171,6 +171,13 @@ pub enum Edit {
         /// The copy that traffic must use now.
         copy: ObjectRef,
     },
+    /// Write the names in the edits of an object as they are, also the name of
+    /// an original in the place of the copy that traffic uses. A revert needs
+    /// it. It changes no field.
+    AsNamed {
+        /// The object.
+        key: ObjectRef,
+    },
 }
 
 /// How the change of the owner of an apply cycle goes into effect.
@@ -221,6 +228,7 @@ impl Edit {
             | Self::SwitchBack { key, .. }
             | Self::Ensure { key, .. }
             | Self::RequireLink { key, .. }
+            | Self::AsNamed { key }
             | Self::RequirePresent { key } => key,
         }
     }
@@ -605,6 +613,16 @@ impl Planner<'_> {
                     .push(unproved(&owner.key, &owner.presence));
                 return;
             }
+            if let (Some(owner), Some(schema)) = (
+                key.parent
+                    .as_deref()
+                    .and_then(|one| self.baselines.get(one)),
+                self.schema,
+            ) && let Some(problem) = parts::unlisted(owner, schema, key)
+            {
+                self.plan.blockers.push(problem);
+                return;
+            }
             let Some(part) = part_baseline(self.baselines, key).or_else(with_owner) else {
                 self.plan.requirements.push(Requirement::Read(key.clone()));
                 return;
@@ -654,7 +672,7 @@ impl Planner<'_> {
             }
             Edit::RequireLink { field, name, .. } => self.link(baseline, field, name),
             // The adaptor reads it when it arranges the units.
-            Edit::Activation { .. } => {}
+            Edit::Activation { .. } | Edit::AsNamed { .. } => {}
         }
     }
 
@@ -807,12 +825,20 @@ impl Planner<'_> {
         path: &FieldPath,
     ) -> Option<(&'b Observation, Box<str>)> {
         let key = &baseline.key;
+        let unlisted = path.0.first().is_some_and(|parts| {
+            let known = self.schema.and_then(|schema| schema.get(&key.kind));
+            let field = known.and_then(|known| known.get(parts));
+            field.is_some_and(|field| matches!(field.form, Form::Parts(_)))
+                && matches!(baseline.fields.get(parts), Some(FieldState::Unread(_)))
+        });
         match path.0.as_slice() {
             [field] => Some((baseline, field.clone())),
-            [parts, part, field] if !baseline.parts.is_empty() || parts.as_ref() == "members" => {
+            [parts, part, field]
+                if !baseline.parts.is_empty() || parts.as_ref() == "members" || unlisted =>
+            {
                 match part_of(baseline, parts, part) {
                     Some(member) => Some((member, field.clone())),
-                    None if baseline.provenance.complete => {
+                    None if baseline.provenance.complete && !unlisted => {
                         self.plan.blockers.push(blocker(
                             Class::NotFound,
                             "bigip.preview.absent",
@@ -1393,15 +1419,15 @@ fn blocker(class: Class, code: &str, message: String, key: &ObjectRef) -> Proble
 }
 
 /// Whether text that the catalogue does not describe has a name as one of its
-/// words. tmsh shows an object of `/Common` with its short name, and the JSON of
-/// a REST reply does not.
+/// words. tmsh shows a name from its folder, so without the first slash or as the
+/// short name of an object of `/Common`, and the JSON of a REST reply does not.
 fn names_object(text: &str, name: &str) -> bool {
-    let short = name.strip_prefix("/Common/").filter(|_| {
-        let text = text.trim_start();
-        text.starts_with('{') && !text.starts_with("{\"")
-    });
+    let shown = text.trim_start();
+    let of_tmsh = shown.starts_with('{') && !shown.starts_with("{\"");
+    let relative =
+        [name.strip_prefix('/'), name.strip_prefix("/Common/")].map(|n| n.filter(|_| of_tmsh));
     text.split(|c: char| c.is_whitespace() || matches!(c, '{' | '}' | '"'))
-        .any(|word| word == name || Some(word) == short)
+        .any(|word| word == name || (!word.is_empty() && relative.contains(&Some(word))))
 }
 
 #[cfg(test)]
@@ -1409,6 +1435,22 @@ mod tests {
     use bigip_object::Provenance;
 
     use super::*;
+
+    #[test]
+    fn a_name_in_text_of_tmsh_can_start_at_the_root_folder() {
+        let tmsh = "{\n    P/portal {\n        context all\n    }\n    http { }\n}";
+        for (name, found) in [
+            ("/P/portal", true),
+            ("/Common/http", true),
+            ("/Q/portal", false),
+            ("/P/port", false),
+        ] {
+            assert_eq!(names_object(tmsh, name), found, "{name}");
+        }
+        let rest = r#"{"items": [{"name": "P/portal", "fullPath": "/P/web"}]}"#;
+        assert!(names_object(rest, "/P/web"));
+        assert!(!names_object(rest, "/P/portal"));
+    }
 
     fn provenance(complete: bool) -> Provenance {
         Provenance {

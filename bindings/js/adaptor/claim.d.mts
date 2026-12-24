@@ -46,7 +46,7 @@ export interface RelinquishOptions {
 /** What an adoption records. */
 export interface AdoptOptions extends RelinquishOptions {
   /** Fields that the owner manages. None is the full object. */
-  managed?: FieldPath;
+  managed?: FieldPath | undefined;
   /** View of the review, from `device.load`. A change since it gives `bigip.adopt.changed`. */
-  expected?: View | null;
+  expected?: View | null | undefined;
 }

@@ -3,7 +3,7 @@
 // The Declarative API driver. The package exports it through driver/index.mjs.
 
 import { offline } from "../adaptor/call.mjs";
-import { frozen } from "../internal.mjs";
+import { frozen, optionsOf } from "../internal.mjs";
 import { ObjectPath } from "../model/_values.mjs";
 
 export function declaredPath(application) {
@@ -136,7 +136,8 @@ export class DeclaredPlan {
    * @returns {AppliedDeclaration}
    * @throws {BindingError} With the rehearsal outcome in its detail.
    */
-  rehearse({ current = null, fault = null } = {}) {
+  rehearse(options) {
+    const { current = null, fault = null } = optionsOf(options, ["current", "fault"]);
     const { previous, desired } = this;
     const { device, application, action, comparison } =
       offline("declared_rehearse", { previous, desired, current, fault });

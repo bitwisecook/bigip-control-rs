@@ -3,7 +3,7 @@
 // The parts of the secret layer that do not need Node.js. The package does not export this module.
 
 import { offline, steps } from "../adaptor/call.mjs";
-import { frozen } from "../internal.mjs";
+import { frozen, optionsOf } from "../internal.mjs";
 
 /**
  * Why a secret is not available.
@@ -43,7 +43,8 @@ export class SecretToken {
    * @param {string|null} [options.source] Name of the source with the location.
    * @param {string|null} [options.version] Version. Without one, the source selects it.
    */
-  constructor(secret, { source = null, version = null } = {}) {
+  constructor(secret, options) {
+    const { source = null, version = null } = optionsOf(options, ["source", "version"]);
     /**
      * @type {string}
      * @readonly

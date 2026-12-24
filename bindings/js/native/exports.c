@@ -27,7 +27,7 @@ static bool adaptor_init(napi_env env, napi_value exports) {
         napi_callback function;
     } functions[] = {
         {"adaptorOpen", adaptor_open}, {"adaptorDevice", adaptor_device}, {"adaptorRun", adaptor_run},
-        {"adaptorRecover", adaptor_recover}, {"invoke", invoke}, {"driverInvoke", driver_invoke},
+        {"adaptorRunForRequest", adaptor_run_for_request}, {"adaptorRecover", adaptor_recover}, {"invoke", invoke}, {"driverInvoke", driver_invoke},
         {"driversInvoke", drivers_invoke}, {"deviceKey", device_key}, {"deviceLoad", device_load},
         {"deviceStatistics", device_statistics},
         {"deviceTransaction", device_transaction}, {"deviceDeclaredWorkload", device_declared_workload},
@@ -38,7 +38,7 @@ static bool adaptor_init(napi_env env, napi_value exports) {
         {"txActivation", tx_activation},
         {"txConverge", tx_converge}, {"txSecret", tx_secret}, {"txStored", tx_stored}, {"txPreview", tx_preview},
         {"txCheck", tx_check}, {"txRun", tx_run}, {"txLoad", tx_load}, {"txQualify", tx_qualify},
-        {"txSubmit", tx_submit}, {"txCommit", tx_commit}, {"txPrepare", tx_prepare},
+        {"txFindRun", tx_find_run}, {"txSubmit", tx_submit}, {"txCommit", tx_commit}, {"txPrepare", tx_prepare},
         {"txSetHoldLimit", tx_set_hold_limit}, {"preparedCommit", prepared_commit}, {"preparedStop", prepared_stop},
         {"runStatus", run_status},
         {"runOutcome", run_outcome}, {"runStop", run_stop}, {"outcomeRevert", outcome_revert},
