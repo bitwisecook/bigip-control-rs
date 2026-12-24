@@ -1,0 +1,543 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! The requests that deploy one tenant of a declaration, and their replies.
+//!
+//! AS3 owns the whole partition of a tenant, so each tenant is a step of its
+//! own. The library writes the request around the tenant: always the update
+//! mode `selective`, and never a save of the whole device.
+//!
+//! A reply can hold secrets. These types keep the kinds, the paths and the
+//! names of properties, and drop each value and each text of the device.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use serde::Serialize;
+use serde_json::{Value, json};
+
+use super::{Declaration, Invalid, check};
+use crate::document::typed::escaped;
+
+/// The tenant that all other tenants share.
+const COMMON: &str = "Common";
+/// The key that AS3 compares with its stored declaration.
+const LOCK_KEY: &str = "optimisticLockKey";
+
+/// A declaration that this library does not deploy.
+#[derive(Clone, Debug, Eq, PartialEq, thiserror::Error)]
+#[non_exhaustive]
+pub enum DeploymentError {
+    #[error(transparent)]
+    Invalid(#[from] Invalid),
+    #[error("the declaration has no tenant")]
+    NoTenant,
+    #[error("the tenant Common belongs to the whole device, and this library does not deploy it")]
+    Common,
+    /// The request decides this, and not the document.
+    #[error("{path} is not permitted here: {reason}")]
+    Setting { path: String, reason: &'static str },
+}
+
+/// One tenant of a declaration, which becomes one step of a plan.
+#[derive(Clone, PartialEq)]
+pub struct TenantDocument {
+    tenant: String,
+    /// The declaration with only this tenant.
+    declaration: Value,
+}
+
+/// A tenant can have secrets, so this shows only its name.
+impl std::fmt::Debug for TenantDocument {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("TenantDocument")
+            .field("tenant", &self.tenant)
+            .finish_non_exhaustive()
+    }
+}
+
+impl TenantDocument {
+    /// The tenants of a declaration, in the order of their names.
+    ///
+    /// # Errors
+    /// The declaration has no tenant, has the tenant `Common`, or has a setting
+    /// that the request decides, such as `syncToGroup`.
+    pub fn split(declaration: &Declaration) -> Result<Vec<Self>, DeploymentError> {
+        check(&declaration.document)?;
+        check_request(&declaration.document)?;
+        let adc = declaration.adc();
+        check_settings(adc)?;
+        let mut names: Vec<_> = declaration.tenants().collect();
+        names.sort_unstable();
+        if names.is_empty() {
+            return Err(DeploymentError::NoTenant);
+        }
+        if adc.get(COMMON).is_some() {
+            return Err(DeploymentError::Common);
+        }
+        let alone = |name: &&str| {
+            let mut one = adc.clone();
+            let kept = |key: &String, value: &Value| key == name || value["class"] != "Tenant";
+            super::map(&mut one).retain(|key, value| kept(key, value));
+            Self {
+                tenant: (*name).to_owned(),
+                declaration: one,
+            }
+        };
+        Ok(names.iter().map(alone).collect())
+    }
+
+    /// The tenant of a stored declaration, to deploy it again.
+    ///
+    /// # Errors
+    /// As [`Self::split`].
+    pub fn from_stored(stored: &StoredTenant) -> Result<Self, DeploymentError> {
+        let declaration = Declaration::from_json(stored.declaration.clone())?;
+        let mut tenants = Self::split(&declaration)?;
+        let at = tenants.iter().position(|one| one.tenant == stored.tenant);
+        at.map(|at| tenants.swap_remove(at))
+            .ok_or(DeploymentError::NoTenant)
+    }
+
+    /// The name of the tenant, which is also its partition.
+    #[must_use]
+    pub fn tenant(&self) -> &str {
+        &self.tenant
+    }
+
+    /// The `id` of the document. A deployment replaces it with the ID of the
+    /// attempt, so a preview shows it.
+    #[must_use]
+    pub fn id(&self) -> Option<&str> {
+        self.declaration["id"].as_str()
+    }
+
+    /// The declaration with only this tenant. It can have secrets.
+    #[must_use]
+    pub const fn declaration(&self) -> &Value {
+        &self.declaration
+    }
+
+    /// The request that gives the difference and changes no object of the
+    /// tenant. AS3 still makes and removes objects of its own.
+    #[must_use]
+    pub fn dry_run(&self) -> Value {
+        let mut declaration = self.selective();
+        let tenant = &mut declaration[self.tenant.as_str()];
+        let controls = super::entry(tenant, "controls", "Controls");
+        controls["traceResponse"] = true.into();
+        request("dry-run", declaration)
+    }
+
+    /// The request that deploys the tenant.
+    ///
+    /// `attempt` is the ID that finds the task after a lost reply. `lock_key` is
+    /// the key of the stored declaration that the plan read. AS3 refuses the
+    /// request if the key is an old one. Without a stored declaration there is
+    /// no key.
+    #[must_use]
+    pub fn deploy(&self, attempt: &str, lock_key: Option<&str>) -> Value {
+        let mut declaration = self.selective();
+        declaration["id"] = attempt.into();
+        if let Some(key) = lock_key {
+            declaration[self.tenant.as_str()][LOCK_KEY] = key.into();
+        }
+        request("deploy", declaration)
+    }
+
+    fn selective(&self) -> Value {
+        let mut declaration = self.declaration.clone();
+        declaration["updateMode"] = "selective".into();
+        declaration
+    }
+}
+
+/// The request that removes a tenant, with each object in its partition. The
+/// path of the request names the tenant.
+#[must_use]
+pub fn removal(schema_version: &str, attempt: &str) -> Value {
+    request(
+        "remove",
+        json!({"class": "ADC", "schemaVersion": schema_version, "id": attempt}),
+    )
+}
+
+fn request(action: &str, declaration: Value) -> Value {
+    json!({
+        "class": "AS3",
+        "action": action,
+        "persist": false,
+        "declaration": declaration,
+    })
+}
+
+fn refused(path: &str, reason: &'static str) -> DeploymentError {
+    DeploymentError::Setting {
+        path: path.into(),
+        reason,
+    }
+}
+
+/// The properties around a declaration can send it to another device, save the
+/// device or synchronise a group, so only those without an effect stay.
+fn check_request(document: &Value) -> Result<(), DeploymentError> {
+    if document["class"] != "AS3" {
+        return Ok(());
+    }
+    for (name, value) in document.as_object().into_iter().flatten() {
+        let reason = match name.as_str() {
+            "$schema" | "class" | "declaration" => continue,
+            "action" if value == "deploy" => continue,
+            "persist" if value == false => continue,
+            "syncToGroup" if value == "" => continue,
+            "targetHost" if value == "localhost" => continue,
+            "action" => "the program selects a preview, a deployment or a removal",
+            "persist" => "a save of the configuration is a step of its own",
+            "syncToGroup" => "a synchronisation of the group is a step of its own",
+            _ => "the library writes the request around the declaration",
+        };
+        return Err(refused(&format!("/{name}"), reason));
+    }
+    Ok(())
+}
+
+fn check_settings(adc: &Value) -> Result<(), DeploymentError> {
+    if adc["updateMode"] == "complete" {
+        return Err(refused(
+            "/updateMode",
+            "complete removes each tenant that the declaration leaves out",
+        ));
+    }
+    if adc.get("target").is_some() {
+        return Err(refused("/target", "the program selects the device"));
+    }
+    for (name, block) in adc.as_object().into_iter().flatten() {
+        let (at, controls) = match name.as_str() {
+            "controls" => (String::new(), Some(block)),
+            _ if block["class"] == "Tenant" => {
+                if block.get(LOCK_KEY).is_some() {
+                    return Err(refused(
+                        &format!("/{}/{LOCK_KEY}", escaped(name)),
+                        "the library reads the key of the stored declaration",
+                    ));
+                }
+                (format!("/{}", escaped(name)), block.get("controls"))
+            }
+            _ => continue,
+        };
+        for control in ["dryRun", "trace", "traceResponse"] {
+            if controls.is_some_and(|controls| controls[control] == true) {
+                return Err(refused(
+                    &format!("{at}/controls/{control}"),
+                    "the preview of the library decides what AS3 traces",
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
+/// The version of AS3 on a device, from `GET /mgmt/shared/appsvcs/info`.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+pub struct Info {
+    pub version: String,
+    pub release: String,
+    /// The newest version of the schema that a declaration can name.
+    pub schema_current: String,
+    /// The oldest one.
+    pub schema_minimum: String,
+}
+
+/// A reply that does not have the form of AS3. The text names a place, and has
+/// no part of the reply.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, thiserror::Error)]
+#[error("the reply of AS3 has no {0} that this library can read")]
+pub struct UnknownReply(pub &'static str);
+
+fn text(value: &Value, what: &'static str) -> Result<String, UnknownReply> {
+    match value {
+        Value::String(text) if !text.is_empty() => Ok(text.clone()),
+        Value::Number(number) => Ok(number.to_string()),
+        _ => Err(UnknownReply(what)),
+    }
+}
+
+impl Info {
+    /// # Errors
+    /// The reply does not have the versions.
+    pub fn from_reply(reply: &Value) -> Result<Self, UnknownReply> {
+        Ok(Self {
+            version: text(&reply["version"], "version")?,
+            release: text(&reply["release"], "release")?,
+            schema_current: text(&reply["schemaCurrent"], "current schema version")?,
+            schema_minimum: text(&reply["schemaMinimum"], "minimum schema version")?,
+        })
+    }
+}
+
+/// The declaration of one tenant that the device keeps, from
+/// `GET /mgmt/shared/appsvcs/declare/TENANT?showHash=true`.
+///
+/// Each secret in it is encrypted text of that device.
+#[derive(Clone, PartialEq)]
+pub struct StoredTenant {
+    tenant: String,
+    declaration: Value,
+    lock_key: String,
+}
+
+impl std::fmt::Debug for StoredTenant {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("StoredTenant")
+            .field("tenant", &self.tenant)
+            .field("id", &self.id())
+            .finish_non_exhaustive()
+    }
+}
+
+impl StoredTenant {
+    /// # Errors
+    /// The reply has no declaration with this tenant and its lock key.
+    pub fn from_reply(tenant: &str, mut reply: Value) -> Result<Self, UnknownReply> {
+        if reply["class"] != "ADC" || reply[tenant]["class"] != "Tenant" {
+            return Err(UnknownReply("tenant"));
+        }
+        let block = super::map(&mut reply[tenant]);
+        let lock_key = block.remove(LOCK_KEY).unwrap_or_default();
+        Ok(Self {
+            tenant: tenant.into(),
+            lock_key: text(&lock_key, "lock key")?,
+            declaration: reply,
+        })
+    }
+
+    #[must_use]
+    pub fn tenant(&self) -> &str {
+        &self.tenant
+    }
+
+    /// The ID of the attempt that made the declaration.
+    #[must_use]
+    pub fn id(&self) -> Option<&str> {
+        self.declaration["id"].as_str()
+    }
+
+    /// The key that [`TenantDocument::deploy`] takes.
+    #[must_use]
+    pub fn lock_key(&self) -> &str {
+        &self.lock_key
+    }
+
+    /// The declaration without the key. It has encrypted secrets.
+    #[must_use]
+    pub const fn declaration(&self) -> &Value {
+        &self.declaration
+    }
+}
+
+/// The state of a task.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TaskState {
+    Running,
+    /// A restart of AS3 ended the task. What it did before is not known.
+    Cancelled,
+    Finished,
+}
+
+/// What AS3 did with a tenant.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Outcome {
+    Success,
+    NoChange,
+    /// The text of the device can have a secret, so it is not here.
+    Failed,
+}
+
+/// The result of one tenant.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+pub struct TenantResult {
+    /// None for an error before AS3 came to the tenant.
+    pub tenant: Option<String>,
+    pub code: u16,
+    pub outcome: Outcome,
+}
+
+/// One record of `/mgmt/shared/appsvcs/task`.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+pub struct Task {
+    pub id: String,
+    pub state: TaskState,
+    /// The ID of the attempt, if the record shows it.
+    pub attempt: Option<String>,
+    /// Empty until the task is finished.
+    pub results: Vec<TenantResult>,
+    /// What the task changes, if the request asked for a trace.
+    pub changes: Option<Vec<ObjectChange>>,
+}
+
+/// The ID of the task in the reply to an asynchronous request.
+///
+/// # Errors
+/// The reply has no ID.
+pub fn accepted(reply: &Value) -> Result<String, UnknownReply> {
+    text(&reply["id"], "task ID")
+}
+
+impl Task {
+    /// # Errors
+    /// The reply is not the record of a task.
+    pub fn from_reply(reply: &Value) -> Result<Self, UnknownReply> {
+        let id = accepted(reply)?;
+        let results = reply["results"].as_array().filter(|list| !list.is_empty());
+        let results = results.ok_or(UnknownReply("result"))?;
+        let ids = results.iter().map(|result| &result["declarationId"]);
+        let attempt = ids
+            .chain([&reply["declaration"]["id"]])
+            .filter_map(Value::as_str)
+            .find(|id| !id.is_empty());
+        let state = match results[0]["message"].as_str() {
+            Some("in progress") if results[0]["code"] == 0 => TaskState::Running,
+            Some("task cancelled") => TaskState::Cancelled,
+            _ => TaskState::Finished,
+        };
+        let results = match state {
+            TaskState::Finished => results.iter().map(result).collect::<Result<_, _>>()?,
+            _ => vec![],
+        };
+        Ok(Self {
+            id,
+            state,
+            attempt: attempt.map(str::to_owned),
+            results,
+            changes: changes(&reply["traces"])?,
+        })
+    }
+
+    /// The tasks of a device, the newest first.
+    ///
+    /// # Errors
+    /// The reply is not a list of tasks.
+    pub fn list_from_reply(reply: &Value) -> Result<Vec<Self>, UnknownReply> {
+        let items = reply["items"].as_array().ok_or(UnknownReply("task list"))?;
+        items.iter().map(Self::from_reply).collect()
+    }
+
+    /// What the task did with a tenant. None while it runs, after a cancel, and
+    /// if the task has no result for the tenant.
+    #[must_use]
+    pub fn outcome(&self, tenant: &str) -> Option<Outcome> {
+        let mut own = self.results.iter().filter(|result| {
+            let named = result.tenant.as_deref();
+            named == Some(tenant) || named.is_none() && result.outcome == Outcome::Failed
+        });
+        let first = own.next()?.outcome;
+        // AS3 can give more than one result for a tenant. A failure decides.
+        own.map(|result| result.outcome)
+            .fold(Some(first), |found, next| match (found, next) {
+                (Some(Outcome::Failed), _) | (_, Outcome::Failed) => Some(Outcome::Failed),
+                (Some(Outcome::Success), _) | (_, Outcome::Success) => Some(Outcome::Success),
+                _ => found,
+            })
+    }
+}
+
+fn result(result: &Value) -> Result<TenantResult, UnknownReply> {
+    let code = result["code"].as_u64().and_then(|c| u16::try_from(c).ok());
+    let code = code.ok_or(UnknownReply("result code"))?;
+    let outcome = match (code, result["message"].as_str()) {
+        (200, Some("success")) => Outcome::Success,
+        (200, Some("no change")) => Outcome::NoChange,
+        (400.., _) => Outcome::Failed,
+        _ => return Err(UnknownReply("result message")),
+    };
+    let tenant = result["tenant"].as_str().filter(|name| !name.is_empty());
+    Ok(TenantResult {
+        tenant: tenant.map(str::to_owned),
+        code,
+        outcome,
+    })
+}
+
+/// What a deployment does with an object.
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Effect {
+    Create,
+    Change,
+    Delete,
+}
+
+/// One object of a difference, without a value.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+pub struct ObjectChange {
+    pub effect: Effect,
+    /// The kind in tmsh, such as `ltm virtual`.
+    pub kind: String,
+    /// The full path. A folder has no `/` at its end.
+    pub path: String,
+    /// The names of the properties that change, in tmsh.
+    pub properties: BTreeSet<String>,
+}
+
+impl ObjectChange {
+    /// Whether the object is in the partition of the tenant, or is that
+    /// partition.
+    #[must_use]
+    pub fn is_in(&self, tenant: &str) -> bool {
+        let rest = self.path.strip_prefix('/');
+        let rest = rest.and_then(|path| path.strip_prefix(tenant));
+        rest.is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
+    }
+}
+
+/// The objects in the traces of a reply, in the order of their paths.
+fn changes(traces: &Value) -> Result<Option<Vec<ObjectChange>>, UnknownReply> {
+    const UNKNOWN: UnknownReply = UnknownReply("difference");
+    let Some(traces) = traces.as_object() else {
+        return Ok(None);
+    };
+    let mut found: BTreeMap<(String, String), ObjectChange> = BTreeMap::new();
+    let mut has_difference = false;
+    for (name, entries) in traces {
+        if !name.ends_with("Diff") {
+            continue;
+        }
+        has_difference = true;
+        for entry in entries.as_array().ok_or(UNKNOWN)? {
+            let steps = entry["path"].as_array().ok_or(UNKNOWN)?;
+            let path = steps.first().and_then(Value::as_str).ok_or(UNKNOWN)?;
+            let effect = match (entry["kind"].as_str(), steps.len()) {
+                (Some("N"), 1) => Effect::Create,
+                (Some("D"), 1) => Effect::Delete,
+                (Some("N" | "D" | "E" | "A"), _) => Effect::Change,
+                _ => return Err(UNKNOWN),
+            };
+            let path = format!("/{}", path.trim_matches('/'));
+            let kind = text(&entry["command"], "kind of an object")?;
+            // The steps after the name can be values, such as a key of a record.
+            let property = steps.get(2).and_then(Value::as_str);
+            found
+                .entry((path.clone(), kind.clone()))
+                .and_modify(|change| {
+                    if change.effect != effect {
+                        change.effect = Effect::Change;
+                    }
+                })
+                .or_insert_with(|| ObjectChange {
+                    effect,
+                    kind,
+                    path,
+                    properties: BTreeSet::new(),
+                })
+                .properties
+                .extend(property.map(str::to_owned));
+        }
+    }
+    Ok(has_difference.then(|| found.into_values().collect()))
+}
+
+#[cfg(test)]
+mod tests;
