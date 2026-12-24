@@ -20,8 +20,10 @@ use bigip_call::secret::SecretToken;
 use bigip_call::{Call, Class, Delivery, DeviceIdentity, Problem};
 use bigip_driver_rest::{is_absent, is_no_kind, proves_absence, routes::encode_object_name};
 use bigip_object::{Input, ObjectRef};
+use bigip_planner::as3::files::{FOLDER, FileNames, FileState, FilesBefore, Reason, TemporaryFile};
 use bigip_planner::as3::{self as model, Action, ObjectChange, Request, Review, Stored};
-use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
+use bigip_transport::{HttpExchange, HttpReply, HttpRequest, ShellCarrier as _, ShellRequest};
+use bigip_transport_shell_over_rest::ShellOverRest;
 use serde_json::Value as Json;
 
 use super::AS3_ROUTE as ROUTE;
@@ -70,6 +72,13 @@ impl Document {
         match self {
             Self::New(one) => one.deploy(attempt, lock_key),
             Self::Stored(one) => one.restore(attempt, lock_key),
+        }
+    }
+
+    fn declaration(&self) -> &Json {
+        match self {
+            Self::New(one) => one.declaration(),
+            Self::Stored(one) => one.declaration(),
         }
     }
 
@@ -140,6 +149,11 @@ fn checked(unit: &Unit) -> Result<Checked<'_>, Problem> {
         document,
         review,
     })
+}
+
+fn file_names(request: &Checked<'_>) -> FileNames {
+    let declaration = request.document.as_ref().map(Document::declaration);
+    declaration.map_or_else(FileNames::default, |one| FileNames::of(request.tenant, one))
 }
 
 fn declare(tenant: &str) -> String {
@@ -394,10 +408,14 @@ impl<E: HttpExchange> RestCodec<E> {
             Ok(device) => device,
             Err(problem) => return not_sent(problem),
         };
+        let names = file_names(&request);
+        let before = (!names.is_empty()).then(|| self.files_before(call, &names));
         let receipt = |task| Receipt::As3 {
             task,
             device: Some(device.clone()),
             sent: true,
+            before: before.clone(),
+            files: vec![],
         };
         let pending = receipt(None);
         if let Err(problem) = recorder.receipt(attempt, &pending) {
@@ -440,6 +458,150 @@ impl<E: HttpExchange> RestCodec<E> {
             return in_doubt(Some(&pending), problem);
         }
         self.as3_settle(call, &request, attempt, &receipt, false)
+    }
+
+    /// The plain files of the folder that AS3 writes to. A link is not one.
+    fn as3_files(&self, call: &Call) -> Result<BTreeSet<String>, Problem> {
+        let command = format!("cd '{FOLDER}' && find . -maxdepth 1 -type f -printf '%f\\n'");
+        let reply = self.shell().read(call, &ShellRequest::new(command))?;
+        let reply = reply.finished()?;
+        if reply.exit != Some(0) {
+            return Err(unknown("the device did not list its temporary files"));
+        }
+        let names = String::from_utf8_lossy(&reply.stdout);
+        Ok(names.lines().map(str::to_owned).collect())
+    }
+
+    fn shell(&self) -> ShellOverRest<&E> {
+        let driver = bigip_driver_rest::RestDriver::new(self.driver.exchange());
+        ShellOverRest::new(driver.with_classifier(crate::classify))
+    }
+
+    fn as3_tasks(&self, call: &Call) -> Result<Vec<Task>, Problem> {
+        Task::list_from_reply(&self.as3_get(call, TASKS)?).map_err(bad_reply)
+    }
+
+    fn files_before(&self, call: &Call, names: &FileNames) -> FilesBefore {
+        let tasks = self.as3_tasks(call);
+        let runs = |tasks: &Vec<Task>| tasks.iter().any(|one| one.state == TaskState::Running);
+        let Some(tasks) = tasks.ok().filter(|tasks| !runs(tasks)) else {
+            return FilesBefore::default();
+        };
+        let found = self.as3_files(call).ok();
+        let known = |name: &String| names.is_own(name) || names.is_shared(name);
+        FilesBefore {
+            names: found.map(|found| found.into_iter().filter(known).collect()),
+            tasks: tasks.into_iter().map(|task| task.id).collect(),
+        }
+    }
+
+    /// Removes each file that only this attempt can have written. While the
+    /// outcome is in doubt, a late request can still need them.
+    pub(super) fn as3_tidy(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        attempt: &str,
+        receipt: &Receipt,
+        outcome: &Outcome,
+    ) -> Option<Receipt> {
+        let Receipt::As3 {
+            task,
+            device,
+            sent: true,
+            before: Some(before),
+            files,
+        } = receipt
+        else {
+            return None;
+        };
+        let is_settled = !matches!(
+            outcome,
+            Outcome::InDoubt { .. } | Outcome::NotCommitted { .. }
+        );
+        if !is_settled || !files.is_empty() {
+            return None;
+        }
+        let names = file_names(&checked(unit).ok()?);
+        let files = self.as3_removed(call, &names, before, attempt, task.as_deref());
+        (!files.is_empty()).then(|| Receipt::As3 {
+            task: task.clone(),
+            device: device.clone(),
+            sent: true,
+            before: Some(before.clone()),
+            files,
+        })
+    }
+
+    fn as3_removed(
+        &self,
+        call: &Call,
+        names: &FileNames,
+        before: &FilesBefore,
+        attempt: &str,
+        task: Option<&str>,
+    ) -> Vec<TemporaryFile> {
+        let left = |reason| FileState::Left(reason);
+        let all = names.own().chain(names.shared());
+        let Ok(found) = self.as3_files(call) else {
+            let no_access = left(Reason::NoAccess);
+            return all
+                .map(|name| TemporaryFile::new(name, no_access))
+                .collect();
+        };
+        let others = self.other_request(call, before, attempt, task);
+        let state = |name: &str| {
+            if !names.is_own(name) {
+                return left(Reason::NoTenantInName);
+            }
+            if let Some(reason) = others {
+                return left(reason);
+            }
+            let Some(earlier) = &before.names else {
+                return left(Reason::NoAccess);
+            };
+            if earlier.contains(name) {
+                return left(Reason::WasThereBefore);
+            }
+            // The name has only letters, digits, `_`, `-` and `.`.
+            let command = format!("rm -f -- '{FOLDER}/{name}'");
+            let reply = self.shell().run(call, &ShellRequest::new(command));
+            match reply.map(|reply| reply.exit) {
+                Ok(Some(0)) => FileState::Removed,
+                _ => left(Reason::Failed),
+            }
+        };
+        let known = found
+            .iter()
+            .filter(|name| names.is_own(name) || names.is_shared(name));
+        known
+            .map(|name| TemporaryFile::new(name, state(name)))
+            .collect()
+    }
+
+    /// Why a file can be of another request than this attempt. `None` if AS3 ran
+    /// only this one since the look.
+    fn other_request(
+        &self,
+        call: &Call,
+        before: &FilesBefore,
+        attempt: &str,
+        task: Option<&str>,
+    ) -> Option<Reason> {
+        let Ok(tasks) = self.as3_tasks(call) else {
+            return Some(Reason::InDoubt);
+        };
+        let is_own = |one: &Task| {
+            task == Some(one.id.as_str())
+                || (task.is_none() && one.attempt.as_deref() == Some(attempt))
+        };
+        if !tasks.iter().any(is_own) {
+            return Some(Reason::InDoubt);
+        }
+        let mut others = tasks.iter().filter(|one| !is_own(one));
+        let other =
+            others.any(|one| one.state == TaskState::Running || !before.tasks.contains(&one.id));
+        other.then_some(Reason::OtherRequest)
     }
 
     /// Settles an attempt after a lost reply or a stop of the program.
@@ -546,9 +708,7 @@ impl<E: HttpExchange> RestCodec<E> {
         let runs = |tasks: &Vec<Task>| {
             !tasks.iter().any(own) && tasks.iter().any(|one| one.state == TaskState::Running)
         };
-        let tasks = crate::task::wait(call, OTHER_TASKS, runs, || {
-            Task::list_from_reply(&self.as3_get(call, TASKS)?).map_err(bad_reply)
-        })?;
+        let tasks = crate::task::wait(call, OTHER_TASKS, runs, || self.as3_tasks(call))?;
         if runs(&tasks) {
             return Err(unknown("another AS3 task still runs"));
         }
@@ -710,7 +870,7 @@ fn refusal(tenant: &str, failed: &TenantResult) -> Problem {
             Class::Refused,
             "bigip.commit.failed",
             format!(
-                "BIG-IP refused the configuration of {tenant}. Files of the request can stay on the device"
+                "BIG-IP refused the configuration of {tenant}. The run lists its temporary files, and those that stay on the device"
             ),
         ),
         Failure::Unknown => unknown("AS3 failed and does not say what it changed"),

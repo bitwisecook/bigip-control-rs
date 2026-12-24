@@ -1185,6 +1185,10 @@ pub enum Receipt {
         device: Option<DeviceIdentity>,
         /// The request may have been sent.
         sent: bool,
+        /// What was there before, if the deployment has temporary files.
+        before: Option<bigip_planner::as3::files::FilesBefore>,
+        /// The temporary files, after the request had a result.
+        files: Vec<bigip_planner::as3::files::TemporaryFile>,
     },
     /// A WAF bulk task.
     WafBulk {
@@ -1348,9 +1352,7 @@ impl Receipt {
                 "task": task.as_ref().map(crate::baseline::onboarding::TaskId::as_str),
                 "device": device, "before": before, "sent": sent,
             }}),
-            Self::As3 { task, device, sent } => json!({"as3": {
-                "task": task, "device": device, "sent": sent,
-            }}),
+            Self::As3 { .. } => as3_receipt_json(self),
             Self::WafBulk { task, sent } => json!({"waf_bulk": {"task": task, "sent": sent}}),
             Self::Apply {
                 owner,
@@ -1489,11 +1491,29 @@ impl Receipt {
     }
 }
 
+fn as3_receipt_json(receipt: &Receipt) -> Json {
+    let Receipt::As3 {
+        task,
+        device,
+        sent,
+        before,
+        files,
+    } = receipt
+    else {
+        return Json::Null;
+    };
+    json!({"as3": {
+        "task": task, "device": device, "sent": sent, "before": before, "files": files,
+    }})
+}
+
 fn read_as3_receipt(body: &Json) -> Option<Receipt> {
     Some(Receipt::As3 {
         task: body["task"].as_str().map(str::to_owned),
         device: read_appliance_identity(&body["device"]),
         sent: body["sent"].as_bool()?,
+        before: serde_json::from_value(body["before"].clone()).ok()?,
+        files: serde_json::from_value(body["files"].clone()).ok()?,
     })
 }
 
@@ -2428,6 +2448,20 @@ pub trait Transactions: Send + Sync {
         attempt: &str,
         recorder: &dyn Recorder,
     ) -> Outcome;
+
+    /// Removes the temporary files that an attempt with this outcome left on the
+    /// device. It gives the receipt with what it did, or `None` if there is
+    /// nothing to do. It never changes the outcome.
+    fn tidy(
+        &self,
+        _call: &Call,
+        _unit: &Unit,
+        _attempt: &str,
+        _receipt: &Receipt,
+        _outcome: &Outcome,
+    ) -> Option<Receipt> {
+        None
+    }
 
     /// Finds the outcome of an attempt. It never sends a change.
     fn resolve(
