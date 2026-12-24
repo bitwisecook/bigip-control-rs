@@ -23,11 +23,11 @@ import io.github.bitwisecook.bigip.kotlin.model.get
 import io.github.bitwisecook.bigip.kotlin.model.name
 import io.github.bitwisecook.bigip.kotlin.model.ref
 import io.github.bitwisecook.bigip.model.BigipObject
+import io.github.bitwisecook.bigip.model.ValueOrText
 import io.github.bitwisecook.bigip.model.ltm.Pool
 import io.github.bitwisecook.bigip.model.ltm.PoolEdit
 import io.github.bitwisecook.bigip.model.ltm.PoolMember
 import io.github.bitwisecook.bigip.transport.FixtureDevice
-import io.github.bitwisecook.bigip.model.ValueOrText
 import kotlinx.coroutines.runBlocking
 
 const val POOL = "/P/checkout"
@@ -71,7 +71,7 @@ suspend fun aClassReadsTypedProperties() = withDevice { _, device ->
     check(ratio == 2L && pool.members.getValue(WEB2).ratio == 3L)
     check(web1.nodeLink?.name == "/P/web1") { "${web1.nodeLink}" }
     val any: BigipObject = pool
-    check(when (any) { is Pool -> any.loadBalancingMode; else -> null }.toString() == "round-robin")
+    check(when (any) { is Pool -> any.loadBalancingMode?.toString(); else -> null } == "round-robin")
 }
 
 suspend fun aFieldThatTheLoadDidNotReadIsAnErrorNotNull() = withDevice { _, device ->

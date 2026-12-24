@@ -313,6 +313,7 @@ fn language_members(language: Language) -> &'static [&'static str] {
             "method",
             "freeze",
             "dup",
+            "word",
         ],
         Language::Java => &[
             "hashCode", "equals", "toString", "getClass", "wait", "notify",

@@ -22,6 +22,7 @@ import io.github.bitwisecook.bigip.model.BigipObject;
 import io.github.bitwisecook.bigip.model.Catalogue;
 import io.github.bitwisecook.bigip.model.Endpoint;
 import io.github.bitwisecook.bigip.model.Ref;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.ltm.Pool;
 import io.github.bitwisecook.bigip.model.ltm.PoolEdit;
 import io.github.bitwisecook.bigip.model.ltm.PoolMember;
@@ -29,7 +30,6 @@ import io.github.bitwisecook.bigip.model.ltm.Virtual;
 import io.github.bitwisecook.bigip.model.ltm.VirtualEdit;
 import io.github.bitwisecook.bigip.transport.Connection;
 import io.github.bitwisecook.bigip.transport.FixtureDevice;
-import io.github.bitwisecook.bigip.model.ValueOrText;
 
 public class KindsTest {
     static final String POOL = "/P/checkout";
@@ -109,10 +109,10 @@ public class KindsTest {
             assert pool.equals(checkout(device)) && pool.hashCode() == checkout(device).hashCode();
             BigipObject object = pool;
             var mode = switch (object) {
-                case Pool p -> p.loadBalancingMode().orElseThrow();
+                case Pool p -> p.loadBalancingMode().orElseThrow().toString();
                 default -> "other";
             };
-            assert mode.toString().equals("round-robin");
+            assert mode.equals("round-robin");
         }
     }
 

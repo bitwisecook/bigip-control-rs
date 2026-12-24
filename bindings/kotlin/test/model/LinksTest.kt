@@ -22,13 +22,13 @@ import io.github.bitwisecook.bigip.kotlin.transport.Connection
 import io.github.bitwisecook.bigip.model.Endpoint
 import io.github.bitwisecook.bigip.model.MonitorRule
 import io.github.bitwisecook.bigip.model.Network
+import io.github.bitwisecook.bigip.model.ValueOrText
 import io.github.bitwisecook.bigip.model.ltm.Pool
 import io.github.bitwisecook.bigip.model.ltm.PoolMember
 import io.github.bitwisecook.bigip.model.ltm.ProfileClientSsl
 import io.github.bitwisecook.bigip.model.ltm.Virtual
 import io.github.bitwisecook.bigip.model.sys.FileSslCert
 import io.github.bitwisecook.bigip.model.sys.FileSslKey
-import io.github.bitwisecook.bigip.model.ValueOrText
 import java.nio.file.Path
 import kotlin.time.Clock
 import kotlinx.coroutines.runBlocking

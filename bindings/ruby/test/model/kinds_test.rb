@@ -30,6 +30,9 @@ class KindsTest < Minitest::Test
     view, _, checkout = loaded
     assert_equal POOL, checkout.name
     assert_equal :round_robin, checkout.load_balancing_mode
+    assert_equal "round-robin", checkout.word(:load_balancing_mode)
+    assert_equal "round-robin", Ltm::Pool.words(:load_balancing_mode)[:round_robin]
+    assert_raises(ArgumentError) { checkout.word(:description) }
     assert_nil checkout.description
     assert_equal [WEB1, WEB2], checkout.members.keys.sort
     member = checkout.members[WEB1]
