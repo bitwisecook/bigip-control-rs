@@ -1223,6 +1223,22 @@ fn run_scope(record: &RunRecord) -> Result<Option<String>, Problem> {
     Ok(Some(key))
 }
 
+/// The part of a message that names the units without a commit.
+fn not_completed(units: &[Json]) -> String {
+    const SHOWN: usize = 5;
+    let units: Vec<_> = units.iter().flat_map(Unit::from_json).collect();
+    let mut names: Vec<_> = units.iter().flat_map(Unit::actions).collect();
+    if names.is_empty() {
+        return String::new();
+    }
+    let more = names.len().saturating_sub(SHOWN);
+    names.truncate(SHOWN);
+    if more > 0 {
+        names.push(format!("and {more} more"));
+    }
+    format!("; not completed: {}", names.join(", "))
+}
+
 fn unsettled_effect(run: &RunRecord) -> bool {
     !run.state.is_final()
         && (matches!(run.state, RunState::InDoubt | RunState::Prepared)
@@ -2173,6 +2189,11 @@ impl<'a> Executor<'a> {
             } else {
                 p.explained()
             };
+            if let Some(units) = record.units.get(done..).filter(|_| done > 0)
+                && matches!(record.state, RunState::NotCommitted | RunState::Refused)
+            {
+                message.push_str(&not_completed(units));
+            }
             if let Some(left) = record.draft_left {
                 message = format!("{message}; {}", left.explained());
             }
@@ -2401,4 +2422,44 @@ pub fn problem_of(run: &RunRecord) -> Option<Problem> {
         .operation("adaptor.commit");
     problem.native.message_id.clone_from(&run.message_id);
     Some(problem)
+}
+
+#[cfg(test)]
+mod tests {
+    use bigip_adaptor::codec::rest::access_apply_unit;
+    use bigip_object::ObjectRef;
+    use bigip_planner::Operation;
+
+    use super::*;
+
+    fn unit(change: Option<(Change, Change)>) -> Json {
+        let mut unit = access_apply_unit(ObjectRef::new("ltm/pool", "/P/a"), None);
+        if let Some((change, inverse)) = change {
+            unit.route = "route:rest-object:1".into();
+            unit.operations = vec![Operation {
+                target: unit.key.clone(),
+                field: None,
+                change,
+                inverse,
+            }];
+        }
+        unit.to_json()
+    }
+
+    #[test]
+    fn a_message_names_the_first_units_without_a_commit() {
+        let create = || Change::Create(BTreeMap::new());
+        let mut units = vec![
+            unit(Some((create(), Change::Delete))),
+            unit(Some((Change::Delete, create()))),
+            unit(None),
+        ];
+        assert_eq!(
+            not_completed(&units),
+            "; not completed: create ltm pool /P/a, delete ltm pool /P/a, apply ltm pool /P/a"
+        );
+        units.resize(7, unit(None));
+        assert!(not_completed(&units).ends_with(", and 2 more"));
+        assert_eq!(not_completed(&[]), "");
+    }
 }
