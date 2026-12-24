@@ -190,7 +190,7 @@ pub fn is_pair(certificate: Object<'_>, key: Object<'_>) -> Result<bool, Error> 
     Ok(bigip_adaptor::tls::is_pair(certificate, read(key)?)?)
 }
 
-fn read(object: Object<'_>) -> Result<&Observation, Error> {
+pub(super) fn read(object: Object<'_>) -> Result<&Observation, Error> {
     object.observation().ok_or_else(|| {
         let text = format!("{object}: the load did not read it");
         Problem::new(Class::Invalid, "bigip.view.not-loaded", text).into()

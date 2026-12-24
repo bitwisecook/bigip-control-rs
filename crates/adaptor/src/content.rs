@@ -244,6 +244,9 @@ impl Content {
             Value::Text(text) if verbatim => !bigip_conf_tree::objects::is_quotable(text),
             _ => quoted,
         };
+        // A database variable keeps its quotes: tmsh and REST both take one with a
+        // backslash before it, which the codecs add.
+        let quoted = quoted && !bigip_planner::variables::is_variable(&Kind::new(kind));
         // A declaration is a JSON document, which goes as the body. A block of a
         // profile goes as a JSON value.
         let document = field == crate::codec::declared::FIELD

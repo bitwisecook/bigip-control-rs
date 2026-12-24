@@ -1512,6 +1512,67 @@ fn a_vlan_that_appears_after_the_preview_stops_the_deployment() {
 }
 
 #[test]
+fn a_database_variable_with_a_wrong_value_stops_the_deployment() {
+    use bigip_adaptor::{
+        codec::rest::RestCodec,
+        port::{Outcome, Proof, Transactions},
+    };
+
+    let color = "/mgmt/tm/sys/db/ui.advisory.color";
+    let mut document = advisory(json!({}));
+    document["Common"]["text"]["ui.advisory.color"] = json!("fixture-value");
+    let checks = [
+        (
+            color,
+            200,
+            json!({"name": "ui.advisory.color", "valueRange": "blue green"}),
+        ),
+        (
+            ADVISORY,
+            200,
+            json!({"name": "ui.advisory.text", "valueRange": "string"}),
+        ),
+    ];
+    let mut replies = vec![
+        (LATEST, 200, json!([])),
+        (INSPECT, 200, inspection(json!({}))),
+        (CONFIG, 200, json!([])),
+    ];
+    replies.extend(empty_device());
+    replies.extend(checks.clone());
+    let (device, _) = fixture(replies);
+    let call = Call::new();
+    let preview = device.onboarding_preview(&call, &document).unwrap();
+    assert_eq!(preview.unknown_variables, [].into());
+    let reason = "the device permits one of blue, green";
+    let wrong = [("ui.advisory.color".into(), reason.into())];
+    assert_eq!(preview.wrong_variables, wrong.into());
+
+    let mut replies = empty_baseline();
+    replies.extend(empty_baseline());
+    replies.extend(checks);
+    let (device, exchange) = deploy_fixture(replies, false, document.clone());
+    let mut transaction = device
+        .onboarding_deployment(&document, document_token(), None)
+        .unwrap();
+    transaction.load(&call).unwrap();
+    let preview = transaction.preview();
+    let codec = RestCodec::with_secrets(Arc::clone(&exchange), document_resolver(document));
+    let unit = &preview.units_for_execution()[0];
+    let outcome = codec.submit(&call, unit, "run", "attempt", &NoJournal);
+    let Outcome::NotCommitted {
+        proof: Proof::NotSent,
+        cause,
+    } = outcome
+    else {
+        panic!("{outcome:?}");
+    };
+    assert!(cause.message.contains(reason), "{cause}");
+    assert!(!cause.message.contains("fixture-value"));
+    assert_eq!(exchange.posts.load(SeqCst), 0);
+}
+
+#[test]
 fn a_database_variable_that_the_device_does_not_have_stops_the_deployment() {
     use bigip_adaptor::{
         codec::rest::RestCodec,

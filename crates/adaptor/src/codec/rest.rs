@@ -1361,6 +1361,12 @@ pub(crate) fn projection_digest(object: &Observation, ops: &[&Operation]) -> Str
     {
         hash.update(format!("{word}{}", state_text(&object.field(crate::CODE))));
     }
+    // The plan checked the value against the range, and a reset writes the default.
+    if bigip_planner::variables::is_variable(&object.key.kind) {
+        for field in bigip_planner::variables::RULES {
+            hash.update(format!("{field}{}", state_text(&object.field(field))));
+        }
+    }
     // A change of a script writes each of its fields again.
     if script::is_script(&object.key.kind) && ops.iter().any(|op| op.field.is_some()) {
         for (name, state) in &object.fields {
@@ -1906,6 +1912,12 @@ impl<E: HttpExchange> crate::codec::firewall::Compiler for RestCodec<E> {
         crate::codec::firewall::State::read(word)
     }
 
+    fn is_missing(&self, _: &Call, problem: &Problem) -> bool {
+        // The reply names the module that the device does not have.
+        is_no_kind(problem)
+            && (problem.native.text.as_deref()).is_some_and(|text| text.ends_with(": afm"))
+    }
+
     fn on_demand(
         &self,
         call: &Call,
@@ -2216,14 +2228,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
     }
 
     fn fence_epoch(&self, call: &Call, key: &ObjectRef) -> Result<Option<u64>, Problem> {
-        let partition = key
-            .name
-            .as_deref()
-            .unwrap_or_default()
-            .trim_start_matches('/')
-            .split('/')
-            .next()
-            .unwrap_or("Common");
+        let partition = crate::lock::first_folder(key);
         let prefix = crate::port::fence_prefix(key);
         let reply = match self.driver.get(
             call,

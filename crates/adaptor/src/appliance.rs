@@ -1682,6 +1682,7 @@ fn planned(
     crate::codec::listener::leave_out(&mut plan);
     refuse_fixed(&mut plan);
     refuse_device_set(&mut plan);
+    refuse_account(&mut plan);
     let switch_back = crate::copy::successor::settle(&mut plan, baselines, &edits);
     let choices = crate::cycle::Choices {
         activations: activations(&edits, &mut plan),
@@ -1706,8 +1707,53 @@ fn planned(
         &plan.operations,
         baselines,
     ));
+    warnings.extend(doubtful_variables(&plan.operations, baselines));
     plan.blockers.extend(kept.blockers);
     (plan, warnings, choices)
+}
+
+/// A warning for each value of a database variable that only the device can
+/// check, such as a list of ports, and for each variable that can be a state.
+fn doubtful_variables(
+    operations: &[bigip_planner::Operation],
+    baselines: &BTreeMap<ObjectRef, Observation>,
+) -> Vec<Problem> {
+    let unproven = operations.iter().filter_map(|op| {
+        let bigip_planner::Change::Set(value) = &op.change else {
+            return None;
+        };
+        let variable = baselines
+            .get(&op.target)
+            .filter(|_| bigip_planner::variables::is_variable(&op.target.kind))?;
+        let range = bigip_planner::variables::range(variable)?;
+        bigip_planner::variables::is_unproven(variable, value).then(|| {
+            Problem::new(
+                Class::Invalid,
+                "bigip.preview.variable-unproven",
+                format!(
+                    "the plan cannot check the value of {}: the device permits {range}",
+                    op.target
+                ),
+            )
+            .target(op.target.to_string())
+        })
+    });
+    let state = operations
+        .iter()
+        .filter(|op| bigip_planner::variables::may_be_state(&op.target))
+        .map(|op| {
+            Problem::new(
+                Class::Invalid,
+                "bigip.preview.variable-state",
+                format!(
+                    "{} is possibly a state that the device writes, so a change can have no \
+                     effect or a wrong one",
+                    op.target
+                ),
+            )
+            .target(op.target.to_string())
+        });
+    unproven.chain(state).collect()
 }
 
 /// A warning for the protected inputs of an iApp. The plan has only their token,
@@ -1793,6 +1839,26 @@ fn refuse_device_set(plan: &mut bigip_planner::Plan) {
         }
     }
     plan.blockers.extend(refused);
+}
+
+/// Refuses a change of a user account that can lock the user out, such as a new
+/// role or password. Only a change of the description has evidence.
+fn refuse_account(plan: &mut bigip_planner::Plan) {
+    let accounts = plan.operations.iter().filter_map(|op| {
+        let field = op.field.as_deref()?;
+        (op.target.kind.path() == "auth/user" && field != "description").then(|| {
+            Problem::new(
+                Class::Unsupported,
+                "bigip.qualify.capability",
+                format!(
+                    "{} {field} has no evidence of a live write, and it can lock the user out",
+                    op.target
+                ),
+            )
+            .target(op.target.to_string())
+        })
+    });
+    plan.blockers.extend(accounts);
 }
 
 /// Refuses the text of an iRule that no BIG-IP takes.

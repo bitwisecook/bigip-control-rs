@@ -9,7 +9,7 @@ use std::time::Duration;
 use bigip_call::secret::{SecretLookup, SecretToken};
 use bigip_call::{Call, Class, Problem};
 use bigip_driver_archive::{ConfigSet, Format, PassphraseProvider, UcsError};
-use bigip_object::{Input, ObjectId, View};
+use bigip_object::{Input, ObjectId, ObjectRef, View};
 use bigip_secrets::{SecretResolver, SecretValue};
 use bigip_transport::ByteSource;
 
@@ -280,6 +280,31 @@ fn read_set(set: &ConfigSet, asked: &ReadPlan) -> Batch {
         #[cfg(feature = "certificates")]
         certificate::fill(&mut native.input, &files);
     }
+    for input in crate::codec::variables::from_archive(set) {
+        let key = ObjectRef::new(input.kind.clone(), input.name.as_ref().expect("a name"));
+        if crate::in_kinds(&plan.kinds, &input.kind) || plan.names.contains(&key) {
+            batch.absent.retain(|absent| *absent != key);
+            let revision = None;
+            batch.inputs.push(crate::Native { input, revision });
+        }
+    }
+    // An SCF has only the variables that are not at their default, and the
+    // configuration files of a UCS have none.
+    let (variables, absent) = std::mem::take(&mut batch.absent)
+        .into_iter()
+        .partition(|key| bigip_planner::variables::is_variable(&key.kind));
+    batch.absent = absent;
+    let not_given = |key: ObjectRef| {
+        let problem = Problem::new(
+            Class::Unsupported,
+            "bigip.archive.variable",
+            format!("the archive does not give {key}, which does not show its value"),
+        );
+        (key, problem)
+    };
+    let variables: Vec<ObjectRef> = variables;
+    let unread = variables.into_iter().map(not_given);
+    batch.joined.unread.names.extend(unread);
     for kind in &asked.kinds {
         if let Some(problem) = crate::codec::not_in_text(kind) {
             batch.joined.unread.kinds.insert(kind.clone(), problem);

@@ -131,6 +131,8 @@ export interface OnboardingPreview {
   readonly sideEffectsKnown: boolean;
   /** Database variables that the device does not have. A deployment refuses a document with one of them. */
   readonly unknownVariables: readonly string[];
+  /** The reason for each database variable whose value the device does not permit. A deployment refuses the document. */
+  readonly wrongVariables: Readonly<Record<string, string>>;
 }
 
 /** The result of one task. `unknown` is a reply that proves none of the other states. */
@@ -196,7 +198,7 @@ export const reports = {
       requested: preview.requested, previous: preview.previous, observed: preview.observed,
       knownClasses: preview.known_classes, possibleRestores: preview.possible_restores,
       sideEffects: preview.side_effects, sideEffectsKnown: preview.side_effects_known,
-      unknownVariables: preview.unknown_variables,
+      unknownVariables: preview.unknown_variables, wrongVariables: preview.wrong_variables,
     });
   },
   onboardingTask(json: string): OnboardingTask {

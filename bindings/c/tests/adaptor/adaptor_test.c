@@ -1793,12 +1793,153 @@ static void links_go_from_a_virtual_server_to_a_certificate_and_back(void) {
     bigip_connection_free(file);
 }
 
+/* Adds a file to an archive in the tar format, and gives the new length. */
+static size_t tar_file(uint8_t *tar, size_t used, const char *path, const char *text) {
+    char *const header = (char *)tar + used;
+    const size_t length = strlen(text);
+    unsigned sum = 0;
+    snprintf(header, 100, "%s", path);
+    snprintf(header + 100, 8, "0000644");
+    snprintf(header + 124, 12, "%011o", (unsigned)length);
+    memset(header + 148, ' ', 8);
+    header[156] = '0';
+    memcpy(header + 257, "ustar\00000", 8);
+    for (size_t i = 0; i < 512; i++) {
+        sum += (uint8_t)header[i];
+    }
+    snprintf(header + 148, 8, "%06o", sum);
+    memcpy(header + 512, text, length);
+    return used + 512 + (length + 511) / 512 * 512;
+}
+
+/* Puts a tar in one gzip block without compression, and gives the length. */
+static size_t gzip_of(const uint8_t *tar, uint16_t length, uint8_t *gzip) {
+    static const uint8_t start[] = {0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 255, 1};
+    uint32_t sum = UINT32_MAX;
+    for (size_t i = 0; i < length; i++) {
+        sum ^= tar[i];
+        for (int bit = 0; bit < 8; bit++) {
+            sum = sum >> 1 ^ (sum & 1 ? 0xedb88320 : 0);
+        }
+    }
+    sum = ~sum;
+    memcpy(gzip, start, sizeof start);
+    size_t used = sizeof start;
+    for (int i = 0; i < 4; i++) {
+        gzip[used++] = (uint8_t)((i < 2 ? length : ~length) >> 8 * (i % 2));
+    }
+    memcpy(gzip + used, tar, length);
+    used += length;
+    for (int i = 0; i < 8; i++) {
+        gzip[used++] = (uint8_t)((i < 4 ? sum : length) >> 8 * (i % 4));
+    }
+    return used;
+}
+
+static bigip_variable *variable_of(const bigip_device *device, const bigip_view *view,
+                                   const char *name, bool initial) {
+    bigip_key *key = NULL;
+    bigip_variable *variable = NULL;
+    assert(bigip_device_key(device, "sys/db", name, &key, NULL) == BIGIP_SUCCEEDED);
+    assert((initial ? bigip_view_variable_default : bigip_view_variable)(view, key, &variable, NULL) ==
+           BIGIP_SUCCEEDED);
+    bigip_key_free(key);
+    return variable;
+}
+
+static void a_database_variable_has_its_own_type(void) {
+    static const char variables[] =
+        "[Lab.Switch]\ndefault=disable\ntype=enum\nenum=|enable|disable|\nvalue=enable\n"
+        "[Lab.Color]\ndefault=blue\ntype=enum\nenum=|green|blue|\nvalue=green\n"
+        "[Lab.Count]\ndefault=-1\ntype=integer\nmin=-1\nmax=16\nvalue=17\n"
+        "[Lab.Large]\ndefault=18446744073709551615\ntype=unsigned_integer\nvalue=7\n"
+        "[Lab.Address]\ndefault=<null>\ntype=ipaddress\nvalue=192.0.2.1%2\n"
+        "[Lab.Password]\ndefault=<null>\ntype=string\nvalue=hunter2\n";
+    static uint8_t tar[8192], gzip[8300];
+    size_t length = tar_file(tar, 0, "config/ucs_version", "Product: BIG-IP\nVersion: 21.1.0.4\n");
+    length = tar_file(tar, length, "config/bigip.conf", "ltm pool /Common/p { }\n");
+    length = tar_file(tar, length, "config/BigDB.dat", variables);
+    const bigip_bytes bytes = {gzip, gzip_of(tar, (uint16_t)(length + 1024), gzip)};
+    bigip_connection *file = NULL;
+    bigip_driver *driver = NULL;
+    bigip_adaptor *adaptor = NULL;
+    bigip_device *device = NULL;
+    bigip_view *view = NULL;
+    assert(bigip_connection_bytes("saved.ucs", bytes, &file, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_driver_archive_with_options(file, "ucs", NULL, &driver, NULL) == BIGIP_SUCCEEDED);
+    bigip_drivers *drivers = bigip_drivers_new();
+    assert(bigip_drivers_add(drivers, "saved", driver, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_adaptor_open(drivers, NULL, NULL, &adaptor, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_adaptor_device(adaptor, "saved", &device, NULL) == BIGIP_SUCCEEDED);
+    const bigip_load_options options = {.kind = "sys/db"};
+    assert(bigip_device_load(device, &options, &view, NULL) == BIGIP_SUCCEEDED);
+
+    bigip_variable *found = variable_of(device, view, "lab.switch", false);
+    const bigip_variable_value *value = bigip_variable_get(found);
+    assert(value->type == BIGIP_VARIABLE_FLAG && value->flag && strcmp(value->text, "enable") == 0);
+    bigip_variable_free(found);
+
+    found = variable_of(device, view, "lab.color", false);
+    value = bigip_variable_get(found);
+    const bigip_variable_range *range = bigip_variable_permits(found);
+    assert(value->type == BIGIP_VARIABLE_WORD && strcmp(value->text, "green") == 0);
+    assert(range->type == BIGIP_RANGE_WORDS && range->word_count == 2);
+    assert(strcmp(range->words[0], "blue") == 0 && strcmp(range->text, "one of blue, green") == 0);
+    bigip_variable_free(found);
+
+    // The device has a value that its range does not permit. Its default is a number.
+    found = variable_of(device, view, "lab.count", false);
+    value = bigip_variable_get(found);
+    assert(value->type == BIGIP_VARIABLE_OUTSIDE && strcmp(value->text, "17") == 0);
+    bigip_variable_free(found);
+    found = variable_of(device, view, "lab.count", true);
+    value = bigip_variable_get(found);
+    range = bigip_variable_permits(found);
+    assert(value->type == BIGIP_VARIABLE_NUMBER && value->number == -1);
+    assert(range->type == BIGIP_RANGE_INTEGER && range->max.type == BIGIP_VARIABLE_NUMBER);
+    assert(range->min.number == -1 && range->max.number == 16);
+    bigip_variable_free(found);
+
+    found = variable_of(device, view, "lab.large", true);
+    value = bigip_variable_get(found);
+    assert(value->type == BIGIP_VARIABLE_LARGE_NUMBER && value->large_number == UINT64_MAX);
+    assert(bigip_variable_permits(found)->min.type == BIGIP_VARIABLE_UNSET);
+    bigip_variable_free(found);
+
+    found = variable_of(device, view, "lab.address", false);
+    value = bigip_variable_get(found);
+    assert(value->type == BIGIP_VARIABLE_ADDRESS && strcmp(value->text, "192.0.2.1%2") == 0);
+    bigip_variable_free(found);
+    found = variable_of(device, view, "lab.address", true);
+    value = bigip_variable_get(found);
+    assert(value->type == BIGIP_VARIABLE_UNSET && value->text == NULL);
+    bigip_variable_free(found);
+
+    // No call gives the value of a secret, and the error does not have it.
+    bigip_key *key = NULL;
+    bigip_error *error = NULL;
+    found = NULL;
+    assert(bigip_device_key(device, "sys/db", "lab.password", &key, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_view_variable(view, key, &found, &error) == BIGIP_FAILED && found == NULL);
+    assert(strstr(bigip_error_message(error), "hunter2") == NULL);
+    expect_code(error, "bigip.view.not-loaded");
+
+    bigip_key_free(key);
+    bigip_view_free(view);
+    bigip_device_free(device);
+    bigip_adaptor_free(adaptor);
+    bigip_drivers_free(drivers);
+    bigip_driver_free(driver);
+    bigip_connection_free(file);
+}
+
 int main(void) {
     the_library_refuses_headers_of_another_version();
     private_authorities_need_a_certificate_and_verification();
     a_load_gives_a_typed_view();
     an_estate_load_has_a_result_for_each_device();
     links_go_from_a_virtual_server_to_a_certificate_and_back();
+    a_database_variable_has_its_own_type();
     a_workload_status_names_the_unknown_and_the_absent();
     an_onboarding_error_gives_no_report_and_shows_no_document();
     a_transaction_commits_and_reverts();

@@ -1007,7 +1007,8 @@ impl Device {
     /// The submission refuses a database variable that the device does not
     /// have, before it sends the document. DO tries such a document again for
     /// hours, and it has no cancel. [`Self::onboarding_preview`] gives these
-    /// names in `unknown_variables`.
+    /// names in `unknown_variables`. It also refuses a value that the device does
+    /// not permit, and the preview gives the reason in `wrong_variables`.
     ///
     /// The run waits for the task of the device until the deadline of the
     /// call, or 10 minutes without a deadline. A run that stops before the
@@ -2451,14 +2452,13 @@ pub fn object_key(kind: &str, name: &str) -> Result<ObjectRef, Error> {
         let text = format!("{path} {name} is not a key of a catalogued kind");
         return Err(Problem::new(Class::Invalid, "bigip.key.invalid", text).into());
     }
-    if name.is_empty() {
-        return Ok(ObjectRef {
-            parent: None,
-            kind,
-            name: None,
-        });
-    }
-    Ok(ObjectRef::new(kind, name))
+    let key = ObjectRef {
+        parent: None,
+        kind,
+        name: (!name.is_empty()).then(|| name.into()),
+    };
+    bigip_planner::variables::check_name(&key)?;
+    Ok(key)
 }
 
 /// The full name of a member: a short name resolves in the partition of the

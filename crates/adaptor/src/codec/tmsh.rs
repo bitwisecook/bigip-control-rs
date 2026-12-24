@@ -1221,6 +1221,26 @@ impl<C: TmshCarrier> crate::codec::firewall::Compiler for TmshCodec<C> {
         crate::codec::firewall::State::read(crate::codec::firewall::labelled(&text, "pccd-status"))
     }
 
+    fn is_missing(&self, call: &Call, problem: &Problem) -> bool {
+        // An account without the right to the firewall can get the same error, so
+        // the level of the module decides. tmsh leaves out the level `none`.
+        is_no_kind(&Kind::new("security/firewall/current-state"), problem)
+            && self
+                .command(
+                    call,
+                    "list sys provision afm",
+                    crate::steps::TMSH_READ.class,
+                )
+                .is_ok_and(|text| {
+                    let words: Vec<&str> = text.split_whitespace().collect();
+                    words.starts_with(&["sys", "provision", "afm", "{"])
+                        && words
+                            .iter()
+                            .position(|word| *word == "level")
+                            .is_none_or(|at| words.get(at + 1) == Some(&"none"))
+                })
+    }
+
     fn on_demand(
         &self,
         call: &Call,
@@ -1998,15 +2018,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
     /// of the key stand for it. A unit that returns an object to an earlier
     /// state still gets a new fence, because the commit before it added one.
     fn epoch(&self, call: &Call, key: &ObjectRef) -> Result<u64, Problem> {
-        let partition = key
-            .name
-            .as_deref()
-            .unwrap_or_default()
-            .trim_start_matches('/')
-            .split('/')
-            .next()
-            .unwrap_or("Common")
-            .to_owned();
+        let partition = crate::lock::first_folder(key);
         let pattern = format!("/{partition}/{}*", crate::port::fence_prefix(key));
         let text = match self.driver.list(call, "ltm data-group internal", &pattern) {
             Ok(text) => text,

@@ -114,6 +114,10 @@ name = "certificate_path"
 required-features = ["model-ltm", "model-sys"]
 
 [[test]]
+name = "database_variable"
+required-features = ["model-sys"]
+
+[[test]]
 name = "model"
 required-features = ["model-ltm"]
 
