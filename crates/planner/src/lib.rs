@@ -11,7 +11,7 @@ use std::fmt;
 use bigip_call::secret::{SecretToken, is_secret_field};
 use bigip_call::{Class, Problem};
 use bigip_object::{
-    FieldState, Kind, ObjectRef, Observation, Origin, Presence, Schema, UnreadReason, Value,
+    FieldState, Form, Kind, ObjectRef, Observation, Origin, Presence, Schema, UnreadReason, Value,
 };
 
 pub mod baseline;
@@ -605,6 +605,16 @@ impl Planner<'_> {
                     .push(unproved(&owner.key, &owner.presence));
                 return;
             }
+            if let (Some(owner), Some(schema)) = (
+                key.parent
+                    .as_deref()
+                    .and_then(|one| self.baselines.get(one)),
+                self.schema,
+            ) && let Some(problem) = parts::unlisted(owner, schema, key)
+            {
+                self.plan.blockers.push(problem);
+                return;
+            }
             let Some(part) = part_baseline(self.baselines, key).or_else(with_owner) else {
                 self.plan.requirements.push(Requirement::Read(key.clone()));
                 return;
@@ -807,12 +817,20 @@ impl Planner<'_> {
         path: &FieldPath,
     ) -> Option<(&'b Observation, Box<str>)> {
         let key = &baseline.key;
+        let unlisted = path.0.first().is_some_and(|parts| {
+            let known = self.schema.and_then(|schema| schema.get(&key.kind));
+            let field = known.and_then(|known| known.get(parts));
+            field.is_some_and(|field| matches!(field.form, Form::Parts(_)))
+                && matches!(baseline.fields.get(parts), Some(FieldState::Unread(_)))
+        });
         match path.0.as_slice() {
             [field] => Some((baseline, field.clone())),
-            [parts, part, field] if !baseline.parts.is_empty() || parts.as_ref() == "members" => {
+            [parts, part, field]
+                if !baseline.parts.is_empty() || parts.as_ref() == "members" || unlisted =>
+            {
                 match part_of(baseline, parts, part) {
                     Some(member) => Some((member, field.clone())),
-                    None if baseline.provenance.complete => {
+                    None if baseline.provenance.complete && !unlisted => {
                         self.plan.blockers.push(blocker(
                             Class::NotFound,
                             "bigip.preview.absent",
