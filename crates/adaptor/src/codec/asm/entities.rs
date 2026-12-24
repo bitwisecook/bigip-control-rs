@@ -13,7 +13,7 @@ use bigip_transport::HttpExchange;
 use serde_json::{Value as Json, json};
 
 use super::{AsmCodec, plain_part, put, rest_name, rest_step, unreadable, waf_change};
-use crate::port::Step;
+use crate::port::{Guarantee, Step};
 use crate::{Batch, Native};
 
 /// The kinds of the entities of the device.
@@ -25,6 +25,20 @@ const ENTITY: &str = "{entity}";
 /// True for an entity of the device.
 pub(super) fn is_entity(kind: &Kind) -> bool {
     KINDS.contains(&kind.path().as_str())
+}
+
+/// Whether a failed bulk task takes the change back. It keeps a new or changed
+/// signature, also with `isTransaction` (lab reads of 21.1.0.4).
+pub(super) fn is_undone(kind: &Kind) -> bool {
+    kind.path() != "asm/signatures"
+}
+
+pub(super) fn guarantee(kind: &Kind) -> Guarantee {
+    if is_undone(kind) {
+        Guarantee::Atomic
+    } else {
+        Guarantee::PerStep
+    }
 }
 
 fn route(kind: &Kind) -> String {

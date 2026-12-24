@@ -92,6 +92,21 @@ fn details(segment: &str) -> Vec<Detail> {
     match segment {
         "urls" => urls(&on),
         "websocket-urls" => vec![
+            (
+                "allowTextMessage",
+                vec![("isAllowed", on.clone())],
+                Some(on.clone()),
+            ),
+            (
+                "allowJsonMessage",
+                vec![("isAllowed", on.clone())],
+                Some(json!(false)),
+            ),
+            (
+                "allowBinaryMessage",
+                vec![("isAllowed", on.clone())],
+                Some(json!(false)),
+            ),
             wildcard("wildcardIncludesSlash", Some(on.clone())),
             wildcard("metacharsOnWebsocketUrlCheck", Some(json!(false))),
             (
@@ -148,6 +163,18 @@ fn details(segment: &str) -> Vec<Detail> {
                 Some(json!(2000)),
             ),
             ("keyFiles", vec![("verifyDigitalSignature", on)], None),
+        ],
+        "flows" => vec![
+            (
+                "checkPostData",
+                vec![("allowPostData", on.clone())],
+                Some(on.clone()),
+            ),
+            (
+                "checkQueryString",
+                vec![("allowQueryString", on.clone())],
+                Some(on),
+            ),
         ],
         "csrf-urls" => vec![(
             "parametersList",
@@ -251,6 +278,9 @@ pub(super) fn settle(segment: &str, fields: &mut Map<String, Value>) {
     }
     if segment == "sections" && !fields.contains_key("childInheritanceStatus") {
         fields.remove("comment");
+    }
+    if segment.ends_with("urls") && fields.contains_key("protocol") {
+        fields.entry("isAllowed").or_insert(json!(true));
     }
     for (name, switches, value) in details(segment) {
         let on = |(switch, value): &(&str, Value)| fields.get(*switch) == Some(value);

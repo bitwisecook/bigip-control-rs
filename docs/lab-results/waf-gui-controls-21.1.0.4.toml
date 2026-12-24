@@ -3666,3 +3666,13 @@ build = "21.1.0.4-0.0.3"
 page = "pl_websocket_url_properties"
 control = "plain_text_profile_websockets"
 field = "asm/policy/websocket-url#plain-text-profile"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_param_details/key_input_type"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_param_details"
+control = "key_input_type"
+field = "asm/policy/parameter#value-type"

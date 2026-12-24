@@ -18,8 +18,8 @@
 //!   and the attempt, which the service keeps. A task whose reply was lost
 //!   is found by that mark. The task is never sent again.
 
-use std::collections::BTreeMap;
-use std::sync::{Arc, LazyLock};
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::{Arc, LazyLock, OnceLock};
 use std::time::{Duration, Instant};
 
 use bigip_call::{Call, Class, Delivery, Problem};
@@ -398,6 +398,11 @@ fn plain_part(kind: &Kind, item: &mut Json) -> Option<String> {
     let values = std::mem::take(item);
     *item = json!({});
     add_values(kind, item, "", &values);
+    // The link to the parameters of a URL, which have a kind of their own.
+    if kind.path() == "asm/policy/url" {
+        item.as_object_mut()
+            .map(|item| item.remove("parameterReference"));
+    }
     // The kind tells the level.
     if level_of(kind).is_some() {
         item.as_object_mut().map(|item| item.remove("level"));
@@ -1226,6 +1231,14 @@ fn steps(
                 steps.push(rest_step("DELETE", path, Json::Null));
             }
             (change, Some(field)) => {
+                if is_fixed(&target.kind, field) {
+                    return Err(unsupported(
+                        target,
+                        format!(
+                            "BIG-IP takes {field} only when it makes {target}: a later change has no effect, so delete it and make it again"
+                        ),
+                    ));
+                }
                 let value = waf_change(&target.kind, target, field, change)?;
                 let rest = rest_name(&target.kind, field);
                 match rest.split_once('/') {
@@ -1243,11 +1256,17 @@ fn steps(
             }
         }
     }
-    steps.extend(
-        patches
-            .into_iter()
-            .map(|(path, body)| rest_step("PATCH", path, body)),
-    );
+    for (path, mut body) in patches {
+        // The switch to on gives each category its first values, so theirs follow.
+        let (_, name) = CATEGORIES.split_once('/').unwrap_or_default();
+        let categories = (body.get("enabled") == Some(&json!(true)))
+            .then(|| body.as_object_mut()?.remove(name))
+            .flatten();
+        steps.push(rest_step("PATCH", path.clone(), body));
+        if let Some(categories) = categories {
+            steps.push(rest_step("PATCH", path, json!({name: categories})));
+        }
+    }
     check_links(ops, &steps)?;
     Ok(steps)
 }
@@ -1472,6 +1491,26 @@ fn add_flow(kind: &Kind, item: &mut Json, flows: &[Json]) {
     }
 }
 
+/// True for a field that the service takes only in the create. It answers 200 to
+/// a later change, and keeps the old value (lab reads of 21.1.0.4).
+fn is_fixed(kind: &Kind, field: &str) -> bool {
+    static FIXED: OnceLock<BTreeSet<(String, String)>> = OnceLock::new();
+    let fixed = FIXED.get_or_init(|| {
+        let kinds = crate::schema().kinds();
+        let kinds = kinds.map(|known| known.kind.path().clone());
+        kinds
+            .filter(|path| path.starts_with("asm/"))
+            .flat_map(|path| {
+                let entry = crate::catalogue().kind(&path);
+                let fields = entry.into_iter().flat_map(|entry| entry.fields);
+                let fields = fields.filter(|field| field.replace_only);
+                fields.map(move |field| (path.clone(), field.name.to_string()))
+            })
+            .collect()
+    });
+    fixed.contains(&(kind.path().clone(), field.to_owned()))
+}
+
 /// The JSON of a change of a field. The service checks the type of each value,
 /// so the default of a flag is a flag, not its word.
 fn waf_change(kind: &Kind, key: &ObjectRef, name: &str, change: &Change) -> Result<Json, Problem> {
@@ -1484,8 +1523,10 @@ fn waf_change(kind: &Kind, key: &ObjectRef, name: &str, change: &Change) -> Resu
     if let (Some(field), Change::Clear) = (known, change)
         && field.omitted.is_none()
     {
-        if NAMED.iter().any(|(rest, _)| *rest == &*field.rest) {
-            return Ok(Json::Null);
+        let mut references = NAMED.iter().chain(&DEVICE);
+        if references.any(|(rest, _)| *rest == &*field.rest) {
+            let message = format!("BIG-IP does not clear {name} of {key}: give it another value");
+            return Err(unsupported(key, message));
         }
         if list_of(field).is_some() || table_of(field).is_some() {
             return Ok(json!([]));
@@ -1589,7 +1630,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
         out.push(Unit {
             key: owner.clone(),
             route: ROUTE.into(),
-            guarantee: Guarantee::Atomic,
+            guarantee: entities::guarantee(&owner.kind),
             baseline: None,
             fence: fence_name(owner, &digest),
             guard: vec![],
@@ -1671,6 +1712,11 @@ pub fn apply_step() -> Step {
         APPLY_PATH.into(),
         json!({"policyReference": {"link": POLICY}}),
     )
+}
+
+fn is_exact(outcome: &Outcome) -> bool {
+    matches!(outcome, Outcome::Committed { readback, .. }
+        if readback.drift.is_empty() && readback.clear.is_empty())
 }
 
 fn bare() -> Evidence {
@@ -2005,19 +2051,25 @@ impl<X: HttpExchange> AsmCodec<X> {
                     .flatten()
                     .filter_map(Json::as_str)
                     .collect();
+                let undone = entities::is_undone(&unit.key.kind);
+                if !undone {
+                    match crate::port::verify(self, call, unit, attempt) {
+                        // The service kept the whole change.
+                        done @ Outcome::Committed { .. } if is_exact(&done) => return Some(done),
+                        Outcome::InDoubt { .. } => return None,
+                        _ => {}
+                    }
+                }
+                let message = match (errors.is_empty(), undone) {
+                    (false, _) => errors.join("; "),
+                    (true, true) => "the bulk task failed, and the service rolled it back".into(),
+                    (true, false) => "the bulk task failed".into(),
+                };
                 Some(Outcome::Refused {
                     step: None,
-                    problem: Problem::new(
-                        Class::Refused,
-                        "bigip.waf.bulk-failed",
-                        if errors.is_empty() {
-                            "the bulk task failed, and the service rolled it back".to_owned()
-                        } else {
-                            errors.join("; ")
-                        },
-                    )
-                    .target(unit.key.to_string())
-                    .delivered(Delivery::Answered),
+                    problem: Problem::new(Class::Refused, "bigip.waf.bulk-failed", message)
+                        .target(unit.key.to_string())
+                        .delivered(Delivery::Answered),
                 })
             }
             _ => None,

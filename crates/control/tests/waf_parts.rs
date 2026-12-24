@@ -609,7 +609,13 @@ fn every_part_and_field_works_on_each_carrier_and_in_the_document() {
 
 #[test]
 fn every_field_of_a_policy_works_on_each_carrier_and_in_the_document() {
-    let runs = carriers().map(|(_, device, adaptor)| {
+    let runs = carriers().map(|(carrier, device, adaptor)| {
+        clear_all(&adaptor, &policy());
+        let start = facts(&device, &adaptor);
+        // One commit gives each switch and each setting under it.
+        let made = change(&adaptor, |tx| set_all(tx, &policy(), &[], 0)).unwrap();
+        revert(&made);
+        assert_eq!(facts(&device, &adaptor), start, "{carrier}");
         change(&adaptor, |tx| set_all(tx, &policy(), &[], 0)).unwrap();
         let first = facts(&device, &adaptor);
         let changed = change(&adaptor, |tx| set_all(tx, &policy(), &[], 1)).unwrap();
@@ -727,7 +733,31 @@ fn data_guard_and_its_details_change_in_one_request() {
         );
         revert(&outcome);
         assert_eq!(held(), off, "{carrier}");
+
+        // The device keeps the URLs while data guard is off.
+        let outcome = change(&adaptor, |tx| {
+            tx.set(&policy(), &[on], true.into());
+            tx.set(&policy(), &[mask], true.into());
+            tx.set(
+                &policy(),
+                &["data-guard-enforcement-urls"],
+                "/a\n/b*".into(),
+            );
+        });
+        revert(&outcome.unwrap());
+        assert_eq!(held(), off, "{carrier}");
+        let urls = commit_urls(&adaptor, "/c");
+        assert_eq!(held()["enforcementUrls"], json!(["/c"]), "{carrier}");
+        revert(&urls);
+        assert_eq!(held(), off, "{carrier}");
     }
+}
+
+fn commit_urls(adaptor: &blocking::Adaptor, urls: &str) -> blocking::CommitOutcome {
+    change(adaptor, |tx| {
+        tx.set(&policy(), &["data-guard-enforcement-urls"], urls.into());
+    })
+    .unwrap()
 }
 
 fn commit(
@@ -1507,5 +1537,107 @@ fn a_signature_and_a_signature_set_change_and_come_back() {
             keywords.starts_with("string-match request false"),
             "{keywords}"
         );
+    }
+}
+
+/// A failed task keeps a new signature, so it goes alone, and the set that names it
+/// goes in a later transaction.
+#[test]
+fn a_signature_goes_in_a_transaction_of_its_own() {
+    for (carrier, device, adaptor) in carriers() {
+        let signature = ObjectRef::new("asm/signatures", "a new one");
+        let set = ObjectRef::new("asm/signature-sets", "a new set");
+        let fields: Vec<(String, Value)> = settings(&signature.kind, &[], 0).into_iter().collect();
+        let handle = adaptor.device("east-a").unwrap();
+        let manual = || {
+            [
+                ("type".to_owned(), Value::from("manual")),
+                ("signatures".to_owned(), "a new one".into()),
+            ]
+        };
+        let add = |tx: &mut blocking::Transaction| {
+            tx.add(&set, manual());
+            tx.add(&signature, fields.clone());
+        };
+        let bulk = |(method, path): &&(String, String)| method == "POST" && path.contains("/bulk");
+        let sent = || device.state().log.iter().filter(bulk).count();
+        let refusals: [&dyn Fn(&mut blocking::Transaction); 2] = [&add, &|tx| {
+            tx.add(&signature, fields.clone());
+            tx.set(&policy(), &["description"], "with a signature".into());
+        }];
+        for edit in refusals {
+            let mut tx = handle.transaction(None);
+            edit(&mut tx);
+            tx.accept_ordered();
+            let refused = tx.commit(&Call::new()).unwrap_err();
+            assert_eq!(refused.problem().code, "bigip.transaction.switch");
+            assert_eq!(sent(), 0, "{carrier}");
+        }
+        let mut tx = handle.transaction(None);
+        tx.add(&signature, fields.clone());
+        tx.load(&Call::new()).unwrap();
+        let preview = tx.preview();
+        assert_eq!(preview.units[0].guarantee, "per-step");
+        assert!(tx.commit(&Call::new()).unwrap().is_committed());
+        let outcome = change(&adaptor, |tx| {
+            tx.add(&set, manual());
+        });
+        assert!(outcome.is_ok(), "{carrier}");
+        assert_eq!(values_of(&adaptor, &set)["signatures"], "a new one");
+    }
+}
+
+/// The service has no form that clears these, so a program accepts that first.
+#[test]
+fn a_reference_that_the_service_does_not_clear_has_no_inverse() {
+    for (carrier, device, adaptor) in carriers() {
+        let url = policy().part("asm/policy/url", "https:/from");
+        let handle = adaptor.device("east-a").unwrap();
+        let mut tx = handle.transaction(None);
+        tx.set(&url, &["access-profile"], "jwt1".into());
+        let refused = tx.commit(&Call::new()).unwrap_err();
+        assert_eq!(refused.problem().code, "bigip.qualify.irreversible");
+        tx.accept_irreversible();
+        assert!(tx.commit(&Call::new()).unwrap().is_committed(), "{carrier}");
+        let refused = change(&adaptor, |tx| tx.clear(&url, &["access-profile"]));
+        assert_eq!(refused.unwrap_err().problem().code, "bigip.units.field");
+
+        // The switch clears this one, so a revert needs no more.
+        let chat = policy().part("asm/policy/websocket-url", "wss:/chat");
+        change(&adaptor, |tx| tx.add(&chat, [])).unwrap();
+        let mut tx = handle.transaction(None);
+        tx.set(&chat, &["allow-json-message"], true.into());
+        tx.set(&chat, &["json-profile"], "two".into());
+        let outcome = tx.commit(&Call::new()).unwrap();
+        revert(&outcome);
+        let state = device.state();
+        let chat = &state.waf.by_id[ID].parts["websocket-urls"][0];
+        assert!(chat.get("jsonProfileReference").is_none(), "{chat}");
+    }
+}
+
+/// The service answers 200 to such a change, and keeps the old value.
+#[test]
+fn a_field_of_the_create_does_not_change_later() {
+    for (carrier, device, adaptor) in carriers() {
+        let url = policy().part("asm/policy/url", "https:/fixed");
+        let handle = adaptor.device("east-a").unwrap();
+        let mut tx = handle.transaction(None);
+        tx.add(&url, [("is-allowed".to_owned(), Value::Flag(false))]);
+        assert!(tx.commit(&Call::new()).unwrap().is_committed(), "{carrier}");
+        let bulk = |(method, path): &&(String, String)| method == "POST" && path.contains("/bulk");
+        let sent = device.state().log.iter().filter(bulk).count();
+        let edits: [&dyn Fn(&mut blocking::Transaction); 2] = [
+            &|tx| tx.set(&url, &["is-allowed"], Value::Flag(true)),
+            &|tx| tx.clear(&url, &["is-allowed"]),
+        ];
+        for edit in edits {
+            let mut tx = handle.transaction(None);
+            edit(&mut tx);
+            let refused = tx.commit(&Call::new()).unwrap_err();
+            assert_eq!(refused.problem().code, "bigip.units.field", "{carrier}");
+            assert!(refused.problem().message.contains("is-allowed"));
+        }
+        assert_eq!(device.state().log.iter().filter(bulk).count(), sent);
     }
 }

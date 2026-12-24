@@ -5,7 +5,7 @@
 #
 #   setting  a stored value of the part `part`. The catalogue needs a field.
 #   page     acts on the page only, such as a search or a mark in a list.
-#   action   an option of one import or clone, and not a stored value.
+#   action   an option of one import, clone or create, and not a stored value.
 #   covered  a value that the catalogue has in another form.
 #   unclear  the template does not show what it is.
 #
@@ -160,6 +160,14 @@ controls = [
 ]
 
 [[gap]]
+verdict = "action"
+page = "pl_object_details"
+controls = [
+  "flg_graphql_endpoint",
+  "nav_param_value",
+]
+
+[[gap]]
 verdict = "unclear"
 page = "login-page-modal"
 controls = [
@@ -171,8 +179,6 @@ verdict = "unclear"
 page = "pl_object_details"
 controls = [
   "cookie_change",
-  "flg_graphql_endpoint",
-  "nav_param_value",
   "app_id",
   "check_flow",
   "flag",
@@ -185,11 +191,4 @@ verdict = "unclear"
 page = "pl_websocket_url_properties"
 controls = [
   "flag",
-]
-
-[[gap]]
-verdict = "unclear"
-page = "pl_param_details"
-controls = [
-  "key_input_type",
 ]

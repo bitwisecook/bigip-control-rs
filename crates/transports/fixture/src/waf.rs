@@ -786,6 +786,10 @@ fn auto_apply(apply: &mut Map<String, Value>) {
 /// name. As the service does, it refuses a value of another type.
 fn merge(fields: &mut Map<String, Value>, body: &Value) -> Result<(), String> {
     for (name, value) in body.as_object().into_iter().flatten() {
+        // The service answers 200 to these, and keeps the old value.
+        if name == "isAllowed" || value.is_null() && name.ends_with("Reference") {
+            continue;
+        }
         if value.is_null() {
             fields.remove(name);
             continue;

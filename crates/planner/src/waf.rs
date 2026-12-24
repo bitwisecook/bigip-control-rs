@@ -99,6 +99,8 @@ fn of_part(path: &str, field: &str) -> Vec<Switch> {
         ("asm/policy/access-profile", "key-files") => {
             vec![Switch::new("verify-digital-signature", true)]
         }
+        ("asm/policy/flow", "check-post-data") => vec![Switch::new("allow-post-data", true)],
+        ("asm/policy/flow", "check-query-string") => vec![Switch::new("allow-query-string", true)],
         ("asm/policy/csrf-url", "parameters-list") => {
             vec![Switch::new("required-parameters", "from-parameters-list")]
         }
@@ -245,6 +247,9 @@ fn of_websocket_url(field: &str) -> Vec<Switch> {
     let wildcard = Switch::new("type", "wildcard");
     let binary = Switch::new("allow-binary-message", true);
     match field {
+        "allow-binary-message" | "allow-json-message" | "allow-text-message" => {
+            vec![Switch::new("is-allowed", true)]
+        }
         "wildcard-includes-slash" | "metachars-check" => vec![wildcard],
         "metachar-overrides" => vec![wildcard, Switch::new("metachars-check", true)],
         "cors-allowed-origins" => vec![Switch::new(CORS, "enforce")],
@@ -274,6 +279,23 @@ pub fn off(
         switch.only.is_none_or(applies)
             && now(switch.field).map_or(unknown, |value| !switch.on.contains(&value))
     })
+}
+
+/// Whether a program can set a field that has no value now, but the service then
+/// has no form that clears it again. A switch that is off clears it.
+pub(crate) fn stays(object: &Observation, field: &str) -> bool {
+    let kind = &object.key.kind;
+    let is_reference = matches!(
+        (kind.path().as_str(), field),
+        (KIND, "deception-server-technology")
+            | (URL, "access-profile")
+            | (
+                "asm/policy/websocket-url",
+                "json-profile" | "plain-text-profile"
+            )
+    );
+    let now = |name: &str| object.field(name).value().cloned();
+    is_reference && off(kind, field, now, true).is_none()
 }
 
 /// True when both texts have the same lines.

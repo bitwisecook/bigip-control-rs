@@ -1038,6 +1038,17 @@ impl Planner<'_> {
                 Change::Irreversible
             } else {
                 match restore(&before) {
+                    Change::Clear if waf::stays(object, &field) => {
+                        self.plan.irreversible.push(blocker(
+                            Class::Unsupported,
+                            "bigip.preview.irreversible",
+                            format!(
+                                "{key} {path} cannot be undone: BIG-IP does not clear this value"
+                            ),
+                            key,
+                        ));
+                        Change::Irreversible
+                    }
                     Change::Set(value) => {
                         Change::Set(parts::writable(&object.key.kind, &field, value))
                     }
