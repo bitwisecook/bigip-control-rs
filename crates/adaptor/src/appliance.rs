@@ -330,6 +330,20 @@ impl Appliance {
         session.make(call, request, access, permit_save)
     }
 
+    /// Saves the running configuration of the named partitions.
+    ///
+    /// # Errors
+    /// No partition or `Common`, a partition that the roles of the account do
+    /// not cover, or a problem of the driver.
+    pub fn save_partitions(
+        &self,
+        call: &Call,
+        partitions: &BTreeSet<Box<str>>,
+    ) -> Result<(), Problem> {
+        let (session, access) = self.file_session(call)?;
+        session.save(call, access, partitions)
+    }
+
     /// The authority.
     #[must_use]
     pub fn authority(&self) -> &str {
