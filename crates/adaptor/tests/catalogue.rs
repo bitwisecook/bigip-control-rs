@@ -747,6 +747,37 @@ fn a_link_of_a_page_wins_over_the_one_kind_of_the_rest_reference() {
     assert_eq!(radius, ["ltm/auth/radius-server"]);
 }
 
+#[test]
+fn certificates_and_signed_scripts_have_their_links_and_words() {
+    let field = |kind: &str, name: &str| schema().get(&Kind::new(kind)).unwrap().get(name).unwrap();
+    let cert = "sys/file/ssl-cert";
+    for (kind, name, to) in [
+        (cert, "issuer-cert", cert),
+        (cert, "cert-validators", "sys/crypto/cert-validator/ocsp"),
+        ("ltm/rule", "signing-key", "sys/file/ssl-key"),
+        ("cli/script", "signing-key", "sys/file/ssl-key"),
+    ] {
+        let to = [Kind::new(to)];
+        match &field(kind, name).form {
+            Form::Link(kinds) | Form::Links(kinds) => assert_eq!(kinds[..], to, "{kind} {name}"),
+            other => panic!("{kind} {name}: {other:?}"),
+        }
+    }
+    for (kind, name, word) in [
+        (cert, "key-type", "ec-public"),
+        (cert, "cert-validation-options", "ocsp"),
+        ("cli/script", "total-signing-status", "one-cert-signed"),
+        ("cli/script", "verification-status", "checksum-verified"),
+    ] {
+        let field = field(kind, name);
+        assert!(
+            field.keywords.iter().any(|known| &**known == word),
+            "{kind} {name}"
+        );
+        assert!(!field.closed, "{kind} {name}");
+    }
+}
+
 /// A closed set refuses every other word, so its default is one of its words.
 #[test]
 fn a_closed_set_of_words_has_its_default_and_an_open_set_is_not_marked() {

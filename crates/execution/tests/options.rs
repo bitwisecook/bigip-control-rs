@@ -183,10 +183,13 @@ fn round(kind: &str, name: &str, [first, second]: &[Value; 2]) {
 
 #[test]
 fn each_option_is_made_changed_and_given_back() {
-    // The fields of these kinds that earlier tests cover, or that hold names.
+    // The fields of these kinds that earlier tests cover, or that hold names. An
+    // object of an application service takes no change, and the device checks a
+    // checksum or a signature against the code, which the fixture does not.
     let other = [
         "address",
         "allow",
+        "app-service",
         "cert",
         "chain",
         "cipher",
@@ -196,6 +199,8 @@ fn each_option_is_made_changed_and_given_back() {
         "monitor",
         "options",
         "require",
+        "script-checksum",
+        "script-signature",
     ];
     for kind in [
         "ltm/profile/client-ssl",
@@ -1209,13 +1214,14 @@ fn a_change_of_a_script_keeps_its_other_options() {
 fn a_change_of_a_script_is_refused_when_a_create_cannot_give_all_back() {
     let device = Device::with_pool("/P/checkout", &[]);
     let [codec, _] = codecs(&device);
-    for lost in [
-        "scriptSignature",
-        "scriptChecksum",
-        "signingKey",
-        "anotherOption",
+    for (native, value, lost) in [
+        ("appService", "/P/app.app/app", "application service"),
+        ("scriptSignature", "value", "script-signature"),
+        ("scriptChecksum", "value", "script-checksum"),
+        ("signingKey", "/P/own.key", "signing-key"),
+        ("anotherOption", "value", "anotherOption"),
     ] {
-        let key = script(&device, &json!({lost: "value"}));
+        let key = script(&device, &json!({native: value}));
         let before = stored(&device, &key);
         let edit = Edit::Set {
             key: key.clone(),
