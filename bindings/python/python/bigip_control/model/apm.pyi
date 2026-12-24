@@ -4707,7 +4707,7 @@ class ProfileConnectivity(Object):
     def compression(self) -> str | None:
         """compression. Default: ``enabled``."""
     @property
-    def compression_codecs(self) -> str | None:
+    def compression_codecs(self) -> tuple[str, ...] | None:
         """compression-codecs."""
     @property
     def customization_group(self) -> str | None:
@@ -5252,6 +5252,15 @@ class ResourceAddressSpace(Object):
     @property
     def discovery_interval(self) -> int | None:
         """discovery-interval."""
+    @property
+    def dns(self) -> tuple[str, ...] | None:
+        """dns."""
+    @property
+    def ipv4(self) -> tuple[str, ...] | None:
+        """ipv4."""
+    @property
+    def ipv6(self) -> tuple[str, ...] | None:
+        """ipv6."""
     @property
     def last_discovery_time(self) -> str | None:
         """last-discovery-time."""

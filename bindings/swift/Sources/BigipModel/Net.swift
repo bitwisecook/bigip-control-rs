@@ -1382,8 +1382,8 @@ extension Net {
         }
 
         /// version. Default: `v1`.
-        public var version: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("version") }
+        public var version: [Version]? {
+            get throws(BigipErrors.BigipError) { try _words("version") }
         }
 
         /// ip4-dhcp.
@@ -1441,9 +1441,59 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _text("peer-dynamic-ip") }
         }
 
+        /// phase1-encrypt-algorithms.
+        public var phase1EncryptAlgorithms: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("phase1-encrypt-algorithms") }
+        }
+
+        /// phase1-hash-algorithms.
+        public var phase1HashAlgorithms: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("phase1-hash-algorithms") }
+        }
+
+        /// phase1-perfect-forward-secrecies.
+        public var phase1PerfectForwardSecrecies: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("phase1-perfect-forward-secrecies") }
+        }
+
+        /// prfs.
+        public var prfs: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("prfs") }
+        }
+
         /// remote-port.
         public var remotePort: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("remote-port") }
+        }
+
+        /// The words of `version`.
+        public enum Version: BigipModel.Word {
+            /// `v1`
+            case v1
+            /// `v2`
+            case v2
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "v1": self = .v1
+                case "v2": self = .v2
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .v1: "v1"
+                case .v2: "v2"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -1561,6 +1611,21 @@ extension Net {
         /// tunnel-remote-address.
         public var tunnelRemoteAddress: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("tunnel-remote-address") }
+        }
+
+        /// ike-phase2-auth-algorithms.
+        public var ikePhase2AuthAlgorithms: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("ike-phase2-auth-algorithms") }
+        }
+
+        /// ike-phase2-encrypt-algorithms.
+        public var ikePhase2EncryptAlgorithms: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("ike-phase2-encrypt-algorithms") }
+        }
+
+        /// ike-phase2-perfect-forward-secrecies.
+        public var ikePhase2PerfectForwardSecrecies: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("ike-phase2-perfect-forward-secrecies") }
         }
 
         /// is-access-ipsec.
@@ -3718,8 +3783,8 @@ extension Net {
         }
 
         /// defaults.
-        public var defaults: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults") }
+        public var defaults: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("defaults") }
         }
     }
 

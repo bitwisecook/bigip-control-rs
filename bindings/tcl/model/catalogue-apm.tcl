@@ -1879,7 +1879,7 @@
             compress_ingress {compress-ingress text 1 clear_compress_ingress {} {}}
             compress_preferred_method {compress-preferred-method text 1 clear_compress_preferred_method {} {}}
             compression {compression text 1 clear_compression {} {}}
-            compression_codecs {compression-codecs text 1 clear_compression_codecs {} {}}
+            compression_codecs {compression-codecs list 1 clear_compression_codecs {} {}}
             customization_group {customization-group text 1 clear_customization_group {} {}}
             defaults_from {defaults-from text 1 clear_defaults_from {} {}}
             deflate_compression_level {deflate-compression-level integer 1 clear_deflate_compression_level {} {}}
@@ -2120,6 +2120,9 @@
         fields {
             description {description text 1 clear_description {} {}}
             discovery_interval {discovery-interval integer 1 clear_discovery_interval {} {}}
+            dns {dns list 1 clear_dns {} {}}
+            ipv4 {ipv4 list 1 clear_ipv4 {} {}}
+            ipv6 {ipv6 list 1 clear_ipv6 {} {}}
             last_discovery_time {last-discovery-time text 1 clear_last_discovery_time {} {}}
             max_response_size {max-response-size integer 1 clear_max_response_size {} {}}
             type {type text 1 clear_type {} {}}

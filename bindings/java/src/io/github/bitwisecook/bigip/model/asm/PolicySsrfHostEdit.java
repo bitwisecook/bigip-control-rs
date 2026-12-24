@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 /**
  * The changes to one <code>asm/policy/ssrf-host</code> in a transaction. A setter sets a field, and
@@ -77,6 +78,28 @@ public final class PolicySsrfHostEdit extends Edit {
      */
     public PolicySsrfHostEdit clearAction() {
         clearField("action");
+        return this;
+    }
+
+    /**
+     * Sets: Action.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicySsrfHostEdit setAction(ValueOrText<PolicySsrfHost.Action> value) {
+        change("action", value);
+        return this;
+    }
+
+    /**
+     * Sets: Action.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicySsrfHostEdit setAction(String value) {
+        change("action", value);
         return this;
     }
 }

@@ -640,8 +640,8 @@ extension Sys {
         }
 
         /// requires-modules.
-        public var requiresModules: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("requires-modules") }
+        public var requiresModules: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("requires-modules") }
         }
 
         /// signing-action. Default: `none`.
@@ -1143,6 +1143,11 @@ extension Sys {
         /// include-bundle.
         public var includeBundle: BigipModel.Links<BigipModel.Sys.FileSslCert> {
             get throws(BigipErrors.BigipError) { try _links("include-bundle") }
+        }
+
+        /// include-url.
+        public var includeUrl: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("include-url") }
         }
     }
 
@@ -5392,8 +5397,8 @@ extension Sys {
         }
 
         /// allow.
-        public var allow: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("allow") }
+        public var allow: [BigipModel.ValueOrText<BigipModel.IPNetwork>]? {
+            get throws(BigipErrors.BigipError) { try _values("allow") }
         }
 
         /// auth-name.
@@ -5975,8 +5980,8 @@ extension Sys {
         }
 
         /// allow.
-        public var allow: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("allow") }
+        public var allow: [BigipModel.ValueOrText<BigipModel.IPNetwork>]? {
+            get throws(BigipErrors.BigipError) { try _values("allow") }
         }
     }
 
@@ -6908,8 +6913,8 @@ extension Sys {
         }
 
         /// request-options.
-        public var requestOptions: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("request-options") }
+        public var requestOptions: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("request-options") }
         }
 
         /// send-options.
@@ -8222,8 +8227,8 @@ extension Sys {
         }
 
         /// agent-addresses.
-        public var agentAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("agent-addresses") }
+        public var agentAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("agent-addresses") }
         }
 
         /// agent-trap.
@@ -8232,8 +8237,8 @@ extension Sys {
         }
 
         /// allowed-addresses.
-        public var allowedAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("allowed-addresses") }
+        public var allowedAddresses: [BigipModel.ValueOrText<BigipModel.IPNetwork>]? {
+            get throws(BigipErrors.BigipError) { try _values("allowed-addresses") }
         }
 
         /// auth-trap.
@@ -9047,8 +9052,8 @@ extension Sys {
         }
 
         /// allow.
-        public var allow: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("allow") }
+        public var allow: [BigipModel.ValueOrText<BigipModel.IPNetwork>]? {
+            get throws(BigipErrors.BigipError) { try _values("allow") }
         }
 
         /// banner.

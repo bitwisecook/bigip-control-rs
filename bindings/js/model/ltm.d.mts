@@ -2125,6 +2125,12 @@ export class MessageRoutingDiameterProfileSession extends $kinds.KindObject<
   static readonly ACCESS: "read";
   /** acct-application-id. */
   get acctApplicationId(): number | null;
+  /** array-acct-application-id. */
+  get arrayAcctApplicationId(): readonly number[] | null;
+  /** array-auth-application-id. */
+  get arrayAuthApplicationId(): readonly number[] | null;
+  /** array-retransmission-result-codes. */
+  get arrayRetransmissionResultCodes(): readonly number[] | null;
   /** auth-application-id. */
   get authApplicationId(): number | null;
   /** discard-unroutable. */
@@ -5208,7 +5214,7 @@ export class Policy extends $kinds.KindObject<
   /** app-service. */
   get appService(): string | null;
   /** controls. */
-  get controls(): string | null;
+  get controls(): readonly string[] | null;
   /** copy-from. */
   get copyFrom(): string | null;
   /** create-draft. */
@@ -5228,7 +5234,7 @@ export class Policy extends $kinds.KindObject<
   /** published-copy. */
   get publishedCopy(): string | null;
   /** requires. */
-  get requires(): string | null;
+  get requires(): readonly string[] | null;
   /** status. Default: `uninitialized`. */
   get status(): string | null;
   /** strategy. */
@@ -6535,12 +6541,14 @@ export class ProfileClientSsl extends $kinds.KindObject<
   get strictResume(): boolean | null;
   /** Unclean shutdown. */
   get uncleanShutdown(): boolean | null;
+  /** Extensions of a made certificate. */
+  get certExtensionIncludes(): readonly string[] | null;
+  /** Extensions of the hello message. */
+  get helloExtensionIncludes(): readonly string[] | null;
   /** alert-timeout. */
   get alertTimeout(): string | null;
   /** app-service. */
   get appService(): string | null;
-  /** cert-extension-includes. */
-  get certExtensionIncludes(): string | null;
   /** crl-file. */
   get crlFile(): string | null;
   /** description. */
@@ -6703,12 +6711,14 @@ export interface ProfileClientSslFields {
   strictResume?: boolean;
   /** Unclean shutdown. */
   uncleanShutdown?: boolean;
+  /** Extensions of a made certificate. */
+  certExtensionIncludes?: readonly string[];
+  /** Extensions of the hello message. */
+  helloExtensionIncludes?: readonly string[];
   /** alert-timeout. */
   alertTimeout?: string;
   /** app-service. */
   appService?: string;
-  /** cert-extension-includes. */
-  certExtensionIncludes?: string;
   /** crl-file. */
   crlFile?: string;
   /** description. */
@@ -7468,7 +7478,7 @@ export class ProfileFix extends $kinds.KindObject<
   /** response-parsing. Default: `false`. */
   get responseParsing(): string | null;
   /** sender-tag-class. */
-  get senderTagClass(): string | null;
+  get senderTagClass(): readonly string[] | null;
   /** statistics-sample-interval. Default: `20`. */
   get statisticsSampleInterval(): number | null;
 }
@@ -7541,6 +7551,8 @@ export class ProfileGeoredundancy extends $kinds.KindObject<
   get messageTimeoutMs(): number | null;
   /** metadata-refresh-interval-ms. */
   get metadataRefreshIntervalMs(): number | null;
+  /** prefix. */
+  get prefix(): readonly string[] | null;
   /** read-broker-list. */
   get readBrokerList(): string | null;
   /** remote-site-id. */
@@ -7588,7 +7600,7 @@ export class ProfileHtml extends $kinds.KindObject<
   /** content-detection. Default: `disabled`. */
   get contentDetection(): string | null;
   /** content-selection. */
-  get contentSelection(): string | null;
+  get contentSelection(): readonly string[] | null;
   /** defaults-from. */
   get defaultsFrom(): string | null;
   /** description. */
@@ -7626,11 +7638,11 @@ export class ProfileHttp extends $kinds.KindObject<
    */
   get encryptCookieSecret(): never;
   /** encrypt-cookies. */
-  get encryptCookies(): string | null;
+  get encryptCookies(): readonly string[] | null;
   /** fallback-host. */
   get fallbackHost(): string | null;
   /** fallback-status-codes. */
-  get fallbackStatusCodes(): string | null;
+  get fallbackStatusCodes(): readonly string[] | null;
   /** header-erase. */
   get headerErase(): string | null;
   /** header-insert. */
@@ -7654,7 +7666,7 @@ export class ProfileHttp extends $kinds.KindObject<
   /** response-chunking. Default: `preserve`. */
   get responseChunking(): string | null;
   /** response-headers-permitted. */
-  get responseHeadersPermitted(): string | null;
+  get responseHeadersPermitted(): readonly string[] | null;
   /** server-agent-name. Default: `BigIP`. */
   get serverAgentName(): string | null;
   /** via-host-name. */
@@ -7664,7 +7676,7 @@ export class ProfileHttp extends $kinds.KindObject<
   /** via-response. Default: `preserve`. */
   get viaResponse(): string | null;
   /** xff-alternative-names. */
-  get xffAlternativeNames(): string | null;
+  get xffAlternativeNames(): readonly string[] | null;
   /** oneconnect-status-reuse. */
   get oneconnectStatusReuse(): string | null;
 }
@@ -7684,11 +7696,11 @@ export interface ProfileHttpFields {
   /** encrypt-cookie-secret. */
   encryptCookieSecret?: $kinds.SecretToken;
   /** encrypt-cookies. */
-  encryptCookies?: string;
+  encryptCookies?: readonly string[];
   /** fallback-host. */
   fallbackHost?: string;
   /** fallback-status-codes. */
-  fallbackStatusCodes?: string;
+  fallbackStatusCodes?: readonly string[];
   /** header-erase. */
   headerErase?: string;
   /** header-insert. */
@@ -7712,7 +7724,7 @@ export interface ProfileHttpFields {
   /** response-chunking. Default: `preserve`. */
   responseChunking?: string;
   /** response-headers-permitted. */
-  responseHeadersPermitted?: string;
+  responseHeadersPermitted?: readonly string[];
   /** server-agent-name. Default: `BigIP`. */
   serverAgentName?: string;
   /** via-host-name. */
@@ -7722,7 +7734,7 @@ export interface ProfileHttpFields {
   /** via-response. Default: `preserve`. */
   viaResponse?: string;
   /** xff-alternative-names. */
-  xffAlternativeNames?: string;
+  xffAlternativeNames?: readonly string[];
   /** oneconnect-status-reuse. */
   oneconnectStatusReuse?: string;
 }
@@ -7761,9 +7773,9 @@ export class ProfileHttpCompression extends $kinds.KindObject<
   /** buffer-size. */
   get bufferSize(): number | null;
   /** content-type-exclude. */
-  get contentTypeExclude(): string | null;
+  get contentTypeExclude(): readonly string[] | null;
   /** content-type-include. */
-  get contentTypeInclude(): string | null;
+  get contentTypeInclude(): readonly string[] | null;
   /** cpu-saver. */
   get cpuSaver(): string | null;
   /** cpu-saver-high. Default: `90`. */
@@ -7793,9 +7805,9 @@ export class ProfileHttpCompression extends $kinds.KindObject<
   /** selective. */
   get selective(): string | null;
   /** uri-exclude. */
-  get uriExclude(): string | null;
+  get uriExclude(): readonly string[] | null;
   /** uri-include. */
-  get uriInclude(): string | null;
+  get uriInclude(): readonly string[] | null;
   /** vary-header. */
   get varyHeader(): string | null;
 }
@@ -7811,9 +7823,9 @@ export interface ProfileHttpCompressionFields {
   /** buffer-size. */
   bufferSize?: number | bigint;
   /** content-type-exclude. */
-  contentTypeExclude?: string;
+  contentTypeExclude?: readonly string[];
   /** content-type-include. */
-  contentTypeInclude?: string;
+  contentTypeInclude?: readonly string[];
   /** cpu-saver. */
   cpuSaver?: string;
   /** cpu-saver-high. Default: `90`. */
@@ -7841,9 +7853,9 @@ export interface ProfileHttpCompressionFields {
   /** selective. */
   selective?: string;
   /** uri-exclude. */
-  uriExclude?: string;
+  uriExclude?: readonly string[];
   /** uri-include. */
-  uriInclude?: string;
+  uriInclude?: readonly string[];
   /** vary-header. */
   varyHeader?: string;
 }
@@ -7896,7 +7908,9 @@ export class ProfileHttp2 extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/http2";
   static readonly ACCESS: "manage";
   /** activation-modes. Default: `alpn npn`. */
-  get activationModes(): string | null;
+  get activationModes():
+    | readonly $kinds.Word<"alpn" | "npn" | "always">[]
+    | null;
   /** app-service. */
   get appService(): string | null;
   /** concurrent-streams-per-connection. Default: `10`. */
@@ -7930,7 +7944,7 @@ export class ProfileHttp2 extends $kinds.KindObject<
 /** The fields of `ltm/profile/http2` that an edit can set. */
 export interface ProfileHttp2Fields {
   /** activation-modes. Default: `alpn npn`. */
-  activationModes?: string;
+  activationModes?: readonly $kinds.Word<"alpn" | "npn" | "always">[];
   /** app-service. */
   appService?: string;
   /** concurrent-streams-per-connection. Default: `10`. */
@@ -8706,7 +8720,7 @@ export class ProfileRadius extends $kinds.KindObject<
   /** app-service. */
   get appService(): string | null;
   /** clients. */
-  get clients(): string | null;
+  get clients(): readonly string[] | null;
   /** defaults-from. */
   get defaultsFrom(): ProfileRadius | null;
   /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
@@ -8876,7 +8890,7 @@ export class ProfileRewrite extends $kinds.KindObject<
   /** app-service. */
   get appService(): string | null;
   /** bypass-list. */
-  get bypassList(): string | null;
+  get bypassList(): readonly string[] | null;
   /** client-caching-type. Default: `cache-css-js`. */
   get clientCachingType(): string | null;
   /** defaults-from. */
@@ -8910,7 +8924,7 @@ export class ProfileRewrite extends $kinds.KindObject<
   /** tm-partition. */
   get tmPartition(): string | null;
   /** rewrite-list. */
-  get rewriteList(): string | null;
+  get rewriteList(): readonly string[] | null;
   /** rewrite-mode. Default: `portal`. */
   get rewriteMode(): string | null;
   /** split-tunneling. Default: `false`. */
@@ -9143,6 +9157,10 @@ export class ProfileServerSsl extends $kinds.KindObject<
   get untrustedCertResponseControl():
     | $kinds.Word<"drop" | "ignore" | "mask">
     | null;
+  /** Extensions of a delegated certificate. */
+  get c3dCertExtensionIncludes(): readonly string[] | null;
+  /** Custom extensions of a delegated certificate. */
+  get c3dCertExtensionCustomOids(): readonly string[] | null;
   /** alert-timeout. */
   get alertTimeout(): string | null;
   /** allow-expired-crl. */
@@ -9230,7 +9248,7 @@ export interface ProfileServerSslFields {
   /** Ciphers. */
   ciphers?: string;
   /** Frequency of server authentication. */
-  authenticate?: "always" | "once";
+  authenticate?: $kinds.Word<"always" | "once">;
   /** Options. */
   options?: string;
   /** Certificate chain depth. */
@@ -9240,13 +9258,17 @@ export interface ProfileServerSslFields {
   /** Trusted certificate authorities. */
   caFile?: $kinds.LinkInput<"sys/file/ssl-cert">;
   /** Expired server certificate. Default: `drop`. */
-  expireCertResponseControl?: "drop" | "ignore" | "mask";
+  expireCertResponseControl?: $kinds.Word<"drop" | "ignore" | "mask">;
   /** Server certificate. Default: `ignore`. */
-  peerCertMode?: "ignore" | "require";
+  peerCertMode?: $kinds.Word<"ignore" | "require">;
   /** Server name. */
   serverName?: string;
   /** Untrusted server certificate. Default: `drop`. */
-  untrustedCertResponseControl?: "drop" | "ignore" | "mask";
+  untrustedCertResponseControl?: $kinds.Word<"drop" | "ignore" | "mask">;
+  /** Extensions of a delegated certificate. */
+  c3dCertExtensionIncludes?: readonly string[];
+  /** Custom extensions of a delegated certificate. */
+  c3dCertExtensionCustomOids?: readonly string[];
   /** alert-timeout. */
   alertTimeout?: string;
   /** allow-expired-crl. */
@@ -9471,7 +9493,9 @@ export class ProfileSocks extends $kinds.KindObject<
   /** tm-partition. */
   get tmPartition(): string | null;
   /** protocol-versions. Default: `socks4 socks4a socks5`. */
-  get protocolVersions(): string | null;
+  get protocolVersions():
+    | readonly $kinds.Word<"socks4" | "socks4a" | "socks5">[]
+    | null;
   /** route-domain. */
   get routeDomain(): $net.RouteDomain | null;
   /** The full path that `routeDomain` gives, also if the load did not read the object. */
@@ -10380,13 +10404,13 @@ export class ProfileWebAcceleration extends $kinds.KindObject<
   /** cache-size. */
   get cacheSize(): number | null;
   /** cache-uri-exclude. */
-  get cacheUriExclude(): string | null;
+  get cacheUriExclude(): readonly string[] | null;
   /** cache-uri-include. */
-  get cacheUriInclude(): string | null;
+  get cacheUriInclude(): readonly string[] | null;
   /** cache-uri-include-override. */
-  get cacheUriIncludeOverride(): string | null;
+  get cacheUriIncludeOverride(): readonly string[] | null;
   /** cache-uri-pinned. */
-  get cacheUriPinned(): string | null;
+  get cacheUriPinned(): readonly string[] | null;
   /** defaults-from. */
   get defaultsFrom(): ProfileWebAcceleration | null;
   /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
@@ -10420,13 +10444,13 @@ export interface ProfileWebAccelerationFields {
   /** cache-size. */
   cacheSize?: number | bigint;
   /** cache-uri-exclude. */
-  cacheUriExclude?: string;
+  cacheUriExclude?: readonly string[];
   /** cache-uri-include. */
-  cacheUriInclude?: string;
+  cacheUriInclude?: readonly string[];
   /** cache-uri-include-override. */
-  cacheUriIncludeOverride?: string;
+  cacheUriIncludeOverride?: readonly string[];
   /** cache-uri-pinned. */
-  cacheUriPinned?: string;
+  cacheUriPinned?: readonly string[];
   /** defaults-from. */
   defaultsFrom?: $kinds.LinkInput<"ltm/profile/web-acceleration">;
   /** metadata-cache-max-size. Default: `25`. */
@@ -10519,11 +10543,11 @@ export class ProfileXml extends $kinds.KindObject<
   /** multiple-query-matches. Default: `disabled`. */
   get multipleQueryMatches(): string | null;
   /** namespace-mappings. */
-  get namespaceMappings(): string | null;
+  get namespaceMappings(): readonly string[] | null;
   /** tm-partition. */
   get tmPartition(): string | null;
   /** xpath-queries. */
-  get xpathQueries(): string | null;
+  get xpathQueries(): readonly string[] | null;
 }
 
 /**

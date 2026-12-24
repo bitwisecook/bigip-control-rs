@@ -3577,6 +3577,21 @@ func (o LTMMessageRoutingDiameterProfileSession) AcctApplicationID() (int64, err
 	return integer(o.node, "acct-application-id")
 }
 
+// ArrayAcctApplicationID returns array-acct-application-id. array-acct-application-id.
+func (o LTMMessageRoutingDiameterProfileSession) ArrayAcctApplicationID() ([]Number, error) {
+	return list(o.node, "array-acct-application-id", asNumber)
+}
+
+// ArrayAuthApplicationID returns array-auth-application-id. array-auth-application-id.
+func (o LTMMessageRoutingDiameterProfileSession) ArrayAuthApplicationID() ([]Number, error) {
+	return list(o.node, "array-auth-application-id", asNumber)
+}
+
+// ArrayRetransmissionResultCodes returns array-retransmission-result-codes. array-retransmission-result-codes.
+func (o LTMMessageRoutingDiameterProfileSession) ArrayRetransmissionResultCodes() ([]Number, error) {
+	return list(o.node, "array-retransmission-result-codes", asNumber)
+}
+
 // AuthApplicationID returns auth-application-id. auth-application-id.
 func (o LTMMessageRoutingDiameterProfileSession) AuthApplicationID() (int64, error) {
 	return integer(o.node, "auth-application-id")
@@ -8625,7 +8640,7 @@ func (o LTMPolicy) Ref() Ref[LTMPolicy] { return Ref[LTMPolicy]{o.NativeKey()} }
 func (o LTMPolicy) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Controls returns controls. controls.
-func (o LTMPolicy) Controls() (string, error) { return text(o.node, "controls") }
+func (o LTMPolicy) Controls() ([]string, error) { return list(o.node, "controls", asWord[string]) }
 
 // CopyFrom returns copy-from. copy-from.
 func (o LTMPolicy) CopyFrom() (string, error) { return text(o.node, "copy-from") }
@@ -8655,7 +8670,7 @@ func (o LTMPolicy) TmPartition() (string, error) { return text(o.node, "tm-parti
 func (o LTMPolicy) PublishedCopy() (string, error) { return text(o.node, "published-copy") }
 
 // Requires returns requires. requires.
-func (o LTMPolicy) Requires() (string, error) { return text(o.node, "requires") }
+func (o LTMPolicy) Requires() ([]string, error) { return list(o.node, "requires", asWord[string]) }
 
 // Status returns status. status. Default: uninitialized.
 func (o LTMPolicy) Status() (string, error) { return text(o.node, "status") }
@@ -11299,16 +11314,21 @@ func (o LTMProfileClientSSL) StrictResume() (bool, error) { return flag(o.node, 
 // UncleanShutdown returns unclean-shutdown. Unclean shutdown.
 func (o LTMProfileClientSSL) UncleanShutdown() (bool, error) { return flag(o.node, "unclean-shutdown") }
 
+// CertExtensionIncludes returns cert-extension-includes. Extensions of a made certificate.
+func (o LTMProfileClientSSL) CertExtensionIncludes() ([]string, error) {
+	return list(o.node, "cert-extension-includes", asWord[string])
+}
+
+// HelloExtensionIncludes returns hello-extension-includes. Extensions of the hello message.
+func (o LTMProfileClientSSL) HelloExtensionIncludes() ([]string, error) {
+	return list(o.node, "hello-extension-includes", asWord[string])
+}
+
 // AlertTimeout returns alert-timeout. alert-timeout.
 func (o LTMProfileClientSSL) AlertTimeout() (string, error) { return text(o.node, "alert-timeout") }
 
 // AppService returns app-service. app-service.
 func (o LTMProfileClientSSL) AppService() (string, error) { return text(o.node, "app-service") }
-
-// CertExtensionIncludes returns cert-extension-includes. cert-extension-includes.
-func (o LTMProfileClientSSL) CertExtensionIncludes() (string, error) {
-	return text(o.node, "cert-extension-includes")
-}
 
 // CRLFile returns crl-file. crl-file.
 func (o LTMProfileClientSSL) CRLFile() (string, error) { return text(o.node, "crl-file") }
@@ -12110,6 +12130,30 @@ func (e LTMProfileClientSSLEdit) ClearUncleanShutdown() LTMProfileClientSSLEdit 
 	return e
 }
 
+// SetCertExtensionIncludes sets cert-extension-includes. Extensions of a made certificate.
+func (e LTMProfileClientSSLEdit) SetCertExtensionIncludes(values ...string) LTMProfileClientSSLEdit {
+	setList(e.edit, "cert-extension-includes", values, textValue)
+	return e
+}
+
+// ClearCertExtensionIncludes gives cert-extension-includes its default.
+func (e LTMProfileClientSSLEdit) ClearCertExtensionIncludes() LTMProfileClientSSLEdit {
+	e.clear("cert-extension-includes")
+	return e
+}
+
+// SetHelloExtensionIncludes sets hello-extension-includes. Extensions of the hello message.
+func (e LTMProfileClientSSLEdit) SetHelloExtensionIncludes(values ...string) LTMProfileClientSSLEdit {
+	setList(e.edit, "hello-extension-includes", values, textValue)
+	return e
+}
+
+// ClearHelloExtensionIncludes gives hello-extension-includes its default.
+func (e LTMProfileClientSSLEdit) ClearHelloExtensionIncludes() LTMProfileClientSSLEdit {
+	e.clear("hello-extension-includes")
+	return e
+}
+
 // SetAlertTimeout sets alert-timeout. alert-timeout.
 func (e LTMProfileClientSSLEdit) SetAlertTimeout(value string) LTMProfileClientSSLEdit {
 	e.set("alert-timeout", native.Text(value))
@@ -12131,18 +12175,6 @@ func (e LTMProfileClientSSLEdit) SetAppService(value string) LTMProfileClientSSL
 // ClearAppService gives app-service its default.
 func (e LTMProfileClientSSLEdit) ClearAppService() LTMProfileClientSSLEdit {
 	e.clear("app-service")
-	return e
-}
-
-// SetCertExtensionIncludes sets cert-extension-includes. cert-extension-includes.
-func (e LTMProfileClientSSLEdit) SetCertExtensionIncludes(value string) LTMProfileClientSSLEdit {
-	e.set("cert-extension-includes", native.Text(value))
-	return e
-}
-
-// ClearCertExtensionIncludes gives cert-extension-includes its default.
-func (e LTMProfileClientSSLEdit) ClearCertExtensionIncludes() LTMProfileClientSSLEdit {
-	e.clear("cert-extension-includes")
 	return e
 }
 
@@ -14067,7 +14099,9 @@ func (o LTMProfileFix) ReportLogPublisher() (string, error) {
 func (o LTMProfileFix) ResponseParsing() (string, error) { return text(o.node, "response-parsing") }
 
 // SenderTagClass returns sender-tag-class. sender-tag-class.
-func (o LTMProfileFix) SenderTagClass() (string, error) { return text(o.node, "sender-tag-class") }
+func (o LTMProfileFix) SenderTagClass() ([]string, error) {
+	return list(o.node, "sender-tag-class", asWord[string])
+}
 
 // StatisticsSampleInterval returns statistics-sample-interval. statistics-sample-interval. Default: 20.
 func (o LTMProfileFix) StatisticsSampleInterval() (int64, error) {
@@ -14187,6 +14221,11 @@ func (o LTMProfileGeoredundancy) MetadataRefreshIntervalMs() (int64, error) {
 	return integer(o.node, "metadata-refresh-interval-ms")
 }
 
+// Prefix returns prefix. prefix.
+func (o LTMProfileGeoredundancy) Prefix() ([]string, error) {
+	return list(o.node, "prefix", asWord[string])
+}
+
 // ReadBrokerList returns read-broker-list. read-broker-list.
 func (o LTMProfileGeoredundancy) ReadBrokerList() (string, error) {
 	return text(o.node, "read-broker-list")
@@ -14261,7 +14300,9 @@ func (o LTMProfileHTML) AppService() (string, error) { return text(o.node, "app-
 func (o LTMProfileHTML) ContentDetection() (string, error) { return text(o.node, "content-detection") }
 
 // ContentSelection returns content-selection. content-selection.
-func (o LTMProfileHTML) ContentSelection() (string, error) { return text(o.node, "content-selection") }
+func (o LTMProfileHTML) ContentSelection() ([]string, error) {
+	return list(o.node, "content-selection", asWord[string])
+}
 
 // DefaultsFrom returns defaults-from. defaults-from.
 func (o LTMProfileHTML) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
@@ -14314,14 +14355,16 @@ func (o LTMProfileHTTP) EncryptCookieSecret() (string, error) {
 }
 
 // EncryptCookies returns encrypt-cookies. encrypt-cookies.
-func (o LTMProfileHTTP) EncryptCookies() (string, error) { return text(o.node, "encrypt-cookies") }
+func (o LTMProfileHTTP) EncryptCookies() ([]string, error) {
+	return list(o.node, "encrypt-cookies", asWord[string])
+}
 
 // FallbackHost returns fallback-host. fallback-host.
 func (o LTMProfileHTTP) FallbackHost() (string, error) { return text(o.node, "fallback-host") }
 
 // FallbackStatusCodes returns fallback-status-codes. fallback-status-codes.
-func (o LTMProfileHTTP) FallbackStatusCodes() (string, error) {
-	return text(o.node, "fallback-status-codes")
+func (o LTMProfileHTTP) FallbackStatusCodes() ([]string, error) {
+	return list(o.node, "fallback-status-codes", asWord[string])
 }
 
 // HeaderErase returns header-erase. header-erase.
@@ -14362,8 +14405,8 @@ func (o LTMProfileHTTP) RequestChunking() (string, error) { return text(o.node, 
 func (o LTMProfileHTTP) ResponseChunking() (string, error) { return text(o.node, "response-chunking") }
 
 // ResponseHeadersPermitted returns response-headers-permitted. response-headers-permitted.
-func (o LTMProfileHTTP) ResponseHeadersPermitted() (string, error) {
-	return text(o.node, "response-headers-permitted")
+func (o LTMProfileHTTP) ResponseHeadersPermitted() ([]string, error) {
+	return list(o.node, "response-headers-permitted", asWord[string])
 }
 
 // ServerAgentName returns server-agent-name. server-agent-name. Default: BigIP.
@@ -14379,8 +14422,8 @@ func (o LTMProfileHTTP) ViaRequest() (string, error) { return text(o.node, "via-
 func (o LTMProfileHTTP) ViaResponse() (string, error) { return text(o.node, "via-response") }
 
 // XFFAlternativeNames returns xff-alternative-names. xff-alternative-names.
-func (o LTMProfileHTTP) XFFAlternativeNames() (string, error) {
-	return text(o.node, "xff-alternative-names")
+func (o LTMProfileHTTP) XFFAlternativeNames() ([]string, error) {
+	return list(o.node, "xff-alternative-names", asWord[string])
 }
 
 // OneconnectStatusReuse returns oneconnect-status-reuse. oneconnect-status-reuse.
@@ -14471,8 +14514,8 @@ func (e LTMProfileHTTPEdit) ClearEncryptCookieSecret() LTMProfileHTTPEdit {
 }
 
 // SetEncryptCookies sets encrypt-cookies. encrypt-cookies.
-func (e LTMProfileHTTPEdit) SetEncryptCookies(value string) LTMProfileHTTPEdit {
-	e.set("encrypt-cookies", native.Text(value))
+func (e LTMProfileHTTPEdit) SetEncryptCookies(values ...string) LTMProfileHTTPEdit {
+	setList(e.edit, "encrypt-cookies", values, textValue)
 	return e
 }
 
@@ -14495,8 +14538,8 @@ func (e LTMProfileHTTPEdit) ClearFallbackHost() LTMProfileHTTPEdit {
 }
 
 // SetFallbackStatusCodes sets fallback-status-codes. fallback-status-codes.
-func (e LTMProfileHTTPEdit) SetFallbackStatusCodes(value string) LTMProfileHTTPEdit {
-	e.set("fallback-status-codes", native.Text(value))
+func (e LTMProfileHTTPEdit) SetFallbackStatusCodes(values ...string) LTMProfileHTTPEdit {
+	setList(e.edit, "fallback-status-codes", values, textValue)
 	return e
 }
 
@@ -14639,8 +14682,8 @@ func (e LTMProfileHTTPEdit) ClearResponseChunking() LTMProfileHTTPEdit {
 }
 
 // SetResponseHeadersPermitted sets response-headers-permitted. response-headers-permitted.
-func (e LTMProfileHTTPEdit) SetResponseHeadersPermitted(value string) LTMProfileHTTPEdit {
-	e.set("response-headers-permitted", native.Text(value))
+func (e LTMProfileHTTPEdit) SetResponseHeadersPermitted(values ...string) LTMProfileHTTPEdit {
+	setList(e.edit, "response-headers-permitted", values, textValue)
 	return e
 }
 
@@ -14699,8 +14742,8 @@ func (e LTMProfileHTTPEdit) ClearViaResponse() LTMProfileHTTPEdit {
 }
 
 // SetXFFAlternativeNames sets xff-alternative-names. xff-alternative-names.
-func (e LTMProfileHTTPEdit) SetXFFAlternativeNames(value string) LTMProfileHTTPEdit {
-	e.set("xff-alternative-names", native.Text(value))
+func (e LTMProfileHTTPEdit) SetXFFAlternativeNames(values ...string) LTMProfileHTTPEdit {
+	setList(e.edit, "xff-alternative-names", values, textValue)
 	return e
 }
 
@@ -14757,13 +14800,13 @@ func (o LTMProfileHTTPCompression) BrowserWorkarounds() (string, error) {
 func (o LTMProfileHTTPCompression) BufferSize() (int64, error) { return integer(o.node, "buffer-size") }
 
 // ContentTypeExclude returns content-type-exclude. content-type-exclude.
-func (o LTMProfileHTTPCompression) ContentTypeExclude() (string, error) {
-	return text(o.node, "content-type-exclude")
+func (o LTMProfileHTTPCompression) ContentTypeExclude() ([]string, error) {
+	return list(o.node, "content-type-exclude", asWord[string])
 }
 
 // ContentTypeInclude returns content-type-include. content-type-include.
-func (o LTMProfileHTTPCompression) ContentTypeInclude() (string, error) {
-	return text(o.node, "content-type-include")
+func (o LTMProfileHTTPCompression) ContentTypeInclude() ([]string, error) {
+	return list(o.node, "content-type-include", asWord[string])
 }
 
 // CPUSaver returns cpu-saver. cpu-saver.
@@ -14825,10 +14868,14 @@ func (o LTMProfileHTTPCompression) TmPartition() (string, error) { return text(o
 func (o LTMProfileHTTPCompression) Selective() (string, error) { return text(o.node, "selective") }
 
 // URIExclude returns uri-exclude. uri-exclude.
-func (o LTMProfileHTTPCompression) URIExclude() (string, error) { return text(o.node, "uri-exclude") }
+func (o LTMProfileHTTPCompression) URIExclude() ([]string, error) {
+	return list(o.node, "uri-exclude", asWord[string])
+}
 
 // URIInclude returns uri-include. uri-include.
-func (o LTMProfileHTTPCompression) URIInclude() (string, error) { return text(o.node, "uri-include") }
+func (o LTMProfileHTTPCompression) URIInclude() ([]string, error) {
+	return list(o.node, "uri-include", asWord[string])
+}
 
 // VaryHeader returns vary-header. vary-header.
 func (o LTMProfileHTTPCompression) VaryHeader() (string, error) { return text(o.node, "vary-header") }
@@ -14892,8 +14939,8 @@ func (e LTMProfileHTTPCompressionEdit) ClearBufferSize() LTMProfileHTTPCompressi
 }
 
 // SetContentTypeExclude sets content-type-exclude. content-type-exclude.
-func (e LTMProfileHTTPCompressionEdit) SetContentTypeExclude(value string) LTMProfileHTTPCompressionEdit {
-	e.set("content-type-exclude", native.Text(value))
+func (e LTMProfileHTTPCompressionEdit) SetContentTypeExclude(values ...string) LTMProfileHTTPCompressionEdit {
+	setList(e.edit, "content-type-exclude", values, textValue)
 	return e
 }
 
@@ -14904,8 +14951,8 @@ func (e LTMProfileHTTPCompressionEdit) ClearContentTypeExclude() LTMProfileHTTPC
 }
 
 // SetContentTypeInclude sets content-type-include. content-type-include.
-func (e LTMProfileHTTPCompressionEdit) SetContentTypeInclude(value string) LTMProfileHTTPCompressionEdit {
-	e.set("content-type-include", native.Text(value))
+func (e LTMProfileHTTPCompressionEdit) SetContentTypeInclude(values ...string) LTMProfileHTTPCompressionEdit {
+	setList(e.edit, "content-type-include", values, textValue)
 	return e
 }
 
@@ -15072,8 +15119,8 @@ func (e LTMProfileHTTPCompressionEdit) ClearSelective() LTMProfileHTTPCompressio
 }
 
 // SetURIExclude sets uri-exclude. uri-exclude.
-func (e LTMProfileHTTPCompressionEdit) SetURIExclude(value string) LTMProfileHTTPCompressionEdit {
-	e.set("uri-exclude", native.Text(value))
+func (e LTMProfileHTTPCompressionEdit) SetURIExclude(values ...string) LTMProfileHTTPCompressionEdit {
+	setList(e.edit, "uri-exclude", values, textValue)
 	return e
 }
 
@@ -15084,8 +15131,8 @@ func (e LTMProfileHTTPCompressionEdit) ClearURIExclude() LTMProfileHTTPCompressi
 }
 
 // SetURIInclude sets uri-include. uri-include.
-func (e LTMProfileHTTPCompressionEdit) SetURIInclude(value string) LTMProfileHTTPCompressionEdit {
-	e.set("uri-include", native.Text(value))
+func (e LTMProfileHTTPCompressionEdit) SetURIInclude(values ...string) LTMProfileHTTPCompressionEdit {
+	setList(e.edit, "uri-include", values, textValue)
 	return e
 }
 
@@ -15146,6 +15193,26 @@ func (o LTMProfileHTTPProxyConnect) TmPartition() (string, error) {
 	return text(o.node, "tm-partition")
 }
 
+// LTMProfileHttp2ActivationModes is a word of the method ActivationModes of [LTMProfileHttp2]. A device of a later version
+// can give another word.
+type LTMProfileHttp2ActivationModes string
+
+// The words that the catalogue has.
+const (
+	LTMProfileHttp2ActivationModesAlpn   LTMProfileHttp2ActivationModes = "alpn"
+	LTMProfileHttp2ActivationModesNpn    LTMProfileHttp2ActivationModes = "npn"
+	LTMProfileHttp2ActivationModesAlways LTMProfileHttp2ActivationModes = "always"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileHttp2ActivationModes) Known() bool {
+	switch word {
+	case LTMProfileHttp2ActivationModesAlpn, LTMProfileHttp2ActivationModesNpn, LTMProfileHttp2ActivationModesAlways:
+		return true
+	}
+	return false
+}
+
 // LTMProfileHttp2 is an object of the kind ltm/profile/http2.
 //
 // ltm/profile/http2.
@@ -15163,7 +15230,9 @@ func (LTMProfileHttp2) Kind() string { return KindLTMProfileHttp2 }
 func (o LTMProfileHttp2) Ref() Ref[LTMProfileHttp2] { return Ref[LTMProfileHttp2]{o.NativeKey()} }
 
 // ActivationModes returns activation-modes. activation-modes. Default: alpn npn.
-func (o LTMProfileHttp2) ActivationModes() (string, error) { return text(o.node, "activation-modes") }
+func (o LTMProfileHttp2) ActivationModes() ([]LTMProfileHttp2ActivationModes, error) {
+	return list(o.node, "activation-modes", asWord[LTMProfileHttp2ActivationModes])
+}
 
 // AppService returns app-service. app-service.
 func (o LTMProfileHttp2) AppService() (string, error) { return text(o.node, "app-service") }
@@ -15230,8 +15299,8 @@ func EditLTMProfileHttp2(tx Editor, target Named[LTMProfileHttp2]) LTMProfileHtt
 }
 
 // SetActivationModes sets activation-modes. activation-modes. Default: alpn npn.
-func (e LTMProfileHttp2Edit) SetActivationModes(value string) LTMProfileHttp2Edit {
-	e.set("activation-modes", native.Text(value))
+func (e LTMProfileHttp2Edit) SetActivationModes(values ...LTMProfileHttp2ActivationModes) LTMProfileHttp2Edit {
+	setList(e.edit, "activation-modes", values, textValue)
 	return e
 }
 
@@ -16603,7 +16672,9 @@ func (o LTMProfileRadius) Ref() Ref[LTMProfileRadius] { return Ref[LTMProfileRad
 func (o LTMProfileRadius) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Clients returns clients. clients.
-func (o LTMProfileRadius) Clients() (string, error) { return text(o.node, "clients") }
+func (o LTMProfileRadius) Clients() ([]ValueOrText[model.Network], error) {
+	return list(o.node, "clients", orText(model.ParseNetwork))
+}
 
 // DefaultsFromLink returns the link of [LTMProfileRadius.DefaultsFrom] with its state.
 func (o LTMProfileRadius) DefaultsFromLink() Link[LTMProfileRadius] {
@@ -16908,7 +16979,9 @@ func (o LTMProfileRewrite) Ref() Ref[LTMProfileRewrite] { return Ref[LTMProfileR
 func (o LTMProfileRewrite) AppService() (string, error) { return text(o.node, "app-service") }
 
 // BypassList returns bypass-list. bypass-list.
-func (o LTMProfileRewrite) BypassList() (string, error) { return text(o.node, "bypass-list") }
+func (o LTMProfileRewrite) BypassList() ([]string, error) {
+	return list(o.node, "bypass-list", asWord[string])
+}
 
 // ClientCachingType returns client-caching-type. client-caching-type. Default: cache-css-js.
 func (o LTMProfileRewrite) ClientCachingType() (string, error) {
@@ -16971,7 +17044,9 @@ func (o LTMProfileRewrite) LocationSpecific() (string, error) {
 func (o LTMProfileRewrite) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // RewriteList returns rewrite-list. rewrite-list.
-func (o LTMProfileRewrite) RewriteList() (string, error) { return text(o.node, "rewrite-list") }
+func (o LTMProfileRewrite) RewriteList() ([]string, error) {
+	return list(o.node, "rewrite-list", asWord[string])
+}
 
 // RewriteMode returns rewrite-mode. rewrite-mode. Default: portal.
 func (o LTMProfileRewrite) RewriteMode() (string, error) { return text(o.node, "rewrite-mode") }
@@ -17433,6 +17508,16 @@ func (o LTMProfileServerSSL) UntrustedCertResponseControl() (LTMProfileServerSSL
 	return word[LTMProfileServerSSLUntrustedCertResponseControl](o.node, "untrusted-cert-response-control")
 }
 
+// C3dCertExtensionIncludes returns c3d-cert-extension-includes. Extensions of a delegated certificate.
+func (o LTMProfileServerSSL) C3dCertExtensionIncludes() ([]string, error) {
+	return list(o.node, "c3d-cert-extension-includes", asWord[string])
+}
+
+// C3dCertExtensionCustomOIDs returns c3d-cert-extension-custom-oids. Custom extensions of a delegated certificate.
+func (o LTMProfileServerSSL) C3dCertExtensionCustomOIDs() ([]string, error) {
+	return list(o.node, "c3d-cert-extension-custom-oids", asWord[string])
+}
+
 // AlertTimeout returns alert-timeout. alert-timeout.
 func (o LTMProfileServerSSL) AlertTimeout() (string, error) { return text(o.node, "alert-timeout") }
 
@@ -17644,7 +17729,7 @@ func (e LTMProfileServerSSLEdit) ClearCiphers() LTMProfileServerSSLEdit {
 
 // SetAuthenticate sets authenticate. Frequency of server authentication.
 func (e LTMProfileServerSSLEdit) SetAuthenticate(value LTMProfileServerSSLAuthenticate) LTMProfileServerSSLEdit {
-	e.word("authenticate", string(value), value.Known())
+	e.set("authenticate", native.Text(string(value)))
 	return e
 }
 
@@ -17704,7 +17789,7 @@ func (e LTMProfileServerSSLEdit) ClearCAFile() LTMProfileServerSSLEdit {
 
 // SetExpireCertResponseControl sets expire-cert-response-control. Expired server certificate. Default: drop.
 func (e LTMProfileServerSSLEdit) SetExpireCertResponseControl(value LTMProfileServerSSLExpireCertResponseControl) LTMProfileServerSSLEdit {
-	e.word("expire-cert-response-control", string(value), value.Known())
+	e.set("expire-cert-response-control", native.Text(string(value)))
 	return e
 }
 
@@ -17716,7 +17801,7 @@ func (e LTMProfileServerSSLEdit) ClearExpireCertResponseControl() LTMProfileServ
 
 // SetPeerCertMode sets peer-cert-mode. Server certificate. Default: ignore.
 func (e LTMProfileServerSSLEdit) SetPeerCertMode(value LTMProfileServerSSLPeerCertMode) LTMProfileServerSSLEdit {
-	e.word("peer-cert-mode", string(value), value.Known())
+	e.set("peer-cert-mode", native.Text(string(value)))
 	return e
 }
 
@@ -17740,13 +17825,37 @@ func (e LTMProfileServerSSLEdit) ClearServerName() LTMProfileServerSSLEdit {
 
 // SetUntrustedCertResponseControl sets untrusted-cert-response-control. Untrusted server certificate. Default: drop.
 func (e LTMProfileServerSSLEdit) SetUntrustedCertResponseControl(value LTMProfileServerSSLUntrustedCertResponseControl) LTMProfileServerSSLEdit {
-	e.word("untrusted-cert-response-control", string(value), value.Known())
+	e.set("untrusted-cert-response-control", native.Text(string(value)))
 	return e
 }
 
 // ClearUntrustedCertResponseControl gives untrusted-cert-response-control its default.
 func (e LTMProfileServerSSLEdit) ClearUntrustedCertResponseControl() LTMProfileServerSSLEdit {
 	e.clear("untrusted-cert-response-control")
+	return e
+}
+
+// SetC3dCertExtensionIncludes sets c3d-cert-extension-includes. Extensions of a delegated certificate.
+func (e LTMProfileServerSSLEdit) SetC3dCertExtensionIncludes(values ...string) LTMProfileServerSSLEdit {
+	setList(e.edit, "c3d-cert-extension-includes", values, textValue)
+	return e
+}
+
+// ClearC3dCertExtensionIncludes gives c3d-cert-extension-includes its default.
+func (e LTMProfileServerSSLEdit) ClearC3dCertExtensionIncludes() LTMProfileServerSSLEdit {
+	e.clear("c3d-cert-extension-includes")
+	return e
+}
+
+// SetC3dCertExtensionCustomOIDs sets c3d-cert-extension-custom-oids. Custom extensions of a delegated certificate.
+func (e LTMProfileServerSSLEdit) SetC3dCertExtensionCustomOIDs(values ...string) LTMProfileServerSSLEdit {
+	setList(e.edit, "c3d-cert-extension-custom-oids", values, textValue)
+	return e
+}
+
+// ClearC3dCertExtensionCustomOIDs gives c3d-cert-extension-custom-oids its default.
+func (e LTMProfileServerSSLEdit) ClearC3dCertExtensionCustomOIDs() LTMProfileServerSSLEdit {
+	e.clear("c3d-cert-extension-custom-oids")
 	return e
 }
 
@@ -18329,6 +18438,26 @@ func (o LTMProfileSMTPs) Description() (string, error) { return text(o.node, "de
 // TmPartition returns tm-partition. tm-partition.
 func (o LTMProfileSMTPs) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
+// LTMProfileSocksProtocolVersions is a word of the method ProtocolVersions of [LTMProfileSocks]. A device of a later version
+// can give another word.
+type LTMProfileSocksProtocolVersions string
+
+// The words that the catalogue has.
+const (
+	LTMProfileSocksProtocolVersionsSocks4  LTMProfileSocksProtocolVersions = "socks4"
+	LTMProfileSocksProtocolVersionsSocks4a LTMProfileSocksProtocolVersions = "socks4a"
+	LTMProfileSocksProtocolVersionsSocks5  LTMProfileSocksProtocolVersions = "socks5"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileSocksProtocolVersions) Known() bool {
+	switch word {
+	case LTMProfileSocksProtocolVersionsSocks4, LTMProfileSocksProtocolVersionsSocks4a, LTMProfileSocksProtocolVersionsSocks5:
+		return true
+	}
+	return false
+}
+
 // LTMProfileSocks is an object of the kind ltm/profile/socks.
 //
 // ltm/profile/socks.
@@ -18366,7 +18495,9 @@ func (o LTMProfileSocks) DNSResolver() (string, error) { return text(o.node, "dn
 func (o LTMProfileSocks) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // ProtocolVersions returns protocol-versions. protocol-versions. Default: socks4 socks4a socks5.
-func (o LTMProfileSocks) ProtocolVersions() (string, error) { return text(o.node, "protocol-versions") }
+func (o LTMProfileSocks) ProtocolVersions() ([]LTMProfileSocksProtocolVersions, error) {
+	return list(o.node, "protocol-versions", asWord[LTMProfileSocksProtocolVersions])
+}
 
 // RouteDomainLink returns the link of [LTMProfileSocks.RouteDomain] with its state.
 func (o LTMProfileSocks) RouteDomainLink() Link[NetRouteDomain] {
@@ -20776,23 +20907,23 @@ func (o LTMProfileWebAcceleration) CacheObjectMinSize() (int64, error) {
 func (o LTMProfileWebAcceleration) CacheSize() (int64, error) { return integer(o.node, "cache-size") }
 
 // CacheURIExclude returns cache-uri-exclude. cache-uri-exclude.
-func (o LTMProfileWebAcceleration) CacheURIExclude() (string, error) {
-	return text(o.node, "cache-uri-exclude")
+func (o LTMProfileWebAcceleration) CacheURIExclude() ([]string, error) {
+	return list(o.node, "cache-uri-exclude", asWord[string])
 }
 
 // CacheURIInclude returns cache-uri-include. cache-uri-include.
-func (o LTMProfileWebAcceleration) CacheURIInclude() (string, error) {
-	return text(o.node, "cache-uri-include")
+func (o LTMProfileWebAcceleration) CacheURIInclude() ([]string, error) {
+	return list(o.node, "cache-uri-include", asWord[string])
 }
 
 // CacheURIIncludeOverride returns cache-uri-include-override. cache-uri-include-override.
-func (o LTMProfileWebAcceleration) CacheURIIncludeOverride() (string, error) {
-	return text(o.node, "cache-uri-include-override")
+func (o LTMProfileWebAcceleration) CacheURIIncludeOverride() ([]string, error) {
+	return list(o.node, "cache-uri-include-override", asWord[string])
 }
 
 // CacheURIPinned returns cache-uri-pinned. cache-uri-pinned.
-func (o LTMProfileWebAcceleration) CacheURIPinned() (string, error) {
-	return text(o.node, "cache-uri-pinned")
+func (o LTMProfileWebAcceleration) CacheURIPinned() ([]string, error) {
+	return list(o.node, "cache-uri-pinned", asWord[string])
 }
 
 // DefaultsFromLink returns the link of [LTMProfileWebAcceleration.DefaultsFrom] with its state.
@@ -20944,8 +21075,8 @@ func (e LTMProfileWebAccelerationEdit) ClearCacheSize() LTMProfileWebAcceleratio
 }
 
 // SetCacheURIExclude sets cache-uri-exclude. cache-uri-exclude.
-func (e LTMProfileWebAccelerationEdit) SetCacheURIExclude(value string) LTMProfileWebAccelerationEdit {
-	e.set("cache-uri-exclude", native.Text(value))
+func (e LTMProfileWebAccelerationEdit) SetCacheURIExclude(values ...string) LTMProfileWebAccelerationEdit {
+	setList(e.edit, "cache-uri-exclude", values, textValue)
 	return e
 }
 
@@ -20956,8 +21087,8 @@ func (e LTMProfileWebAccelerationEdit) ClearCacheURIExclude() LTMProfileWebAccel
 }
 
 // SetCacheURIInclude sets cache-uri-include. cache-uri-include.
-func (e LTMProfileWebAccelerationEdit) SetCacheURIInclude(value string) LTMProfileWebAccelerationEdit {
-	e.set("cache-uri-include", native.Text(value))
+func (e LTMProfileWebAccelerationEdit) SetCacheURIInclude(values ...string) LTMProfileWebAccelerationEdit {
+	setList(e.edit, "cache-uri-include", values, textValue)
 	return e
 }
 
@@ -20968,8 +21099,8 @@ func (e LTMProfileWebAccelerationEdit) ClearCacheURIInclude() LTMProfileWebAccel
 }
 
 // SetCacheURIIncludeOverride sets cache-uri-include-override. cache-uri-include-override.
-func (e LTMProfileWebAccelerationEdit) SetCacheURIIncludeOverride(value string) LTMProfileWebAccelerationEdit {
-	e.set("cache-uri-include-override", native.Text(value))
+func (e LTMProfileWebAccelerationEdit) SetCacheURIIncludeOverride(values ...string) LTMProfileWebAccelerationEdit {
+	setList(e.edit, "cache-uri-include-override", values, textValue)
 	return e
 }
 
@@ -20980,8 +21111,8 @@ func (e LTMProfileWebAccelerationEdit) ClearCacheURIIncludeOverride() LTMProfile
 }
 
 // SetCacheURIPinned sets cache-uri-pinned. cache-uri-pinned.
-func (e LTMProfileWebAccelerationEdit) SetCacheURIPinned(value string) LTMProfileWebAccelerationEdit {
-	e.set("cache-uri-pinned", native.Text(value))
+func (e LTMProfileWebAccelerationEdit) SetCacheURIPinned(values ...string) LTMProfileWebAccelerationEdit {
+	setList(e.edit, "cache-uri-pinned", values, textValue)
 	return e
 }
 
@@ -21137,13 +21268,17 @@ func (o LTMProfileXML) MultipleQueryMatches() (string, error) {
 }
 
 // NamespaceMappings returns namespace-mappings. namespace-mappings.
-func (o LTMProfileXML) NamespaceMappings() (string, error) { return text(o.node, "namespace-mappings") }
+func (o LTMProfileXML) NamespaceMappings() ([]string, error) {
+	return list(o.node, "namespace-mappings", asWord[string])
+}
 
 // TmPartition returns tm-partition. tm-partition.
 func (o LTMProfileXML) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // XpathQueries returns xpath-queries. xpath-queries.
-func (o LTMProfileXML) XpathQueries() (string, error) { return text(o.node, "xpath-queries") }
+func (o LTMProfileXML) XpathQueries() ([]string, error) {
+	return list(o.node, "xpath-queries", asWord[string])
+}
 
 // LTMRule is an object of the kind ltm/rule.
 //
@@ -21892,6 +22027,25 @@ func (word LTMVirtualAutoLasthop) Known() bool {
 	return false
 }
 
+// LTMVirtualMask is a word of the method Mask of [LTMVirtual]. A device of a later version
+// can give another word.
+type LTMVirtualMask string
+
+// The words that the catalogue has.
+const (
+	LTMVirtualMaskAny  LTMVirtualMask = "any"
+	LTMVirtualMaskAny6 LTMVirtualMask = "any6"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMVirtualMask) Known() bool {
+	switch word {
+	case LTMVirtualMaskAny, LTMVirtualMaskAny6:
+		return true
+	}
+	return false
+}
+
 // LTMVirtualRateLimitMode is a word of the method RateLimitMode of [LTMVirtual]. A device of a later version
 // can give another word.
 type LTMVirtualRateLimitMode string
@@ -22082,7 +22236,7 @@ func (o LTMVirtual) LastHopPoolLink() Link[LTMPool] { return linkOf[LTMPool](o.n
 func (o LTMVirtual) LastHopPool() (LTMPool, error) { return o.LastHopPoolLink().Get() }
 
 // Mask returns mask. Mask. Address mask for matching a network virtual destination.
-func (o LTMVirtual) Mask() (string, error) { return text(o.node, "mask") }
+func (o LTMVirtual) Mask() (LTMVirtualMask, error) { return word[LTMVirtualMask](o.node, "mask") }
 
 // Mirror returns mirror. Connection mirroring. Controls connection state mirroring to the standby member. Default: disabled.
 func (o LTMVirtual) Mirror() (bool, error) { return flag(o.node, "mirror") }
@@ -22553,8 +22707,8 @@ func (e LTMVirtualEdit) ClearLastHopPool() LTMVirtualEdit {
 }
 
 // SetMask sets mask. Mask. Address mask for matching a network virtual destination.
-func (e LTMVirtualEdit) SetMask(value string) LTMVirtualEdit {
-	e.set("mask", native.Text(value))
+func (e LTMVirtualEdit) SetMask(value LTMVirtualMask) LTMVirtualEdit {
+	e.set("mask", native.Text(string(value)))
 	return e
 }
 

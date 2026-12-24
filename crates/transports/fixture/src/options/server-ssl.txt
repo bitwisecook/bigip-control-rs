@@ -17,3 +17,5 @@ options tmOptions none
 peer-cert-mode peerCertMode ignore
 server-name serverName none
 untrusted-cert-response-control untrustedCertResponseControl drop
+c3d-cert-extension-includes c3dCertExtensionIncludes -
+c3d-cert-extension-custom-oids c3dCertExtensionCustomOids -

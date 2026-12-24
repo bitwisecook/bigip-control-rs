@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Map;
@@ -357,8 +358,8 @@ public final class Policy extends TypedObject implements Named<Policy> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<AutoApplyFrequency> autoApplyFrequency() {
-        return readWord("auto-apply-frequency", AutoApplyFrequency.values());
+    public Optional<ValueOrText<AutoApplyFrequency>> autoApplyFrequency() {
+        return readOpenWord("auto-apply-frequency", AutoApplyFrequency.values());
     }
 
     /**
@@ -1223,8 +1224,7 @@ public final class Policy extends TypedObject implements Named<Policy> {
         SCHEDULED("scheduled"),
         /** <code>never</code>. */
         NEVER("never"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 

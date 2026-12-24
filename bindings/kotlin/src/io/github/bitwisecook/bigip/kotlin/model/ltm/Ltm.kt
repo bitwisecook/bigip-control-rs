@@ -23,8 +23,10 @@ import io.github.bitwisecook.bigip.model.Links
 import io.github.bitwisecook.bigip.model.MonitorRule
 import io.github.bitwisecook.bigip.model.Named
 import io.github.bitwisecook.bigip.model.Network
+import io.github.bitwisecook.bigip.model.NumberOrWord
 import io.github.bitwisecook.bigip.model.PartsEdit
 import io.github.bitwisecook.bigip.model.Target
+import io.github.bitwisecook.bigip.model.ValueOrText
 import io.github.bitwisecook.bigip.model.ltm.AlgLogProfile
 import io.github.bitwisecook.bigip.model.ltm.AuthCrldpServer
 import io.github.bitwisecook.bigip.model.ltm.AuthKerberosDelegation
@@ -2445,6 +2447,18 @@ val MessageRoutingDiameterProfileRouter.useLocalConnection: String?
 /** acct-application-id. */
 val MessageRoutingDiameterProfileSession.acctApplicationId: Long?
     get() = acctApplicationId().orNull()
+
+/** array-acct-application-id. */
+val MessageRoutingDiameterProfileSession.arrayAcctApplicationId: List<NumberOrWord>?
+    get() = arrayAcctApplicationId().orElse(null)
+
+/** array-auth-application-id. */
+val MessageRoutingDiameterProfileSession.arrayAuthApplicationId: List<NumberOrWord>?
+    get() = arrayAuthApplicationId().orElse(null)
+
+/** array-retransmission-result-codes. */
+val MessageRoutingDiameterProfileSession.arrayRetransmissionResultCodes: List<NumberOrWord>?
+    get() = arrayRetransmissionResultCodes().orElse(null)
 
 /** auth-application-id. */
 val MessageRoutingDiameterProfileSession.authApplicationId: Long?
@@ -6425,7 +6439,7 @@ val Policy.appService: String?
     get() = appService().orElse(null)
 
 /** controls. */
-val Policy.controls: String?
+val Policy.controls: List<String>?
     get() = controls().orElse(null)
 
 /** copy-from. */
@@ -6465,7 +6479,7 @@ val Policy.publishedCopy: String?
     get() = publishedCopy().orElse(null)
 
 /** requires. */
-val Policy.requires: String?
+val Policy.requires: List<String>?
     get() = requires().orElse(null)
 
 /** status. Default: `uninitialized`. */
@@ -8755,6 +8769,14 @@ val ProfileClientSsl.strictResume: Boolean?
 val ProfileClientSsl.uncleanShutdown: Boolean?
     get() = uncleanShutdown().orElse(null)
 
+/** Extensions of a made certificate. */
+val ProfileClientSsl.certExtensionIncludes: List<String>?
+    get() = certExtensionIncludes().orElse(null)
+
+/** Extensions of the hello message. */
+val ProfileClientSsl.helloExtensionIncludes: List<String>?
+    get() = helloExtensionIncludes().orElse(null)
+
 /** alert-timeout. */
 val ProfileClientSsl.alertTimeout: String?
     get() = alertTimeout().orElse(null)
@@ -8762,10 +8784,6 @@ val ProfileClientSsl.alertTimeout: String?
 /** app-service. */
 val ProfileClientSsl.appService: String?
     get() = appService().orElse(null)
-
-/** cert-extension-includes. */
-val ProfileClientSsl.certExtensionIncludes: String?
-    get() = certExtensionIncludes().orElse(null)
 
 /** crl-file. */
 val ProfileClientSsl.crlFile: String?
@@ -9281,6 +9299,22 @@ var ProfileClientSslEdit.uncleanShutdown: Boolean
         setUncleanShutdown(value)
     }
 
+/** Extensions of a made certificate. */
+var ProfileClientSslEdit.certExtensionIncludes: List<String>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("cert-extension-includes")
+    set(value) {
+        setCertExtensionIncludes(value)
+    }
+
+/** Extensions of the hello message. */
+var ProfileClientSslEdit.helloExtensionIncludes: List<String>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("hello-extension-includes")
+    set(value) {
+        setHelloExtensionIncludes(value)
+    }
+
 /** alert-timeout. */
 var ProfileClientSslEdit.alertTimeout: String
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("alert-timeout")
@@ -9293,14 +9327,6 @@ var ProfileClientSslEdit.appService: String
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
     set(value) {
         setAppService(value)
-    }
-
-/** cert-extension-includes. */
-var ProfileClientSslEdit.certExtensionIncludes: String
-    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
-    get() = writeOnly("cert-extension-includes")
-    set(value) {
-        setCertExtensionIncludes(value)
     }
 
 /** crl-file. */
@@ -10667,7 +10693,7 @@ val ProfileFix.responseParsing: String?
     get() = responseParsing().orElse(null)
 
 /** sender-tag-class. */
-val ProfileFix.senderTagClass: String?
+val ProfileFix.senderTagClass: List<String>?
     get() = senderTagClass().orElse(null)
 
 /** statistics-sample-interval. Default: `20`. */
@@ -10766,6 +10792,10 @@ val ProfileGeoredundancy.messageTimeoutMs: Long?
 val ProfileGeoredundancy.metadataRefreshIntervalMs: Long?
     get() = metadataRefreshIntervalMs().orNull()
 
+/** prefix. */
+val ProfileGeoredundancy.prefix: List<String>?
+    get() = prefix().orElse(null)
+
 /** read-broker-list. */
 val ProfileGeoredundancy.readBrokerList: String?
     get() = readBrokerList().orElse(null)
@@ -10811,7 +10841,7 @@ val ProfileHtml.contentDetection: String?
     get() = contentDetection().orElse(null)
 
 /** content-selection. */
-val ProfileHtml.contentSelection: String?
+val ProfileHtml.contentSelection: List<String>?
     get() = contentSelection().orElse(null)
 
 /** defaults-from. */
@@ -10855,7 +10885,7 @@ val ProfileHttp.encryptCookieSecret: String?
     get() = encryptCookieSecret().orElse(null)
 
 /** encrypt-cookies. */
-val ProfileHttp.encryptCookies: String?
+val ProfileHttp.encryptCookies: List<String>?
     get() = encryptCookies().orElse(null)
 
 /** fallback-host. */
@@ -10863,7 +10893,7 @@ val ProfileHttp.fallbackHost: String?
     get() = fallbackHost().orElse(null)
 
 /** fallback-status-codes. */
-val ProfileHttp.fallbackStatusCodes: String?
+val ProfileHttp.fallbackStatusCodes: List<String>?
     get() = fallbackStatusCodes().orElse(null)
 
 /** header-erase. */
@@ -10911,7 +10941,7 @@ val ProfileHttp.responseChunking: String?
     get() = responseChunking().orElse(null)
 
 /** response-headers-permitted. */
-val ProfileHttp.responseHeadersPermitted: String?
+val ProfileHttp.responseHeadersPermitted: List<String>?
     get() = responseHeadersPermitted().orElse(null)
 
 /** server-agent-name. Default: `BigIP`. */
@@ -10931,7 +10961,7 @@ val ProfileHttp.viaResponse: String?
     get() = viaResponse().orElse(null)
 
 /** xff-alternative-names. */
-val ProfileHttp.xffAlternativeNames: String?
+val ProfileHttp.xffAlternativeNames: List<String>?
     get() = xffAlternativeNames().orElse(null)
 
 /** oneconnect-status-reuse. */
@@ -10991,7 +11021,7 @@ var ProfileHttpEdit.encryptCookieSecret: SecretToken
     }
 
 /** encrypt-cookies. */
-var ProfileHttpEdit.encryptCookies: String
+var ProfileHttpEdit.encryptCookies: List<String>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("encrypt-cookies")
     set(value) {
         setEncryptCookies(value)
@@ -11005,7 +11035,7 @@ var ProfileHttpEdit.fallbackHost: String
     }
 
 /** fallback-status-codes. */
-var ProfileHttpEdit.fallbackStatusCodes: String
+var ProfileHttpEdit.fallbackStatusCodes: List<String>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("fallback-status-codes")
     set(value) {
@@ -11092,7 +11122,7 @@ var ProfileHttpEdit.responseChunking: String
     }
 
 /** response-headers-permitted. */
-var ProfileHttpEdit.responseHeadersPermitted: String
+var ProfileHttpEdit.responseHeadersPermitted: List<String>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("response-headers-permitted")
     set(value) {
@@ -11128,7 +11158,7 @@ var ProfileHttpEdit.viaResponse: String
     }
 
 /** xff-alternative-names. */
-var ProfileHttpEdit.xffAlternativeNames: String
+var ProfileHttpEdit.xffAlternativeNames: List<String>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("xff-alternative-names")
     set(value) {
@@ -11160,11 +11190,11 @@ val ProfileHttpCompression.bufferSize: Long?
     get() = bufferSize().orNull()
 
 /** content-type-exclude. */
-val ProfileHttpCompression.contentTypeExclude: String?
+val ProfileHttpCompression.contentTypeExclude: List<String>?
     get() = contentTypeExclude().orElse(null)
 
 /** content-type-include. */
-val ProfileHttpCompression.contentTypeInclude: String?
+val ProfileHttpCompression.contentTypeInclude: List<String>?
     get() = contentTypeInclude().orElse(null)
 
 /** cpu-saver. */
@@ -11224,11 +11254,11 @@ val ProfileHttpCompression.selective: String?
     get() = selective().orElse(null)
 
 /** uri-exclude. */
-val ProfileHttpCompression.uriExclude: String?
+val ProfileHttpCompression.uriExclude: List<String>?
     get() = uriExclude().orElse(null)
 
 /** uri-include. */
-val ProfileHttpCompression.uriInclude: String?
+val ProfileHttpCompression.uriInclude: List<String>?
     get() = uriInclude().orElse(null)
 
 /** vary-header. */
@@ -11273,7 +11303,7 @@ var ProfileHttpCompressionEdit.bufferSize: Long
     }
 
 /** content-type-exclude. */
-var ProfileHttpCompressionEdit.contentTypeExclude: String
+var ProfileHttpCompressionEdit.contentTypeExclude: List<String>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("content-type-exclude")
     set(value) {
@@ -11281,7 +11311,7 @@ var ProfileHttpCompressionEdit.contentTypeExclude: String
     }
 
 /** content-type-include. */
-var ProfileHttpCompressionEdit.contentTypeInclude: String
+var ProfileHttpCompressionEdit.contentTypeInclude: List<String>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("content-type-include")
     set(value) {
@@ -11381,14 +11411,14 @@ var ProfileHttpCompressionEdit.selective: String
     }
 
 /** uri-exclude. */
-var ProfileHttpCompressionEdit.uriExclude: String
+var ProfileHttpCompressionEdit.uriExclude: List<String>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("uri-exclude")
     set(value) {
         setUriExclude(value)
     }
 
 /** uri-include. */
-var ProfileHttpCompressionEdit.uriInclude: String
+var ProfileHttpCompressionEdit.uriInclude: List<String>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("uri-include")
     set(value) {
         setUriInclude(value)
@@ -11422,7 +11452,7 @@ val ProfileHttpProxyConnect.tmPartition: String?
     get() = tmPartition().orElse(null)
 
 /** activation-modes. Default: `alpn npn`. */
-val ProfileHttp2.activationModes: String?
+val ProfileHttp2.activationModes: List<ValueOrText<ProfileHttp2.ActivationModes>>?
     get() = activationModes().orElse(null)
 
 /** app-service. */
@@ -11491,7 +11521,7 @@ fun Transaction.edit(
 ): ProfileHttp2Edit = ProfileHttp2Edit(draft, target).apply(block)
 
 /** activation-modes. Default: `alpn npn`. */
-var ProfileHttp2Edit.activationModes: String
+var ProfileHttp2Edit.activationModes: List<ValueOrText<ProfileHttp2.ActivationModes>>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("activation-modes")
     set(value) {
         setActivationModes(value)
@@ -12403,7 +12433,7 @@ val ProfileRadius.appService: String?
     get() = appService().orElse(null)
 
 /** clients. */
-val ProfileRadius.clients: String?
+val ProfileRadius.clients: List<ValueOrText<Network>>?
     get() = clients().orElse(null)
 
 /** defaults-from. */
@@ -12623,7 +12653,7 @@ val ProfileRewrite.appService: String?
     get() = appService().orElse(null)
 
 /** bypass-list. */
-val ProfileRewrite.bypassList: String?
+val ProfileRewrite.bypassList: List<String>?
     get() = bypassList().orElse(null)
 
 /** client-caching-type. Default: `cache-css-js`. */
@@ -12683,7 +12713,7 @@ val ProfileRewrite.tmPartition: String?
     get() = tmPartition().orElse(null)
 
 /** rewrite-list. */
-val ProfileRewrite.rewriteList: String?
+val ProfileRewrite.rewriteList: List<String>?
     get() = rewriteList().orElse(null)
 
 /** rewrite-mode. Default: `portal`. */
@@ -12975,7 +13005,7 @@ val ProfileServerSsl.ciphers: String?
     get() = ciphers().orElse(null)
 
 /** Frequency of server authentication. */
-val ProfileServerSsl.authenticate: ProfileServerSsl.Authenticate?
+val ProfileServerSsl.authenticate: ValueOrText<ProfileServerSsl.Authenticate>?
     get() = authenticate().orElse(null)
 
 /** Options. */
@@ -12999,11 +13029,12 @@ val ProfileServerSsl.caFileLink: Link<io.github.bitwisecook.bigip.model.sys.File
     get() = caFileLink().orElse(null)
 
 /** Expired server certificate. Default: `drop`. */
-val ProfileServerSsl.expireCertResponseControl: ProfileServerSsl.ExpireCertResponseControl?
+val ProfileServerSsl.expireCertResponseControl:
+    ValueOrText<ProfileServerSsl.ExpireCertResponseControl>?
     get() = expireCertResponseControl().orElse(null)
 
 /** Server certificate. Default: `ignore`. */
-val ProfileServerSsl.peerCertMode: ProfileServerSsl.PeerCertMode?
+val ProfileServerSsl.peerCertMode: ValueOrText<ProfileServerSsl.PeerCertMode>?
     get() = peerCertMode().orElse(null)
 
 /** Server name. */
@@ -13011,8 +13042,17 @@ val ProfileServerSsl.serverName: String?
     get() = serverName().orElse(null)
 
 /** Untrusted server certificate. Default: `drop`. */
-val ProfileServerSsl.untrustedCertResponseControl: ProfileServerSsl.UntrustedCertResponseControl?
+val ProfileServerSsl.untrustedCertResponseControl:
+    ValueOrText<ProfileServerSsl.UntrustedCertResponseControl>?
     get() = untrustedCertResponseControl().orElse(null)
+
+/** Extensions of a delegated certificate. */
+val ProfileServerSsl.c3dCertExtensionIncludes: List<String>?
+    get() = c3dCertExtensionIncludes().orElse(null)
+
+/** Custom extensions of a delegated certificate. */
+val ProfileServerSsl.c3dCertExtensionCustomOids: List<String>?
+    get() = c3dCertExtensionCustomOids().orElse(null)
 
 /** alert-timeout. */
 val ProfileServerSsl.alertTimeout: String?
@@ -13198,7 +13238,7 @@ var ProfileServerSslEdit.ciphers: String
     }
 
 /** Frequency of server authentication. */
-var ProfileServerSslEdit.authenticate: ProfileServerSsl.Authenticate
+var ProfileServerSslEdit.authenticate: ValueOrText<ProfileServerSsl.Authenticate>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("authenticate")
     set(value) {
         setAuthenticate(value)
@@ -13233,7 +13273,8 @@ var ProfileServerSslEdit.caFile: Named<io.github.bitwisecook.bigip.model.sys.Fil
     }
 
 /** Expired server certificate. Default: `drop`. */
-var ProfileServerSslEdit.expireCertResponseControl: ProfileServerSsl.ExpireCertResponseControl
+var ProfileServerSslEdit.expireCertResponseControl:
+    ValueOrText<ProfileServerSsl.ExpireCertResponseControl>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("expire-cert-response-control")
     set(value) {
@@ -13241,7 +13282,7 @@ var ProfileServerSslEdit.expireCertResponseControl: ProfileServerSsl.ExpireCertR
     }
 
 /** Server certificate. Default: `ignore`. */
-var ProfileServerSslEdit.peerCertMode: ProfileServerSsl.PeerCertMode
+var ProfileServerSslEdit.peerCertMode: ValueOrText<ProfileServerSsl.PeerCertMode>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("peer-cert-mode")
     set(value) {
         setPeerCertMode(value)
@@ -13255,11 +13296,28 @@ var ProfileServerSslEdit.serverName: String
     }
 
 /** Untrusted server certificate. Default: `drop`. */
-var ProfileServerSslEdit.untrustedCertResponseControl: ProfileServerSsl.UntrustedCertResponseControl
+var ProfileServerSslEdit.untrustedCertResponseControl:
+    ValueOrText<ProfileServerSsl.UntrustedCertResponseControl>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("untrusted-cert-response-control")
     set(value) {
         setUntrustedCertResponseControl(value)
+    }
+
+/** Extensions of a delegated certificate. */
+var ProfileServerSslEdit.c3dCertExtensionIncludes: List<String>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("c3d-cert-extension-includes")
+    set(value) {
+        setC3dCertExtensionIncludes(value)
+    }
+
+/** Custom extensions of a delegated certificate. */
+var ProfileServerSslEdit.c3dCertExtensionCustomOids: List<String>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("c3d-cert-extension-custom-oids")
+    set(value) {
+        setC3dCertExtensionCustomOids(value)
     }
 
 /** alert-timeout. */
@@ -13664,7 +13722,7 @@ val ProfileSocks.tmPartition: String?
     get() = tmPartition().orElse(null)
 
 /** protocol-versions. Default: `socks4 socks4a socks5`. */
-val ProfileSocks.protocolVersions: String?
+val ProfileSocks.protocolVersions: List<ValueOrText<ProfileSocks.ProtocolVersions>>?
     get() = protocolVersions().orElse(null)
 
 /** route-domain. */
@@ -15387,19 +15445,19 @@ val ProfileWebAcceleration.cacheSize: Long?
     get() = cacheSize().orNull()
 
 /** cache-uri-exclude. */
-val ProfileWebAcceleration.cacheUriExclude: String?
+val ProfileWebAcceleration.cacheUriExclude: List<String>?
     get() = cacheUriExclude().orElse(null)
 
 /** cache-uri-include. */
-val ProfileWebAcceleration.cacheUriInclude: String?
+val ProfileWebAcceleration.cacheUriInclude: List<String>?
     get() = cacheUriInclude().orElse(null)
 
 /** cache-uri-include-override. */
-val ProfileWebAcceleration.cacheUriIncludeOverride: String?
+val ProfileWebAcceleration.cacheUriIncludeOverride: List<String>?
     get() = cacheUriIncludeOverride().orElse(null)
 
 /** cache-uri-pinned. */
-val ProfileWebAcceleration.cacheUriPinned: String?
+val ProfileWebAcceleration.cacheUriPinned: List<String>?
     get() = cacheUriPinned().orElse(null)
 
 /** defaults-from. */
@@ -15502,21 +15560,21 @@ var ProfileWebAccelerationEdit.cacheSize: Long
     }
 
 /** cache-uri-exclude. */
-var ProfileWebAccelerationEdit.cacheUriExclude: String
+var ProfileWebAccelerationEdit.cacheUriExclude: List<String>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("cache-uri-exclude")
     set(value) {
         setCacheUriExclude(value)
     }
 
 /** cache-uri-include. */
-var ProfileWebAccelerationEdit.cacheUriInclude: String
+var ProfileWebAccelerationEdit.cacheUriInclude: List<String>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("cache-uri-include")
     set(value) {
         setCacheUriInclude(value)
     }
 
 /** cache-uri-include-override. */
-var ProfileWebAccelerationEdit.cacheUriIncludeOverride: String
+var ProfileWebAccelerationEdit.cacheUriIncludeOverride: List<String>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("cache-uri-include-override")
     set(value) {
@@ -15524,7 +15582,7 @@ var ProfileWebAccelerationEdit.cacheUriIncludeOverride: String
     }
 
 /** cache-uri-pinned. */
-var ProfileWebAccelerationEdit.cacheUriPinned: String
+var ProfileWebAccelerationEdit.cacheUriPinned: List<String>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("cache-uri-pinned")
     set(value) {
         setCacheUriPinned(value)
@@ -15621,7 +15679,7 @@ val ProfileXml.multipleQueryMatches: String?
     get() = multipleQueryMatches().orElse(null)
 
 /** namespace-mappings. */
-val ProfileXml.namespaceMappings: String?
+val ProfileXml.namespaceMappings: List<String>?
     get() = namespaceMappings().orElse(null)
 
 /** tm-partition. */
@@ -15629,7 +15687,7 @@ val ProfileXml.tmPartition: String?
     get() = tmPartition().orElse(null)
 
 /** xpath-queries. */
-val ProfileXml.xpathQueries: String?
+val ProfileXml.xpathQueries: List<String>?
     get() = xpathQueries().orElse(null)
 
 /** Definition. */
@@ -16269,7 +16327,7 @@ val Virtual.lastHopPoolLink: Link<Pool>?
     get() = lastHopPoolLink().orElse(null)
 
 /** Mask. Address mask for matching a network virtual destination. */
-val Virtual.mask: String?
+val Virtual.mask: ValueOrText<Virtual.Mask>?
     get() = mask().orElse(null)
 
 /**
@@ -16706,7 +16764,7 @@ var VirtualEdit.lastHopPool: Named<Pool>
     }
 
 /** Mask. Address mask for matching a network virtual destination. */
-var VirtualEdit.mask: String
+var VirtualEdit.mask: ValueOrText<Virtual.Mask>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mask")
     set(value) {
         setMask(value)

@@ -15,7 +15,7 @@ use std::time::SystemTime;
 use bigip_call::Error;
 use bigip_object::Value;
 
-use super::runtime::{edit_kind, link, links, number_or_word, read_kind, words};
+use super::runtime::{edit_kind, items, link, links, number_or_word, read_kind, words};
 use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
 
 read_kind! {
@@ -2466,13 +2466,31 @@ impl<'v> DosIpUncommonProtolist<'v> {
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
+
+    /// entries.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn entries(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("entries")
+    }
 }
 
 read_kind! {
     /// security/dos/ipv6-ext-hdr.
     ///
-    /// Kind `security/dos/ipv6-ext-hdr`. Access: refer.
-    DosIpv6ExtHdr, "security/dos/ipv6-ext-hdr", Refer
+    /// Kind `security/dos/ipv6-ext-hdr`. Access: read.
+    DosIpv6ExtHdr, "security/dos/ipv6-ext-hdr", Read
+}
+
+impl<'v> DosIpv6ExtHdr<'v> {
+    /// frame-types.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn frame_types(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("frame-types")
+    }
 }
 
 read_kind! {

@@ -8544,8 +8544,8 @@ extension Apm {
         }
 
         /// compression-codecs.
-        public var compressionCodecs: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("compression-codecs") }
+        public var compressionCodecs: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("compression-codecs") }
         }
 
         /// customization-group.
@@ -9544,6 +9544,21 @@ extension Apm {
         /// discovery-interval.
         public var discoveryInterval: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("discovery-interval") }
+        }
+
+        /// dns.
+        public var dns: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("dns") }
+        }
+
+        /// ipv4.
+        public var ipv4: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("ipv4") }
+        }
+
+        /// ipv6.
+        public var ipv6: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("ipv6") }
         }
 
         /// last-discovery-time.

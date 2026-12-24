@@ -192,7 +192,7 @@ fn the_words_of_a_field_tell_a_switch_a_closed_set_and_an_extra_word() {
 fn each_word_has_a_constant_of_its_own() {
     let interface = built();
     for kind in interface.modules.iter().flat_map(|module| &module.kinds) {
-        for field in kind.fields.iter().filter(|f| f.shape() == Shape::Words) {
+        for field in kind.fields.iter().filter(|f| f.has_words()) {
             let names: BTreeSet<_> = field.words.known.iter().map(|w| constant_name(w)).collect();
             let place = format!("{} {}", kind.id, field.id);
             assert_eq!(names.len(), field.words.known.len(), "{place}");

@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
@@ -78,8 +79,8 @@ public final class PolicyAccessProfile extends TypedObject implements Named<Poli
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<LocationIn> locationIn() {
-        return readWord("location-in", LocationIn.values());
+    public Optional<ValueOrText<LocationIn>> locationIn() {
+        return readOpenWord("location-in", LocationIn.values());
     }
 
     /**
@@ -190,8 +191,7 @@ public final class PolicyAccessProfile extends TypedObject implements Named<Poli
         HEADER("header"),
         /** <code>query</code>. */
         QUERY("query"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 

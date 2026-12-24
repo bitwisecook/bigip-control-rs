@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
@@ -188,8 +189,8 @@ public final class PolicyUrl extends TypedObject implements Named<PolicyUrl> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<CorsEnforcementMode> corsEnforcementMode() {
-        return readWord("cors-enforcement-mode", CorsEnforcementMode.values());
+    public Optional<ValueOrText<CorsEnforcementMode>> corsEnforcementMode() {
+        return readOpenWord("cors-enforcement-mode", CorsEnforcementMode.values());
     }
 
     /**
@@ -199,8 +200,8 @@ public final class PolicyUrl extends TypedObject implements Named<PolicyUrl> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<RenderingInFrames> renderingInFrames() {
-        return readWord("rendering-in-frames", RenderingInFrames.values());
+    public Optional<ValueOrText<RenderingInFrames>> renderingInFrames() {
+        return readOpenWord("rendering-in-frames", RenderingInFrames.values());
     }
 
     /**
@@ -348,8 +349,8 @@ public final class PolicyUrl extends TypedObject implements Named<PolicyUrl> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<CorsAllowOriginsMode> corsAllowOriginsMode() {
-        return readWord("cors-allow-origins-mode", CorsAllowOriginsMode.values());
+    public Optional<ValueOrText<CorsAllowOriginsMode>> corsAllowOriginsMode() {
+        return readOpenWord("cors-allow-origins-mode", CorsAllowOriginsMode.values());
     }
 
     /**
@@ -530,8 +531,7 @@ public final class PolicyUrl extends TypedObject implements Named<PolicyUrl> {
         REPLACE_HEADERS("replace-headers"),
         /** <code>enforce</code>. */
         ENFORCE("enforce"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 
@@ -553,8 +553,7 @@ public final class PolicyUrl extends TypedObject implements Named<PolicyUrl> {
         ONLY_SAME("only-same"),
         /** <code>only-from</code>. */
         ONLY_FROM("only-from"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 
@@ -574,8 +573,7 @@ public final class PolicyUrl extends TypedObject implements Named<PolicyUrl> {
         UNMODIFIED("unmodified"),
         /** <code>replace-with</code>. */
         REPLACE_WITH("replace-with"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 

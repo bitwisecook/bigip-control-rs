@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -178,6 +179,39 @@ public final class IpsecIpsecPolicy extends TypedObject implements Named<IpsecIp
      */
     public Optional<String> tunnelRemoteAddress() {
         return readText("tunnel-remote-address");
+    }
+
+    /**
+     * ike-phase2-auth-algorithms.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> ikePhase2AuthAlgorithms() {
+        return readList("ike-phase2-auth-algorithms", text -> text);
+    }
+
+    /**
+     * ike-phase2-encrypt-algorithms.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> ikePhase2EncryptAlgorithms() {
+        return readList("ike-phase2-encrypt-algorithms", text -> text);
+    }
+
+    /**
+     * ike-phase2-perfect-forward-secrecies.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> ikePhase2PerfectForwardSecrecies() {
+        return readList("ike-phase2-perfect-forward-secrecies", text -> text);
     }
 
     /**

@@ -19,6 +19,7 @@ import io.github.bitwisecook.bigip.model.Link
 import io.github.bitwisecook.bigip.model.Links
 import io.github.bitwisecook.bigip.model.Named
 import io.github.bitwisecook.bigip.model.Target
+import io.github.bitwisecook.bigip.model.ValueOrText
 import io.github.bitwisecook.bigip.model.net.Arp
 import io.github.bitwisecook.bigip.model.net.BwcPolicy
 import io.github.bitwisecook.bigip.model.net.BwcPriorityGroup
@@ -707,7 +708,7 @@ val IpsecIkePeer.verifyCert: String?
     get() = verifyCert().orElse(null)
 
 /** version. Default: `v1`. */
-val IpsecIkePeer.version: String?
+val IpsecIkePeer.version: List<ValueOrText<IpsecIkePeer.Version>>?
     get() = version().orElse(null)
 
 /** ip4-dhcp. */
@@ -753,6 +754,22 @@ val IpsecIkePeer.ocspReauthFailOpen: String?
 /** peer-dynamic-ip. */
 val IpsecIkePeer.peerDynamicIp: String?
     get() = peerDynamicIp().orElse(null)
+
+/** phase1-encrypt-algorithms. */
+val IpsecIkePeer.phase1EncryptAlgorithms: List<String>?
+    get() = phase1EncryptAlgorithms().orElse(null)
+
+/** phase1-hash-algorithms. */
+val IpsecIkePeer.phase1HashAlgorithms: List<String>?
+    get() = phase1HashAlgorithms().orElse(null)
+
+/** phase1-perfect-forward-secrecies. */
+val IpsecIkePeer.phase1PerfectForwardSecrecies: List<String>?
+    get() = phase1PerfectForwardSecrecies().orElse(null)
+
+/** prfs. */
+val IpsecIkePeer.prfs: List<String>?
+    get() = prfs().orElse(null)
 
 /** remote-port. */
 val IpsecIkePeer.remotePort: Long?
@@ -825,6 +842,18 @@ val IpsecIpsecPolicy.tunnelLocalAddress: String?
 /** tunnel-remote-address. */
 val IpsecIpsecPolicy.tunnelRemoteAddress: String?
     get() = tunnelRemoteAddress().orElse(null)
+
+/** ike-phase2-auth-algorithms. */
+val IpsecIpsecPolicy.ikePhase2AuthAlgorithms: List<String>?
+    get() = ikePhase2AuthAlgorithms().orElse(null)
+
+/** ike-phase2-encrypt-algorithms. */
+val IpsecIpsecPolicy.ikePhase2EncryptAlgorithms: List<String>?
+    get() = ikePhase2EncryptAlgorithms().orElse(null)
+
+/** ike-phase2-perfect-forward-secrecies. */
+val IpsecIpsecPolicy.ikePhase2PerfectForwardSecrecies: List<String>?
+    get() = ikePhase2PerfectForwardSecrecies().orElse(null)
 
 /** is-access-ipsec. */
 val IpsecIpsecPolicy.isAccessIpsec: String?
@@ -1859,7 +1888,7 @@ val Self.undefined: String?
     get() = undefined().orElse(null)
 
 /** defaults. */
-val SelfAllow.defaults: String?
+val SelfAllow.defaults: List<String>?
     get() = defaults().orElse(null)
 
 /** action. Default: `none`. */

@@ -15,7 +15,7 @@ use std::time::SystemTime;
 use bigip_call::Error;
 use bigip_object::Value;
 
-use super::runtime::{edit_kind, link, links, number_or_word, read_kind, words};
+use super::runtime::{edit_kind, items, link, links, number_or_word, read_kind, words};
 use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
 
 read_kind! {
@@ -6671,8 +6671,8 @@ impl<'v> PredefinedReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
     }
 
     /// module. Default: `asm`.

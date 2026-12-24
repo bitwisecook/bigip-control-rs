@@ -584,6 +584,12 @@ class IpsecIkeDaemon(Object):
     def natt_keep_alive(self) -> int | None:
         """natt-keep-alive. Default: ``0``."""
 
+class IpsecIkePeerVersion(Word):
+    """The words of ``IpsecIkePeer.version``."""
+
+    V1 = "v1"
+    V2 = "v2"
+
 class IpsecIkePeerLinks(ObjectLinks):
     """The state of each link of a ``net/ipsec/ike-peer``."""
 
@@ -700,7 +706,7 @@ class IpsecIkePeer(Object):
     def verify_cert(self) -> str | None:
         """verify-cert. Default: ``false``."""
     @property
-    def version(self) -> str | None:
+    def version(self) -> tuple[IpsecIkePeerVersion, ...] | None:
         """version. Default: ``v1``."""
     @property
     def ip4_dhcp(self) -> str | None:
@@ -735,6 +741,18 @@ class IpsecIkePeer(Object):
     @property
     def peer_dynamic_ip(self) -> str | None:
         """peer-dynamic-ip."""
+    @property
+    def phase1_encrypt_algorithms(self) -> tuple[str, ...] | None:
+        """phase1-encrypt-algorithms."""
+    @property
+    def phase1_hash_algorithms(self) -> tuple[str, ...] | None:
+        """phase1-hash-algorithms."""
+    @property
+    def phase1_perfect_forward_secrecies(self) -> tuple[str, ...] | None:
+        """phase1-perfect-forward-secrecies."""
+    @property
+    def prfs(self) -> tuple[str, ...] | None:
+        """prfs."""
     @property
     def remote_port(self) -> int | None:
         """remote-port."""
@@ -803,6 +821,15 @@ class IpsecIpsecPolicy(Object):
     @property
     def tunnel_remote_address(self) -> str | None:
         """tunnel-remote-address."""
+    @property
+    def ike_phase2_auth_algorithms(self) -> tuple[str, ...] | None:
+        """ike-phase2-auth-algorithms."""
+    @property
+    def ike_phase2_encrypt_algorithms(self) -> tuple[str, ...] | None:
+        """ike-phase2-encrypt-algorithms."""
+    @property
+    def ike_phase2_perfect_forward_secrecies(self) -> tuple[str, ...] | None:
+        """ike-phase2-perfect-forward-secrecies."""
     @property
     def is_access_ipsec(self) -> str | None:
         """is-access-ipsec."""
@@ -1963,7 +1990,7 @@ class SelfAllow(Object):
     """
 
     @property
-    def defaults(self) -> str | None:
+    def defaults(self) -> tuple[str, ...] | None:
         """defaults."""
 
 class SelfFwActive(Object):
@@ -3174,6 +3201,7 @@ __all__ = [
     "IpsecIkeDaemonLinks",
     "IpsecIkePeer",
     "IpsecIkePeerLinks",
+    "IpsecIkePeerVersion",
     "IpsecIkeSa",
     "IpsecIpsecPolicy",
     "IpsecIpsecSa",

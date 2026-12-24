@@ -15,7 +15,7 @@ use std::time::SystemTime;
 use bigip_call::Error;
 use bigip_object::Value;
 
-use super::runtime::{edit_kind, link, links, number_or_word, read_kind, words};
+use super::runtime::{edit_kind, items, link, links, number_or_word, read_kind, words};
 use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
 
 read_kind! {
@@ -10443,8 +10443,8 @@ impl<'v> ProfileConnectivity<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn compression_codecs(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("compression-codecs")
+    pub fn compression_codecs(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("compression-codecs")
     }
 
     /// customization-group.
@@ -11633,6 +11633,30 @@ impl<'v> ResourceAddressSpace<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn discovery_interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("discovery-interval")
+    }
+
+    /// dns.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn dns(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("dns")
+    }
+
+    /// ipv4.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ipv4(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("ipv4")
+    }
+
+    /// ipv6.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ipv6(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("ipv6")
     }
 
     /// last-discovery-time.

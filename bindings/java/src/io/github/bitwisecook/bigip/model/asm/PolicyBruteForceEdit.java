@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 /**
  * The changes to one <code>asm/policy/brute-force</code> in a transaction. A setter sets a field,
@@ -124,6 +125,29 @@ public final class PolicyBruteForceEdit extends Edit {
     }
 
     /**
+     * Sets: Username: action.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyBruteForceEdit setSameUserAction(
+            ValueOrText<PolicyBruteForce.SameUserAction> value) {
+        change("same-user-action", value);
+        return this;
+    }
+
+    /**
+     * Sets: Username: action.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyBruteForceEdit setSameUserAction(String value) {
+        change("same-user-action", value);
+        return this;
+    }
+
+    /**
      * Sets: Username: threshold.
      *
      * @param value the value
@@ -187,6 +211,29 @@ public final class PolicyBruteForceEdit extends Edit {
     }
 
     /**
+     * Sets: Device ID: action.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyBruteForceEdit setSameDeviceIdAction(
+            ValueOrText<PolicyBruteForce.SameDeviceIdAction> value) {
+        change("same-device-id-action", value);
+        return this;
+    }
+
+    /**
+     * Sets: Device ID: action.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyBruteForceEdit setSameDeviceIdAction(String value) {
+        change("same-device-id-action", value);
+        return this;
+    }
+
+    /**
      * Sets: Device ID: threshold.
      *
      * @param value the value
@@ -246,6 +293,28 @@ public final class PolicyBruteForceEdit extends Edit {
      */
     public PolicyBruteForceEdit clearSameIpAction() {
         clearField("same-ip-action");
+        return this;
+    }
+
+    /**
+     * Sets: IP address: action.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyBruteForceEdit setSameIpAction(ValueOrText<PolicyBruteForce.SameIpAction> value) {
+        change("same-ip-action", value);
+        return this;
+    }
+
+    /**
+     * Sets: IP address: action.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyBruteForceEdit setSameIpAction(String value) {
+        change("same-ip-action", value);
         return this;
     }
 
@@ -376,6 +445,29 @@ public final class PolicyBruteForceEdit extends Edit {
     }
 
     /**
+     * Sets: CAPTCHA bypass: action.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyBruteForceEdit setCaptchaBypassAction(
+            ValueOrText<PolicyBruteForce.CaptchaBypassAction> value) {
+        change("captcha-bypass-action", value);
+        return this;
+    }
+
+    /**
+     * Sets: CAPTCHA bypass: action.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyBruteForceEdit setCaptchaBypassAction(String value) {
+        change("captcha-bypass-action", value);
+        return this;
+    }
+
+    /**
      * Sets: CAPTCHA bypass: threshold.
      *
      * @param value the value
@@ -440,6 +532,29 @@ public final class PolicyBruteForceEdit extends Edit {
     }
 
     /**
+     * Sets: Leaked credentials: action.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyBruteForceEdit setLeakedCredentialsAction(
+            ValueOrText<PolicyBruteForce.LeakedCredentialsAction> value) {
+        change("leaked-credentials-action", value);
+        return this;
+    }
+
+    /**
+     * Sets: Leaked credentials: action.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyBruteForceEdit setLeakedCredentialsAction(String value) {
+        change("leaked-credentials-action", value);
+        return this;
+    }
+
+    /**
      * Sets: Distributed attack: action.
      *
      * @param value the value
@@ -458,6 +573,29 @@ public final class PolicyBruteForceEdit extends Edit {
      */
     public PolicyBruteForceEdit clearDistributedAttackAction() {
         clearField("distributed-attack-action");
+        return this;
+    }
+
+    /**
+     * Sets: Distributed attack: action.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyBruteForceEdit setDistributedAttackAction(
+            ValueOrText<PolicyBruteForce.DistributedAttackAction> value) {
+        change("distributed-attack-action", value);
+        return this;
+    }
+
+    /**
+     * Sets: Distributed attack: action.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyBruteForceEdit setDistributedAttackAction(String value) {
+        change("distributed-attack-action", value);
         return this;
     }
 

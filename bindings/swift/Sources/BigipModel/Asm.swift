@@ -1927,7 +1927,7 @@ extension Asm {
         /// Automatic apply: frequency.
         public var autoApplyFrequency: BigipModel.Asm.Policy.AutoApplyFrequency? {
             get { _get("auto-apply-frequency") }
-            nonmutating set { _set("auto-apply-frequency", word: newValue) }
+            nonmutating set { _set("auto-apply-frequency", newValue?.text) }
         }
 
         /// Automatic apply: on all days. BIG-IP keeps it only while auto-apply-frequency is scheduled.
@@ -2562,7 +2562,7 @@ extension Asm {
         /// Location of the access token.
         public var locationIn: BigipModel.Asm.PolicyAccessProfile.LocationIn? {
             get { _get("location-in") }
-            nonmutating set { _set("location-in", word: newValue) }
+            nonmutating set { _set("location-in", newValue?.text) }
         }
 
         /// Name of the header or the parameter with the access token. BIG-IP takes only authorization for a header.
@@ -3041,7 +3041,7 @@ extension Asm {
         /// Username: action.
         public var sameUserAction: BigipModel.Asm.PolicyBruteForce.SameUserAction? {
             get { _get("same-user-action") }
-            nonmutating set { _set("same-user-action", word: newValue) }
+            nonmutating set { _set("same-user-action", newValue?.text) }
         }
 
         /// Username: threshold.
@@ -3059,7 +3059,7 @@ extension Asm {
         /// Device ID: action.
         public var sameDeviceIdAction: BigipModel.Asm.PolicyBruteForce.SameDeviceIdAction? {
             get { _get("same-device-id-action") }
-            nonmutating set { _set("same-device-id-action", word: newValue) }
+            nonmutating set { _set("same-device-id-action", newValue?.text) }
         }
 
         /// Device ID: threshold.
@@ -3077,7 +3077,7 @@ extension Asm {
         /// IP address: action.
         public var sameIpAction: BigipModel.Asm.PolicyBruteForce.SameIpAction? {
             get { _get("same-ip-action") }
-            nonmutating set { _set("same-ip-action", word: newValue) }
+            nonmutating set { _set("same-ip-action", newValue?.text) }
         }
 
         /// IP address: threshold.
@@ -3113,7 +3113,7 @@ extension Asm {
         /// CAPTCHA bypass: action.
         public var captchaBypassAction: BigipModel.Asm.PolicyBruteForce.CaptchaBypassAction? {
             get { _get("captcha-bypass-action") }
-            nonmutating set { _set("captcha-bypass-action", word: newValue) }
+            nonmutating set { _set("captcha-bypass-action", newValue?.text) }
         }
 
         /// CAPTCHA bypass: threshold.
@@ -3131,13 +3131,13 @@ extension Asm {
         /// Leaked credentials: action.
         public var leakedCredentialsAction: BigipModel.Asm.PolicyBruteForce.LeakedCredentialsAction? {
             get { _get("leaked-credentials-action") }
-            nonmutating set { _set("leaked-credentials-action", word: newValue) }
+            nonmutating set { _set("leaked-credentials-action", newValue?.text) }
         }
 
         /// Distributed attack: action.
         public var distributedAttackAction: BigipModel.Asm.PolicyBruteForce.DistributedAttackAction? {
             get { _get("distributed-attack-action") }
-            nonmutating set { _set("distributed-attack-action", word: newValue) }
+            nonmutating set { _set("distributed-attack-action", newValue?.text) }
         }
 
         /// Distributed attack: detect a distributed attack.
@@ -3538,7 +3538,7 @@ extension Asm {
         /// Method. Only a replacement of the object changes it.
         public var method: BigipModel.Asm.PolicyCsrfUrl.Method? {
             get { _get("method") }
-            nonmutating set { _set("method", word: newValue) }
+            nonmutating set { _set("method", newValue?.text) }
         }
 
         /// URL. Only a replacement of the object changes it.
@@ -3550,13 +3550,13 @@ extension Asm {
         /// Enforcement action.
         public var enforcementAction: BigipModel.Asm.PolicyCsrfUrl.EnforcementAction? {
             get { _get("enforcement-action") }
-            nonmutating set { _set("enforcement-action", word: newValue) }
+            nonmutating set { _set("enforcement-action", newValue?.text) }
         }
 
         /// Required parameters. Default: `ignore`.
         public var requiredParameters: BigipModel.Asm.PolicyCsrfUrl.RequiredParameters? {
             get { _get("required-parameters") }
-            nonmutating set { _set("required-parameters", word: newValue) }
+            nonmutating set { _set("required-parameters", newValue?.text) }
         }
 
         /// Parameters. One parameter on each line.
@@ -4132,7 +4132,7 @@ extension Asm {
         /// Type. Default: `explicit`. Only a replacement of the object changes it.
         public var type: BigipModel.Asm.PolicyFlowParameter.TypeObject? {
             get { _get("type") }
-            nonmutating set { _set("type", word: newValue) }
+            nonmutating set { _set("type", newValue?.text) }
         }
 
         /// Mandatory. Only an explicit parameter has it. Default: `false`.
@@ -4554,7 +4554,7 @@ extension Asm {
         /// Block this IP address. Default: `policy-default`.
         public var blockRequests: BigipModel.Asm.PolicyIpException.BlockRequests? {
             get { _get("block-requests") }
-            nonmutating set { _set("block-requests", word: newValue) }
+            nonmutating set { _set("block-requests", newValue?.text) }
         }
 
         /// Ignore in anomaly detection. Default: `false`.
@@ -4816,7 +4816,7 @@ extension Asm {
         /// Authentication type.
         public var authenticationType: BigipModel.Asm.PolicyLoginPage.AuthenticationType? {
             get { _get("authentication-type") }
-            nonmutating set { _set("authentication-type", word: newValue) }
+            nonmutating set { _set("authentication-type", newValue?.text) }
         }
 
         /// Username parameter name.
@@ -4876,7 +4876,7 @@ extension Asm {
         /// Access validation: match of the header that the response must have.
         public var headerContainsMatchCondition: BigipModel.Asm.PolicyLoginPage.HeaderContainsMatchCondition? {
             get { _get("header-contains-match-condition") }
-            nonmutating set { _set("header-contains-match-condition", word: newValue) }
+            nonmutating set { _set("header-contains-match-condition", newValue?.text) }
         }
 
         /// Access validation: header that the response must not have.
@@ -4888,7 +4888,7 @@ extension Asm {
         /// Access validation: match of the header that the response must not have.
         public var headerOmitsMatchCondition: BigipModel.Asm.PolicyLoginPage.HeaderOmitsMatchCondition? {
             get { _get("header-omits-match-condition") }
-            nonmutating set { _set("header-omits-match-condition", word: newValue) }
+            nonmutating set { _set("header-omits-match-condition", newValue?.text) }
         }
 
         /// Access validation: domain cookie that the response must have.
@@ -5158,7 +5158,7 @@ extension Asm {
         /// Type of the host name. Default: `wildcard`. Only a replacement of the object changes it.
         public var hostNameType: BigipModel.Asm.PolicyMicroservice.HostNameType? {
             get { _get("host-name-type") }
-            nonmutating set { _set("host-name-type", word: newValue) }
+            nonmutating set { _set("host-name-type", newValue?.text) }
         }
 
         /// URL. Only a replacement of the object changes it.
@@ -5170,7 +5170,7 @@ extension Asm {
         /// Type of the URL. Default: `wildcard`. Only a replacement of the object changes it.
         public var urlType: BigipModel.Asm.PolicyMicroservice.UrlType? {
             get { _get("url-type") }
-            nonmutating set { _set("url-type", word: newValue) }
+            nonmutating set { _set("url-type", newValue?.text) }
         }
 
         /// Wildcard matches a slash. Only a wildcard URL has it. Default: `true`.
@@ -5188,7 +5188,7 @@ extension Asm {
         /// Enforcement mode. Default: `policy-default`.
         public var enforcementMode: BigipModel.Asm.PolicyMicroservice.EnforcementMode? {
             get { _get("enforcement-mode") }
-            nonmutating set { _set("enforcement-mode", word: newValue) }
+            nonmutating set { _set("enforcement-mode", newValue?.text) }
         }
 
         /// Overridden violations. One violation on each line: its name, then alarm, block and learn as true or false. The order has no meaning.
@@ -5533,7 +5533,7 @@ extension Asm {
         /// Type. Default: `explicit`. Only a replacement of the object changes it.
         public var type: BigipModel.Asm.PolicyRedirectionDomain.TypeObject? {
             get { _get("type") }
-            nonmutating set { _set("type", word: newValue) }
+            nonmutating set { _set("type", newValue?.text) }
         }
 
         /// Include subdomains. Default: `false`.
@@ -5706,7 +5706,7 @@ extension Asm {
         /// Response type.
         public var action: BigipModel.Asm.PolicyResponsePage.Action? {
             get { _get("action") }
-            nonmutating set { _set("action", word: newValue) }
+            nonmutating set { _set("action", newValue?.text) }
         }
 
         /// Response headers.
@@ -5736,7 +5736,7 @@ extension Asm {
         /// AJAX response.
         public var ajaxAction: BigipModel.Asm.PolicyResponsePage.AjaxAction? {
             get { _get("ajax-action") }
-            nonmutating set { _set("ajax-action", word: newValue) }
+            nonmutating set { _set("ajax-action", newValue?.text) }
         }
 
         /// AJAX popup message.
@@ -5871,13 +5871,13 @@ extension Asm {
         /// Inheritance. A parent policy sets it.
         public var parentInheritanceStatus: BigipModel.Asm.PolicySection.ParentInheritanceStatus? {
             get { _get("parent-inheritance-status") }
-            nonmutating set { _set("parent-inheritance-status", word: newValue) }
+            nonmutating set { _set("parent-inheritance-status", newValue?.text) }
         }
 
         /// Inheritance in the child policy. A child policy sets it.
         public var childInheritanceStatus: BigipModel.Asm.PolicySection.ChildInheritanceStatus? {
             get { _get("child-inheritance-status") }
-            nonmutating set { _set("child-inheritance-status", word: newValue) }
+            nonmutating set { _set("child-inheritance-status", newValue?.text) }
         }
 
         /// Comment. Only a child policy has it.
@@ -6079,7 +6079,7 @@ extension Asm {
         /// Action.
         public var action: BigipModel.Asm.PolicySsrfHost.Action? {
             get { _get("action") }
-            nonmutating set { _set("action", word: newValue) }
+            nonmutating set { _set("action", newValue?.text) }
         }
     }
 
@@ -6545,13 +6545,13 @@ extension Asm {
         /// HTML5 cross-domain requests: enforcement.
         public var corsEnforcementMode: BigipModel.Asm.PolicyUrl.CorsEnforcementMode? {
             get { _get("cors-enforcement-mode") }
-            nonmutating set { _set("cors-enforcement-mode", word: newValue) }
+            nonmutating set { _set("cors-enforcement-mode", newValue?.text) }
         }
 
         /// Allow rendering in frames.
         public var renderingInFrames: BigipModel.Asm.PolicyUrl.RenderingInFrames? {
             get { _get("rendering-in-frames") }
-            nonmutating set { _set("rendering-in-frames", word: newValue) }
+            nonmutating set { _set("rendering-in-frames", newValue?.text) }
         }
 
         /// Allow rendering in frames of this URL.
@@ -6629,7 +6629,7 @@ extension Asm {
         /// HTML5 cross-domain requests: change of the allowed origins.
         public var corsAllowOriginsMode: BigipModel.Asm.PolicyUrl.CorsAllowOriginsMode? {
             get { _get("cors-allow-origins-mode") }
-            nonmutating set { _set("cors-allow-origins-mode", word: newValue) }
+            nonmutating set { _set("cors-allow-origins-mode", newValue?.text) }
         }
 
         /// HTML5 cross-domain requests: allowed origins. One origin on each line: the protocol, the name, the port and true for its subdomains, such as https one.example 8443 true. The order has no meaning.
@@ -6833,7 +6833,7 @@ extension Asm {
         /// Type. Default: `explicit`. Only a replacement of the object changes it.
         public var type: BigipModel.Asm.PolicyUrlParameter.TypeObject? {
             get { _get("type") }
-            nonmutating set { _set("type", word: newValue) }
+            nonmutating set { _set("type", newValue?.text) }
         }
 
         /// Mandatory. Only an explicit parameter has it. Default: `false`.
@@ -7005,7 +7005,7 @@ extension Asm {
         /// Trigger event.
         public var triggerEvent: BigipModel.Asm.PolicyWebhook.TriggerEvent? {
             get { _get("trigger-event") }
-            nonmutating set { _set("trigger-event", word: newValue) }
+            nonmutating set { _set("trigger-event", newValue?.text) }
         }
 
         /// URL.
@@ -7303,7 +7303,7 @@ extension Asm {
         /// Protocol. Only a replacement of the object changes it.
         public var protocol_: BigipModel.Asm.PolicyWebsocketUrl.ProtocolObject? {
             get { _get("protocol") }
-            nonmutating set { _set("protocol", word: newValue) }
+            nonmutating set { _set("protocol", newValue?.text) }
         }
 
         /// WebSocket URL. Only a replacement of the object changes it.
@@ -7315,7 +7315,7 @@ extension Asm {
         /// Type. Default: `explicit`. Only a replacement of the object changes it.
         public var type: BigipModel.Asm.PolicyWebsocketUrl.TypeObject? {
             get { _get("type") }
-            nonmutating set { _set("type", word: newValue) }
+            nonmutating set { _set("type", newValue?.text) }
         }
 
         /// Description.
@@ -7369,7 +7369,7 @@ extension Asm {
         /// Action on an extension that is not supported.
         public var unsupportedExtensions: BigipModel.Asm.PolicyWebsocketUrl.UnsupportedExtensions? {
             get { _get("unsupported-extensions") }
-            nonmutating set { _set("unsupported-extensions", word: newValue) }
+            nonmutating set { _set("unsupported-extensions", newValue?.text) }
         }
 
         /// Check the largest size of a message frame.
@@ -7417,7 +7417,7 @@ extension Asm {
         /// HTML5 cross-domain requests: enforcement.
         public var corsEnforcementMode: BigipModel.Asm.PolicyWebsocketUrl.CorsEnforcementMode? {
             get { _get("cors-enforcement-mode") }
-            nonmutating set { _set("cors-enforcement-mode", word: newValue) }
+            nonmutating set { _set("cors-enforcement-mode", newValue?.text) }
         }
 
         /// HTML5 cross-domain requests: allowed origins. One origin on each line: the protocol, the name, the port and true for its subdomains, such as https one.example 8443 true. The order has no meaning.
@@ -7865,7 +7865,7 @@ extension Asm {
         /// Type. Default: `filter-based`. Only a replacement of the object changes it.
         public var type: BigipModel.Asm.SignatureSets.TypeObject? {
             get { _get("type") }
-            nonmutating set { _set("type", word: newValue) }
+            nonmutating set { _set("type", newValue?.text) }
         }
 
         /// Default blocking actions: alarm. Default: `true`.
@@ -8285,7 +8285,7 @@ extension Asm {
         /// Apply to.
         public var signatureType: BigipModel.Asm.Signatures.SignatureType? {
             get { _get("signature-type") }
-            nonmutating set { _set("signature-type", word: newValue) }
+            nonmutating set { _set("signature-type", newValue?.text) }
         }
 
         /// Attack type.
@@ -8303,13 +8303,13 @@ extension Asm {
         /// Accuracy.
         public var accuracy: BigipModel.Asm.Signatures.Accuracy? {
             get { _get("accuracy") }
-            nonmutating set { _set("accuracy", word: newValue) }
+            nonmutating set { _set("accuracy", newValue?.text) }
         }
 
         /// Risk.
         public var risk: BigipModel.Asm.Signatures.Risk? {
             get { _get("risk") }
-            nonmutating set { _set("risk", word: newValue) }
+            nonmutating set { _set("risk", newValue?.text) }
         }
 
         /// Description.

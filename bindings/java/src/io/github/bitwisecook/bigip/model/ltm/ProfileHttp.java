@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -110,8 +111,8 @@ public final class ProfileHttp extends TypedObject implements Named<ProfileHttp>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> encryptCookies() {
-        return readText("encrypt-cookies");
+    public Optional<List<String>> encryptCookies() {
+        return readList("encrypt-cookies", text -> text);
     }
 
     /**
@@ -132,8 +133,8 @@ public final class ProfileHttp extends TypedObject implements Named<ProfileHttp>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> fallbackStatusCodes() {
-        return readText("fallback-status-codes");
+    public Optional<List<String>> fallbackStatusCodes() {
+        return readList("fallback-status-codes", text -> text);
     }
 
     /**
@@ -264,8 +265,8 @@ public final class ProfileHttp extends TypedObject implements Named<ProfileHttp>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> responseHeadersPermitted() {
-        return readText("response-headers-permitted");
+    public Optional<List<String>> responseHeadersPermitted() {
+        return readList("response-headers-permitted", text -> text);
     }
 
     /**
@@ -319,8 +320,19 @@ public final class ProfileHttp extends TypedObject implements Named<ProfileHttp>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> xffAlternativeNames() {
-        return readText("xff-alternative-names");
+    public Optional<List<String>> xffAlternativeNames() {
+        return readList("xff-alternative-names", text -> text);
+    }
+
+    /**
+     * oneconnect-status-reuse.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> oneconnectStatusReuse() {
+        return readText("oneconnect-status-reuse");
     }
 
     /**

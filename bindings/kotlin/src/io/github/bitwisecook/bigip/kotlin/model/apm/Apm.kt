@@ -4692,7 +4692,7 @@ val ProfileConnectivity.compression: String?
     get() = compression().orElse(null)
 
 /** compression-codecs. */
-val ProfileConnectivity.compressionCodecs: String?
+val ProfileConnectivity.compressionCodecs: List<String>?
     get() = compressionCodecs().orElse(null)
 
 /** customization-group. */
@@ -5198,6 +5198,18 @@ val ResourceAddressSpace.description: String?
 /** discovery-interval. */
 val ResourceAddressSpace.discoveryInterval: Long?
     get() = discoveryInterval().orNull()
+
+/** dns. */
+val ResourceAddressSpace.dns: List<String>?
+    get() = dns().orElse(null)
+
+/** ipv4. */
+val ResourceAddressSpace.ipv4: List<String>?
+    get() = ipv4().orElse(null)
+
+/** ipv6. */
+val ResourceAddressSpace.ipv6: List<String>?
+    get() = ipv6().orElse(null)
 
 /** last-discovery-time. */
 val ResourceAddressSpace.lastDiscoveryTime: String?

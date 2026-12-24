@@ -91,7 +91,7 @@ export const {
     ["adaptiveCompression", "adaptive-compression", "text"],
     ["appService", "app-service", "text"],
     ["compression", "compression", "text"],
-    ["compressionCodecs", "compression-codecs", "text"],
+    ["compressionCodecs", "compression-codecs", "list"],
     ["dataEncryption", "data-encryption", "text"],
     ["deduplication", "deduplication", "text"],
     ["defaultsFrom", "defaults-from", "link", { to: ["wom/profile/isession"] }],

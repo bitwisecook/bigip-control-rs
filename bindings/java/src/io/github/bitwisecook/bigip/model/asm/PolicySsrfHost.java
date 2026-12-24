@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
@@ -55,8 +56,8 @@ public final class PolicySsrfHost extends TypedObject implements Named<PolicySsr
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<Action> action() {
-        return readWord("action", Action.values());
+    public Optional<ValueOrText<Action>> action() {
+        return readOpenWord("action", Action.values());
     }
 
     /** The words of <code>action</code>. */
@@ -67,8 +68,7 @@ public final class PolicySsrfHost extends TypedObject implements Named<PolicySsr
         DISALLOW("disallow"),
         /** <code>resolve</code>. */
         RESOLVE("resolve"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 

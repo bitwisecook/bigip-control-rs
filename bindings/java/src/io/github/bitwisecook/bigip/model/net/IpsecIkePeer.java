@@ -11,7 +11,10 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -419,8 +422,204 @@ public final class IpsecIkePeer extends TypedObject implements Named<IpsecIkePee
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> version() {
-        return readText("version");
+    public Optional<List<ValueOrText<Version>>> version() {
+        return readList("version", text -> openWord(text, Version.values()));
+    }
+
+    /**
+     * ip4-dhcp.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> ip4Dhcp() {
+        return readText("ip4-dhcp");
+    }
+
+    /**
+     * ip4-dns.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> ip4Dns() {
+        return readText("ip4-dns");
+    }
+
+    /**
+     * ip6-dhcp.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> ip6Dhcp() {
+        return readText("ip6-dhcp");
+    }
+
+    /**
+     * ip6-dns.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> ip6Dns() {
+        return readText("ip6-dns");
+    }
+
+    /**
+     * is-access-ipsec.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> isAccessIpsec() {
+        return readText("is-access-ipsec");
+    }
+
+    /**
+     * local-port.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong localPort() {
+        return readInteger("local-port");
+    }
+
+    /**
+     * ocsp-ha-reauth.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong ocspHaReauth() {
+        return readInteger("ocsp-ha-reauth");
+    }
+
+    /**
+     * ocsp-jitter-percent.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong ocspJitterPercent() {
+        return readInteger("ocsp-jitter-percent");
+    }
+
+    /**
+     * ocsp-lifetime.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong ocspLifetime() {
+        return readInteger("ocsp-lifetime");
+    }
+
+    /**
+     * ocsp-reauth-fail-open.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> ocspReauthFailOpen() {
+        return readText("ocsp-reauth-fail-open");
+    }
+
+    /**
+     * peer-dynamic-ip.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> peerDynamicIp() {
+        return readText("peer-dynamic-ip");
+    }
+
+    /**
+     * phase1-encrypt-algorithms.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> phase1EncryptAlgorithms() {
+        return readList("phase1-encrypt-algorithms", text -> text);
+    }
+
+    /**
+     * phase1-hash-algorithms.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> phase1HashAlgorithms() {
+        return readList("phase1-hash-algorithms", text -> text);
+    }
+
+    /**
+     * phase1-perfect-forward-secrecies.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> phase1PerfectForwardSecrecies() {
+        return readList("phase1-perfect-forward-secrecies", text -> text);
+    }
+
+    /**
+     * prfs.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> prfs() {
+        return readList("prfs", text -> text);
+    }
+
+    /**
+     * remote-port.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong remotePort() {
+        return readInteger("remote-port");
+    }
+
+    /** The words of <code>version</code>. */
+    public enum Version implements Word {
+        /** <code>v1</code>. */
+        V1("v1"),
+        /** <code>v2</code>. */
+        V2("v2"),
+        ;
+
+        private final String text;
+
+        Version(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 
     /**

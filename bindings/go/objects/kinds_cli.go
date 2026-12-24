@@ -202,7 +202,7 @@ func (o CLIPreference) Pager() (string, error) { return text(o.node, "pager") }
 func (o CLIPreference) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Prompt returns prompt. prompt.
-func (o CLIPreference) Prompt() (string, error) { return text(o.node, "prompt") }
+func (o CLIPreference) Prompt() ([]string, error) { return list(o.node, "prompt", asWord[string]) }
 
 // ShowAliases returns show-aliases. show-aliases. Default: enabled.
 func (o CLIPreference) ShowAliases() (string, error) { return text(o.node, "show-aliases") }

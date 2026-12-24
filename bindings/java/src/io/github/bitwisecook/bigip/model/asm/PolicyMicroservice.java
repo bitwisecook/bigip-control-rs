@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
@@ -56,8 +57,8 @@ public final class PolicyMicroservice extends TypedObject implements Named<Polic
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<HostNameType> hostNameType() {
-        return readWord("host-name-type", HostNameType.values());
+    public Optional<ValueOrText<HostNameType>> hostNameType() {
+        return readOpenWord("host-name-type", HostNameType.values());
     }
 
     /**
@@ -78,8 +79,8 @@ public final class PolicyMicroservice extends TypedObject implements Named<Polic
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<UrlType> urlType() {
-        return readWord("url-type", UrlType.values());
+    public Optional<ValueOrText<UrlType>> urlType() {
+        return readOpenWord("url-type", UrlType.values());
     }
 
     /**
@@ -111,8 +112,8 @@ public final class PolicyMicroservice extends TypedObject implements Named<Polic
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<EnforcementMode> enforcementMode() {
-        return readWord("enforcement-mode", EnforcementMode.values());
+    public Optional<ValueOrText<EnforcementMode>> enforcementMode() {
+        return readOpenWord("enforcement-mode", EnforcementMode.values());
     }
 
     /**
@@ -161,8 +162,7 @@ public final class PolicyMicroservice extends TypedObject implements Named<Polic
         EXPLICIT("explicit"),
         /** <code>wildcard</code>. */
         WILDCARD("wildcard"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 
@@ -182,8 +182,7 @@ public final class PolicyMicroservice extends TypedObject implements Named<Polic
         EXPLICIT("explicit"),
         /** <code>wildcard</code>. */
         WILDCARD("wildcard"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 
@@ -205,8 +204,7 @@ public final class PolicyMicroservice extends TypedObject implements Named<Polic
         TRANSPARENT("transparent"),
         /** <code>blocking</code>. */
         BLOCKING("blocking"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 

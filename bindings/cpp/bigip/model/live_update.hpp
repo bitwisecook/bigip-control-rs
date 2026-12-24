@@ -10,8 +10,8 @@
 
 /**
  * @file
- * The kinds of the module `live-update`: a class that reads each kind from an observation, and an
- * edit class for each kind that the library can manage. kinds.hpp has the rules.
+ * The kinds of the module `live-update`: a class for the objects of each kind, and an edit class for
+ * each kind that the library can manage. kinds.hpp has the rules.
  */
 
 /** The kinds of the module `live-update`. */
@@ -37,22 +37,22 @@ class ThreatCampaignsUpdateFiles;
  *
  * Kind `live-update/asm-attack-signatures/installations`. Access: read.
  */
-class AsmAttackSignaturesInstallations : public ::bigip::model::Object {
+class AsmAttackSignaturesInstallations : public ::bigip::model::Typed<AsmAttackSignaturesInstallations> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/asm-attack-signatures/installations";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AsmAttackSignaturesInstallations(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AsmAttackSignaturesInstallations") {}
-    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AsmAttackSignaturesInstallations(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AsmAttackSignaturesInstallations>(::std::move(view), observation) {}
+    /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
-    /** last-update-micros. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-update-micros. */
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
-    /** load-date-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** load-date-time. */
     ::std::optional<::std::string> load_date_time() const { return text_("load-date-time"); }
-    /** status. @throws bigip::not_loaded_error If the load did not read it. */
+    /** status. */
     ::std::optional<::std::string> status() const { return text_("status"); }
 };
 
@@ -61,28 +61,28 @@ class AsmAttackSignaturesInstallations : public ::bigip::model::Object {
  *
  * Kind `live-update/asm-attack-signatures/update-files`. Access: read.
  */
-class AsmAttackSignaturesUpdateFiles : public ::bigip::model::Object {
+class AsmAttackSignaturesUpdateFiles : public ::bigip::model::Typed<AsmAttackSignaturesUpdateFiles> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/asm-attack-signatures/update-files";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AsmAttackSignaturesUpdateFiles(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AsmAttackSignaturesUpdateFiles") {}
-    /** create-date-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AsmAttackSignaturesUpdateFiles(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AsmAttackSignaturesUpdateFiles>(::std::move(view), observation) {}
+    /** create-date-time. */
     ::std::optional<::std::string> create_date_time() const { return text_("create-date-time"); }
-    /** filename. @throws bigip::not_loaded_error If the load did not read it. */
+    /** filename. */
     ::std::optional<::std::string> filename() const { return text_("filename"); }
-    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
-    /** is-file-available. @throws bigip::not_loaded_error If the load did not read it. */
+    /** is-file-available. */
     ::std::optional<bool> is_file_available() const { return flag_("is-file-available"); }
-    /** is-file-manually-uploaded. @throws bigip::not_loaded_error If the load did not read it. */
+    /** is-file-manually-uploaded. */
     ::std::optional<bool> is_file_manually_uploaded() const { return flag_("is-file-manually-uploaded"); }
-    /** is-genesis. @throws bigip::not_loaded_error If the load did not read it. */
+    /** is-genesis. */
     ::std::optional<bool> is_genesis() const { return flag_("is-genesis"); }
-    /** md5. @throws bigip::not_loaded_error If the load did not read it. */
+    /** md5. */
     ::std::optional<::std::string> md5() const { return text_("md5"); }
 };
 
@@ -91,22 +91,22 @@ class AsmAttackSignaturesUpdateFiles : public ::bigip::model::Object {
  *
  * Kind `live-update/behavioral-waf/installations`. Access: read.
  */
-class BehavioralWafInstallations : public ::bigip::model::Object {
+class BehavioralWafInstallations : public ::bigip::model::Typed<BehavioralWafInstallations> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/behavioral-waf/installations";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BehavioralWafInstallations(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "BehavioralWafInstallations") {}
-    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    BehavioralWafInstallations(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<BehavioralWafInstallations>(::std::move(view), observation) {}
+    /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
-    /** last-update-micros. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-update-micros. */
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
-    /** load-date-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** load-date-time. */
     ::std::optional<::std::string> load_date_time() const { return text_("load-date-time"); }
-    /** status. @throws bigip::not_loaded_error If the load did not read it. */
+    /** status. */
     ::std::optional<::std::string> status() const { return text_("status"); }
 };
 
@@ -115,28 +115,28 @@ class BehavioralWafInstallations : public ::bigip::model::Object {
  *
  * Kind `live-update/behavioral-waf/update-files`. Access: read.
  */
-class BehavioralWafUpdateFiles : public ::bigip::model::Object {
+class BehavioralWafUpdateFiles : public ::bigip::model::Typed<BehavioralWafUpdateFiles> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/behavioral-waf/update-files";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BehavioralWafUpdateFiles(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "BehavioralWafUpdateFiles") {}
-    /** create-date-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    BehavioralWafUpdateFiles(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<BehavioralWafUpdateFiles>(::std::move(view), observation) {}
+    /** create-date-time. */
     ::std::optional<::std::string> create_date_time() const { return text_("create-date-time"); }
-    /** filename. @throws bigip::not_loaded_error If the load did not read it. */
+    /** filename. */
     ::std::optional<::std::string> filename() const { return text_("filename"); }
-    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
-    /** is-file-available. @throws bigip::not_loaded_error If the load did not read it. */
+    /** is-file-available. */
     ::std::optional<bool> is_file_available() const { return flag_("is-file-available"); }
-    /** is-file-manually-uploaded. @throws bigip::not_loaded_error If the load did not read it. */
+    /** is-file-manually-uploaded. */
     ::std::optional<bool> is_file_manually_uploaded() const { return flag_("is-file-manually-uploaded"); }
-    /** is-genesis. @throws bigip::not_loaded_error If the load did not read it. */
+    /** is-genesis. */
     ::std::optional<bool> is_genesis() const { return flag_("is-genesis"); }
-    /** md5. @throws bigip::not_loaded_error If the load did not read it. */
+    /** md5. */
     ::std::optional<::std::string> md5() const { return text_("md5"); }
 };
 
@@ -145,22 +145,22 @@ class BehavioralWafUpdateFiles : public ::bigip::model::Object {
  *
  * Kind `live-update/bot-signatures/installations`. Access: read.
  */
-class BotSignaturesInstallations : public ::bigip::model::Object {
+class BotSignaturesInstallations : public ::bigip::model::Typed<BotSignaturesInstallations> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/bot-signatures/installations";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BotSignaturesInstallations(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "BotSignaturesInstallations") {}
-    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    BotSignaturesInstallations(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<BotSignaturesInstallations>(::std::move(view), observation) {}
+    /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
-    /** last-update-micros. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-update-micros. */
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
-    /** load-date-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** load-date-time. */
     ::std::optional<::std::string> load_date_time() const { return text_("load-date-time"); }
-    /** status. @throws bigip::not_loaded_error If the load did not read it. */
+    /** status. */
     ::std::optional<::std::string> status() const { return text_("status"); }
 };
 
@@ -169,28 +169,28 @@ class BotSignaturesInstallations : public ::bigip::model::Object {
  *
  * Kind `live-update/bot-signatures/update-files`. Access: read.
  */
-class BotSignaturesUpdateFiles : public ::bigip::model::Object {
+class BotSignaturesUpdateFiles : public ::bigip::model::Typed<BotSignaturesUpdateFiles> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/bot-signatures/update-files";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BotSignaturesUpdateFiles(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "BotSignaturesUpdateFiles") {}
-    /** create-date-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    BotSignaturesUpdateFiles(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<BotSignaturesUpdateFiles>(::std::move(view), observation) {}
+    /** create-date-time. */
     ::std::optional<::std::string> create_date_time() const { return text_("create-date-time"); }
-    /** filename. @throws bigip::not_loaded_error If the load did not read it. */
+    /** filename. */
     ::std::optional<::std::string> filename() const { return text_("filename"); }
-    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
-    /** is-file-available. @throws bigip::not_loaded_error If the load did not read it. */
+    /** is-file-available. */
     ::std::optional<bool> is_file_available() const { return flag_("is-file-available"); }
-    /** is-file-manually-uploaded. @throws bigip::not_loaded_error If the load did not read it. */
+    /** is-file-manually-uploaded. */
     ::std::optional<bool> is_file_manually_uploaded() const { return flag_("is-file-manually-uploaded"); }
-    /** is-genesis. @throws bigip::not_loaded_error If the load did not read it. */
+    /** is-genesis. */
     ::std::optional<bool> is_genesis() const { return flag_("is-genesis"); }
-    /** md5. @throws bigip::not_loaded_error If the load did not read it. */
+    /** md5. */
     ::std::optional<::std::string> md5() const { return text_("md5"); }
 };
 
@@ -199,22 +199,22 @@ class BotSignaturesUpdateFiles : public ::bigip::model::Object {
  *
  * Kind `live-update/browser-challenges/installations`. Access: read.
  */
-class BrowserChallengesInstallations : public ::bigip::model::Object {
+class BrowserChallengesInstallations : public ::bigip::model::Typed<BrowserChallengesInstallations> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/browser-challenges/installations";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BrowserChallengesInstallations(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "BrowserChallengesInstallations") {}
-    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    BrowserChallengesInstallations(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<BrowserChallengesInstallations>(::std::move(view), observation) {}
+    /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
-    /** last-update-micros. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-update-micros. */
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
-    /** load-date-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** load-date-time. */
     ::std::optional<::std::string> load_date_time() const { return text_("load-date-time"); }
-    /** status. @throws bigip::not_loaded_error If the load did not read it. */
+    /** status. */
     ::std::optional<::std::string> status() const { return text_("status"); }
 };
 
@@ -223,28 +223,28 @@ class BrowserChallengesInstallations : public ::bigip::model::Object {
  *
  * Kind `live-update/browser-challenges/update-files`. Access: read.
  */
-class BrowserChallengesUpdateFiles : public ::bigip::model::Object {
+class BrowserChallengesUpdateFiles : public ::bigip::model::Typed<BrowserChallengesUpdateFiles> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/browser-challenges/update-files";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BrowserChallengesUpdateFiles(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "BrowserChallengesUpdateFiles") {}
-    /** create-date-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    BrowserChallengesUpdateFiles(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<BrowserChallengesUpdateFiles>(::std::move(view), observation) {}
+    /** create-date-time. */
     ::std::optional<::std::string> create_date_time() const { return text_("create-date-time"); }
-    /** filename. @throws bigip::not_loaded_error If the load did not read it. */
+    /** filename. */
     ::std::optional<::std::string> filename() const { return text_("filename"); }
-    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
-    /** is-file-available. @throws bigip::not_loaded_error If the load did not read it. */
+    /** is-file-available. */
     ::std::optional<bool> is_file_available() const { return flag_("is-file-available"); }
-    /** is-file-manually-uploaded. @throws bigip::not_loaded_error If the load did not read it. */
+    /** is-file-manually-uploaded. */
     ::std::optional<bool> is_file_manually_uploaded() const { return flag_("is-file-manually-uploaded"); }
-    /** is-genesis. @throws bigip::not_loaded_error If the load did not read it. */
+    /** is-genesis. */
     ::std::optional<bool> is_genesis() const { return flag_("is-genesis"); }
-    /** md5. @throws bigip::not_loaded_error If the load did not read it. */
+    /** md5. */
     ::std::optional<::std::string> md5() const { return text_("md5"); }
 };
 
@@ -253,15 +253,15 @@ class BrowserChallengesUpdateFiles : public ::bigip::model::Object {
  *
  * Kind `live-update/file-transfer/downloads`. Access: refer.
  */
-class FileTransferDownloads : public ::bigip::model::Object {
+class FileTransferDownloads : public ::bigip::model::Typed<FileTransferDownloads> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/file-transfer/downloads";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FileTransferDownloads(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "FileTransferDownloads") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    FileTransferDownloads(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<FileTransferDownloads>(::std::move(view), observation) {}
 };
 
 /**
@@ -269,15 +269,15 @@ class FileTransferDownloads : public ::bigip::model::Object {
  *
  * Kind `live-update/file-transfer/uploads`. Access: refer.
  */
-class FileTransferUploads : public ::bigip::model::Object {
+class FileTransferUploads : public ::bigip::model::Typed<FileTransferUploads> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/file-transfer/uploads";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FileTransferUploads(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "FileTransferUploads") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    FileTransferUploads(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<FileTransferUploads>(::std::move(view), observation) {}
 };
 
 /**
@@ -285,22 +285,22 @@ class FileTransferUploads : public ::bigip::model::Object {
  *
  * Kind `live-update/server-technologies/installations`. Access: read.
  */
-class ServerTechnologiesInstallations : public ::bigip::model::Object {
+class ServerTechnologiesInstallations : public ::bigip::model::Typed<ServerTechnologiesInstallations> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/server-technologies/installations";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ServerTechnologiesInstallations(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ServerTechnologiesInstallations") {}
-    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ServerTechnologiesInstallations(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ServerTechnologiesInstallations>(::std::move(view), observation) {}
+    /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
-    /** last-update-micros. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-update-micros. */
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
-    /** load-date-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** load-date-time. */
     ::std::optional<::std::string> load_date_time() const { return text_("load-date-time"); }
-    /** status. @throws bigip::not_loaded_error If the load did not read it. */
+    /** status. */
     ::std::optional<::std::string> status() const { return text_("status"); }
 };
 
@@ -309,28 +309,28 @@ class ServerTechnologiesInstallations : public ::bigip::model::Object {
  *
  * Kind `live-update/server-technologies/update-files`. Access: read.
  */
-class ServerTechnologiesUpdateFiles : public ::bigip::model::Object {
+class ServerTechnologiesUpdateFiles : public ::bigip::model::Typed<ServerTechnologiesUpdateFiles> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/server-technologies/update-files";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ServerTechnologiesUpdateFiles(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ServerTechnologiesUpdateFiles") {}
-    /** create-date-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ServerTechnologiesUpdateFiles(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ServerTechnologiesUpdateFiles>(::std::move(view), observation) {}
+    /** create-date-time. */
     ::std::optional<::std::string> create_date_time() const { return text_("create-date-time"); }
-    /** filename. @throws bigip::not_loaded_error If the load did not read it. */
+    /** filename. */
     ::std::optional<::std::string> filename() const { return text_("filename"); }
-    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
-    /** is-file-available. @throws bigip::not_loaded_error If the load did not read it. */
+    /** is-file-available. */
     ::std::optional<bool> is_file_available() const { return flag_("is-file-available"); }
-    /** is-file-manually-uploaded. @throws bigip::not_loaded_error If the load did not read it. */
+    /** is-file-manually-uploaded. */
     ::std::optional<bool> is_file_manually_uploaded() const { return flag_("is-file-manually-uploaded"); }
-    /** is-genesis. @throws bigip::not_loaded_error If the load did not read it. */
+    /** is-genesis. */
     ::std::optional<bool> is_genesis() const { return flag_("is-genesis"); }
-    /** md5. @throws bigip::not_loaded_error If the load did not read it. */
+    /** md5. */
     ::std::optional<::std::string> md5() const { return text_("md5"); }
 };
 
@@ -339,15 +339,15 @@ class ServerTechnologiesUpdateFiles : public ::bigip::model::Object {
  *
  * Kind `live-update/threat-campaigns/installations`. Access: refer.
  */
-class ThreatCampaignsInstallations : public ::bigip::model::Object {
+class ThreatCampaignsInstallations : public ::bigip::model::Typed<ThreatCampaignsInstallations> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/threat-campaigns/installations";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ThreatCampaignsInstallations(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ThreatCampaignsInstallations") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ThreatCampaignsInstallations(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ThreatCampaignsInstallations>(::std::move(view), observation) {}
 };
 
 /**
@@ -355,15 +355,15 @@ class ThreatCampaignsInstallations : public ::bigip::model::Object {
  *
  * Kind `live-update/threat-campaigns/update-files`. Access: refer.
  */
-class ThreatCampaignsUpdateFiles : public ::bigip::model::Object {
+class ThreatCampaignsUpdateFiles : public ::bigip::model::Typed<ThreatCampaignsUpdateFiles> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/threat-campaigns/update-files";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ThreatCampaignsUpdateFiles(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ThreatCampaignsUpdateFiles") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ThreatCampaignsUpdateFiles(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ThreatCampaignsUpdateFiles>(::std::move(view), observation) {}
 };
 
 } // namespace bigip::model::live_update

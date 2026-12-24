@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 /**
  * The changes to one <code>asm/signature-sets</code> in a transaction. A setter sets a field, and a
@@ -77,6 +78,28 @@ public final class SignatureSetsEdit extends Edit {
      */
     public SignatureSetsEdit clearType() {
         clearField("type");
+        return this;
+    }
+
+    /**
+     * Sets: Type. Default: <code>filter-based</code>. Only a replacement of the object changes it.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public SignatureSetsEdit setType(ValueOrText<SignatureSets.Type> value) {
+        change("type", value);
+        return this;
+    }
+
+    /**
+     * Sets: Type. Default: <code>filter-based</code>. Only a replacement of the object changes it.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public SignatureSetsEdit setType(String value) {
+        change("type", value);
         return this;
     }
 

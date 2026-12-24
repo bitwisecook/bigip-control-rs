@@ -10,8 +10,8 @@
 
 /**
  * @file
- * The kinds of the module `cloud`: a class that reads each kind from an observation, and an
- * edit class for each kind that the library can manage. kinds.hpp has the rules.
+ * The kinds of the module `cloud`: a class for the objects of each kind, and an edit class for
+ * each kind that the library can manage. kinds.hpp has the rules.
  */
 
 /** The kinds of the module `cloud`. */
@@ -29,15 +29,15 @@ class ServicesIapp;
  *
  * Kind `cloud/cm/device-group`. Access: refer.
  */
-class CmDeviceGroup : public ::bigip::model::Object {
+class CmDeviceGroup : public ::bigip::model::Typed<CmDeviceGroup> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cloud/cm/device-group";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit CmDeviceGroup(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "CmDeviceGroup") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    CmDeviceGroup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<CmDeviceGroup>(::std::move(view), observation) {}
 };
 
 /**
@@ -45,15 +45,15 @@ class CmDeviceGroup : public ::bigip::model::Object {
  *
  * Kind `cloud/ltm/node-addresses`. Access: refer.
  */
-class LtmNodeAddresses : public ::bigip::model::Object {
+class LtmNodeAddresses : public ::bigip::model::Typed<LtmNodeAddresses> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cloud/ltm/node-addresses";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LtmNodeAddresses(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "LtmNodeAddresses") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    LtmNodeAddresses(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<LtmNodeAddresses>(::std::move(view), observation) {}
 };
 
 /**
@@ -61,15 +61,15 @@ class LtmNodeAddresses : public ::bigip::model::Object {
  *
  * Kind `cloud/ltm/pool-members`. Access: refer.
  */
-class LtmPoolMembers : public ::bigip::model::Object {
+class LtmPoolMembers : public ::bigip::model::Typed<LtmPoolMembers> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cloud/ltm/pool-members";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LtmPoolMembers(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "LtmPoolMembers") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    LtmPoolMembers(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<LtmPoolMembers>(::std::move(view), observation) {}
 };
 
 /**
@@ -77,14 +77,15 @@ class LtmPoolMembers : public ::bigip::model::Object {
  *
  * Kind `cloud/ltm/pools`. Access: refer.
  */
-class LtmPools : public ::bigip::model::Object {
+class LtmPools : public ::bigip::model::Typed<LtmPools> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cloud/ltm/pools";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LtmPools(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "LtmPools") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    LtmPools(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<LtmPools>(::std::move(view), observation) {}
 };
 
 /**
@@ -92,15 +93,15 @@ class LtmPools : public ::bigip::model::Object {
  *
  * Kind `cloud/ltm/virtual-servers`. Access: refer.
  */
-class LtmVirtualServers : public ::bigip::model::Object {
+class LtmVirtualServers : public ::bigip::model::Typed<LtmVirtualServers> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cloud/ltm/virtual-servers";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LtmVirtualServers(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "LtmVirtualServers") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    LtmVirtualServers(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<LtmVirtualServers>(::std::move(view), observation) {}
 };
 
 /**
@@ -108,15 +109,15 @@ class LtmVirtualServers : public ::bigip::model::Object {
  *
  * Kind `cloud/services/iapp`. Access: refer.
  */
-class ServicesIapp : public ::bigip::model::Object {
+class ServicesIapp : public ::bigip::model::Typed<ServicesIapp> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cloud/services/iapp";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ServicesIapp(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ServicesIapp") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ServicesIapp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ServicesIapp>(::std::move(view), observation) {}
 };
 
 } // namespace bigip::model::cloud

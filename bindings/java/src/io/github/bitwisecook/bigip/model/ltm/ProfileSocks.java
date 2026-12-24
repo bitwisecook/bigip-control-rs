@@ -11,7 +11,10 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -110,8 +113,8 @@ public final class ProfileSocks extends TypedObject implements Named<ProfileSock
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> protocolVersions() {
-        return readText("protocol-versions");
+    public Optional<List<ValueOrText<ProtocolVersions>>> protocolVersions() {
+        return readList("protocol-versions", text -> openWord(text, ProtocolVersions.values()));
     }
 
     /**
@@ -167,5 +170,27 @@ public final class ProfileSocks extends TypedObject implements Named<ProfileSock
      */
     public Optional<String> ipv6() {
         return readText("ipv6");
+    }
+
+    /** The words of <code>protocol-versions</code>. */
+    public enum ProtocolVersions implements Word {
+        /** <code>socks4</code>. */
+        SOCKS4("socks4"),
+        /** <code>socks4a</code>. */
+        SOCKS4A("socks4a"),
+        /** <code>socks5</code>. */
+        SOCKS5("socks5"),
+        ;
+
+        private final String text;
+
+        ProtocolVersions(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

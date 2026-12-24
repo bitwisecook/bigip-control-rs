@@ -303,7 +303,7 @@ export const {
     ["publicCert", "public-cert", "text"],
     ["requiresBigipVersionMax", "requires-bigip-version-max", "text"],
     ["requiresBigipVersionMin", "requires-bigip-version-min", "text"],
-    ["requiresModules", "requires-modules", "text"],
+    ["requiresModules", "requires-modules", "list"],
     ["signingAction", "signing-action", "text"],
     ["signingKey", "signing-key", "link", { to: ["sys/file/ssl-key"] }],
     ["tmplChecksum", "tmpl-checksum", "text"],
@@ -375,6 +375,7 @@ export const {
     ["updatedBy", "updated-by", "text"],
     ["excludeBundle", "exclude-bundle", "links", { to: ["sys/file/ssl-cert"] }],
     ["includeBundle", "include-bundle", "links", { to: ["sys/file/ssl-cert"] }],
+    ["includeUrl", "include-url", "list"],
   ]],
   ["CryptoCert", "sys/crypto/cert", "read", [
     ["appService", "app-service", "text"],
@@ -1069,7 +1070,7 @@ export const {
   ["Hardware", "sys/hardware", "refer", []],
   ["HostInfo", "sys/host-info", "refer", []],
   ["Httpd", "sys/httpd", "read", [
-    ["allow", "allow", "text"],
+    ["allow", "allow", "list"],
     ["authName", "auth-name", "text"],
     ["authPamDashboardTimeout", "auth-pam-dashboard-timeout", "text"],
     ["authPamIdleTimeout", "auth-pam-idle-timeout", "integer"],
@@ -1165,7 +1166,7 @@ export const {
   ]],
   ["IcmpStat", "sys/icmp-stat", "refer", []],
   ["IcontrolSoap", "sys/icontrol-soap", "read", [
-    ["allow", "allow", "text"],
+    ["allow", "allow", "list"],
   ]],
   ["IntegrityStatusCheck", "sys/integrity/status-check", "refer", []],
   ["InternalProxy", "sys/internal-proxy", "refer", []],
@@ -1308,7 +1309,7 @@ export const {
     ["clientId", "client-id", "text"],
     ["description", "description", "text"],
     ["hostname", "hostname", "text"],
-    ["requestOptions", "request-options", "text"],
+    ["requestOptions", "request-options", "list"],
     ["sendOptions", "send-options", "text"],
   ]],
   ["ManagementIp", "sys/management-ip", "read", [
@@ -1498,9 +1499,9 @@ export const {
     ["username", "username", "text"],
   ]],
   ["Snmp", "sys/snmp", "read", [
-    ["agentAddresses", "agent-addresses", "text"],
+    ["agentAddresses", "agent-addresses", "list"],
     ["agentTrap", "agent-trap", "text"],
-    ["allowedAddresses", "allowed-addresses", "text"],
+    ["allowedAddresses", "allowed-addresses", "list"],
     ["authTrap", "auth-trap", "text"],
     ["bigipTraps", "bigip-traps", "text"],
     ["description", "description", "text"],
@@ -1641,7 +1642,7 @@ export const {
     ["version", "version", "text"],
   ]],
   ["Sshd", "sys/sshd", "read", [
-    ["allow", "allow", "text"],
+    ["allow", "allow", "list"],
     ["banner", "banner", "text"],
     ["bannerText", "banner-text", "text"],
     ["description", "description", "text"],

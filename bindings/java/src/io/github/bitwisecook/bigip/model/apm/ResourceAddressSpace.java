@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -57,6 +58,39 @@ public final class ResourceAddressSpace extends TypedObject implements Named<Res
      */
     public OptionalLong discoveryInterval() {
         return readInteger("discovery-interval");
+    }
+
+    /**
+     * dns.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> dns() {
+        return readList("dns", text -> text);
+    }
+
+    /**
+     * ipv4.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> ipv4() {
+        return readList("ipv4", text -> text);
+    }
+
+    /**
+     * ipv6.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> ipv6() {
+        return readList("ipv6", text -> text);
     }
 
     /**

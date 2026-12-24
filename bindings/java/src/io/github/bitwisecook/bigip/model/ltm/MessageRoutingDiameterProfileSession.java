@@ -9,8 +9,10 @@ import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -47,6 +49,39 @@ public final class MessageRoutingDiameterProfileSession extends TypedObject
      */
     public OptionalLong acctApplicationId() {
         return readInteger("acct-application-id");
+    }
+
+    /**
+     * array-acct-application-id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<NumberOrWord>> arrayAcctApplicationId() {
+        return readList("array-acct-application-id", NumberOrWord::parse);
+    }
+
+    /**
+     * array-auth-application-id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<NumberOrWord>> arrayAuthApplicationId() {
+        return readList("array-auth-application-id", NumberOrWord::parse);
+    }
+
+    /**
+     * array-retransmission-result-codes.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<NumberOrWord>> arrayRetransmissionResultCodes() {
+        return readList("array-retransmission-result-codes", NumberOrWord::parse);
     }
 
     /**

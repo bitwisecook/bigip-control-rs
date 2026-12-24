@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 /**
  * The changes to one <code>asm/policy/csrf-url</code> in a transaction. A setter sets a field, and
@@ -60,6 +61,28 @@ public final class PolicyCsrfUrlEdit extends Edit {
     }
 
     /**
+     * Sets: Method. Only a replacement of the object changes it.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyCsrfUrlEdit setMethod(ValueOrText<PolicyCsrfUrl.Method> value) {
+        change("method", value);
+        return this;
+    }
+
+    /**
+     * Sets: Method. Only a replacement of the object changes it.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyCsrfUrlEdit setMethod(String value) {
+        change("method", value);
+        return this;
+    }
+
+    /**
      * Sets: URL. Only a replacement of the object changes it.
      *
      * @param value the value
@@ -102,6 +125,29 @@ public final class PolicyCsrfUrlEdit extends Edit {
     }
 
     /**
+     * Sets: Enforcement action.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyCsrfUrlEdit setEnforcementAction(
+            ValueOrText<PolicyCsrfUrl.EnforcementAction> value) {
+        change("enforcement-action", value);
+        return this;
+    }
+
+    /**
+     * Sets: Enforcement action.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyCsrfUrlEdit setEnforcementAction(String value) {
+        change("enforcement-action", value);
+        return this;
+    }
+
+    /**
      * Sets: Required parameters. Default: <code>ignore</code>.
      *
      * @param value the value
@@ -119,6 +165,29 @@ public final class PolicyCsrfUrlEdit extends Edit {
      */
     public PolicyCsrfUrlEdit clearRequiredParameters() {
         clearField("required-parameters");
+        return this;
+    }
+
+    /**
+     * Sets: Required parameters. Default: <code>ignore</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyCsrfUrlEdit setRequiredParameters(
+            ValueOrText<PolicyCsrfUrl.RequiredParameters> value) {
+        change("required-parameters", value);
+        return this;
+    }
+
+    /**
+     * Sets: Required parameters. Default: <code>ignore</code>.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyCsrfUrlEdit setRequiredParameters(String value) {
+        change("required-parameters", value);
         return this;
     }
 

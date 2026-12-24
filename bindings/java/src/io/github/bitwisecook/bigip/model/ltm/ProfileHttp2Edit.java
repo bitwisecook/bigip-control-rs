@@ -8,6 +8,9 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+
+import java.util.List;
 
 /**
  * The changes to one <code>ltm/profile/http2</code> in a transaction. A setter sets a field, and a
@@ -44,8 +47,9 @@ public final class ProfileHttp2Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttp2Edit setActivationModes(String value) {
-        change("activation-modes", value);
+    public ProfileHttp2Edit setActivationModes(
+            List<ValueOrText<ProfileHttp2.ActivationModes>> value) {
+        changeList("activation-modes", value);
         return this;
     }
 

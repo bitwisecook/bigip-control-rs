@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 /**
  * The changes to one <code>asm/policy/microservice</code> in a transaction. A setter sets a field,
@@ -82,6 +83,31 @@ public final class PolicyMicroserviceEdit extends Edit {
     }
 
     /**
+     * Sets: Type of the host name. Default: <code>wildcard</code>. Only a replacement of the object
+     * changes it.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyMicroserviceEdit setHostNameType(
+            ValueOrText<PolicyMicroservice.HostNameType> value) {
+        change("host-name-type", value);
+        return this;
+    }
+
+    /**
+     * Sets: Type of the host name. Default: <code>wildcard</code>. Only a replacement of the object
+     * changes it.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyMicroserviceEdit setHostNameType(String value) {
+        change("host-name-type", value);
+        return this;
+    }
+
+    /**
      * Sets: URL. Only a replacement of the object changes it.
      *
      * @param value the value
@@ -121,6 +147,30 @@ public final class PolicyMicroserviceEdit extends Edit {
      */
     public PolicyMicroserviceEdit clearUrlType() {
         clearField("url-type");
+        return this;
+    }
+
+    /**
+     * Sets: Type of the URL. Default: <code>wildcard</code>. Only a replacement of the object
+     * changes it.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyMicroserviceEdit setUrlType(ValueOrText<PolicyMicroservice.UrlType> value) {
+        change("url-type", value);
+        return this;
+    }
+
+    /**
+     * Sets: Type of the URL. Default: <code>wildcard</code>. Only a replacement of the object
+     * changes it.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyMicroserviceEdit setUrlType(String value) {
+        change("url-type", value);
         return this;
     }
 
@@ -184,6 +234,29 @@ public final class PolicyMicroserviceEdit extends Edit {
      */
     public PolicyMicroserviceEdit clearEnforcementMode() {
         clearField("enforcement-mode");
+        return this;
+    }
+
+    /**
+     * Sets: Enforcement mode. Default: <code>policy-default</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyMicroserviceEdit setEnforcementMode(
+            ValueOrText<PolicyMicroservice.EnforcementMode> value) {
+        change("enforcement-mode", value);
+        return this;
+    }
+
+    /**
+     * Sets: Enforcement mode. Default: <code>policy-default</code>.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyMicroserviceEdit setEnforcementMode(String value) {
+        change("enforcement-mode", value);
         return this;
     }
 

@@ -181,7 +181,7 @@ class DeviceObject(Object):
     def links(self) -> DeviceObjectLinks:
         """Each link of the object with its state."""
     @property
-    def active_modules(self) -> str | None:
+    def active_modules(self) -> tuple[str, ...] | None:
         """active-modules."""
     @property
     def app_service(self) -> str | None:
@@ -256,7 +256,7 @@ class DeviceObject(Object):
     def multicast_port(self) -> int | None:
         """multicast-port."""
     @property
-    def optional_modules(self) -> str | None:
+    def optional_modules(self) -> tuple[str, ...] | None:
         """optional-modules."""
     @property
     def tm_partition(self) -> str | None:
@@ -271,7 +271,7 @@ class DeviceObject(Object):
     def self_device(self) -> str | None:
         """self-device. Default: ``false``."""
     @property
-    def time_limited_modules(self) -> str | None:
+    def time_limited_modules(self) -> tuple[str, ...] | None:
         """time-limited-modules."""
     @property
     def time_zone(self) -> str | None:

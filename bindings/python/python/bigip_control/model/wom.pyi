@@ -232,7 +232,7 @@ class ProfileIsession(Object):
     def compression(self) -> str | None:
         """compression. Default: ``enabled``."""
     @property
-    def compression_codecs(self) -> str | None:
+    def compression_codecs(self) -> tuple[str, ...] | None:
         """compression-codecs."""
     @property
     def data_encryption(self) -> str | None:

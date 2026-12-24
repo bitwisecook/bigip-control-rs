@@ -68,7 +68,7 @@
     DeviceObject {
         kind cm/device access read
         fields {
-            active_modules {active-modules text 1 clear_active_modules {} {}}
+            active_modules {active-modules list 1 clear_active_modules {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
             base_mac {base-mac text 1 clear_base_mac {} {}}
             build {build text 1 clear_build {} {}}
@@ -93,12 +93,12 @@
             multicast_interface {multicast-interface text 1 clear_multicast_interface {} {}}
             multicast_ip {multicast-ip text 1 clear_multicast_ip {} {}}
             multicast_port {multicast-port integer 1 clear_multicast_port {} {}}
-            optional_modules {optional-modules text 1 clear_optional_modules {} {}}
+            optional_modules {optional-modules list 1 clear_optional_modules {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
             platform_id {platform-id text 1 clear_platform_id {} {}}
             product {product text 1 clear_product {} {}}
             self_device {self-device text 1 clear_self_device {} {}}
-            time_limited_modules {time-limited-modules text 1 clear_time_limited_modules {} {}}
+            time_limited_modules {time-limited-modules list 1 clear_time_limited_modules {} {}}
             time_zone {time-zone text 1 clear_time_zone {} {}}
             unicast_address {unicast-address text 1 clear_unicast_address {} {}}
             version {version text 1 clear_version {} {}}

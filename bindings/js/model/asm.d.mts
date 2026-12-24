@@ -943,7 +943,7 @@ export interface PolicyFields {
   /** Description of the dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true. */
   dynamicSessionIdDescription?: string;
   /** Automatic apply: frequency. */
-  autoApplyFrequency?: "real-time" | "scheduled" | "never";
+  autoApplyFrequency?: $kinds.Word<"real-time" | "scheduled" | "never">;
   /** Automatic apply: on all days. BIG-IP keeps it only while auto-apply-frequency is scheduled. */
   autoApplyOnAllDays?: boolean;
   /** Automatic apply: on Mondays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false. */
@@ -1329,7 +1329,7 @@ export interface PolicyAccessProfileFields {
   /** Description. */
   description?: string;
   /** Location of the access token. */
-  locationIn?: "header" | "query";
+  locationIn?: $kinds.Word<"header" | "query">;
   /** Name of the header or the parameter with the access token. BIG-IP takes only authorization for a header. */
   locationName?: string;
   /** Enforce the maximum length. Default: `true`. */
@@ -1480,34 +1480,35 @@ export interface PolicyBruteForceFields {
   /** Username: on. */
   sameUserEnabled?: boolean;
   /** Username: action. */
-  sameUserAction?:
-    | "alarm"
-    | "alarm-and-captcha"
-    | "alarm-and-client-side-integrity";
+  sameUserAction?: $kinds.Word<
+    "alarm" | "alarm-and-captcha" | "alarm-and-client-side-integrity"
+  >;
   /** Username: threshold. */
   sameUserThreshold?: number | bigint;
   /** Device ID: on. */
   sameDeviceIdEnabled?: boolean;
   /** Device ID: action. */
-  sameDeviceIdAction?:
+  sameDeviceIdAction?: $kinds.Word<
     | "alarm"
     | "alarm-and-blocking-page"
     | "alarm-and-captcha"
     | "alarm-and-client-side-integrity"
     | "alarm-and-drop"
-    | "alarm-and-honeypot-page";
+    | "alarm-and-honeypot-page"
+  >;
   /** Device ID: threshold. */
   sameDeviceIdThreshold?: number | bigint;
   /** IP address: on. */
   sameIpEnabled?: boolean;
   /** IP address: action. */
-  sameIpAction?:
+  sameIpAction?: $kinds.Word<
     | "alarm"
     | "alarm-and-blocking-page"
     | "alarm-and-captcha"
     | "alarm-and-client-side-integrity"
     | "alarm-and-drop"
-    | "alarm-and-honeypot-page";
+    | "alarm-and-honeypot-page"
+  >;
   /** IP address: threshold. */
   sameIpThreshold?: number | bigint;
   /** Client-side integrity bypass: on. */
@@ -1519,26 +1520,27 @@ export interface PolicyBruteForceFields {
   /** CAPTCHA bypass: on. */
   captchaBypassEnabled?: boolean;
   /** CAPTCHA bypass: action. */
-  captchaBypassAction?:
-    | "alarm-and-blocking-page"
-    | "alarm-and-drop"
-    | "alarm-and-honeypot-page";
+  captchaBypassAction?: $kinds.Word<
+    "alarm-and-blocking-page" | "alarm-and-drop" | "alarm-and-honeypot-page"
+  >;
   /** CAPTCHA bypass: threshold. */
   captchaBypassThreshold?: number | bigint;
   /** Leaked credentials: on. */
   leakedCredentialsEnabled?: boolean;
   /** Leaked credentials: action. */
-  leakedCredentialsAction?:
+  leakedCredentialsAction?: $kinds.Word<
     | "alarm"
     | "alarm-and-blocking-page"
     | "alarm-and-honeypot-page"
-    | "alarm-and-leaked-credentials-response-page";
+    | "alarm-and-leaked-credentials-response-page"
+  >;
   /** Distributed attack: action. */
-  distributedAttackAction?:
+  distributedAttackAction?: $kinds.Word<
     | "alarm"
     | "alarm-and-captcha"
     | "alarm-and-client-side-integrity"
-    | "alarm-and-client-side-integrity-captcha";
+    | "alarm-and-client-side-integrity-captcha"
+  >;
   /** Distributed attack: detect a distributed attack. */
   detectDistributedAttack?: boolean;
   /** Distributed attack: failed logins that show an attack. */
@@ -1651,7 +1653,7 @@ export class PolicyCsrfUrl extends $kinds.KindObject<
   get url(): string | null;
   /** Enforcement action. */
   get enforcementAction():
-    | $kinds.Word<"none" | "verify-csrf-token" | "verify-origin">
+    | $kinds.Word<"verify-csrf-token" | "verify-origin">
     | null;
   /** Required parameters. Default: `ignore`. */
   get requiredParameters():
@@ -1664,13 +1666,15 @@ export class PolicyCsrfUrl extends $kinds.KindObject<
 /** The fields of `asm/policy/csrf-url` that an edit can set. */
 export interface PolicyCsrfUrlFields {
   /** Method. Only a replacement of the object changes it. */
-  method?: "any" | "GET" | "POST";
+  method?: $kinds.Word<"any" | "GET" | "POST">;
   /** URL. Only a replacement of the object changes it. */
   url?: string;
   /** Enforcement action. */
-  enforcementAction?: "none" | "verify-csrf-token" | "verify-origin";
+  enforcementAction?: $kinds.Word<"verify-csrf-token" | "verify-origin">;
   /** Required parameters. Default: `ignore`. */
-  requiredParameters?: "ignore" | "at-least-one" | "from-parameters-list";
+  requiredParameters?: $kinds.Word<
+    "ignore" | "at-least-one" | "from-parameters-list"
+  >;
   /** Parameters. One parameter on each line. */
   parametersList?: string;
 }
@@ -1949,7 +1953,7 @@ export interface PolicyFlowParameterFields {
   /** Parameter name. Only a replacement of the object changes it. */
   nameValue?: string;
   /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-  type?: "explicit" | "wildcard";
+  type?: $kinds.Word<"explicit" | "wildcard">;
   /** Mandatory. Only an explicit parameter has it. Default: `false`. */
   mandatory?: boolean;
   /** Parameter value type. */
@@ -2134,7 +2138,7 @@ export interface PolicyIpExceptionFields {
   /** Description. */
   description?: string;
   /** Block this IP address. Default: `policy-default`. */
-  blockRequests?: "policy-default" | "never" | "always";
+  blockRequests?: $kinds.Word<"policy-default" | "never" | "always">;
   /** Ignore in anomaly detection. Default: `false`. */
   ignoreAnomalies?: boolean;
   /** Ignore the IP address intelligence. Default: `false`. */
@@ -2173,7 +2177,6 @@ export class PolicyLoginPage extends $kinds.KindObject<
   /** Authentication type. */
   get authenticationType():
     | $kinds.Word<
-      | "none"
       | "form"
       | "http-basic"
       | "http-digest"
@@ -2219,14 +2222,14 @@ export interface PolicyLoginPageFields {
   /** Login URL. The name of a URL of the policy, such as https:/login. Only a replacement of the object changes it. */
   url?: string;
   /** Authentication type. */
-  authenticationType?:
-    | "none"
+  authenticationType?: $kinds.Word<
     | "form"
     | "http-basic"
     | "http-digest"
     | "ntlm"
     | "ajax-or-json-request"
-    | "request-body";
+    | "request-body"
+  >;
   /** Username parameter name. */
   usernameParameterName?: string;
   /** Password parameter name. */
@@ -2246,11 +2249,11 @@ export interface PolicyLoginPageFields {
   /** Access validation: header that the response must have. */
   headerContains?: string;
   /** Access validation: match of the header that the response must have. */
-  headerContainsMatchCondition?: "exact" | "regex";
+  headerContainsMatchCondition?: $kinds.Word<"exact" | "regex">;
   /** Access validation: header that the response must not have. */
   headerOmits?: string;
   /** Access validation: match of the header that the response must not have. */
-  headerOmitsMatchCondition?: "exact" | "regex";
+  headerOmitsMatchCondition?: $kinds.Word<"exact" | "regex">;
   /** Access validation: domain cookie that the response must have. */
   cookieContains?: string;
   /** Access validation: parameter that the page must have. */
@@ -2342,17 +2345,17 @@ export interface PolicyMicroserviceFields {
   /** Host name. Only a replacement of the object changes it. */
   hostName?: string;
   /** Type of the host name. Default: `wildcard`. Only a replacement of the object changes it. */
-  hostNameType?: "explicit" | "wildcard";
+  hostNameType?: $kinds.Word<"explicit" | "wildcard">;
   /** URL. Only a replacement of the object changes it. */
   url?: string;
   /** Type of the URL. Default: `wildcard`. Only a replacement of the object changes it. */
-  urlType?: "explicit" | "wildcard";
+  urlType?: $kinds.Word<"explicit" | "wildcard">;
   /** Wildcard matches a slash. Only a wildcard URL has it. Default: `true`. */
   wildcardIncludesSlash?: boolean;
   /** Description. */
   description?: string;
   /** Enforcement mode. Default: `policy-default`. */
-  enforcementMode?: "policy-default" | "transparent" | "blocking";
+  enforcementMode?: $kinds.Word<"policy-default" | "transparent" | "blocking">;
   /** Overridden violations. One violation on each line: its name, then alarm, block and learn as true or false. The order has no meaning. */
   violationOverrides?: string;
   /** Overridden evasion techniques. One technique on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. Multiple%20decoding needs its limit, such as maxDecodingPasses=3. A space in a description is %20. The order has no meaning. */
@@ -2509,7 +2512,7 @@ export interface PolicyRedirectionDomainFields {
   /** Domain name. Only a replacement of the object changes it. */
   nameValue?: string;
   /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-  type?: "explicit" | "wildcard";
+  type?: $kinds.Word<"explicit" | "wildcard">;
   /** Include subdomains. Default: `false`. */
   includeSubdomains?: boolean;
 }
@@ -2566,13 +2569,9 @@ export interface PolicyResponsePageFields {
   /** Type. Only a replacement of the object changes it. */
   type?: string;
   /** Response type. */
-  action?:
-    | "default"
-    | "custom"
-    | "redirect"
-    | "soap-fault"
-    | "erase-cookies"
-    | "mcp";
+  action?: $kinds.Word<
+    "default" | "custom" | "redirect" | "soap-fault" | "erase-cookies" | "mcp"
+  >;
   /** Response headers. */
   header?: string;
   /** Response body. */
@@ -2582,7 +2581,7 @@ export interface PolicyResponsePageFields {
   /** AJAX blocking behaviour. */
   ajaxEnabled?: boolean;
   /** AJAX response. */
-  ajaxAction?: "alert-popup" | "custom" | "redirect";
+  ajaxAction?: $kinds.Word<"alert-popup" | "custom" | "redirect">;
   /** AJAX popup message. */
   ajaxPopupMessage?: string;
   /** AJAX custom response. */
@@ -2627,9 +2626,9 @@ export interface PolicySectionFields {
   /** Section. Only a replacement of the object changes it. */
   type?: string;
   /** Inheritance. A parent policy sets it. */
-  parentInheritanceStatus?: "mandatory" | "optional";
+  parentInheritanceStatus?: $kinds.Word<"mandatory" | "optional">;
   /** Inheritance in the child policy. A child policy sets it. */
-  childInheritanceStatus?: "accepted" | "declined";
+  childInheritanceStatus?: $kinds.Word<"accepted" | "declined">;
   /** Comment. Only a child policy has it. */
   comment?: string;
 }
@@ -2744,7 +2743,7 @@ export interface PolicySsrfHostFields {
   /** Host. Only a replacement of the object changes it. */
   host?: string;
   /** Action. */
-  action?: "allow" | "disallow" | "resolve";
+  action?: $kinds.Word<"allow" | "disallow" | "resolve">;
 }
 
 /** The changes to one `asm/policy/ssrf-host` in a transaction. */
@@ -2883,13 +2882,11 @@ export interface PolicyUrlFields {
   /** Wildcard matches a slash. Only a wildcard has it. */
   wildcardIncludesSlash?: boolean;
   /** HTML5 cross-domain requests: enforcement. */
-  corsEnforcementMode?:
-    | "disabled"
-    | "remove-all-headers"
-    | "replace-headers"
-    | "enforce";
+  corsEnforcementMode?: $kinds.Word<
+    "disabled" | "remove-all-headers" | "replace-headers" | "enforce"
+  >;
   /** Allow rendering in frames. */
-  renderingInFrames?: "never" | "only-same" | "only-from";
+  renderingInFrames?: $kinds.Word<"never" | "only-same" | "only-from">;
   /** Allow rendering in frames of this URL. */
   renderingInFramesOnlyFrom?: string;
   /** Overridden methods. One method on each line, with true to allow it, such as DELETE false. The order has no meaning. */
@@ -2915,7 +2912,7 @@ export interface PolicyUrlFields {
   /** Access profile. */
   accessProfile?: string;
   /** HTML5 cross-domain requests: change of the allowed origins. */
-  corsAllowOriginsMode?: "unmodified" | "replace-with";
+  corsAllowOriginsMode?: $kinds.Word<"unmodified" | "replace-with">;
   /** HTML5 cross-domain requests: allowed origins. One origin on each line: the protocol, the name, the port and true for its subdomains, such as https one.example 8443 true. The order has no meaning. */
   corsAllowedOrigins?: string;
   /** HTML5 cross-domain requests: replace the allowed methods. */
@@ -2996,7 +2993,7 @@ export interface PolicyUrlParameterFields {
   /** Parameter name. Only a replacement of the object changes it. */
   nameValue?: string;
   /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-  type?: "explicit" | "wildcard";
+  type?: $kinds.Word<"explicit" | "wildcard">;
   /** Mandatory. Only an explicit parameter has it. Default: `false`. */
   mandatory?: boolean;
   /** Parameter value type. */
@@ -3067,14 +3064,15 @@ export interface PolicyWebhookFields {
   /** Name. Only a replacement of the object changes it. */
   nameValue?: string;
   /** Trigger event. */
-  triggerEvent?:
+  triggerEvent?: $kinds.Word<
     | "apply-policy"
     | "apply-policy-failed"
     | "http-request-illegal"
     | "http-request-needing-examination"
     | "http-request-likely-malicious"
     | "incident-start"
-    | "incident-end";
+    | "incident-end"
+  >;
   /** URL. */
   url?: string;
   /** Content type. */
@@ -3161,11 +3159,11 @@ export class PolicyWebsocketUrl extends $kinds.KindObject<
 /** The fields of `asm/policy/websocket-url` that an edit can set. */
 export interface PolicyWebsocketUrlFields {
   /** Protocol. Only a replacement of the object changes it. */
-  protocol?: "ws" | "wss";
+  protocol?: $kinds.Word<"ws" | "wss">;
   /** WebSocket URL. Only a replacement of the object changes it. */
   nameValue?: string;
   /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-  type?: "explicit" | "wildcard";
+  type?: $kinds.Word<"explicit" | "wildcard">;
   /** Description. */
   description?: string;
   /** Allowed. Default: `true`. Only a replacement of the object changes it. */
@@ -3183,7 +3181,7 @@ export interface PolicyWebsocketUrlFields {
   /** Allow binary messages. */
   allowBinaryMessage?: boolean;
   /** Action on an extension that is not supported. */
-  unsupportedExtensions?: "remove" | "ignore" | "block";
+  unsupportedExtensions?: $kinds.Word<"remove" | "ignore" | "block">;
   /** Check the largest size of a message frame. */
   checkMessageFrameMaxSize?: boolean;
   /** Largest size of a message frame, in bytes. */
@@ -3199,7 +3197,7 @@ export interface PolicyWebsocketUrlFields {
   /** Wildcard matches a slash. Only a wildcard has it. */
   wildcardIncludesSlash?: boolean;
   /** HTML5 cross-domain requests: enforcement. */
-  corsEnforcementMode?: "disabled" | "enforce";
+  corsEnforcementMode?: $kinds.Word<"disabled" | "enforce">;
   /** HTML5 cross-domain requests: allowed origins. One origin on each line: the protocol, the name, the port and true for its subdomains, such as https one.example 8443 true. The order has no meaning. */
   corsAllowedOrigins?: string;
   /** Check characters on this URL. Only a wildcard has it. */
@@ -3433,7 +3431,7 @@ export interface SignatureSetsFields {
   /** Name. Only a replacement of the object changes it. */
   nameValue?: string;
   /** Type. Default: `filter-based`. Only a replacement of the object changes it. */
-  type?: "filter-based" | "manual";
+  type?: $kinds.Word<"filter-based" | "manual">;
   /** Default blocking actions: alarm. Default: `true`. */
   defaultAlarm?: boolean;
   /** Default blocking actions: block. Default: `true`. */
@@ -3594,15 +3592,15 @@ export interface SignaturesFields {
   /** Name. Only a replacement of the object changes it. */
   nameValue?: string;
   /** Apply to. */
-  signatureType?: "request" | "response";
+  signatureType?: $kinds.Word<"request" | "response">;
   /** Attack type. */
   attackType?: string;
   /** Systems. One system on each line. A space in a name is %20. The order has no meaning. */
   systems?: string;
   /** Accuracy. */
-  accuracy?: "low" | "medium" | "high";
+  accuracy?: $kinds.Word<"low" | "medium" | "high">;
   /** Risk. */
-  risk?: "low" | "medium" | "high";
+  risk?: $kinds.Word<"low" | "medium" | "high">;
   /** Description. */
   description?: string;
   /** Rule. */

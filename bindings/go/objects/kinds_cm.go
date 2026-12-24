@@ -202,7 +202,9 @@ func (CmDevice) Kind() string { return KindCmDevice }
 func (o CmDevice) Ref() Ref[CmDevice] { return Ref[CmDevice]{o.NativeKey()} }
 
 // ActiveModules returns active-modules. active-modules.
-func (o CmDevice) ActiveModules() (string, error) { return text(o.node, "active-modules") }
+func (o CmDevice) ActiveModules() ([]string, error) {
+	return list(o.node, "active-modules", asWord[string])
+}
 
 // AppService returns app-service. app-service.
 func (o CmDevice) AppService() (string, error) { return text(o.node, "app-service") }
@@ -283,7 +285,9 @@ func (o CmDevice) MulticastIP() (string, error) { return text(o.node, "multicast
 func (o CmDevice) MulticastPort() (int64, error) { return integer(o.node, "multicast-port") }
 
 // OptionalModules returns optional-modules. optional-modules.
-func (o CmDevice) OptionalModules() (string, error) { return text(o.node, "optional-modules") }
+func (o CmDevice) OptionalModules() ([]string, error) {
+	return list(o.node, "optional-modules", asWord[string])
+}
 
 // TmPartition returns tm-partition. tm-partition.
 func (o CmDevice) TmPartition() (string, error) { return text(o.node, "tm-partition") }
@@ -298,7 +302,9 @@ func (o CmDevice) Product() (string, error) { return text(o.node, "product") }
 func (o CmDevice) SelfDevice() (string, error) { return text(o.node, "self-device") }
 
 // TimeLimitedModules returns time-limited-modules. time-limited-modules.
-func (o CmDevice) TimeLimitedModules() (string, error) { return text(o.node, "time-limited-modules") }
+func (o CmDevice) TimeLimitedModules() ([]string, error) {
+	return list(o.node, "time-limited-modules", asWord[string])
+}
 
 // TimeZone returns time-zone. time-zone.
 func (o CmDevice) TimeZone() (string, error) { return text(o.node, "time-zone") }

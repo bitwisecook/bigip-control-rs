@@ -685,7 +685,7 @@ export class IpsecIkePeer extends $kinds.KindObject<
   /** verify-cert. Default: `false`. */
   get verifyCert(): string | null;
   /** version. Default: `v1`. */
-  get version(): string | null;
+  get version(): readonly $kinds.Word<"v1" | "v2">[] | null;
   /** ip4-dhcp. */
   get ip4Dhcp(): string | null;
   /** ip4-dns. */
@@ -708,6 +708,14 @@ export class IpsecIkePeer extends $kinds.KindObject<
   get ocspReauthFailOpen(): string | null;
   /** peer-dynamic-ip. */
   get peerDynamicIp(): string | null;
+  /** phase1-encrypt-algorithms. */
+  get phase1EncryptAlgorithms(): readonly string[] | null;
+  /** phase1-hash-algorithms. */
+  get phase1HashAlgorithms(): readonly string[] | null;
+  /** phase1-perfect-forward-secrecies. */
+  get phase1PerfectForwardSecrecies(): readonly string[] | null;
+  /** prfs. */
+  get prfs(): readonly string[] | null;
   /** remote-port. */
   get remotePort(): number | null;
 }
@@ -768,6 +776,12 @@ export class IpsecIpsecPolicy extends $kinds.KindObject<
   get tunnelLocalAddress(): string | null;
   /** tunnel-remote-address. */
   get tunnelRemoteAddress(): string | null;
+  /** ike-phase2-auth-algorithms. */
+  get ikePhase2AuthAlgorithms(): readonly string[] | null;
+  /** ike-phase2-encrypt-algorithms. */
+  get ikePhase2EncryptAlgorithms(): readonly string[] | null;
+  /** ike-phase2-perfect-forward-secrecies. */
+  get ikePhase2PerfectForwardSecrecies(): readonly string[] | null;
   /** is-access-ipsec. */
   get isAccessIpsec(): string | null;
 }
@@ -1933,7 +1947,7 @@ export class SelfAllow extends $kinds.KindObject<
   static readonly KIND: "net/self-allow";
   static readonly ACCESS: "read";
   /** defaults. */
-  get defaults(): string | null;
+  get defaults(): readonly string[] | null;
 }
 
 /**

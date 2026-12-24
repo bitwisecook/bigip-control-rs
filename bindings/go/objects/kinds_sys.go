@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
 )
 
 // Sys is an object of the kind sys.
@@ -363,8 +364,8 @@ func (o SysApplicationTemplate) RequiresBigipVersionMin() (string, error) {
 }
 
 // RequiresModules returns requires-modules. requires-modules.
-func (o SysApplicationTemplate) RequiresModules() (string, error) {
-	return text(o.node, "requires-modules")
+func (o SysApplicationTemplate) RequiresModules() ([]string, error) {
+	return list(o.node, "requires-modules", asWord[string])
 }
 
 // SigningAction returns signing-action. signing-action. Default: none.
@@ -812,6 +813,11 @@ func (o SysCryptoCABundleManager) ExcludeBundle() Links[SysFileSSLCert] {
 // IncludeBundle follows the links include-bundle. include-bundle.
 func (o SysCryptoCABundleManager) IncludeBundle() Links[SysFileSSLCert] {
 	return linksOf[SysFileSSLCert](o.node, "include-bundle", "")
+}
+
+// IncludeURL returns include-url. include-url.
+func (o SysCryptoCABundleManager) IncludeURL() ([]string, error) {
+	return list(o.node, "include-url", asWord[string])
 }
 
 // SysCryptoCert is an object of the kind sys/crypto/cert.
@@ -4320,7 +4326,9 @@ func (SysHttpd) Kind() string { return KindSysHttpd }
 func (o SysHttpd) Ref() Ref[SysHttpd] { return Ref[SysHttpd]{o.NativeKey()} }
 
 // Allow returns allow. allow.
-func (o SysHttpd) Allow() (string, error) { return text(o.node, "allow") }
+func (o SysHttpd) Allow() ([]ValueOrText[model.Network], error) {
+	return list(o.node, "allow", orText(model.ParseNetwork))
+}
 
 // AuthName returns auth-name. auth-name.
 func (o SysHttpd) AuthName() (string, error) { return text(o.node, "auth-name") }
@@ -4811,7 +4819,9 @@ func (SysIcontrolSoap) Kind() string { return KindSysIcontrolSoap }
 func (o SysIcontrolSoap) Ref() Ref[SysIcontrolSoap] { return Ref[SysIcontrolSoap]{o.NativeKey()} }
 
 // Allow returns allow. allow.
-func (o SysIcontrolSoap) Allow() (string, error) { return text(o.node, "allow") }
+func (o SysIcontrolSoap) Allow() ([]ValueOrText[model.Network], error) {
+	return list(o.node, "allow", orText(model.ParseNetwork))
+}
 
 // SysIntegrityStatusCheck is an object of the kind sys/integrity/status-check.
 //
@@ -5652,7 +5662,9 @@ func (o SysManagementDHCP) Description() (string, error) { return text(o.node, "
 func (o SysManagementDHCP) Hostname() (string, error) { return text(o.node, "hostname") }
 
 // RequestOptions returns request-options. request-options.
-func (o SysManagementDHCP) RequestOptions() (string, error) { return text(o.node, "request-options") }
+func (o SysManagementDHCP) RequestOptions() ([]string, error) {
+	return list(o.node, "request-options", asWord[string])
+}
 
 // SendOptions returns send-options. send-options.
 func (o SysManagementDHCP) SendOptions() (string, error) { return text(o.node, "send-options") }
@@ -6806,13 +6818,17 @@ func (SysSNMP) Kind() string { return KindSysSNMP }
 func (o SysSNMP) Ref() Ref[SysSNMP] { return Ref[SysSNMP]{o.NativeKey()} }
 
 // AgentAddresses returns agent-addresses. agent-addresses.
-func (o SysSNMP) AgentAddresses() (string, error) { return text(o.node, "agent-addresses") }
+func (o SysSNMP) AgentAddresses() ([]string, error) {
+	return list(o.node, "agent-addresses", asWord[string])
+}
 
 // AgentTrap returns agent-trap. agent-trap.
 func (o SysSNMP) AgentTrap() (string, error) { return text(o.node, "agent-trap") }
 
 // AllowedAddresses returns allowed-addresses. allowed-addresses.
-func (o SysSNMP) AllowedAddresses() (string, error) { return text(o.node, "allowed-addresses") }
+func (o SysSNMP) AllowedAddresses() ([]ValueOrText[model.Network], error) {
+	return list(o.node, "allowed-addresses", orText(model.ParseNetwork))
+}
 
 // AuthTrap returns auth-trap. auth-trap.
 func (o SysSNMP) AuthTrap() (string, error) { return text(o.node, "auth-trap") }
@@ -7437,7 +7453,9 @@ func (SysSshd) Kind() string { return KindSysSshd }
 func (o SysSshd) Ref() Ref[SysSshd] { return Ref[SysSshd]{o.NativeKey()} }
 
 // Allow returns allow. allow.
-func (o SysSshd) Allow() (string, error) { return text(o.node, "allow") }
+func (o SysSshd) Allow() ([]ValueOrText[model.Network], error) {
+	return list(o.node, "allow", orText(model.ParseNetwork))
+}
 
 // Banner returns banner. banner.
 func (o SysSshd) Banner() (string, error) { return text(o.node, "banner") }

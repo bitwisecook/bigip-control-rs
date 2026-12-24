@@ -2361,6 +2361,15 @@ class MessageRoutingDiameterProfileSession(Object):
     def acct_application_id(self) -> int | None:
         """acct-application-id."""
     @property
+    def array_acct_application_id(self) -> tuple[int | str, ...] | None:
+        """array-acct-application-id."""
+    @property
+    def array_auth_application_id(self) -> tuple[int | str, ...] | None:
+        """array-auth-application-id."""
+    @property
+    def array_retransmission_result_codes(self) -> tuple[int | str, ...] | None:
+        """array-retransmission-result-codes."""
+    @property
     def auth_application_id(self) -> int | None:
         """auth-application-id."""
     @property
@@ -5989,7 +5998,7 @@ class Policy(Object):
     def app_service(self) -> str | None:
         """app-service."""
     @property
-    def controls(self) -> str | None:
+    def controls(self) -> tuple[str, ...] | None:
         """controls."""
     @property
     def copy_from(self) -> str | None:
@@ -6019,7 +6028,7 @@ class Policy(Object):
     def published_copy(self) -> str | None:
         """published-copy."""
     @property
-    def requires(self) -> str | None:
+    def requires(self) -> tuple[str, ...] | None:
         """requires."""
     @property
     def status(self) -> str | None:
@@ -7959,14 +7968,17 @@ class ProfileClientSsl(Object):
     def unclean_shutdown(self) -> bool | None:
         """Unclean shutdown."""
     @property
+    def cert_extension_includes(self) -> tuple[str, ...] | None:
+        """Extensions of a made certificate."""
+    @property
+    def hello_extension_includes(self) -> tuple[str, ...] | None:
+        """Extensions of the hello message."""
+    @property
     def alert_timeout(self) -> str | None:
         """alert-timeout."""
     @property
     def app_service(self) -> str | None:
         """app-service."""
-    @property
-    def cert_extension_includes(self) -> str | None:
-        """cert-extension-includes."""
     @property
     def crl_file(self) -> str | None:
         """crl-file."""
@@ -8406,6 +8418,18 @@ class ProfileClientSslEdit(Edit):
     def unclean_shutdown(self, value: bool) -> None: ...
     def clear_unclean_shutdown(self) -> None: ...
     @property
+    def cert_extension_includes(self) -> tuple[str, ...] | None:
+        """Extensions of a made certificate."""
+    @cert_extension_includes.setter
+    def cert_extension_includes(self, value: Iterable[str]) -> None: ...
+    def clear_cert_extension_includes(self) -> None: ...
+    @property
+    def hello_extension_includes(self) -> tuple[str, ...] | None:
+        """Extensions of the hello message."""
+    @hello_extension_includes.setter
+    def hello_extension_includes(self, value: Iterable[str]) -> None: ...
+    def clear_hello_extension_includes(self) -> None: ...
+    @property
     def alert_timeout(self) -> str | None:
         """alert-timeout."""
     @alert_timeout.setter
@@ -8417,12 +8441,6 @@ class ProfileClientSslEdit(Edit):
     @app_service.setter
     def app_service(self, value: str) -> None: ...
     def clear_app_service(self) -> None: ...
-    @property
-    def cert_extension_includes(self) -> str | None:
-        """cert-extension-includes."""
-    @cert_extension_includes.setter
-    def cert_extension_includes(self, value: str) -> None: ...
-    def clear_cert_extension_includes(self) -> None: ...
     @property
     def crl_file(self) -> str | None:
         """crl-file."""
@@ -9611,7 +9629,7 @@ class ProfileFix(Object):
     def response_parsing(self) -> str | None:
         """response-parsing. Default: ``false``."""
     @property
-    def sender_tag_class(self) -> str | None:
+    def sender_tag_class(self) -> tuple[str, ...] | None:
         """sender-tag-class."""
     @property
     def statistics_sample_interval(self) -> int | None:
@@ -9700,6 +9718,9 @@ class ProfileGeoredundancy(Object):
     def metadata_refresh_interval_ms(self) -> int | None:
         """metadata-refresh-interval-ms."""
     @property
+    def prefix(self) -> tuple[str, ...] | None:
+        """prefix."""
+    @property
     def read_broker_list(self) -> str | None:
         """read-broker-list."""
     @property
@@ -9757,7 +9778,7 @@ class ProfileHtml(Object):
     def content_detection(self) -> str | None:
         """content-detection. Default: ``disabled``."""
     @property
-    def content_selection(self) -> str | None:
+    def content_selection(self) -> tuple[str, ...] | None:
         """content-selection."""
     @property
     def defaults_from(self) -> str | None:
@@ -9797,13 +9818,13 @@ class ProfileHttp(Object):
     def encrypt_cookie_secret(self) -> str | None:
         """encrypt-cookie-secret."""
     @property
-    def encrypt_cookies(self) -> str | None:
+    def encrypt_cookies(self) -> tuple[str, ...] | None:
         """encrypt-cookies."""
     @property
     def fallback_host(self) -> str | None:
         """fallback-host."""
     @property
-    def fallback_status_codes(self) -> str | None:
+    def fallback_status_codes(self) -> tuple[str, ...] | None:
         """fallback-status-codes."""
     @property
     def header_erase(self) -> str | None:
@@ -9839,7 +9860,7 @@ class ProfileHttp(Object):
     def response_chunking(self) -> str | None:
         """response-chunking. Default: ``preserve``."""
     @property
-    def response_headers_permitted(self) -> str | None:
+    def response_headers_permitted(self) -> tuple[str, ...] | None:
         """response-headers-permitted."""
     @property
     def server_agent_name(self) -> str | None:
@@ -9854,7 +9875,7 @@ class ProfileHttp(Object):
     def via_response(self) -> str | None:
         """via-response. Default: ``preserve``."""
     @property
-    def xff_alternative_names(self) -> str | None:
+    def xff_alternative_names(self) -> tuple[str, ...] | None:
         """xff-alternative-names."""
     @property
     def oneconnect_status_reuse(self) -> str | None:
@@ -9903,10 +9924,10 @@ class ProfileHttpEdit(Edit):
     def encrypt_cookie_secret(self, value: str) -> None: ...
     def clear_encrypt_cookie_secret(self) -> None: ...
     @property
-    def encrypt_cookies(self) -> str | None:
+    def encrypt_cookies(self) -> tuple[str, ...] | None:
         """encrypt-cookies."""
     @encrypt_cookies.setter
-    def encrypt_cookies(self, value: str) -> None: ...
+    def encrypt_cookies(self, value: Iterable[str]) -> None: ...
     def clear_encrypt_cookies(self) -> None: ...
     @property
     def fallback_host(self) -> str | None:
@@ -9915,10 +9936,10 @@ class ProfileHttpEdit(Edit):
     def fallback_host(self, value: str) -> None: ...
     def clear_fallback_host(self) -> None: ...
     @property
-    def fallback_status_codes(self) -> str | None:
+    def fallback_status_codes(self) -> tuple[str, ...] | None:
         """fallback-status-codes."""
     @fallback_status_codes.setter
-    def fallback_status_codes(self, value: str) -> None: ...
+    def fallback_status_codes(self, value: Iterable[str]) -> None: ...
     def clear_fallback_status_codes(self) -> None: ...
     @property
     def header_erase(self) -> str | None:
@@ -9987,10 +10008,10 @@ class ProfileHttpEdit(Edit):
     def response_chunking(self, value: str) -> None: ...
     def clear_response_chunking(self) -> None: ...
     @property
-    def response_headers_permitted(self) -> str | None:
+    def response_headers_permitted(self) -> tuple[str, ...] | None:
         """response-headers-permitted."""
     @response_headers_permitted.setter
-    def response_headers_permitted(self, value: str) -> None: ...
+    def response_headers_permitted(self, value: Iterable[str]) -> None: ...
     def clear_response_headers_permitted(self) -> None: ...
     @property
     def server_agent_name(self) -> str | None:
@@ -10017,10 +10038,10 @@ class ProfileHttpEdit(Edit):
     def via_response(self, value: str) -> None: ...
     def clear_via_response(self) -> None: ...
     @property
-    def xff_alternative_names(self) -> str | None:
+    def xff_alternative_names(self) -> tuple[str, ...] | None:
         """xff-alternative-names."""
     @xff_alternative_names.setter
-    def xff_alternative_names(self, value: str) -> None: ...
+    def xff_alternative_names(self, value: Iterable[str]) -> None: ...
     def clear_xff_alternative_names(self) -> None: ...
     @property
     def oneconnect_status_reuse(self) -> str | None:
@@ -10058,10 +10079,10 @@ class ProfileHttpCompression(Object):
     def buffer_size(self) -> int | None:
         """buffer-size."""
     @property
-    def content_type_exclude(self) -> str | None:
+    def content_type_exclude(self) -> tuple[str, ...] | None:
         """content-type-exclude."""
     @property
-    def content_type_include(self) -> str | None:
+    def content_type_include(self) -> tuple[str, ...] | None:
         """content-type-include."""
     @property
     def cpu_saver(self) -> str | None:
@@ -10103,10 +10124,10 @@ class ProfileHttpCompression(Object):
     def selective(self) -> str | None:
         """selective."""
     @property
-    def uri_exclude(self) -> str | None:
+    def uri_exclude(self) -> tuple[str, ...] | None:
         """uri-exclude."""
     @property
-    def uri_include(self) -> str | None:
+    def uri_include(self) -> tuple[str, ...] | None:
         """uri-include."""
     @property
     def vary_header(self) -> str | None:
@@ -10143,16 +10164,16 @@ class ProfileHttpCompressionEdit(Edit):
     def buffer_size(self, value: int) -> None: ...
     def clear_buffer_size(self) -> None: ...
     @property
-    def content_type_exclude(self) -> str | None:
+    def content_type_exclude(self) -> tuple[str, ...] | None:
         """content-type-exclude."""
     @content_type_exclude.setter
-    def content_type_exclude(self, value: str) -> None: ...
+    def content_type_exclude(self, value: Iterable[str]) -> None: ...
     def clear_content_type_exclude(self) -> None: ...
     @property
-    def content_type_include(self) -> str | None:
+    def content_type_include(self) -> tuple[str, ...] | None:
         """content-type-include."""
     @content_type_include.setter
-    def content_type_include(self, value: str) -> None: ...
+    def content_type_include(self, value: Iterable[str]) -> None: ...
     def clear_content_type_include(self) -> None: ...
     @property
     def cpu_saver(self) -> str | None:
@@ -10235,16 +10256,16 @@ class ProfileHttpCompressionEdit(Edit):
     def selective(self, value: str) -> None: ...
     def clear_selective(self) -> None: ...
     @property
-    def uri_exclude(self) -> str | None:
+    def uri_exclude(self) -> tuple[str, ...] | None:
         """uri-exclude."""
     @uri_exclude.setter
-    def uri_exclude(self, value: str) -> None: ...
+    def uri_exclude(self, value: Iterable[str]) -> None: ...
     def clear_uri_exclude(self) -> None: ...
     @property
-    def uri_include(self) -> str | None:
+    def uri_include(self) -> tuple[str, ...] | None:
         """uri-include."""
     @uri_include.setter
-    def uri_include(self, value: str) -> None: ...
+    def uri_include(self, value: Iterable[str]) -> None: ...
     def clear_uri_include(self) -> None: ...
     @property
     def vary_header(self) -> str | None:
@@ -10275,6 +10296,13 @@ class ProfileHttpProxyConnect(Object):
     def tm_partition(self) -> str | None:
         """tm-partition."""
 
+class ProfileHttp2ActivationModes(Word):
+    """The words of ``ProfileHttp2.activation_modes``."""
+
+    ALPN = "alpn"
+    NPN = "npn"
+    ALWAYS = "always"
+
 class ProfileHttp2(Object):
     """ltm/profile/http2.
 
@@ -10282,7 +10310,7 @@ class ProfileHttp2(Object):
     """
 
     @property
-    def activation_modes(self) -> str | None:
+    def activation_modes(self) -> tuple[ProfileHttp2ActivationModes, ...] | None:
         """activation-modes. Default: ``alpn npn``."""
     @property
     def app_service(self) -> str | None:
@@ -10334,10 +10362,10 @@ class ProfileHttp2Edit(Edit):
     """
 
     @property
-    def activation_modes(self) -> str | None:
+    def activation_modes(self) -> tuple[ProfileHttp2ActivationModes, ...] | None:
         """activation-modes. Default: ``alpn npn``."""
     @activation_modes.setter
-    def activation_modes(self, value: str) -> None: ...
+    def activation_modes(self, value: Iterable[str]) -> None: ...
     def clear_activation_modes(self) -> None: ...
     @property
     def app_service(self) -> str | None:
@@ -11229,7 +11257,7 @@ class ProfileRadius(Object):
     def app_service(self) -> str | None:
         """app-service."""
     @property
-    def clients(self) -> str | None:
+    def clients(self) -> tuple[addresses.Network | str, ...] | None:
         """clients."""
     @property
     def defaults_from(self) -> ProfileRadius | None:
@@ -11445,7 +11473,7 @@ class ProfileRewrite(Object):
     def app_service(self) -> str | None:
         """app-service."""
     @property
-    def bypass_list(self) -> str | None:
+    def bypass_list(self) -> tuple[str, ...] | None:
         """bypass-list."""
     @property
     def client_caching_type(self) -> str | None:
@@ -11478,7 +11506,7 @@ class ProfileRewrite(Object):
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @property
-    def rewrite_list(self) -> str | None:
+    def rewrite_list(self) -> tuple[str, ...] | None:
         """rewrite-list."""
     @property
     def rewrite_mode(self) -> str | None:
@@ -11808,6 +11836,12 @@ class ProfileServerSsl(Object):
     ) -> ProfileServerSslUntrustedCertResponseControl | None:
         """Untrusted server certificate. Default: ``drop``."""
     @property
+    def c3d_cert_extension_includes(self) -> tuple[str, ...] | None:
+        """Extensions of a delegated certificate."""
+    @property
+    def c3d_cert_extension_custom_oids(self) -> tuple[str, ...] | None:
+        """Custom extensions of a delegated certificate."""
+    @property
     def alert_timeout(self) -> str | None:
         """alert-timeout."""
     @property
@@ -11955,9 +11989,7 @@ class ProfileServerSslEdit(Edit):
     def authenticate(self) -> ProfileServerSslAuthenticate | None:
         """Frequency of server authentication."""
     @authenticate.setter
-    def authenticate(
-        self, value: ProfileServerSslAuthenticate | Literal["always", "once"]
-    ) -> None: ...
+    def authenticate(self, value: ProfileServerSslAuthenticate | str) -> None: ...
     def clear_authenticate(self) -> None: ...
     @property
     def options(self) -> str | None:
@@ -11992,18 +12024,14 @@ class ProfileServerSslEdit(Edit):
         """Expired server certificate. Default: ``drop``."""
     @expire_cert_response_control.setter
     def expire_cert_response_control(
-        self,
-        value: ProfileServerSslExpireCertResponseControl
-        | Literal["drop", "ignore", "mask"],
+        self, value: ProfileServerSslExpireCertResponseControl | str
     ) -> None: ...
     def clear_expire_cert_response_control(self) -> None: ...
     @property
     def peer_cert_mode(self) -> ProfileServerSslPeerCertMode | None:
         """Server certificate. Default: ``ignore``."""
     @peer_cert_mode.setter
-    def peer_cert_mode(
-        self, value: ProfileServerSslPeerCertMode | Literal["ignore", "require"]
-    ) -> None: ...
+    def peer_cert_mode(self, value: ProfileServerSslPeerCertMode | str) -> None: ...
     def clear_peer_cert_mode(self) -> None: ...
     @property
     def server_name(self) -> str | None:
@@ -12018,11 +12046,21 @@ class ProfileServerSslEdit(Edit):
         """Untrusted server certificate. Default: ``drop``."""
     @untrusted_cert_response_control.setter
     def untrusted_cert_response_control(
-        self,
-        value: ProfileServerSslUntrustedCertResponseControl
-        | Literal["drop", "ignore", "mask"],
+        self, value: ProfileServerSslUntrustedCertResponseControl | str
     ) -> None: ...
     def clear_untrusted_cert_response_control(self) -> None: ...
+    @property
+    def c3d_cert_extension_includes(self) -> tuple[str, ...] | None:
+        """Extensions of a delegated certificate."""
+    @c3d_cert_extension_includes.setter
+    def c3d_cert_extension_includes(self, value: Iterable[str]) -> None: ...
+    def clear_c3d_cert_extension_includes(self) -> None: ...
+    @property
+    def c3d_cert_extension_custom_oids(self) -> tuple[str, ...] | None:
+        """Custom extensions of a delegated certificate."""
+    @c3d_cert_extension_custom_oids.setter
+    def c3d_cert_extension_custom_oids(self, value: Iterable[str]) -> None: ...
+    def clear_c3d_cert_extension_custom_oids(self) -> None: ...
     @property
     def alert_timeout(self) -> str | None:
         """alert-timeout."""
@@ -12355,6 +12393,13 @@ class ProfileSmtps(Object):
     def tm_partition(self) -> str | None:
         """tm-partition."""
 
+class ProfileSocksProtocolVersions(Word):
+    """The words of ``ProfileSocks.protocol_versions``."""
+
+    SOCKS4 = "socks4"
+    SOCKS4A = "socks4a"
+    SOCKS5 = "socks5"
+
 class ProfileSocksLinks(ObjectLinks):
     """The state of each link of a ``ltm/profile/socks``."""
 
@@ -12393,7 +12438,7 @@ class ProfileSocks(Object):
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @property
-    def protocol_versions(self) -> str | None:
+    def protocol_versions(self) -> tuple[ProfileSocksProtocolVersions, ...] | None:
         """protocol-versions. Default: ``socks4 socks4a socks5``."""
     @property
     def route_domain(self) -> _net.RouteDomain | None:
@@ -13880,16 +13925,16 @@ class ProfileWebAcceleration(Object):
     def cache_size(self) -> int | None:
         """cache-size."""
     @property
-    def cache_uri_exclude(self) -> str | None:
+    def cache_uri_exclude(self) -> tuple[str, ...] | None:
         """cache-uri-exclude."""
     @property
-    def cache_uri_include(self) -> str | None:
+    def cache_uri_include(self) -> tuple[str, ...] | None:
         """cache-uri-include."""
     @property
-    def cache_uri_include_override(self) -> str | None:
+    def cache_uri_include_override(self) -> tuple[str, ...] | None:
         """cache-uri-include-override."""
     @property
-    def cache_uri_pinned(self) -> str | None:
+    def cache_uri_pinned(self) -> tuple[str, ...] | None:
         """cache-uri-pinned."""
     @property
     def defaults_from(self) -> ProfileWebAcceleration | None:
@@ -13968,28 +14013,28 @@ class ProfileWebAccelerationEdit(Edit):
     def cache_size(self, value: int) -> None: ...
     def clear_cache_size(self) -> None: ...
     @property
-    def cache_uri_exclude(self) -> str | None:
+    def cache_uri_exclude(self) -> tuple[str, ...] | None:
         """cache-uri-exclude."""
     @cache_uri_exclude.setter
-    def cache_uri_exclude(self, value: str) -> None: ...
+    def cache_uri_exclude(self, value: Iterable[str]) -> None: ...
     def clear_cache_uri_exclude(self) -> None: ...
     @property
-    def cache_uri_include(self) -> str | None:
+    def cache_uri_include(self) -> tuple[str, ...] | None:
         """cache-uri-include."""
     @cache_uri_include.setter
-    def cache_uri_include(self, value: str) -> None: ...
+    def cache_uri_include(self, value: Iterable[str]) -> None: ...
     def clear_cache_uri_include(self) -> None: ...
     @property
-    def cache_uri_include_override(self) -> str | None:
+    def cache_uri_include_override(self) -> tuple[str, ...] | None:
         """cache-uri-include-override."""
     @cache_uri_include_override.setter
-    def cache_uri_include_override(self, value: str) -> None: ...
+    def cache_uri_include_override(self, value: Iterable[str]) -> None: ...
     def clear_cache_uri_include_override(self) -> None: ...
     @property
-    def cache_uri_pinned(self) -> str | None:
+    def cache_uri_pinned(self) -> tuple[str, ...] | None:
         """cache-uri-pinned."""
     @cache_uri_pinned.setter
-    def cache_uri_pinned(self, value: str) -> None: ...
+    def cache_uri_pinned(self, value: Iterable[str]) -> None: ...
     def clear_cache_uri_pinned(self) -> None: ...
     @property
     def defaults_from(self) -> str | None:
@@ -14084,13 +14129,13 @@ class ProfileXml(Object):
     def multiple_query_matches(self) -> str | None:
         """multiple-query-matches. Default: ``disabled``."""
     @property
-    def namespace_mappings(self) -> str | None:
+    def namespace_mappings(self) -> tuple[str, ...] | None:
         """namespace-mappings."""
     @property
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @property
-    def xpath_queries(self) -> str | None:
+    def xpath_queries(self) -> tuple[str, ...] | None:
         """xpath-queries."""
 
 class Rule(Object):
@@ -14602,6 +14647,12 @@ class VirtualAutoLasthop(Word):
     ENABLED = "enabled"
     DISABLED = "disabled"
 
+class VirtualMask(Word):
+    """The words of ``Virtual.mask``."""
+
+    ANY = "any"
+    ANY6 = "any6"
+
 class VirtualRateLimitMode(Word):
     """The words of ``Virtual.rate_limit_mode``."""
 
@@ -14771,7 +14822,7 @@ class Virtual(Object):
     def last_hop_pool(self) -> Pool | None:
         """Last hop pool. Pool of last-hop routers used for reply traffic."""
     @property
-    def mask(self) -> str | None:
+    def mask(self) -> VirtualMask | None:
         """Mask. Address mask for matching a network virtual destination."""
     @property
     def mirror(self) -> bool | None:
@@ -15069,10 +15120,10 @@ class VirtualEdit(Edit):
     def last_hop_pool(self, value: Pool | Key[Pool] | str) -> None: ...
     def clear_last_hop_pool(self) -> None: ...
     @property
-    def mask(self) -> str | None:
+    def mask(self) -> VirtualMask | None:
         """Mask. Address mask for matching a network virtual destination."""
     @mask.setter
-    def mask(self, value: str) -> None: ...
+    def mask(self, value: VirtualMask | str) -> None: ...
     def clear_mask(self) -> None: ...
     @property
     def mirror(self) -> bool | None:
@@ -15922,6 +15973,7 @@ __all__ = [
     "ProfileHtmlLinks",
     "ProfileHttp",
     "ProfileHttp2",
+    "ProfileHttp2ActivationModes",
     "ProfileHttp2Edit",
     "ProfileHttp3",
     "ProfileHttpCompression",
@@ -15981,6 +16033,7 @@ __all__ = [
     "ProfileSmtps",
     "ProfileSocks",
     "ProfileSocksLinks",
+    "ProfileSocksProtocolVersions",
     "ProfileSplitsessionclient",
     "ProfileSplitsessionserver",
     "ProfileSse",
@@ -16032,6 +16085,7 @@ __all__ = [
     "VirtualFwEnforcedPolicyRule",
     "VirtualFwStagedPolicyRule",
     "VirtualLinks",
+    "VirtualMask",
     "VirtualPolicy",
     "VirtualPolicyEdit",
     "VirtualProfile",

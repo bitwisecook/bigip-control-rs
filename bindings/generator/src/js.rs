@@ -12,7 +12,7 @@ use std::{
     path::PathBuf,
 };
 
-use bigip_control_generator::{Access, Field, Form, Interface, Kind, Language, Module};
+use bigip_control_generator::{Access, Field, Form, Interface, Item, Kind, Language, Module};
 
 use crate::Files;
 
@@ -198,6 +198,9 @@ fn row(interface: &Interface, field: &Field, shared: &BTreeMap<&[Box<str>], Stri
     } else if field.words.closed || field.form == Form::Integer && !field.words.known.is_empty() {
         facts.push(format!("words: {}", array(&field.words.known)));
     }
+    if field.form == Form::List && field.items == Item::Integer {
+        facts.push("items: \"integer\"".into());
+    }
     if !editable(interface, field) {
         facts.push("fixed: true".into());
     }
@@ -291,6 +294,17 @@ fn open_words(field: &Field) -> String {
     words(field).map_or_else(|| "string".into(), |words| format!("$kinds.Word<{words}>"))
 }
 
+/// The type of a list of words. `words` is the type of one of them.
+fn list(field: &Field, words: &str) -> String {
+    if field.items == Item::Integer {
+        "readonly number[]".into()
+    } else if words.contains(" | ") && !words.starts_with('$') {
+        format!("readonly ({words})[]")
+    } else {
+        format!("readonly {words}[]")
+    }
+}
+
 fn union(members: impl Iterator<Item = String>) -> String {
     members.collect::<Vec<_>>().join(" | ")
 }
@@ -343,6 +357,7 @@ impl Types<'_> {
             }
             Form::Flag => "boolean".into(),
             Form::Links => return format!("$kinds.Links<{}>", self.target(kind, field)),
+            Form::List => list(field, &open_words(field)),
             Form::Link => {
                 let target = self.target(kind, field);
                 let words = field.words.known.iter().filter(|word| ***word != *"none");
@@ -383,6 +398,11 @@ impl Types<'_> {
             Form::Flag => "boolean".into(),
             Form::Link => format!("$kinds.LinkInput<{}>", kinds(self)),
             Form::Links => format!("$kinds.LinksInput<{}>", kinds(self)),
+            Form::List if field.words.closed => {
+                let words = words(field).unwrap_or_else(|| "string".into());
+                list(field, &words)
+            }
+            Form::List => list(field, &open_words(field)),
             Form::Monitors => "$kinds.MonitorRule | string".into(),
             Form::Endpoint => "$kinds.Endpoint | string".into(),
             _ if field.words.closed => words(field).unwrap_or_else(|| "string".into()),

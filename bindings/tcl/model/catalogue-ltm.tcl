@@ -914,6 +914,9 @@
         kind ltm/message-routing/diameter/profile/session access read
         fields {
             acct_application_id {acct-application-id integer 1 clear_acct_application_id {} {}}
+            array_acct_application_id {array-acct-application-id list 1 clear_array_acct_application_id {} {}}
+            array_auth_application_id {array-auth-application-id list 1 clear_array_auth_application_id {} {}}
+            array_retransmission_result_codes {array-retransmission-result-codes list 1 clear_array_retransmission_result_codes {} {}}
             auth_application_id {auth-application-id integer 1 clear_auth_application_id {} {}}
             discard_unroutable {discard-unroutable text 1 clear_discard_unroutable {} {}}
             disconnect_peer_action {disconnect-peer-action text 1 clear_disconnect_peer_action {} {}}
@@ -2297,7 +2300,7 @@
         kind ltm/policy access read
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
-            controls {controls text 1 clear_controls {} {}}
+            controls {controls list 1 clear_controls {} {}}
             copy_from {copy-from text 1 clear_copy_from {} {}}
             create_draft {create-draft flag 1 clear_create_draft {} {}}
             description {description text 1 clear_description {} {}}
@@ -2307,7 +2310,7 @@
             legacy {legacy flag 1 clear_legacy {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
             published_copy {published-copy text 1 clear_published_copy {} {}}
-            requires {requires text 1 clear_requires {} {}}
+            requires {requires list 1 clear_requires {} {}}
             status {status text 1 clear_status {} {}}
             strategy {strategy link 1 clear_strategy {} {}}
             rules {rules parts 1 clear_rules ::bigip::model::ltm::PolicyRule {}}
@@ -2859,9 +2862,10 @@
             ssl_sign_hash {ssl-sign-hash text 1 clear_ssl_sign_hash {} {}}
             strict_resume {strict-resume text 1 clear_strict_resume {} {}}
             unclean_shutdown {unclean-shutdown text 1 clear_unclean_shutdown {} {}}
+            cert_extension_includes {cert-extension-includes list 1 clear_cert_extension_includes {} {}}
+            hello_extension_includes {hello-extension-includes list 1 clear_hello_extension_includes {} {}}
             alert_timeout {alert-timeout text 1 clear_alert_timeout {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
-            cert_extension_includes {cert-extension-includes text 1 clear_cert_extension_includes {} {}}
             crl_file {crl-file text 1 clear_crl_file {} {}}
             description {description text 1 clear_description {} {}}
             destination_ip_blacklist {destination-ip-blacklist text 1 clear_destination_ip_blacklist {} {}}
@@ -3128,7 +3132,7 @@
             quick_parsing {quick-parsing text 1 clear_quick_parsing {} {}}
             report_log_publisher {report-log-publisher text 1 clear_report_log_publisher {} {}}
             response_parsing {response-parsing text 1 clear_response_parsing {} {}}
-            sender_tag_class {sender-tag-class text 1 clear_sender_tag_class {} {}}
+            sender_tag_class {sender-tag-class list 1 clear_sender_tag_class {} {}}
             statistics_sample_interval {statistics-sample-interval integer 1 clear_statistics_sample_interval {} {}}
         }
     }
@@ -3163,6 +3167,7 @@
             message_send_max_retries {message-send-max-retries integer 1 clear_message_send_max_retries {} {}}
             message_timeout_ms {message-timeout-ms integer 1 clear_message_timeout_ms {} {}}
             metadata_refresh_interval_ms {metadata-refresh-interval-ms integer 1 clear_metadata_refresh_interval_ms {} {}}
+            prefix {prefix list 1 clear_prefix {} {}}
             read_broker_list {read-broker-list text 1 clear_read_broker_list {} {}}
             remote_site_id {remote-site-id text 1 clear_remote_site_id {} {}}
             transport_name {transport-name text 1 clear_transport_name {} {}}
@@ -3184,7 +3189,7 @@
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
             content_detection {content-detection text 1 clear_content_detection {} {}}
-            content_selection {content-selection text 1 clear_content_selection {} {}}
+            content_selection {content-selection list 1 clear_content_selection {} {}}
             defaults_from {defaults-from text 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
@@ -3200,9 +3205,9 @@
             defaults_from {defaults-from text 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             encrypt_cookie_secret {encrypt-cookie-secret text 1 clear_encrypt_cookie_secret {} {}}
-            encrypt_cookies {encrypt-cookies text 1 clear_encrypt_cookies {} {}}
+            encrypt_cookies {encrypt-cookies list 1 clear_encrypt_cookies {} {}}
             fallback_host {fallback-host text 1 clear_fallback_host {} {}}
-            fallback_status_codes {fallback-status-codes text 1 clear_fallback_status_codes {} {}}
+            fallback_status_codes {fallback-status-codes list 1 clear_fallback_status_codes {} {}}
             header_erase {header-erase text 1 clear_header_erase {} {}}
             header_insert {header-insert text 1 clear_header_insert {} {}}
             insert_xforwarded_for {insert-xforwarded-for text 1 clear_insert_xforwarded_for {} {}}
@@ -3214,12 +3219,12 @@
             redirect_rewrite {redirect-rewrite text 1 clear_redirect_rewrite {} {}}
             request_chunking {request-chunking text 1 clear_request_chunking {} {}}
             response_chunking {response-chunking text 1 clear_response_chunking {} {}}
-            response_headers_permitted {response-headers-permitted text 1 clear_response_headers_permitted {} {}}
+            response_headers_permitted {response-headers-permitted list 1 clear_response_headers_permitted {} {}}
             server_agent_name {server-agent-name text 1 clear_server_agent_name {} {}}
             via_host_name {via-host-name text 1 clear_via_host_name {} {}}
             via_request {via-request text 1 clear_via_request {} {}}
             via_response {via-response text 1 clear_via_response {} {}}
-            xff_alternative_names {xff-alternative-names text 1 clear_xff_alternative_names {} {}}
+            xff_alternative_names {xff-alternative-names list 1 clear_xff_alternative_names {} {}}
             oneconnect_status_reuse {oneconnect-status-reuse text 1 clear_oneconnect_status_reuse {} {}}
         }
     }
@@ -3230,8 +3235,8 @@
             app_service {app-service text 1 clear_app_service {} {}}
             browser_workarounds {browser-workarounds text 1 clear_browser_workarounds {} {}}
             buffer_size {buffer-size integer 1 clear_buffer_size {} {}}
-            content_type_exclude {content-type-exclude text 1 clear_content_type_exclude {} {}}
-            content_type_include {content-type-include text 1 clear_content_type_include {} {}}
+            content_type_exclude {content-type-exclude list 1 clear_content_type_exclude {} {}}
+            content_type_include {content-type-include list 1 clear_content_type_include {} {}}
             cpu_saver {cpu-saver text 1 clear_cpu_saver {} {}}
             cpu_saver_high {cpu-saver-high integer 1 clear_cpu_saver_high {} {}}
             cpu_saver_low {cpu-saver-low integer 1 clear_cpu_saver_low {} {}}
@@ -3245,8 +3250,8 @@
             min_size {min-size integer 1 clear_min_size {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
             selective {selective text 1 clear_selective {} {}}
-            uri_exclude {uri-exclude text 1 clear_uri_exclude {} {}}
-            uri_include {uri-include text 1 clear_uri_include {} {}}
+            uri_exclude {uri-exclude list 1 clear_uri_exclude {} {}}
+            uri_include {uri-include list 1 clear_uri_include {} {}}
             vary_header {vary-header text 1 clear_vary_header {} {}}
         }
     }
@@ -3263,7 +3268,7 @@
     ProfileHttp2 {
         kind ltm/profile/http2 access manage
         fields {
-            activation_modes {activation-modes text 1 clear_activation_modes {} {}}
+            activation_modes {activation-modes list 1 clear_activation_modes {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
             concurrent_streams_per_connection {concurrent-streams-per-connection integer 1 clear_concurrent_streams_per_connection {} {}}
             connection_idle_timeout {connection-idle-timeout integer 1 clear_connection_idle_timeout {} {}}
@@ -3592,7 +3597,7 @@
         kind ltm/profile/radius access read
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
-            clients {clients text 1 clear_clients {} {}}
+            clients {clients list 1 clear_clients {} {}}
             defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
@@ -3671,7 +3676,7 @@
         kind ltm/profile/rewrite access read
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
-            bypass_list {bypass-list text 1 clear_bypass_list {} {}}
+            bypass_list {bypass-list list 1 clear_bypass_list {} {}}
             client_caching_type {client-caching-type text 1 clear_client_caching_type {} {}}
             defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             java_ca_file {java-ca-file link 1 clear_java_ca_file {} {}}
@@ -3682,7 +3687,7 @@
             java_signer {java-signer link 1 clear_java_signer {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            rewrite_list {rewrite-list text 1 clear_rewrite_list {} {}}
+            rewrite_list {rewrite-list list 1 clear_rewrite_list {} {}}
             rewrite_mode {rewrite-mode text 1 clear_rewrite_mode {} {}}
             split_tunneling {split-tunneling text 1 clear_split_tunneling {} {}}
             uri_rules {uri-rules structure 1 clear_uri_rules {} {}}
@@ -3784,6 +3789,8 @@
             peer_cert_mode {peer-cert-mode text 1 clear_peer_cert_mode {} {}}
             server_name {server-name text 1 clear_server_name {} {}}
             untrusted_cert_response_control {untrusted-cert-response-control text 1 clear_untrusted_cert_response_control {} {}}
+            c3d_cert_extension_includes {c3d-cert-extension-includes list 1 clear_c3d_cert_extension_includes {} {}}
+            c3d_cert_extension_custom_oids {c3d-cert-extension-custom-oids list 1 clear_c3d_cert_extension_custom_oids {} {}}
             alert_timeout {alert-timeout text 1 clear_alert_timeout {} {}}
             allow_expired_crl {allow-expired-crl text 1 clear_allow_expired_crl {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
@@ -3883,7 +3890,7 @@
             description {description text 1 clear_description {} {}}
             dns_resolver {dns-resolver text 1 clear_dns_resolver {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            protocol_versions {protocol-versions text 1 clear_protocol_versions {} {}}
+            protocol_versions {protocol-versions list 1 clear_protocol_versions {} {}}
             route_domain {route-domain link 1 clear_route_domain {} {}}
             tunnel_name {tunnel-name link 1 clear_tunnel_name {} {}}
             ipv6 {ipv6 text 1 clear_ipv6 {} {}}
@@ -4177,10 +4184,10 @@
             cache_object_max_size {cache-object-max-size integer 1 clear_cache_object_max_size {} {}}
             cache_object_min_size {cache-object-min-size integer 1 clear_cache_object_min_size {} {}}
             cache_size {cache-size integer 1 clear_cache_size {} {}}
-            cache_uri_exclude {cache-uri-exclude text 1 clear_cache_uri_exclude {} {}}
-            cache_uri_include {cache-uri-include text 1 clear_cache_uri_include {} {}}
-            cache_uri_include_override {cache-uri-include-override text 1 clear_cache_uri_include_override {} {}}
-            cache_uri_pinned {cache-uri-pinned text 1 clear_cache_uri_pinned {} {}}
+            cache_uri_exclude {cache-uri-exclude list 1 clear_cache_uri_exclude {} {}}
+            cache_uri_include {cache-uri-include list 1 clear_cache_uri_include {} {}}
+            cache_uri_include_override {cache-uri-include-override list 1 clear_cache_uri_include_override {} {}}
+            cache_uri_pinned {cache-uri-pinned list 1 clear_cache_uri_pinned {} {}}
             defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             metadata_cache_max_size {metadata-cache-max-size integer 1 clear_metadata_cache_max_size {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
@@ -4216,9 +4223,9 @@
             defaults_from {defaults-from text 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             multiple_query_matches {multiple-query-matches text 1 clear_multiple_query_matches {} {}}
-            namespace_mappings {namespace-mappings text 1 clear_namespace_mappings {} {}}
+            namespace_mappings {namespace-mappings list 1 clear_namespace_mappings {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            xpath_queries {xpath-queries text 1 clear_xpath_queries {} {}}
+            xpath_queries {xpath-queries list 1 clear_xpath_queries {} {}}
         }
     }
     Rule {

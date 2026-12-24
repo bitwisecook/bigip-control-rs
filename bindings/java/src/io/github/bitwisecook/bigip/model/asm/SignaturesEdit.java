@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 /**
  * The changes to one <code>asm/signatures</code> in a transaction. A setter sets a field, and a
@@ -81,6 +82,28 @@ public final class SignaturesEdit extends Edit {
     }
 
     /**
+     * Sets: Apply to.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public SignaturesEdit setSignatureType(ValueOrText<Signatures.SignatureType> value) {
+        change("signature-type", value);
+        return this;
+    }
+
+    /**
+     * Sets: Apply to.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public SignaturesEdit setSignatureType(String value) {
+        change("signature-type", value);
+        return this;
+    }
+
+    /**
      * Sets: Attack type.
      *
      * @param value the value
@@ -144,6 +167,28 @@ public final class SignaturesEdit extends Edit {
     }
 
     /**
+     * Sets: Accuracy.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public SignaturesEdit setAccuracy(ValueOrText<Signatures.Accuracy> value) {
+        change("accuracy", value);
+        return this;
+    }
+
+    /**
+     * Sets: Accuracy.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public SignaturesEdit setAccuracy(String value) {
+        change("accuracy", value);
+        return this;
+    }
+
+    /**
      * Sets: Risk.
      *
      * @param value the value
@@ -161,6 +206,28 @@ public final class SignaturesEdit extends Edit {
      */
     public SignaturesEdit clearRisk() {
         clearField("risk");
+        return this;
+    }
+
+    /**
+     * Sets: Risk.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public SignaturesEdit setRisk(ValueOrText<Signatures.Risk> value) {
+        change("risk", value);
+        return this;
+    }
+
+    /**
+     * Sets: Risk.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public SignaturesEdit setRisk(String value) {
+        change("risk", value);
         return this;
     }
 

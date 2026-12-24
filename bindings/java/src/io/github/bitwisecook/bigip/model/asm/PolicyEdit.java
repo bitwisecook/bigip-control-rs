@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.PartsEdit;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 /**
  * The changes to one <code>asm/policy</code> in a transaction. A setter sets a field, and a <code>
@@ -608,6 +609,28 @@ public final class PolicyEdit extends Edit {
      */
     public PolicyEdit clearAutoApplyFrequency() {
         clearField("auto-apply-frequency");
+        return this;
+    }
+
+    /**
+     * Sets: Automatic apply: frequency.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyEdit setAutoApplyFrequency(ValueOrText<Policy.AutoApplyFrequency> value) {
+        change("auto-apply-frequency", value);
+        return this;
+    }
+
+    /**
+     * Sets: Automatic apply: frequency.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyEdit setAutoApplyFrequency(String value) {
+        change("auto-apply-frequency", value);
         return this;
     }
 

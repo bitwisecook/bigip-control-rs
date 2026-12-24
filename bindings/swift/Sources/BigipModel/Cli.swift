@@ -258,8 +258,8 @@ extension Cli {
         }
 
         /// prompt.
-        public var prompt: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("prompt") }
+        public var prompt: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("prompt") }
         }
 
         /// show-aliases. Default: `enabled`.

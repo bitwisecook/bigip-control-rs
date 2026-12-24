@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 /**
  * The changes to one <code>asm/policy/webhook</code> in a transaction. A setter sets a field, and a
@@ -77,6 +78,28 @@ public final class PolicyWebhookEdit extends Edit {
      */
     public PolicyWebhookEdit clearTriggerEvent() {
         clearField("trigger-event");
+        return this;
+    }
+
+    /**
+     * Sets: Trigger event.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyWebhookEdit setTriggerEvent(ValueOrText<PolicyWebhook.TriggerEvent> value) {
+        change("trigger-event", value);
+        return this;
+    }
+
+    /**
+     * Sets: Trigger event.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyWebhookEdit setTriggerEvent(String value) {
+        change("trigger-event", value);
         return this;
     }
 

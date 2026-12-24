@@ -15,7 +15,7 @@ use std::time::SystemTime;
 use bigip_call::Error;
 use bigip_object::Value;
 
-use super::runtime::{edit_kind, link, links, number_or_word, read_kind, words};
+use super::runtime::{edit_kind, items, link, links, number_or_word, read_kind, words};
 use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
 
 read_kind! {
@@ -366,8 +366,8 @@ impl<'v> DeviceObject<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn active_modules(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("active-modules")
+    pub fn active_modules(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("active-modules")
     }
 
     /// app-service.
@@ -584,8 +584,8 @@ impl<'v> DeviceObject<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn optional_modules(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("optional-modules")
+    pub fn optional_modules(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("optional-modules")
     }
 
     /// tm-partition.
@@ -624,8 +624,8 @@ impl<'v> DeviceObject<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn time_limited_modules(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("time-limited-modules")
+    pub fn time_limited_modules(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("time-limited-modules")
     }
 
     /// time-zone.

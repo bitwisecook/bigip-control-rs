@@ -304,7 +304,7 @@
             state {state text 1 clear_state {} {}}
             traffic_selector {traffic-selector text 1 clear_traffic_selector {} {}}
             verify_cert {verify-cert text 1 clear_verify_cert {} {}}
-            version {version text 1 clear_version {} {}}
+            version {version list 1 clear_version {} {}}
             ip4_dhcp {ip4-dhcp text 1 clear_ip4_dhcp {} {}}
             ip4_dns {ip4-dns text 1 clear_ip4_dns {} {}}
             ip6_dhcp {ip6-dhcp text 1 clear_ip6_dhcp {} {}}
@@ -316,6 +316,10 @@
             ocsp_lifetime {ocsp-lifetime integer 1 clear_ocsp_lifetime {} {}}
             ocsp_reauth_fail_open {ocsp-reauth-fail-open text 1 clear_ocsp_reauth_fail_open {} {}}
             peer_dynamic_ip {peer-dynamic-ip text 1 clear_peer_dynamic_ip {} {}}
+            phase1_encrypt_algorithms {phase1-encrypt-algorithms list 1 clear_phase1_encrypt_algorithms {} {}}
+            phase1_hash_algorithms {phase1-hash-algorithms list 1 clear_phase1_hash_algorithms {} {}}
+            phase1_perfect_forward_secrecies {phase1-perfect-forward-secrecies list 1 clear_phase1_perfect_forward_secrecies {} {}}
+            prfs {prfs list 1 clear_prfs {} {}}
             remote_port {remote-port integer 1 clear_remote_port {} {}}
         }
     }
@@ -344,6 +348,9 @@
             protocol {protocol text 1 clear_protocol {} {}}
             tunnel_local_address {tunnel-local-address text 1 clear_tunnel_local_address {} {}}
             tunnel_remote_address {tunnel-remote-address text 1 clear_tunnel_remote_address {} {}}
+            ike_phase2_auth_algorithms {ike-phase2-auth-algorithms list 1 clear_ike_phase2_auth_algorithms {} {}}
+            ike_phase2_encrypt_algorithms {ike-phase2-encrypt-algorithms list 1 clear_ike_phase2_encrypt_algorithms {} {}}
+            ike_phase2_perfect_forward_secrecies {ike-phase2-perfect-forward-secrecies list 1 clear_ike_phase2_perfect_forward_secrecies {} {}}
             is_access_ipsec {is-access-ipsec text 1 clear_is_access_ipsec {} {}}
         }
     }
@@ -869,7 +876,7 @@
     SelfAllow {
         kind net/self-allow access read
         fields {
-            defaults {defaults text 1 clear_defaults {} {}}
+            defaults {defaults list 1 clear_defaults {} {}}
         }
     }
     SelfFwActive {

@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -825,6 +826,28 @@ public final class ProfileClientSsl extends TypedObject implements Named<Profile
     }
 
     /**
+     * Extensions of a made certificate.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> certExtensionIncludes() {
+        return readList("cert-extension-includes", text -> text);
+    }
+
+    /**
+     * Extensions of the hello message.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> helloExtensionIncludes() {
+        return readList("hello-extension-includes", text -> text);
+    }
+
+    /**
      * alert-timeout.
      *
      * @return the value, or empty when it is not set
@@ -844,17 +867,6 @@ public final class ProfileClientSsl extends TypedObject implements Named<Profile
      */
     public Optional<String> appService() {
         return readText("app-service");
-    }
-
-    /**
-     * cert-extension-includes.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<String> certExtensionIncludes() {
-        return readText("cert-extension-includes");
     }
 
     /**

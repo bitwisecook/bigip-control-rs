@@ -332,7 +332,7 @@ export const {
     ["state", "state", "text"],
     ["trafficSelector", "traffic-selector", "text"],
     ["verifyCert", "verify-cert", "text"],
-    ["version", "version", "text"],
+    ["version", "version", "list"],
     ["ip4Dhcp", "ip4-dhcp", "text"],
     ["ip4Dns", "ip4-dns", "text"],
     ["ip6Dhcp", "ip6-dhcp", "text"],
@@ -344,6 +344,10 @@ export const {
     ["ocspLifetime", "ocsp-lifetime", "integer"],
     ["ocspReauthFailOpen", "ocsp-reauth-fail-open", "text"],
     ["peerDynamicIp", "peer-dynamic-ip", "text"],
+    ["phase1EncryptAlgorithms", "phase1-encrypt-algorithms", "list"],
+    ["phase1HashAlgorithms", "phase1-hash-algorithms", "list"],
+    ["phase1PerfectForwardSecrecies", "phase1-perfect-forward-secrecies", "list"],
+    ["prfs", "prfs", "list"],
     ["remotePort", "remote-port", "integer"],
   ]],
   ["IpsecIkeSa", "net/ipsec/ike-sa", "read", [
@@ -366,6 +370,9 @@ export const {
     ["protocol", "protocol", "text"],
     ["tunnelLocalAddress", "tunnel-local-address", "text"],
     ["tunnelRemoteAddress", "tunnel-remote-address", "text"],
+    ["ikePhase2AuthAlgorithms", "ike-phase2-auth-algorithms", "list"],
+    ["ikePhase2EncryptAlgorithms", "ike-phase2-encrypt-algorithms", "list"],
+    ["ikePhase2PerfectForwardSecrecies", "ike-phase2-perfect-forward-secrecies", "list"],
     ["isAccessIpsec", "is-access-ipsec", "text"],
   ]],
   ["IpsecIpsecSa", "net/ipsec/ipsec-sa", "read", [
@@ -702,7 +709,7 @@ export const {
     ["undefined", "undefined", "structure"],
   ]],
   ["SelfAllow", "net/self-allow", "read", [
-    ["defaults", "defaults", "text"],
+    ["defaults", "defaults", "list"],
   ]],
   ["SelfFwActive", "net/self/fw-active", "read", [
     ["action", "action", "text"],

@@ -17,6 +17,8 @@ import io.github.bitwisecook.bigip.kotlin.model.writeOnly
 import io.github.bitwisecook.bigip.model.Link
 import io.github.bitwisecook.bigip.model.Links
 import io.github.bitwisecook.bigip.model.Named
+import io.github.bitwisecook.bigip.model.Network
+import io.github.bitwisecook.bigip.model.ValueOrText
 import io.github.bitwisecook.bigip.model.sys.AlertLcd
 import io.github.bitwisecook.bigip.model.sys.Aom
 import io.github.bitwisecook.bigip.model.sys.AppService
@@ -355,7 +357,7 @@ val ApplicationTemplate.requiresBigipVersionMin: String?
     get() = requiresBigipVersionMin().orElse(null)
 
 /** requires-modules. */
-val ApplicationTemplate.requiresModules: String?
+val ApplicationTemplate.requiresModules: List<String>?
     get() = requiresModules().orElse(null)
 
 /** signing-action. Default: `none`. */
@@ -553,6 +555,10 @@ val CryptoCaBundleManager.excludeBundle: Links<FileSslCert>
 /** include-bundle. */
 val CryptoCaBundleManager.includeBundle: Links<FileSslCert>
     get() = includeBundle()
+
+/** include-url. */
+val CryptoCaBundleManager.includeUrl: List<String>?
+    get() = includeUrl().orElse(null)
 
 /** app-service. */
 val CryptoCert.appService: String?
@@ -2939,7 +2945,7 @@ val HaGroup.enabled: Boolean?
     get() = enabled().orElse(null)
 
 /** allow. */
-val Httpd.allow: String?
+val Httpd.allow: List<ValueOrText<Network>>?
     get() = allow().orElse(null)
 
 /** auth-name. */
@@ -3239,7 +3245,7 @@ val IcallScript.description: String?
     get() = description().orElse(null)
 
 /** allow. */
-val IcontrolSoap.allow: String?
+val IcontrolSoap.allow: List<ValueOrText<Network>>?
     get() = allow().orElse(null)
 
 /** app-service. */
@@ -3627,7 +3633,7 @@ val ManagementDhcp.hostname: String?
     get() = hostname().orElse(null)
 
 /** request-options. */
-val ManagementDhcp.requestOptions: String?
+val ManagementDhcp.requestOptions: List<String>?
     get() = requestOptions().orElse(null)
 
 /** send-options. */
@@ -4115,7 +4121,7 @@ val SmtpServer.username: String?
     get() = username().orElse(null)
 
 /** agent-addresses. */
-val Snmp.agentAddresses: String?
+val Snmp.agentAddresses: List<String>?
     get() = agentAddresses().orElse(null)
 
 /** agent-trap. */
@@ -4123,7 +4129,7 @@ val Snmp.agentTrap: String?
     get() = agentTrap().orElse(null)
 
 /** allowed-addresses. */
-val Snmp.allowedAddresses: String?
+val Snmp.allowedAddresses: List<ValueOrText<Network>>?
     get() = allowedAddresses().orElse(null)
 
 /** auth-trap. */
@@ -4583,7 +4589,7 @@ val SoftwareVolume.version: String?
     get() = version().orElse(null)
 
 /** allow. */
-val Sshd.allow: String?
+val Sshd.allow: List<ValueOrText<Network>>?
     get() = allow().orElse(null)
 
 /** banner. */

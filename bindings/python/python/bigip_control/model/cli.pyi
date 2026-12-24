@@ -141,7 +141,7 @@ class Preference(Object):
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @property
-    def prompt(self) -> str | None:
+    def prompt(self) -> tuple[str, ...] | None:
         """prompt."""
     @property
     def show_aliases(self) -> str | None:

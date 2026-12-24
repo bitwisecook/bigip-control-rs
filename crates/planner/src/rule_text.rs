@@ -9,7 +9,7 @@ use std::collections::BTreeSet;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
 use bigip_conf_tree::objects::port_number;
-use bigip_object::{Address, Endpoint, Field, FieldState, Kind, Value};
+use bigip_object::{Address, Endpoint, Field, FieldState, Form, Kind, Value};
 
 use crate::baseline::network_objects::{canonical_address, canonical_prefix};
 use crate::policy_text;
@@ -131,7 +131,12 @@ pub fn is_cleared(field: &Field, state: &FieldState) -> bool {
     match (state, state.value()) {
         (FieldState::ExplicitNull, _) => takes_none,
         (FieldState::Opaque(text), _) => default == Some(&**text) || none && text.is_empty(),
-        (_, Some(Value::List(items))) => items.is_empty(),
+        (_, Some(value @ Value::List(items))) => match default {
+            Some(default) if matches!(field.form, Form::List(_)) => {
+                field.form.read(default) == *value
+            }
+            _ => items.is_empty(),
+        },
         (_, Some(value)) => {
             let text = value.to_string();
             default.is_some_and(|default| default == text || field.form.read(default) == *value)

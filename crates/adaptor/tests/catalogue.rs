@@ -717,3 +717,27 @@ fn a_type_that_the_lab_proves_adds_to_the_captured_fields() {
     assert_eq!(member.get("form"), Some("link"));
     assert_eq!(member.get("to"), Some("net/tunnels/tunnel"));
 }
+
+/// A closed set refuses every other word, so its default is one of its words.
+#[test]
+fn a_closed_set_of_words_has_its_default_and_an_open_set_is_not_marked() {
+    let mut closed = 0;
+    for kind in schema().kinds() {
+        for field in kind.fields.iter().filter(|field| field.closed) {
+            closed += 1;
+            let what = format!("{} {}", kind.kind, field.name);
+            assert!(matches!(field.form, Form::Text | Form::List(_)), "{what}");
+            assert!(field.keywords.len() > 1, "{what}");
+            let default = field.omitted.as_ref();
+            assert!(
+                default.is_none_or(|word| field.keywords.contains(word)),
+                "{what}"
+            );
+        }
+    }
+    assert!(closed > 50, "{closed}");
+    let field = |kind: &str, name: &str| schema().get(&Kind::new(kind)).unwrap().get(name).unwrap();
+    assert!(field("ltm/pool", "service-down-action").closed);
+    // `any` and `any6` are short forms of two masks.
+    assert!(!field("ltm/virtual", "mask").closed);
+}

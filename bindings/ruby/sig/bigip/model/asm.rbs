@@ -973,7 +973,7 @@ module BigIP
         def clear_dynamic_session_id_description: () -> self
 
         # Automatic apply: frequency.
-        def auto_apply_frequency=: ((:real_time | :scheduled | :never | ::BigIP::Model::later) value) -> void
+        def auto_apply_frequency=: ((:real_time | :scheduled | :never | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>auto-apply-frequency</tt> its default.
         def clear_auto_apply_frequency: () -> self
 
@@ -1401,7 +1401,7 @@ module BigIP
         def clear_description: () -> self
 
         # Location of the access token.
-        def location_in=: ((:header | :query | ::BigIP::Model::later) value) -> void
+        def location_in=: ((:header | :query | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>location-in</tt> its default.
         def clear_location_in: () -> self
 
@@ -1575,7 +1575,7 @@ module BigIP
         def clear_same_user_enabled: () -> self
 
         # Username: action.
-        def same_user_action=: ((:alarm | :alarm_and_captcha | :alarm_and_client_side_integrity | ::BigIP::Model::later) value) -> void
+        def same_user_action=: ((:alarm | :alarm_and_captcha | :alarm_and_client_side_integrity | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>same-user-action</tt> its default.
         def clear_same_user_action: () -> self
 
@@ -1590,7 +1590,7 @@ module BigIP
         def clear_same_device_id_enabled: () -> self
 
         # Device ID: action.
-        def same_device_id_action=: ((:alarm | :alarm_and_blocking_page | :alarm_and_captcha | :alarm_and_client_side_integrity | :alarm_and_drop | :alarm_and_honeypot_page | ::BigIP::Model::later) value) -> void
+        def same_device_id_action=: ((:alarm | :alarm_and_blocking_page | :alarm_and_captcha | :alarm_and_client_side_integrity | :alarm_and_drop | :alarm_and_honeypot_page | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>same-device-id-action</tt> its default.
         def clear_same_device_id_action: () -> self
 
@@ -1605,7 +1605,7 @@ module BigIP
         def clear_same_ip_enabled: () -> self
 
         # IP address: action.
-        def same_ip_action=: ((:alarm | :alarm_and_blocking_page | :alarm_and_captcha | :alarm_and_client_side_integrity | :alarm_and_drop | :alarm_and_honeypot_page | ::BigIP::Model::later) value) -> void
+        def same_ip_action=: ((:alarm | :alarm_and_blocking_page | :alarm_and_captcha | :alarm_and_client_side_integrity | :alarm_and_drop | :alarm_and_honeypot_page | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>same-ip-action</tt> its default.
         def clear_same_ip_action: () -> self
 
@@ -1635,7 +1635,7 @@ module BigIP
         def clear_captcha_bypass_enabled: () -> self
 
         # CAPTCHA bypass: action.
-        def captcha_bypass_action=: ((:alarm_and_blocking_page | :alarm_and_drop | :alarm_and_honeypot_page | ::BigIP::Model::later) value) -> void
+        def captcha_bypass_action=: ((:alarm_and_blocking_page | :alarm_and_drop | :alarm_and_honeypot_page | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>captcha-bypass-action</tt> its default.
         def clear_captcha_bypass_action: () -> self
 
@@ -1650,12 +1650,12 @@ module BigIP
         def clear_leaked_credentials_enabled: () -> self
 
         # Leaked credentials: action.
-        def leaked_credentials_action=: ((:alarm | :alarm_and_blocking_page | :alarm_and_honeypot_page | :alarm_and_leaked_credentials_response_page | ::BigIP::Model::later) value) -> void
+        def leaked_credentials_action=: ((:alarm | :alarm_and_blocking_page | :alarm_and_honeypot_page | :alarm_and_leaked_credentials_response_page | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>leaked-credentials-action</tt> its default.
         def clear_leaked_credentials_action: () -> self
 
         # Distributed attack: action.
-        def distributed_attack_action=: ((:alarm | :alarm_and_captcha | :alarm_and_client_side_integrity | :alarm_and_client_side_integrity_captcha | ::BigIP::Model::later) value) -> void
+        def distributed_attack_action=: ((:alarm | :alarm_and_captcha | :alarm_and_client_side_integrity | :alarm_and_client_side_integrity_captcha | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>distributed-attack-action</tt> its default.
         def clear_distributed_attack_action: () -> self
 
@@ -1832,7 +1832,7 @@ module BigIP
         KIND: String
 
         # Method. Only a replacement of the object changes it.
-        def method_value=: ((:any | :get | :post | ::BigIP::Model::later) value) -> void
+        def method_value=: ((:any | :get | :post | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>method</tt> its default.
         def clear_method: () -> self
 
@@ -1842,12 +1842,12 @@ module BigIP
         def clear_url: () -> self
 
         # Enforcement action.
-        def enforcement_action=: ((:none | :verify_csrf_token | :verify_origin | ::BigIP::Model::later) value) -> void
+        def enforcement_action=: ((:none | :verify_csrf_token | :verify_origin | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>enforcement-action</tt> its default.
         def clear_enforcement_action: () -> self
 
         # Required parameters. Default: <tt>ignore</tt>.
-        def required_parameters=: ((:ignore | :at_least_one | :from_parameters_list | ::BigIP::Model::later) value) -> void
+        def required_parameters=: ((:ignore | :at_least_one | :from_parameters_list | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>required-parameters</tt> its default.
         def clear_required_parameters: () -> self
 
@@ -2224,7 +2224,7 @@ module BigIP
         def clear_name: () -> self
 
         # Type. Default: <tt>explicit</tt>. Only a replacement of the object changes it.
-        def `type=`: ((:explicit | :wildcard | ::BigIP::Model::later) value) -> void
+        def `type=`: ((:explicit | :wildcard | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>type</tt> its default.
         def clear_type: () -> self
 
@@ -2496,7 +2496,7 @@ module BigIP
         def clear_description: () -> self
 
         # Block this IP address. Default: <tt>policy-default</tt>.
-        def block_requests=: ((:policy_default | :never | :always | ::BigIP::Model::later) value) -> void
+        def block_requests=: ((:policy_default | :never | :always | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>block-requests</tt> its default.
         def clear_block_requests: () -> self
 
@@ -2599,7 +2599,7 @@ module BigIP
         def clear_url: () -> self
 
         # Authentication type.
-        def authentication_type=: ((:none | :form | :http_basic | :http_digest | :ntlm | :ajax_or_json_request | :request_body | ::BigIP::Model::later) value) -> void
+        def authentication_type=: ((:none | :form | :http_basic | :http_digest | :ntlm | :ajax_or_json_request | :request_body | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>authentication-type</tt> its default.
         def clear_authentication_type: () -> self
 
@@ -2649,7 +2649,7 @@ module BigIP
         def clear_header_contains: () -> self
 
         # Access validation: match of the header that the response must have.
-        def header_contains_match_condition=: ((:exact | :regex | ::BigIP::Model::later) value) -> void
+        def header_contains_match_condition=: ((:exact | :regex | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>header-contains-match-condition</tt> its default.
         def clear_header_contains_match_condition: () -> self
 
@@ -2659,7 +2659,7 @@ module BigIP
         def clear_header_omits: () -> self
 
         # Access validation: match of the header that the response must not have.
-        def header_omits_match_condition=: ((:exact | :regex | ::BigIP::Model::later) value) -> void
+        def header_omits_match_condition=: ((:exact | :regex | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>header-omits-match-condition</tt> its default.
         def clear_header_omits_match_condition: () -> self
 
@@ -2758,7 +2758,7 @@ module BigIP
         def clear_host_name: () -> self
 
         # Type of the host name. Default: <tt>wildcard</tt>. Only a replacement of the object changes it.
-        def host_name_type=: ((:explicit | :wildcard | ::BigIP::Model::later) value) -> void
+        def host_name_type=: ((:explicit | :wildcard | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>host-name-type</tt> its default.
         def clear_host_name_type: () -> self
 
@@ -2768,7 +2768,7 @@ module BigIP
         def clear_url: () -> self
 
         # Type of the URL. Default: <tt>wildcard</tt>. Only a replacement of the object changes it.
-        def url_type=: ((:explicit | :wildcard | ::BigIP::Model::later) value) -> void
+        def url_type=: ((:explicit | :wildcard | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>url-type</tt> its default.
         def clear_url_type: () -> self
 
@@ -2783,7 +2783,7 @@ module BigIP
         def clear_description: () -> self
 
         # Enforcement mode. Default: <tt>policy-default</tt>.
-        def enforcement_mode=: ((:policy_default | :transparent | :blocking | ::BigIP::Model::later) value) -> void
+        def enforcement_mode=: ((:policy_default | :transparent | :blocking | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>enforcement-mode</tt> its default.
         def clear_enforcement_mode: () -> self
 
@@ -2994,7 +2994,7 @@ module BigIP
         def clear_name: () -> self
 
         # Type. Default: <tt>explicit</tt>. Only a replacement of the object changes it.
-        def `type=`: ((:explicit | :wildcard | ::BigIP::Model::later) value) -> void
+        def `type=`: ((:explicit | :wildcard | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>type</tt> its default.
         def clear_type: () -> self
 
@@ -3056,7 +3056,7 @@ module BigIP
         def clear_type: () -> self
 
         # Response type.
-        def action=: ((:default | :custom | :redirect | :soap_fault | :erase_cookies | :mcp | ::BigIP::Model::later) value) -> void
+        def action=: ((:default | :custom | :redirect | :soap_fault | :erase_cookies | :mcp | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>action</tt> its default.
         def clear_action: () -> self
 
@@ -3081,7 +3081,7 @@ module BigIP
         def clear_ajax_enabled: () -> self
 
         # AJAX response.
-        def ajax_action=: ((:alert_popup | :custom | :redirect | ::BigIP::Model::later) value) -> void
+        def ajax_action=: ((:alert_popup | :custom | :redirect | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>ajax-action</tt> its default.
         def clear_ajax_action: () -> self
 
@@ -3134,12 +3134,12 @@ module BigIP
         def clear_type: () -> self
 
         # Inheritance. A parent policy sets it.
-        def parent_inheritance_status=: ((:mandatory | :optional | ::BigIP::Model::later) value) -> void
+        def parent_inheritance_status=: ((:mandatory | :optional | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>parent-inheritance-status</tt> its default.
         def clear_parent_inheritance_status: () -> self
 
         # Inheritance in the child policy. A child policy sets it.
-        def child_inheritance_status=: ((:accepted | :declined | ::BigIP::Model::later) value) -> void
+        def child_inheritance_status=: ((:accepted | :declined | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>child-inheritance-status</tt> its default.
         def clear_child_inheritance_status: () -> self
 
@@ -3267,7 +3267,7 @@ module BigIP
         def clear_host: () -> self
 
         # Action.
-        def action=: ((:allow | :disallow | :resolve | ::BigIP::Model::later) value) -> void
+        def action=: ((:allow | :disallow | :resolve | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>action</tt> its default.
         def clear_action: () -> self
       end
@@ -3489,12 +3489,12 @@ module BigIP
         def clear_wildcard_includes_slash: () -> self
 
         # HTML5 cross-domain requests: enforcement.
-        def cors_enforcement_mode=: ((:disabled | :remove_all_headers | :replace_headers | :enforce | ::BigIP::Model::later) value) -> void
+        def cors_enforcement_mode=: ((:disabled | :remove_all_headers | :replace_headers | :enforce | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>cors-enforcement-mode</tt> its default.
         def clear_cors_enforcement_mode: () -> self
 
         # Allow rendering in frames.
-        def rendering_in_frames=: ((:never | :only_same | :only_from | ::BigIP::Model::later) value) -> void
+        def rendering_in_frames=: ((:never | :only_same | :only_from | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>rendering-in-frames</tt> its default.
         def clear_rendering_in_frames: () -> self
 
@@ -3559,7 +3559,7 @@ module BigIP
         def clear_access_profile: () -> self
 
         # HTML5 cross-domain requests: change of the allowed origins.
-        def cors_allow_origins_mode=: ((:unmodified | :replace_with | ::BigIP::Model::later) value) -> void
+        def cors_allow_origins_mode=: ((:unmodified | :replace_with | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>cors-allow-origins-mode</tt> its default.
         def clear_cors_allow_origins_mode: () -> self
 
@@ -3692,7 +3692,7 @@ module BigIP
         def clear_name: () -> self
 
         # Type. Default: <tt>explicit</tt>. Only a replacement of the object changes it.
-        def `type=`: ((:explicit | :wildcard | ::BigIP::Model::later) value) -> void
+        def `type=`: ((:explicit | :wildcard | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>type</tt> its default.
         def clear_type: () -> self
 
@@ -3783,7 +3783,7 @@ module BigIP
         def clear_name: () -> self
 
         # Trigger event.
-        def trigger_event=: ((:apply_policy | :apply_policy_failed | :http_request_illegal | :http_request_needing_examination | :http_request_likely_malicious | :incident_start | :incident_end | ::BigIP::Model::later) value) -> void
+        def trigger_event=: ((:apply_policy | :apply_policy_failed | :http_request_illegal | :http_request_needing_examination | :http_request_likely_malicious | :incident_start | :incident_end | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>trigger-event</tt> its default.
         def clear_trigger_event: () -> self
 
@@ -3906,7 +3906,7 @@ module BigIP
         KIND: String
 
         # Protocol. Only a replacement of the object changes it.
-        def protocol=: ((:ws | :wss | ::BigIP::Model::later) value) -> void
+        def protocol=: ((:ws | :wss | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>protocol</tt> its default.
         def clear_protocol: () -> self
 
@@ -3916,7 +3916,7 @@ module BigIP
         def clear_name: () -> self
 
         # Type. Default: <tt>explicit</tt>. Only a replacement of the object changes it.
-        def `type=`: ((:explicit | :wildcard | ::BigIP::Model::later) value) -> void
+        def `type=`: ((:explicit | :wildcard | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>type</tt> its default.
         def clear_type: () -> self
 
@@ -3961,7 +3961,7 @@ module BigIP
         def clear_allow_binary_message: () -> self
 
         # Action on an extension that is not supported.
-        def unsupported_extensions=: ((:remove | :ignore | :block | ::BigIP::Model::later) value) -> void
+        def unsupported_extensions=: ((:remove | :ignore | :block | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>unsupported-extensions</tt> its default.
         def clear_unsupported_extensions: () -> self
 
@@ -4001,7 +4001,7 @@ module BigIP
         def clear_wildcard_includes_slash: () -> self
 
         # HTML5 cross-domain requests: enforcement.
-        def cors_enforcement_mode=: ((:disabled | :enforce | ::BigIP::Model::later) value) -> void
+        def cors_enforcement_mode=: ((:disabled | :enforce | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>cors-enforcement-mode</tt> its default.
         def clear_cors_enforcement_mode: () -> self
 
@@ -4268,7 +4268,7 @@ module BigIP
         def clear_name: () -> self
 
         # Type. Default: <tt>filter-based</tt>. Only a replacement of the object changes it.
-        def `type=`: ((:filter_based | :manual | ::BigIP::Model::later) value) -> void
+        def `type=`: ((:filter_based | :manual | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>type</tt> its default.
         def clear_type: () -> self
 
@@ -4479,7 +4479,7 @@ module BigIP
         def clear_name: () -> self
 
         # Apply to.
-        def signature_type=: ((:request | :response | ::BigIP::Model::later) value) -> void
+        def signature_type=: ((:request | :response | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>signature-type</tt> its default.
         def clear_signature_type: () -> self
 
@@ -4494,12 +4494,12 @@ module BigIP
         def clear_systems: () -> self
 
         # Accuracy.
-        def accuracy=: ((:low | :medium | :high | ::BigIP::Model::later) value) -> void
+        def accuracy=: ((:low | :medium | :high | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>accuracy</tt> its default.
         def clear_accuracy: () -> self
 
         # Risk.
-        def risk=: ((:low | :medium | :high | ::BigIP::Model::later) value) -> void
+        def risk=: ((:low | :medium | :high | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>risk</tt> its default.
         def clear_risk: () -> self
 

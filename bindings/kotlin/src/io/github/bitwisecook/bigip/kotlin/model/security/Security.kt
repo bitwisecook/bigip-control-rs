@@ -63,6 +63,7 @@ import io.github.bitwisecook.bigip.model.security.DosBotSignature
 import io.github.bitwisecook.bigip.model.security.DosBotSignatureCategory
 import io.github.bitwisecook.bigip.model.security.DosDeviceConfig
 import io.github.bitwisecook.bigip.model.security.DosIpUncommonProtolist
+import io.github.bitwisecook.bigip.model.security.DosIpv6ExtHdr
 import io.github.bitwisecook.bigip.model.security.DosNetworkWhitelist
 import io.github.bitwisecook.bigip.model.security.DosProfile
 import io.github.bitwisecook.bigip.model.security.DosProfileApplication
@@ -1061,6 +1062,14 @@ val DosDeviceConfig.thresholdSensitivity: String?
 /** description. */
 val DosIpUncommonProtolist.description: String?
     get() = description().orElse(null)
+
+/** entries. */
+val DosIpUncommonProtolist.entries: List<String>?
+    get() = entries().orElse(null)
+
+/** frame-types. */
+val DosIpv6ExtHdr.frameTypes: List<String>?
+    get() = frameTypes().orElse(null)
 
 /** address-list. */
 val DosNetworkWhitelist.addressList: String?

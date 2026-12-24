@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -200,8 +201,8 @@ public final class ProfileConnectivity extends TypedObject implements Named<Prof
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> compressionCodecs() {
-        return readText("compression-codecs");
+    public Optional<List<String>> compressionCodecs() {
+        return readList("compression-codecs", text -> text);
     }
 
     /**

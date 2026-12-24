@@ -139,13 +139,7 @@ public abstract class TypedObject implements BigipObject {
      * @return the value, or empty
      */
     protected final Optional<NumberOrWord> readNumberOrWord(String id) {
-        return value(id).map(value -> {
-            try {
-                return NumberOrWord.of(Long.parseLong(value.toString()));
-            } catch (NumberFormatException word) {
-                return NumberOrWord.of(value.toString());
-            }
-        });
+        return value(id).map(value -> NumberOrWord.parse(value.toString()));
     }
 
     /**
@@ -167,10 +161,60 @@ public abstract class TypedObject implements BigipObject {
      * @return the word, or empty
      */
     protected final <W extends Word> Optional<W> readWord(String id, W[] words) {
+        return value(id).map(value -> word(value.toString(), words));
+    }
+
+    /**
+     * Reads a word of an open set.
+     *
+     * @param <W> the words of the field
+     * @param id catalogue name
+     * @param words each word that this version knows
+     * @return the word, or its text, or empty
+     */
+    protected final <W extends Word> Optional<ValueOrText<W>> readOpenWord(String id, W[] words) {
+        return value(id).map(value -> openWord(value.toString(), words));
+    }
+
+    /**
+     * Returns the word of a text.
+     *
+     * @param <W> the words of the field
+     * @param text text
+     * @param words each word. The last one is for a word that this version does not know
+     * @return the word
+     */
+    protected static <W extends Word> W word(String text, W[] words) {
+        for (var word : words) if (word.text().equals(text)) return word;
+        return words[words.length - 1];
+    }
+
+    /**
+     * Returns the word of a text, from an open set.
+     *
+     * @param <W> the words of the field
+     * @param text text
+     * @param words each word that this version knows
+     * @return the word, or its text
+     */
+    protected static <W extends Word> ValueOrText<W> openWord(String text, W[] words) {
+        for (var word : words) if (word.text().equals(text)) return ValueOrText.of(word);
+        return ValueOrText.text(text);
+    }
+
+    /**
+     * Reads a list. One word is a list with one item.
+     *
+     * @param <T> the class of an item
+     * @param id catalogue name
+     * @param item function that reads an item
+     * @return the items in order, or empty if the field is not set
+     */
+    protected final <T> Optional<List<T>> readList(String id, Function<String, T> item) {
         return value(id).map(value -> {
-            var text = value.toString();
-            for (var word : words) if (word.text().equals(text)) return word;
-            return words[words.length - 1];
+            if (value instanceof Value.Items(var items, var text)) return items.stream().map(Value::toString).map(item).toList();
+            var one = value.toString();
+            return one.isEmpty() || one.equals("none") ? List.of() : List.of(item.apply(one));
         });
     }
 

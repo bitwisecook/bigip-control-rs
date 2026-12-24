@@ -4,6 +4,8 @@
 //! What a field gives a program: its form with its words and its unit. Each
 //! language has one type for each shape.
 
+use bigip_object::Item;
+
 use crate::{Field, Form, Kind, Language, Module, class_name};
 
 /// The unit of a field that holds a point in time.
@@ -22,7 +24,8 @@ pub enum Shape {
     Flag,
     /// Two opposite words, for true and for false. A language gives its boolean.
     Switch(&'static str, &'static str),
-    /// One of some words. A read can give a new word of a later version.
+    /// One of some words. A read can give a new word of a later version, and an
+    /// edit of an open set can too. [`Field::words`] tells if the set is closed.
     Words,
     /// A point in time, which the device gives as seconds since 1970.
     Time,
@@ -38,6 +41,8 @@ pub enum Shape {
     LinkOrWord,
     /// Links to objects.
     Links,
+    /// A list of words that name no object, with what each word is.
+    List(Item),
     /// Links to objects, each with settings: the objects, and the entries.
     Attachments,
     /// The parts of the object, such as the members of a pool.
@@ -64,6 +69,7 @@ impl Shape {
             Self::Link => "link",
             Self::LinkOrWord => "link-or-word",
             Self::Links => "links",
+            Self::List(_) => "list",
             Self::Attachments => "attachments",
             Self::Parts => "parts",
             Self::Monitors => "monitors",
@@ -72,6 +78,25 @@ impl Shape {
 }
 
 impl Field {
+    /// The catalogue has some words of an open set. One word alone, such as
+    /// `indefinite`, stands beside values of another type, and so does a set
+    /// whose default is not one of its words.
+    fn names_words(&self) -> bool {
+        let words = &self.words.known;
+        let default = self.default.as_deref();
+        words.len() > 1 && default.is_none_or(|default| words.iter().any(|word| **word == *default))
+    }
+
+    /// The value, or each item of the list, is one of the words of the field.
+    #[must_use]
+    pub fn has_words(&self) -> bool {
+        match self.shape() {
+            Shape::Words => true,
+            Shape::List(Item::Text) => !self.words.known.is_empty(),
+            _ => false,
+        }
+    }
+
     /// The shape of the value.
     #[must_use]
     pub fn shape(&self) -> Shape {
@@ -88,11 +113,12 @@ impl Field {
             Form::Link if words.known.iter().any(|word| **word != *"none") => Shape::LinkOrWord,
             Form::Link => Shape::Link,
             Form::Links => Shape::Links,
+            Form::List => Shape::List(self.items),
             Form::Parts if self.through.is_some() => Shape::Attachments,
             Form::Parts => Shape::Parts,
             Form::Text => match words.switch() {
                 Some((on, off)) => Shape::Switch(on, off),
-                None if words.closed => Shape::Words,
+                None if words.closed || self.names_words() => Shape::Words,
                 None => Shape::Text,
             },
             Form::Code | Form::Structure => Shape::Text,
@@ -101,11 +127,10 @@ impl Field {
 }
 
 impl Module {
-    /// The name of the class of the words of a field, if it has the shape
-    /// [`Shape::Words`].
+    /// The name of the class of the words of a field, if [`Field::has_words`].
     #[must_use]
     pub fn words_class(&self, language: Language, kind: &Kind, field: &Field) -> Option<String> {
-        if field.shape() != Shape::Words {
+        if !field.has_words() {
             return None;
         }
         let name = class_name(language, &format!("{}/{}", kind.one, field.label));

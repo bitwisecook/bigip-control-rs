@@ -223,7 +223,7 @@ module BigIP
         def compression: () -> String?
 
         # compression-codecs.
-        def compression_codecs: () -> String?
+        def compression_codecs: () -> Array[String]?
 
         # data-encryption. Default: <tt>disabled</tt>.
         def data_encryption: () -> String?

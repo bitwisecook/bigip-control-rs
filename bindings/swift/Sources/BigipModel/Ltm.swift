@@ -4301,6 +4301,21 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _integer("acct-application-id") }
         }
 
+        /// array-acct-application-id.
+        public var arrayAcctApplicationId: [BigipModel.NumberOrWord]? {
+            get throws(BigipErrors.BigipError) { try _numbers("array-acct-application-id") }
+        }
+
+        /// array-auth-application-id.
+        public var arrayAuthApplicationId: [BigipModel.NumberOrWord]? {
+            get throws(BigipErrors.BigipError) { try _numbers("array-auth-application-id") }
+        }
+
+        /// array-retransmission-result-codes.
+        public var arrayRetransmissionResultCodes: [BigipModel.NumberOrWord]? {
+            get throws(BigipErrors.BigipError) { try _numbers("array-retransmission-result-codes") }
+        }
+
         /// auth-application-id.
         public var authApplicationId: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("auth-application-id") }
@@ -10622,8 +10637,8 @@ extension Ltm {
         }
 
         /// controls.
-        public var controls: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("controls") }
+        public var controls: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("controls") }
         }
 
         /// copy-from.
@@ -10672,8 +10687,8 @@ extension Ltm {
         }
 
         /// requires.
-        public var requires: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("requires") }
+        public var requires: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("requires") }
         }
 
         /// status. Default: `uninitialized`.
@@ -13724,6 +13739,16 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _flag("unclean-shutdown") }
         }
 
+        /// Extensions of a made certificate.
+        public var certExtensionIncludes: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("cert-extension-includes") }
+        }
+
+        /// Extensions of the hello message.
+        public var helloExtensionIncludes: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("hello-extension-includes") }
+        }
+
         /// alert-timeout.
         public var alertTimeout: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("alert-timeout") }
@@ -13732,11 +13757,6 @@ extension Ltm {
         /// app-service.
         public var appService: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("app-service") }
-        }
-
-        /// cert-extension-includes.
-        public var certExtensionIncludes: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("cert-extension-includes") }
         }
 
         /// crl-file.
@@ -14311,6 +14331,18 @@ extension Ltm {
             nonmutating set { _set("unclean-shutdown", newValue, "enabled", "disabled") }
         }
 
+        /// Extensions of a made certificate.
+        public var certExtensionIncludes: [Swift.String]? {
+            get { _get("cert-extension-includes") }
+            nonmutating set { _set("cert-extension-includes", newValue) }
+        }
+
+        /// Extensions of the hello message.
+        public var helloExtensionIncludes: [Swift.String]? {
+            get { _get("hello-extension-includes") }
+            nonmutating set { _set("hello-extension-includes", newValue) }
+        }
+
         /// alert-timeout.
         public var alertTimeout: Swift.String? {
             get { _get("alert-timeout") }
@@ -14321,12 +14353,6 @@ extension Ltm {
         public var appService: Swift.String? {
             get { _get("app-service") }
             nonmutating set { _set("app-service", newValue) }
-        }
-
-        /// cert-extension-includes.
-        public var certExtensionIncludes: Swift.String? {
-            get { _get("cert-extension-includes") }
-            nonmutating set { _set("cert-extension-includes", newValue) }
         }
 
         /// crl-file.
@@ -15997,8 +16023,8 @@ extension Ltm {
         }
 
         /// sender-tag-class.
-        public var senderTagClass: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("sender-tag-class") }
+        public var senderTagClass: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("sender-tag-class") }
         }
 
         /// statistics-sample-interval. Default: `20`.
@@ -16153,6 +16179,11 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _integer("metadata-refresh-interval-ms") }
         }
 
+        /// prefix.
+        public var prefix: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("prefix") }
+        }
+
         /// read-broker-list.
         public var readBrokerList: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("read-broker-list") }
@@ -16241,8 +16272,8 @@ extension Ltm {
         }
 
         /// content-selection.
-        public var contentSelection: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("content-selection") }
+        public var contentSelection: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("content-selection") }
         }
 
         /// defaults-from.
@@ -16313,8 +16344,8 @@ extension Ltm {
         }
 
         /// encrypt-cookies.
-        public var encryptCookies: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("encrypt-cookies") }
+        public var encryptCookies: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("encrypt-cookies") }
         }
 
         /// fallback-host.
@@ -16323,8 +16354,8 @@ extension Ltm {
         }
 
         /// fallback-status-codes.
-        public var fallbackStatusCodes: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("fallback-status-codes") }
+        public var fallbackStatusCodes: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("fallback-status-codes") }
         }
 
         /// header-erase.
@@ -16383,8 +16414,8 @@ extension Ltm {
         }
 
         /// response-headers-permitted.
-        public var responseHeadersPermitted: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("response-headers-permitted") }
+        public var responseHeadersPermitted: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("response-headers-permitted") }
         }
 
         /// server-agent-name. Default: `BigIP`.
@@ -16408,8 +16439,8 @@ extension Ltm {
         }
 
         /// xff-alternative-names.
-        public var xffAlternativeNames: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("xff-alternative-names") }
+        public var xffAlternativeNames: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("xff-alternative-names") }
         }
 
         /// oneconnect-status-reuse.
@@ -16462,7 +16493,7 @@ extension Ltm {
         }
 
         /// encrypt-cookies.
-        public var encryptCookies: Swift.String? {
+        public var encryptCookies: [Swift.String]? {
             get { _get("encrypt-cookies") }
             nonmutating set { _set("encrypt-cookies", newValue) }
         }
@@ -16474,7 +16505,7 @@ extension Ltm {
         }
 
         /// fallback-status-codes.
-        public var fallbackStatusCodes: Swift.String? {
+        public var fallbackStatusCodes: [Swift.String]? {
             get { _get("fallback-status-codes") }
             nonmutating set { _set("fallback-status-codes", newValue) }
         }
@@ -16546,7 +16577,7 @@ extension Ltm {
         }
 
         /// response-headers-permitted.
-        public var responseHeadersPermitted: Swift.String? {
+        public var responseHeadersPermitted: [Swift.String]? {
             get { _get("response-headers-permitted") }
             nonmutating set { _set("response-headers-permitted", newValue) }
         }
@@ -16576,7 +16607,7 @@ extension Ltm {
         }
 
         /// xff-alternative-names.
-        public var xffAlternativeNames: Swift.String? {
+        public var xffAlternativeNames: [Swift.String]? {
             get { _get("xff-alternative-names") }
             nonmutating set { _set("xff-alternative-names", newValue) }
         }
@@ -16625,13 +16656,13 @@ extension Ltm {
         }
 
         /// content-type-exclude.
-        public var contentTypeExclude: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("content-type-exclude") }
+        public var contentTypeExclude: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("content-type-exclude") }
         }
 
         /// content-type-include.
-        public var contentTypeInclude: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("content-type-include") }
+        public var contentTypeInclude: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("content-type-include") }
         }
 
         /// cpu-saver.
@@ -16705,13 +16736,13 @@ extension Ltm {
         }
 
         /// uri-exclude.
-        public var uriExclude: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("uri-exclude") }
+        public var uriExclude: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("uri-exclude") }
         }
 
         /// uri-include.
-        public var uriInclude: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("uri-include") }
+        public var uriInclude: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("uri-include") }
         }
 
         /// vary-header.
@@ -16752,13 +16783,13 @@ extension Ltm {
         }
 
         /// content-type-exclude.
-        public var contentTypeExclude: Swift.String? {
+        public var contentTypeExclude: [Swift.String]? {
             get { _get("content-type-exclude") }
             nonmutating set { _set("content-type-exclude", newValue) }
         }
 
         /// content-type-include.
-        public var contentTypeInclude: Swift.String? {
+        public var contentTypeInclude: [Swift.String]? {
             get { _get("content-type-include") }
             nonmutating set { _set("content-type-include", newValue) }
         }
@@ -16842,13 +16873,13 @@ extension Ltm {
         }
 
         /// uri-exclude.
-        public var uriExclude: Swift.String? {
+        public var uriExclude: [Swift.String]? {
             get { _get("uri-exclude") }
             nonmutating set { _set("uri-exclude", newValue) }
         }
 
         /// uri-include.
-        public var uriInclude: Swift.String? {
+        public var uriInclude: [Swift.String]? {
             get { _get("uri-include") }
             nonmutating set { _set("uri-include", newValue) }
         }
@@ -16918,8 +16949,8 @@ extension Ltm {
         }
 
         /// activation-modes. Default: `alpn npn`.
-        public var activationModes: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("activation-modes") }
+        public var activationModes: [ActivationModes]? {
+            get throws(BigipErrors.BigipError) { try _words("activation-modes") }
         }
 
         /// app-service.
@@ -16991,6 +17022,40 @@ extension Ltm {
         public var includeContentLength: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("include-content-length") }
         }
+
+        /// The words of `activation-modes`.
+        public enum ActivationModes: BigipModel.Word {
+            /// `alpn`
+            case alpn
+            /// `npn`
+            case npn
+            /// `always`
+            case always
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "alpn": self = .alpn
+                case "npn": self = .npn
+                case "always": self = .always
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .alpn: "alpn"
+                case .npn: "npn"
+                case .always: "always"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
     }
 
     /// The changes to one `ltm/profile/http2`. A property sets a field, and nil gives it its default.
@@ -17001,9 +17066,9 @@ extension Ltm {
         public init(_changes: BigipModel.Changes) { self._changes = _changes }
 
         /// activation-modes. Default: `alpn npn`.
-        public var activationModes: Swift.String? {
+        public var activationModes: [BigipModel.Ltm.ProfileHttp2.ActivationModes]? {
             get { _get("activation-modes") }
-            nonmutating set { _set("activation-modes", newValue) }
+            nonmutating set { _set("activation-modes", newValue?.map(\.text)) }
         }
 
         /// app-service.
@@ -18493,8 +18558,8 @@ extension Ltm {
         }
 
         /// clients.
-        public var clients: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("clients") }
+        public var clients: [BigipModel.ValueOrText<BigipModel.IPNetwork>]? {
+            get throws(BigipErrors.BigipError) { try _values("clients") }
         }
 
         /// defaults-from.
@@ -18848,8 +18913,8 @@ extension Ltm {
         }
 
         /// bypass-list.
-        public var bypassList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("bypass-list") }
+        public var bypassList: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("bypass-list") }
         }
 
         /// client-caching-type. Default: `cache-css-js`.
@@ -18923,8 +18988,8 @@ extension Ltm {
         }
 
         /// rewrite-list.
-        public var rewriteList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("rewrite-list") }
+        public var rewriteList: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("rewrite-list") }
         }
 
         /// rewrite-mode. Default: `portal`.
@@ -19418,6 +19483,16 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _word("untrusted-cert-response-control") }
         }
 
+        /// Extensions of a delegated certificate.
+        public var c3dCertExtensionIncludes: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("c3d-cert-extension-includes") }
+        }
+
+        /// Custom extensions of a delegated certificate.
+        public var c3dCertExtensionCustomOids: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("c3d-cert-extension-custom-oids") }
+        }
+
         /// alert-timeout.
         public var alertTimeout: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("alert-timeout") }
@@ -19758,7 +19833,7 @@ extension Ltm {
         /// Frequency of server authentication.
         public var authenticate: BigipModel.Ltm.ProfileServerSsl.Authenticate? {
             get { _get("authenticate") }
-            nonmutating set { _set("authenticate", word: newValue) }
+            nonmutating set { _set("authenticate", newValue?.text) }
         }
 
         /// Options.
@@ -19788,13 +19863,13 @@ extension Ltm {
         /// Expired server certificate. Default: `drop`.
         public var expireCertResponseControl: BigipModel.Ltm.ProfileServerSsl.ExpireCertResponseControl? {
             get { _get("expire-cert-response-control") }
-            nonmutating set { _set("expire-cert-response-control", word: newValue) }
+            nonmutating set { _set("expire-cert-response-control", newValue?.text) }
         }
 
         /// Server certificate. Default: `ignore`.
         public var peerCertMode: BigipModel.Ltm.ProfileServerSsl.PeerCertMode? {
             get { _get("peer-cert-mode") }
-            nonmutating set { _set("peer-cert-mode", word: newValue) }
+            nonmutating set { _set("peer-cert-mode", newValue?.text) }
         }
 
         /// Server name.
@@ -19806,7 +19881,19 @@ extension Ltm {
         /// Untrusted server certificate. Default: `drop`.
         public var untrustedCertResponseControl: BigipModel.Ltm.ProfileServerSsl.UntrustedCertResponseControl? {
             get { _get("untrusted-cert-response-control") }
-            nonmutating set { _set("untrusted-cert-response-control", word: newValue) }
+            nonmutating set { _set("untrusted-cert-response-control", newValue?.text) }
+        }
+
+        /// Extensions of a delegated certificate.
+        public var c3dCertExtensionIncludes: [Swift.String]? {
+            get { _get("c3d-cert-extension-includes") }
+            nonmutating set { _set("c3d-cert-extension-includes", newValue) }
+        }
+
+        /// Custom extensions of a delegated certificate.
+        public var c3dCertExtensionCustomOids: [Swift.String]? {
+            get { _get("c3d-cert-extension-custom-oids") }
+            nonmutating set { _set("c3d-cert-extension-custom-oids", newValue) }
         }
 
         /// alert-timeout.
@@ -20293,8 +20380,8 @@ extension Ltm {
         }
 
         /// protocol-versions. Default: `socks4 socks4a socks5`.
-        public var protocolVersions: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("protocol-versions") }
+        public var protocolVersions: [ProtocolVersions]? {
+            get throws(BigipErrors.BigipError) { try _words("protocol-versions") }
         }
 
         /// route-domain.
@@ -20320,6 +20407,40 @@ extension Ltm {
         /// ipv6.
         public var ipv6: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("ipv6") }
+        }
+
+        /// The words of `protocol-versions`.
+        public enum ProtocolVersions: BigipModel.Word {
+            /// `socks4`
+            case socks4
+            /// `socks4a`
+            case socks4a
+            /// `socks5`
+            case socks5
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "socks4": self = .socks4
+                case "socks4a": self = .socks4a
+                case "socks5": self = .socks5
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .socks4: "socks4"
+                case .socks4a: "socks4a"
+                case .socks5: "socks5"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -22349,23 +22470,23 @@ extension Ltm {
         }
 
         /// cache-uri-exclude.
-        public var cacheUriExclude: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("cache-uri-exclude") }
+        public var cacheUriExclude: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("cache-uri-exclude") }
         }
 
         /// cache-uri-include.
-        public var cacheUriInclude: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("cache-uri-include") }
+        public var cacheUriInclude: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("cache-uri-include") }
         }
 
         /// cache-uri-include-override.
-        public var cacheUriIncludeOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("cache-uri-include-override") }
+        public var cacheUriIncludeOverride: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("cache-uri-include-override") }
         }
 
         /// cache-uri-pinned.
-        public var cacheUriPinned: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("cache-uri-pinned") }
+        public var cacheUriPinned: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("cache-uri-pinned") }
         }
 
         /// defaults-from.
@@ -22457,25 +22578,25 @@ extension Ltm {
         }
 
         /// cache-uri-exclude.
-        public var cacheUriExclude: Swift.String? {
+        public var cacheUriExclude: [Swift.String]? {
             get { _get("cache-uri-exclude") }
             nonmutating set { _set("cache-uri-exclude", newValue) }
         }
 
         /// cache-uri-include.
-        public var cacheUriInclude: Swift.String? {
+        public var cacheUriInclude: [Swift.String]? {
             get { _get("cache-uri-include") }
             nonmutating set { _set("cache-uri-include", newValue) }
         }
 
         /// cache-uri-include-override.
-        public var cacheUriIncludeOverride: Swift.String? {
+        public var cacheUriIncludeOverride: [Swift.String]? {
             get { _get("cache-uri-include-override") }
             nonmutating set { _set("cache-uri-include-override", newValue) }
         }
 
         /// cache-uri-pinned.
-        public var cacheUriPinned: Swift.String? {
+        public var cacheUriPinned: [Swift.String]? {
             get { _get("cache-uri-pinned") }
             nonmutating set { _set("cache-uri-pinned", newValue) }
         }
@@ -22632,8 +22753,8 @@ extension Ltm {
         }
 
         /// namespace-mappings.
-        public var namespaceMappings: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("namespace-mappings") }
+        public var namespaceMappings: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("namespace-mappings") }
         }
 
         /// tm-partition.
@@ -22642,8 +22763,8 @@ extension Ltm {
         }
 
         /// xpath-queries.
-        public var xpathQueries: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("xpath-queries") }
+        public var xpathQueries: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("xpath-queries") }
         }
     }
 
@@ -23625,8 +23746,8 @@ extension Ltm {
         }
 
         /// Mask. Address mask for matching a network virtual destination.
-        public var mask: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("mask") }
+        public var mask: Mask? {
+            get throws(BigipErrors.BigipError) { try _word("mask") }
         }
 
         /// Connection mirroring. Controls connection state mirroring to the standby member. Default: `disabled`.
@@ -23918,6 +24039,36 @@ extension Ltm {
             }
         }
 
+        /// The words of `mask`.
+        public enum Mask: BigipModel.Word {
+            /// `any`
+            case any_
+            /// `any6`
+            case any6
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "any": self = .any_
+                case "any6": self = .any6
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .any_: "any"
+                case .any6: "any6"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
         /// The words of `rate-limit-mode`.
         public enum RateLimitMode: BigipModel.Word {
             /// `object`
@@ -24185,9 +24336,9 @@ extension Ltm {
         }
 
         /// Mask. Address mask for matching a network virtual destination.
-        public var mask: Swift.String? {
+        public var mask: BigipModel.Ltm.Virtual.Mask? {
             get { _get("mask") }
-            nonmutating set { _set("mask", newValue) }
+            nonmutating set { _set("mask", newValue?.text) }
         }
 
         /// Connection mirroring. Controls connection state mirroring to the standby member. Default: `disabled`.

@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
@@ -79,8 +80,8 @@ public final class PolicyBruteForce extends TypedObject implements Named<PolicyB
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<SameUserAction> sameUserAction() {
-        return readWord("same-user-action", SameUserAction.values());
+    public Optional<ValueOrText<SameUserAction>> sameUserAction() {
+        return readOpenWord("same-user-action", SameUserAction.values());
     }
 
     /**
@@ -112,8 +113,8 @@ public final class PolicyBruteForce extends TypedObject implements Named<PolicyB
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<SameDeviceIdAction> sameDeviceIdAction() {
-        return readWord("same-device-id-action", SameDeviceIdAction.values());
+    public Optional<ValueOrText<SameDeviceIdAction>> sameDeviceIdAction() {
+        return readOpenWord("same-device-id-action", SameDeviceIdAction.values());
     }
 
     /**
@@ -145,8 +146,8 @@ public final class PolicyBruteForce extends TypedObject implements Named<PolicyB
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<SameIpAction> sameIpAction() {
-        return readWord("same-ip-action", SameIpAction.values());
+    public Optional<ValueOrText<SameIpAction>> sameIpAction() {
+        return readOpenWord("same-ip-action", SameIpAction.values());
     }
 
     /**
@@ -211,8 +212,8 @@ public final class PolicyBruteForce extends TypedObject implements Named<PolicyB
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<CaptchaBypassAction> captchaBypassAction() {
-        return readWord("captcha-bypass-action", CaptchaBypassAction.values());
+    public Optional<ValueOrText<CaptchaBypassAction>> captchaBypassAction() {
+        return readOpenWord("captcha-bypass-action", CaptchaBypassAction.values());
     }
 
     /**
@@ -244,8 +245,8 @@ public final class PolicyBruteForce extends TypedObject implements Named<PolicyB
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<LeakedCredentialsAction> leakedCredentialsAction() {
-        return readWord("leaked-credentials-action", LeakedCredentialsAction.values());
+    public Optional<ValueOrText<LeakedCredentialsAction>> leakedCredentialsAction() {
+        return readOpenWord("leaked-credentials-action", LeakedCredentialsAction.values());
     }
 
     /**
@@ -255,8 +256,8 @@ public final class PolicyBruteForce extends TypedObject implements Named<PolicyB
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<DistributedAttackAction> distributedAttackAction() {
-        return readWord("distributed-attack-action", DistributedAttackAction.values());
+    public Optional<ValueOrText<DistributedAttackAction>> distributedAttackAction() {
+        return readOpenWord("distributed-attack-action", DistributedAttackAction.values());
     }
 
     /**
@@ -355,8 +356,7 @@ public final class PolicyBruteForce extends TypedObject implements Named<PolicyB
         ALARM_AND_CAPTCHA("alarm-and-captcha"),
         /** <code>alarm-and-client-side-integrity</code>. */
         ALARM_AND_CLIENT_SIDE_INTEGRITY("alarm-and-client-side-integrity"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 
@@ -384,8 +384,7 @@ public final class PolicyBruteForce extends TypedObject implements Named<PolicyB
         ALARM_AND_DROP("alarm-and-drop"),
         /** <code>alarm-and-honeypot-page</code>. */
         ALARM_AND_HONEYPOT_PAGE("alarm-and-honeypot-page"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 
@@ -413,8 +412,7 @@ public final class PolicyBruteForce extends TypedObject implements Named<PolicyB
         ALARM_AND_DROP("alarm-and-drop"),
         /** <code>alarm-and-honeypot-page</code>. */
         ALARM_AND_HONEYPOT_PAGE("alarm-and-honeypot-page"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 
@@ -436,8 +434,7 @@ public final class PolicyBruteForce extends TypedObject implements Named<PolicyB
         ALARM_AND_DROP("alarm-and-drop"),
         /** <code>alarm-and-honeypot-page</code>. */
         ALARM_AND_HONEYPOT_PAGE("alarm-and-honeypot-page"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 
@@ -461,8 +458,7 @@ public final class PolicyBruteForce extends TypedObject implements Named<PolicyB
         ALARM_AND_HONEYPOT_PAGE("alarm-and-honeypot-page"),
         /** <code>alarm-and-leaked-credentials-response-page</code>. */
         ALARM_AND_LEAKED_CREDENTIALS_RESPONSE_PAGE("alarm-and-leaked-credentials-response-page"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 
@@ -486,8 +482,7 @@ public final class PolicyBruteForce extends TypedObject implements Named<PolicyB
         ALARM_AND_CLIENT_SIDE_INTEGRITY("alarm-and-client-side-integrity"),
         /** <code>alarm-and-client-side-integrity-captcha</code>. */
         ALARM_AND_CLIENT_SIDE_INTEGRITY_CAPTCHA("alarm-and-client-side-integrity-captcha"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 

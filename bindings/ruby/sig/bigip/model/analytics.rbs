@@ -2825,7 +2825,7 @@ module BigIP
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[String]?
 
         # module. Default: <tt>asm</tt>.
         def module_: () -> String?

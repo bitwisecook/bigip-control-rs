@@ -241,7 +241,7 @@ export class ApplicationTemplate extends $kinds.KindObject<
   /** requires-bigip-version-min. */
   get requiresBigipVersionMin(): string | null;
   /** requires-modules. */
-  get requiresModules(): string | null;
+  get requiresModules(): readonly string[] | null;
   /** signing-action. Default: `none`. */
   get signingAction(): string | null;
   /** signing-key. */
@@ -532,6 +532,8 @@ export class CryptoCaBundleManager extends $kinds.KindObject<
   get excludeBundle(): $kinds.Links<FileSslCert>;
   /** include-bundle. */
   get includeBundle(): $kinds.Links<FileSslCert>;
+  /** include-url. */
+  get includeUrl(): readonly string[] | null;
 }
 
 /**
@@ -2756,7 +2758,7 @@ export class Httpd extends $kinds.KindObject<
   static readonly KIND: "sys/httpd";
   static readonly ACCESS: "read";
   /** allow. */
-  get allow(): string | null;
+  get allow(): readonly string[] | null;
   /** auth-name. */
   get authName(): string | null;
   /** auth-pam-dashboard-timeout. */
@@ -3062,7 +3064,7 @@ export class IcontrolSoap extends $kinds.KindObject<
   static readonly KIND: "sys/icontrol-soap";
   static readonly ACCESS: "read";
   /** allow. */
-  get allow(): string | null;
+  get allow(): readonly string[] | null;
 }
 
 /**
@@ -3592,7 +3594,7 @@ export class ManagementDhcp extends $kinds.KindObject<
   /** hostname. */
   get hostname(): string | null;
   /** request-options. */
-  get requestOptions(): string | null;
+  get requestOptions(): readonly string[] | null;
   /** send-options. */
   get sendOptions(): string | null;
 }
@@ -4372,11 +4374,11 @@ export class Snmp extends $kinds.KindObject<
   static readonly KIND: "sys/snmp";
   static readonly ACCESS: "read";
   /** agent-addresses. */
-  get agentAddresses(): string | null;
+  get agentAddresses(): readonly string[] | null;
   /** agent-trap. */
   get agentTrap(): string | null;
   /** allowed-addresses. */
-  get allowedAddresses(): string | null;
+  get allowedAddresses(): readonly string[] | null;
   /** auth-trap. */
   get authTrap(): string | null;
   /** bigip-traps. */
@@ -4802,7 +4804,7 @@ export class Sshd extends $kinds.KindObject<
   static readonly KIND: "sys/sshd";
   static readonly ACCESS: "read";
   /** allow. */
-  get allow(): string | null;
+  get allow(): readonly string[] | null;
   /** banner. */
   get banner(): string | null;
   /** banner-text. */

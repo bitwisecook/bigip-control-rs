@@ -122,7 +122,7 @@ val Preference.tmPartition: String?
     get() = tmPartition().orElse(null)
 
 /** prompt. */
-val Preference.prompt: String?
+val Preference.prompt: List<String>?
     get() = prompt().orElse(null)
 
 /** show-aliases. Default: `enabled`. */

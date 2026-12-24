@@ -11,8 +11,10 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -167,8 +169,8 @@ public final class ProfileServerSsl extends TypedObject implements Named<Profile
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<Authenticate> authenticate() {
-        return readWord("authenticate", Authenticate.values());
+    public Optional<ValueOrText<Authenticate>> authenticate() {
+        return readOpenWord("authenticate", Authenticate.values());
     }
 
     /**
@@ -233,8 +235,8 @@ public final class ProfileServerSsl extends TypedObject implements Named<Profile
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<ExpireCertResponseControl> expireCertResponseControl() {
-        return readWord("expire-cert-response-control", ExpireCertResponseControl.values());
+    public Optional<ValueOrText<ExpireCertResponseControl>> expireCertResponseControl() {
+        return readOpenWord("expire-cert-response-control", ExpireCertResponseControl.values());
     }
 
     /**
@@ -244,8 +246,8 @@ public final class ProfileServerSsl extends TypedObject implements Named<Profile
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<PeerCertMode> peerCertMode() {
-        return readWord("peer-cert-mode", PeerCertMode.values());
+    public Optional<ValueOrText<PeerCertMode>> peerCertMode() {
+        return readOpenWord("peer-cert-mode", PeerCertMode.values());
     }
 
     /**
@@ -266,8 +268,31 @@ public final class ProfileServerSsl extends TypedObject implements Named<Profile
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<UntrustedCertResponseControl> untrustedCertResponseControl() {
-        return readWord("untrusted-cert-response-control", UntrustedCertResponseControl.values());
+    public Optional<ValueOrText<UntrustedCertResponseControl>> untrustedCertResponseControl() {
+        return readOpenWord(
+                "untrusted-cert-response-control", UntrustedCertResponseControl.values());
+    }
+
+    /**
+     * Extensions of a delegated certificate.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> c3dCertExtensionIncludes() {
+        return readList("c3d-cert-extension-includes", text -> text);
+    }
+
+    /**
+     * Custom extensions of a delegated certificate.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> c3dCertExtensionCustomOids() {
+        return readList("c3d-cert-extension-custom-oids", text -> text);
     }
 
     /**
@@ -639,8 +664,7 @@ public final class ProfileServerSsl extends TypedObject implements Named<Profile
         ALWAYS("always"),
         /** <code>once</code>. */
         ONCE("once"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 
@@ -662,8 +686,7 @@ public final class ProfileServerSsl extends TypedObject implements Named<Profile
         IGNORE("ignore"),
         /** <code>mask</code>. */
         MASK("mask"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 
@@ -683,8 +706,7 @@ public final class ProfileServerSsl extends TypedObject implements Named<Profile
         IGNORE("ignore"),
         /** <code>require</code>. */
         REQUIRE("require"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 
@@ -706,8 +728,7 @@ public final class ProfileServerSsl extends TypedObject implements Named<Profile
         IGNORE("ignore"),
         /** <code>mask</code>. */
         MASK("mask"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 

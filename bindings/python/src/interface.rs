@@ -104,8 +104,12 @@ fn described<'py>(
     if let Shape::Switch(on, off) = shape {
         out.set_item("switch", (on, off))?;
     }
+    if let Shape::List(item) = shape {
+        out.set_item("items", item.as_str())?;
+    }
     if let Some(class) = module.words_class(PY, kind, field) {
         out.set_item("word_class", class)?;
+        out.set_item("closed", field.words.closed)?;
         let words = field.words.known.iter();
         let words = words.map(|word| (constant_name(word), &**word));
         out.set_item("words", words.collect::<Vec<_>>())?;

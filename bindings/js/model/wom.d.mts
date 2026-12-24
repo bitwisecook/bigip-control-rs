@@ -203,7 +203,7 @@ export class ProfileIsession extends $kinds.KindObject<
   /** compression. Default: `enabled`. */
   get compression(): string | null;
   /** compression-codecs. */
-  get compressionCodecs(): string | null;
+  get compressionCodecs(): readonly string[] | null;
   /** data-encryption. Default: `disabled`. */
   get dataEncryption(): string | null;
   /** deduplication. Default: `enabled`. */

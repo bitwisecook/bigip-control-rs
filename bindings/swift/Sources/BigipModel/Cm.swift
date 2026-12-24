@@ -304,8 +304,8 @@ extension Cm {
         }
 
         /// active-modules.
-        public var activeModules: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("active-modules") }
+        public var activeModules: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("active-modules") }
         }
 
         /// app-service.
@@ -439,8 +439,8 @@ extension Cm {
         }
 
         /// optional-modules.
-        public var optionalModules: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("optional-modules") }
+        public var optionalModules: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("optional-modules") }
         }
 
         /// tm-partition.
@@ -464,8 +464,8 @@ extension Cm {
         }
 
         /// time-limited-modules.
-        public var timeLimitedModules: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("time-limited-modules") }
+        public var timeLimitedModules: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("time-limited-modules") }
         }
 
         /// time-zone.

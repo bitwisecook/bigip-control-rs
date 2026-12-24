@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -156,8 +157,8 @@ public final class ProfileWebAcceleration extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> cacheUriExclude() {
-        return readText("cache-uri-exclude");
+    public Optional<List<String>> cacheUriExclude() {
+        return readList("cache-uri-exclude", text -> text);
     }
 
     /**
@@ -167,8 +168,8 @@ public final class ProfileWebAcceleration extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> cacheUriInclude() {
-        return readText("cache-uri-include");
+    public Optional<List<String>> cacheUriInclude() {
+        return readList("cache-uri-include", text -> text);
     }
 
     /**
@@ -178,8 +179,8 @@ public final class ProfileWebAcceleration extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> cacheUriIncludeOverride() {
-        return readText("cache-uri-include-override");
+    public Optional<List<String>> cacheUriIncludeOverride() {
+        return readList("cache-uri-include-override", text -> text);
     }
 
     /**
@@ -189,8 +190,8 @@ public final class ProfileWebAcceleration extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> cacheUriPinned() {
-        return readText("cache-uri-pinned");
+    public Optional<List<String>> cacheUriPinned() {
+        return readList("cache-uri-pinned", text -> text);
     }
 
     /**

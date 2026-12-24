@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 /**
  * The changes to one <code>asm/policy/section</code> in a transaction. A setter sets a field, and a
@@ -82,6 +83,29 @@ public final class PolicySectionEdit extends Edit {
     }
 
     /**
+     * Sets: Inheritance. A parent policy sets it.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicySectionEdit setParentInheritanceStatus(
+            ValueOrText<PolicySection.ParentInheritanceStatus> value) {
+        change("parent-inheritance-status", value);
+        return this;
+    }
+
+    /**
+     * Sets: Inheritance. A parent policy sets it.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicySectionEdit setParentInheritanceStatus(String value) {
+        change("parent-inheritance-status", value);
+        return this;
+    }
+
+    /**
      * Sets: Inheritance in the child policy. A child policy sets it.
      *
      * @param value the value
@@ -99,6 +123,29 @@ public final class PolicySectionEdit extends Edit {
      */
     public PolicySectionEdit clearChildInheritanceStatus() {
         clearField("child-inheritance-status");
+        return this;
+    }
+
+    /**
+     * Sets: Inheritance in the child policy. A child policy sets it.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicySectionEdit setChildInheritanceStatus(
+            ValueOrText<PolicySection.ChildInheritanceStatus> value) {
+        change("child-inheritance-status", value);
+        return this;
+    }
+
+    /**
+     * Sets: Inheritance in the child policy. A child policy sets it.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicySectionEdit setChildInheritanceStatus(String value) {
+        change("child-inheritance-status", value);
         return this;
     }
 

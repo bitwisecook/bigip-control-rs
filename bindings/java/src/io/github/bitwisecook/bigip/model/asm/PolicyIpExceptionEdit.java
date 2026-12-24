@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 /**
  * The changes to one <code>asm/policy/ip-exception</code> in a transaction. A setter sets a field,
@@ -119,6 +120,29 @@ public final class PolicyIpExceptionEdit extends Edit {
      */
     public PolicyIpExceptionEdit clearBlockRequests() {
         clearField("block-requests");
+        return this;
+    }
+
+    /**
+     * Sets: Block this IP address. Default: <code>policy-default</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyIpExceptionEdit setBlockRequests(
+            ValueOrText<PolicyIpException.BlockRequests> value) {
+        change("block-requests", value);
+        return this;
+    }
+
+    /**
+     * Sets: Block this IP address. Default: <code>policy-default</code>.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyIpExceptionEdit setBlockRequests(String value) {
+        change("block-requests", value);
         return this;
     }
 

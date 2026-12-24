@@ -696,7 +696,7 @@ typedef struct bigip_security_dos_ip_uncommon_protolist {
 /**
  * security/dos/ipv6-ext-hdr.
  *
- * Kind `security/dos/ipv6-ext-hdr`. Access: refer.
+ * Kind `security/dos/ipv6-ext-hdr`. Access: read.
  */
 typedef struct bigip_security_dos_ipv6_ext_hdr {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -4408,17 +4408,28 @@ static inline bigip_got bigip_security_dos_ip_uncommon_protolist_get_description
     bigip_security_dos_ip_uncommon_protolist object, const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
+/** entries. */
+static inline bigip_got bigip_security_dos_ip_uncommon_protolist_get_entries(
+    bigip_security_dos_ip_uncommon_protolist object, bigip_names *value) {
+    return bigip_model_links(object.observation, "entries", value);
+}
 
 // security/dos/ipv6-ext-hdr
 
 /** The kind `security/dos/ipv6-ext-hdr`. */
 #define BIGIP_SECURITY_DOS_IPV6_EXT_HDR_KIND "security/dos/ipv6-ext-hdr"
-/** The access to `security/dos/ipv6-ext-hdr`: `refer`. */
-#define BIGIP_SECURITY_DOS_IPV6_EXT_HDR_ACCESS "refer"
+/** The access to `security/dos/ipv6-ext-hdr`: `read`. */
+#define BIGIP_SECURITY_DOS_IPV6_EXT_HDR_ACCESS "read"
 /** True, and the object, if the observation has the kind `security/dos/ipv6-ext-hdr`. */
 static inline bool bigip_security_dos_ipv6_ext_hdr_of(const bigip_observation *observation,
                                                       bigip_security_dos_ipv6_ext_hdr *object) {
     return bigip_model_of(observation, "security/dos/ipv6-ext-hdr", &object->observation);
+}
+/** frame-types. */
+static inline bigip_got
+bigip_security_dos_ipv6_ext_hdr_get_frame_types(bigip_security_dos_ipv6_ext_hdr object,
+                                                bigip_names *value) {
+    return bigip_model_links(object.observation, "frame-types", value);
 }
 
 // security/dos/l4bdos-file-object

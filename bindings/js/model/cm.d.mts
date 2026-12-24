@@ -149,7 +149,7 @@ export class DeviceObject extends $kinds.KindObject<
   static readonly KIND: "cm/device";
   static readonly ACCESS: "read";
   /** active-modules. */
-  get activeModules(): string | null;
+  get activeModules(): readonly string[] | null;
   /** app-service. */
   get appService(): string | null;
   /** base-mac. */
@@ -203,7 +203,7 @@ export class DeviceObject extends $kinds.KindObject<
   /** multicast-port. */
   get multicastPort(): number | null;
   /** optional-modules. */
-  get optionalModules(): string | null;
+  get optionalModules(): readonly string[] | null;
   /** tm-partition. */
   get tmPartition(): string | null;
   /** platform-id. */
@@ -213,7 +213,7 @@ export class DeviceObject extends $kinds.KindObject<
   /** self-device. Default: `false`. */
   get selfDevice(): string | null;
   /** time-limited-modules. */
-  get timeLimitedModules(): string | null;
+  get timeLimitedModules(): readonly string[] | null;
   /** time-zone. */
   get timeZone(): string | null;
   /** unicast-address. */

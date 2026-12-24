@@ -4997,8 +4997,8 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
         }
 
         /// module. Default: `asm`.

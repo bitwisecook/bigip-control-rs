@@ -135,7 +135,7 @@ module BigIP
         def tm_partition: () -> String?
 
         # prompt.
-        def prompt: () -> String?
+        def prompt: () -> Array[String]?
 
         # show-aliases. Default: <tt>enabled</tt>.
         def show_aliases: () -> String?
