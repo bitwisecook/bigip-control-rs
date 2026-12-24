@@ -7,7 +7,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
 
-use bigip_call::{Class, Problem, secret::is_secret_field};
+use bigip_call::{Class, Problem, secret::is_secret};
 use bigip_object::{ObjectRef, Observation, Value, catalogue::Part};
 use bigip_planner::{Change, Plan};
 
@@ -43,7 +43,7 @@ fn needed(
         .get(&target.kind)?
         .fields
         .iter()
-        .find(|field| is_secret_field(&field.name) && needs(&kind, &field.name))
+        .find(|field| is_secret(&kind, &field.name) && needs(&kind, &field.name))
         .map(|field| (field.name.as_ref().into(), format!("as each new {kind}")))
 }
 

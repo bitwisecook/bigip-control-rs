@@ -489,7 +489,7 @@ fn compile_component(
         if let Some((_, token)) = secrets.iter().find(|(pointer, _)| {
             pointer == &format!("/{}", name.replace('~', "~0").replace('/', "~1"))
         }) {
-            if !secret::is_secret_field(name) {
+            if !secret::is_secret(&key.kind.path(), name) {
                 return Err(invalid(format!(
                     "{key}.{name} requires a content artefact codec"
                 )));
@@ -502,7 +502,8 @@ fn compile_component(
             });
             continue;
         }
-        desired.insert(name.as_str().into(), spec_value(field, value, &mut links)?);
+        let value = spec_value(&key.kind, field, value, &mut links)?;
+        desired.insert(name.as_str().into(), value);
     }
     let mut used = BTreeMap::new();
     for (name, references) in &component.uses {
@@ -549,9 +550,9 @@ fn compile_component(
 }
 
 /// The value of a field that takes no reference and no input.
-pub(super) fn literal(field: &Field, value: &Json) -> Result<Value, Problem> {
+pub(super) fn literal(kind: &Kind, field: &Field, value: &Json) -> Result<Value, Problem> {
     let refuse = || invalid(format!("{} needs a literal value of its type", field.name));
-    if secret::is_secret_field(&field.name) {
+    if secret::is_secret(&kind.path(), &field.name) {
         return Err(refuse());
     }
     if let Some(word) = value.as_str()
@@ -575,8 +576,13 @@ pub(super) fn literal(field: &Field, value: &Json) -> Result<Value, Problem> {
         .ok_or_else(refuse)
 }
 
-fn spec_value(field: &Field, value: &Json, links: &mut Links<'_>) -> Result<Desired, Problem> {
-    if secret::is_secret_field(&field.name) {
+fn spec_value(
+    kind: &Kind,
+    field: &Field,
+    value: &Json,
+    links: &mut Links<'_>,
+) -> Result<Desired, Problem> {
+    if secret::is_secret(&kind.path(), &field.name) {
         return Err(invalid(format!("{} requires a secret token", field.name)));
     }
     if let Some(source) = expression(value, "deferred") {

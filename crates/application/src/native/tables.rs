@@ -207,7 +207,7 @@ fn object(
             value if word == "devices" && field == "addresses" => {
                 Desired::Value(addresses(key, name, value)?)
             }
-            value => Desired::Value(literal(state, value)?),
+            value => Desired::Value(literal(&kind, state, value)?),
         };
         desired.insert(field.as_str().into(), value);
     }

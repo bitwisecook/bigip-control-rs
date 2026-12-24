@@ -408,7 +408,7 @@ fn a_delete_promises_only_what_the_public_records_allow() {
     ];
     let (back, none) = ("comes back", "no capability record for delete");
     let owned = "belongs to application service /P/app.app/app";
-    let quote = "BIG-IP does not keep a double quote";
+    let quote = "no lab result shows that BIG-IP keeps a double quote";
     for (kind, name, rest, tmsh) in [
         ("ltm/pool", "/P/shop", back, Some(back)),
         ("ltm/virtual", "/P/web", back, Some(back)),
