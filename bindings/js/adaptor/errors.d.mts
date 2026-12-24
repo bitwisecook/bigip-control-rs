@@ -87,6 +87,8 @@ export class BigipError extends Error {
   readonly run: RunRef | null;
   /** The one retry question: true only when the class and the delivery permit the same call again. */
   retryable(): boolean;
+  /** The fields for a log. A cause that is not an error of the library is not in it. */
+  toJSON(): Record<string, unknown>;
 }
 
 /** The fields of every error of the library. A class that extends a built-in type has them too. */
@@ -118,6 +120,8 @@ export interface BigipErrorFields {
   /** The run, when a wait stopped after admission, or null. */
   readonly run: RunRef | null;
   retryable(): boolean;
+  /** The fields for a log. A cause that is not an error of the library is not in it. */
+  toJSON(): Record<string, unknown>;
 }
 
 /**
@@ -153,6 +157,8 @@ export class InvalidError extends TypeError implements BigipErrorFields {
   /** The run, when a wait stopped after admission, or null. */
   readonly run: RunRef | null;
   retryable(): boolean;
+  /** The fields for a log. A cause that is not an error of the library is not in it. */
+  toJSON(): Record<string, unknown>;
 }
 /** A value of the request is out of range. It is an `InvalidError` and a `RangeError`. */
 export class InvalidRangeError extends RangeError implements BigipErrorFields {
@@ -184,6 +190,8 @@ export class InvalidRangeError extends RangeError implements BigipErrorFields {
   /** The run, when a wait stopped after admission, or null. */
   readonly run: RunRef | null;
   retryable(): boolean;
+  /** The fields for a log. A cause that is not an error of the library is not in it. */
+  toJSON(): Record<string, unknown>;
 }
 /** The build, the driver, the carrier or the module cannot do this. */
 export class UnsupportedError extends BigipError {
@@ -322,6 +330,8 @@ export class PartialError extends AggregateError implements BigipErrorFields {
   /** Each item or participant with null for a success, or its error. */
   readonly outcomes: ReadonlyArray<readonly [string, AnyBigipError | null]>;
   retryable(): false;
+  /** The fields for a log. A cause that is not an error of the library is not in it. */
+  toJSON(): Record<string, unknown>;
 }
 
 /** True for every error of the library, also from another copy of the package. */

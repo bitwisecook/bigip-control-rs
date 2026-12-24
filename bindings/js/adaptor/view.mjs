@@ -3,10 +3,31 @@
 
 // A loaded view and its observed objects. They never change, and access does no I/O.
 
-import { frozen } from "../internal.mjs";
+import { frozen, inspect, mark, plainOf, shownAs } from "../internal.mjs";
 import { keyFrom, keyOf, lookupName } from "./key.mjs";
 
 const noDifferences = new Map();
+
+/** The value of a field for `console.log`. The library never gives the text of a secret field. */
+function shownField(field) {
+  switch (field.state) {
+    case "known": return shownValue(field.value);
+    case "null": return null;
+    case "opaque": return mark(`<opaque ${field.text}>`);
+    default: return mark(`<${field.state}>`);
+  }
+}
+
+const shownValue = value => (value.type === "list" ? value.items.map(shownValue) : value.value);
+
+const showObject = shownAs(
+  observed => `${observed.presence === "present" ? "" : `${observed.presence} `}${observed.key}`,
+  observed => ({
+    ...Object.fromEntries([...observed.fields].filter(([, { state }]) => state !== "unset")
+      .map(([name, field]) => [name, shownField(field)])),
+    ...(observed.parts.size === 0 ? {} : { parts: [...observed.parts.values()] }),
+  }),
+);
 
 /** The facts about one object from one source. It never changes, and access does no I/O. */
 export class ObservedObject {
@@ -41,6 +62,10 @@ export class ObservedObject {
   field(name) { return this.fields.get(name) ?? Object.freeze({ name, state: "unread" }); }
   /** The driver that gave a field: `source`, or another driver of the device. */
   sourceOf(name) { return this.sources.get(name) ?? this.source; }
+  /** The properties, with each `bigint` as text and each map as an object. */
+  toJSON() { return plainOf({ ...this }); }
+  /** `console.log` shows each field that is set, with its value or its state. */
+  [inspect](...args) { return showObject.apply(this, args); }
 }
 
 /**
@@ -89,6 +114,8 @@ class ReadonlyMap extends Map {
   delete() { throw new TypeError("a view cannot change"); }
   clear() { throw new TypeError("a view cannot change"); }
 }
+
+const showView = shownAs(view => `View ${view.authority}`, view => view.values());
 
 /** The native view of a View from a load, or null. */
 export let nativeView;
@@ -140,4 +167,8 @@ export class View {
    * order of the profile.
    */
   differences() { return this.#differences; }
+  /** The authority and the objects, with each `bigint` as text. */
+  toJSON() { return { authority: this.authority, objects: this.values().map(observed => observed.toJSON()) }; }
+  /** `console.log` shows the objects. */
+  [inspect](...args) { return showView.apply(this, args); }
 }

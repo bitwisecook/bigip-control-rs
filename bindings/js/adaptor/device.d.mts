@@ -84,11 +84,11 @@ export class Device {
    */
   adopt(keys: Iterable<Key>, options: AdoptOptions & WaitOptions): Promise<readonly Claim[]>;
   /** The claim of each key, or null. It reads the journal only. */
-  claims(keys: Iterable<Key>): readonly (Claim | null)[];
+  claims(keys: Iterable<Key>, options?: WaitOptions): Promise<readonly (Claim | null)[]>;
   /**
    * Ends the management of objects by their owner, and leaves the objects in place. It reads and writes the journal
    * only.
    * @throws `NotFoundError` (`bigip.ownership.none`) for an object with no claim.
    */
-  relinquish(keys: Iterable<Key>, options: RelinquishOptions): readonly Claim[];
+  relinquish(keys: Iterable<Key>, options: RelinquishOptions & WaitOptions): Promise<readonly Claim[]>;
 }

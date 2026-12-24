@@ -46,6 +46,14 @@ bigip_call *bigip_call_new(uint32_t timeout_ms);
 void bigip_call_cancel(const bigip_call *call);
 /** True after bigip_call_cancel(). */
 bool bigip_call_cancelled(const bigip_call *call);
+/** Number of the call in this process, or 0 for NULL. No other call gets it, also after the free. */
+uint64_t bigip_call_id(const bigip_call *call);
+/**
+ * Number of the call whose work runs on this thread, or 0. An exchange, a resolver or a credentials
+ * function uses it to find the call that it serves, for example to keep the cause of a failure. It is
+ * 0 when that call has no bigip_call.
+ */
+uint64_t bigip_call_current(void);
 /** Frees a call, after each wait that uses it has returned. */
 void bigip_call_free(bigip_call *call);
 

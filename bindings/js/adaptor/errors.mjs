@@ -112,10 +112,10 @@ function withRecord(Base) {
       }
       Object.defineProperty(this, recordKey, { value: record });
       Object.defineProperty(this, brand, { value: true });
+      /** A stable code with a namespace, such as `bigip.preview.changed`. `console.log` shows it. @readonly */
+      Object.defineProperty(this, "code", { value: record.code, enumerable: true });
     }
 
-    /** A stable code with a namespace, such as `bigip.preview.changed`. */
-    get code() { return this[recordKey].code; }
     /** The class of the taxonomy, such as `stale`, or `unknown` for a class that this version does not know. */
     get class() { return this[recordKey].class; }
     /** `error`, `in-doubt`, `lost-race` or `partial`. */
@@ -142,6 +142,15 @@ function withRecord(Base) {
     get run() { return this[recordKey].run; }
     /** The one retry question: true only when the class and the delivery permit the same call again. */
     retryable() { return this[recordKey].retryable; }
+    /** The fields for a log. A cause that is not an error of the library is not in it, because it can repeat a secret. */
+    toJSON() {
+      const { cause, outcomes, ...fields } = this[recordKey];
+      return {
+        name: this.name, ...fields, retryable: this.retryable(),
+        ...(outcomes.length === 0 ? {} : { outcomes }),
+        ...(isBigipError(this.cause) ? { cause: this.cause } : {}),
+      };
+    }
   };
 }
 
@@ -265,12 +274,16 @@ const rangeCodes = new Set(["bigip.view.not-recognised", "bigip.protocol.too-lar
 
 /**
  * Makes the error of one record of the library. A kind or a class that this version does not know gives an
- * `UnknownBigipError`. The cause of the record is the native `cause`, unless `options` gives one.
+ * `UnknownBigipError`. The cause of the record is the native `cause`, unless `options` gives one. `failure` is what a
+ * function of the program threw during the call: `{ code, error }`. It is the cause of the error with that code.
  */
-export function makeError(fields, options) {
+export function makeError(fields, options, failure) {
   const record = recordOf(fields);
-  if (record.cause !== null && options?.cause === undefined) {
-    options = { ...options, cause: makeError(record.cause) };
+  if (options?.cause === undefined) {
+    if (record.cause !== null) options = { ...options, cause: makeError(record.cause, undefined, failure) };
+    else if (failure && [record.code, record.lastAttempt?.code].includes(failure.code)) {
+      options = { ...options, cause: failure.error };
+    }
   }
   if (record.kind === "in-doubt") return new InDoubtError(record, options);
   if (record.kind === "partial") return new PartialError(record, options);

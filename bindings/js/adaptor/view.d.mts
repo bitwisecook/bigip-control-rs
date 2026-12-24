@@ -3,7 +3,7 @@
 
 // A loaded view, its observed objects, and the values of their fields.
 
-import type { Key } from "./key.mjs";
+import type { Key, KeyRecord } from "./key.mjs";
 
 /** A value of a field in a view or a preview. A 64-bit integer is an exact `bigint`. */
 export type Value =
@@ -45,6 +45,38 @@ export class ObservedObject {
   field(name: string): Field;
   /** The driver that gave a field: `source`, or another driver of the device. */
   sourceOf(name: string): string;
+  /** The properties, with each `bigint` as text and each map as an object. */
+  toJSON(): ObservedObjectRecord;
+}
+
+/** A value as JSON. An integer is its digits as text, so no digit is lost. */
+export type ValueRecord =
+  | { readonly type: "text" | "address" | "endpoint" | "integer"; readonly value: string }
+  | { readonly type: "flag"; readonly value: boolean }
+  | { readonly type: "list"; readonly items: readonly ValueRecord[]; readonly text: string | null };
+
+/** A field as JSON. */
+export type FieldRecord =
+  | { readonly name: string; readonly state: "known"; readonly value: ValueRecord }
+  | { readonly name: string; readonly state: "null" | "unset" | "unread" }
+  | { readonly name: string; readonly state: "opaque"; readonly text: string | null };
+
+/** An observed object as JSON. */
+export interface ObservedObjectRecord {
+  readonly key: KeyRecord;
+  readonly source: string;
+  readonly presence: "present" | "absent" | "unknown";
+  readonly revision: string | null;
+  readonly fields: Readonly<Record<string, FieldRecord>>;
+  readonly parts: Readonly<Record<string, ObservedObjectRecord>>;
+  readonly sources: Readonly<Record<string, string>>;
+  readonly differences: Readonly<Record<string, readonly { readonly source: string; readonly field: FieldRecord }[]>>;
+}
+
+/** A view as JSON. */
+export interface ViewRecord {
+  readonly authority: string;
+  readonly objects: readonly ObservedObjectRecord[];
 }
 
 /** The value of a field from one driver of a device. */
@@ -86,4 +118,6 @@ export class View implements Iterable<ObservedObject> {
    * object.
    */
   differences(): readonly SourceDifference[];
+  /** The authority and the objects, with each `bigint` as text. */
+  toJSON(): ViewRecord;
 }

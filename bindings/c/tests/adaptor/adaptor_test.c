@@ -595,6 +595,44 @@ static void a_limit_ends_the_wait_and_not_the_run(void) {
     bigip_fixture_device_free(lab);
 }
 
+typedef struct {
+    driver_state base;
+    uint64_t call; /* the number of the call that the last request served */
+} call_state;
+
+static bool note_call(void *context, const bigip_rest_message *message, bigip_rest_answer *answer) {
+    call_state *state = context;
+    state->call = bigip_call_current();
+    return send_request(&state->base, message, answer);
+}
+
+static void a_callback_finds_the_call_that_it_serves(void) {
+    bigip_fixture_device *lab = fixture();
+    call_state state = {.base = {.device = lab}};
+    const bigip_exchange *driver = bigip_exchange_new(note_call, &state, NULL, NULL);
+    bigip_adaptor *adaptor = open_driver(driver, NULL);
+    bigip_device *device = device_of(adaptor);
+    bigip_key *pool = key_of(device, "ltm/pool", POOL);
+    bigip_call *calls[] = {bigip_call_new(0), bigip_call_new(60000), NULL};
+    assert(bigip_call_id(calls[0]) != bigip_call_id(calls[1]) && bigip_call_id(NULL) == 0);
+    for (size_t i = 0; i < 3; ++i) {
+        bigip_transaction *tx = NULL;
+        assert(bigip_device_transaction(device, NULL, &tx, NULL) == BIGIP_SUCCEEDED);
+        set_ratio(tx, pool, WEB1, 7);
+        state.call = UINT64_MAX;
+        assert(bigip_transaction_load(tx, calls[i], NULL) == BIGIP_SUCCEEDED);
+        assert(state.call == bigip_call_id(calls[i]));
+        bigip_transaction_free(tx);
+        bigip_call_free(calls[i]);
+    }
+    assert(bigip_call_current() == 0);
+    bigip_key_free(pool);
+    bigip_device_free(device);
+    bigip_adaptor_free(adaptor);
+    bigip_exchange_free(driver);
+    bigip_fixture_device_free(lab);
+}
+
 static void *cancel_later(void *call) {
     struct timespec pause = {0, 300 * 1000000L};
     nanosleep(&pause, NULL);
@@ -1544,6 +1582,7 @@ int main(void) {
     a_driver_of_the_program_carries_a_secret();
     the_inputs_of_an_iapp_give_a_warning();
     a_limit_ends_the_wait_and_not_the_run();
+    a_callback_finds_the_call_that_it_serves();
     a_cancel_from_another_thread_ends_the_wait_and_not_the_run();
     a_prepared_transaction_switches_on_commit_or_stops();
     an_owner_that_traffic_uses_changes_by_copy_or_in_place();

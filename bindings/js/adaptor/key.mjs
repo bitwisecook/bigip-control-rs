@@ -3,6 +3,8 @@
 
 // The key of an object, and the token that only the classes of the adaptor give to their constructors.
 
+import { inspect } from "../internal.mjs";
+
 export const keyBrand = Symbol("key");
 
 /**
@@ -40,6 +42,7 @@ export class Key {
   /** True if the other key names the same object, or the same part of the same object. */
   equals(other) { return Key.isKey(other) && lookupName(other) === lookupName(this); }
   toString() { return `${this.#kind} ${this.#name}`; }
+  [inspect](_, options) { return options.stylize(`Key ${this}`, "special"); }
   toJSON() {
     const own = { kind: this.#kind, name: this.#name };
     return this.#parent === null ? own : { ...own, parent: this.#parent.toJSON() };

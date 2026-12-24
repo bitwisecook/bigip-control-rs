@@ -38,3 +38,27 @@ export function frozen(value) {
 
 /** The function of each Exchange, for Connection.exchange. */
 export const senders = new WeakMap();
+
+/** The method that `console.log` and `util.inspect` of Node.js call. Other platforms do not use it. */
+export const inspect = Symbol.for("nodejs.util.inspect.custom");
+
+/** A method for `inspect`: the text of `title`, then the value of `content` in the form of the caller. */
+export function shownAs(title, content) {
+  return function (depth, options, show) {
+    const text = title(this);
+    return depth < 0 ? options.stylize(`[${text}]`, "special") : `${text} ${show(content(this), options)}`;
+  };
+}
+
+/** Text without quotes in the output of `inspect`, such as `<unread>`. */
+export const mark = text => ({ [inspect]: (_, options) => options.stylize(text, "special") });
+
+/** A value for `JSON.stringify`: each `bigint` is its digits as text, and each `Map` is an object. */
+export function plainOf(value) {
+  if (typeof value === "bigint") return String(value);
+  if (Array.isArray(value)) return value.map(plainOf);
+  if (value === null || typeof value !== "object") return value;
+  if (typeof value.toJSON === "function") return value.toJSON();
+  const entries = value instanceof Map ? [...value] : Object.entries(value);
+  return Object.fromEntries(entries.map(([name, item]) => [name, plainOf(item)]));
+}

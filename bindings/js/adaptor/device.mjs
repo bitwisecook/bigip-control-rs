@@ -3,7 +3,7 @@
 
 // A device of an adaptor.
 
-import { io, native, path, unwrap } from "./call.mjs";
+import { io, journal, native, path, unwrap } from "./call.mjs";
 import { claimOf } from "./claim.mjs";
 import { keyBrand, keyFrom, keyOf, keyTexts } from "./key.mjs";
 import { Draft, Transaction } from "./transaction.mjs";
@@ -12,6 +12,8 @@ import { statisticsFacet } from "./statistics.mjs";
 import { optionsOf, then } from "../internal.mjs";
 import { Baseline } from "../baseline/baseline.mjs";
 import { Workloads } from "../workload/workload.mjs";
+
+const claimsOf = raw => Object.freeze(raw.map(claimOf));
 
 /** A device of an adaptor. */
 export class Device {
@@ -92,17 +94,16 @@ export class Device {
       view = nativeView(expected);
       if (view === null) throw new TypeError("expected is a View from device.load");
     }
-    const claims = raw => Object.freeze(raw.map(claimOf));
-    const result = io(this.#sync, options, (sync, call) =>
+    return then(io(this.#sync, options, (sync, call) =>
       native().deviceAdopt(sync, call, this.#handle, names, owner, path(managed ?? []), actor, approval, view),
-    ["owner", "actor", "approval", "managed", "expected"]);
-    return this.#sync ? claims(result) : result.then(claims);
+    ["owner", "actor", "approval", "managed", "expected"]), claimsOf);
   }
 
   /** The `Claim` of each key, or null. It reads the journal only, with no I/O on the device. */
-  claims(keys) {
+  claims(keys, options) {
     const names = [...keys].map(key => keyTexts(keyOf(key)));
-    return Object.freeze(unwrap(native().deviceClaims(this.#handle, names)).map(claimOf));
+    return then(journal(this.#sync, options, (sync, call) =>
+      native().deviceClaims(sync, call, this.#handle, names)), claimsOf);
   }
 
   /**
@@ -111,9 +112,11 @@ export class Device {
    * journal only, with no I/O on the device.
    */
   relinquish(keys, options) {
-    const { owner, actor, approval } = optionsOf(options, ["owner", "actor", "approval"]);
+    const { owner, actor, approval } = options ?? {};
     const names = [...keys].map(key => keyTexts(keyOf(key)));
-    return Object.freeze(unwrap(native().deviceRelinquish(this.#handle, names, owner, actor, approval)).map(claimOf));
+    return then(journal(this.#sync, options, (sync, call) =>
+      native().deviceRelinquish(sync, call, this.#handle, names, owner, actor, approval),
+    ["owner", "actor", "approval"]), claimsOf);
   }
 
   /** A draft from the stored form of a preview. Qualify reads again. */

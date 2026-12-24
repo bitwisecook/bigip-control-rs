@@ -6,8 +6,8 @@
 
 [API and driver coverage](../coverage.md)
 
-Use a supported version of Node.js, and import `index.mjs`: 22, 24, or 26 from
-26.15.1. Earlier releases of 26 have
+Use a supported version of Node.js, and import `index.mjs`: 22 from 22.12, 24, or 26
+from 26.15.1. Earlier releases of 26 have
 [CVE-2026-143945](https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability),
 a fault in `JSON.parse` that can run code from a malformed document. The binding
 refuses to load its native module on them.
@@ -135,8 +135,9 @@ try {
   device. `managed` limits the claim to these fields. `expected`, a view of the
   review, gives a `StaleError` with `bigip.adopt.changed` when an object
   changed. `device.claims(keys)` reads the claims, and
-  `device.relinquish(keys, { owner, actor, approval })` ends them. Both read
-  only the journal, so they are sync.
+  `device.relinquish(keys, { owner, actor, approval })` ends them. Both use
+  only the journal, which can be on a disk, so each gives a Promise. In the sync
+  entry they wait, and take no `timeout`.
 - `device.transaction({ owner })` changes objects for that owner. A claim of
   another owner is the blocker `bigip.ownership.other`, and a commit rejects
   with a `ConflictError`. A transaction with no owner changes only unclaimed
@@ -144,6 +145,11 @@ try {
 - A view never changes. A field has a `state`: `known`, `null`, `unset`,
   `unread` or `opaque`. Only a known field has a `value`. A value has a `type`.
   An integer is a `bigint`.
+- `console.log(view)` shows each object with its fields that are set.
+  `JSON.stringify(view)` gives every field, with each `bigint` as text. A
+  secret field shows only `<encrypted>` or `<clear>`, never its value. The
+  text of an iRule or of a monitor string is not a secret field, so do not log
+  a view that can have a secret there.
 - `await device.statistics(view, "ltm/virtual", { signal })` reads against an existing view of
   that device. It returns samples by object key, along with `unjoined` rows and `refused` fields.
   Integer values and known `timeUnixNs` are `bigint`. Unknown time or epoch is `null`.
@@ -152,7 +158,8 @@ try {
 - `Connection.exchange` takes your HTTP client: an `Exchange`, an object with
   `send(request)` and `verifiesTls`, or a function. `send`, a resolver and a
   credentials function can be sync or `async`. They run on the event loop, and the event loop does not
-  stop while the library waits.
+  stop while the library waits. If one of them throws, its error is the `cause` of the error of the call, also
+  when other calls run at the same time. It can repeat a secret, so do not log it. The message does not have its text.
 - `new ArchiveDriver(Connection.bytes(name, bytes), { format, passphrase })` reads an archive.
   Without a `format` it infers one. The `passphrase` is the `SecretToken` of an encrypted UCS, and
   the resolver of the providers gives its value for each read that needs it.
@@ -301,7 +308,9 @@ also an `AggregateError`. Each error has the read-only fields `code`, `class`,
 `native` and `attempts`. A `RefusedError` also has `step`. `cause` has the
 error of the layer below. `retryable()` and `isRetryable(error)` are the one
 retry question. An `InDoubtError` is never retryable: keep `error.run.id`, and
-do not send again.
+do not send again. `console.log(error)` shows the `code`, and
+`JSON.stringify(error)` gives the fields, without a cause that is not an error of
+the library.
 
 Test `error.kind` before `error.class`. An error in doubt keeps the class of
 its last try, so its class can be `unavailable`. A class that this version does
@@ -339,6 +348,8 @@ edit.clearDescription();
 - A field that the device sets has no edit. To clear a field, call its
   `clear` method. An assignment of `null` throws a `TypeError`. An edit holds
   only changes: read a field from the view.
+- `console.log` and `JSON.stringify` of an object give each field that has a
+  value, by property name.
 - The classes work with the main entry and with `bigip-control/sync`.
 - The first import of a module builds its classes from the compiled catalogue
   of the native module. Each module has a generated `.d.mts` with the types.

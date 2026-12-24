@@ -201,7 +201,7 @@ function statisticsDrivers(https: Connection, syncHttps: sync.Connection) {
     owner: "shop", managed: ["members"], actor: "ops", approval: "CHG-1", expected: review,
   });
   const revision: bigint | null = claims[0].revision;
-  const found: Claim | null = device.claims([pool])[0];
+  const found: Claim | null = (await device.claims([pool]))[0];
   check(revision !== null && found !== null && found.equals(claims[0]), "the claim is in the journal");
   // @ts-expect-error An adoption has an actor and an approval.
   void (() => device.adopt([pool], { owner: "shop" }));
@@ -210,7 +210,7 @@ function statisticsDrivers(https: Connection, syncHttps: sync.Connection) {
   await other.load();
   const blockers: readonly string[] = other.preview().blockers.map(blocker => blocker.code);
   check(blockers.join() === "bigip.ownership.other", "a claim of another owner is a blocker");
-  const gone: readonly Claim[] = device.relinquish([pool], { owner: "shop", actor: "ops", approval: "CHG-2" });
+  const gone: readonly Claim[] = await device.relinquish([pool], { owner: "shop", actor: "ops", approval: "CHG-2" });
   check(gone[0].owner === "shop", "the claim ends");
   using syncAdaptor = sync.Adaptor.open({ "east-a": new sync.RestDriver(sync.Connection.fixture(owned)) });
   const syncDevice = syncAdaptor.device("east-a");

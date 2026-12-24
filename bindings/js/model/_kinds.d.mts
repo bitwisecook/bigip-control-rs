@@ -57,6 +57,8 @@ export class KindObject {
   /** The state of a field by its catalogue name, such as `default-pool`. */
   fieldState(field: string): Field;
   toString(): string;
+  /** The path and each field that has a value, by property name, with each `bigint` as text. */
+  toJSON(): Record<string, unknown>;
 }
 
 /**

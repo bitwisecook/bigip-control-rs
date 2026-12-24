@@ -22,6 +22,7 @@
 // proxies and no dynamic properties.
 
 import { nativeAdaptor } from "../adaptor/native.mjs";
+import { inspect, plainOf, shownAs } from "../internal.mjs";
 import { makeError } from "../adaptor/errors.mjs";
 import { Key } from "../adaptor/key.mjs";
 import { ObservedObject } from "../adaptor/view.mjs";
@@ -82,6 +83,21 @@ class Parts extends Map {
 
 const observations = new WeakMap();
 
+/** For each class: the name, the catalogue name and the form of each field. */
+const fieldsOf = new WeakMap();
+
+/** The fields of an object that have a value, by property name. A field that has none to read is not in it. */
+function valuesOf(object) {
+  const observation = observations.get(object);
+  const names = fieldsOf.get(object.constructor) ?? [];
+  return Object.fromEntries(names
+    .filter(({ id, form }) => form === "parts" || ["known", "null", "unset"].includes(observation.field(id).state))
+    .map(({ name }) => [name, object[name]])
+    .filter(([, value]) => value !== null && !(value instanceof Parts && value.size === 0)));
+}
+
+const showKind = shownAs(String, valuesOf);
+
 /** An object of one kind, read from an observation of a view. */
 export class KindObject {
   /** The kind, such as `ltm/pool`. */
@@ -121,6 +137,10 @@ export class KindObject {
   /** The state of a field by its catalogue name, such as `default-pool`. */
   fieldState(field) { return observations.get(this).field(field); }
   toString() { return `${this.constructor.name} ${this.name}`; }
+  /** The path and each field that has a value, by property name, with each `bigint` as text. */
+  toJSON() { return { name: this.name, ...plainOf(valuesOf(this)) }; }
+  /** `console.log` shows each field that has a value. */
+  [inspect](...args) { return showKind.apply(this, args); }
 }
 
 function readField(object, id, convert) {
@@ -244,6 +264,7 @@ function buildKind(kind) {
   const Read = named(class extends KindObject {}, kind.class);
   constant(Read, "KIND", kind.kind);
   constant(Read, "ACCESS", kind.access);
+  fieldsOf.set(Read, kind.fields);
   const Edit = named(class extends KindEdit {}, `${kind.class}Edit`);
   constant(Edit, "KIND", kind.kind);
   for (const field of kind.fields) {

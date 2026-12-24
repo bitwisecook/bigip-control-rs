@@ -62,7 +62,9 @@ export {
 } from "../adaptor/preview.mjs";
 export { RunState, RunStatus } from "../adaptor/run.mjs";
 export { FieldInput, FieldPath, Pending, RequestIdentity, Scalar, TransactionOptions } from "../adaptor/transaction.mjs";
-export { Field, ObservedObject, SourceDifference, SourceValue, Value, View } from "../adaptor/view.mjs";
+export {
+  Field, FieldRecord, ObservedObject, ObservedObjectRecord, SourceDifference, SourceValue, Value, ValueRecord, View, ViewRecord,
+} from "../adaptor/view.mjs";
 export { TmshError } from "../driver/index.mjs";
 export { BindingError } from "../errors.mjs";
 export { SecretError, SecretToken } from "../secret/index.mjs";

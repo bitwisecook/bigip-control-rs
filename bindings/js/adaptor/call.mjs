@@ -40,11 +40,26 @@ export function native() {
   return host.native();
 }
 
-/** Gives the value of [error, value], or throws the error of its class. */
-export function unwrap(result) {
+/** Gives the value of [error, value], or throws the error of its class. `failure` is of `programFailed`. */
+export function unwrap(result, failure) {
   const [error, value] = result;
-  if (error !== null) throw makeError(error);
+  if (error !== null) throw makeError(error, undefined, failure);
   return value;
+}
+
+/** For the number of each call that runs: the last failure of a function of the program that served it, or null. */
+const failures = new Map();
+
+/** Keeps `{ code, error }`: what a function of the program threw, and the code that the library gives that failure. */
+export function programFailed(call, code, error) {
+  if (failures.has(call)) failures.set(call, { code, error });
+}
+
+/** Ends the record of a call, and gives its failure or null. */
+function endOf(id) {
+  const failure = failures.get(id);
+  failures.delete(id);
+  return failure;
 }
 
 /**
@@ -54,11 +69,14 @@ export function unwrap(result) {
  */
 function waited(start, signal) {
   if (signal?.aborted) return Promise.reject(signal.reason);
-  let call, settled;
+  let call, id, settled;
   try {
     call = native().callNew(0);
-    settled = Promise.resolve(start(false, call)).then(unwrap);
+    id = native().callId(call);
+    failures.set(id, null);
+    settled = Promise.resolve(start(false, call)).then(result => unwrap(result, endOf(id)));
   } catch (error) {
+    failures.delete(id);
     return Promise.reject(error);
   }
   if (!signal) return settled;
@@ -83,7 +101,7 @@ function limit(timeout) {
 /**
  * One call with I/O. `start(sync, call)` gives it to the native module, with a call of the library or null. The async
  * form gives a Promise and takes `{ signal }`. The sync form waits, and takes `{ timeout }` in milliseconds: the limit
- * of its call, which counts from now. Without a limit, it has no call. `names` are the other options of the call.
+ * of its call, which counts from now. `names` are the other options of the call.
  */
 export function io(sync, options, start, names = []) {
   if (!sync) {
@@ -94,7 +112,21 @@ export function io(sync, options, start, names = []) {
     }
   }
   const timeout = limit(optionsOf(options, [...names, "timeout"]).timeout);
-  return unwrap(start(true, timeout > 0 ? native().callNew(timeout) : null));
+  const call = native().callNew(timeout);
+  const id = native().callId(call);
+  failures.set(id, null);
+  try {
+    return unwrap(start(true, call), failures.get(id));
+  } finally {
+    failures.delete(id);
+  }
+}
+
+/** As `io`, for a call that uses only the journal. The sync form has no limit. */
+export function journal(sync, options, start, names = []) {
+  if (!sync) return io(sync, options, start, names);
+  optionsOf(options, names);
+  return unwrap(start(true, null));
 }
 
 const isThenable = value => typeof value?.then === "function";

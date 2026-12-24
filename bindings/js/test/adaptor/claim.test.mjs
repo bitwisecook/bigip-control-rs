@@ -29,7 +29,7 @@ test("an adoption is a claim in the journal and writes nothing", { skip }, async
   assert.equal(typeof claim.revision, "bigint");
   assert.ok(Object.isFrozen(claim) && Object.isFrozen(claim.managed));
   const later = (await Adaptor.open(drivers, { providers })).device("east-a");
-  const [found] = later.claims([pool]);
+  const [found] = await later.claims([pool]);
   assert.ok(found.equals(claim));
   assert.equal(lab.writes, 0);
   assert.throws(() => device.adopt([pool], { ...adoption, expected: {} }), TypeError);
@@ -53,11 +53,13 @@ test("a claim blocks another owner until it is relinquished", { skip }, async ()
   setRatio(tx, pool, WEB1, 5);
   assert.ok((await tx.commit()).committed);
   assert.equal(lab.ratio(POOL, WEB1), 5n);
-  const [gone] = device.relinquish([pool], { owner: "shop", actor: "ops", approval: "CHG-2" });
+  const [gone] = await device.relinquish([pool], { owner: "shop", actor: "ops", approval: "CHG-2" });
   assert.equal(gone.owner, "shop");
-  assert.deepEqual(device.claims([pool]), [null]);
-  assert.throws(() => device.relinquish([pool], { owner: "shop", actor: "ops", approval: "CHG-2" }),
+  assert.deepEqual(await device.claims([pool]), [null]);
+  await assert.rejects(device.relinquish([pool], { owner: "shop", actor: "ops", approval: "CHG-2" }),
     error => error instanceof NotFoundError && error.code === "bigip.ownership.none");
+  const ended = AbortSignal.abort();
+  await assert.rejects(device.claims([pool], { signal: ended }), error => error === ended.reason);
 });
 
 test("an adoption needs the object as reviewed", { skip }, async () => {

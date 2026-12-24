@@ -6,7 +6,7 @@
 
 [API and driver coverage](../coverage.md)
 
-Use Node.js 22, 24, or 26 from 26.15.1. Build the native module as the
+Use Node.js 22 from 22.12, 24, or 26 from 26.15.1. Build the native module as the
 [Node.js guide](README.md) describes. Import `index.mjs` from an ESM
 TypeScript file. If you set `module` and `moduleResolution` to `NodeNext`,
 TypeScript finds the [API declarations](index.d.mts) next to the module.
@@ -65,7 +65,7 @@ try {
   `Statistics` directly. Integer samples are `bigint`, and `StatisticObject` keeps the full
   parent key for a part. `TmctlDriver` can join the ordered list of native drivers.
 - `device.adopt` takes `AdoptOptions` and gives `readonly Claim[]`.
-  `device.claims` gives `readonly (Claim | null)[]`. `device.transaction` takes
+  `device.claims` gives a `Promise` of `readonly (Claim | null)[]`. `device.transaction` takes
   `TransactionOptions`, with `owner`.
 - `Preview` is a union. After `if (preview.ready)`, it is a `ReadyPreview` with
   no blockers and no requirements. `Outcome` is a union on `state` and

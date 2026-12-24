@@ -91,6 +91,7 @@ static void queue_closed(napi_env env, void *data, void *hint) {
 /* One call of a function of the program. The library thread waits for its answer. */
 struct slot {
     callback *callback;
+    uint64_t call; /* the number of the call that it serves, or 0 */
     const bigip_rest_message *message;
     bigip_rest_answer *answer;
     const bigip_secret_lookup *lookup;
@@ -309,6 +310,7 @@ static slot *new_slot(callback *target) {
     pthread_mutex_init(&self->lock, NULL);
     pthread_cond_init(&self->changed, NULL);
     self->callback = target;
+    self->call = bigip_call_current();
     self->refs = 1;
     self->state = S_WAITS;
     return self;
@@ -428,14 +430,16 @@ static napi_value slot_secret(napi_env env, napi_callback_info info) {
     return result;
 }
 
-/* slotFail(slot): the function failed, or has no answer. */
+/* slotFail(slot): the function failed, or has no answer. It gives the number of the call that it serves, or 0. */
 static napi_value slot_fail(napi_env env, napi_callback_info info) {
     size_t count = 1;
-    napi_value args[1];
+    napi_value args[1], call;
     if (napi_get_cb_info(env, info, &count, args, NULL, NULL) != napi_ok || count < 1) return NULL;
     slot *self = slot_of(env, args[0]);
-    if (self != NULL) slot_end(self, false);
-    return NULL;
+    if (self == NULL) return NULL;
+    napi_create_double(env, (double)self->call, &call);
+    slot_end(self, false);
+    return call;
 }
 
 /* slotPending(slot): true while the library thread waits. */

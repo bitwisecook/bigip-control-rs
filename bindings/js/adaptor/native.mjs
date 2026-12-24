@@ -8,7 +8,7 @@ import { AsyncResource } from "node:async_hooks";
 import { createRequire } from "node:module";
 import { RestRequest } from "../transport/index.mjs";
 import { SecretValue } from "../secret/secret.mjs";
-import { bindHost } from "./call.mjs";
+import { asyncInSync, bindHost, programFailed } from "./call.mjs";
 import { makeError } from "./errors.mjs";
 import { checkRuntime } from "./runtime.mjs";
 
@@ -25,8 +25,11 @@ function load() {
     try {
       native = createRequire(import.meta.url)(`../native/${platform}/bigip.node`);
     } catch (cause) {
-      throw new Error(`the front door needs the native module of bigip-control for ${platform}. `
-        + "See docs/build-bindings.md", { cause });
+      throw makeError({
+        code: "bigip.call.no-native",
+        class: "unsupported",
+        message: `the front door needs the native module of bigip-control for ${platform}: see docs/build-bindings.md`,
+      }, { cause });
     }
     if (native.abiVersion !== ABI_VERSION) {
       throw makeError({
@@ -95,7 +98,7 @@ function exchange(send, sync, failed) {
     const fail = error => {
       done();
       failed?.(error);
-      adaptor.slotFail(slot);
+      programFailed(adaptor.slotFail(slot), "bigip.driver.failed", error);
     };
     try {
       const answer = send(request);
@@ -129,6 +132,7 @@ function secretBytes(found) {
 function resolver(resolve, sync) {
   return AsyncResource.bind((slot, lookup) => {
     const adaptor = load();
+    const fail = error => programFailed(adaptor.slotFail(slot), "bigip.secret.resolver-failed", error);
     const answer = found => {
       const bytes = secretBytes(found);
       try {
@@ -143,15 +147,15 @@ function resolver(resolve, sync) {
       if (isThenable(found)) {
         if (sync) {
           Promise.resolve(found).catch(() => {});
-          adaptor.slotFail(slot);
+          fail(asyncInSync("resolver"));
           return;
         }
-        Promise.resolve(found).then(answer).catch(() => adaptor.slotFail(slot));
+        Promise.resolve(found).then(answer).catch(fail);
         return;
       }
       answer(found);
-    } catch {
-      adaptor.slotFail(slot);
+    } catch (error) {
+      fail(error);
     }
   });
 }
@@ -163,6 +167,7 @@ function resolver(resolve, sync) {
 function credentials(password, sync) {
   return AsyncResource.bind((slot, authority, account) => {
     const adaptor = load();
+    const fail = error => programFailed(adaptor.slotFail(slot), "bigip.credentials.failed", error);
     const answer = found => {
       if (found === null || found === undefined) {
         adaptor.slotFail(slot);
@@ -181,15 +186,15 @@ function credentials(password, sync) {
       if (isThenable(found)) {
         if (sync) {
           Promise.resolve(found).catch(() => {});
-          adaptor.slotFail(slot);
+          fail(asyncInSync("credentials function"));
           return;
         }
-        Promise.resolve(found).then(answer).catch(() => adaptor.slotFail(slot));
+        Promise.resolve(found).then(answer).catch(fail);
         return;
       }
       answer(found);
-    } catch {
-      adaptor.slotFail(slot);
+    } catch (error) {
+      fail(error);
     }
   });
 }

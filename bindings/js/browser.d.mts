@@ -14,7 +14,7 @@ export { DecodedBytecode, RuleTiming, disassemble, replay } from "./profile/inde
 export { SecretError, SecretMap, SecretToken } from "./secret/index.mjs";
 export type { Statistics, StatisticObject, StatisticSample, StatisticValue } from "./adaptor/device.mjs";
 export type { Key, KeyRecord } from "./adaptor/key.mjs";
-export type { Field, ObservedObject, Value, View } from "./adaptor/view.mjs";
+export type { Field, FieldRecord, ObservedObject, ObservedObjectRecord, Value, ValueRecord, View, ViewRecord } from "./adaptor/view.mjs";
 
 /** Management drivers that the browser package has. */
 export const driverCapabilities: {
