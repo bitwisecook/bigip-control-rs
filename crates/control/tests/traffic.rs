@@ -10,7 +10,7 @@ use bigip_control::blocking::{
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::transport::Connection;
 use bigip_control::{Call, Error, ObjectRef, Value, pool};
-use bigip_transport_fixture::Device;
+use bigip_transport_fixture::{BASE_MAC, Device, LIST_DEVICES, list_devices};
 
 const POOL: &str = "/P/checkout";
 const WEB1: &str = "/P/web1:8443";
@@ -451,7 +451,15 @@ mod sync_group {
         }
 
         fn run(&self, _: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
-            let reply = self.answer(request)?;
+            let reply = if request.command.as_deref() == Some(LIST_DEVICES) {
+                Ok(TmshReply {
+                    exit: Some(0),
+                    stdout: list_devices(BASE_MAC),
+                    ..TmshReply::default()
+                })
+            } else {
+                self.answer(request)
+            }?;
             let command = request.command.as_deref().unwrap_or_default();
             self.ha
                 .outside
@@ -465,8 +473,6 @@ mod sync_group {
             let command = request.command.as_deref().unwrap();
             let stdout = if command == "show sys version" {
                 "Sys::Version\nMain Package\n  Version  21.1.0.4\n  Build    0.0.3\n".into()
-            } else if command == bigip_transport_fixture::LIST_DEVICES {
-                bigip_transport_fixture::list_devices(bigip_transport_fixture::BASE_MAC)
             } else if command == "show /sys mcp-state" {
                 "-----------------------\nSys::mcpd State:\n-----------------------\nRunning Phase       running\n".into()
             } else if command == "show /sys ready field-fmt" {

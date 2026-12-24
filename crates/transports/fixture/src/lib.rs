@@ -35,6 +35,12 @@ pub const BASE_MAC: &str = "00:00:5e:00:53:01";
 /// The question of tmsh for the base MAC.
 pub const LIST_DEVICES: &str = "list /cm device recursive self-device base-mac";
 
+/// The REST form of [`list_devices`].
+fn local_device() -> HttpReply {
+    let device = json!({"selfDevice": "true", "baseMac": BASE_MAC});
+    reply(200, &json!({ "items": [device] }))
+}
+
 /// The answer to [`LIST_DEVICES`] of a device with this base MAC.
 #[must_use]
 pub fn list_devices(base_mac: &str) -> String {
@@ -2274,10 +2280,7 @@ impl State {
                     .collect();
                 reply(200, &json!({ "items": items }))
             }
-            ("GET", r) if r.split('?').next() == Some("/mgmt/tm/cm/device") => reply(
-                200,
-                &json!({"items": [{"selfDevice": "true", "baseMac": BASE_MAC}]}),
-            ),
+            ("GET", r) if r.split('?').next() == Some("/mgmt/tm/cm/device") => local_device(),
             ("GET", "/mgmt/tm/sys/version") => reply(
                 200,
                 &json!({"entries": {"https://localhost/mgmt/tm/sys/version/0": {"nestedStats": {"entries": {

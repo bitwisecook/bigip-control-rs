@@ -654,7 +654,7 @@ impl fmt::Debug for Transfer {
             .field("shell", &self.shell.is_some())
             .field("partition_only", &self.partition_only)
             .field("areas", &self.areas)
-            .finish()
+            .finish_non_exhaustive()
     }
 }
 

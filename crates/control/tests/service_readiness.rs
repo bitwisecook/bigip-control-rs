@@ -8,6 +8,7 @@ use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
 use bigip_control::{Call, Class, Error, Problem};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest, TmshCarrier, TmshReply, TmshRequest};
+use bigip_transport_fixture::{BASE_MAC, LIST_DEVICES, list_devices};
 use serde_json::json;
 
 const READY: &str = "sys ready {\n config-ready yes\n license-ready yes\n provision-ready yes\n}\n";
@@ -34,6 +35,7 @@ impl TmshCarrier for Shell {
             "cd / ; list auth user watcher partition-access shell" => {
                 reply.stdout = "auth user watcher {\n partition-access {\n all-partitions {\n role operator\n }\n }\n shell tmsh\n}\n".into();
             }
+            LIST_DEVICES => reply.stdout = list_devices(BASE_MAC),
             _ => {
                 let name = command.strip_prefix("show /sys service ").unwrap();
                 if self.refuse == Some(name) {

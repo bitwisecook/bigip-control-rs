@@ -778,9 +778,9 @@ public class AdaptorTest {
                     tx.acceptOrdered();
                     var outcome = tx.commit();
                     assert outcome.committed() && ratio(lab, WEB1) == 5;
-                    // REST only read the identity, which each driver gives, to compare.
+                    // REST only read the version and the base MAC, to prove that both reach one device.
                     assert driver.writes.get() == 0 : "REST wrote " + driver.writes.get();
-                    assert driver.calls.get() == 1 : "REST sent " + driver.calls.get();
+                    assert driver.calls.get() == 2 : "REST sent " + driver.calls.get();
                     outcome.acceptOrdered();
                 }
             }

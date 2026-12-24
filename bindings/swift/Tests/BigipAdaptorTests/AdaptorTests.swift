@@ -582,8 +582,8 @@ final class Counter: Sendable {
         try tx.acceptOrdered()
         let outcome = try await tx.commit()
         #expect(outcome.committed && lab.ratio(pool: pool, member: web1) == 5)
-        // REST only read the identity, which each driver gives, to compare.
-        #expect(driver.calls.value.load(ordering: .relaxed) == 1)
+        // REST only read the version and the base MAC, to prove that both reach one device.
+        #expect(driver.calls.value.load(ordering: .relaxed) == 2)
         outcome.acceptOrdered()
     }
 

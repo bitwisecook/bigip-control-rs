@@ -801,9 +801,9 @@ components:
             outcome = tx.commit()
         self.assertTrue(outcome.committed)
         self.assertEqual(device.ratio(POOL, WEB1), 5)
-        # REST only read the identity, which each driver gives, to compare.
+        # REST only read the version and the base MAC, to prove that both reach one device.
         self.assertEqual([m for m, _ in device.log if m in ("POST", "PUT", "PATCH", "DELETE")], [])
-        self.assertEqual(driver.sent, 1)
+        self.assertEqual(driver.sent, 2)
         outcome.accept_ordered()
 
     def test_a_list_of_drivers_takes_only_rest_and_tmsh(self) -> None:

@@ -64,7 +64,9 @@ impl NamedWrites {
 
     fn check(&self, unit: &Unit) -> Result<(), Problem> {
         match &unit.driver {
-            Some(driver) if *driver != self.name => Err(missing(driver, &[self.name.clone()])),
+            Some(driver) if *driver != self.name => {
+                Err(missing(driver, std::slice::from_ref(&self.name)))
+            }
             _ => Ok(()),
         }
     }

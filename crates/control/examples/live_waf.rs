@@ -454,8 +454,7 @@ fn main() {
             (
                 "lab-shell",
                 Driver::from(TmshDriver::new(Connection::tmsh(carrier)))
-                    .with_asm(Connection::exchange(AsmShell::new(shell.clone(), "admin")))
-                    .into(),
+                    .with_asm(Connection::exchange(AsmShell::new(shell.clone(), "admin"))),
             ),
         ],
         Providers::journal(&journal).expect("journal"),

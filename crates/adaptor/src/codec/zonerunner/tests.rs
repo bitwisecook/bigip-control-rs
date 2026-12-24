@@ -1154,7 +1154,9 @@ fn with_rest_first_the_tmsh_driver_answers_for_zonerunner() {
     }
     let family = load(&ordered, &crate::Read::kind("zonerunner/record"));
     assert_eq!(family.unwrap().observations().len(), 3);
-    assert_eq!(*exchange.2.lock().unwrap(), Vec::<String>::new());
+    // The list asks REST only one time, to prove that both reach one device.
+    let hardware = "/mgmt/tm/cm/device?$select=selfDevice,baseMac";
+    assert_eq!(*exchange.2.lock().unwrap(), [hardware]);
 }
 
 #[test]

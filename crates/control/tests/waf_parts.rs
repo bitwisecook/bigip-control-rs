@@ -509,10 +509,7 @@ fn a_policy_in_any_partition_is_there_with_each_order_of_the_drivers() -> Result
 #[test]
 fn a_part_that_tmsh_does_not_give_is_not_known() -> Result<(), Error> {
     let device = older(POLICY);
-    let adaptor = blocking::Adaptor::open(
-        [("east-a", Driver::from(tmsh(&device)))],
-        Providers::in_memory(),
-    )?;
+    let adaptor = blocking::Adaptor::open([("east-a", tmsh(&device))], Providers::in_memory())?;
     for (kind, _) in parts() {
         // The URL is on the device, and no other part is.
         let part = policy().part(kind, "http:/a");

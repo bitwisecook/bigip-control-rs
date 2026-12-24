@@ -96,6 +96,10 @@ name = "loaded_views"
 required-features = ["model-cli", "model-gtm", "model-ltm"]
 
 [[example]]
+name = "cached_drivers"
+required-features = ["model-ltm", "ssh"]
+
+[[example]]
 name = "certificate_path"
 required-features = ["model-ltm", "model-sys"]
 

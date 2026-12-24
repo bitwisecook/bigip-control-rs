@@ -254,8 +254,11 @@ pub(super) fn local_member(text: &str) -> Option<String> {
 
 /// As [`local_member`], from a reply of iControl REST.
 pub(crate) fn rest_member(reply: &serde_json::Value) -> Option<String> {
-    let local = bigip_driver_rest::local_member(reply)?;
-    member(local.strip_prefix("baseMac:")?)
+    let devices = reply["items"].as_array()?.iter();
+    let mut local =
+        devices.filter(|device| device["selfDevice"] == true || device["selfDevice"] == "true");
+    let device = local.next().filter(|_| local.next().is_none())?;
+    member(device["baseMac"].as_str()?)
 }
 
 fn member(mac: &str) -> Option<String> {

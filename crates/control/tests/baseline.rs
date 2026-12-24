@@ -252,7 +252,7 @@ fn rest_reads_each_baseline_flag_and_the_mcp_phase() {
             ),
         ),
     ]);
-    let adaptor = Adaptor::open([("edge", Driver::from(rest))], Providers::in_memory()).unwrap();
+    let adaptor = Adaptor::open([("edge", rest)], Providers::in_memory()).unwrap();
     let report = adaptor
         .device("edge")
         .unwrap()
@@ -294,7 +294,7 @@ fn configuration_readiness_cannot_supply_do_service_evidence() {
             }),
         ),
     ]);
-    let adaptor = Adaptor::open([("edge", Driver::from(rest))], Providers::in_memory()).unwrap();
+    let adaptor = Adaptor::open([("edge", rest)], Providers::in_memory()).unwrap();
     let device = adaptor.device("edge").unwrap();
     let call = Call::new();
     let baseline = device.baseline_readiness(&call).unwrap();
@@ -332,7 +332,7 @@ fn rest_does_not_qualify_from_an_ambiguous_row_or_an_unrecognised_flag() {
             ),
         ),
     ]);
-    let adaptor = Adaptor::open([("edge", Driver::from(rest))], Providers::in_memory()).unwrap();
+    let adaptor = Adaptor::open([("edge", rest)], Providers::in_memory()).unwrap();
     let report = adaptor
         .device("edge")
         .unwrap()
@@ -422,7 +422,7 @@ fn selects_a_driver_that_observes_the_baseline() {
     })));
     let adaptor = Adaptor::open(
         [
-            ("rest-only", Driver::from(rest.clone())),
+            ("rest-only", rest.clone()),
             ("combined", Driver::from([rest, tmsh])),
         ],
         Providers::in_memory(),
@@ -797,7 +797,7 @@ fn provisioning_plans_use_the_write_carriers_baseline_in_a_mixed_adaptor() {
     )));
     let adaptor = Adaptor::open(
         [
-            ("rest-only", Driver::from(rest.clone())),
+            ("rest-only", rest.clone()),
             ("combined", Driver::from([rest, tmsh])),
         ],
         Providers::in_memory(),
