@@ -1590,11 +1590,11 @@ pub(crate) fn read_settled(
     source: &dyn Source,
     plan: &ReadPlan,
 ) -> Result<Batch, Problem> {
-    settle(call, source, plan, source.read(call, plan)?)
+    let first = source.read(call, plan)?;
+    settle(call, source, plan, first)
 }
 
-/// Reads again until a read agrees with the one before it. `batch` is the
-/// first read.
+/// Reads again after the first answer, until two reads in a row agree.
 fn settle(
     call: &Call,
     source: &dyn Source,

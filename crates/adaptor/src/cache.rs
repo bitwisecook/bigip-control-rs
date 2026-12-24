@@ -768,6 +768,18 @@ struct Watched {
     changes: Changes,
 }
 
+/// Ends a write when it returns, also after a panic.
+struct Running<'a> {
+    changes: &'a Changes,
+    name: &'a str,
+}
+
+impl Drop for Running<'_> {
+    fn drop(&mut self) {
+        self.changes.end(self.name);
+    }
+}
+
 impl Watched {
     /// Runs a write that has its result when it returns.
     fn during<T>(&self, step: &str, work: impl FnOnce() -> T) -> T {
@@ -775,9 +787,11 @@ impl Watched {
         let next = NEXT.fetch_add(1, Ordering::Relaxed);
         let name = format!("{step} {next}");
         self.changes.begin(name.clone());
-        let result = work();
-        self.changes.end(&name);
-        result
+        let _running = Running {
+            changes: &self.changes,
+            name: &name,
+        };
+        work()
     }
 
     /// Only the outcome of an attempt ends its doubt. The end of another run of
@@ -1176,23 +1190,26 @@ mod tests {
             .collect()
     }
 
+    /// A default of the trait would hide the function of the driver.
     #[test]
-    fn each_function_of_a_driver_goes_through_the_cache() {
-        let own = include_str!("cache.rs");
-        for (text, name) in [
-            (include_str!("lib.rs"), "Source: Send + Sync {"),
-            (include_str!("port.rs"), "Transactions: Send + Sync {"),
+    fn each_shim_has_each_function_of_a_driver() {
+        let sources = (include_str!("lib.rs"), "Source");
+        let writes = (include_str!("port.rs"), "Transactions");
+        let (cache, ordered) = (include_str!("cache.rs"), include_str!("ordered.rs"));
+        for ((text, of), own, shim) in [
+            (sources, cache, "Cached"),
+            (writes, cache, "Watched"),
+            (sources, ordered, "Ordered"),
+            (writes, ordered, "Ordered"),
         ] {
-            let of = name.split(':').next().unwrap();
-            let target = if of == "Source" { "Cached" } else { "Watched" };
-            let wanted = functions(text, &format!("pub trait {name}"));
+            let wanted = functions(text, &format!("pub trait {of}: Send + Sync {{"));
             assert!(wanted.len() > 10, "{of}: {wanted:?}");
-            // A default of the trait would hide the function of the driver.
-            assert_eq!(
-                wanted,
-                functions(own, &format!("impl {of} for {target} {{")),
-                "{of}"
-            );
+            let mut has = functions(own, &format!("impl {of} for {shim} {{"));
+            if (of, shim) == ("Transactions", "Ordered") {
+                // The first three go through `lock`. A list is not one codec.
+                has.extend(["renew", "steal", "unlock", "tmsh"]);
+            }
+            assert_eq!(wanted, has, "{of} for {shim}");
         }
     }
 
