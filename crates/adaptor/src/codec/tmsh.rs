@@ -103,6 +103,7 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
             crate::codec::listener::acme_challenge(input);
             text_parts(input, file.folder);
             full_parent(input, file.folder);
+            full_persistence(input, file.folder);
             crate::codec::listener::from_tmsh(input, file.folder);
             crate::codec::node::from_tmsh(input);
             crate::codec::ssl::settle(input, file.folder);
@@ -163,14 +164,52 @@ fn full_parent(input: &mut Input, folder: &str) {
     let Some(parent) = input.words.get_mut("defaults-from") else {
         return;
     };
-    if parent.starts_with('/') || matches!(&**parent, "" | "none") {
-        return;
+    if !matches!(&**parent, "" | "none") {
+        *parent = full_name(parent, folder).into();
+    }
+}
+
+fn full_name(name: &str, folder: &str) -> String {
+    let name = tmsh::unquote(name.trim());
+    if name.starts_with('/') {
+        return name.to_string();
     }
     let folder = match folder.trim_end_matches('/') {
-        "" if !parent.contains('/') => "/Common",
+        "" if !name.contains('/') => "/Common",
         folder => folder,
     };
-    *parent = format!("{folder}/{parent}").into();
+    format!("{folder}/{name}")
+}
+
+/// Gives the persistence profiles of a virtual server their full names. The
+/// catalogue does not describe the list.
+fn full_persistence(input: &mut Input, folder: &str) {
+    if input.kind.path() != "ltm/virtual" {
+        return;
+    }
+    let full = |text: &str| {
+        let inside = text.trim().strip_prefix('{')?.strip_suffix('}')?;
+        let (blocks, complete) = tmsh::stanzas(inside);
+        let all = blocks.iter().map(|block| {
+            let body: Vec<_> = block.body.split_whitespace().collect();
+            format!(
+                "{} {{ {} }}",
+                full_name(&block.header, folder),
+                body.join(" ")
+            )
+        });
+        complete.then(|| format!("{{ {} }}", all.collect::<Vec<_>>().join(" ")))
+    };
+    if let Some(text) = input.words.get_mut("persist")
+        && let Some(new) = full(text)
+    {
+        *text = new.into();
+    }
+    if let Some([text]) = input.lists.get_mut("persist").map(Vec::as_mut_slice)
+        && let Some(new) = full(text)
+    {
+        *text = new.into();
+    }
 }
 
 /// Adds a part for each entry that the catalogue has only as text. The text of the field stays.

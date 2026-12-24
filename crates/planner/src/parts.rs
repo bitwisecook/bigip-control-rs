@@ -461,11 +461,30 @@ pub(crate) fn block(kind: &Kind, name: &str, text: &str) -> Option<Value> {
     match (kind.path().as_str(), name) {
         _ if text == "none" => None,
         ("ltm/profile/client-ssl", "cert-extension-includes" | "certExtensionIncludes")
-        | ("ltm/profile/http", "encrypt-cookies" | "encryptCookies") => {
+        | (
+            "ltm/profile/client-ssl" | "ltm/profile/server-ssl",
+            "options" | "c3d-cert-extension-includes",
+        )
+        | (
+            "ltm/profile/http",
+            "encrypt-cookies"
+            | "encryptCookies"
+            | "fallback-status-codes"
+            | "response-headers-permitted",
+        ) => {
             let names = words().filter(|word| !matches!(*word, "{" | "}"));
             Some(Value::List(names.map(Value::from).collect()))
         }
         ("ltm/profile/http", "enforcement") => {
+            Some(Value::Text(words().collect::<Vec<_>>().join(" ").into()))
+        }
+        // The lab has not tested a list inside one of these blocks.
+        ("ltm/profile/http", "explicit-proxy" | "hsts" | "sflow")
+            if text.starts_with('{') && !text[1..].contains(['{', '"']) =>
+        {
+            Some(Value::Text(words().collect::<Vec<_>>().join(" ").into()))
+        }
+        ("ltm/virtual", "persist") if text.starts_with('{') && !text.contains('"') => {
             Some(Value::Text(words().collect::<Vec<_>>().join(" ").into()))
         }
         _ => None,
