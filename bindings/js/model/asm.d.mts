@@ -1225,7 +1225,7 @@ export class PolicyAccessProfile extends $kinds.KindObject<
   /** Profile name. Only a replacement of the object changes it. */
   get nameValue(): string | null;
   /** Type. Default: `jwt`. Only a replacement of the object changes it. */
-  get type(): string | null;
+  get type(): $kinds.Word<"jwt"> | null;
   /** Description. */
   get description(): string | null;
   /** Location of the access token. */
@@ -1255,7 +1255,7 @@ export interface PolicyAccessProfileFields {
   /** Profile name. Only a replacement of the object changes it. */
   nameValue?: string;
   /** Type. Default: `jwt`. Only a replacement of the object changes it. */
-  type?: string;
+  type?: $kinds.Word<"jwt">;
   /** Description. */
   description?: string;
   /** Location of the access token. */
@@ -1348,7 +1348,9 @@ export class PolicyBruteForce extends $kinds.KindObject<
   /** Client-side integrity bypass: on. */
   get clientSideIntegrityBypassEnabled(): boolean | null;
   /** Client-side integrity bypass: action. */
-  get clientSideIntegrityBypassAction(): string | null;
+  get clientSideIntegrityBypassAction():
+    | $kinds.Word<"alarm-and-captcha">
+    | null;
   /** Client-side integrity bypass: threshold. */
   get clientSideIntegrityBypassThreshold(): number | null;
   /** CAPTCHA bypass: on. */
@@ -1441,7 +1443,7 @@ export interface PolicyBruteForceFields {
   /** Client-side integrity bypass: on. */
   clientSideIntegrityBypassEnabled?: boolean;
   /** Client-side integrity bypass: action. */
-  clientSideIntegrityBypassAction?: string;
+  clientSideIntegrityBypassAction?: $kinds.Word<"alarm-and-captcha">;
   /** Client-side integrity bypass: threshold. */
   clientSideIntegrityBypassThreshold?: number | bigint;
   /** CAPTCHA bypass: on. */
