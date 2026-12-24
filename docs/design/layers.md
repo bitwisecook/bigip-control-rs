@@ -919,13 +919,14 @@ pub trait Transactions {                  // in the adaptor; execution calls it 
 |---|---|---|
 | `COMPLETED` | Reads the fence and the objects | `Committed` |
 | `FAILED` | Reads the fence | `Refused`, or `LostRace` |
-| `STARTED`, and its queue has the fence of this attempt | Deletes the transaction, then reads the fence | `NotCommitted` with the proof `revoked`. With the fence, `Committed`. |
-| `STARTED`, with another queue | Deletes nothing | `InDoubt` |
-| `VALIDATING`, `COMMITTING` or another state | Waits | `InDoubt` |
-| Not found | Reads the fence | With the fence, `Committed`. Without it, `InDoubt` until 420 s after the commit was sent, then `NotCommitted` with the proof `revoked`. |
+| `STARTED` or `UPDATING`, and its queue has the fence of this attempt | Deletes the transaction, then reads the fence | `NotCommitted` with the proof `revoked`. With the fence, `Committed`. |
+| `STARTED` or `UPDATING`, with another queue | Deletes nothing | `InDoubt` |
+| `VALIDATING`, `COMMITTING` or another state, or no answer | Waits | `InDoubt` |
+| A refusal, because another account made it | Waits | `InDoubt` |
+| Not found, and the service has the path | Reads the fence | With the fence, `Committed`. Without it, `InDoubt` until 420 s after the commit was sent, then `NotCommitted` with the proof `revoked`. |
 
 - **The fence is read last.** A commit can end just before the transaction goes. An absent fence is proof only in a partition that the account sees.
-- **Not found needs time.** Another account does not see the transaction, and a restart of the REST service can hide a commit that still runs. The idle limit of 120 s and the execution limit of 300 s together exclude both. A journal without the time of the commit stays in doubt.
+- **Not found needs time.** A restart of the REST service can hide a commit that still runs. The idle limit of 120 s and the execution limit of 300 s together exclude this. While the service starts, a 404 with the text `URI path … not registered` says nothing about the transaction, the fence or an object, so it is not `Not found`. A journal without the time of the commit stays in doubt.
 - **The run ends.** After this proof, the run is `not-committed` and removes what its earlier units made before the switch, such as the draft of a policy. It does not make a new attempt. The program can run the change again.
 - **A unit without a fence stays in doubt.** Nothing shows that the open transaction is its own, or that a commit did not end first.
 
