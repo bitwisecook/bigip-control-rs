@@ -6,7 +6,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { inspect } from "node:util";
-import { Adaptor, Connection, FixtureDevice, InvalidError, NotFoundError, NotLoadedError, RestDriver } from "bigip-control";
+import {
+  Adaptor, Connection, FixtureDevice, InvalidError, NotFoundError, NotLoadedError, RestDriver, UnsupportedError,
+} from "bigip-control";
 import { DeviceLink, DocumentNode, DocumentObject, UnknownObject } from "bigip-control/document";
 import * as as3 from "bigip-control/document/as3";
 import * as declarativeApi from "bigip-control/document/declarativeApi";
@@ -176,6 +178,37 @@ test("a resource of the Declarative API gives the JSON of its properties", () =>
     name: "shop", partition: "Shop", resources: [{ kind: "tm:ltm:pool", properties: { name: "web" } }],
   });
   assert.deepEqual(root.resources.map(({ kind, properties }) => [kind, properties]), [["tm:ltm:pool", { name: "web" }]]);
+});
+
+test("a resource of the Declarative API is an object of its native kind, with its links", () => {
+  const { root } = declarativeApi.parse({
+    name: "shop", partition: "Store", resources: [
+      { kind: "tm:ltm:virtual", properties: {
+        name: "https", destination: "192.0.2.1:443", pool: "web", profiles: [{ name: "/Common/http" }] } },
+      { kind: "tm:ltm:unknown", properties: { name: "web" } },
+      { kind: "tm:ltm:pool", properties: { name: "web", monitor: "mine", members: [{ name: "192.0.2.9:80" }] } },
+      { kind: "tm:ltm:monitor:http", properties: { name: "probe", password: "hush" } },
+      { kind: "tm:ltm:virtual", properties: { name: "bare" } },
+    ],
+  });
+  const [server, unknown, web, probe, bare] = root.resources;
+  assert.ok(server.object instanceof ltm.Virtual && web.object instanceof ltm.Pool);
+  assert.equal(server.object, server.object, "the same object each time");
+  assert.equal(server.object.name, "/Store/shop/https");
+  assert.equal(server.object.destination.port, 443);
+  assert.equal(server.object.defaultPool, web.object);
+  assert.deepEqual([...web.object.usedBy].map(({ object }) => object), [server.object]);
+  assert.deepEqual(server.object.profiles.names, ["/Common/http"]);
+  assert.deepEqual([...web.object.members.keys()], ["192.0.2.9:80"]);
+  assert.deepEqual([...ltm.Virtual.allIn(root.view).keys()].sort(), ["/Store/shop/bare", "/Store/shop/https"]);
+
+  assert.throws(() => unknown.object, codeOf(UnsupportedError, "bigip.declared.kind"));
+  assert.throws(() => web.object.monitor, codeOf(InvalidError, "bigip.view.not-readable"));
+  const absent = codeOf(UnsupportedError, "bigip.view.not-provided");
+  for (const name of ["description", "profiles", "defaultPool"]) assert.throws(() => bare.object[name], absent, name);
+  assert.doesNotMatch(inspect([root, probe.object, bare.object], { depth: 9 }), /hush|not-provided/);
+  const alone = declarativeApi.parse({ kind: "tm:ltm:pool", properties: { name: "web" } }, declarativeApi.Resource);
+  assert.throws(() => alone.root.object, codeOf(InvalidError, "bigip.call.argument"));
 });
 
 test("no error, finding or output of console.log shows a secret", () => {

@@ -179,6 +179,16 @@ pub(super) unsafe fn value_in(value: &CValue) -> Outcome<Option<Value>> {
 }
 
 /// # Safety
+/// The value is NULL or a readable C string.
+pub(super) unsafe fn optional<'a>(value: *const c_char, what: &str) -> Outcome<Option<&'a str>> {
+    if value.is_null() {
+        return Ok(None);
+    }
+    // SAFETY: the caller promises it.
+    unsafe { text_in(value, what) }.map(Some)
+}
+
+/// # Safety
 /// A non-null text is readable.
 pub(super) unsafe fn text_in<'a>(value: *const c_char, what: &str) -> Outcome<&'a str> {
     // SAFETY: the caller promises it.

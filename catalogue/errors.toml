@@ -813,6 +813,18 @@ facts = { class = "invalid", advice = "never", template = "invalid Declarative A
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.declared.document"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.declared.kind"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.device.identity-changed"
 facts = { class = "integrity", advice = "never", template = "the identity of the device changed during the read", protocol = "wrong_device" }
 
