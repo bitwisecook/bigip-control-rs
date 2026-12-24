@@ -111,6 +111,10 @@ some of its units committed. Until then, a fence of the run stays on the device.
 For a run that did not commit or is in doubt, the `cause` of `run.status()` and
 of each status that `adaptor.recover()` gives is the error that says why.
 
+While BIG-IP still works on a commit, it can hold the read of its transaction for
+about 60 seconds, so `adaptor.recover()` can take a minute or more. If the run is
+then still in doubt, call it again later.
+
 Keep the original diagnostic, even if compensation also has an error.
 [Commit outcomes](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/blocking/struct.CommitOutcome.html) · [Run states](../../crates/execution/src/lib.rs)
 

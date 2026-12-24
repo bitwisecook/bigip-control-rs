@@ -445,6 +445,10 @@ impl Adaptor {
     /// Continues each run of the journal that has no final outcome, and
     /// removes the fences of ended runs once no late commit can use them.
     ///
+    /// While the device still works on a commit, it can hold the read of its
+    /// transaction for about 60 seconds, so this call can take a minute or more. If
+    /// the run is then still in doubt, a later call settles it.
+    ///
     /// # Errors
     /// The problem of the journal.
     pub fn recover(&self, call: &Call) -> Result<Vec<RunStatus>, Error> {
