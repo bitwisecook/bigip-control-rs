@@ -317,7 +317,7 @@ A managed bridge makes the rule, the profile and the entry of the LTM policy in 
 - The LTM policy must exist, or be a component of the same document. A rule of the bridge cannot also be in the `rules` of that component.
 - BIG-IP publishes an LTM policy with an `asm` action only if each rule has one and one rule has no conditions. The preview refuses other rules. This is also true for `rules` of a component.
 - A rule that is present with other fields is a blocker, and the stage does not change it.
-- A revert removes only what the run made. The profile `ASM_<policy>` belongs to the device.
+- A revert removes only what the run made. BIG-IP keeps `/Common/websecurity` after a detach, so the revert removes it if the run added it. The profile `ASM_<policy>` belongs to the device: it comes and goes with the LTM policy.
 - No device has qualified these writes, so the stage stops at the capability check until a lab record exists.
 
 A pool takes its health monitors through `uses`. A list means that all of them must pass, and their order has no meaning:

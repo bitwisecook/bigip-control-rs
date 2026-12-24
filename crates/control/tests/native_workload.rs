@@ -2769,6 +2769,7 @@ fn a_managed_waf_bridge_is_made_one_time_and_reverted() {
     assert_eq!(rules(), ["rest", "shop"]);
     let profiles = fixture.virtual_profiles("/P/listener");
     assert!(profiles.contains(&"/Common/websecurity".to_owned()));
+    assert!(profiles.contains(&"/P/ASM_protection".to_owned()));
     let bridge = &plan.bridges()[0];
     let keys = [bridge.through.clone(), bridge.member.clone()];
     for claim in device.claims(&keys).unwrap() {
@@ -2790,6 +2791,58 @@ fn a_managed_waf_bridge_is_made_one_time_and_reverted() {
     assert_eq!(rules(), ["rest"]);
     assert!(!fixture.state().virtuals.contains_key("/P/listener"));
     assert_eq!(device.claims(&keys).unwrap(), [None, None]);
+}
+
+/// BIG-IP keeps the web security profile after a detach, so the revert removes it,
+/// and only if the run added it. The profile of the WAF policy goes by itself.
+#[test]
+#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with add-part and remove-part of ltm/policy/rules and ltm/virtual/policies on route:rest-part:1"]
+fn a_managed_waf_bridge_gives_an_existing_virtual_server_back() {
+    let call = Call::new();
+    let web = "/Common/websecurity";
+    for before in [
+        &["/Common/tcp", "/Common/http"][..],
+        &["/Common/tcp", "/Common/http", web],
+    ] {
+        let (device, fixture) = fixture();
+        fixture.add_waf_policy_at("w1", "/P/protection", &serde_json::json!({}));
+        fixture.add_ltm_policy("/P/routing", &[("rest", "5", "/P/protection")]);
+        fixture.add_listener("/P/listener", "192.0.2.10:443");
+        fixture.state().virtuals.insert(
+            "/P/listener".into(),
+            before.iter().map(|&one| one.into()).collect(),
+        );
+        let plan = workload(
+            &WAF_BRIDGE
+                .replace(
+                    "entry: waf}",
+                    "entry: shop, management: managed, spec: {ordinal: 1}}",
+                )
+                .replace(
+                    "{description: protected}",
+                    "{destination: '192.0.2.10:443'}",
+                ),
+        );
+        let commit = |id: &str| {
+            let mut tx = device.workload(&plan, Some(id)).unwrap();
+            tx.commit(&call).unwrap()
+        };
+        let made = commit("waf");
+        assert!(made.is_committed());
+        let mut with = fixture.virtual_profiles("/P/listener");
+        with.sort();
+        assert_eq!(
+            with,
+            ["/Common/http", "/Common/tcp", web, "/P/ASM_protection"]
+        );
+        assert!(!commit("waf-again").is_committed());
+
+        assert!(made.revert(&call).unwrap().is_committed());
+        assert_eq!(fixture.virtual_profiles("/P/listener"), before);
+        let state = fixture.state();
+        let attached = &state.virtual_fields["/P/listener"]["policiesReference"]["items"];
+        assert_eq!(attached, &serde_json::json!([]));
+    }
 }
 
 /// BIG-IP publishes a policy for a WAF policy only with an asm action in each rule

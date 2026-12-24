@@ -1789,26 +1789,28 @@ impl State {
         let ltm_policies = self.ltm_policies.clone();
         let gtm = self.gtm.clone();
         let contexts = self.contexts.clone();
-        for (method, path, body) in &commands {
-            if let Err((status, text)) = self.apply(method, path, body) {
-                (
-                    self.generation,
-                    self.pools,
-                    self.data_groups,
-                    self.monitors,
-                    self.access,
-                    self.applies,
-                    self.access_objects,
-                    self.virtuals,
-                    self.listeners,
-                    self.virtual_fields,
-                ) = saved;
-                self.ltm_policies = ltm_policies;
-                self.gtm = gtm;
-                self.contexts = contexts;
-                self.transactions.get_mut(&id).unwrap().0 = "FAILED".into();
-                return error(status, &format!("transaction failed:{text}"));
-            }
+        let refused = commands
+            .iter()
+            .find_map(|(method, path, body)| self.apply(method, path, body).err())
+            .or_else(|| policy::settle_waf(self).err().map(|text| (400, text)));
+        if let Some((status, text)) = refused {
+            (
+                self.generation,
+                self.pools,
+                self.data_groups,
+                self.monitors,
+                self.access,
+                self.applies,
+                self.access_objects,
+                self.virtuals,
+                self.listeners,
+                self.virtual_fields,
+            ) = saved;
+            self.ltm_policies = ltm_policies;
+            self.gtm = gtm;
+            self.contexts = contexts;
+            self.transactions.get_mut(&id).unwrap().0 = "FAILED".into();
+            return error(status, &format!("transaction failed:{text}"));
         }
         // One generation for every object of the commit.
         let generation = self.generation;
@@ -2418,6 +2420,22 @@ fn fixed_answer(command: &str) -> Option<String> {
     None
 }
 
+/// Writes the answer of a line, and gives the error that shows at the `submit`.
+fn answer(stdout: &mut String, result: Result<(), String>, added: bool) -> Option<String> {
+    match result {
+        Err(message) if message.starts_with("Syntax Error") => {
+            let _ = writeln!(stdout, "{message}");
+            None
+        }
+        result => {
+            if added {
+                stdout.push_str("Command added to the current transaction\n");
+            }
+            result.err()
+        }
+    }
+}
+
 impl Device {
     /// Runs the lines of a `cli transaction` that the fixture models. As on
     /// the device, a line with a syntax error is not in the transaction, and
@@ -2494,18 +2512,10 @@ impl Device {
                 words if inside => tmsh_plain_line(&mut state, line, words),
                 _ => Ok(()),
             };
-            match result {
-                Err(message) if message.starts_with("Syntax Error") => {
-                    let _ = writeln!(stdout, "{message}");
-                }
-                result => {
-                    if inside && !line.is_empty() && !line.starts_with("create cli") {
-                        stdout.push_str("Command added to the current transaction\n");
-                    }
-                    failure = failure.or(result.err());
-                }
-            }
+            let added = inside && !line.is_empty() && !line.starts_with("create cli");
+            failure = failure.or(answer(&mut stdout, result, added));
         }
+        failure = failure.or_else(|| policy::settle_waf(&mut state).err());
         if submitted && failure.is_none() {
             state.commits += 1;
         } else {
