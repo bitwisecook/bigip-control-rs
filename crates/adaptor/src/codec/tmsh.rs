@@ -521,6 +521,10 @@ impl<C: TmshCarrier> TmshCodec<C> {
                 }
                 batch.absent.push(key.clone());
             }
+            Err(problem) if is_no_kind(&key.kind, &problem) => {
+                let unread = &mut batch.joined.unread.names;
+                unread.insert(key.clone(), no_kind(&key.kind, problem));
+            }
             Err(problem) => return Err(problem),
         }
         Ok(())
@@ -1059,10 +1063,14 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
                 None => vec![kind.clone()],
             };
             for one in kinds {
-                let listing = self
-                    .driver
-                    .list_all(call, one.as_str())
-                    .map_err(|problem| problem.operation("adaptor.load"))?;
+                let listing = match self.driver.list_all(call, one.as_str()) {
+                    Err(problem) if one == *kind && is_no_kind(kind, &problem) => {
+                        let unread = &mut batch.joined.unread.kinds;
+                        unread.insert(one, no_kind(kind, problem));
+                        continue;
+                    }
+                    listing => listing.map_err(|problem| problem.operation("adaptor.load"))?,
+                };
                 let plan = ReadPlan {
                     kinds: std::collections::BTreeSet::from([kind.clone()]),
                     ..ReadPlan::default()
@@ -2279,6 +2287,34 @@ pub fn check_merge(unit: &Unit) -> Result<(), Problem> {
     Ok(())
 }
 
+/// Whether tmsh does not take a word of the component itself, such as for a module
+/// that is not provisioned. That says nothing about an object.
+fn is_no_kind(kind: &Kind, problem: &Problem) -> bool {
+    problem.code == "bigip.tmsh.error"
+        && problem.class == Class::Refused
+        && problem.native.message_id.is_none()
+        && problem.native.text.as_deref().is_some_and(|text| {
+            text.contains("unexpected argument")
+                && text
+                    .split('"')
+                    .skip(1)
+                    .step_by(2)
+                    .any(|word| kind.as_str().split(' ').any(|part| part == word))
+        })
+}
+
+fn no_kind(kind: &Kind, reply: Problem) -> Problem {
+    Problem {
+        class: Class::Unsupported,
+        code: "bigip.tmsh.no-kind".into(),
+        message: format!(
+            "tmsh on this device does not have {}, because of its version, its modules or the role of the account",
+            kind.path()
+        ),
+        ..reply
+    }
+}
+
 /// True when the answer to an option without its value says that the value is
 /// missing. Any other text is a refusal: tmsh logs the value of an option
 /// that it does not take, so an unclear answer sends nothing.
@@ -3145,6 +3181,56 @@ mod write_tests {
         let mut input = read_objects(text, "/", crate::schema()).inputs.remove(0);
         text_parts(&mut input, "/");
         assert_eq!(&*input.parts[0].words["data"], r"a\d?");
+    }
+
+    /// tmsh that answers each command with this error.
+    struct Refusing(&'static str);
+
+    impl TmshCarrier for Refusing {
+        fn run(&self, _: &Call, _: &TmshRequest) -> Result<bigip_transport::TmshReply, Problem> {
+            Ok(bigip_transport::TmshReply {
+                stderr: self.0.into(),
+                exit: Some(1),
+                ..Default::default()
+            })
+        }
+    }
+
+    #[test]
+    fn a_component_that_tmsh_does_not_take_leaves_the_object_unread() {
+        let key = ObjectRef::new("security/firewall/policy", "/P/fw");
+        let kind = ReadPlan {
+            kinds: std::collections::BTreeSet::from([key.kind.clone()]),
+            ..ReadPlan::default()
+        };
+        let one = ReadPlan {
+            names: vec![key.clone()],
+            last: true,
+            ..ReadPlan::default()
+        };
+        let read = |text, plan: &ReadPlan| TmshCodec::new(Refusing(text)).read(&Call::new(), plan);
+        for text in [
+            "Syntax Error: unexpected argument \"firewall\"",
+            "Syntax Error: \"policy\" unexpected argument",
+        ] {
+            let named = read(text, &one).unwrap();
+            assert!(named.absent.is_empty() && named.inputs.is_empty());
+            let listed = read(text, &kind).unwrap();
+            for problem in [
+                &named.joined.unread.names[&key],
+                &listed.joined.unread.kinds[&key.kind],
+            ] {
+                assert_eq!(problem.code, "bigip.tmsh.no-kind");
+                assert_eq!(problem.native.text.as_deref(), Some(text));
+            }
+        }
+        for text in [
+            "Syntax Error: unexpected argument \"/P/fw\"",
+            "01070822:3: Access Denied: \"policy\" unexpected argument",
+        ] {
+            assert_eq!(read(text, &one).err().unwrap().code, "bigip.tmsh.error");
+            assert_eq!(read(text, &kind).err().unwrap().code, "bigip.tmsh.error");
+        }
     }
 
     type Store = fn(&str) -> Option<String>;
