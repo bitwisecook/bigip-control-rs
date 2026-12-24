@@ -10848,18 +10848,6 @@ facts = { name = "usage" }
 [[record]]
 part = "model"
 record = "field"
-id = "ltm/profile/client-ssl#crl"
-facts = { form = "text", unstated = "unread", reviewed = "true" }
-
-[[record]]
-part = "rest"
-record = "field"
-id = "ltm/profile/client-ssl#crl"
-facts = { name = "crl" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "ltm/profile/client-ssl#crl-file"
 facts = { to = ["sys/file/ssl-crl"], form = "link" }
 
