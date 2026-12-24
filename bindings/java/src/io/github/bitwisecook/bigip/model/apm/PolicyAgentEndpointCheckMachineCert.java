@@ -221,8 +221,8 @@ public final class PolicyAgentEndpointCheckMachineCert extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> subjectMatchFqdn() {
-        return readText("subject-match-fqdn");
+    public Optional<Boolean> subjectMatchFqdn() {
+        return readFlag("subject-match-fqdn");
     }
 
     /** The words of <code>store-location</code>. */

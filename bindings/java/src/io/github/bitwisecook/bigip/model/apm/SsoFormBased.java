@@ -202,8 +202,8 @@ public final class SsoFormBased extends TypedObject implements Named<SsoFormBase
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> passthru() {
-        return readText("passthru");
+    public Optional<Boolean> passthru() {
+        return readFlag("passthru");
     }
 
     /**

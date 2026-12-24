@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -69,8 +71,8 @@ public final class PolicyAgentIpGeolocationLookup extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> input() {
-        return readText("input");
+    public Optional<ValueOrText<Input>> input() {
+        return readOpenWord("input", Input.values());
     }
 
     /**
@@ -80,7 +82,47 @@ public final class PolicyAgentIpGeolocationLookup extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> resetOnFailure() {
-        return readText("reset-on-failure");
+    public Optional<ValueOrText<ResetOnFailure>> resetOnFailure() {
+        return readOpenWord("reset-on-failure", ResetOnFailure.values());
+    }
+
+    /** The words of <code>input</code>. */
+    public enum Input implements Word {
+        /** <code>client</code>. */
+        CLIENT("client"),
+        /** <code>server</code>. */
+        SERVER("server"),
+        ;
+
+        private final String text;
+
+        Input(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>reset-on-failure</code>. */
+    public enum ResetOnFailure implements Word {
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        ;
+
+        private final String text;
+
+        ResetOnFailure(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

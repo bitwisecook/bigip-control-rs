@@ -186,6 +186,10 @@ public final class ResourceAppTunnel extends TypedObject implements Named<Resour
         REMOTE_DESKTOP("remote-desktop"),
         /** <code>web-application</code>. */
         WEB_APPLICATION("web-application"),
+        /** <code>saml</code>. */
+        SAML("saml"),
+        /** <code>webssh</code>. */
+        WEBSSH("webssh"),
         ;
 
         private final String text;

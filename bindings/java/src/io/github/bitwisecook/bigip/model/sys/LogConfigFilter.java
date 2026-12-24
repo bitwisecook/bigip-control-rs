@@ -176,6 +176,8 @@ public final class LogConfigFilter extends TypedObject implements Named<LogConfi
         ALL("all"),
         /** <code>api-protection</code>. */
         API_PROTECTION("api-protection"),
+        /** <code>apm-websso</code>. */
+        APM_WEBSSO("apm-websso"),
         /** <code>apmacl</code>. */
         APMACL("apmacl"),
         /** <code>arp</code>. */
@@ -210,8 +212,6 @@ public final class LogConfigFilter extends TypedObject implements Named<LogConfi
         BIGSTART("bigstart"),
         /** <code>bp</code>. */
         BP("bp"),
-        /** <code>keymgmtd</code>. */
-        KEYMGMTD("keymgmtd"),
         /** <code>checkcert</code>. */
         CHECKCERT("checkcert"),
         /** <code>chmand</code>. */
@@ -232,6 +232,10 @@ public final class LogConfigFilter extends TypedObject implements Named<LogConfi
         CONFIG_DB("config-db"),
         /** <code>connapi</code>. */
         CONNAPI("connapi"),
+        /** <code>connector</code>. */
+        CONNECTOR("connector"),
+        /** <code>cryptod</code>. */
+        CRYPTOD("cryptod"),
         /** <code>cs</code>. */
         CS("cs"),
         /** <code>cssd</code>. */
@@ -252,12 +256,16 @@ public final class LogConfigFilter extends TypedObject implements Named<LogConfi
         DMON("dmon"),
         /** <code>dosprotect</code>. */
         DOSPROTECT("dosprotect"),
+        /** <code>dpi</code>. */
+        DPI("dpi"),
         /** <code>dummy</code>. */
         DUMMY("dummy"),
         /** <code>dwbld</code>. */
         DWBLD("dwbld"),
         /** <code>dynad</code>. */
         DYNAD("dynad"),
+        /** <code>dynconfd</code>. */
+        DYNCONFD("dynconfd"),
         /** <code>eca</code>. */
         ECA("eca"),
         /** <code>em-admin</code>. */
@@ -288,20 +296,26 @@ public final class LogConfigFilter extends TypedObject implements Named<LogConfi
         EVENTD("eventd"),
         /** <code>evrouted</code>. */
         EVROUTED("evrouted"),
+        /** <code>f5-api-com</code>. */
+        F5_API_COM("f5-api-com"),
         /** <code>fflag</code>. */
         FFLAG("fflag"),
         /** <code>fips</code>. */
         FIPS("fips"),
-        /** <code>firewall-FQDN</code>. */
-        FIREWALL_FQDN("firewall-FQDN"),
+        /** <code>firewall-fqdn</code>. */
+        FIREWALL_FQDN("firewall-fqdn"),
         /** <code>firewall-nat</code>. */
         FIREWALL_NAT("firewall-nat"),
         /** <code>fix</code>. */
         FIX("fix"),
+        /** <code>flowspecd</code>. */
+        FLOWSPECD("flowspecd"),
         /** <code>ftp</code>. */
         FTP("ftp"),
         /** <code>get-dossier</code>. */
         GET_DOSSIER("get-dossier"),
+        /** <code>gpa</code>. */
+        GPA("gpa"),
         /** <code>gtmd</code>. */
         GTMD("gtmd"),
         /** <code>gtp</code>. */
@@ -322,6 +336,8 @@ public final class LogConfigFilter extends TypedObject implements Named<LogConfi
         HORNET_NEST("hornet-nest"),
         /** <code>hornet-nest-flow-manager</code>. */
         HORNET_NEST_FLOW_MANAGER("hornet-nest-flow-manager"),
+        /** <code>hornet-nest-flow-mgr</code>. */
+        HORNET_NEST_FLOW_MGR("hornet-nest-flow-mgr"),
         /** <code>hornet-nest-updater</code>. */
         HORNET_NEST_UPDATER("hornet-nest-updater"),
         /** <code>hornet-neuron-updater</code>. */
@@ -332,18 +348,24 @@ public final class LogConfigFilter extends TypedObject implements Named<LogConfi
         HORNET_TEXT_CLIENT("hornet-text-client"),
         /** <code>hostagentd</code>. */
         HOSTAGENTD("hostagentd"),
-        /** <code>http</code>. */
-        HTTP("http"),
         /** <code>htconnector</code>. */
         HTCONNECTOR("htconnector"),
+        /** <code>http</code>. */
+        HTTP("http"),
         /** <code>hwctl</code>. */
         HWCTL("hwctl"),
         /** <code>hwpd</code>. */
         HWPD("hwpd"),
+        /** <code>icap</code>. */
+        ICAP("icap"),
+        /** <code>icr-eventd</code>. */
+        ICR_EVENTD("icr-eventd"),
         /** <code>icrd</code>. */
         ICRD("icrd"),
         /** <code>imap</code>. */
         IMAP("imap"),
+        /** <code>ip</code>. */
+        IP("ip"),
         /** <code>ipfix</code>. */
         IPFIX("ipfix"),
         /** <code>ipfix-proxy</code>. */
@@ -352,14 +374,20 @@ public final class LogConfigFilter extends TypedObject implements Named<LogConfi
         IPFIXIRULES("ipfixirules"),
         /** <code>iprepd</code>. */
         IPREPD("iprepd"),
+        /** <code>ips</code>. */
+        IPS("ips"),
         /** <code>ipsec</code>. */
         IPSEC("ipsec"),
+        /** <code>ipsecalg</code>. */
+        IPSECALG("ipsecalg"),
         /** <code>isession</code>. */
         ISESSION("isession"),
         /** <code>istatsd</code>. */
         ISTATSD("istatsd"),
         /** <code>ivs</code>. */
         IVS("ivs"),
+        /** <code>keymgmtd</code>. */
+        KEYMGMTD("keymgmtd"),
         /** <code>lacpd</code>. */
         LACPD("lacpd"),
         /** <code>layer4</code>. */
@@ -426,6 +454,10 @@ public final class LogConfigFilter extends TypedObject implements Named<LogConfi
         MGMT_ACLD("mgmt-acld"),
         /** <code>mr</code>. */
         MR("mr"),
+        /** <code>mrftrap</code>. */
+        MRFTRAP("mrftrap"),
+        /** <code>mrmqtt</code>. */
+        MRMQTT("mrmqtt"),
         /** <code>mrsip</code>. */
         MRSIP("mrsip"),
         /** <code>msgbusd</code>. */
@@ -436,8 +468,18 @@ public final class LogConfigFilter extends TypedObject implements Named<LogConfi
         NATSTATSD("natstatsd"),
         /** <code>net</code>. */
         NET("net"),
+        /** <code>netflow</code>. */
+        NETFLOW("netflow"),
+        /** <code>network</code>. */
+        NETWORK("network"),
         /** <code>no-source</code>. */
         NO_SOURCE("no-source"),
+        /** <code>oauth</code>. */
+        OAUTH("oauth"),
+        /** <code>ocsp-responder</code>. */
+        OCSP_RESPONDER("ocsp-responder"),
+        /** <code>paa</code>. */
+        PAA("paa"),
         /** <code>packet-filter</code>. */
         PACKET_FILTER("packet-filter"),
         /** <code>pccd</code>. */
@@ -450,10 +492,14 @@ public final class LogConfigFilter extends TypedObject implements Named<LogConfi
         PFMAND("pfmand"),
         /** <code>pgadmind</code>. */
         PGADMIND("pgadmind"),
+        /** <code>phonehome</code>. */
+        PHONEHOME("phonehome"),
         /** <code>pkcs11d</code>. */
         PKCS11D("pkcs11d"),
         /** <code>pktclass</code>. */
         PKTCLASS("pktclass"),
+        /** <code>pktfilter</code>. */
+        PKTFILTER("pktfilter"),
         /** <code>plugin</code>. */
         PLUGIN("plugin"),
         /** <code>policy</code>. */
@@ -500,6 +546,8 @@ public final class LogConfigFilter extends TypedObject implements Named<LogConfi
         SCTP("sctp"),
         /** <code>sdmd</code>. */
         SDMD("sdmd"),
+        /** <code>service</code>. */
+        SERVICE("service"),
         /** <code>sflow</code>. */
         SFLOW("sflow"),
         /** <code>shell</code>. */
@@ -556,6 +604,8 @@ public final class LogConfigFilter extends TypedObject implements Named<LogConfi
         TCPDUMP("tcpdump"),
         /** <code>tftp</code>. */
         TFTP("tftp"),
+        /** <code>tma</code>. */
+        TMA("tma"),
         /** <code>tmm</code>. */
         TMM("tmm"),
         /** <code>tmm-tcp</code>. */
@@ -596,16 +646,6 @@ public final class LogConfigFilter extends TypedObject implements Named<LogConfi
         ZFD("zfd"),
         /** <code>zxfrd</code>. */
         ZXFRD("zxfrd"),
-        /** <code>gpa</code>. */
-        GPA("gpa"),
-        /** <code>cryptod</code>. */
-        CRYPTOD("cryptod"),
-        /** <code>icr-eventd</code>. */
-        ICR_EVENTD("icr-eventd"),
-        /** <code>ips</code>. */
-        IPS("ips"),
-        /** <code>dpi</code>. */
-        DPI("dpi"),
         ;
 
         private final String text;

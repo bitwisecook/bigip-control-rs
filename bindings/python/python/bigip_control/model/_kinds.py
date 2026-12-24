@@ -30,7 +30,7 @@ from datetime import datetime, timezone
 from enum import StrEnum
 from functools import cache
 from types import MappingProxyType
-from typing import TYPE_CHECKING, Any, ClassVar, Generic, TypeVar, cast, overload
+from typing import TYPE_CHECKING, Any, ClassVar, Generic, TypeAlias, TypeVar, cast, overload
 
 from bigip_control import errors
 from bigip_control.model import addresses, parse_monitor_policy
@@ -46,6 +46,10 @@ O = TypeVar("O", bound="Object")
 K = TypeVar("K", bound="Object")
 E = TypeVar("E", bound="Edit")
 O_co = TypeVar("O_co", bound="Object", covariant=True)
+
+
+VariableValue: TypeAlias = "bool | int | str | addresses.Address | OutsideRange | None"
+"""The typed value of a database variable. A word and ports are text."""
 
 
 class Word(StrEnum):
@@ -512,7 +516,65 @@ class Certificate(Object):
         return self._node.is_pair(key._node)
 
 
-_BASES: dict[str, type[Object]] = {"sys/file/ssl-cert": Certificate}
+@dataclass(frozen=True, slots=True)
+class OutsideRange:
+    """A value that a database variable has and that its range does not permit."""
+
+    text: str
+
+
+@dataclass(frozen=True, slots=True)
+class VariableRange:
+    """The values that the device permits for a database variable."""
+
+    type: str
+    """``words``, ``integer``, ``text``, ``address``, ``ports``, or ``other`` for a
+    range that the library does not know."""
+    words: tuple[str, ...]
+    """The words, for the type ``words``."""
+    min: int | None
+    """The smallest number, or the smallest number of characters of a text."""
+    max: int | None
+    """The largest number, or the largest number of characters of a text."""
+    text: str
+    """The range as text, for a person."""
+
+
+class Variable(Object):
+    """The part of ``sys.Db`` that no field has. ``value`` and ``default_value``
+    are the text of the device."""
+
+    __slots__ = ()
+
+    def _typed(self, default: bool) -> VariableValue:
+        type, value = self._node.variable(default)
+        if type == "address":
+            return addresses.parse_address(_text(value))
+        return OutsideRange(_text(value)) if type == "outside" else value
+
+    @property
+    def typed_value(self) -> VariableValue:
+        """The value in its own type, or ``None`` for no value.
+
+        It raises an error for a secret, and if the source does not give the
+        range, such as an SCF.
+        """
+        return self._typed(False)
+
+    @property
+    def typed_default(self) -> VariableValue:
+        """The default of the device in its own type. It raises an error as
+        ``typed_value`` does."""
+        return self._typed(True)
+
+    @property
+    def permits(self) -> VariableRange:
+        """The values that the device permits, also for a secret."""
+        type, words, least, most, text = self._node.permits()
+        return VariableRange(type, tuple(words), least, most, text)
+
+
+_BASES: dict[str, type[Object]] = {"sys/db": Variable, "sys/file/ssl-cert": Certificate}
 
 
 @cache

@@ -28,6 +28,13 @@ int main(int argc, char **argv) {
         stop("The virtual server has no destination");
     }
 
+    // Read the names of the pool and the iRules. The load did not read these objects, so do not
+    // follow the links here. The names are in the virtual server itself.
+    const char *pool = "-";
+    got(bigip_ltm_virtual_get_default_pool_name(server, &pool, &error), &error);
+    const bigip_links *rules = NULL;
+    got(bigip_ltm_virtual_get_rules(server, &rules, &error), &error);
+
     // Show the address, the route domain and the port that clients connect to.
     printf("%s ", destination->address);
     if (destination->has_route_domain) printf("%" PRIu32 " ", destination->route_domain);
@@ -40,13 +47,8 @@ int main(int argc, char **argv) {
     if (bigip_observation_revision(server.object.observation, &revision)) printf("%" PRIu64 "\n", revision);
     else puts("-");
 
-    // Show the names of the pool and the iRules. The load did not read these objects, so do not
-    // follow the links here. The names are in the virtual server itself.
-    const char *pool = "-";
-    got(bigip_ltm_virtual_get_default_pool_name(server, &pool, &error), &error);
+    // Show the names of the pool and the iRules.
     printf("pool %s\n", pool);
-    const bigip_links *rules = NULL;
-    got(bigip_ltm_virtual_get_rules(server, &rules, &error), &error);
     for (size_t i = 0; i < bigip_links_count(rules); ++i) printf("rule %s\n", bigip_links_name_at(rules, i));
 
     bigip_view_free(view);

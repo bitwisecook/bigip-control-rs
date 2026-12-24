@@ -1525,7 +1525,7 @@ Some statistics are only in tmctl and tmstat. Some are in all four. The units ca
 
 **One catalogue entry for each statistic.** The entry has an ID beside the fields of the kind, such as `ltm/pool-member#serverside.bytes-in`, and:
 
-- its sort: `Counter`, which only increases until a reset; `Gauge`, a current value; `Maximum`; `Text`; or `Key`
+- its sort: `Counter`, which only increases until a reset; `Gauge`, a current value; `Maximum`; `Number`, when no document or test shows whether it only increases; `Text`; or `Key`
 - its unit, and the unit and scale of each driver form
 - the name in each driver, and the table and column for tmctl and tmstat
 - the merge rule for more than one segment, such as a sum for a counter

@@ -248,6 +248,31 @@ public final class NatSourceTranslation extends TypedObject implements Named<Nat
     }
 
     /**
+     * nat-stats-profile.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.ltm.ProfileNatStats> natStatsProfile() {
+        return natStatsProfileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #natStatsProfile}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.ProfileNatStats>>
+            natStatsProfileLink() {
+        return readLink(
+                "nat-stats-profile", io.github.bitwisecook.bigip.model.ltm.ProfileNatStats.class);
+    }
+
+    /**
      * proxy-arp.
      *
      * @return the value, or empty when it is not set

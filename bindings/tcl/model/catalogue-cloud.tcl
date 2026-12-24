@@ -29,6 +29,8 @@
         pool_reference {pool-reference link 1 cloud/ltm/pools {} 0 {}}
         port {port integer 1 {} {} 0 {}}
     }}
-    ServicesIapp {refer {
+    ServicesIapp {read {
+        items {items texts 1 {} {} 0 {}}
+        last_update_micros {last-update-micros integer 1 {} {} 0 {}}
     }}
 }

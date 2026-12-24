@@ -125,8 +125,8 @@ public final class ProfileFtp extends TypedObject implements Named<ProfileFtp> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> inheritVlanList() {
-        return readText("inherit-vlan-list");
+    public Optional<Boolean> inheritVlanList() {
+        return readFlag("inherit-vlan-list");
     }
 
     /**

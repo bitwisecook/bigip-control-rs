@@ -330,6 +330,12 @@ facts = { to = ["wam/policy"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "wam/policy#nodes"
+facts = { to = ["wam/policy/nodes"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "wam/policy/nodes#always-proxy"
 facts = { form = "text", keywords = ["yes", "no"], closed = true, unstated = "unread" }
 
@@ -918,6 +924,12 @@ facts = { name = "factor" }
 [[record]]
 part = "model"
 record = "field"
+id = "wam/policy/nodes#invalidations"
+facts = { to = ["wam/policy/nodes/invalidations"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "wam/policy/nodes#jpeg-progressive-encoding"
 facts = { form = "text", keywords = ["yes", "no"], closed = true, unstated = "unread" }
 
@@ -1158,6 +1170,12 @@ facts = { name = "lifetimeUseHeuristic" }
 [[record]]
 part = "model"
 record = "field"
+id = "wam/policy/nodes#matching"
+facts = { to = ["wam/policy/nodes/matching"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "wam/policy/nodes#none"
 facts = { form = "text", keywords = ["proxy", "proxy-override"], closed = true, unstated = "unread" }
 
@@ -1278,6 +1296,12 @@ facts = { name = "responseCodesCached" }
 [[record]]
 part = "model"
 record = "field"
+id = "wam/policy/nodes#substitutions"
+facts = { to = ["wam/policy/nodes/substitutions"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "wam/policy/nodes#value-case-sensitive"
 facts = { form = "text", keywords = ["yes", "no"], closed = true, unstated = "unread" }
 
@@ -1346,6 +1370,12 @@ part = "rest"
 record = "member"
 id = "wam/policy/nodes#values/invert-match"
 facts = { name = "invertMatch" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#variation"
+facts = { to = ["wam/policy/nodes/variation"], form = "parts" }
 
 [[record]]
 part = "model"
@@ -1478,6 +1508,12 @@ part = "model"
 record = "field"
 id = "wam/policy/nodes/invalidations#broadcast"
 facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes/invalidations#cache-content"
+facts = { to = ["wam/policy/nodes/invalidations/cache-content"], form = "parts" }
 
 [[record]]
 part = "model"

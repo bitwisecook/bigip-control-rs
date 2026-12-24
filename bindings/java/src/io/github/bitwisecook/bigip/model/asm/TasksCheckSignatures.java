@@ -10,6 +10,8 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
 import java.util.Optional;
@@ -100,8 +102,8 @@ public final class TasksCheckSignatures extends TypedObject implements Named<Tas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> status() {
-        return readText("status");
+    public Optional<ValueOrText<Status>> status() {
+        return readOpenWord("status", Status.values());
     }
 
     /**
@@ -113,5 +115,27 @@ public final class TasksCheckSignatures extends TypedObject implements Named<Tas
      */
     public Optional<List<String>> statusEnums() {
         return readList("status-enums", text -> text);
+    }
+
+    /** The words of <code>status</code>. */
+    public enum Status implements Word {
+        /** <code>NEW</code>. */
+        NEW("NEW"),
+        /** <code>COMPLETED</code>. */
+        COMPLETED("COMPLETED"),
+        /** <code>FAILURE</code>. */
+        FAILURE("FAILURE"),
+        ;
+
+        private final String text;
+
+        Status(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

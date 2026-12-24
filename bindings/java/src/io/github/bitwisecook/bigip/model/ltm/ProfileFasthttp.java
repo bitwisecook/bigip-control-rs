@@ -378,6 +378,8 @@ public final class ProfileFasthttp extends TypedObject implements Named<ProfileF
         DISABLED("disabled"),
         /** <code>enabled</code>. */
         ENABLED("enabled"),
+        /** <code>fast</code>. */
+        FAST("fast"),
         ;
 
         private final String text;

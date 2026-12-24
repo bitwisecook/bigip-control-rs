@@ -474,7 +474,7 @@ module BigIP
         def prefetch: () -> String?
 
         # qname-minimisation. Default: <tt>no</tt>.
-        def qname_minimisation: () -> String?
+        def qname_minimisation: () -> (:no | :yes | String)?
       end
 
       # The state of each link of a <tt>net/dns-resolver</tt>.
@@ -495,7 +495,7 @@ module BigIP
         def links: () -> DnsValidatingResolverLinks
 
         # answer-default-zones. Default: <tt>no</tt>.
-        def answer_default_zones: () -> String?
+        def answer_default_zones: () -> (:no | :yes | String)?
 
         # app-service.
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
@@ -519,39 +519,40 @@ module BigIP
         def outbound_msg_retry: () -> Integer?
 
         # prefetch. Default: <tt>no</tt>.
-        def prefetch: () -> String?
+        def prefetch: () -> (:no | :yes | String)?
 
         # prefetch-key. Default: <tt>yes</tt>.
-        def prefetch_key: () -> String?
+        def prefetch_key: () -> (:no | :yes | String)?
 
         # qname-minimisation. Default: <tt>no</tt>.
-        def qname_minimisation: () -> String?
+        def qname_minimisation: () -> (:no | :yes | String)?
 
         # randomize-query-name-case. Default: <tt>yes</tt>.
-        def randomize_query_name_case: () -> String?
+        def randomize_query_name_case: () -> (:no | :yes | String)?
 
         # route-domain.
-        def route_domain: () -> String?
+        def route_domain: () -> (::BigIP::Model::Net::RouteDomain)?
 
         # trust-anchors.
         def trust_anchors: () -> Array[String]?
 
         # use-ipv4. Default: <tt>yes</tt>.
-        def use_ipv4: () -> String?
+        def use_ipv4: () -> (:no | :yes | String)?
 
         # use-ipv6. Default: <tt>yes</tt>.
-        def use_ipv6: () -> String?
+        def use_ipv6: () -> (:no | :yes | String)?
 
         # use-tcp. Default: <tt>yes</tt>.
-        def use_tcp: () -> String?
+        def use_tcp: () -> (:no | :yes | String)?
 
         # use-udp. Default: <tt>yes</tt>.
-        def use_udp: () -> String?
+        def use_udp: () -> (:no | :yes | String)?
       end
 
       # The state of each link of a <tt>net/dns-validating-resolver</tt>.
       class DnsValidatingResolverLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def route_domain: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RouteDomain]
       end
 
       # net/f5optics.
@@ -991,10 +992,10 @@ module BigIP
         def phase1_auth_method: () -> (:pre_shared_key | :rsa_signature | :dss | :ecdsa_256 | :ecdsa_384 | :ecdsa_521 | String)?
 
         # phase1-encrypt-algorithm. Default: <tt>3des</tt>.
-        def phase1_encrypt_algorithm: () -> (:n3des | :aes | :blowfish | :camellia | :cast128 | :des | String)?
+        def phase1_encrypt_algorithm: () -> (:n3des | :aes | :aes_gcm128 | :aes_gcm192 | :aes_gcm256 | :aes128 | :aes192 | :aes256 | :blowfish | :camellia | :cast128 | :des | String)?
 
         # phase1-hash-algorithm. Default: <tt>sha256</tt>.
-        def phase1_hash_algorithm: () -> (:md5 | :sha1 | :sha256 | :sha384 | :sha512 | String)?
+        def phase1_hash_algorithm: () -> (:aes_gcm128 | :aes_gcm192 | :aes_gcm256 | :md5 | :sha1 | :sha256 | :sha384 | :sha512 | String)?
 
         # phase1-perfect-forward-secrecy. Default: <tt>modp1024</tt>.
         def phase1_perfect_forward_secrecy: () -> (:modp768 | :modp1024 | :modp1536 | :modp2048 | :modp3072 | :modp4096 | :modp6144 | :modp8192 | :ecp256 | :ecp384 | :ecp521 | String)?
@@ -1057,13 +1058,13 @@ module BigIP
         def ip6_dns: () -> ::BigIP::Address?
 
         # is-access-ipsec. Default: <tt>false</tt>.
-        def is_access_ipsec: () -> String?
+        def is_access_ipsec: () -> (:false | :true | String)?
 
         # local-port. Default: <tt>0</tt>.
         def local_port: () -> Integer?
 
         # ocsp-cert-validator.
-        def ocsp_cert_validator: () -> String?
+        def ocsp_cert_validator: () -> (::BigIP::Model::Ltm::ProfileOcspStaplingParams | ::BigIP::Model::Sys::CryptoCertValidatorOcsp)?
 
         # ocsp-ha-reauth. Unit: minutes. Default: <tt>0</tt>.
         def ocsp_ha_reauth: () -> Integer?
@@ -1106,6 +1107,7 @@ module BigIP
         def my_cert_key_file: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslKey]
         def peers_cert_file: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
         def traffic_selector: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::IpsecTrafficSelector]]
+        def ocsp_cert_validator: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileOcspStaplingParams | ::BigIP::Model::Sys::CryptoCertValidatorOcsp]
       end
 
       # net/ipsec/ike-sa.
@@ -1177,7 +1179,7 @@ module BigIP
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # protocol. Default: <tt>esp</tt>.
-        def protocol: () -> String?
+        def protocol: () -> (:ah | :esp | String)?
 
         # tunnel-local-address.
         def tunnel_local_address: () -> ::BigIP::Address?
@@ -1195,7 +1197,7 @@ module BigIP
         def ike_phase2_perfect_forward_secrecies: () -> Array[String]?
 
         # is-access-ipsec. Default: <tt>false</tt>.
-        def is_access_ipsec: () -> String?
+        def is_access_ipsec: () -> (:false | :true | String)?
       end
 
       # The state of each link of a <tt>net/ipsec/ipsec-policy</tt>.
@@ -1302,7 +1304,7 @@ module BigIP
         def links: () -> IpsecTrafficSelectorLinks
 
         # action. Default: <tt>protect</tt>.
-        def action: () -> String?
+        def action: () -> (:discard | :protect | String)?
 
         # app-service.
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
@@ -1338,7 +1340,7 @@ module BigIP
         def source_port: () -> Integer?
 
         # is-access-ipsec. Default: <tt>false</tt>.
-        def is_access_ipsec: () -> String?
+        def is_access_ipsec: () -> (:false | :true | String)?
       end
 
       # The state of each link of a <tt>net/ipsec/traffic-selector</tt>.
@@ -2010,7 +2012,7 @@ module BigIP
         def routing_protocol: () -> Array[String]?
 
         # security-packet-filter-policy.
-        def security_packet_filter_policy: () -> String?
+        def security_packet_filter_policy: () -> (::BigIP::Model::Security::PacketFilterPolicy)?
       end
 
       # The state of each link of a <tt>net/route-domain</tt>.
@@ -2026,6 +2028,7 @@ module BigIP
         def security_nat_policy: () -> ::BigIP::Model::Link[::BigIP::Model::Security::NatPolicy]
         def service_policy: () -> ::BigIP::Model::Link[::BigIP::Model::Net::ServicePolicy]
         def vlans: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan]]
+        def security_packet_filter_policy: () -> ::BigIP::Model::Link[::BigIP::Model::Security::PacketFilterPolicy]
       end
 
       # net/route-domain/fw-active.
@@ -2437,12 +2440,13 @@ module BigIP
         def entries: () -> Hash[String, ::BigIP::Model::Net::RoutingAsPathEntry]
 
         # route-domain.
-        def route_domain: () -> String?
+        def route_domain: () -> (::BigIP::Model::Net::RouteDomain)?
       end
 
       # The state of each link of a <tt>net/routing/as-path</tt>.
       class RoutingAsPathLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def route_domain: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RouteDomain]
       end
 
       # net/routing/as-path/entries.
@@ -2616,7 +2620,7 @@ module BigIP
         def peer_group: () -> Hash[String, ::BigIP::Model::Net::RoutingBgpPeerGroup]
 
         # profile.
-        def profile: () -> String?
+        def profile: () -> (::BigIP::Model::Net::RoutingProfileBgp)?
 
         # route-domain.
         def route_domain: () -> (::BigIP::Model::Net::RouteDomain)?
@@ -2642,6 +2646,7 @@ module BigIP
       # The state of each link of a <tt>net/routing/bgp</tt>.
       class RoutingBgpLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def profile: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingProfileBgp]
         def route_domain: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RouteDomain]
       end
 
@@ -2813,7 +2818,7 @@ module BigIP
         def enforce_multihop?: () -> bool
 
         # fall-over.
-        def fall_over: () -> String?
+        def fall_over: () -> (:bfd | :bfd_multihop | :none | String)?
 
         # hold-time.
         def hold_time: () -> Integer?
@@ -2867,7 +2872,7 @@ module BigIP
         def route_domain: () -> (::BigIP::Model::Net::RouteDomain)?
 
         # type. Default: <tt>standard</tt>.
-        def `type`: () -> String?
+        def `type`: () -> (:expanded | :standard | String)?
       end
 
       # The state of each link of a <tt>net/routing/community-list</tt>.
@@ -2945,7 +2950,7 @@ module BigIP
         def route_domain: () -> (::BigIP::Model::Net::RouteDomain)?
 
         # type. Default: <tt>standard</tt>.
-        def `type`: () -> String?
+        def `type`: () -> (:expanded | :standard | String)?
       end
 
       # The state of each link of a <tt>net/routing/extcommunity-list</tt>.
@@ -3433,7 +3438,7 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # chain-type. Default: <tt>symmetric</tt>.
-        def chain_type: () -> String?
+        def chain_type: () -> (:asymmetric | :symmetric | String)?
 
         # description.
         def description: () -> String?
@@ -3513,7 +3518,7 @@ module BigIP
         def description: () -> String?
 
         # hopkey. Default: <tt>service-index</tt>.
-        def hopkey: () -> String?
+        def hopkey: () -> (:interface | :service_index | String)?
 
         # nexthop-endpoint-ip. Default: <tt>any6</tt>.
         def nexthop_endpoint_ip: () -> String?
@@ -3917,7 +3922,7 @@ module BigIP
         def description: () -> String?
 
         # encapsulation. Default: <tt>standard</tt>.
-        def encapsulation: () -> (:standard | :nvgre | String)?
+        def encapsulation: () -> (:nvgre | :standard | :transparent_ethernet_bridging | String)?
 
         # flooding-type. Default: <tt>none</tt>.
         def flooding_type: () -> (:none | :multipoint | String)?
@@ -4114,10 +4119,10 @@ module BigIP
         def description: () -> String?
 
         # ipcp. Default: <tt>enabled</tt>.
-        def ipcp: () -> String?
+        def ipcp: () -> (:disabled | :enabled | String)?
 
         # ipv6cp. Default: <tt>enabled</tt>.
-        def ipv6cp: () -> String?
+        def ipv6cp: () -> (:disabled | :enabled | String)?
 
         # lcp-echo-failure. Default: <tt>4</tt>.
         def lcp_echo_failure: () -> Integer?
@@ -4476,8 +4481,8 @@ module BigIP
         # cmp-hash. Default: <tt>default</tt>.
         def cmp_hash: () -> (:default | :dst_ip | :src_ip | :ipport | String)?
 
-        # customer-tag.
-        def customer_tag: () -> String?
+        # customer-tag. Default: <tt>none</tt>.
+        def customer_tag: () -> (Integer | :none | String)?
 
         # dag-round-robin. Default: <tt>disabled</tt>.
         def dag_round_robin: () -> bool?
@@ -4609,7 +4614,7 @@ module BigIP
         def proxy_excludes: () -> Array[String]?
 
         # vwire-propagate-linkstatus. Default: <tt>disabled</tt>.
-        def vwire_propagate_linkstatus: () -> String?
+        def vwire_propagate_linkstatus: () -> (:disabled | :enabled | String)?
       end
 
       # The state of each link of a <tt>net/vlan-group</tt>.

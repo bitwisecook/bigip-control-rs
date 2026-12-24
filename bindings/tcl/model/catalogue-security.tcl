@@ -61,13 +61,15 @@
         risk_engine_publisher {risk-engine-publisher link 1 sys/log-config/publisher {} 0 {}}
         suggested_username_header {suggested-username-header text 1 {} {} 0 {}}
         trigger_irule {trigger-irule words 1 {} {enabled disabled} 0 {}}
-        whitelist_custom_alerts {whitelist-custom-alerts text 1 {} {} 0 {}}
+        whitelist_custom_alerts {whitelist-custom-alerts texts 1 {} {} 0 {}}
         users {users text 1 {} {} 0 {}}
         dummy_alert_html_maximum_length {dummy-alert-html-maximum-length integer 1 {} {} 0 {}}
         geolocation {geolocation switch 1 {} {enabled disabled} 1 {}}
         javascript_grace_threshold {javascript-grace-threshold integer 1 {} {} 0 {}}
         javascript_removal_location {javascript-removal-location text 1 {} {} 0 {}}
         local_syslog_publisher {local-syslog-publisher link 1 sys/log-config/publisher {} 0 {}}
+        referrer_info_header {referrer-info-header text 1 {} {} 0 {}}
+        risk_engine_path {risk-engine-path text 1 {} {} 0 {}}
     }}
     AntiFraudProfileRule {refer {
     }}
@@ -134,12 +136,12 @@
     BotDefenseAsmProfile {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         flags {flags integer 1 {} {} 0 {}}
-        inject_javascript {inject-javascript text 1 {} {} 0 {}}
+        inject_javascript {inject-javascript switch 1 {} {enabled disabled} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        send_brute_force_challenge {send-brute-force-challenge text 1 {} {} 0 {}}
-        send_javascript_challenge {send-javascript-challenge text 1 {} {} 0 {}}
-        send_javascript_efoxy {send-javascript-efoxy text 1 {} {} 0 {}}
-        send_javascript_fingerprint {send-javascript-fingerprint text 1 {} {} 0 {}}
+        send_brute_force_challenge {send-brute-force-challenge switch 1 {} {enabled disabled} 1 {}}
+        send_javascript_challenge {send-javascript-challenge switch 1 {} {enabled disabled} 1 {}}
+        send_javascript_efoxy {send-javascript-efoxy switch 1 {} {enabled disabled} 1 {}}
+        send_javascript_fingerprint {send-javascript-fingerprint switch 1 {} {enabled disabled} 1 {}}
         clientside_in_use {clientside-in-use text 1 {} {} 0 {}}
         persistent_data_validity_period {persistent-data-validity-period integer 1 {} {} 0 {}}
     }}
@@ -164,12 +166,12 @@
     BotDefenseMicroServiceClass {refer {
     }}
     BotDefenseProfile {read {
-        allow_browser_access {allow-browser-access text 1 {} {} 0 {}}
+        allow_browser_access {allow-browser-access switch 1 {} {enabled disabled} 1 {}}
         anomaly_category_overrides {anomaly-category-overrides parts 1 security/bot-defense/profile/anomaly-category-overrides {} 0 {}}
         anomaly_overrides {anomaly-overrides parts 1 security/bot-defense/profile/anomaly-overrides {} 0 {}}
         api_access_strict_mitigation {api-access-strict-mitigation switch 1 {} {enabled disabled} 1 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        browser_mitigation_action {browser-mitigation-action text 1 {} {} 0 {}}
+        browser_mitigation_action {browser-mitigation-action words 1 {} {block honeypot-page redirect-to-pool tcp-reset} 0 {}}
         class_overrides {class-overrides parts 1 security/bot-defense/profile/class-overrides {} 0 {}}
         cross_domain_requests {cross-domain-requests words 1 {} {allow-all validate-bulk validate-upon-request} 1 {}}
         defaults_from {defaults-from link 1 security/bot-defense/profile {} 0 {}}
@@ -182,7 +184,7 @@
         grace_period {grace-period integer 1 {} {} 0 {}}
         micro_services {micro-services parts 1 security/bot-defense/profile/micro-services {} 0 {}}
         perform_challenge_in_transparent {perform-challenge-in-transparent switch 1 {} {enabled disabled} 1 {}}
-        redirect_to_pool_name {redirect-to-pool-name text 1 {} {} 0 {}}
+        redirect_to_pool_name {redirect-to-pool-name link 1 ltm/pool {} 0 {}}
         signature_category_overrides {signature-category-overrides parts 1 security/bot-defense/profile/signature-category-overrides {} 0 {}}
         signature_overrides {signature-overrides parts 1 security/bot-defense/profile/signature-overrides {} 0 {}}
         signature_staging_upon_update {signature-staging-upon-update switch 1 {} {enabled disabled} 1 {}}
@@ -205,6 +207,8 @@
     }}
     BotDefenseProfileMicroService {read {
         action {action words 1 {} {alarm block captcha none tcp-reset redirect-to-pool honeypot-page} 1 {}}
+        allow_browser_access {allow-browser-access switch 1 {} {enabled disabled} 1 {}}
+        browser_mitigation_action {browser-mitigation-action words 1 {} {block honeypot-page none redirect-to-pool tcp-reset} 0 {}}
         class_overrides {class-overrides parts 1 security/bot-defense/profile/micro-services/class-overrides {} 0 {}}
         description {description text 1 {} {} 0 {}}
         detection_threshold {detection-threshold integer 1 {} {} 0 {}}
@@ -231,7 +235,8 @@
     }}
     BotDefenseProfileSiteDomain {refer {
     }}
-    BotDefenseProfileStagedSignature {refer {
+    BotDefenseProfileStagedSignature {read {
+        since {since text 1 {} {} 0 {}}
     }}
     BotDefenseProfileWhitelist {read {
         disable_mitigation {disable-mitigation switch 1 {} {yes no} 1 {}}
@@ -267,7 +272,7 @@
         description {description text 1 {} {} 0 {}}
         endpoints {endpoints texts 1 {} {} 0 {}}
         parameters {parameters parts 1 security/cloud-services/application/parameters {} 0 {}}
-        service_class {service-class text 1 {} {} 0 {}}
+        service_class {service-class text 1 {} globapp 0 {}}
     }}
     CloudServicesApplicationStats {refer {
     }}
@@ -296,13 +301,13 @@
         api {api parts 1 security/cloud-services/endpoint/api {} 0 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
         cache_size {cache-size integer 1 {} {} 0 {}}
-        compression {compression text 1 {} {} 0 {}}
+        compression {compression switch 1 {} {enabled disabled} 1 {}}
         description {description text 1 {} {} 0 {}}
-        dns_resolver {dns-resolver text 1 {} {} 0 {}}
+        dns_resolver {dns-resolver link 1 net/dns-resolver {} 0 {}}
         hostname {hostname text 1 {} {} 0 {}}
         max_connections {max-connections integer 1 {} {} 0 {}}
         service_class {service-class text 1 {} {} 0 {}}
-        ssl_profile {ssl-profile text 1 {} {} 0 {}}
+        ssl_profile {ssl-profile link 1 ltm/profile/server-ssl {} 0 {}}
     }}
     CloudServicesEndpointStats {refer {
     }}
@@ -403,7 +408,7 @@
         header_opcode_exclusion {header-opcode-exclusion text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         query_type_filter {query-type-filter text 1 {} {} 0 {}}
-        query_type_inclusion {query-type-inclusion text 1 {} {} 0 {}}
+        query_type_inclusion {query-type-inclusion switch 1 {} {yes no} 1 {}}
     }}
     DosAutoThresholdsHeavyUrls {refer {
     }}
@@ -437,7 +442,7 @@
         category {category link 1 security/dos/bot-signature-category {} 0 {}}
         domains {domains texts 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        risk {risk words 1 {} {high low medium} 0 {}}
+        risk {risk words 1 {} {medium high low na} 0 {}}
         rule {rule text 1 {} {} 0 {}}
         signature_references {signature-references text 1 {} {} 0 {}}
         user_defined {user-defined text 1 {} {} 0 {}}
@@ -453,7 +458,12 @@
         log_publisher {log-publisher link 1 sys/log-config/publisher {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         threshold_sensitivity {threshold-sensitivity words 1 {} {low medium high} 1 {}}
+        dns_dos_mitigation_percentage {dns-dos-mitigation-percentage integer 1 {} {} 0 {}}
         ip_uncommon_protolist {ip-uncommon-protolist link 1 security/dos/ip-uncommon-protolist {} 0 {}}
+        network_dos_mitigation_percentage {network-dos-mitigation-percentage integer 1 {} {} 0 {}}
+        sip_dos_mitigation_percentage {sip-dos-mitigation-percentage integer 1 {} {} 0 {}}
+        syn_cookie_dsr_flow_reset_by {syn-cookie-dsr-flow-reset-by words 1 {} {bigip client none} 1 {}}
+        syn_cookie_whitelist {syn-cookie-whitelist switch 1 {} {enabled disabled} 1 {}}
     }}
     DosDnsNxdomainStat {refer {
     }}
@@ -509,7 +519,7 @@
         description {description text 1 {} {} 0 {}}
         http_whitelist {http-whitelist link 1 {net/address-list security/firewall/address-list} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        threshold_sensitivity {threshold-sensitivity text 1 {} {} 0 {}}
+        threshold_sensitivity {threshold-sensitivity words 1 {} {medium high low} 0 {}}
         whitelist {whitelist link 1 {net/address-list security/firewall/address-list} {} 0 {}}
         application {application text 1 {} {} 0 {}}
         dos_network {dos-network text 1 {} {} 0 {}}
@@ -549,6 +559,9 @@
         prot_err_atck_rate_limit {prot-err-atck-rate-limit integer 1 {} {} 0 {}}
         prot_err_atck_rate_threshold {prot-err-atck-rate-threshold integer 1 {} {} 0 {}}
         prot_err_attack_detection {prot-err-attack-detection text 1 {} {} 0 {}}
+        dns_security {dns-security link 1 security/dns/profile {} 0 {}}
+        multiplier_mitigation_percentage {multiplier-mitigation-percentage integer 1 {} {} 0 {}}
+        use_from_dns_profile {use-from-dns-profile switch 1 {} {yes no} 1 {}}
     }}
     DosProfileProtocolSip {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -577,7 +590,8 @@
         log_changes {log-changes text 1 {} {} 0 {}}
         log_publisher {log-publisher link 1 sys/log-config/publisher {} 0 {}}
     }}
-    FirewallConfigEntityId {refer {
+    FirewallConfigEntityId {read {
+        entity_id {entity-id integer 1 {} {} 0 {}}
     }}
     FirewallContainerStat {refer {
     }}
@@ -654,17 +668,17 @@
         mode {mode text 1 {} {} 0 {}}
     }}
     FirewallPolicy {manage {
+        description {description text 1 {} {} 0 {}}
         rules {rules parts 1 security/firewall/policy/rules {} 0 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
         copy_from {copy-from link 1 security/firewall/policy {} 0 {}}
-        description {description text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
     }}
     FirewallPolicyRule {manage {
-        source_address_lists {source-address-lists links 1 security/firewall/address-list {} 0 {}}
-        action {action text 1 {} {accept accept-decisively drop reject} 0 {}}
-        app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
+        source_address_lists {source-address-lists links 1 security/firewall/address-list {} 0 {}}
+        action {action words 1 {} {none accept accept-decisively drop reject} 0 {}}
+        app_service {app-service link 1 sys/application/service {} 0 {}}
         ip_protocol {ip-protocol text 1 {} {} 0 {}}
         irule {irule link 1 ltm/rule {} 0 {}}
         irule_sample_rate {irule-sample-rate integer 1 {} {} 0 {}}
@@ -696,10 +710,10 @@
         rules {rules text 1 {} {} 0 {}}
     }}
     FirewallRuleListRule {read {
-        action {action text 1 {} {accept accept-decisively drop reject} 0 {}}
+        action {action words 1 {} {none accept accept-decisively drop reject} 0 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        ip_protocol {ip-protocol text 1 {} {} 0 {}}
+        ip_protocol {ip-protocol words 1 {} {any igmp ospf pim tcp udp} 0 {}}
         irule {irule link 1 ltm/rule {} 0 {}}
         irule_sample_rate {irule-sample-rate integer 1 {} {} 0 {}}
         log {log switch 1 {} {yes no} 1 {}}
@@ -743,7 +757,8 @@
         description {description text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
     }}
-    FirewallUuidDefaultAutogenerate {refer {
+    FirewallUuidDefaultAutogenerate {read {
+        mode {mode text 1 {} {} 0 {}}
     }}
     FlowspecRouteInjectorFlowspecAdvertisedRouteInfo {refer {
     }}
@@ -768,7 +783,8 @@
         remote_as {remote-as integer 1 {} {} 0 {}}
         router_id {router-id address 1 {} {} 0 {}}
     }}
-    FlowspecRouteInjectorProfileRule {refer {
+    FlowspecRouteInjectorProfileRule {read {
+        remove_config_upon_expiry {remove-config-upon-expiry switch 1 {} {true false} 1 {}}
     }}
     HttpFileType {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -816,7 +832,7 @@
     IpIntelligencePolicy {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         default_action {default-action words 1 {} {accept drop} 1 {}}
-        default_log_blacklist_hit_only {default-log-blacklist-hit-only words 1 {} {no yes} 0 {}}
+        default_log_blacklist_hit_only {default-log-blacklist-hit-only words 1 {} {no yes limited} 0 {}}
         default_log_blacklist_whitelist_hit {default-log-blacklist-whitelist-hit switch 1 {} {yes no} 1 {}}
         description {description text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -870,17 +886,17 @@
         local_storage {local-storage switch 1 {} {enabled disabled} 1 {}}
         logic_operation {logic-operation words 1 {} {and or} 1 {}}
         maximum_entry_length {maximum-entry-length words 1 {} {1k 2k 10k 64k} 1 {}}
-        maximum_header_size {maximum-header-size text 1 {} {} 0 {}}
-        maximum_query_size {maximum-query-size text 1 {} {} 0 {}}
-        maximum_request_size {maximum-request-size text 1 {} {} 0 {}}
+        maximum_header_size {maximum-header-size integer-or-word 1 {} any 0 {}}
+        maximum_query_size {maximum-query-size integer-or-word 1 {} any 0 {}}
+        maximum_request_size {maximum-request-size integer-or-word 1 {} any 0 {}}
         protocol {protocol words 1 {} {udp tcp tcp-rfc3195} 1 {}}
-        remote_storage {remote-storage words 1 {} {none remote splunk arcsight} 0 {}}
+        remote_storage {remote-storage words 1 {} {none remote splunk arcsight bigiq grpc splunk-extended} 0 {}}
         report_anomalies {report-anomalies switch 1 {} {enabled disabled} 1 {}}
         response_logging {response-logging words 1 {} {none illegal all} 1 {}}
-        filter_gui_config_level {filter-gui-config-level text 1 {} {} 0 {}}
-        gui_config_level {gui-config-level text 1 {} {} 0 {}}
-        logger_type {logger-type text 1 {} {} 0 {}}
-        report_challenge_failure_messages {report-challenge-failure-messages text 1 {} {} 0 {}}
+        filter_gui_config_level {filter-gui-config-level words 1 {} {advanced basic} 0 {}}
+        gui_config_level {gui-config-level words 1 {} {advanced basic} 0 {}}
+        logger_type {logger-type words 1 {} {local remote} 0 {}}
+        report_challenge_failure_messages {report-challenge-failure-messages switch 1 {} {enabled disabled} 1 {}}
     }}
     LogProfileNetwork {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -907,7 +923,7 @@
     LogStorageField {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         format {format text 1 {} {} 0 {}}
-        hidden {hidden text 1 {} {} 0 {}}
+        hidden {hidden switch 1 {} {true false} 1 {}}
         id {id integer 1 {} {} 0 {}}
     }}
     MaliciousSourcesDeviceIds {refer {
@@ -954,6 +970,7 @@
         eif_timeout {eif-timeout integer 1 {} {} 0 {}}
         exclude_address_lists {exclude-address-lists links 1 {net/address-list security/firewall/address-list} {} 0 {}}
         exclude_addresses {exclude-addresses networks 1 {} {} 0 {}}
+        nat_stats_profile {nat-stats-profile link 1 ltm/profile/nat-stats {} 0 {}}
         proxy_arp {proxy-arp switch 1 {} {enabled disabled} 1 {}}
     }}
     PacketFilterDefaultRules {read {
@@ -997,11 +1014,23 @@
     }}
     ProtectedServersNetflowTmcStat {refer {
     }}
-    ProtectedServersTrafficMatchingCriteria {refer {
+    ProtectedServersTrafficMatchingCriteria {read {
+        description {description text 1 {} {} 0 {}}
+        destination_address_inline {destination-address-inline address 1 {} {} 0 {}}
+        destination_address_list {destination-address-list link 1 {net/address-list security/firewall/address-list} {} 0 {}}
+        destination_port_inline {destination-port-inline integer 1 {} {} 0 {}}
+        destination_port_list {destination-port-list link 1 {net/port-list security/firewall/port-list} {} 0 {}}
+        route_domain {route-domain link-or-word 1 net/route-domain any 0 {}}
+        source_address_inline {source-address-inline address 1 {} {} 0 {}}
+        source_address_list {source-address-list link 1 {net/address-list security/firewall/address-list} {} 0 {}}
+        source_port_inline {source-port-inline integer 1 {} {} 0 {}}
+        source_port_list {source-port-list link 1 {net/port-list security/firewall/port-list} {} 0 {}}
     }}
     ProtectedZone {refer {
     }}
-    ProtocolInspectionAutoUpdateSettings {refer {
+    ProtocolInspectionAutoUpdateSettings {read {
+        auto_update_interval {auto-update-interval text 1 {} {} 0 {}}
+        enabled {enabled text 1 {} {} 0 {}}
     }}
     ProtocolInspectionAutoUpdateStatus {read {
         last_updated_time {last-updated-time text 0 {} {} 0 {}}
@@ -1014,13 +1043,36 @@
         description {description text 1 {} {} 0 {}}
         service {service texts 1 {} {} 0 {}}
     }}
-    ProtocolInspectionCommonConfigComplianceMeta {refer {
+    ProtocolInspectionCommonConfigComplianceMeta {read {
+        description {description text 1 {} {} 0 {}}
+        id {id integer 1 {} {} 0 {}}
     }}
-    ProtocolInspectionCommonConfigServiceMeta {refer {
+    ProtocolInspectionCommonConfigServiceMeta {read {
+        description {description text 1 {} {} 0 {}}
+        id {id integer 1 {} {} 0 {}}
+        service {service text 1 {} {} 0 {}}
+        value {value text 1 {} {} 0 {}}
     }}
-    ProtocolInspectionCompliance {refer {
+    ProtocolInspectionCompliance {read {
+        accuracy {accuracy text 1 {} {} 0 {}}
+        action {action text 1 {} {} 0 {}}
+        deprecated {deprecated text 1 {} {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+        direction {direction text 1 {} {} 0 {}}
+        documentation {documentation text 1 {} {} 0 {}}
+        id {id integer 1 {} {} 0 {}}
+        log {log text 1 {} {} 0 {}}
+        performance_impact {performance-impact text 1 {} {} 0 {}}
+        protocol {protocol text 1 {} {} 0 {}}
+        risk {risk text 1 {} {} 0 {}}
+        service {service text 1 {} {} 0 {}}
+        subscription {subscription text 1 {} {} 0 {}}
+        value {value text 1 {} {} 0 {}}
+        value_type {value-type text 1 {} {} 0 {}}
     }}
-    ProtocolInspectionComplianceEnums {refer {
+    ProtocolInspectionComplianceEnums {read {
+        insp_id {insp-id integer 1 {} {} 0 {}}
+        value {value text 1 {} {} 0 {}}
     }}
     ProtocolInspectionComplianceMap {refer {
     }}
@@ -1032,23 +1084,28 @@
     }}
     ProtocolInspectionProfile {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        auto_add_new_inspections {auto-add-new-inspections words 1 {} {true false} 0 {}}
-        auto_publish_suggestion {auto-publish-suggestion words 1 {} {true false} 0 {}}
-        avr_stat_collect {avr-stat-collect words 1 {} {true false} 0 {}}
+        auto_add_new_inspections {auto-add-new-inspections words 1 {} {on off} 1 {}}
+        auto_publish_suggestion {auto-publish-suggestion words 1 {} {on off} 1 {}}
+        avr_stat_collect {avr-stat-collect words 1 {} {on off} 1 {}}
         common_config {common-config link 1 security/protocol-inspection/common-config {} 0 {}}
-        common_config_merge_type {common-config-merge-type text 1 {} {} 0 {}}
-        compliance_enable {compliance-enable words 1 {} {true false} 0 {}}
+        common_config_merge_type {common-config-merge-type words 1 {} {merge replace} 0 {}}
+        compliance_enable {compliance-enable words 1 {} {on off} 1 {}}
         defaults_from {defaults-from link 1 security/protocol-inspection/profile {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        services {services texts 1 {} {} 0 {}}
-        signature_enable {signature-enable words 1 {} {true false} 0 {}}
+        signature_enable {signature-enable words 1 {} {on off} 1 {}}
+        staging_confidence {staging-confidence integer 1 {} {} 0 {}}
         staging_period {staging-period integer 1 {} {} 0 {}}
+        system_enable {system-enable words 1 {} {on off} 1 {}}
     }}
     ProtocolInspectionProfileStatus {refer {
     }}
-    ProtocolInspectionService {refer {
+    ProtocolInspectionService {read {
+        description {description text 1 {} {} 0 {}}
+        id {id integer 1 {} {} 0 {}}
+        ports {ports text 1 {} {} 0 {}}
     }}
-    ProtocolInspectionServiceConfigEnums {refer {
+    ProtocolInspectionServiceConfigEnums {read {
+        value {value text 1 {} {} 0 {}}
     }}
     ProtocolInspectionServiceConfigMap {refer {
     }}
@@ -1073,12 +1130,24 @@
         risk {risk words 1 {} {critical high low medium} 1 {}}
         service {service link 1 security/protocol-inspection/service {} 0 {}}
         sig {sig text 1 {} {} 0 {}}
+        subscription {subscription integer 1 {} {} 0 {}}
         systems {systems text 1 {} {} 0 {}}
         user_defined {user-defined switch 1 {} {yes no} 1 {}}
     }}
     ProtocolInspectionStaging {refer {
     }}
-    ProtocolInspectionSystem {refer {
+    ProtocolInspectionSystem {read {
+        accuracy {accuracy text 1 {} {} 0 {}}
+        action {action text 1 {} {} 0 {}}
+        deprecated {deprecated text 1 {} {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+        documentation {documentation text 1 {} {} 0 {}}
+        id {id integer 1 {} {} 0 {}}
+        log {log text 1 {} {} 0 {}}
+        performance_impact {performance-impact text 1 {} {} 0 {}}
+        risk {risk text 1 {} {} 0 {}}
+        value {value text 1 {} {} 0 {}}
+        value_type {value-type text 1 {} {} 0 {}}
     }}
     ProtocolInspectionUpdates {refer {
     }}
@@ -1148,7 +1217,7 @@
         description {description text 1 {} {} 0 {}}
         identity_groups {identity-groups texts 1 {} {} 0 {}}
         identity_users {identity-users texts 1 {} {} 0 {}}
-        log {log text 1 {} {} 0 {}}
+        log {log switch 1 {} {yes no} 1 {}}
     }}
     SshSshpluginStats {read {
         profile_name {profile-name text 1 {} {} 0 {}}
@@ -1156,6 +1225,7 @@
         vs_name {vs-name text 1 {} {} 0 {}}
     }}
     Zone {read {
+        description {description text 1 {} {} 0 {}}
         vlans {vlans links 1 {net/tunnels/tunnel net/vlan net/vlan-group} {} 0 {}}
     }}
 }

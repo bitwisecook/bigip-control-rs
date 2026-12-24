@@ -145,6 +145,13 @@ proc ::bigip::model::_define {command} {
     switch -- $kind {
         ltm/pool/members {oo::define $command forward endpoint my Endpoint}
         sys/file/ssl-cert {oo::define $command forward matches my Matches}
+        sys/db {
+            oo::define $command forward typed_value my TypedVariable value
+            oo::define $command forward typed_default my TypedVariable default
+            oo::define $command forward is_outside_range my IsOutside value
+            oo::define $command forward is_default_outside_range my IsOutside default
+            oo::define $command forward permits my VariableRange
+        }
     }
 }
 
@@ -322,6 +329,22 @@ oo::class create ::bigip::model::Object {
         }
         return [dict get $values {}]
     }
+
+    # The value or the default of a database variable in the type that the range of the device gives. A
+    # switch is 1 or 0, and an address is an object. A value outside the range is the text of the device.
+    method TypedVariable {part} {
+        lassign [::bigip::_adaptor object_variable $handle $ref $part] type value
+        if {$type eq "address"} {return [my Value "typed $part" ::bigip::IPAddress $value]}
+        return $value
+    }
+
+    method IsOutside {part} {
+        return [expr {[lindex [::bigip::_adaptor object_variable $handle $ref $part] 0] eq "outside"}]
+    }
+
+    # The values that the device permits, also for a secret: type, words, min, max and text. An empty
+    # min or max is no limit.
+    method VariableRange {} {return [::bigip::_adaptor object_variable $handle $ref range]}
 
     # True if a certificate and a key have the same public key. It is an error if the view cannot tell,
     # for example because the key has a passphrase.

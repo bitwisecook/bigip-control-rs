@@ -40,11 +40,11 @@ export class ActionItems extends $kinds.KindObject<
   /** message. */
   get message(): string | null;
   /** severity. Default: `low`. */
-  get severity(): string | null;
+  get severity(): $kinds.Word<"high" | "low"> | null;
   /** severity-enums. */
   get severityEnums(): readonly string[] | null;
   /** type. Default: `policy-summary`. */
-  get type(): string | null;
+  get type(): $kinds.Word<"missing-sync-group" | "policy-summary"> | null;
   /** type-enums. */
   get typeEnums(): readonly string[] | null;
 }
@@ -60,7 +60,7 @@ export class AdvancedSettings extends $kinds.KindObject<
   static readonly KIND: "asm/advanced-settings";
   static readonly ACCESS: "read";
   /** format. Default: `string`. */
-  get format(): string | null;
+  get format(): $kinds.Word<"integer" | "string"> | null;
   /** format-enums. */
   get formatEnums(): readonly string[] | null;
   /** id. */
@@ -75,6 +75,8 @@ export class AdvancedSettings extends $kinds.KindObject<
   get minValue(): number | null;
   /** units. */
   get units(): string | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -104,7 +106,7 @@ export class Certificates extends $kinds.KindObject<
   static readonly KIND: "asm/certificates";
   static readonly ACCESS: "read";
   /** certificate-type. Default: `client`. */
-  get certificateType(): string | null;
+  get certificateType(): $kinds.Word<"client"> | null;
   /** certificate-type-enums. */
   get certificateTypeEnums(): readonly string[] | null;
   /** contents. */
@@ -262,7 +264,7 @@ export class EventsBotDefenseEvents extends $kinds.KindObject<
   /** request-uri. */
   get requestUri(): string | null;
   /** schema. Default: `http`. */
-  get schema(): string | null;
+  get schema(): $kinds.Word<"http"> | null;
   /** session-id. */
   get sessionId(): string | null;
   /** slot. Default: `0`. */
@@ -338,15 +340,15 @@ export class EventsBruteForceAttacks extends $kinds.KindObject<
   static readonly KIND: "asm/events/brute-force-attacks";
   static readonly ACCESS: "read";
   /** anomaly-attack-type. Default: `brute-force-attack`. */
-  get anomalyAttackType(): string | null;
+  get anomalyAttackType(): $kinds.Word<"brute-force-attack"> | null;
   /** anomaly-attack-type-enums. */
   get anomalyAttackTypeEnums(): readonly string[] | null;
   /** attack-status. Default: `started`. */
-  get attackStatus(): string | null;
+  get attackStatus(): $kinds.Word<"started"> | null;
   /** attack-status-enums. */
   get attackStatusEnums(): readonly string[] | null;
   /** current-mitigation. Default: `alarm`. */
-  get currentMitigation(): string | null;
+  get currentMitigation(): $kinds.Word<"alarm"> | null;
   /** current-mitigation-enums. */
   get currentMitigationEnums(): readonly string[] | null;
   /** detected-failed-logins. Default: `0`. */
@@ -354,7 +356,7 @@ export class EventsBruteForceAttacks extends $kinds.KindObject<
   /** detected-login-attempts. Default: `0`. */
   get detectedLoginAttempts(): number | null;
   /** detection-mode. Default: `number-of-failed-logins-increased`. */
-  get detectionMode(): string | null;
+  get detectionMode(): $kinds.Word<"number-of-failed-logins-increased"> | null;
   /** detection-mode-enums. */
   get detectionModeEnums(): readonly string[] | null;
   /** failed-logins-threshold. Default: `0`. */
@@ -364,7 +366,7 @@ export class EventsBruteForceAttacks extends $kinds.KindObject<
   /** is-read. Default: `false`. */
   get isRead(): boolean | null;
   /** login-page-protocol. Default: `http`. */
-  get loginPageProtocol(): string | null;
+  get loginPageProtocol(): $kinds.Word<"http"> | null;
   /** login-page-protocol-enums. */
   get loginPageProtocolEnums(): readonly string[] | null;
   /** login-page-url. */
@@ -462,15 +464,15 @@ export class EventsRequests extends $kinds.KindObject<
   /** accept-status-enums. */
   get acceptStatusEnums(): readonly string[] | null;
   /** authentication-type. Default: `request-body`. */
-  get authenticationType(): string | null;
+  get authenticationType(): $kinds.Word<"request-body"> | null;
   /** authentication-type-enums. */
   get authenticationTypeEnums(): readonly string[] | null;
   /** blocking-exception-reason. Default: `hostname`. */
-  get blockingExceptionReason(): string | null;
+  get blockingExceptionReason(): $kinds.Word<"hostname"> | null;
   /** blocking-exception-reason-enums. */
   get blockingExceptionReasonEnums(): readonly string[] | null;
   /** captcha-result. Default: `captcha-expired`. */
-  get captchaResult(): string | null;
+  get captchaResult(): $kinds.Word<"captcha-expired"> | null;
   /** captcha-result-enums. */
   get captchaResultEnums(): readonly string[] | null;
   /** challenge-failure-reason. Default: `none`. */
@@ -484,7 +486,7 @@ export class EventsRequests extends $kinds.KindObject<
   /** client-port. Default: `0`. */
   get clientPort(): number | null;
   /** client-type. Default: `bot`. */
-  get clientType(): string | null;
+  get clientType(): $kinds.Word<"bot"> | null;
   /** client-type-enums. */
   get clientTypeEnums(): readonly string[] | null;
   /** comment. */
@@ -494,11 +496,11 @@ export class EventsRequests extends $kinds.KindObject<
   /** device-id. */
   get deviceId(): string | null;
   /** direction. Default: `serverToClient`. */
-  get direction(): string | null;
+  get direction(): $kinds.Word<"serverToClient"> | null;
   /** direction-enums. */
   get directionEnums(): readonly string[] | null;
   /** enforced-by. Default: `application-security-policy`. */
-  get enforcedBy(): string | null;
+  get enforcedBy(): $kinds.Word<"application-security-policy"> | null;
   /** enforced-by-enums. */
   get enforcedByEnums(): readonly string[] | null;
   /** enforcement-action. Default: `none`. */
@@ -520,7 +522,7 @@ export class EventsRequests extends $kinds.KindObject<
   /** is-visible-enums. */
   get isVisibleEnums(): readonly string[] | null;
   /** login-result. Default: `failed`. */
-  get loginResult(): string | null;
+  get loginResult(): $kinds.Word<"failed"> | null;
   /** login-result-enums. */
   get loginResultEnums(): readonly string[] | null;
   /** matched-logging-profile. Default: `true`. */
@@ -532,7 +534,7 @@ export class EventsRequests extends $kinds.KindObject<
   /** max-request-header-length. Default: `0`. */
   get maxRequestHeaderLength(): number | null;
   /** method. Default: `GET`. */
-  get method(): string | null;
+  get method(): $kinds.Word<"GET"> | null;
   /** method-enums. */
   get methodEnums(): readonly string[] | null;
   /** microservice-host-name. */
@@ -552,7 +554,7 @@ export class EventsRequests extends $kinds.KindObject<
   /** request-datetime. */
   get requestDatetime(): string | null;
   /** request-status. Default: `legal`. */
-  get requestStatus(): string | null;
+  get requestStatus(): $kinds.Word<"legal"> | null;
   /** request-status-enums. */
   get requestStatusEnums(): readonly string[] | null;
   /** response-code. Default: `0`. */
@@ -562,7 +564,7 @@ export class EventsRequests extends $kinds.KindObject<
   /** response-datetime. */
   get responseDatetime(): string | null;
   /** schema. Default: `http`. */
-  get schema(): string | null;
+  get schema(): $kinds.Word<"http"> | null;
   /** schema-enums. */
   get schemaEnums(): readonly string[] | null;
   /** server-ip. */
@@ -590,7 +592,7 @@ export class EventsRequests extends $kinds.KindObject<
   /** virtual-server-name. */
   get virtualServerName(): string | null;
   /** web-socket-message-type. Default: `continuation`. */
-  get webSocketMessageType(): string | null;
+  get webSocketMessageType(): $kinds.Word<"continuation"> | null;
   /** web-socket-message-type-enums. */
   get webSocketMessageTypeEnums(): readonly string[] | null;
 }
@@ -658,7 +660,7 @@ export class HttpMethods extends $kinds.KindObject<
   static readonly KIND: "asm/http-methods";
   static readonly ACCESS: "read";
   /** default-act-as. Default: `GET`. */
-  get defaultActAs(): string | null;
+  get defaultActAs(): $kinds.Word<"GET"> | null;
   /** default-act-as-enums. */
   get defaultActAsEnums(): readonly string[] | null;
   /** id. */
@@ -730,7 +732,7 @@ export class MonitorsBruteForceLoginPages extends $kinds.KindObject<
   /** id. */
   get id(): string | null;
   /** login-page-protocol. Default: `http`. */
-  get loginPageProtocol(): string | null;
+  get loginPageProtocol(): $kinds.Word<"http"> | null;
   /** login-page-protocol-enums. */
   get loginPageProtocolEnums(): readonly string[] | null;
   /** login-page-url. */
@@ -812,67 +814,133 @@ export class OwaspPolicySetting extends $kinds.KindObject<
 /**
  * asm/policies/action-items.
  *
- * Kind `asm/policies/action-items`. Access: refer.
+ * Kind `asm/policies/action-items`. Access: read.
  */
 export class PoliciesActionItem extends $kinds.KindObject<
   "asm/policies/action-items"
 > {
   static readonly KIND: "asm/policies/action-items";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** created-date-time. */
+  get createdDateTime(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** message. */
+  get message(): string | null;
+  /** severity. */
+  get severity(): $kinds.Word<"low"> | null;
+  /** type. */
+  get type(): $kinds.Word<"modified-policy"> | null;
 }
 
 /**
  * asm/policies/audit-logs.
  *
- * Kind `asm/policies/audit-logs`. Access: refer.
+ * Kind `asm/policies/audit-logs`. Access: read.
  */
 export class PoliciesAuditLog extends $kinds.KindObject<
   "asm/policies/audit-logs"
 > {
   static readonly KIND: "asm/policies/audit-logs";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** component. */
+  get component(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** device-name. */
+  get deviceName(): string | null;
+  /** entity-id. */
+  get entityId(): string | null;
+  /** entity-kind. */
+  get entityKind(): string | null;
+  /** entity-name. */
+  get entityName(): string | null;
+  /** entity-type-display-name. */
+  get entityTypeDisplayName(): string | null;
+  /** event-type. */
+  get eventType(): $kinds.Word<"update"> | null;
+  /** id. */
+  get id(): string | null;
+  /** username. */
+  get username(): string | null;
+  /** version-event. */
+  get versionEvent(): boolean | null;
 }
 
 /**
  * asm/policies/blocking-settings/evasions.
  *
- * Kind `asm/policies/blocking-settings/evasions`. Access: refer.
+ * Kind `asm/policies/blocking-settings/evasions`. Access: read.
  */
 export class PoliciesBlockingSettingsEvasion extends $kinds.KindObject<
   "asm/policies/blocking-settings/evasions"
 > {
   static readonly KIND: "asm/policies/blocking-settings/evasions";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** description. */
+  get description(): string | null;
+  /** enabled. */
+  get enabled(): boolean | null;
+  /** id. */
+  get id(): string | null;
+  /** learn. */
+  get learn(): boolean | null;
+  /** max-decoding-passes. */
+  get maxDecodingPasses(): number | null;
 }
 
 /**
  * asm/policies/blocking-settings/http-protocols.
  *
- * Kind `asm/policies/blocking-settings/http-protocols`. Access: refer.
+ * Kind `asm/policies/blocking-settings/http-protocols`. Access: read.
  */
 export class PoliciesBlockingSettingsHttpProtocol extends $kinds.KindObject<
   "asm/policies/blocking-settings/http-protocols"
 > {
   static readonly KIND: "asm/policies/blocking-settings/http-protocols";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** description. */
+  get description(): string | null;
+  /** enabled. */
+  get enabled(): boolean | null;
+  /** id. */
+  get id(): string | null;
+  /** learn. */
+  get learn(): boolean | null;
+  /** max-cookies. */
+  get maxCookies(): number | null;
+  /** max-headers. */
+  get maxHeaders(): number | null;
+  /** max-params. */
+  get maxParams(): number | null;
 }
 
 /**
  * asm/policies/blocking-settings/violations.
  *
- * Kind `asm/policies/blocking-settings/violations`. Access: refer.
+ * Kind `asm/policies/blocking-settings/violations`. Access: read.
  */
 export class PoliciesBlockingSettingsViolation extends $kinds.KindObject<
   "asm/policies/blocking-settings/violations"
 > {
   static readonly KIND: "asm/policies/blocking-settings/violations";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** alarm. */
+  get alarm(): boolean | null;
+  /** block. */
+  get block(): boolean | null;
+  /** description. */
+  get description(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** learn. */
+  get learn(): boolean | null;
 }
 
 /**
  * asm/policies/blocking-settings/web-services-securities.
  *
- * Kind `asm/policies/blocking-settings/web-services-securities`. Access: refer.
+ * Kind `asm/policies/blocking-settings/web-services-securities`. Access: read.
  */
 export class PoliciesBlockingSettingsWebServicesSecurity
   extends $kinds.KindObject<
@@ -880,19 +948,33 @@ export class PoliciesBlockingSettingsWebServicesSecurity
   > {
   static readonly KIND:
     "asm/policies/blocking-settings/web-services-securities";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** description. */
+  get description(): string | null;
+  /** enabled. */
+  get enabled(): boolean | null;
+  /** id. */
+  get id(): string | null;
+  /** learn. */
+  get learn(): boolean | null;
 }
 
 /**
  * asm/policies/character-sets.
  *
- * Kind `asm/policies/character-sets`. Access: refer.
+ * Kind `asm/policies/character-sets`. Access: read.
  */
 export class PoliciesCharacterSet extends $kinds.KindObject<
   "asm/policies/character-sets"
 > {
   static readonly KIND: "asm/policies/character-sets";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** character-set. */
+  get characterSet(): readonly string[] | null;
+  /** character-set-type. */
+  get characterSetType(): $kinds.Word<"url"> | null;
+  /** id. */
+  get id(): string | null;
 }
 
 /**
@@ -922,85 +1004,193 @@ export class PoliciesDisabledActionItem extends $kinds.KindObject<
 /**
  * asm/policies/extractions.
  *
- * Kind `asm/policies/extractions`. Access: refer.
+ * Kind `asm/policies/extractions`. Access: read.
  */
 export class PoliciesExtraction extends $kinds.KindObject<
   "asm/policies/extractions"
 > {
   static readonly KIND: "asm/policies/extractions";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** extract-from-all-items. */
+  get extractFromAllItems(): boolean | null;
+  /** extract-level. */
+  get extractLevel(): $kinds.Word<"global"> | null;
+  /** id. */
+  get id(): string | null;
+  /** search-entire-form. */
+  get searchEntireForm(): boolean | null;
+  /** search-in-links. */
+  get searchInLinks(): boolean | null;
+  /** search-in-response-body. */
+  get searchInResponseBody(): boolean | null;
+  /** search-in-xml. */
+  get searchInXml(): boolean | null;
+  /** search-within-form. */
+  get searchWithinForm(): boolean | null;
 }
 
 /**
  * asm/policies/graphql-profiles.
  *
- * Kind `asm/policies/graphql-profiles`. Access: refer.
+ * Kind `asm/policies/graphql-profiles`. Access: read.
  */
 export class PoliciesGraphqlProfile extends $kinds.KindObject<
   "asm/policies/graphql-profiles"
 > {
   static readonly KIND: "asm/policies/graphql-profiles";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** attack-signatures-check. */
+  get attackSignaturesCheck(): boolean | null;
+  /** description. */
+  get description(): string | null;
+  /** has-idl-files. */
+  get hasIdlFiles(): boolean | null;
+  /** id. */
+  get id(): string | null;
+  /** idl-files. */
+  get idlFiles(): readonly string[] | null;
+  /** is-default. */
+  get isDefault(): boolean | null;
+  /** is-referenced. */
+  get isReferenced(): boolean | null;
+  /** metachar-element-check. */
+  get metacharElementCheck(): boolean | null;
+  /** metachar-overrides. */
+  get metacharOverrides(): readonly string[] | null;
+  /** sensitive-data. */
+  get sensitiveData(): readonly string[] | null;
+  /** signature-overrides. */
+  get signatureOverrides(): readonly string[] | null;
 }
 
 /**
  * asm/policies/gwt-profiles.
  *
- * Kind `asm/policies/gwt-profiles`. Access: refer.
+ * Kind `asm/policies/gwt-profiles`. Access: read.
  */
 export class PoliciesGwtProfile extends $kinds.KindObject<
   "asm/policies/gwt-profiles"
 > {
   static readonly KIND: "asm/policies/gwt-profiles";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** attack-signatures-check. */
+  get attackSignaturesCheck(): boolean | null;
+  /** description. */
+  get description(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** is-default. */
+  get isDefault(): boolean | null;
+  /** is-referenced. */
+  get isReferenced(): boolean | null;
+  /** metachar-element-check. */
+  get metacharElementCheck(): boolean | null;
+  /** metachar-overrides. */
+  get metacharOverrides(): readonly string[] | null;
+  /** signature-overrides. */
+  get signatureOverrides(): readonly string[] | null;
 }
 
 /**
  * asm/policies/history-revisions.
  *
- * Kind `asm/policies/history-revisions`. Access: refer.
+ * Kind `asm/policies/history-revisions`. Access: read.
  */
 export class PoliciesHistoryRevision extends $kinds.KindObject<
   "asm/policies/history-revisions"
 > {
   static readonly KIND: "asm/policies/history-revisions";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** activated-at-datetime. */
+  get activatedAtDatetime(): string | null;
+  /** active-until-datetime. */
+  get activeUntilDatetime(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** is-available-to-be-restored. */
+  get isAvailableToBeRestored(): boolean | null;
+  /** revision. */
+  get revision(): number | null;
+  /** source-host-name. */
+  get sourceHostName(): string | null;
+  /** source-policy-name. */
+  get sourcePolicyName(): string | null;
+  /** username. */
+  get username(): string | null;
+  /** validation-errors. */
+  get validationErrors(): string | null;
+  /** version-datetime. */
+  get versionDatetime(): string | null;
 }
 
 /**
  * asm/policies/idl-files.
  *
- * Kind `asm/policies/idl-files`. Access: refer.
+ * Kind `asm/policies/idl-files`. Access: read.
  */
 export class PoliciesIdlFile extends $kinds.KindObject<
   "asm/policies/idl-files"
 > {
   static readonly KIND: "asm/policies/idl-files";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** contents. */
+  get contents(): string | null;
+  /** file-name. */
+  get fileName(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** is-inherited. */
+  get isInherited(): boolean | null;
+  /** is-referenced. */
+  get isReferenced(): boolean | null;
 }
 
 /**
  * asm/policies/json-profiles.
  *
- * Kind `asm/policies/json-profiles`. Access: refer.
+ * Kind `asm/policies/json-profiles`. Access: read.
  */
 export class PoliciesJsonProfile extends $kinds.KindObject<
   "asm/policies/json-profiles"
 > {
   static readonly KIND: "asm/policies/json-profiles";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** description. */
+  get description(): string | null;
+  /** handle-json-values-as-parameters. */
+  get handleJsonValuesAsParameters(): boolean | null;
+  /** has-validation-files. */
+  get hasValidationFiles(): boolean | null;
+  /** id. */
+  get id(): string | null;
+  /** is-default. */
+  get isDefault(): boolean | null;
+  /** is-referenced. */
+  get isReferenced(): boolean | null;
+  /** validation-files. */
+  get validationFiles(): readonly string[] | null;
 }
 
 /**
  * asm/policies/json-validation-files.
  *
- * Kind `asm/policies/json-validation-files`. Access: refer.
+ * Kind `asm/policies/json-validation-files`. Access: read.
  */
 export class PoliciesJsonValidationFile extends $kinds.KindObject<
   "asm/policies/json-validation-files"
 > {
   static readonly KIND: "asm/policies/json-validation-files";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** contents. */
+  get contents(): string | null;
+  /** file-name. */
+  get fileName(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** is-inherited. */
+  get isInherited(): boolean | null;
+  /** is-referenced. */
+  get isReferenced(): boolean | null;
 }
 
 /**
@@ -1018,25 +1208,41 @@ export class PoliciesOpenApiFile extends $kinds.KindObject<
 /**
  * asm/policies/plain-text-profiles.
  *
- * Kind `asm/policies/plain-text-profiles`. Access: refer.
+ * Kind `asm/policies/plain-text-profiles`. Access: read.
  */
 export class PoliciesPlainTextProfile extends $kinds.KindObject<
   "asm/policies/plain-text-profiles"
 > {
   static readonly KIND: "asm/policies/plain-text-profiles";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** attack-signatures-check. */
+  get attackSignaturesCheck(): boolean | null;
+  /** description. */
+  get description(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** is-default. */
+  get isDefault(): boolean | null;
+  /** is-referenced. */
+  get isReferenced(): boolean | null;
+  /** metachar-element-check. */
+  get metacharElementCheck(): boolean | null;
+  /** signature-overrides. */
+  get signatureOverrides(): readonly string[] | null;
 }
 
 /**
  * asm/policies/sensitive-parameters.
  *
- * Kind `asm/policies/sensitive-parameters`. Access: refer.
+ * Kind `asm/policies/sensitive-parameters`. Access: read.
  */
 export class PoliciesSensitiveParameter extends $kinds.KindObject<
   "asm/policies/sensitive-parameters"
 > {
   static readonly KIND: "asm/policies/sensitive-parameters";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** id. */
+  get id(): string | null;
 }
 
 /**
@@ -1066,13 +1272,27 @@ export class PoliciesSignatureRequirement extends $kinds.KindObject<
 /**
  * asm/policies/signatures.
  *
- * Kind `asm/policies/signatures`. Access: refer.
+ * Kind `asm/policies/signatures`. Access: read.
  */
 export class PoliciesSignature extends $kinds.KindObject<
   "asm/policies/signatures"
 > {
   static readonly KIND: "asm/policies/signatures";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** alarm. */
+  get alarm(): boolean | null;
+  /** block. */
+  get block(): boolean | null;
+  /** enabled. */
+  get enabled(): boolean | null;
+  /** id. */
+  get id(): string | null;
+  /** is-prior-rule-enforced. */
+  get isPriorRuleEnforced(): boolean | null;
+  /** learn. */
+  get learn(): boolean | null;
+  /** perform-staging. */
+  get performStaging(): boolean | null;
 }
 
 /**
@@ -1140,13 +1360,23 @@ export class PoliciesVulnerabilityAssessmentScannerSyncStatus
 /**
  * asm/policies/xml-validation-files.
  *
- * Kind `asm/policies/xml-validation-files`. Access: refer.
+ * Kind `asm/policies/xml-validation-files`. Access: read.
  */
 export class PoliciesXmlValidationFile extends $kinds.KindObject<
   "asm/policies/xml-validation-files"
 > {
   static readonly KIND: "asm/policies/xml-validation-files";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** contents. */
+  get contents(): string | null;
+  /** file-name. */
+  get fileName(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** is-inherited. */
+  get isInherited(): boolean | null;
+  /** is-referenced. */
+  get isReferenced(): boolean | null;
 }
 
 /**
@@ -1762,11 +1992,13 @@ export class PolicyTemplates extends $kinds.KindObject<
   /** last-update-micros. Default: `0`. */
   get lastUpdateMicros(): number | null;
   /** policy-type. Default: `security`. */
-  get policyType(): string | null;
+  get policyType(): $kinds.Word<"security"> | null;
   /** policy-type-enums. */
   get policyTypeEnums(): readonly string[] | null;
   /** template-type. Default: `user-defined`. */
-  get templateType(): string | null;
+  get templateType():
+    | $kinds.Word<"application-ready" | "generic" | "user-defined">
+    | null;
   /** template-type-enums. */
   get templateTypeEnums(): readonly string[] | null;
   /** title. */
@@ -3858,7 +4090,33 @@ export class Sections extends $kinds.KindObject<
   /** is-inheritable. Default: `false`. */
   get isInheritable(): boolean | null;
   /** section-type. Default: `server-technologies`. */
-  get sectionType(): string | null;
+  get sectionType():
+    | $kinds.Word<
+      | "antivirus"
+      | "attack-signatures"
+      | "content-profiles"
+      | "cookies"
+      | "csrf-protection"
+      | "data-guard"
+      | "database-protection"
+      | "evasion-techniques"
+      | "filetypes"
+      | "general-settings"
+      | "headers"
+      | "http-protocol-compliance"
+      | "ip-addresses"
+      | "parameters"
+      | "policy-building"
+      | "redirection-protection"
+      | "server-technologies"
+      | "sessions-and-logins"
+      | "threat-campaigns"
+      | "urls"
+      | "violations"
+      | "vulnerability-assessment"
+      | "websocket-protocol"
+    >
+    | null;
   /** section-type-enums. */
   get sectionTypeEnums(): readonly string[] | null;
 }
@@ -4029,7 +4287,7 @@ export class SignatureStatuses extends $kinds.KindObject<
   /** timestamp. */
   get timestamp(): string | null;
   /** update-mode. Default: `Scheduled`. */
-  get updateMode(): string | null;
+  get updateMode(): $kinds.Word<"Scheduled"> | null;
   /** update-mode-enums. */
   get updateModeEnums(): readonly string[] | null;
   /** updated-by. */
@@ -4244,7 +4502,7 @@ export class TasksApiProtectionProfileConfig extends $kinds.KindObject<
   /** start-time. */
   get startTime(): string | null;
   /** status. Default: `NEW`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
 }
@@ -4268,7 +4526,7 @@ export class TasksApplyPolicy extends $kinds.KindObject<
   /** start-time. */
   get startTime(): string | null;
   /** status. Default: `NEW`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
 }
@@ -4300,7 +4558,7 @@ export class TasksApplyServerTechnologies extends $kinds.KindObject<
   /** start-time. */
   get startTime(): string | null;
   /** status. Default: `NEW`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
 }
@@ -4326,7 +4584,7 @@ export class TasksAssociateIdlFilesToGraphqlProfile extends $kinds.KindObject<
   /** start-time. */
   get startTime(): string | null;
   /** status. Default: `NEW`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
 }
@@ -4358,7 +4616,7 @@ export class TasksAssociateJsonValidationFilesToJsonProfile
   /** start-time. */
   get startTime(): string | null;
   /** status. Default: `NEW`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
 }
@@ -4388,7 +4646,7 @@ export class TasksAssociateXmlValidationFilesToXmlProfile
   /** start-time. */
   get startTime(): string | null;
   /** status. Default: `NEW`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
   /** xml-validation-files. */
@@ -4420,7 +4678,7 @@ export class TasksBulk extends $kinds.KindObject<
   /** start-time. */
   get startTime(): string | null;
   /** status. Default: `NEW`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
   /** timeout-seconds. Default: `0`. */
@@ -4450,7 +4708,7 @@ export class TasksCheckSignatures extends $kinds.KindObject<
   /** start-time. */
   get startTime(): string | null;
   /** status. Default: `NEW`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
 }
@@ -4476,7 +4734,7 @@ export class TasksCheckThreatCampaigns extends $kinds.KindObject<
   /** start-time. */
   get startTime(): string | null;
   /** status. Default: `NEW`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
 }
@@ -4506,7 +4764,7 @@ export class TasksExportDataProtection extends $kinds.KindObject<
   /** start-time. */
   get startTime(): string | null;
   /** status. Default: `NEW`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
 }
@@ -4530,7 +4788,7 @@ export class TasksExportPolicy extends $kinds.KindObject<
   /** filename. */
   get filename(): string | null;
   /** format. Default: `xml`. */
-  get format(): string | null;
+  get format(): $kinds.Word<"xml"> | null;
   /** format-enums. */
   get formatEnums(): readonly string[] | null;
   /** id. */
@@ -4548,7 +4806,7 @@ export class TasksExportPolicy extends $kinds.KindObject<
   /** start-time. */
   get startTime(): string | null;
   /** status. Default: `NEW`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
 }
@@ -4580,7 +4838,7 @@ export class TasksExportPolicyTemplate extends $kinds.KindObject<
   /** start-time. */
   get startTime(): string | null;
   /** status. Default: `NEW`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
 }
@@ -4616,7 +4874,7 @@ export class TasksExportRequests extends $kinds.KindObject<
   /** start-time. */
   get startTime(): string | null;
   /** status. Default: `NEW`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
 }
@@ -4638,7 +4896,7 @@ export class TasksExportSignatures extends $kinds.KindObject<
   /** filename. */
   get filename(): string | null;
   /** format. Default: `xml`. */
-  get format(): string | null;
+  get format(): $kinds.Word<"xml"> | null;
   /** format-enums. */
   get formatEnums(): readonly string[] | null;
   /** id. */
@@ -4654,7 +4912,7 @@ export class TasksExportSignatures extends $kinds.KindObject<
   /** start-time. */
   get startTime(): string | null;
   /** status. Default: `NEW`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
   /** tag. */
@@ -4686,7 +4944,7 @@ export class TasksExportSuggestions extends $kinds.KindObject<
   /** start-time. */
   get startTime(): string | null;
   /** status. Default: `NEW`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
 }
@@ -4726,7 +4984,7 @@ export class TasksExportToFile extends $kinds.KindObject<
   /** start-time. */
   get startTime(): string | null;
   /** status. Default: `NEW`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
 }
@@ -4753,7 +5011,7 @@ export class TasksGetVulnerabilityAssessmentSubscriptions
   /** start-time. */
   get startTime(): string | null;
   /** status. Default: `NEW`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
 }
@@ -4771,7 +5029,7 @@ export class TasksImportCertificate extends $kinds.KindObject<
   /** certificate-name. */
   get certificateName(): string | null;
   /** certificate-type. Default: `client`. */
-  get certificateType(): string | null;
+  get certificateType(): $kinds.Word<"client"> | null;
   /** certificate-type-enums. */
   get certificateTypeEnums(): readonly string[] | null;
   /** end-time. */
@@ -4791,7 +5049,7 @@ export class TasksImportCertificate extends $kinds.KindObject<
   /** start-time. */
   get startTime(): string | null;
   /** status. Default: `NEW`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
 }
@@ -4829,7 +5087,7 @@ export class TasksImportDataProtection extends $kinds.KindObject<
   /** start-time. */
   get startTime(): string | null;
   /** status. Default: `NEW`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
 }
@@ -4845,15 +5103,15 @@ export class TasksImportOpenApi extends $kinds.KindObject<
   static readonly KIND: "asm/tasks/import-open-api";
   static readonly ACCESS: "read";
   /** api-content-format. Default: `json`. */
-  get apiContentFormat(): string | null;
+  get apiContentFormat(): $kinds.Word<"json"> | null;
   /** api-content-format-enums. */
   get apiContentFormatEnums(): readonly string[] | null;
   /** api-type. Default: `swagger`. */
-  get apiType(): string | null;
+  get apiType(): $kinds.Word<"swagger"> | null;
   /** api-type-enums. */
   get apiTypeEnums(): readonly string[] | null;
   /** application-language. Default: `utf-8`. */
-  get applicationLanguage(): string | null;
+  get applicationLanguage(): $kinds.Word<"utf-8"> | null;
   /** application-language-enums. */
   get applicationLanguageEnums(): readonly string[] | null;
   /** end-time. */
@@ -4877,7 +5135,7 @@ export class TasksImportOpenApi extends $kinds.KindObject<
   /** start-time. */
   get startTime(): string | null;
   /** status. Default: `NEW`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
   /** username. */
@@ -4915,7 +5173,7 @@ export class TasksImportPolicy extends $kinds.KindObject<
   /** policy-description. */
   get policyDescription(): string | null;
   /** policy-type. Default: `parent`. */
-  get policyType(): string | null;
+  get policyType(): $kinds.Word<"parent"> | null;
   /** policy-type-enums. */
   get policyTypeEnums(): readonly string[] | null;
   /** retain-inheritance-settings. Default: `false`. */
@@ -4923,7 +5181,7 @@ export class TasksImportPolicy extends $kinds.KindObject<
   /** start-time. */
   get startTime(): string | null;
   /** status. Default: `NEW`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
 }
@@ -4957,7 +5215,7 @@ export class TasksImportPolicyTemplate extends $kinds.KindObject<
   /** start-time. */
   get startTime(): string | null;
   /** status. Default: `NEW`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
   /** title. */
@@ -4999,7 +5257,7 @@ export class TasksImportVulnerabilities extends $kinds.KindObject<
   /** start-time. */
   get startTime(): string | null;
   /** status. Default: `NEW`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
   /** subscription-id. */
@@ -5027,7 +5285,7 @@ export class TasksInitiateVulnerabilityAssessment extends $kinds.KindObject<
   /** start-time. */
   get startTime(): string | null;
   /** status. Default: `NEW`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
   /** subscription-id. */
@@ -5055,7 +5313,7 @@ export class TasksPolicyDiff extends $kinds.KindObject<
   /** start-time. */
   get startTime(): string | null;
   /** status. Default: `NEW`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
 }
@@ -5079,7 +5337,7 @@ export class TasksPolicyMerge extends $kinds.KindObject<
   /** execution-start-time. */
   get executionStartTime(): string | null;
   /** handle-common-entities. Default: `ignore`. */
-  get handleCommonEntities(): string | null;
+  get handleCommonEntities(): $kinds.Word<"ignore"> | null;
   /** handle-common-entities-enums. */
   get handleCommonEntitiesEnums(): readonly string[] | null;
   /** id. */
@@ -5091,7 +5349,7 @@ export class TasksPolicyMerge extends $kinds.KindObject<
   /** start-time. */
   get startTime(): string | null;
   /** status. Default: `NEW`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
 }
@@ -5121,7 +5379,7 @@ export class TasksResolveVulnerabilities extends $kinds.KindObject<
   /** start-time. */
   get startTime(): string | null;
   /** status. Default: `NEW`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
   /** vulnerability-references. */
@@ -5149,7 +5407,7 @@ export class TasksTerminateVulnerabilityAssessment extends $kinds.KindObject<
   /** start-time. */
   get startTime(): string | null;
   /** status. Default: `NEW`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
 }
@@ -5175,7 +5433,7 @@ export class TasksUpdateEnforcer extends $kinds.KindObject<
   /** start-time. */
   get startTime(): string | null;
   /** status. Default: `NEW`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
 }
@@ -5211,7 +5469,7 @@ export class TasksUpdateSignatures extends $kinds.KindObject<
   /** start-time. */
   get startTime(): string | null;
   /** status. Default: `NEW`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
 }
@@ -5245,7 +5503,7 @@ export class TasksUpdateThreatCampaigns extends $kinds.KindObject<
   /** start-time. */
   get startTime(): string | null;
   /** status. Default: `NEW`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
 }
@@ -5277,7 +5535,7 @@ export class ThreatCampaignStatuses extends $kinds.KindObject<
   /** timestamp. */
   get timestamp(): string | null;
   /** update-mode. Default: `Scheduled`. */
-  get updateMode(): string | null;
+  get updateMode(): $kinds.Word<"Scheduled"> | null;
   /** update-mode-enums. */
   get updateModeEnums(): readonly string[] | null;
   /** updated-by. */
@@ -5323,13 +5581,13 @@ export class ThreatCampaigns extends $kinds.KindObject<
   /** remediation. */
   get remediation(): string | null;
   /** risk. Default: `high`. */
-  get risk(): string | null;
+  get risk(): $kinds.Word<"high"> | null;
   /** risk-enums. */
   get riskEnums(): readonly string[] | null;
   /** source-datetime. */
   get sourceDatetime(): string | null;
   /** status. Default: `active`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"active"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
   /** system. */
@@ -5373,13 +5631,31 @@ export class Violations extends $kinds.KindObject<
   /** risk. */
   get risk(): string | null;
   /** severity. Default: `emergency`. */
-  get severity(): string | null;
+  get severity():
+    | $kinds.Word<
+      | "critical"
+      | "emergency"
+      | "error"
+      | "informational"
+      | "notice"
+      | "warning"
+    >
+    | null;
   /** severity-enums. */
   get severityEnums(): readonly string[] | null;
   /** title. */
   get title(): string | null;
   /** type. Default: `none`. */
-  get type(): string | null;
+  get type():
+    | $kinds.Word<
+      | "access-violation"
+      | "cookie-violation"
+      | "input-violation"
+      | "length-violation"
+      | "negative-security-violation"
+      | "rfc-violation"
+    >
+    | null;
   /** type-enums. */
   get typeEnums(): readonly string[] | null;
 }
@@ -5399,7 +5675,11 @@ export class VirtualServerProfiles extends $kinds.KindObject<
   /** profile-name. */
   get profileName(): string | null;
   /** profile-type. Default: `ipip`. */
-  get profileType(): string | null;
+  get profileType():
+    | $kinds.Word<
+      "access" | "botdefenseasm" | "http" | "ipip" | "tcp" | "websecurity"
+    >
+    | null;
   /** profile-type-enums. */
   get profileTypeEnums(): readonly string[] | null;
   /** virtual-server-name. */

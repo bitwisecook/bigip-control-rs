@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -91,7 +93,33 @@ public final class EphemeralAuthRadiusAuthClient extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> vendorName() {
-        return readText("vendor-name");
+    public Optional<ValueOrText<VendorName>> vendorName() {
+        return readOpenWord("vendor-name", VendorName.values());
+    }
+
+    /** The words of <code>vendor-name</code>. */
+    public enum VendorName implements Word {
+        /** <code>cisco</code>. */
+        CISCO("cisco"),
+        /** <code>bluecoat</code>. */
+        BLUECOAT("bluecoat"),
+        /** <code>f5</code>. */
+        F5("f5"),
+        /** <code>juniper</code>. */
+        JUNIPER("juniper"),
+        /** <code>paloalto</code>. */
+        PALOALTO("paloalto"),
+        ;
+
+        private final String text;
+
+        VendorName(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

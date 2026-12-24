@@ -1858,12 +1858,15 @@ public final class ProfileClientSslEdit extends Edit {
     /**
      * Sets: c3d-ocsp.
      *
-     * @param value the value
+     * @param value the object, or its name with {@link io.github.bitwisecook.bigip.model.Ref#to}
      * @return this edit
      */
-    public ProfileClientSslEdit setC3dOcsp(
-            Named<io.github.bitwisecook.bigip.model.sys.CryptoCertValidatorOcsp> value) {
-        change("c3d-ocsp", value);
+    public ProfileClientSslEdit setC3dOcsp(Target value) {
+        change(
+                "c3d-ocsp",
+                value,
+                "ltm/profile/ocsp-stapling-params",
+                "sys/crypto/cert-validator/ocsp");
         return this;
     }
 

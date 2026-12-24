@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
 import java.util.Optional;
@@ -90,8 +92,8 @@ public final class DosVisVipsReport extends TypedObject implements Named<DosVisV
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<List<String>> drilldown() {
-        return readList("drilldown", text -> text);
+    public Optional<String> drilldown() {
+        return readText("drilldown");
     }
 
     /**
@@ -123,8 +125,8 @@ public final class DosVisVipsReport extends TypedObject implements Named<DosVisV
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> format() {
-        return readText("format");
+    public Optional<Format> format() {
+        return readWord("format", Format.values());
     }
 
     /**
@@ -145,8 +147,8 @@ public final class DosVisVipsReport extends TypedObject implements Named<DosVisV
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<List<String>> measures() {
-        return readList("measures", text -> text);
+    public Optional<List<ValueOrText<Measures>>> measures() {
+        return readList("measures", text -> openWord(text, Measures.values()));
     }
 
     /**
@@ -156,8 +158,8 @@ public final class DosVisVipsReport extends TypedObject implements Named<DosVisV
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<List<String>> orderBy() {
-        return readList("order-by", text -> text);
+    public Optional<String> orderBy() {
+        return readText("order-by");
     }
 
     /**
@@ -205,5 +207,118 @@ public final class DosVisVipsReport extends TypedObject implements Named<DosVisV
      */
     public Optional<String> viewBy() {
         return readText("view-by");
+    }
+
+    /** The words of <code>format</code>. */
+    public enum Format implements Word {
+        /** <code>csv-aggregated</code>. */
+        CSV_AGGREGATED("csv-aggregated"),
+        /** <code>csv-time-series</code>. */
+        CSV_TIME_SERIES("csv-time-series"),
+        /** <code>pdf</code>. */
+        PDF("pdf"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Format(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>measures</code>. */
+    public enum Measures implements Word {
+        /** <code>avg-abandoned-conns</code>. */
+        AVG_ABANDONED_CONNS("avg-abandoned-conns"),
+        /** <code>avg-client-in-pps</code>. */
+        AVG_CLIENT_IN_PPS("avg-client-in-pps"),
+        /** <code>avg-client-in-throughput</code>. */
+        AVG_CLIENT_IN_THROUGHPUT("avg-client-in-throughput"),
+        /** <code>avg-client-out-pps</code>. */
+        AVG_CLIENT_OUT_PPS("avg-client-out-pps"),
+        /** <code>avg-client-out-throughput</code>. */
+        AVG_CLIENT_OUT_THROUGHPUT("avg-client-out-throughput"),
+        /** <code>avg-client-side-concurrent-conns</code>. */
+        AVG_CLIENT_SIDE_CONCURRENT_CONNS("avg-client-side-concurrent-conns"),
+        /** <code>avg-expired-conns</code>. */
+        AVG_EXPIRED_CONNS("avg-expired-conns"),
+        /** <code>avg-failed-conns</code>. */
+        AVG_FAILED_CONNS("avg-failed-conns"),
+        /** <code>avg-new-client-conns</code>. */
+        AVG_NEW_CLIENT_CONNS("avg-new-client-conns"),
+        /** <code>avg-new-server-conns</code>. */
+        AVG_NEW_SERVER_CONNS("avg-new-server-conns"),
+        /** <code>avg-server-in-pps</code>. */
+        AVG_SERVER_IN_PPS("avg-server-in-pps"),
+        /** <code>avg-server-in-throughput</code>. */
+        AVG_SERVER_IN_THROUGHPUT("avg-server-in-throughput"),
+        /** <code>avg-server-latency</code>. */
+        AVG_SERVER_LATENCY("avg-server-latency"),
+        /** <code>avg-server-latency-health</code>. */
+        AVG_SERVER_LATENCY_HEALTH("avg-server-latency-health"),
+        /** <code>avg-server-out-pps</code>. */
+        AVG_SERVER_OUT_PPS("avg-server-out-pps"),
+        /** <code>avg-server-out-throughput</code>. */
+        AVG_SERVER_OUT_THROUGHPUT("avg-server-out-throughput"),
+        /** <code>avg-server-side-concurrent-conns</code>. */
+        AVG_SERVER_SIDE_CONCURRENT_CONNS("avg-server-side-concurrent-conns"),
+        /** <code>avg-throughput-health</code>. */
+        AVG_THROUGHPUT_HEALTH("avg-throughput-health"),
+        /** <code>concurrent-attacking-ips</code>. */
+        CONCURRENT_ATTACKING_IPS("concurrent-attacking-ips"),
+        /** <code>concurrent-blocked-ips</code>. */
+        CONCURRENT_BLOCKED_IPS("concurrent-blocked-ips"),
+        /** <code>concurrent-conns-health</code>. */
+        CONCURRENT_CONNS_HEALTH("concurrent-conns-health"),
+        /** <code>concurrent-ips</code>. */
+        CONCURRENT_IPS("concurrent-ips"),
+        /** <code>max-concurrent-attacks</code>. */
+        MAX_CONCURRENT_ATTACKS("max-concurrent-attacks"),
+        /** <code>max-concurrent-attacks-overtime</code>. */
+        MAX_CONCURRENT_ATTACKS_OVERTIME("max-concurrent-attacks-overtime"),
+        /** <code>max-concurrent-client-conns</code>. */
+        MAX_CONCURRENT_CLIENT_CONNS("max-concurrent-client-conns"),
+        /** <code>max-concurrent-server-conns</code>. */
+        MAX_CONCURRENT_SERVER_CONNS("max-concurrent-server-conns"),
+        /** <code>special-concurrent-ips-for-all-vips</code>. */
+        SPECIAL_CONCURRENT_IPS_FOR_ALL_VIPS("special-concurrent-ips-for-all-vips"),
+        /** <code>total-abandoned-conns</code>. */
+        TOTAL_ABANDONED_CONNS("total-abandoned-conns"),
+        /** <code>total-client-in-bytes</code>. */
+        TOTAL_CLIENT_IN_BYTES("total-client-in-bytes"),
+        /** <code>total-client-out-bytes</code>. */
+        TOTAL_CLIENT_OUT_BYTES("total-client-out-bytes"),
+        /** <code>total-expired-conns</code>. */
+        TOTAL_EXPIRED_CONNS("total-expired-conns"),
+        /** <code>total-failed-conns</code>. */
+        TOTAL_FAILED_CONNS("total-failed-conns"),
+        /** <code>total-health</code>. */
+        TOTAL_HEALTH("total-health"),
+        /** <code>total-new-client-conns</code>. */
+        TOTAL_NEW_CLIENT_CONNS("total-new-client-conns"),
+        /** <code>total-new-server-conns</code>. */
+        TOTAL_NEW_SERVER_CONNS("total-new-server-conns"),
+        /** <code>total-server-in-bytes</code>. */
+        TOTAL_SERVER_IN_BYTES("total-server-in-bytes"),
+        /** <code>total-server-out-bytes</code>. */
+        TOTAL_SERVER_OUT_BYTES("total-server-out-bytes"),
+        ;
+
+        private final String text;
+
+        Measures(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

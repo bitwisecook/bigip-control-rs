@@ -183,8 +183,13 @@ func (o VcmpGuest) TrafficProfileLink() Link[VcmpTrafficProfile] {
 // TrafficProfile follows the link traffic-profile. traffic-profile.
 func (o VcmpGuest) TrafficProfile() (VcmpTrafficProfile, error) { return o.TrafficProfileLink().Get() }
 
-// VirtualDisk returns virtual-disk. virtual-disk.
-func (o VcmpGuest) VirtualDisk() (string, error) { return text(o.node, "virtual-disk") }
+// VirtualDiskLink returns the link of [VcmpGuest.VirtualDisk] with its state.
+func (o VcmpGuest) VirtualDiskLink() Link[VcmpVirtualDisk] {
+	return linkOf[VcmpVirtualDisk](o.node, "virtual-disk")
+}
+
+// VirtualDisk follows the link virtual-disk. virtual-disk.
+func (o VcmpGuest) VirtualDisk() (VcmpVirtualDisk, error) { return o.VirtualDiskLink().Get() }
 
 // VLANs follows the links vlans. vlans.
 func (o VcmpGuest) VLANs() Links[NetVLAN] { return linksOf[NetVLAN](o.node, "vlans", "") }

@@ -11,7 +11,7 @@
         id {id text 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
         load_date_time {load-date-time text 1 {} {} 0 {}}
-        status {status text 1 {} {} 0 {}}
+        status {status text 1 {} install-complete 0 {}}
     }}
     AsmAttackSignaturesUpdateFiles {read {
         create_date_time {create-date-time text 1 {} {} 0 {}}
@@ -26,7 +26,7 @@
         id {id text 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
         load_date_time {load-date-time text 1 {} {} 0 {}}
-        status {status text 1 {} {} 0 {}}
+        status {status text 1 {} install-complete 0 {}}
     }}
     BehavioralWafUpdateFiles {read {
         create_date_time {create-date-time text 1 {} {} 0 {}}
@@ -41,7 +41,7 @@
         id {id text 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
         load_date_time {load-date-time text 1 {} {} 0 {}}
-        status {status text 1 {} {} 0 {}}
+        status {status text 1 {} install-complete 0 {}}
     }}
     BotSignaturesUpdateFiles {read {
         create_date_time {create-date-time text 1 {} {} 0 {}}
@@ -56,7 +56,7 @@
         id {id text 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
         load_date_time {load-date-time text 1 {} {} 0 {}}
-        status {status text 1 {} {} 0 {}}
+        status {status text 1 {} install-complete 0 {}}
     }}
     BrowserChallengesUpdateFiles {read {
         create_date_time {create-date-time text 1 {} {} 0 {}}
@@ -75,7 +75,7 @@
         id {id text 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
         load_date_time {load-date-time text 1 {} {} 0 {}}
-        status {status text 1 {} {} 0 {}}
+        status {status text 1 {} install-complete 0 {}}
     }}
     ServerTechnologiesUpdateFiles {read {
         create_date_time {create-date-time text 1 {} {} 0 {}}

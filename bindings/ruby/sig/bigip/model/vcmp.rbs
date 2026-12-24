@@ -88,7 +88,7 @@ module BigIP
         def traffic_profile: () -> (::BigIP::Model::Vcmp::TrafficProfile)?
 
         # virtual-disk.
-        def virtual_disk: () -> String?
+        def virtual_disk: () -> (::BigIP::Model::Vcmp::VirtualDisk)?
 
         # vlans.
         def vlans: () -> ::BigIP::Model::Links[::BigIP::Model::Net::Vlan]
@@ -98,6 +98,7 @@ module BigIP
       class GuestLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def traffic_profile: () -> ::BigIP::Model::Link[::BigIP::Model::Vcmp::TrafficProfile]
+        def virtual_disk: () -> ::BigIP::Model::Link[::BigIP::Model::Vcmp::VirtualDisk]
         def vlans: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::Vlan]]
       end
 

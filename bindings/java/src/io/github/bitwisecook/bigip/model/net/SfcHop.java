@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -80,8 +82,8 @@ public final class SfcHop extends TypedObject implements Named<SfcHop> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> hopkey() {
-        return readText("hopkey");
+    public Optional<ValueOrText<Hopkey>> hopkey() {
+        return readOpenWord("hopkey", Hopkey.values());
     }
 
     /**
@@ -126,5 +128,25 @@ public final class SfcHop extends TypedObject implements Named<SfcHop> {
      */
     public Optional<String> sourceInterface() {
         return readText("source-interface");
+    }
+
+    /** The words of <code>hopkey</code>. */
+    public enum Hopkey implements Word {
+        /** <code>interface</code>. */
+        INTERFACE("interface"),
+        /** <code>service-index</code>. */
+        SERVICE_INDEX("service-index"),
+        ;
+
+        private final String text;
+
+        Hopkey(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

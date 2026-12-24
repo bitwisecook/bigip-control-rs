@@ -162,7 +162,7 @@ func (o CloudLTMVirtualServers) Port() (int64, error) { return integer(o.node, "
 //
 // cloud/services/iapp.
 //
-// Kind cloud/services/iapp. Access: refer.
+// Kind cloud/services/iapp. Access: read.
 type CloudServicesIapp struct{ node }
 
 // KindCloudServicesIapp is the kind of [CloudServicesIapp], for a load.
@@ -173,3 +173,11 @@ func (CloudServicesIapp) Kind() string { return KindCloudServicesIapp }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o CloudServicesIapp) Ref() Ref[CloudServicesIapp] { return Ref[CloudServicesIapp]{o.NativeKey()} }
+
+// Items returns items. items.
+func (o CloudServicesIapp) Items() ([]string, error) { return list(o.node, "items", asWord[string]) }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros.
+func (o CloudServicesIapp) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}

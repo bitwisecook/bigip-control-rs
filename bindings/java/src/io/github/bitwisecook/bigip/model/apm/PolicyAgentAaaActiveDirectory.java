@@ -95,8 +95,8 @@ public final class PolicyAgentAaaActiveDirectory extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> fetchPrimaryGroup() {
-        return readText("fetch-primary-group");
+    public Optional<Boolean> fetchPrimaryGroup() {
+        return readFlag("fetch-primary-group");
     }
 
     /**
@@ -150,8 +150,8 @@ public final class PolicyAgentAaaActiveDirectory extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> pwdComplexityCheck() {
-        return readText("pwd-complexity-check");
+    public Optional<Boolean> pwdComplexityCheck() {
+        return readFlag("pwd-complexity-check");
     }
 
     /**
@@ -288,12 +288,14 @@ public final class PolicyAgentAaaActiveDirectory extends TypedObject
 
     /** The words of <code>type</code>. */
     public enum Type implements Word {
+        /** <code>last</code>. */
+        LAST("last"),
         /** <code>query</code>. */
         QUERY("query"),
         /** <code>auth</code>. */
         AUTH("auth"),
-        /** <code>last</code>. */
-        LAST("last"),
+        /** <code>group-sid-resolver</code>. */
+        GROUP_SID_RESOLVER("group-sid-resolver"),
         ;
 
         private final String text;

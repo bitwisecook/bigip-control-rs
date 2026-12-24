@@ -11,10 +11,13 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Optional;
+import java.util.OptionalLong;
+
 /**
  * asm/policies/history-revisions.
  *
- * <p>Kind <code>asm/policies/history-revisions</code>. Access: refer.
+ * <p>Kind <code>asm/policies/history-revisions</code>. Access: read.
  */
 public final class PoliciesHistoryRevision extends TypedObject
         implements Named<PoliciesHistoryRevision> {
@@ -22,7 +25,7 @@ public final class PoliciesHistoryRevision extends TypedObject
     public static final String KIND = "asm/policies/history-revisions";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +36,115 @@ public final class PoliciesHistoryRevision extends TypedObject
      */
     public PoliciesHistoryRevision(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * activated-at-datetime.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> activatedAtDatetime() {
+        return readText("activated-at-datetime");
+    }
+
+    /**
+     * active-until-datetime.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> activeUntilDatetime() {
+        return readText("active-until-datetime");
+    }
+
+    /**
+     * id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> id() {
+        return readText("id");
+    }
+
+    /**
+     * is-available-to-be-restored.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> isAvailableToBeRestored() {
+        return readFlag("is-available-to-be-restored");
+    }
+
+    /**
+     * revision.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong revision() {
+        return readInteger("revision");
+    }
+
+    /**
+     * source-host-name.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> sourceHostName() {
+        return readText("source-host-name");
+    }
+
+    /**
+     * source-policy-name.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> sourcePolicyName() {
+        return readText("source-policy-name");
+    }
+
+    /**
+     * username.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> username() {
+        return readText("username");
+    }
+
+    /**
+     * validation-errors.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> validationErrors() {
+        return readText("validation-errors");
+    }
+
+    /**
+     * version-datetime.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> versionDatetime() {
+        return readText("version-datetime");
     }
 }

@@ -932,6 +932,35 @@ impl Transactions for Watched {
         self.inner.release_steps_for(unit, held)
     }
 
+    fn compare_tenant(
+        &self,
+        call: &Call,
+        key: &ObjectRef,
+        action: &bigip_planner::as3::Action,
+    ) -> Result<bigip_planner::as3::Review, Problem> {
+        self.during("compare", || self.inner.compare_tenant(call, key, action))
+    }
+
+    #[cfg(feature = "document-types")]
+    fn render_fast(
+        &self,
+        call: &Call,
+        request: &bigip_application::fast::deployment::RenderRequest,
+    ) -> Result<bigip_application::fast::deployment::Rendered, Problem> {
+        self.inner.render_fast(call, request)
+    }
+
+    fn tidy(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        attempt: &str,
+        receipt: &Receipt,
+        outcome: &Outcome,
+    ) -> Option<Receipt> {
+        self.inner.tidy(call, unit, attempt, receipt, outcome)
+    }
+
     fn stage(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
         self.during("stage", || self.inner.stage(call, unit))
     }

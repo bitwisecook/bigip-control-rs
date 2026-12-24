@@ -180,6 +180,8 @@ pub enum Sort {
     Gauge,
     /// The largest value since a reset.
     Maximum,
+    /// A number of which no document or test shows whether it only increases.
+    Number,
     /// Text, such as a status.
     Text,
     /// A key of the row inside its object, such as the event of a timing row.
@@ -192,6 +194,7 @@ impl Sort {
             "counter" => Self::Counter,
             "gauge" => Self::Gauge,
             "maximum" => Self::Maximum,
+            "number" => Self::Number,
             "text" => Self::Text,
             "key" => Self::Key,
             _ => return None,
@@ -201,7 +204,10 @@ impl Sort {
     /// True for a number.
     #[must_use]
     pub fn is_number(self) -> bool {
-        matches!(self, Self::Counter | Self::Gauge | Self::Maximum)
+        matches!(
+            self,
+            Self::Counter | Self::Gauge | Self::Maximum | Self::Number
+        )
     }
 }
 

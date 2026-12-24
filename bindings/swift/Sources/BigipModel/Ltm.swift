@@ -539,8 +539,8 @@ extension Ltm {
         }
 
         /// check-roles-group. Default: `disabled`.
-        public var checkRolesGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("check-roles-group") }
+        public var checkRolesGroup: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("check-roles-group") }
         }
 
         /// debug. Default: `disabled`.
@@ -694,8 +694,8 @@ extension Ltm {
         }
 
         /// referrals. Default: `yes`.
-        public var referrals: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("referrals") }
+        public var referrals: Referrals? {
+            get throws(BigipErrors.BigipError) { try _word("referrals") }
         }
 
         /// The words of `scope`.
@@ -738,6 +738,8 @@ extension Ltm {
             case disabled
             /// `enabled`
             case enabled
+            /// `start-tls`
+            case startTls
             /// A word that this version does not know.
             case unrecognised(Swift.String)
 
@@ -745,6 +747,7 @@ extension Ltm {
                 switch text {
                 case "disabled": self = .disabled
                 case "enabled": self = .enabled
+                case "start-tls": self = .startTls
                 default: self = .unrecognised(text)
                 }
             }
@@ -753,6 +756,37 @@ extension Ltm {
                 switch self {
                 case .disabled: "disabled"
                 case .enabled: "enabled"
+                case .startTls: "start-tls"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `referrals`.
+        public enum Referrals: BigipModel.Word {
+            /// `yes`
+            case yes
+            /// `no`
+            case no
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "yes": self = .yes
+                case "no": self = .no
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .yes: "yes"
+                case .no: "no"
                 case .unrecognised(let text): text
                 }
             }
@@ -879,8 +913,13 @@ extension Ltm {
         }
 
         /// sign-other.
-        public var signOther: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("sign-other") }
+        public var signOther: BigipModel.Sys.FileSslCert? {
+            get throws(BigipErrors.BigipError) { try signOtherLink?.target }
+        }
+
+        /// The link of `signOther`, with the name of its target. It does not follow the link.
+        public var signOtherLink: BigipModel.Link<BigipModel.Sys.FileSslCert>? {
+            get throws(BigipErrors.BigipError) { try _link("sign-other") }
         }
 
         /// signer.
@@ -909,8 +948,13 @@ extension Ltm {
         }
 
         /// va-file.
-        public var vaFile: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("va-file") }
+        public var vaFile: BigipModel.Sys.FileSslCert? {
+            get throws(BigipErrors.BigipError) { try vaFileLink?.target }
+        }
+
+        /// The link of `vaFile`, with the name of its target. It does not follow the link.
+        public var vaFileLink: BigipModel.Link<BigipModel.Sys.FileSslCert>? {
+            get throws(BigipErrors.BigipError) { try _link("va-file") }
         }
 
         /// validity-period. Default: `300`.
@@ -929,8 +973,13 @@ extension Ltm {
         }
 
         /// verify-other.
-        public var verifyOther: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("verify-other") }
+        public var verifyOther: BigipModel.Sys.FileSslCert? {
+            get throws(BigipErrors.BigipError) { try verifyOtherLink?.target }
+        }
+
+        /// The link of `verifyOther`, with the name of its target. It does not follow the link.
+        public var verifyOtherLink: BigipModel.Link<BigipModel.Sys.FileSslCert>? {
+            get throws(BigipErrors.BigipError) { try _link("verify-other") }
         }
 
         /// verify-sig. Default: `enabled`.
@@ -2061,8 +2110,8 @@ extension Ltm {
         }
 
         /// status. Default: `enabled`.
-        public var status: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("status") }
+        public var status: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("status") }
         }
     }
 
@@ -2909,8 +2958,13 @@ extension Ltm {
         }
 
         /// default-url-category.
-        public var defaultUrlCategory: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("default-url-category") }
+        public var defaultUrlCategory: (any BigipModel.BigipObject)? {
+            get throws(BigipErrors.BigipError) { try defaultUrlCategoryLink?.target }
+        }
+
+        /// The link of `defaultUrlCategory`, with the name of its target. It does not follow the link.
+        public var defaultUrlCategoryLink: BigipModel.Link<any BigipModel.BigipObject>? {
+            get throws(BigipErrors.BigipError) { try _link("default-url-category") }
         }
 
         /// description.
@@ -3842,8 +3896,8 @@ extension Ltm {
         }
 
         /// qname-minimisation. Default: `no`.
-        public var qnameMinimisation: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("qname-minimisation") }
+        public var qnameMinimisation: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("qname-minimisation") }
         }
 
         /// The words of `rrset-rotate`.
@@ -4174,8 +4228,8 @@ extension Ltm {
         }
 
         /// qname-minimisation. Default: `no`.
-        public var qnameMinimisation: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("qname-minimisation") }
+        public var qnameMinimisation: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("qname-minimisation") }
         }
 
         /// The words of `rrset-rotate`.
@@ -4868,6 +4922,8 @@ extension Ltm {
             case hmacsha1
             /// `hmacsha256`
             case hmacsha256
+            /// `hmacsha512`
+            case hmacsha512
             /// A word that this version does not know.
             case unrecognised(Swift.String)
 
@@ -4876,6 +4932,7 @@ extension Ltm {
                 case "hmacmd5": self = .hmacmd5
                 case "hmacsha1": self = .hmacsha1
                 case "hmacsha256": self = .hmacsha256
+                case "hmacsha512": self = .hmacsha512
                 default: self = .unrecognised(text)
                 }
             }
@@ -4885,6 +4942,7 @@ extension Ltm {
                 case .hmacmd5: "hmacmd5"
                 case .hmacsha1: "hmacsha1"
                 case .hmacsha256: "hmacsha256"
+                case .hmacsha512: "hmacsha512"
                 case .unrecognised(let text): text
                 }
             }
@@ -6194,8 +6252,13 @@ extension Ltm {
         }
 
         /// dictionary-name.
-        public var dictionaryName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("dictionary-name") }
+        public var dictionaryName: BigipModel.Ltm.DataGroupInternal? {
+            get throws(BigipErrors.BigipError) { try dictionaryNameLink?.target }
+        }
+
+        /// The link of `dictionaryName`, with the name of its target. It does not follow the link.
+        public var dictionaryNameLink: BigipModel.Link<BigipModel.Ltm.DataGroupInternal>? {
+            get throws(BigipErrors.BigipError) { try _link("dictionary-name") }
         }
 
         /// ha-message-sweeper-interval.
@@ -6234,8 +6297,8 @@ extension Ltm {
         }
 
         /// mirror.
-        public var mirror: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("mirror") }
+        public var mirror: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("mirror") }
         }
 
         /// mirrored.
@@ -7350,8 +7413,8 @@ extension Ltm {
         }
 
         /// mirror.
-        public var mirror: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("mirror") }
+        public var mirror: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("mirror") }
         }
 
         /// mirrored.
@@ -7760,8 +7823,8 @@ extension Ltm {
         }
 
         /// peered-session-mode.
-        public var peeredSessionMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("peered-session-mode") }
+        public var peeredSessionMode: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("peered-session-mode") }
         }
 
         /// proxy-topic-prefix.
@@ -8239,13 +8302,13 @@ extension Ltm {
         }
 
         /// nonregister-subscriber-callout.
-        public var nonregisterSubscriberCallout: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("nonregister-subscriber-callout") }
+        public var nonregisterSubscriberCallout: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("nonregister-subscriber-callout") }
         }
 
         /// nonregister-subscriber-listener.
-        public var nonregisterSubscriberListener: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("nonregister-subscriber-listener") }
+        public var nonregisterSubscriberListener: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("nonregister-subscriber-listener") }
         }
 
         /// nonregistered-subscriber-callout.
@@ -11039,8 +11102,8 @@ extension Ltm {
         }
 
         /// debug.
-        public var debug: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("debug") }
+        public var debug: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("debug") }
         }
 
         /// defaults-from.
@@ -11079,8 +11142,13 @@ extension Ltm {
         }
 
         /// snat-pool.
-        public var snatPool: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("snat-pool") }
+        public var snatPool: BigipModel.Ltm.Snatpool? {
+            get throws(BigipErrors.BigipError) { try snatPoolLink?.target }
+        }
+
+        /// The link of `snatPool`, with the name of its target. It does not follow the link.
+        public var snatPoolLink: BigipModel.Link<BigipModel.Ltm.Snatpool>? {
+            get throws(BigipErrors.BigipError) { try _link("snat-pool") }
         }
 
         /// time-until-up.
@@ -13452,6 +13520,10 @@ extension Ltm {
             case bool
             /// `long`
             case long
+            /// `int`
+            case int
+            /// `string`
+            case string
             /// A word that this version does not know.
             case unrecognised(Swift.String)
 
@@ -13459,6 +13531,8 @@ extension Ltm {
                 switch text {
                 case "bool": self = .bool
                 case "long": self = .long
+                case "int": self = .int
+                case "string": self = .string
                 default: self = .unrecognised(text)
                 }
             }
@@ -13467,6 +13541,8 @@ extension Ltm {
                 switch self {
                 case .bool: "bool"
                 case .long: "long"
+                case .int: "int"
+                case .string: "string"
                 case .unrecognised(let text): text
                 }
             }
@@ -13518,6 +13594,12 @@ extension Ltm {
             case long
             /// `short`
             case short
+            /// `float`
+            case float
+            /// `int`
+            case int
+            /// `string`
+            case string
             /// A word that this version does not know.
             case unrecognised(Swift.String)
 
@@ -13528,6 +13610,9 @@ extension Ltm {
                 case "double": self = .double
                 case "long": self = .long
                 case "short": self = .short
+                case "float": self = .float
+                case "int": self = .int
+                case "string": self = .string
                 default: self = .unrecognised(text)
                 }
             }
@@ -13539,6 +13624,9 @@ extension Ltm {
                 case .double: "double"
                 case .long: "long"
                 case .short: "short"
+                case .float: "float"
+                case .int: "int"
+                case .string: "string"
                 case .unrecognised(let text): text
                 }
             }
@@ -14487,8 +14575,8 @@ extension Ltm {
         }
 
         /// arp. Default: `enabled`.
-        public var arp: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("arp") }
+        public var arp: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("arp") }
         }
 
         /// auto-lasthop. Default: `default`.
@@ -14659,8 +14747,8 @@ extension Ltm {
         }
 
         /// Connection rate limit. Default: `disabled`.
-        public var rateLimit: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("rate-limit") }
+        public var rateLimit: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("rate-limit") }
         }
 
         /// Dynamic ratio. Default: `1`.
@@ -14869,7 +14957,7 @@ extension Ltm {
         }
 
         /// Connection rate limit. Default: `disabled`.
-        public var rateLimit: Swift.String? {
+        public var rateLimit: BigipModel.NumberOrWord? {
             get { _get("rate-limit") }
             nonmutating set { _set("rate-limit", newValue) }
         }
@@ -16468,13 +16556,47 @@ extension Ltm {
         }
 
         /// strategy. Default: `first-match`.
-        public var strategy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("strategy") }
+        public var strategy: Strategy? {
+            get throws(BigipErrors.BigipError) { try _word("strategy") }
         }
 
         /// operands.
         public var operands: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("operands") }
+        }
+
+        /// The words of `strategy`.
+        public enum Strategy: BigipModel.Word {
+            /// `first-match`
+            case firstMatch
+            /// `all-match`
+            case allMatch
+            /// `best-match`
+            case bestMatch
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "first-match": self = .firstMatch
+                case "all-match": self = .allMatch
+                case "best-match": self = .bestMatch
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .firstMatch: "first-match"
+                case .allMatch: "all-match"
+                case .bestMatch: "best-match"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -17241,13 +17363,13 @@ extension Ltm {
         }
 
         /// nexthop.
-        public var nexthop: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("nexthop") }
+        public var nexthop: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("nexthop") }
         }
 
         /// node.
-        public var node: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("node") }
+        public var node: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("node") }
         }
 
         /// offset.
@@ -18644,8 +18766,8 @@ extension Ltm {
         }
 
         /// Connection rate limit. Default: `disabled`.
-        public var rateLimit: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("rate-limit") }
+        public var rateLimit: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("rate-limit") }
         }
 
         /// Priority group. Default: `0`.
@@ -18827,7 +18949,7 @@ extension Ltm {
         }
 
         /// Connection rate limit. Default: `disabled`.
-        public var rateLimit: Swift.String? {
+        public var rateLimit: BigipModel.NumberOrWord? {
             get { _get("rate-limit") }
             nonmutating set { _set("rate-limit", newValue) }
         }
@@ -19174,6 +19296,26 @@ extension Ltm {
         /// traffic-capture.
         public var trafficCapture: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("traffic-capture") }
+        }
+
+        /// countries-for-stat-collection.
+        public var countriesForStatCollection: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("countries-for-stat-collection") }
+        }
+
+        /// ips-for-stat-collection.
+        public var ipsForStatCollection: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("ips-for-stat-collection") }
+        }
+
+        /// subnets-for-stat-collection.
+        public var subnetsForStatCollection: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("subnets-for-stat-collection") }
+        }
+
+        /// urls-for-stat-collection.
+        public var urlsForStatCollection: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("urls-for-stat-collection") }
         }
 
         /// The words of `session-cookie-security`.
@@ -19794,8 +19936,8 @@ extension Ltm {
         }
 
         /// location-specific. Default: `false`.
-        public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("location-specific") }
+        public var locationSpecific: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("location-specific") }
         }
 
         /// tm-partition.
@@ -19809,8 +19951,8 @@ extension Ltm {
         }
 
         /// update-crl.
-        public var updateCrl: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("update-crl") }
+        public var updateCrl: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("update-crl") }
         }
     }
 
@@ -19845,8 +19987,8 @@ extension Ltm {
         }
 
         /// avr-stat-collect. Default: `off`.
-        public var avrStatCollect: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("avr-stat-collect") }
+        public var avrStatCollect: AvrStatCollect? {
+            get throws(BigipErrors.BigipError) { try _word("avr-stat-collect") }
         }
 
         /// defaults-from.
@@ -19880,8 +20022,8 @@ extension Ltm {
         }
 
         /// log-unclassified-domain. Default: `off`.
-        public var logUnclassifiedDomain: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("log-unclassified-domain") }
+        public var logUnclassifiedDomain: LogUnclassifiedDomain? {
+            get throws(BigipErrors.BigipError) { try _word("log-unclassified-domain") }
         }
 
         /// tm-partition.
@@ -19949,8 +20091,68 @@ extension Ltm {
             }
         }
 
+        /// The words of `avr-stat-collect`.
+        public enum AvrStatCollect: BigipModel.Word {
+            /// `on`
+            case on
+            /// `off`
+            case off
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "on": self = .on
+                case "off": self = .off
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .on: "on"
+                case .off: "off"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
         /// The words of `irule-event`.
         public enum IruleEvent: BigipModel.Word {
+            /// `on`
+            case on
+            /// `off`
+            case off
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "on": self = .on
+                case "off": self = .off
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .on: "on"
+                case .off: "off"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `log-unclassified-domain`.
+        public enum LogUnclassifiedDomain: BigipModel.Word {
             /// `on`
             case on
             /// `off`
@@ -20277,13 +20479,13 @@ extension Ltm {
         }
 
         /// CA key chain comes from the parent. The device sets it.
-        public var inheritCaCertkeychain: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("inherit-ca-certkeychain") }
+        public var inheritCaCertkeychain: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("inherit-ca-certkeychain") }
         }
 
         /// Key chain comes from the parent. Default: `false`. The device sets it.
-        public var inheritCertkeychain: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("inherit-certkeychain") }
+        public var inheritCertkeychain: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("inherit-certkeychain") }
         }
 
         /// Log publisher.
@@ -20622,12 +20824,12 @@ extension Ltm {
         }
 
         /// c3d-ocsp.
-        public var c3dOcsp: BigipModel.Sys.CryptoCertValidatorOcsp? {
+        public var c3dOcsp: (any BigipModel.BigipObject)? {
             get throws(BigipErrors.BigipError) { try c3dOcspLink?.target }
         }
 
         /// The link of `c3dOcsp`, with the name of its target. It does not follow the link.
-        public var c3dOcspLink: BigipModel.Link<BigipModel.Sys.CryptoCertValidatorOcsp>? {
+        public var c3dOcspLink: BigipModel.Link<any BigipModel.BigipObject>? {
             get throws(BigipErrors.BigipError) { try _link("c3d-ocsp") }
         }
 
@@ -21585,9 +21787,13 @@ extension Ltm {
         }
 
         /// c3d-ocsp.
-        public var c3dOcsp: (any BigipModel.Named<BigipModel.Sys.CryptoCertValidatorOcsp>)? {
+        public var c3dOcsp: (any BigipModel.Target)? {
             get { _get("c3d-ocsp") }
-            nonmutating set { _set("c3d-ocsp", link: newValue) }
+            nonmutating set {
+                _set(
+                    "c3d-ocsp", target: newValue,
+                    ["ltm/profile/ocsp-stapling-params", "sys/crypto/cert-validator/ocsp"])
+            }
         }
 
         /// The edits of the parts of `cert-key-chain`, by name.
@@ -22866,6 +23072,8 @@ extension Ltm {
             case disabled
             /// `enabled`
             case enabled
+            /// `fast`
+            case fast
             /// A word that this version does not know.
             case unrecognised(Swift.String)
 
@@ -22873,6 +23081,7 @@ extension Ltm {
                 switch text {
                 case "disabled": self = .disabled
                 case "enabled": self = .enabled
+                case "fast": self = .fast
                 default: self = .unrecognised(text)
                 }
             }
@@ -22881,6 +23090,7 @@ extension Ltm {
                 switch self {
                 case .disabled: "disabled"
                 case .enabled: "enabled"
+                case .fast: "fast"
                 case .unrecognised(let text): text
                 }
             }
@@ -23188,8 +23398,8 @@ extension Ltm {
         }
 
         /// pva-offload-dynamic-priority.
-        public var pvaOffloadDynamicPriority: PvaOffloadDynamicPriority? {
-            get throws(BigipErrors.BigipError) { try _word("pva-offload-dynamic-priority") }
+        public var pvaOffloadDynamicPriority: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("pva-offload-dynamic-priority") }
         }
 
         /// pva-offload-initial-priority.
@@ -23235,6 +23445,8 @@ extension Ltm {
             case set
             /// `clear`
             case clear
+            /// `pmtu`
+            case pmtu
             /// A word that this version does not know.
             case unrecognised(Swift.String)
 
@@ -23243,6 +23455,7 @@ extension Ltm {
                 case "preserve": self = .preserve
                 case "set": self = .set
                 case "clear": self = .clear
+                case "pmtu": self = .pmtu
                 default: self = .unrecognised(text)
                 }
             }
@@ -23252,6 +23465,7 @@ extension Ltm {
                 case .preserve: "preserve"
                 case .set: "set"
                 case .clear: "clear"
+                case .pmtu: "pmtu"
                 case .unrecognised(let text): text
                 }
             }
@@ -23559,36 +23773,6 @@ extension Ltm {
             }
         }
 
-        /// The words of `pva-offload-dynamic-priority`.
-        public enum PvaOffloadDynamicPriority: BigipModel.Word {
-            /// `enable`
-            case enable
-            /// `disable`
-            case disable
-            /// A word that this version does not know.
-            case unrecognised(Swift.String)
-
-            public init(_ text: Swift.String) {
-                switch text {
-                case "enable": self = .enable
-                case "disable": self = .disable
-                default: self = .unrecognised(text)
-                }
-            }
-
-            public var text: Swift.String {
-                switch self {
-                case .enable: "enable"
-                case .disable: "disable"
-                case .unrecognised(let text): text
-                }
-            }
-
-            public var isKnown: Swift.Bool {
-                if case .unrecognised = self { false } else { true }
-            }
-        }
-
         /// The words of `pva-offload-initial-priority`.
         public enum PvaOffloadInitialPriority: BigipModel.Word {
             /// `low`
@@ -23597,6 +23781,8 @@ extension Ltm {
             case medium
             /// `high`
             case high
+            /// `none`
+            case none_
             /// A word that this version does not know.
             case unrecognised(Swift.String)
 
@@ -23605,6 +23791,7 @@ extension Ltm {
                 case "low": self = .low
                 case "medium": self = .medium
                 case "high": self = .high
+                case "none": self = .none_
                 default: self = .unrecognised(text)
                 }
             }
@@ -23614,6 +23801,7 @@ extension Ltm {
                 case .low: "low"
                 case .medium: "medium"
                 case .high: "high"
+                case .none_: "none"
                 case .unrecognised(let text): text
                 }
             }
@@ -24048,9 +24236,9 @@ extension Ltm {
         }
 
         /// pva-offload-dynamic-priority.
-        public var pvaOffloadDynamicPriority: BigipModel.Ltm.ProfileFastl4.PvaOffloadDynamicPriority? {
+        public var pvaOffloadDynamicPriority: Swift.Bool? {
             get { _get("pva-offload-dynamic-priority") }
-            nonmutating set { _set("pva-offload-dynamic-priority", newValue?.text) }
+            nonmutating set { _set("pva-offload-dynamic-priority", newValue, "enabled", "disabled") }
         }
 
         /// pva-offload-initial-priority.
@@ -24137,8 +24325,8 @@ extension Ltm {
         }
 
         /// error-action. Default: `dont-forward`.
-        public var errorAction: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("error-action") }
+        public var errorAction: ErrorAction? {
+            get throws(BigipErrors.BigipError) { try _word("error-action") }
         }
 
         /// full-logon-parsing. Default: `true`.
@@ -24195,6 +24383,36 @@ extension Ltm {
         public var statisticsSampleInterval: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("statistics-sample-interval") }
         }
+
+        /// The words of `error-action`.
+        public enum ErrorAction: BigipModel.Word {
+            /// `dont-forward`
+            case dontForward
+            /// `drop-connection`
+            case dropConnection
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "dont-forward": self = .dontForward
+                case "drop-connection": self = .dropConnection
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .dontForward: "dont-forward"
+                case .dropConnection: "drop-connection"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
     }
 
     /// ltm/profile/ftp.
@@ -24248,8 +24466,8 @@ extension Ltm {
         }
 
         /// inherit-vlan-list. Default: `disabled`.
-        public var inheritVlanList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("inherit-vlan-list") }
+        public var inheritVlanList: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("inherit-vlan-list") }
         }
 
         /// log-profile.
@@ -24682,13 +24900,13 @@ extension Ltm {
         }
 
         /// request-chunking. Default: `preserve`.
-        public var requestChunking: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("request-chunking") }
+        public var requestChunking: RequestChunking? {
+            get throws(BigipErrors.BigipError) { try _word("request-chunking") }
         }
 
         /// response-chunking. Default: `preserve`.
-        public var responseChunking: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("response-chunking") }
+        public var responseChunking: ResponseChunking? {
+            get throws(BigipErrors.BigipError) { try _word("response-chunking") }
         }
 
         /// response-headers-permitted.
@@ -24789,6 +25007,86 @@ extension Ltm {
                 case .matching: "matching"
                 case .nodes: "nodes"
                 case .none_: "none"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `request-chunking`.
+        public enum RequestChunking: BigipModel.Word {
+            /// `preserve`
+            case preserve
+            /// `rechunk`
+            case rechunk
+            /// `sustain`
+            case sustain
+            /// `selective`
+            case selective
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "preserve": self = .preserve
+                case "rechunk": self = .rechunk
+                case "sustain": self = .sustain
+                case "selective": self = .selective
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .preserve: "preserve"
+                case .rechunk: "rechunk"
+                case .sustain: "sustain"
+                case .selective: "selective"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `response-chunking`.
+        public enum ResponseChunking: BigipModel.Word {
+            /// `preserve`
+            case preserve
+            /// `rechunk`
+            case rechunk
+            /// `sustain`
+            case sustain
+            /// `unchunk`
+            case unchunk
+            /// `selective`
+            case selective
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "preserve": self = .preserve
+                case "rechunk": self = .rechunk
+                case "sustain": self = .sustain
+                case "unchunk": self = .unchunk
+                case "selective": self = .selective
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .preserve: "preserve"
+                case .rechunk: "rechunk"
+                case .sustain: "sustain"
+                case .unchunk: "unchunk"
+                case .selective: "selective"
                 case .unrecognised(let text): text
                 }
             }
@@ -24983,15 +25281,15 @@ extension Ltm {
         }
 
         /// request-chunking. Default: `preserve`.
-        public var requestChunking: Swift.String? {
+        public var requestChunking: BigipModel.Ltm.ProfileHttp.RequestChunking? {
             get { _get("request-chunking") }
-            nonmutating set { _set("request-chunking", newValue) }
+            nonmutating set { _set("request-chunking", newValue?.text) }
         }
 
         /// response-chunking. Default: `preserve`.
-        public var responseChunking: Swift.String? {
+        public var responseChunking: BigipModel.Ltm.ProfileHttp.ResponseChunking? {
             get { _get("response-chunking") }
-            nonmutating set { _set("response-chunking", newValue) }
+            nonmutating set { _set("response-chunking", newValue?.text) }
         }
 
         /// response-headers-permitted.
@@ -25375,8 +25673,8 @@ extension Ltm {
         }
 
         /// default-state. Default: `enabled`.
-        public var defaultState: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("default-state") }
+        public var defaultState: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("default-state") }
         }
 
         /// defaults-from.
@@ -25507,8 +25805,8 @@ extension Ltm {
         }
 
         /// include-content-length.
-        public var includeContentLength: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("include-content-length") }
+        public var includeContentLength: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-content-length") }
         }
 
         /// The words of `activation-modes`.
@@ -25638,9 +25936,9 @@ extension Ltm {
         }
 
         /// include-content-length.
-        public var includeContentLength: Swift.String? {
+        public var includeContentLength: Swift.Bool? {
             get { _get("include-content-length") }
-            nonmutating set { _set("include-content-length", newValue) }
+            nonmutating set { _set("include-content-length", newValue, "enabled", "disabled") }
         }
     }
 
@@ -26075,8 +26373,8 @@ extension Ltm {
         }
 
         /// ip-ttl-mode.
-        public var ipTtlMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ip-ttl-mode") }
+        public var ipTtlMode: IpTtlMode? {
+            get throws(BigipErrors.BigipError) { try _word("ip-ttl-mode") }
         }
 
         /// ip-ttl-v4.
@@ -26087,6 +26385,40 @@ extension Ltm {
         /// ip-ttl-v6.
         public var ipTtlV6: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("ip-ttl-v6") }
+        }
+
+        /// The words of `ip-ttl-mode`.
+        public enum IpTtlMode: BigipModel.Word {
+            /// `preserve`
+            case preserve
+            /// `proxy`
+            case proxy
+            /// `set`
+            case set
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "preserve": self = .preserve
+                case "proxy": self = .proxy
+                case "set": self = .set
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .preserve: "preserve"
+                case .proxy: "proxy"
+                case .set: "set"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -26918,17 +27250,22 @@ extension Ltm {
 
     /// ltm/profile/nat-stats.
     ///
-    /// Kind `ltm/profile/nat-stats`. Access: refer.
+    /// Kind `ltm/profile/nat-stats`. Access: read.
     public struct ProfileNatStats: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "ltm/profile/nat-stats"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
         }
     }
 
@@ -26973,8 +27310,8 @@ extension Ltm {
         }
 
         /// netflow-version. Default: `version-5`.
-        public var netflowVersion: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("netflow-version") }
+        public var netflowVersion: NetflowVersion? {
+            get throws(BigipErrors.BigipError) { try _word("netflow-version") }
         }
 
         /// tm-partition.
@@ -26990,6 +27327,40 @@ extension Ltm {
         /// sampling-rate.
         public var samplingRate: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("sampling-rate") }
+        }
+
+        /// The words of `netflow-version`.
+        public enum NetflowVersion: BigipModel.Word {
+            /// `version-5`
+            case version5
+            /// `either-version`
+            case eitherVersion
+            /// `version-9`
+            case version9
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "version-5": self = .version5
+                case "either-version": self = .eitherVersion
+                case "version-9": self = .version9
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .version5: "version-5"
+                case .eitherVersion: "either-version"
+                case .version9: "version-9"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -27161,8 +27532,8 @@ extension Ltm {
         }
 
         /// cache-timeout. Default: `-1`.
-        public var cacheTimeout: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("cache-timeout") }
+        public var cacheTimeout: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("cache-timeout") }
         }
 
         /// clock-skew. Default: `300`.
@@ -27211,8 +27582,8 @@ extension Ltm {
         }
 
         /// sign-hash. Default: `sha256`.
-        public var signHash: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("sign-hash") }
+        public var signHash: SignHash? {
+            get throws(BigipErrors.BigipError) { try _word("sign-hash") }
         }
 
         /// signer-cert.
@@ -27246,8 +27617,8 @@ extension Ltm {
         }
 
         /// strict-resp-cert-check. Default: `disabled`.
-        public var strictRespCertCheck: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("strict-resp-cert-check") }
+        public var strictRespCertCheck: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("strict-resp-cert-check") }
         }
 
         /// timeout. Default: `8`.
@@ -27278,6 +27649,36 @@ extension Ltm {
         /// use-proxy-server. Default: `disabled`.
         public var useProxyServer: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("use-proxy-server") }
+        }
+
+        /// The words of `sign-hash`.
+        public enum SignHash: BigipModel.Word {
+            /// `sha256`
+            case sha256
+            /// `sha1`
+            case sha1
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "sha256": self = .sha256
+                case "sha1": self = .sha1
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .sha256: "sha256"
+                case .sha1: "sha1"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -28133,18 +28534,18 @@ extension Ltm {
         }
 
         /// log-request-logging-errors. Default: `no`.
-        public var logRequestLoggingErrors: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("log-request-logging-errors") }
+        public var logRequestLoggingErrors: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("log-request-logging-errors") }
         }
 
         /// log-response-by-default. Default: `yes`.
-        public var logResponseByDefault: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("log-response-by-default") }
+        public var logResponseByDefault: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("log-response-by-default") }
         }
 
         /// log-response-logging-errors. Default: `disabled`.
-        public var logResponseLoggingErrors: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("log-response-logging-errors") }
+        public var logResponseLoggingErrors: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("log-response-logging-errors") }
         }
 
         /// tm-partition.
@@ -28158,13 +28559,13 @@ extension Ltm {
         }
 
         /// proxy-close-on-error. Default: `no`.
-        public var proxyCloseOnError: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("proxy-close-on-error") }
+        public var proxyCloseOnError: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("proxy-close-on-error") }
         }
 
         /// proxy-respond-on-logging-error. Default: `no`.
-        public var proxyRespondOnLoggingError: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("proxy-respond-on-logging-error") }
+        public var proxyRespondOnLoggingError: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("proxy-respond-on-logging-error") }
         }
 
         /// proxy-response.
@@ -28183,8 +28584,8 @@ extension Ltm {
         }
 
         /// request-log-error-protocol. Default: `mds-udp`.
-        public var requestLogErrorProtocol: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("request-log-error-protocol") }
+        public var requestLogErrorProtocol: RequestLogErrorProtocol? {
+            get throws(BigipErrors.BigipError) { try _word("request-log-error-protocol") }
         }
 
         /// request-log-error-template.
@@ -28203,8 +28604,8 @@ extension Ltm {
         }
 
         /// request-log-protocol. Default: `mds-udp`.
-        public var requestLogProtocol: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("request-log-protocol") }
+        public var requestLogProtocol: RequestLogProtocol? {
+            get throws(BigipErrors.BigipError) { try _word("request-log-protocol") }
         }
 
         /// request-log-template.
@@ -28228,8 +28629,8 @@ extension Ltm {
         }
 
         /// response-log-error-protocol. Default: `mds-udp`.
-        public var responseLogErrorProtocol: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("response-log-error-protocol") }
+        public var responseLogErrorProtocol: ResponseLogErrorProtocol? {
+            get throws(BigipErrors.BigipError) { try _word("response-log-error-protocol") }
         }
 
         /// response-log-error-template.
@@ -28248,8 +28649,8 @@ extension Ltm {
         }
 
         /// response-log-protocol. Default: `mds-udp`.
-        public var responseLogProtocol: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("response-log-protocol") }
+        public var responseLogProtocol: ResponseLogProtocol? {
+            get throws(BigipErrors.BigipError) { try _word("response-log-protocol") }
         }
 
         /// response-log-template.
@@ -28265,6 +28666,174 @@ extension Ltm {
         /// log-response-logging-error.
         public var logResponseLoggingError: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("log-response-logging-error") }
+        }
+
+        /// The words of `request-log-error-protocol`.
+        public enum RequestLogErrorProtocol: BigipModel.Word {
+            /// `mds-udp`
+            case mdsUdp
+            /// `TCP`
+            case tcp
+            /// `UDP`
+            case udp
+            /// `none`
+            case none_
+            /// `mds-tcp`
+            case mdsTcp
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "mds-udp": self = .mdsUdp
+                case "TCP": self = .tcp
+                case "UDP": self = .udp
+                case "none": self = .none_
+                case "mds-tcp": self = .mdsTcp
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .mdsUdp: "mds-udp"
+                case .tcp: "TCP"
+                case .udp: "UDP"
+                case .none_: "none"
+                case .mdsTcp: "mds-tcp"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `request-log-protocol`.
+        public enum RequestLogProtocol: BigipModel.Word {
+            /// `mds-udp`
+            case mdsUdp
+            /// `TCP`
+            case tcp
+            /// `UDP`
+            case udp
+            /// `none`
+            case none_
+            /// `mds-tcp`
+            case mdsTcp
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "mds-udp": self = .mdsUdp
+                case "TCP": self = .tcp
+                case "UDP": self = .udp
+                case "none": self = .none_
+                case "mds-tcp": self = .mdsTcp
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .mdsUdp: "mds-udp"
+                case .tcp: "TCP"
+                case .udp: "UDP"
+                case .none_: "none"
+                case .mdsTcp: "mds-tcp"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `response-log-error-protocol`.
+        public enum ResponseLogErrorProtocol: BigipModel.Word {
+            /// `mds-udp`
+            case mdsUdp
+            /// `TCP`
+            case tcp
+            /// `UDP`
+            case udp
+            /// `none`
+            case none_
+            /// `mds-tcp`
+            case mdsTcp
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "mds-udp": self = .mdsUdp
+                case "TCP": self = .tcp
+                case "UDP": self = .udp
+                case "none": self = .none_
+                case "mds-tcp": self = .mdsTcp
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .mdsUdp: "mds-udp"
+                case .tcp: "TCP"
+                case .udp: "UDP"
+                case .none_: "none"
+                case .mdsTcp: "mds-tcp"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `response-log-protocol`.
+        public enum ResponseLogProtocol: BigipModel.Word {
+            /// `mds-udp`
+            case mdsUdp
+            /// `TCP`
+            case tcp
+            /// `UDP`
+            case udp
+            /// `none`
+            case none_
+            /// `mds-tcp`
+            case mdsTcp
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "mds-udp": self = .mdsUdp
+                case "TCP": self = .tcp
+                case "UDP": self = .udp
+                case "none": self = .none_
+                case "mds-tcp": self = .mdsTcp
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .mdsUdp: "mds-udp"
+                case .tcp: "TCP"
+                case .udp: "UDP"
+                case .none_: "none"
+                case .mdsTcp: "mds-tcp"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -28828,8 +29397,8 @@ extension Ltm {
         }
 
         /// client-side-multihoming. Default: `disabled`.
-        public var clientSideMultihoming: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("client-side-multihoming") }
+        public var clientSideMultihoming: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("client-side-multihoming") }
         }
 
         /// cookie-expiration. Default: `60`.
@@ -28968,8 +29537,8 @@ extension Ltm {
         }
 
         /// server-side-multihoming. Default: `disabled`.
-        public var serverSideMultihoming: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("server-side-multihoming") }
+        public var serverSideMultihoming: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("server-side-multihoming") }
         }
 
         /// tcp-shutdown.
@@ -29453,6 +30022,86 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _flag("unclean-shutdown") }
         }
 
+        /// c3d-ca-cert.
+        public var c3dCaCert: BigipModel.Sys.FileSslCert? {
+            get throws(BigipErrors.BigipError) { try c3dCaCertLink?.target }
+        }
+
+        /// The link of `c3dCaCert`, with the name of its target. It does not follow the link.
+        public var c3dCaCertLink: BigipModel.Link<BigipModel.Sys.FileSslCert>? {
+            get throws(BigipErrors.BigipError) { try _link("c3d-ca-cert") }
+        }
+
+        /// c3d-ca-key.
+        public var c3dCaKey: BigipModel.Sys.FileSslKey? {
+            get throws(BigipErrors.BigipError) { try c3dCaKeyLink?.target }
+        }
+
+        /// The link of `c3dCaKey`, with the name of its target. It does not follow the link.
+        public var c3dCaKeyLink: BigipModel.Link<BigipModel.Sys.FileSslKey>? {
+            get throws(BigipErrors.BigipError) { try _link("c3d-ca-key") }
+        }
+
+        /// c3d-cache-forged-cert.
+        public var c3dCacheForgedCert: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("c3d-cache-forged-cert") }
+        }
+
+        /// c3d-override-cert-start-date.
+        public var c3dOverrideCertStartDate: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("c3d-override-cert-start-date") }
+        }
+
+        /// log-publisher.
+        public var logPublisher: BigipModel.Sys.LogConfigPublisher? {
+            get throws(BigipErrors.BigipError) { try logPublisherLink?.target }
+        }
+
+        /// The link of `logPublisher`, with the name of its target. It does not follow the link.
+        public var logPublisherLink: BigipModel.Link<BigipModel.Sys.LogConfigPublisher>? {
+            get throws(BigipErrors.BigipError) { try _link("log-publisher") }
+        }
+
+        /// log-ssl-c3d-events.
+        public var logSslC3dEvents: LogSslC3dEvents? {
+            get throws(BigipErrors.BigipError) { try _word("log-ssl-c3d-events") }
+        }
+
+        /// log-ssl-client-authentication-events.
+        public var logSslClientAuthenticationEvents: LogSslClientAuthenticationEvents? {
+            get throws(BigipErrors.BigipError) { try _word("log-ssl-client-authentication-events") }
+        }
+
+        /// log-ssl-forward-proxy-events.
+        public var logSslForwardProxyEvents: LogSslForwardProxyEvents? {
+            get throws(BigipErrors.BigipError) { try _word("log-ssl-forward-proxy-events") }
+        }
+
+        /// log-ssl-handshake-events.
+        public var logSslHandshakeEvents: LogSslHandshakeEvents? {
+            get throws(BigipErrors.BigipError) { try _word("log-ssl-handshake-events") }
+        }
+
+        /// revoked-cert-status-response-control.
+        public var revokedCertStatusResponseControl: RevokedCertStatusResponseControl? {
+            get throws(BigipErrors.BigipError) { try _word("revoked-cert-status-response-control") }
+        }
+
+        /// ssl-c3d.
+        public var sslC3d: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ssl-c3d") }
+        }
+
+        /// ssl-forward-proxy-verified-handshake.
+        public var sslForwardProxyVerifiedHandshake: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ssl-forward-proxy-verified-handshake") }
+        }
+
+        /// unknown-cert-status-response-control.
+        public var unknownCertStatusResponseControl: UnknownCertStatusResponseControl? {
+            get throws(BigipErrors.BigipError) { try _word("unknown-cert-status-response-control") }
+        }
+
         /// The words of `authenticate`.
         public enum Authenticate: BigipModel.Word {
             /// `always`
@@ -29644,6 +30293,266 @@ extension Ltm {
                 case .sha1: "sha1"
                 case .sha256: "sha256"
                 case .sha384: "sha384"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `log-ssl-c3d-events`.
+        public enum LogSslC3dEvents: BigipModel.Word {
+            /// `alert`
+            case alert
+            /// `crit`
+            case crit
+            /// `debug`
+            case debug
+            /// `emerg`
+            case emerg
+            /// `err`
+            case err
+            /// `info`
+            case info
+            /// `notice`
+            case notice
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "alert": self = .alert
+                case "crit": self = .crit
+                case "debug": self = .debug
+                case "emerg": self = .emerg
+                case "err": self = .err
+                case "info": self = .info
+                case "notice": self = .notice
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .alert: "alert"
+                case .crit: "crit"
+                case .debug: "debug"
+                case .emerg: "emerg"
+                case .err: "err"
+                case .info: "info"
+                case .notice: "notice"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `log-ssl-client-authentication-events`.
+        public enum LogSslClientAuthenticationEvents: BigipModel.Word {
+            /// `alert`
+            case alert
+            /// `crit`
+            case crit
+            /// `debug`
+            case debug
+            /// `emerg`
+            case emerg
+            /// `err`
+            case err
+            /// `info`
+            case info
+            /// `notice`
+            case notice
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "alert": self = .alert
+                case "crit": self = .crit
+                case "debug": self = .debug
+                case "emerg": self = .emerg
+                case "err": self = .err
+                case "info": self = .info
+                case "notice": self = .notice
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .alert: "alert"
+                case .crit: "crit"
+                case .debug: "debug"
+                case .emerg: "emerg"
+                case .err: "err"
+                case .info: "info"
+                case .notice: "notice"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `log-ssl-forward-proxy-events`.
+        public enum LogSslForwardProxyEvents: BigipModel.Word {
+            /// `alert`
+            case alert
+            /// `crit`
+            case crit
+            /// `debug`
+            case debug
+            /// `emerg`
+            case emerg
+            /// `err`
+            case err
+            /// `info`
+            case info
+            /// `notice`
+            case notice
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "alert": self = .alert
+                case "crit": self = .crit
+                case "debug": self = .debug
+                case "emerg": self = .emerg
+                case "err": self = .err
+                case "info": self = .info
+                case "notice": self = .notice
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .alert: "alert"
+                case .crit: "crit"
+                case .debug: "debug"
+                case .emerg: "emerg"
+                case .err: "err"
+                case .info: "info"
+                case .notice: "notice"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `log-ssl-handshake-events`.
+        public enum LogSslHandshakeEvents: BigipModel.Word {
+            /// `alert`
+            case alert
+            /// `crit`
+            case crit
+            /// `debug`
+            case debug
+            /// `emerg`
+            case emerg
+            /// `err`
+            case err
+            /// `info`
+            case info
+            /// `notice`
+            case notice
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "alert": self = .alert
+                case "crit": self = .crit
+                case "debug": self = .debug
+                case "emerg": self = .emerg
+                case "err": self = .err
+                case "info": self = .info
+                case "notice": self = .notice
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .alert: "alert"
+                case .crit: "crit"
+                case .debug: "debug"
+                case .emerg: "emerg"
+                case .err: "err"
+                case .info: "info"
+                case .notice: "notice"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `revoked-cert-status-response-control`.
+        public enum RevokedCertStatusResponseControl: BigipModel.Word {
+            /// `ignore`
+            case ignore
+            /// `mask`
+            case mask
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "ignore": self = .ignore
+                case "mask": self = .mask
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .ignore: "ignore"
+                case .mask: "mask"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `unknown-cert-status-response-control`.
+        public enum UnknownCertStatusResponseControl: BigipModel.Word {
+            /// `drop`
+            case drop
+            /// `mask`
+            case mask
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "drop": self = .drop
+                case "mask": self = .mask
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .drop: "drop"
+                case .mask: "mask"
                 case .unrecognised(let text): text
                 }
             }
@@ -29960,6 +30869,84 @@ extension Ltm {
             get { _get("unclean-shutdown") }
             nonmutating set { _set("unclean-shutdown", newValue, "enabled", "disabled") }
         }
+
+        /// c3d-ca-cert.
+        public var c3dCaCert: (any BigipModel.Named<BigipModel.Sys.FileSslCert>)? {
+            get { _get("c3d-ca-cert") }
+            nonmutating set { _set("c3d-ca-cert", link: newValue) }
+        }
+
+        /// c3d-ca-key.
+        public var c3dCaKey: (any BigipModel.Named<BigipModel.Sys.FileSslKey>)? {
+            get { _get("c3d-ca-key") }
+            nonmutating set { _set("c3d-ca-key", link: newValue) }
+        }
+
+        /// c3d-cache-forged-cert.
+        public var c3dCacheForgedCert: Swift.Bool? {
+            get { _get("c3d-cache-forged-cert") }
+            nonmutating set { _set("c3d-cache-forged-cert", newValue, "enabled", "disabled") }
+        }
+
+        /// c3d-override-cert-start-date.
+        public var c3dOverrideCertStartDate: Swift.Bool? {
+            get { _get("c3d-override-cert-start-date") }
+            nonmutating set { _set("c3d-override-cert-start-date", newValue, "enabled", "disabled") }
+        }
+
+        /// log-publisher.
+        public var logPublisher: (any BigipModel.Named<BigipModel.Sys.LogConfigPublisher>)? {
+            get { _get("log-publisher") }
+            nonmutating set { _set("log-publisher", link: newValue) }
+        }
+
+        /// log-ssl-c3d-events.
+        public var logSslC3dEvents: BigipModel.Ltm.ProfileServerSsl.LogSslC3dEvents? {
+            get { _get("log-ssl-c3d-events") }
+            nonmutating set { _set("log-ssl-c3d-events", newValue?.text) }
+        }
+
+        /// log-ssl-client-authentication-events.
+        public var logSslClientAuthenticationEvents: BigipModel.Ltm.ProfileServerSsl.LogSslClientAuthenticationEvents? {
+            get { _get("log-ssl-client-authentication-events") }
+            nonmutating set { _set("log-ssl-client-authentication-events", newValue?.text) }
+        }
+
+        /// log-ssl-forward-proxy-events.
+        public var logSslForwardProxyEvents: BigipModel.Ltm.ProfileServerSsl.LogSslForwardProxyEvents? {
+            get { _get("log-ssl-forward-proxy-events") }
+            nonmutating set { _set("log-ssl-forward-proxy-events", newValue?.text) }
+        }
+
+        /// log-ssl-handshake-events.
+        public var logSslHandshakeEvents: BigipModel.Ltm.ProfileServerSsl.LogSslHandshakeEvents? {
+            get { _get("log-ssl-handshake-events") }
+            nonmutating set { _set("log-ssl-handshake-events", newValue?.text) }
+        }
+
+        /// revoked-cert-status-response-control.
+        public var revokedCertStatusResponseControl: BigipModel.Ltm.ProfileServerSsl.RevokedCertStatusResponseControl? {
+            get { _get("revoked-cert-status-response-control") }
+            nonmutating set { _set("revoked-cert-status-response-control", newValue?.text) }
+        }
+
+        /// ssl-c3d.
+        public var sslC3d: Swift.Bool? {
+            get { _get("ssl-c3d") }
+            nonmutating set { _set("ssl-c3d", newValue, "enabled", "disabled") }
+        }
+
+        /// ssl-forward-proxy-verified-handshake.
+        public var sslForwardProxyVerifiedHandshake: Swift.Bool? {
+            get { _get("ssl-forward-proxy-verified-handshake") }
+            nonmutating set { _set("ssl-forward-proxy-verified-handshake", newValue, "enabled", "disabled") }
+        }
+
+        /// unknown-cert-status-response-control.
+        public var unknownCertStatusResponseControl: BigipModel.Ltm.ProfileServerSsl.UnknownCertStatusResponseControl? {
+            get { _get("unknown-cert-status-response-control") }
+            nonmutating set { _set("unknown-cert-status-response-control", newValue?.text) }
+        }
     }
 
     /// ltm/profile/service.
@@ -29988,8 +30975,54 @@ extension Ltm {
         }
 
         /// type. Default: `inline`.
-        public var type: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("type") }
+        public var type: TypeObject? {
+            get throws(BigipErrors.BigipError) { try _word("type") }
+        }
+
+        /// The words of `type`.
+        public enum TypeObject: BigipModel.Word {
+            /// `inline`
+            case inline
+            /// `captive-portal`
+            case captivePortal
+            /// `icap`
+            case icap
+            /// `inline-http`
+            case inlineHttp
+            /// `inline-http-explicit`
+            case inlineHttpExplicit
+            /// `tap`
+            case tap
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "inline": self = .inline
+                case "captive-portal": self = .captivePortal
+                case "icap": self = .icap
+                case "inline-http": self = .inlineHttp
+                case "inline-http-explicit": self = .inlineHttpExplicit
+                case "tap": self = .tap
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .inline: "inline"
+                case .captivePortal: "captive-portal"
+                case .icap: "icap"
+                case .inlineHttp: "inline-http"
+                case .inlineHttpExplicit: "inline-http-explicit"
+                case .tap: "tap"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -30550,13 +31583,43 @@ extension Ltm {
         }
 
         /// local-peer.
-        public var localPeer: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("local-peer") }
+        public var localPeer: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("local-peer") }
         }
 
         /// session-lookup-type.
-        public var sessionLookupType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("session-lookup-type") }
+        public var sessionLookupType: SessionLookupType? {
+            get throws(BigipErrors.BigipError) { try _word("session-lookup-type") }
+        }
+
+        /// The words of `session-lookup-type`.
+        public enum SessionLookupType: BigipModel.Word {
+            /// `http-header`
+            case httpHeader
+            /// `session-flow`
+            case sessionFlow
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "http-header": self = .httpHeader
+                case "session-flow": self = .sessionFlow
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .httpHeader: "http-header"
+                case .sessionFlow: "session-flow"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -30626,13 +31689,13 @@ extension Ltm {
         }
 
         /// local-peer.
-        public var localPeer: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("local-peer") }
+        public var localPeer: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("local-peer") }
         }
 
         /// session-lookup-type.
-        public var sessionLookupType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("session-lookup-type") }
+        public var sessionLookupType: SessionLookupType? {
+            get throws(BigipErrors.BigipError) { try _word("session-lookup-type") }
         }
 
         /// splitsessionclient.
@@ -30643,6 +31706,36 @@ extension Ltm {
         /// The link of `splitsessionclient`, with the name of its target. It does not follow the link.
         public var splitsessionclientLink: BigipModel.Link<BigipModel.Ltm.ProfileSplitsessionclient>? {
             get throws(BigipErrors.BigipError) { try _link("splitsessionclient") }
+        }
+
+        /// The words of `session-lookup-type`.
+        public enum SessionLookupType: BigipModel.Word {
+            /// `http-header`
+            case httpHeader
+            /// `session-flow`
+            case sessionFlow
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "http-header": self = .httpHeader
+                case "session-flow": self = .sessionFlow
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .httpHeader: "http-header"
+                case .sessionFlow: "session-flow"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -33830,8 +34923,8 @@ extension Ltm {
         }
 
         /// state. Default: `disabled`.
-        public var state: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("state") }
+        public var state: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("state") }
         }
 
         /// vs-filter.
@@ -34712,9 +35805,9 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _text("protocol") }
         }
 
-        /// route-domain. Default: `any`.
-        public var routeDomain: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("route-domain") }
+        /// route-domain.
+        public var routeDomain: BigipModel.LinkOrWord<BigipModel.Net.RouteDomain>? {
+            get throws(BigipErrors.BigipError) { try _linkOrWord("route-domain") }
         }
 
         /// source-address-inline.
@@ -34832,8 +35925,8 @@ extension Ltm {
         }
 
         /// Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: `any`.
-        public var ipProtocol: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ip-protocol") }
+        public var ipProtocol: IpProtocol? {
+            get throws(BigipErrors.BigipError) { try _word("ip-protocol") }
         }
 
         /// Connection limit. Maximum concurrent connections handled by this listener. Default: `0`.
@@ -34987,8 +36080,8 @@ extension Ltm {
         }
 
         /// Connection rate limit. Maximum accepted connection rate per second. Default: `disabled`.
-        public var rateLimit: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("rate-limit") }
+        public var rateLimit: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("rate-limit") }
         }
 
         /// Rate limit destination mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`.
@@ -35112,8 +36205,8 @@ extension Ltm {
         }
 
         /// mobile-app-tunnel. Deprecated since version 13.1. Default: `disabled`.
-        public var mobileAppTunnel: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("mobile-app-tunnel") }
+        public var mobileAppTunnel: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("mobile-app-tunnel") }
         }
 
         /// tm-partition. Administrative partition indicated by this property.
@@ -35266,6 +36359,36 @@ extension Ltm {
                 case .default_: "default"
                 case .enabled: "enabled"
                 case .disabled: "disabled"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `ip-protocol`.
+        public enum IpProtocol: BigipModel.Word {
+            /// `any`
+            case any_
+            /// `tcp`
+            case tcp
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "any": self = .any_
+                case "tcp": self = .tcp
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .any_: "any"
+                case .tcp: "tcp"
                 case .unrecognised(let text): text
                 }
             }
@@ -35492,9 +36615,9 @@ extension Ltm {
         }
 
         /// Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: `any`.
-        public var ipProtocol: Swift.String? {
+        public var ipProtocol: BigipModel.Ltm.Virtual.IpProtocol? {
             get { _get("ip-protocol") }
-            nonmutating set { _set("ip-protocol", newValue) }
+            nonmutating set { _set("ip-protocol", newValue?.text) }
         }
 
         /// Connection limit. Maximum concurrent connections handled by this listener. Default: `0`.
@@ -35632,7 +36755,7 @@ extension Ltm {
         }
 
         /// Connection rate limit. Maximum accepted connection rate per second. Default: `disabled`.
-        public var rateLimit: Swift.String? {
+        public var rateLimit: BigipModel.NumberOrWord? {
             get { _get("rate-limit") }
             nonmutating set { _set("rate-limit", newValue) }
         }
@@ -35754,9 +36877,9 @@ extension Ltm {
         }
 
         /// mobile-app-tunnel. Deprecated since version 13.1. Default: `disabled`.
-        public var mobileAppTunnel: Swift.String? {
+        public var mobileAppTunnel: Swift.Bool? {
             get { _get("mobile-app-tunnel") }
-            nonmutating set { _set("mobile-app-tunnel", newValue) }
+            nonmutating set { _set("mobile-app-tunnel", newValue, "enabled", "disabled") }
         }
 
         /// tm-partition. Administrative partition indicated by this property.

@@ -241,7 +241,7 @@ fn read_type(interface: &Interface, field: &Field) -> Option<String> {
         Shape::Parts => format!("Hash[String, {}]", reference(part(interface, field)?, "")),
         Shape::List(item) => format!("Array[{}]?", item_type(field, item)),
         Shape::Monitors => "::BigIP::Model::MonitorRule?".into(),
-        Shape::Text => "String?".into(),
+        Shape::Text | Shape::Target => "String?".into(),
     })
 }
 
@@ -269,7 +269,7 @@ fn edit_type(interface: &Interface, field: &Field) -> String {
             "::BigIP::Model::MonitorRule | ::BigIP::Model::KindObject | ::BigIP::Key | String"
                 .into()
         }
-        Shape::Text | Shape::Parts | Shape::Attachments => "String".into(),
+        Shape::Text | Shape::Target | Shape::Parts | Shape::Attachments => "String".into(),
     }
 }
 
@@ -340,8 +340,13 @@ fn read_signature(out: &mut String, interface: &Interface, module: &Module, kind
         "      class {} < ::BigIP::Model::KindObject\n{IN}KIND: String\n{IN}ACCESS: String",
         kind.class(RB)
     );
-    if &*kind.id == "sys/file/ssl-cert" {
-        let _ = writeln!(out, "\n{IN}include ::BigIP::Model::Certificate");
+    let module = match &*kind.id {
+        "sys/file/ssl-cert" => Some("Certificate"),
+        "sys/db" => Some("Variable"),
+        _ => None,
+    };
+    if let Some(module) = module {
+        let _ = writeln!(out, "\n{IN}include ::BigIP::Model::{module}");
     }
     if let Some(links) = &links {
         let _ = writeln!(

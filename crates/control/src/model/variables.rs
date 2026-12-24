@@ -3,7 +3,6 @@
 
 //! The typed value of a database variable.
 
-use bigip_adaptor::variable;
 use bigip_call::Error;
 use bigip_object::{ValueRange, VariableValue};
 
@@ -18,7 +17,7 @@ impl Db<'_> {
     /// The source does not give the value or its range, or the value is a
     /// secret.
     pub fn typed_value(&self) -> Result<VariableValue, Error> {
-        Ok(variable::value(dynamic::read(self.0.0)?)?)
+        dynamic::typed_value(self.0.0)
     }
 
     /// The default of the device in its type.
@@ -26,7 +25,7 @@ impl Db<'_> {
     /// # Errors
     /// As for [`Db::typed_value`].
     pub fn typed_default(&self) -> Result<VariableValue, Error> {
-        Ok(variable::default_value(dynamic::read(self.0.0)?)?)
+        dynamic::typed_default(self.0.0)
     }
 
     /// The values that the device permits.
@@ -34,6 +33,6 @@ impl Db<'_> {
     /// # Errors
     /// The source does not give the range.
     pub fn range(&self) -> Result<ValueRange, Error> {
-        Ok(variable::range(dynamic::read(self.0.0)?)?)
+        dynamic::permits(self.0.0)
     }
 }

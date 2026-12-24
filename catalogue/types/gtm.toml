@@ -713,6 +713,12 @@ facts = { to = ["ltm/pool"], form = "link" }
 
 [[record]]
 part = "model"
+record = "field"
+id = "gtm/listener#profiles"
+facts = { to = ["gtm/listener/profiles"], form = "parts" }
+
+[[record]]
+part = "model"
 record = "member"
 id = "gtm/listener#source-address-translation"
 facts = { form = "block" }
@@ -4292,6 +4298,12 @@ part = "model"
 record = "field"
 id = "gtm/prober-pool#load-balancing-mode"
 facts = { keywords = ["global-availability", "round-robin"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/prober-pool#members"
+facts = { to = ["gtm/prober-pool/members"], form = "parts" }
 
 [[record]]
 part = "model"

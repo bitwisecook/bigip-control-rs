@@ -516,7 +516,10 @@ mod tests {
     fn the_catalogue_and_the_planner_agree_on_the_words() {
         for field in FIELDS {
             let kind = item_kind(field);
-            for known in &crate::schema().get(&kind).unwrap().fields {
+            let known = crate::schema().get(&kind).unwrap();
+            // Only the REST reference has these names, and they are no words of tmsh.
+            let words = known.fields.iter().filter(|f| !f.name.ends_with("_spec"));
+            for known in words {
                 let word = if &*known.name == "tm-name" {
                     "name"
                 } else {

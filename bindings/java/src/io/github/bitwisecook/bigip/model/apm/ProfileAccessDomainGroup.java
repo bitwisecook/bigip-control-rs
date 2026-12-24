@@ -10,11 +10,15 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.Optional;
 
 /**
  * apm/profile/access/domain-groups.
  *
- * <p>Kind <code>apm/profile/access/domain-groups</code>. Access: refer.
+ * <p>Kind <code>apm/profile/access/domain-groups</code>. Access: read.
  */
 public final class ProfileAccessDomainGroup extends TypedObject
         implements Named<ProfileAccessDomainGroup> {
@@ -22,7 +26,7 @@ public final class ProfileAccessDomainGroup extends TypedObject
     public static final String KIND = "apm/profile/access/domain-groups";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +37,82 @@ public final class ProfileAccessDomainGroup extends TypedObject
      */
     public ProfileAccessDomainGroup(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * httponly-cookie.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> httponlyCookie() {
+        return readFlag("httponly-cookie");
+    }
+
+    /**
+     * persistent-cookie.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> persistentCookie() {
+        return readFlag("persistent-cookie");
+    }
+
+    /**
+     * samesite-cookie.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> samesiteCookie() {
+        return readFlag("samesite-cookie");
+    }
+
+    /**
+     * samesite-cookie-attr-value.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<SamesiteCookieAttrValue>> samesiteCookieAttrValue() {
+        return readOpenWord("samesite-cookie-attr-value", SamesiteCookieAttrValue.values());
+    }
+
+    /**
+     * secure-cookie.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> secureCookie() {
+        return readFlag("secure-cookie");
+    }
+
+    /** The words of <code>samesite-cookie-attr-value</code>. */
+    public enum SamesiteCookieAttrValue implements Word {
+        /** <code>lax</code>. */
+        LAX("lax"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>strict</code>. */
+        STRICT("strict"),
+        ;
+
+        private final String text;
+
+        SamesiteCookieAttrValue(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

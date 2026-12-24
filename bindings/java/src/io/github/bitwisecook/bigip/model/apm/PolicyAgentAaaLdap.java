@@ -170,8 +170,8 @@ public final class PolicyAgentAaaLdap extends TypedObject implements Named<Polic
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> pwdComplexityCheck() {
-        return readText("pwd-complexity-check");
+    public Optional<Boolean> pwdComplexityCheck() {
+        return readFlag("pwd-complexity-check");
     }
 
     /**

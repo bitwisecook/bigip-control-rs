@@ -4,6 +4,9 @@
 #include "io_github_bitwisecook_bigip_adaptor_Native.h"
 #include "arena.h"
 
+#include <inttypes.h>
+#include <stdio.h>
+
 // The links of a view, and the reasons why a view has no value.
 
 /* Object[]{Long complete, Object[]{name, key, field, reason, error}...}. */
@@ -142,6 +145,57 @@ JNIEXPORT jboolean NATIVE(viewIsPair)(JNIEnv *env, jclass type, jlong view, jobj
     bigip_key_free(first);
     bigip_key_free(second);
     return pair ? JNI_TRUE : JNI_FALSE;
+}
+
+static jobject limit(const jni_context *c, const bigip_variable_value *value) {
+    char number[24];
+    if (value->type == BIGIP_VARIABLE_NUMBER) {
+        snprintf(number, sizeof number, "%" PRId64, value->number);
+    } else if (value->type == BIGIP_VARIABLE_LARGE_NUMBER) {
+        snprintf(number, sizeof number, "%" PRIu64, value->large_number);
+    } else {
+        return NULL;
+    }
+    return text(c, number);
+}
+
+/* Object[]{Long type, Long flag, text, Long range, min, max, Object[] words, range text}. The part is 0 for the range,
+ * 1 for the value and 2 for the default. */
+static jobjectArray variable_tree(const jni_context *c, const bigip_variable *variable) {
+    const bigip_variable_value *value = bigip_variable_get(variable);
+    const bigip_variable_range *range = bigip_variable_permits(variable);
+    jobjectArray tree = objects(c, 8);
+    jobjectArray words = objects(c, range->word_count);
+    for (size_t i = 0; i < range->word_count && !failed(c); ++i) put(c, words, i, text(c, range->words[i]));
+    put(c, tree, 0, box(c, value->type));
+    put(c, tree, 1, box(c, value->flag ? 1 : 0));
+    put(c, tree, 2, text(c, value->text));
+    put(c, tree, 3, box(c, range->type));
+    put(c, tree, 4, limit(c, &range->min));
+    put(c, tree, 5, limit(c, &range->max));
+    put(c, tree, 6, words);
+    put(c, tree, 7, text(c, range->text));
+    return tree;
+}
+
+JNIEXPORT jobjectArray NATIVE(viewVariable)(JNIEnv *env, jclass type, jlong view, jobjectArray key_texts,
+                                            jint part) {
+    (void)type;
+    bigip_key *key = key_of(env, 0, key_texts);
+    if (key == NULL) return NULL;
+    jni_context c;
+    jobjectArray tree = NULL;
+    bigip_variable *variable = NULL;
+    bigip_error *error = NULL;
+    const bigip_result result = (part == 0   ? bigip_view_variable_range
+                                 : part == 1 ? bigip_view_variable
+                                             : bigip_view_variable_default)(POINTER(const bigip_view, view), key,
+                                                                            &variable, &error);
+    if (result != BIGIP_SUCCEEDED) throw_error(env, error);
+    else if (context_init(env, &c)) tree = variable_tree(&c, variable);
+    bigip_variable_free(variable);
+    bigip_key_free(key);
+    return tree;
 }
 
 JNIEXPORT jobjectArray NATIVE(viewRefused)(JNIEnv *env, jclass type, jlong view) {

@@ -80,8 +80,8 @@ public final class MonitorMqtt extends TypedObject implements Named<MonitorMqtt>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> debug() {
-        return readText("debug");
+    public Optional<Boolean> debug() {
+        return readFlag("debug");
     }
 
     /**
@@ -164,12 +164,23 @@ public final class MonitorMqtt extends TypedObject implements Named<MonitorMqtt>
     /**
      * snat-pool.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> snatPool() {
-        return readText("snat-pool");
+    public Optional<Snatpool> snatPool() {
+        return snatPoolLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #snatPool}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<Snatpool>> snatPoolLink() {
+        return readLink("snat-pool", Snatpool.class);
     }
 
     /**

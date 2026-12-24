@@ -532,8 +532,10 @@ impl<'v> ApplicationTemplate<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn ignore_verification(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("ignore-verification")
+    pub fn ignore_verification(
+        &self,
+    ) -> Result<Option<ApplicationTemplateIgnoreVerification>, Error> {
+        self.0.word("ignore-verification")
     }
 
     /// tm-partition.
@@ -665,6 +667,14 @@ impl<'v> ApplicationTemplate<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn state(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("state")
+    }
+}
+
+words! {
+    /// The words of `ignore-verification` of `sys/application/template`.
+    ApplicationTemplateIgnoreVerification {
+        False = "false",
+        True = "true",
     }
 }
 
@@ -9829,7 +9839,17 @@ impl<'v> LogConfigDestinationIpfix<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn transport_profile(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-ltm")]
+    pub fn transport_profile(&self) -> Result<Option<super::ltm::ProfileUdp<'v>>, Error> {
+        self.0.link("transport-profile")
+    }
+
+    /// The full path of the target of [`transport_profile`](Self::transport_profile), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn transport_profile_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("transport-profile")
     }
 }
@@ -10345,6 +10365,7 @@ words! {
         Alertd = "alertd",
         All = "all",
         ApiProtection = "api-protection",
+        ApmWebsso = "apm-websso",
         Apmacl = "apmacl",
         Arp = "arp",
         Authz = "authz",
@@ -10362,7 +10383,6 @@ words! {
         Bigpipe = "bigpipe",
         Bigstart = "bigstart",
         Bp = "bp",
-        Keymgmtd = "keymgmtd",
         Checkcert = "checkcert",
         Chmand = "chmand",
         Cifs = "cifs",
@@ -10373,6 +10393,8 @@ words! {
         CommonFpdd = "common-fpdd",
         ConfigDb = "config-db",
         Connapi = "connapi",
+        Connector = "connector",
+        Cryptod = "cryptod",
         Cs = "cs",
         Cssd = "cssd",
         Csyncd = "csyncd",
@@ -10383,9 +10405,11 @@ words! {
         Diameter = "diameter",
         Dmon = "dmon",
         Dosprotect = "dosprotect",
+        Dpi = "dpi",
         Dummy = "dummy",
         Dwbld = "dwbld",
         Dynad = "dynad",
+        Dynconfd = "dynconfd",
         Eca = "eca",
         EmAdmin = "em-admin",
         EmAlert = "em-alert",
@@ -10401,13 +10425,16 @@ words! {
         Errdefsd = "errdefsd",
         Eventd = "eventd",
         Evrouted = "evrouted",
+        F5ApiCom = "f5-api-com",
         Fflag = "fflag",
         Fips = "fips",
-        FirewallFqdn = "firewall-FQDN",
+        FirewallFqdn = "firewall-fqdn",
         FirewallNat = "firewall-nat",
         Fix = "fix",
+        Flowspecd = "flowspecd",
         Ftp = "ftp",
         GetDossier = "get-dossier",
+        Gpa = "gpa",
         Gtmd = "gtmd",
         Gtp = "gtp",
         Guestagentd = "guestagentd",
@@ -10418,25 +10445,32 @@ words! {
         HornetLib = "hornet-lib",
         HornetNest = "hornet-nest",
         HornetNestFlowManager = "hornet-nest-flow-manager",
+        HornetNestFlowMgr = "hornet-nest-flow-mgr",
         HornetNestUpdater = "hornet-nest-updater",
         HornetNeuronUpdater = "hornet-neuron-updater",
         HornetServer = "hornet-server",
         HornetTextClient = "hornet-text-client",
         Hostagentd = "hostagentd",
-        Http = "http",
         Htconnector = "htconnector",
+        Http = "http",
         Hwctl = "hwctl",
         Hwpd = "hwpd",
+        Icap = "icap",
+        IcrEventd = "icr-eventd",
         Icrd = "icrd",
         Imap = "imap",
+        Ip = "ip",
         Ipfix = "ipfix",
         IpfixProxy = "ipfix-proxy",
         Ipfixirules = "ipfixirules",
         Iprepd = "iprepd",
+        Ips = "ips",
         Ipsec = "ipsec",
+        Ipsecalg = "ipsecalg",
         Isession = "isession",
         Istatsd = "istatsd",
         Ivs = "ivs",
+        Keymgmtd = "keymgmtd",
         Lacpd = "lacpd",
         Layer4 = "layer4",
         Libhal = "libhal",
@@ -10470,20 +10504,29 @@ words! {
         Mdm = "mdm",
         MgmtAcld = "mgmt-acld",
         Mr = "mr",
+        Mrftrap = "mrftrap",
+        Mrmqtt = "mrmqtt",
         Mrsip = "mrsip",
         Msgbusd = "msgbusd",
         Mysqlhad = "mysqlhad",
         Natstatsd = "natstatsd",
         Net = "net",
+        Netflow = "netflow",
+        Network = "network",
         NoSource = "no-source",
+        Oauth = "oauth",
+        OcspResponder = "ocsp-responder",
+        Paa = "paa",
         PacketFilter = "packet-filter",
         Pccd = "pccd",
         Pcp = "pcp",
         Pem = "pem",
         Pfmand = "pfmand",
         Pgadmind = "pgadmind",
+        Phonehome = "phonehome",
         Pkcs11d = "pkcs11d",
         Pktclass = "pktclass",
+        Pktfilter = "pktfilter",
         Plugin = "plugin",
         Policy = "policy",
         Pop3 = "pop3",
@@ -10507,6 +10550,7 @@ words! {
         Scriptd = "scriptd",
         Sctp = "sctp",
         Sdmd = "sdmd",
+        Service = "service",
         Sflow = "sflow",
         Shell = "shell",
         Shmmapd = "shmmapd",
@@ -10535,6 +10579,7 @@ words! {
         TclChecker = "tcl-checker",
         Tcpdump = "tcpdump",
         Tftp = "tftp",
+        Tma = "tma",
         Tmm = "tmm",
         TmmTcp = "tmm-tcp",
         Tmrouted = "tmrouted",
@@ -10555,11 +10600,6 @@ words! {
         Xdb = "xdb",
         Zfd = "zfd",
         Zxfrd = "zxfrd",
-        Gpa = "gpa",
-        Cryptod = "cryptod",
-        IcrEventd = "icr-eventd",
-        Ips = "ips",
-        Dpi = "dpi",
     }
 }
 
@@ -10637,12 +10677,12 @@ impl<'v> LogRotate<'v> {
         self.0.text("ilx-include")
     }
 
-    /// ilx-rotations.
+    /// ilx-rotations. Default: `10`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn ilx_rotations(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("ilx-rotations")
+    pub fn ilx_rotations(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ilx-rotations")
     }
 
     /// ilx-schedule.

@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Map;
 import java.util.Optional;
@@ -70,8 +72,8 @@ public final class SfcChain extends TypedObject implements Named<SfcChain> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> chainType() {
-        return readText("chain-type");
+    public Optional<ValueOrText<ChainType>> chainType() {
+        return readOpenWord("chain-type", ChainType.values());
     }
 
     /**
@@ -127,5 +129,25 @@ public final class SfcChain extends TypedObject implements Named<SfcChain> {
      */
     public OptionalLong startServiceIndex() {
         return readInteger("start-service-index");
+    }
+
+    /** The words of <code>chain-type</code>. */
+    public enum ChainType implements Word {
+        /** <code>asymmetric</code>. */
+        ASYMMETRIC("asymmetric"),
+        /** <code>symmetric</code>. */
+        SYMMETRIC("symmetric"),
+        ;
+
+        private final String text;
+
+        ChainType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -45,8 +47,8 @@ public final class PolicyAgentClientInformation extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> allowUnsignedClientInfo() {
-        return readText("allow-unsigned-client-info");
+    public Optional<Boolean> allowUnsignedClientInfo() {
+        return readFlag("allow-unsigned-client-info");
     }
 
     /**
@@ -76,12 +78,25 @@ public final class PolicyAgentClientInformation extends TypedObject
     /**
      * certificate-file.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> certificateFile() {
-        return readText("certificate-file");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslCert> certificateFile() {
+        return certificateFileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #certificateFile}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>> certificateFileLink() {
+        return readLink(
+                "certificate-file", io.github.bitwisecook.bigip.model.sys.FileSslCert.class);
     }
 
     /**
@@ -91,7 +106,27 @@ public final class PolicyAgentClientInformation extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> type() {
-        return readText("type");
+    public Optional<ValueOrText<Type>> type() {
+        return readOpenWord("type", Type.values());
+    }
+
+    /** The words of <code>type</code>. */
+    public enum Type implements Word {
+        /** <code>standard</code>. */
+        STANDARD("standard"),
+        /** <code>check-data</code>. */
+        CHECK_DATA("check-data"),
+        ;
+
+        private final String text;
+
+        Type(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

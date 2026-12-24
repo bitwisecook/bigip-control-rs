@@ -108,6 +108,17 @@ public final class DosDeviceConfig extends TypedObject implements Named<DosDevic
     }
 
     /**
+     * dns-dos-mitigation-percentage.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong dnsDosMitigationPercentage() {
+        return readInteger("dns-dos-mitigation-percentage");
+    }
+
+    /**
      * ip-uncommon-protolist.
      *
      * @return the object at the end of the link, or empty when it is not set
@@ -130,6 +141,50 @@ public final class DosDeviceConfig extends TypedObject implements Named<DosDevic
         return readLink("ip-uncommon-protolist", DosIpUncommonProtolist.class);
     }
 
+    /**
+     * network-dos-mitigation-percentage.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong networkDosMitigationPercentage() {
+        return readInteger("network-dos-mitigation-percentage");
+    }
+
+    /**
+     * sip-dos-mitigation-percentage.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong sipDosMitigationPercentage() {
+        return readInteger("sip-dos-mitigation-percentage");
+    }
+
+    /**
+     * syn-cookie-dsr-flow-reset-by.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<SynCookieDsrFlowResetBy> synCookieDsrFlowResetBy() {
+        return readWord("syn-cookie-dsr-flow-reset-by", SynCookieDsrFlowResetBy.values());
+    }
+
+    /**
+     * syn-cookie-whitelist.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> synCookieWhitelist() {
+        return readFlag("syn-cookie-whitelist");
+    }
+
     /** The words of <code>threshold-sensitivity</code>. */
     public enum ThresholdSensitivity implements Word {
         /** <code>low</code>. */
@@ -144,6 +199,29 @@ public final class DosDeviceConfig extends TypedObject implements Named<DosDevic
         private final String text;
 
         ThresholdSensitivity(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>syn-cookie-dsr-flow-reset-by</code>. */
+    public enum SynCookieDsrFlowResetBy implements Word {
+        /** <code>bigip</code>. */
+        BIGIP("bigip"),
+        /** <code>client</code>. */
+        CLIENT("client"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        SynCookieDsrFlowResetBy(String text) {
             this.text = text;
         }
 
