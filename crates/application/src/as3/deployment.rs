@@ -18,6 +18,10 @@ use serde_json::{Value, json};
 use super::{Declaration, Invalid, check};
 use crate::document::typed::escaped;
 
+mod secrets;
+
+pub use secrets::{Form, Protected, fill};
+
 /// The tenant that all other tenants share.
 const COMMON: &str = "Common";
 /// The key that AS3 compares with its stored declaration.
@@ -33,6 +37,17 @@ pub enum DeploymentError {
     NoTenant,
     #[error("the tenant Common belongs to the whole device, and this library does not deploy it")]
     Common,
+    /// A plan shows its documents, so they cannot have the value of a secret.
+    /// The path can name a place, and never has the value.
+    #[error(
+        "{0} has a secret value. Use a token such as {{\"secret\": \"name\", \"version\": \"1\"}}"
+    )]
+    Value(String),
+    #[error("{0} has an incorrect token, or it is not a place for a secret")]
+    Token(String),
+    /// AS3 never says which secret it has.
+    #[error("the token in {0} needs a version")]
+    Version(String),
     /// The request decides this, and not the document.
     #[error("{path} is not permitted here: {reason}")]
     Setting { path: String, reason: &'static str },
@@ -44,9 +59,10 @@ pub struct TenantDocument {
     tenant: String,
     /// The declaration with only this tenant.
     declaration: Value,
+    protected: Vec<Protected>,
 }
 
-/// A tenant can have secrets, so this shows only its name.
+/// A declaration is long, so this shows only the name of its tenant.
 impl std::fmt::Debug for TenantDocument {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         formatter
@@ -75,28 +91,18 @@ impl TenantDocument {
         if adc.get(COMMON).is_some() {
             return Err(DeploymentError::Common);
         }
+        secrets::check(adc)?;
         let alone = |name: &&str| {
             let mut one = adc.clone();
             let kept = |key: &String, value: &Value| key == name || value["class"] != "Tenant";
             super::map(&mut one).retain(|key, value| kept(key, value));
-            Self {
+            Ok(Self {
                 tenant: (*name).to_owned(),
+                protected: secrets::check(&one)?,
                 declaration: one,
-            }
+            })
         };
-        Ok(names.iter().map(alone).collect())
-    }
-
-    /// The tenant of a stored declaration, to deploy it again.
-    ///
-    /// # Errors
-    /// As [`Self::split`].
-    pub fn from_stored(stored: &StoredTenant) -> Result<Self, DeploymentError> {
-        let declaration = Declaration::from_json(stored.declaration.clone())?;
-        let mut tenants = Self::split(&declaration)?;
-        let at = tenants.iter().position(|one| one.tenant == stored.tenant);
-        at.map(|at| tenants.swap_remove(at))
-            .ok_or(DeploymentError::NoTenant)
+        names.iter().map(alone).collect()
     }
 
     /// The name of the tenant, which is also its partition.
@@ -112,7 +118,13 @@ impl TenantDocument {
         self.declaration["id"].as_str()
     }
 
-    /// The declaration with only this tenant. It can have secrets.
+    /// Each secret of the document, as a token.
+    #[must_use]
+    pub fn protected(&self) -> &[Protected] {
+        &self.protected
+    }
+
+    /// The declaration with only this tenant, and tokens in place of secrets.
     #[must_use]
     pub const fn declaration(&self) -> &Value {
         &self.declaration
@@ -126,7 +138,7 @@ impl TenantDocument {
         let tenant = &mut declaration[self.tenant.as_str()];
         let controls = super::entry(tenant, "controls", "Controls");
         controls["traceResponse"] = true.into();
-        request("dry-run", declaration)
+        request("dry-run", &declaration)
     }
 
     /// The request that deploys the tenant.
@@ -135,6 +147,9 @@ impl TenantDocument {
     /// the key of the stored declaration that the plan read. AS3 refuses the
     /// request if the key is an old one. Without a stored declaration there is
     /// no key.
+    ///
+    /// The request has the tokens. [`fill`] puts the secrets in the copy that
+    /// the driver sends.
     #[must_use]
     pub fn deploy(&self, attempt: &str, lock_key: Option<&str>) -> Value {
         let mut declaration = self.selective();
@@ -142,7 +157,7 @@ impl TenantDocument {
         if let Some(key) = lock_key {
             declaration[self.tenant.as_str()][LOCK_KEY] = key.into();
         }
-        request("deploy", declaration)
+        request("deploy", &declaration)
     }
 
     fn selective(&self) -> Value {
@@ -158,11 +173,11 @@ impl TenantDocument {
 pub fn removal(schema_version: &str, attempt: &str) -> Value {
     request(
         "remove",
-        json!({"class": "ADC", "schemaVersion": schema_version, "id": attempt}),
+        &json!({"class": "ADC", "schemaVersion": schema_version, "id": attempt}),
     )
 }
 
-fn request(action: &str, declaration: Value) -> Value {
+fn request(action: &str, declaration: &Value) -> Value {
     json!({
         "class": "AS3",
         "action": action,
@@ -347,11 +362,11 @@ pub enum TaskState {
 }
 
 /// What AS3 did with a tenant.
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Outcome {
-    Success,
     NoChange,
+    Success,
     /// The text of the device can have a secret, so it is not here.
     Failed,
 }
@@ -429,18 +444,12 @@ impl Task {
     /// if the task has no result for the tenant.
     #[must_use]
     pub fn outcome(&self, tenant: &str) -> Option<Outcome> {
-        let mut own = self.results.iter().filter(|result| {
+        let own = self.results.iter().filter(|result| {
             let named = result.tenant.as_deref();
             named == Some(tenant) || named.is_none() && result.outcome == Outcome::Failed
         });
-        let first = own.next()?.outcome;
         // AS3 can give more than one result for a tenant. A failure decides.
-        own.map(|result| result.outcome)
-            .fold(Some(first), |found, next| match (found, next) {
-                (Some(Outcome::Failed), _) | (_, Outcome::Failed) => Some(Outcome::Failed),
-                (Some(Outcome::Success), _) | (_, Outcome::Success) => Some(Outcome::Success),
-                _ => found,
-            })
+        own.map(|result| result.outcome).max()
     }
 }
 
