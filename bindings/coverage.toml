@@ -9,8 +9,8 @@ c = "C11 on POSIX"
 cpp = "C++17 on POSIX"
 ruby = "Ruby 2.7+"
 java = "Java 21+"
-javascript = "Node.js 18+"
-typescript = "TypeScript ES2022 on Node.js 18+"
+javascript = "Node.js 22, 24 and 26"
+typescript = "TypeScript ES2022 on Node.js 22, 24 and 26"
 wasm = "wasm-bindgen browser module"
 
 # Each name must match an HTTPS report file. The browser has no entry because it
@@ -24,8 +24,8 @@ c = ["c"]
 cpp = ["cpp"]
 ruby = ["ruby-2.7", "ruby-3.4", "ruby-4.0"]
 java = ["java-21", "java-27"]
-javascript = ["javascript-node18", "javascript-node26"]
-typescript = ["typescript-node18", "typescript-node26"]
+javascript = ["javascript-node22", "javascript-node26"]
+typescript = ["typescript-node22", "typescript-node26"]
 
 # Fields that the archive adaptor can establish if the snapshot contains the object
 # and the field. Each format has its own inventory entry.

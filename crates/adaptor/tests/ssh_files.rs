@@ -16,7 +16,9 @@ use std::{
 };
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-use bigip_adaptor::files::ssh_collection::{Collect, SecretValue, SshConnection, SshError, fetch};
+use bigip_adaptor::files::ssh_collection::{
+    Collect, SecretValue, SshConnection, SshError, fetch, fetch_with,
+};
 use bigip_call::Call;
 use bigip_transport::FileCarrier;
 use russh::{
@@ -68,6 +70,7 @@ struct State {
     commands: Vec<String>,
     fault: Option<Fault>,
     forbids_export: bool,
+    fips: bool,
     tmsh_login: bool,
 }
 
@@ -110,11 +113,6 @@ impl Device {
                 }
                 (status, bytes)
             }
-            "[" if command.starts_with("[ ! -S ") => {
-                assert!(command.contains(" --homedir '/home/admin/.gnupg' killagent "));
-                self.state().files.remove(SOCKET);
-                (0, Vec::new())
-            }
             "[" => {
                 let state = self.state();
                 let found = paths.iter().filter(|path| state.files.contains_key(**path));
@@ -145,6 +143,15 @@ impl Device {
             let value = !self.state().forbids_export;
             let text = format!("sys db security.configexport {{\n    value \"{value}\"\n}}\n");
             return (0, text.into_bytes());
+        }
+        for (variable, value) in [
+            ("security.fips140.compliance", self.state().fips),
+            ("security.commoncriteria", false),
+        ] {
+            if command == format!("list sys db {variable} value") {
+                let text = format!("sys db {variable} {{\n    value \"{value}\"\n}}\n");
+                return (0, text.into_bytes());
+            }
         }
         self.state().execs.push(exec.into());
         (self.save(command), command.as_bytes().to_vec())
@@ -695,6 +702,31 @@ fn a_device_that_forbids_the_export_saves_nothing() {
     );
     assert!(matches!(refused, Err(SshError::ExportForbidden)));
     assert_eq!(device.state().commands, [""; 0]);
+}
+
+#[test]
+fn a_device_in_fips_mode_gives_an_unencrypted_file_only_with_the_permission() {
+    for tmsh_login in [false, true] {
+        let device = Device::default();
+        device.state().fips = true;
+        device.state().tmsh_login = tmsh_login;
+        let (connection, _hosts) = device.serve();
+        let name = "a".parse().unwrap();
+        for collect in [Collect::Scf, Collect::Ucs, Collect::Both] {
+            let refused = fetch(&connection, collect, &name, None, None).unwrap_err();
+            assert!(matches!(refused, SshError::Unencrypted(_)), "{refused}");
+            assert_eq!(device.state().commands, [""; 0]);
+        }
+        let got = fetch_with(&connection, Collect::Scf, &name, None, None, true).unwrap();
+        assert!(got.unencrypted_export);
+        assert_ne!(got.scf, "");
+        assert_eq!(device.files(), [""; 0]);
+
+        let passphrase = SecretValue::from(PASSPHRASE.to_owned());
+        let got = fetch(&connection, Collect::Ucs, &name, Some(&passphrase), None).unwrap();
+        assert!(!got.unencrypted_export);
+        assert_eq!(got.ucs.as_deref(), Some(ENCRYPTED_UCS));
+    }
 }
 
 #[test]

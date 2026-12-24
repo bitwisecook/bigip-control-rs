@@ -519,6 +519,12 @@ facts = { class = "denied", advice = "never", template = "a UCS saves the runnin
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.artefact.unencrypted"
+facts = { class = "denied", advice = "never", template = "{reason}, so the SDK exports no UCS or SCF without encryption; use a UCS with a passphrase, or set permit_unencrypted_export" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.attempt.not-sent"
 facts = { class = "unavailable", advice = "after-delay", template = "the attempt has no receipt" }
 
@@ -1343,6 +1349,12 @@ part = "errors"
 record = "code"
 id = "bigip.revert.copy"
 facts = { class = "stale", advice = "never", template = "traffic no longer uses {copy}, so {key} cannot take its place again" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.revert.gone"
+facts = { class = "stale", advice = "operator-action", template = "the run made {entries}, and the device no longer shows it under this name: it was removed, or it stays on the device under another name" }
 
 [[record]]
 part = "errors"

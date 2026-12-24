@@ -257,15 +257,14 @@ fn checked(
 /// again as a command, so a bare value with a space becomes a second option.
 ///
 /// `None` for a passphrase that the device cannot take or could read as
-/// something else: an empty one, one that begins or ends with a space, and one
-/// with a quote, a dollar sign, a backslash, a backtick or a control character.
+/// something else, as [`UCS_PASSPHRASE`] says. BIG-IP 21.1.0.4 refuses the
+/// other characters and 257 characters, over REST and tmsh.
 #[must_use]
 pub fn ucs_passphrase(text: &str) -> Option<Zeroizing<String>> {
-    let good = !text.is_empty()
-        && text.trim() == text
-        && !text.contains(|c: char| c.is_control() || "'\"$\\`".contains(c));
+    let known = |byte: u8| byte.is_ascii_alphanumeric() || b" !#%()*+,-.=?@^_".contains(&byte);
+    let good = (1..=256).contains(&text.len()) && text.trim() == text && text.bytes().all(known);
     good.then(|| Zeroizing::new(format!("\"{text}\"")))
 }
 
 /// Why [`ucs_passphrase`] gives nothing. It does not have the value.
-pub const UCS_PASSPHRASE: &str = "the passphrase of a UCS cannot be empty, cannot begin or end with a space, and cannot have a quote, a dollar sign, a backslash, a backtick or a control character";
+pub const UCS_PASSPHRASE: &str = "the passphrase of a UCS has 1 to 256 characters: ASCII letters, digits, spaces and ! # % ( ) * + , - . = ? @ ^ _, with no space at the start or the end";

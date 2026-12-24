@@ -13,7 +13,7 @@ import io.github.bitwisecook.bigip.errors.BigipException;
  * @param id run ID
  * @param state such as {@code admitted}, {@code committed}, {@code satisfied} or {@code in-doubt}
  * @param attempts number of attempts
- * @param cause why the run did not commit or is in doubt
+ * @param cause why the run did not commit or is in doubt, or what a revert did not find
  */
 public record RunStatus(String id, String state, long attempts, Optional<BigipException> cause) {
     /** Makes sure that no field is null. */

@@ -1,8 +1,8 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Projects the legacy managed fields from a canonical view. The bindings
-//! retain this wire shape while their object readers move to typed views.
+//! Projects the fields of a managed object from a canonical view. Each reader
+//! gives its records to this one projection.
 
 use std::collections::BTreeMap;
 
