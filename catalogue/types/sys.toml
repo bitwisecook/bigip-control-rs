@@ -1517,6 +1517,30 @@ facts = { keywords = ["fips", "normal", "nethsm"] }
 
 [[record]]
 part = "model"
+record = "member"
+id = "sys/crypto/key/acme-provider#api-raw-values"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/crypto/key/acme-provider#api-raw-values"
+facts = { name = "apiRawValues" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/crypto/key/acme-provider#api-raw-values/api-anonymous"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/crypto/key/acme-provider#api-raw-values/api-anonymous"
+facts = { name = "apiAnonymous" }
+
+[[record]]
+part = "model"
 record = "field"
 id = "sys/crypto/key/cert-order-manager#check-status"
 facts = { form = "text", keywords = ["yes", "no"], closed = true, unstated = "unread" }
