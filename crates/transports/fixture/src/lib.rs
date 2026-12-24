@@ -590,6 +590,7 @@ impl Device {
             let facts = firewall::Rule {
                 action: "accept".into(),
                 lists: vec![(*list).into()],
+                description: None,
             };
             ((*rule).to_owned(), facts)
         });
@@ -2787,7 +2788,7 @@ impl Device {
                 ] if inside => tmsh_monitor_line(&mut state, line, verb, name),
                 ["modify", "security", "firewall", "policy", name, rest @ ..] if inside => state
                     .firewall
-                    .line(name, rest)
+                    .line(line, name, rest)
                     .then_some(())
                     .ok_or_else(|| format!("01020036:3: The requested rule was not found: {line}")),
                 [] => Ok(()),

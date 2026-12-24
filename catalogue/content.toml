@@ -52,6 +52,24 @@ quotes = "yes"
 [[record]]
 part = "model"
 record = "content"
+id = "security/firewall/policy#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "security/firewall/policy/rules#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
 id = "asm/policy#allowed-response-codes"
 
 [record.facts]

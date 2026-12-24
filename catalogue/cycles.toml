@@ -313,6 +313,11 @@ display = "Agents"
 id = "security/firewall/policy"
 
 [[kind.field]]
+name = "description"
+form = "text"
+display = "Description"
+
+[[kind.field]]
 name = "rules"
 form = "parts"
 to = ["security/firewall/policy/rules"]
@@ -320,6 +325,11 @@ display = "Rules"
 
 [[kind]]
 id = "security/firewall/policy/rules"
+
+[[kind.field]]
+name = "description"
+form = "text"
+display = "Description"
 
 [[kind.field]]
 name = "source-address-lists"
