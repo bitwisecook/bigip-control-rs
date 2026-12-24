@@ -34,6 +34,8 @@ enum WriteFault {
     PrerequisitesFailed,
     Refused,
     NoMessageId,
+    /// The service goes on after a 400 without a reason.
+    NoReason,
 }
 
 struct State {
@@ -106,6 +108,9 @@ impl State {
             ack["fullPath"] = json!("/P/other.app/other");
         }
         self.drift_after_acknowledgement(self.patch_fault);
+        if self.patch_fault == WriteFault::NoReason {
+            return Ok(no_reason());
+        }
         Ok(reply(200, &ack))
     }
 }
@@ -162,6 +167,17 @@ fn refusal(fault: WriteFault) -> Option<HttpReply> {
         400,
         &json!({"code": 400, "message": message, "errorStack": []}),
     ))
+}
+
+fn no_reason() -> HttpReply {
+    reply(
+        400,
+        &json!({
+            "code": 400,
+            "message": "remoteSender:192.0.2.1, method:POST ",
+            "kind": ":resterrorresponse",
+        }),
+    )
 }
 
 impl HttpExchange for Exchange {
@@ -221,6 +237,9 @@ impl HttpExchange for Exchange {
                 }
                 let fault = state.create_fault;
                 state.drift_after_acknowledgement(fault);
+                if fault == WriteFault::NoReason {
+                    return Ok(no_reason());
+                }
                 reply(200, &ack)
             }
             ("DELETE", SERVICE) => {
@@ -494,6 +513,8 @@ fn a_change_that_big_ip_refuses_is_not_applied_and_shows_why() {
         (true, WriteFault::NoMessageId),
         (false, WriteFault::Refused),
         (false, WriteFault::NoMessageId),
+        (true, WriteFault::NoReason),
+        (false, WriteFault::NoReason),
     ] {
         let (device, exchange) = fixture_with(!is_new, false);
         let mut transaction = if is_new {
@@ -509,7 +530,7 @@ fn a_change_that_big_ip_refuses_is_not_applied_and_shows_why() {
         let codec = RestCodec::with_secrets(Arc::clone(&exchange), parameter_resolver());
         let outcome = codec.submit(&call, unit, "run", "attempt", &Receipts::default());
         assert_protected_inputs_redacted(&format!("{outcome:?}"));
-        if fault == WriteFault::NoMessageId {
+        if fault != WriteFault::Refused {
             assert!(matches!(outcome, Outcome::InDoubt { .. }), "{outcome:?}");
             continue;
         }

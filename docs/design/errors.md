@@ -43,6 +43,7 @@ The adaptor classifies a failure by the transport event, the HTTP status, and th
 | Connection refused, reset or closed; TLS or SSH failure; no reply before the exchange limit | `unavailable` | By the retry class and the delivery |
 | A TLS certificate or an SSH host key that is not trusted | `integrity` | No second try. The request was not sent. |
 | HTTP 502, 503 or 504; the REST service restarts; the configuration database is not in the running phase | `unavailable` | By the retry class. The driver waits for the running phase. |
+| HTTP 400 or 500 without a reason, as the reply to a write: a message with only the sender and the method, a page of the web server, or no message | `unavailable` | By the retry class. The REST service stops waiting for a write after about 60 seconds, and the write goes on, so the delivery is `maybe-delivered`. |
 | HTTP 401 with an expired token | `unauthenticated` | One login, then again as `NotSent`, because the device did not act on the request |
 | HTTP 429, a limit of tokens or sessions, a task already in progress | `exhausted` | After the delay that the device gives, or a backoff |
 | Every other class | Not transient | No second try |
