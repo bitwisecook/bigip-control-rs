@@ -231,7 +231,7 @@ fn the_approved_writes_are_capability_records() {
         "set-field",
         bigip_adaptor::codec::rest::OBJECT_ROUTE
     ));
-    assert_eq!(routes.len(), 177);
+    assert_eq!(routes.len(), 205);
     // The attach of a WAF policy changes the profiles of a virtual server.
     let effects = catalogue().switch_effects();
     assert!(effects.iter().any(|e| &*e.kind == "asm/policy"
@@ -287,12 +287,7 @@ fn recorded(kind: &str, route: &str) -> Vec<String> {
 #[test]
 fn a_kind_has_only_the_operations_that_a_run_of_the_hosts_showed() {
     let route = bigip_adaptor::codec::rest::OBJECT_ROUTE;
-    for kind in [
-        "ltm/profile/server-ssl",
-        "net/tunnels/tunnel",
-        "ltm/cipher/rule",
-        "gtm/rule",
-    ] {
+    for kind in ["ltm/profile/server-ssl", "net/tunnels/tunnel", "gtm/rule"] {
         assert_eq!(
             recorded(kind, route),
             ["create", "delete", "set-field"],
@@ -300,6 +295,49 @@ fn a_kind_has_only_the_operations_that_a_run_of_the_hosts_showed() {
         );
     }
     assert_eq!(recorded("apm/policy/access-policy", route), ["set-field"]);
+}
+
+#[test]
+fn a_write_without_a_whole_lab_run_has_no_record() {
+    let (object, part) = ("route:rest-object:1", "route:rest-part:1");
+    let (replace, tmsh) = ("route:rest-replace:1", "route:tmsh-transaction:1");
+    let whole = ["clear-field", "create", "delete", "set-field"];
+    let come_and_go = ["create", "delete"];
+    let expected: [(&str, &str, &[&str]); 16] = [
+        ("ltm/cipher/rule", object, &whole),
+        ("ltm/cipher/rule", tmsh, &[]),
+        ("ltm/cipher/group", object, &whole),
+        ("ltm/cipher/group", tmsh, &[]),
+        ("cli/script", object, &come_and_go),
+        ("cli/script", replace, &["clear-field", "set-field"]),
+        ("cli/script", tmsh, &[]),
+        ("ltm/data-group/internal", object, &come_and_go),
+        ("gtm/pool/a", object, &["create", "delete", "set-field"]),
+        ("gtm/wideip/a", object, &come_and_go),
+        (
+            "gtm/wideip/a",
+            tmsh,
+            &["add-part", "create", "delete", "remove-part"],
+        ),
+        ("gtm/server", object, &[]),
+        ("security/firewall/policy", object, &[]),
+        ("ltm/profile/server-ssl", tmsh, &[]),
+        ("ltm/node", tmsh, &come_and_go),
+        ("sys/file/ssl-cert", object, &[]),
+    ];
+    for (kind, route, operations) in expected {
+        assert_eq!(recorded(kind, route), operations, "{kind} over {route}");
+    }
+    let entries = [
+        "add-part",
+        "clear-member-field",
+        "remove-part",
+        "set-member-field",
+    ];
+    assert_eq!(recorded("ltm/data-group/internal", part), entries);
+    let mut both = [&entries[..], &come_and_go].concat();
+    both.sort_unstable();
+    assert_eq!(recorded("ltm/data-group/internal", tmsh), both);
 }
 
 #[test]
