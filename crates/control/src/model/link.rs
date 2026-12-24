@@ -14,7 +14,7 @@ use std::marker::PhantomData;
 use bigip_call::{Class, Error, Problem};
 use bigip_object::{Kind, LinkError, Object, ObjectRef, Presence, Reason, Value, Via, View};
 
-use super::runtime::{ReadKind, is, to_kind};
+use super::runtime::{ReadKind, is, refused, to_kind};
 
 /// An object of a kind that the program finds out when it runs, such as the
 /// target of a link that can have more than one kind.
@@ -109,7 +109,16 @@ impl<'v> From<&'v str> for OrKeyword<'v, i64> {
 }
 
 /// The error of a link that does not lead to an object.
-pub(crate) fn broken(error: &LinkError) -> Error {
+pub(crate) fn broken(view: &View, error: &LinkError) -> Error {
+    let owner = &error.object;
+    let mut kinds = error.kinds.iter();
+    if error.reason == Reason::NotLoaded
+        && let Some((kind, refusal)) = kinds.find_map(|k| Some((k, view.refusal(k)?)))
+    {
+        let mut problem = refused(kind, refusal).target(owner.to_string());
+        problem.message = format!("{owner} {}: {}", error.field, problem.message);
+        return problem.into();
+    }
     let (class, code, why) = match error.reason {
         Reason::NotConfigured => (Class::Invalid, "bigip.view.not-loaded", "it is not set"),
         Reason::NotFound => (
@@ -124,7 +133,6 @@ pub(crate) fn broken(error: &LinkError) -> Error {
         ),
     };
     let target = error.target.as_deref().unwrap_or("the target");
-    let owner = &error.object;
     let text = format!("{owner} {} links to {target}: {why}", error.field);
     Problem::new(class, code, text)
         .target(owner.to_string())
@@ -171,15 +179,17 @@ impl<'v, T: Target<'v>> Links<'v, T> {
 
     /// Each target.
     pub fn iter(&self) -> impl Iterator<Item = Result<T, Error>> + use<'v, T> {
+        let view = self.object.view();
         let states = self.states().into_iter();
-        states.map(|state| T::target(state.map_err(|error| broken(&error))?))
+        states.map(|state| T::target(state.map_err(|error| broken(view, &error))?))
     }
 
     /// Each target of one kind. A target that the load did not read is an
     /// error here only if it can have this kind.
     pub fn of<K: ReadKind<'v>>(&self) -> impl Iterator<Item = Result<K, Error>> + use<'v, K, T> {
+        let view = self.object.view();
         let states = self.states_of(K::KIND).into_iter();
-        states.map(|state| state.map(K::of).map_err(|error| broken(&error)))
+        states.map(|state| state.map(K::of).map_err(|error| broken(view, &error)))
     }
 
     pub(super) fn states_of(&self, kind: &str) -> Vec<Result<Object<'v>, LinkError>> {

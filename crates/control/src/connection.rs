@@ -29,6 +29,14 @@ use bigip_transport::{
 #[derive(Clone)]
 pub struct Connection(Arc<Inner>);
 
+/// What a connection carries, from the most useful driver to the least.
+pub(crate) enum Carries {
+    Rest,
+    Tmsh,
+    Archive,
+    Shell,
+}
+
 #[derive(Clone)]
 struct Inner {
     kind: &'static str,
@@ -429,6 +437,19 @@ impl Connection {
         }
         if let Some(https) = &self.0.shell_rest_origin {
             https.log_out();
+        }
+    }
+
+    /// The driver that can use the connection.
+    pub(crate) fn carries(&self) -> Carries {
+        if self.0.http.is_some() {
+            Carries::Rest
+        } else if self.0.tmsh.is_some() {
+            Carries::Tmsh
+        } else if self.0.bytes.is_some() {
+            Carries::Archive
+        } else {
+            Carries::Shell
         }
     }
 

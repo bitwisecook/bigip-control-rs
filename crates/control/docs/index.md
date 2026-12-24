@@ -86,6 +86,45 @@ A list of drivers for one authority, such as
 `Drivers::from([Driver::from(TmshDriver::new(ssh)), Driver::from(RestDriver::new(https))])`,
 reaches the device through each driver in that order.
 
+A program that does not choose a driver gives connections. `Drivers::over([https, ssh])`
+takes the driver of each one, in this order:
+
+```rust,no_run
+use bigip_control::blocking::{Adaptor, Drivers, Estate, Providers};
+use bigip_control::model::{self, ltm};
+use bigip_control::{Call, Error, Read, transport::Connection};
+
+fn pools(https: Connection, ssh: Connection) -> Result<(), Error> {
+    // HTTPS is first. SSH gives what iControl REST does not have.
+    let adaptor = Adaptor::open([("east", Drivers::over([https, ssh]))], Providers::in_memory())?;
+
+    // Read two kinds from every device. A device can refuse one of them, for
+    // example because of the role of the account.
+    let read = Read::all_of(["ltm/pool", "ltm/rule"]).partial();
+    for (name, view) in Estate::new(adaptor, vec![]).load(&Call::new(), read) {
+        // A device that does not answer has an error here. Go on with the others.
+        let view = match view {
+            Ok(view) => view,
+            Err(error) => {
+                println!("{name}: {error}");
+                continue;
+            }
+        };
+
+        // A refused kind is an error with the reason of the device, and never an empty list.
+        println!("{name}: {} pools", model::all::<ltm::Pool>(&view)?.len());
+        for (kind, refusal) in view.refused() {
+            println!("{name}: {} was refused: {}", kind.path(), refusal.message);
+        }
+    }
+    Ok(())
+}
+```
+
+`device.identity(&call)?` is one small read that shows if the device answers.
+`device.access(&call)?` gives the roles of the account. Use `sees_all_partitions` before
+you mark a read with `whole`.
+
 ## Share one REST session between processes
 
 BIG-IP limits the number of tokens for each user. A host that starts a process
@@ -431,7 +470,8 @@ to its certificate and key, and shows if the two are a pair:
 - `used_by()` gives the objects of the view that link to an object.
 - A field with fixed words is an enum. A word of a later version is `Other`. A field
   with two opposite words, such as `enabled` and `disabled`, is a `bool`.
-- `model::all::<ltm::Pool>(&view)` gives each pool in a view, by its full path.
+- `model::all::<ltm::Pool>(&view)?` gives each pool in a view, by its full path.
+  It is an error if the load did not read the kind, or if the device refused it.
   `ltm::Pool::try_from(object)` refuses an object of another kind.
 - A field takes the name of the catalogue in snake case. A field with the name
   of a member, such as `name`, gets the suffix `_value`. A reserved word gets

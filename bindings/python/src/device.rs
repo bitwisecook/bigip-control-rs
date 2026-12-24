@@ -1040,7 +1040,9 @@ pub(crate) fn read_of(
     };
     match (kind, name) {
         (Some(kind), Some(name)) => read.names.push(core(py, device.key(kind, name))?),
-        (Some(kind), None) => read.kind = Some(Kind::new(kind)),
+        (Some(kind), None) => {
+            read.kinds.insert(Kind::new(kind));
+        }
         (None, Some(_)) => {
             return Err(PyValueError::new_err("a name needs its kind"));
         }

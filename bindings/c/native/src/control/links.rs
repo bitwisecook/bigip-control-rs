@@ -197,6 +197,24 @@ pub unsafe extern "C" fn bigip_view_check_field(
     })
 }
 
+/// Gives the error of a kind whose objects the view cannot list: the source
+/// refused the kind, or the load did not read it.
+///
+/// # Safety
+/// The kind is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_view_check_kind(
+    view: Option<&ViewHandle>,
+    kind: *const c_char,
+    error: ErrorOut<'_>,
+) -> u32 {
+    done(error, || {
+        // SAFETY: the caller promises a readable string.
+        let kind = unsafe { text_in(kind, "kind")? };
+        dynamic::check_kind(view_of(view)?, kind)
+    })
+}
+
 /// Whether a certificate and a key have the same public key. No I/O.
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_view_is_pair(

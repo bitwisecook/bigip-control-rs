@@ -5,10 +5,10 @@
 //! languages, which find the field out when they run.
 
 use bigip_call::Error;
-use bigip_object::Object;
+use bigip_object::{Object, View};
 
 use super::link::{self, Any, Links, User, broken, name_of};
-use super::runtime::Fields;
+use super::runtime::{self, Fields};
 
 /// One link of a field.
 #[derive(Clone, Debug)]
@@ -38,7 +38,7 @@ pub fn follow<'v>(
     let states = kind.map_or_else(|| links.states(), |kind| links.states_of(kind));
     let followed = states.into_iter().map(|state| Followed {
         name: name_of(&state),
-        target: state.map_err(|error| broken(&error)),
+        target: state.map_err(|error| broken(object.view(), &error)),
     });
     Ok(followed.collect())
 }
@@ -47,4 +47,13 @@ pub fn follow<'v>(
 #[must_use]
 pub fn users(object: Object<'_>) -> Vec<User<'_>> {
     link::users(object)
+}
+
+/// Refuses a kind if a list of its objects in the view would mislead: the
+/// source refused the kind, or the list is empty and the load did not read it.
+///
+/// # Errors
+/// The problem of the source, or `bigip.view.not-loaded`.
+pub fn check_kind(view: &View, kind: &str) -> Result<(), Error> {
+    runtime::check_kind(view, kind)
 }

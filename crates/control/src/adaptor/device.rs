@@ -5,11 +5,12 @@
 
 use crate::blocking::{self, Place};
 use crate::pool;
+use bigip_adaptor::access::Access;
 use bigip_adaptor::files::{
     Fetched, Transfer,
     artefact::{Artefact, ArtefactRef},
 };
-use bigip_adaptor::{Read, View};
+use bigip_adaptor::{DeviceIdentity, Read, View};
 use bigip_call::{Call, Error};
 use bigip_object::ObjectRef;
 use serde_json::Value as Json;
@@ -271,6 +272,27 @@ impl Device {
         }
         let (device, call, id) = (self.0.clone(), call.clone(), id.clone());
         pool::run(move || device.onboarding_task(&call, &id)).await
+    }
+
+    /// The version and the build of the device, to see whether it answers.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::identity`].
+    pub async fn identity(&self, call: &Call) -> Result<DeviceIdentity, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.identity(call);
+        }
+        let (device, call) = (self.0.clone(), call.clone());
+        pool::run(move || device.identity(&call)).await
+    }
+
+    /// What the account of the first connection can see and change.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::access`].
+    pub async fn access(&self, call: &Call) -> Result<Option<Access>, Error> {
+        let (device, call) = (self.0.clone(), call.clone());
+        pool::run(move || device.access(&call)).await
     }
 
     /// Loads objects.
