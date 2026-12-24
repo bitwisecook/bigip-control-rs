@@ -1996,22 +1996,10 @@ pub(crate) fn locate<'a>(
 /// True for the state that a clear of the field leaves on a device that gives
 /// the default as an ordinary value.
 fn is_default(kind: &Kind, name: &str, state: &FieldState) -> bool {
-    let known = crate::schema()
+    crate::schema()
         .get(kind)
-        .and_then(|known| known.fields.iter().find(|field| &*field.name == name));
-    let Some(field) = known else { return false };
-    let default = field.omitted.as_deref();
-    let none = default.is_none_or(|text| text == "none")
-        && field.keywords.iter().any(|word| &**word == "none");
-    match (state, state.value()) {
-        (FieldState::ExplicitNull, _) => none,
-        (_, Some(Value::List(items))) => items.is_empty(),
-        (_, Some(value)) => {
-            let value = value.to_string();
-            default == Some(&*value) || none && value == "none"
-        }
-        _ => false,
-    }
+        .and_then(|known| known.get(name))
+        .is_some_and(|field| bigip_planner::rule_text::is_cleared(field, state))
 }
 
 /// True when the observation of the owner shows one entry of the after-image.

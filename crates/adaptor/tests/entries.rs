@@ -423,7 +423,7 @@ fn the_records_of_a_data_group_are_entries() {
         [
             ("a key", Some("two words".into())),
             ("b.example.net", Some("v1".into())),
-            ("c.example.net", None),
+            ("c.example.net", Some("".into())),
         ]
     );
     assert_eq!(
