@@ -35,7 +35,58 @@ pub(crate) fn virtual_defaults() -> Value {
         "rateLimitSrcMask": 0, "serversslUseSni": "disabled",
         "serviceDownImmediateAction": "none", "source": "0.0.0.0/0", "sourcePort": "preserve",
         "translateAddress": "enabled", "translatePort": "enabled",
+        "creationTime": "2026-12-23T19:15:25Z", "lastModifiedTime": "2026-12-23T19:15:25Z",
+        "synCookieStatus": "not-activated", "vsIndex": 26,
     })
+}
+
+/// The properties that tmsh lists and does not take.
+const READ_ONLY: [&str; 7] = [
+    "partition",
+    "creation-time",
+    "inherit-ca-certkeychain",
+    "inherit-certkeychain",
+    "last-modified-time",
+    "syn-cookie-status",
+    "vs-index",
+];
+
+/// The first read-only property that a `create` or a `modify` gives to the
+/// object itself.
+pub(crate) fn read_only<'w>(words: &[&'w str]) -> Option<&'w str> {
+    if !matches!(words, ["create" | "modify", ..]) {
+        return None;
+    }
+    let mut depth = 0;
+    words.iter().copied().find(|word| {
+        match *word {
+            "{" => depth += 1,
+            "}" => depth -= 1,
+            _ => {}
+        }
+        depth == 1 && READ_ONLY.contains(word)
+    })
+}
+
+/// The text of a `list`, with the partition in each object that has one. A tmsh
+/// script has its options after the code.
+pub(crate) fn with_partition(text: &str) -> String {
+    let mut out = String::new();
+    for line in text.split_inclusive('\n') {
+        out.push_str(line);
+        let header = line.strip_suffix(" {\n").filter(|_| !line.starts_with(' '));
+        let name = header.and_then(|header| header.rsplit(' ').next());
+        let Some((partition, _)) = name.and_then(|name| name.split_once('/')) else {
+            continue;
+        };
+        let partition = format!("    partition {partition}\n");
+        if line.starts_with("cli script ") {
+            let inside = text.strip_suffix("}\n").unwrap_or(text);
+            return format!("{inside}{partition}}}\n");
+        }
+        out.push_str(&partition);
+    }
+    out
 }
 
 /// The options that a device takes from the destination of a new virtual server.
@@ -235,6 +286,9 @@ pub(crate) fn settings<'w>(
     let mut all = Map::new();
     while let Some(name) = words.next().filter(|word| *word != "}") {
         if name == "members" {
+            if words.next_if_eq(&"none").is_some() {
+                continue;
+            }
             // `members add { NAME { … } }`
             words.by_ref().take(2).for_each(drop);
             all.insert(name.into(), crate::members::entries(words));

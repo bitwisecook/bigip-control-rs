@@ -1202,6 +1202,14 @@ pub const SOURCE: &str = "driver:rest";
 /// the driver asks for large pages.
 pub const PAGE: usize = 500;
 
+/// Whether a reply has a link to other lists, such as the `blocking-settings` of
+/// a WAF policy. Its kind is that of a collection, but it is no empty list.
+#[must_use]
+pub fn has_references(page: &Value) -> bool {
+    let mut fields = page.as_object().into_iter().flatten();
+    fields.any(|(name, value)| name.ends_with("Reference") && value["link"].is_string())
+}
+
 /// Takes the items of one page. The device leaves the list out of an empty
 /// collection, and its kind then says that the reply is a collection.
 ///
@@ -1215,7 +1223,7 @@ pub fn page_items(page: &mut Value, path: &str) -> Result<Vec<Value>, Problem> {
     };
     match page.get_mut("items").map(Value::take) {
         Some(Value::Array(found)) => Ok(found),
-        None if is_collection(page) => Ok(vec![]),
+        None if is_collection(page) && !has_references(page) => Ok(vec![]),
         _ => Err(unpaged(format!("{path}: a page has no list of items"))),
     }
 }
@@ -1527,6 +1535,9 @@ mod tests {
         assert_eq!(items(serde_json::json!({"kind": kind})), Ok(vec![]));
         assert_eq!(items(serde_json::json!({"items": [1]})), Ok(vec![1.into()]));
         assert!(items(serde_json::json!({})).is_err());
+        let link = serde_json::json!({"link": "https://localhost/x", "isSubCollection": true});
+        let settings = serde_json::json!({"kind": kind, "violationReference": link});
+        assert!(items(settings).is_err());
         assert!(items(serde_json::json!({"kind": kind, "items": {}})).is_err());
     }
 

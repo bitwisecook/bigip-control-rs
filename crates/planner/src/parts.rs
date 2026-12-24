@@ -425,8 +425,8 @@ pub(crate) fn check_servers(plan: &mut Plan) {
 
 /// Whether a field says what the device reports, and a create cannot set it: an
 /// owner marker with no owner (LAB-86), the session of a member that is enabled
-/// and has a monitor, or another form of the translation of a virtual server. A
-/// create gives each again.
+/// and has a monitor, another form of the translation of a virtual server, or a
+/// property that is read only in tmsh (WB-085). A create gives each again.
 #[must_use]
 pub fn is_reported(kind: &Kind, name: &str, state: &FieldState) -> bool {
     let text = match state {
@@ -439,7 +439,22 @@ pub fn is_reported(kind: &Kind, name: &str, state: &FieldState) -> bool {
     };
     match name {
         crate::iapps::OWNER => text == "none",
-        "partition" | "status" | "last-modified" | "lastModified" | "references" | "draft-copy"
+        // The name of the object has it.
+        "partition" | "tm-partition" => true,
+        "creation-time"
+        | "creationTime"
+        | "last-modified-time"
+        | "lastModifiedTime"
+        | "syn-cookie-status"
+        | "synCookieStatus"
+        | "traffic-acceleration-status"
+        | "vs-index"
+        | "vsIndex" => kind.path() == "ltm/virtual",
+        "inherit-ca-certkeychain" | "inherit-certkeychain" => {
+            kind.path() == "ltm/profile/client-ssl"
+        }
+        "app-project" | "appProject" => kind.path() == "ltm/rule",
+        "status" | "last-modified" | "lastModified" | "references" | "draft-copy"
         | "published-copy" => kind.path() == "ltm/policy",
         "hints" => kind.path() == "ltm/policy" && text == "none",
         "session" => kind.path() == "ltm/pool/members" && text == "monitor-enabled",

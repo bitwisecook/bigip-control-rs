@@ -1025,3 +1025,77 @@ fn a_deleted_node_comes_back_without_the_state_that_the_device_sets() {
     let (_, one_way) = irreversible();
     assert!(one_way[0].message.contains("user-down"), "{one_way:?}");
 }
+
+fn fields(codec: &Codec, key: &ObjectRef) -> BTreeMap<Box<str>, FieldState> {
+    read(codec, key).remove(key).unwrap().fields
+}
+
+/// Deletes an object and gives it back, over REST and over tmsh. tmsh lists the
+/// partition of each object, and the times and the index of a virtual server. It
+/// refuses each of them in a create (WB-085).
+fn goes_and_comes_back(kind: &str, given: &[(&str, Value)]) {
+    let key = ObjectRef::new(kind, "/P/own");
+    let device = Device::with_pool("/P/checkout", &[]);
+    let codecs = codecs(&device);
+    for codec in &codecs {
+        let (units, blockers) = plan(codec, add(&key, given));
+        assert_eq!(blockers, [], "{}", codec.name);
+        send(codec, &units, "create");
+        let before = codecs.each_ref().map(|codec| fields(codec, &key));
+
+        let baselines = read(codec, &key);
+        let delete = [Edit::Delete { key: key.clone() }];
+        let preview = preview(&baselines, &delete, Some(&*codec.writes));
+        assert_eq!(preview.blockers, [], "{}", codec.name);
+        assert_eq!(preview.irreversible, [], "{}", codec.name);
+        let units = preview.units_for_execution();
+        send(codec, units, "delete");
+        let [Operation { change, .. }] = &units[0].inverse()[..] else {
+            panic!("{units:?}")
+        };
+        let Change::Create(fields) = change.clone() else {
+            panic!("{change:?}")
+        };
+        let restore = Edit::Restore {
+            key: key.clone(),
+            fields,
+        };
+        let (units, blockers) = plan(codec, restore);
+        assert_eq!(blockers, [], "{}", codec.name);
+        send(codec, &units, "revert");
+        let after = codecs.each_ref().map(|codec| self::fields(codec, &key));
+        for (after, before) in after.iter().zip(&before) {
+            for (field, state) in before {
+                assert_eq!(after.get(field), Some(state), "{field} over {}", codec.name);
+            }
+            assert_eq!(after.len(), before.len(), "{}", codec.name);
+        }
+        let (units, _) = plan(codec, Edit::Delete { key: key.clone() });
+        send(codec, &units, "clean");
+    }
+}
+
+#[test]
+fn a_deleted_pool_comes_back() {
+    goes_and_comes_back("ltm/pool", &[("description", "the shop".into())]);
+}
+
+#[test]
+fn a_deleted_node_comes_back() {
+    goes_and_comes_back("ltm/node", &[("address", "192.0.2.7".into())]);
+}
+
+#[test]
+fn a_deleted_monitor_comes_back() {
+    goes_and_comes_back("ltm/monitor/http", &[("interval", Value::Integer(7))]);
+}
+
+#[test]
+fn a_deleted_virtual_server_comes_back() {
+    let given = [
+        ("destination", "/P/192.0.2.9:80".into()),
+        ("description", "the shop".into()),
+        ("ip-protocol", "udp".into()),
+    ];
+    goes_and_comes_back("ltm/virtual", &given);
+}

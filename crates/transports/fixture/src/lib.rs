@@ -1110,12 +1110,29 @@ impl State {
         body: &Value,
         generation: u64,
     ) -> Result<Value, (u16, String)> {
-        let name = path_name(route.trim_start_matches("/mgmt/tm/ltm/monitor/http/"));
+        let mut name = path_name(route.trim_start_matches("/mgmt/tm/ltm/monitor/http/"));
+        if method == "POST" {
+            let text = |field: &str| body[field].as_str().unwrap_or_default();
+            name = format!("/{}/{}", text("partition"), text("name"));
+            if self.monitors.contains_key(&name) {
+                let refusal = format!("01020066:3: The requested monitor ({name}) already exists.");
+                return Err((409, refusal));
+            }
+            let monitor = Monitor {
+                interval: 5,
+                password: None,
+                generation,
+            };
+            self.monitors.insert(name.clone(), monitor);
+        } else if method == "DELETE" && self.monitors.remove(&name).is_some() {
+            self.generation = generation;
+            return Ok(json!({}));
+        }
         let monitor = self.monitors.get_mut(&name).ok_or((
             404,
             format!("01020036:3: The requested monitor ({name}) was not found."),
         ))?;
-        if method != "PATCH" {
+        if !matches!(method, "PATCH" | "POST") {
             return Err((400, format!("unsupported {method} {route}")));
         }
         if let Some(interval) = body["interval"].as_i64() {
@@ -1628,7 +1645,7 @@ impl State {
         {
             return answer;
         }
-        if route.starts_with("/mgmt/tm/ltm/monitor/http/") {
+        if route.starts_with("/mgmt/tm/ltm/monitor/http") {
             return self.apply_monitor(method, route, body, generation);
         }
         if let Some(rest) = route.strip_prefix("/mgmt/tm/ltm/virtual") {
@@ -2403,6 +2420,22 @@ fn fixed_answer(command: &str) -> Option<String> {
     None
 }
 
+/// Writes the answer of a line, and gives the error that shows at the `submit`.
+fn answer(stdout: &mut String, result: Result<(), String>, added: bool) -> Option<String> {
+    match result {
+        Err(message) if message.starts_with("Syntax Error") => {
+            let _ = writeln!(stdout, "{message}");
+            None
+        }
+        result => {
+            if added {
+                stdout.push_str("Command added to the current transaction\n");
+            }
+            result.err()
+        }
+    }
+}
+
 impl Device {
     /// Runs the lines of a `cli transaction` that the fixture models. As on
     /// the device, a line with a syntax error is not in the transaction, and
@@ -2431,6 +2464,10 @@ impl Device {
             let words = tmsh::words(line);
             let words: Vec<&str> = words.iter().map(String::as_str).collect();
             let result = match words.as_slice() {
+                words if inside && traffic::read_only(words).is_some() => Err(format!(
+                    "Syntax Error: \"{}\" is a read-only property",
+                    traffic::read_only(words).unwrap_or_default()
+                )),
                 ["cd", path] => {
                     (*path).clone_into(&mut folder);
                     Ok(())
@@ -2475,17 +2512,8 @@ impl Device {
                 words if inside => tmsh_plain_line(&mut state, line, words),
                 _ => Ok(()),
             };
-            match result {
-                Err(message) if message.starts_with("Syntax Error") => {
-                    let _ = writeln!(stdout, "{message}");
-                }
-                result => {
-                    if inside && !line.is_empty() && !line.starts_with("create cli") {
-                        stdout.push_str("Command added to the current transaction\n");
-                    }
-                    failure = failure.or(result.err());
-                }
-            }
+            let added = inside && !line.is_empty() && !line.starts_with("create cli");
+            failure = failure.or(answer(&mut stdout, result, added));
         }
         failure = failure.or_else(|| policy::settle_waf(&mut state).err());
         if submitted && failure.is_none() {
@@ -2586,6 +2614,15 @@ impl Device {
     }
 
     fn answer_tmsh(&self, request: &TmshRequest) -> TmshReply {
+        let mut reply = self.answer_command(request);
+        let command = request.command.as_deref().unwrap_or_default();
+        if command.contains("list ") {
+            reply.stdout = traffic::with_partition(&reply.stdout);
+        }
+        reply
+    }
+
+    fn answer_command(&self, request: &TmshRequest) -> TmshReply {
         if let Some(input) = request
             .input
             .as_deref()
