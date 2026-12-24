@@ -1341,6 +1341,7 @@ fn restorable(
             _ => {}
         }
     }
+    parents::keep_none(baseline, &mut fields);
     Ok(fields)
 }
 
