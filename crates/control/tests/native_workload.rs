@@ -2114,7 +2114,10 @@ fn an_absent_bridge_stops_the_stage_before_either_authority_writes() {
 fn assert_only_reads(devices: &[&Fixture]) {
     for device in devices {
         let state = device.state();
-        let writes: Vec<_> = state.log.iter().filter(|(m, _)| m != "GET").collect();
+        let reads = |(method, text): &&(String, String)| {
+            method == "GET" || method == "TMSH" && text.starts_with("cd / ; list ")
+        };
+        let writes: Vec<_> = state.log.iter().filter(|entry| !reads(entry)).collect();
         assert_eq!(writes, [] as [&(String, String); 0]);
     }
 }
@@ -3144,6 +3147,61 @@ fn a_pool_edits_only_the_members_that_it_lists_and_shows_the_others() {
     assert!(!preview.units[0].native.contains("app-2"));
     let refused = tx.commit(&Call::new()).unwrap_err();
     assert_eq!(refused.problem().code, "bigip.qualify.capability");
+    assert_only_reads(&[&fixture]);
+}
+
+/// The device writes the port of a member as a number, and reads `0443` as port
+/// 291, so the entry would never be found again (LAB-124).
+#[test]
+fn a_member_needs_the_name_that_the_device_keeps_and_nothing_is_sent() {
+    let call = Call::new();
+    let fixture = Fixture::with_pool("/P/pool", &[("/P/2001:0DB8::1.443", 1)]);
+    fixture.add_listener("/P/listener", "192.0.2.10:443");
+    let rest = RestDriver::new(Connection::exchange(fixture.clone()));
+    let tmsh = TmshDriver::new(Connection::tmsh(fixture.clone()));
+    let adaptor = Adaptor::open(
+        [
+            ("rest", bigip_control::blocking::Driver::from(rest)),
+            ("tmsh", tmsh.into()),
+        ],
+        Providers::in_memory(),
+    )
+    .unwrap();
+    let pool = ObjectRef::new("ltm/pool", "/P/pool");
+    let add = |name: &str| Edit::Add {
+        key: pool.clone().part("ltm/pool/members", name),
+        fields: [("address".into(), "192.0.2.61".into())].into(),
+    };
+    let destination = Edit::Set {
+        key: ObjectRef::new("ltm/virtual", "/P/listener"),
+        path: bigip_control::FieldPath(vec!["destination".into()]),
+        value: "192.0.2.11:0443".into(),
+    };
+    for authority in ["rest", "tmsh"] {
+        let device = adaptor.device(authority).unwrap();
+        for (edit, form) in [
+            (add("/P/web1:https"), "the form /P/web1:443"),
+            (add("/P/web1:0443"), "the form /P/web1:443"),
+            (add("/P/web1:any"), "the form /P/web1:0"),
+            (add("/P/2001:db8::1.443"), "/P/2001:0DB8::1.443"),
+            (destination.clone(), "the form 192.0.2.11:443"),
+        ] {
+            let mut tx = device.transaction(None);
+            tx.push(edit);
+            tx.load(&call).unwrap();
+            let preview = tx.preview();
+            let found = preview
+                .blockers
+                .iter()
+                .any(|b| b.code == "bigip.preview.path" && b.message.contains(form));
+            assert!(found, "{authority} {form}: {:?}", preview.blockers);
+            tx.commit(&call).unwrap_err();
+        }
+        let mut tx = device.transaction(None);
+        tx.push(add("/P/2001:0DB8::2.443"));
+        tx.load(&call).unwrap();
+        assert_eq!(tx.preview().blockers, [], "{authority}");
+    }
     assert_only_reads(&[&fixture]);
 }
 
