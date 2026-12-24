@@ -1335,6 +1335,12 @@ facts = { class = "any", advice = "never", template = "the connection or the rea
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.read.quotation-mark"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.release.changed"
 facts = { class = "stale", advice = "refresh", template = "" }
 

@@ -340,7 +340,6 @@ display = "Mask"
 name = "mirror"
 form = "text"
 keywords = ["enabled", "disabled"]
-closed = true
 default = "disabled"
 display = "Connection mirroring"
 
@@ -755,7 +754,7 @@ display = "OCSP stapling"
 name = "peer-cert-mode"
 form = "text"
 rest = "peerCertMode"
-keywords = ["ignore", "request", "require"]
+keywords = ["auto", "ignore", "request", "require"]
 closed = true
 display = "Client certificate"
 
@@ -1076,7 +1075,6 @@ display = "Description"
 name = "ordering"
 form = "text"
 keywords = ["default", "fips", "hardware", "speed", "strength"]
-closed = true
 default = "default"
 display = "Order of the ciphers"
 

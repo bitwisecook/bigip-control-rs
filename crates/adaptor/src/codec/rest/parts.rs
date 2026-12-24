@@ -63,7 +63,9 @@ fn name(op: &Operation) -> &str {
     op.target.name.as_deref().unwrap_or_default()
 }
 
-/// The body of a new entry.
+/// The body of a new entry. BIG-IP 21.1.0.4 takes the name of a record of a data
+/// group as it is, also with a quotation mark, and gives it back so. A backslash
+/// before the mark becomes a part of the name.
 fn entry(op: &Operation, fields: &BTreeMap<Box<str>, Value>) -> Result<Map<String, Json>, Problem> {
     let mut body = Map::from_iter([("name".to_owned(), json!(name(op)))]);
     for (field, value) in fields {
