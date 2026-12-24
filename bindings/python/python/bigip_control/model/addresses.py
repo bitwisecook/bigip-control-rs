@@ -205,11 +205,14 @@ class Network:
     """An address and the number of its fixed bits, such as ``10.0.0.0%5/8``.
 
     It keeps the bits of a host. ``address in network`` compares the bits, and
-    does not compare the route domain.
+    does not compare the route domain. A ``bare`` network has no length in its
+    text, such as ``10.0.0.1`` or ``any``. BIG-IP keeps ``10.0.0.1`` and
+    ``10.0.0.1/32`` as two entries of a list, so they are not equal.
     """
 
     address: Address
     length: int
+    bare: bool = False
 
     @classmethod
     def parse(cls, text: str) -> Network:
@@ -219,7 +222,7 @@ class Network:
         parsed = parse_address(address)
         most = parsed.max_prefixlen
         if not separator:
-            return cls(parsed, 0 if address.startswith("any") else most)
+            return cls(parsed, 0 if address.startswith("any") else most, bare=True)
         if not length.isdecimal() or int(length) > most:
             raise ValueError(f"{text!r} is not a network")
         return cls(parsed, int(length))
@@ -233,4 +236,10 @@ class Network:
         return address in self.network
 
     def __str__(self) -> str:
+        if self.bare and self.length == self.address.max_prefixlen:
+            return str(self.address)
+        if self.bare and not self.length and self.address.ip.is_unspecified:
+            domain = self.address.route_domain
+            any_ = "any" if self.address.version == 4 else "any6"
+            return any_ if domain is None else f"{any_}%{domain}"
         return f"{self.address}/{self.length}"

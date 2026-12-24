@@ -54,8 +54,6 @@ def build(out, node_readmes):
     sources = sorted(str(path) for path in (java / "src").rglob("*.java"))
     run(["javadoc", "-quiet", "--snippet-path", str(java / "examples"),
          "-d", str(target("java")), *sources], java)
-    if not (BINDING / "js/node_modules/@types/node").is_dir():
-        run(["npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund"], BINDING / "js")
     for kind in ("typescript", "wasm"):
         node_docs(target(kind), kind, node_readmes[kind])
 

@@ -274,6 +274,7 @@ fn attribute(
         | Form::Address
         | Form::Endpoint
         | Form::Network
+        | Form::Target
         | Form::Link
         | Form::Monitors
         | Form::Parts

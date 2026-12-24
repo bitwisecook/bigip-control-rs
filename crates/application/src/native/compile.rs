@@ -460,7 +460,7 @@ fn compile_component(
     let field = |name: &str| {
         known
             .get(name)
-            .filter(|field| !field.device)
+            .filter(|field| !field.device && field.form.block().is_none())
             .ok_or_else(|| invalid(format!("{key} has no writable catalogue field {name}")))
     };
     let secrets = secret::tokens(&serde_json::to_value(&component.spec).expect("JSON spec"))

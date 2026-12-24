@@ -41,6 +41,14 @@ path = "lists.toml"
 form = "pack"
 
 [[input]]
+path = "times.toml"
+form = "pack"
+
+[[input]]
+path = "accounts.toml"
+form = "pack"
+
+[[input]]
 path = "declared.toml"
 form = "pack"
 
@@ -50,6 +58,10 @@ form = "pack"
 
 [[input]]
 path = "statistics.toml"
+form = "pack"
+
+[[input]]
+path = "statistics-lab.toml"
 form = "pack"
 
 [[input]]

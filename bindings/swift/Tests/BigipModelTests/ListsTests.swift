@@ -34,7 +34,7 @@ private func backup() async throws -> Device {
         #expect(try await device.load(Session.self).all(Session.self).first?.arrayAcctApplicationId == [3, 4])
         let allow = try await device.load(Sys.Sshd.self).object(Sys.Sshd.self).allow
         let network = try #require(IPNetwork("10.0.0.0/8"))
-        #expect(allow == [.value(network), "192.0.2.5/32", .text("ALL")])
+        #expect(allow == [.value(network), "192.0.2.5", .text("ALL")])
     }
 
     @Test func anOpenSetTakesANewWord() async throws {

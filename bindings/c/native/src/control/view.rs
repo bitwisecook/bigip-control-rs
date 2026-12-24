@@ -6,7 +6,7 @@
 use std::ffi::{CString, c_char};
 
 use bigip_control::application::declared::document_view;
-use bigip_control::{FieldState, Observation, Presence, Problem};
+use bigip_control::{FieldState, ObjectRef, Observation, Presence, Problem};
 use bigip_control_protocol::model::ViewMessage;
 
 use crate::ffi::Out;
@@ -14,6 +14,7 @@ use crate::ffi::Out;
 use super::connection::encode;
 use super::error::{ErrorOut, borrowed, done, invalid, status, text, text_out};
 use super::key::KeyHandle;
+use super::lent::Lent;
 use super::preview::copy;
 use super::value::{CValue, OwnedValue, VALUE_TEXT, optional, text_in};
 
@@ -170,6 +171,7 @@ pub struct ViewHandle {
     declared: Vec<Result<KeyHandle, Problem>>,
     /// The view itself, for a call that compares with it, such as an adoption.
     pub(super) view: bigip_control::View,
+    pub(super) lent: Lent,
 }
 
 impl ViewHandle {
@@ -192,6 +194,7 @@ impl ViewHandle {
                 .collect(),
             declared: Vec::new(),
             view: view.clone(),
+            lent: Lent::default(),
             refused: view.refused().keys().map(|k| text(&k.path())).collect(),
         }
     }
@@ -303,14 +306,37 @@ pub extern "C" fn bigip_view_at(
     view.and_then(|v| v.observations.get(index))
 }
 
-/// The object of a key, or NULL if the view does not have it.
+/// The object or the part of a key, or NULL if the view does not have it.
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_view_get<'a>(
     view: Option<&'a ViewHandle>,
     key: Option<&KeyHandle>,
 ) -> Option<&'a ObservationHandle> {
-    let (view, key) = (view?, key?);
-    view.observations.iter().find(|o| o.key.key == key.key)
+    find(&view?.observations, &key?.key)
+}
+
+/// The observations are in the order of their keys. An object has its parts.
+fn find<'v>(objects: &'v [ObservationHandle], key: &ObjectRef) -> Option<&'v ObservationHandle> {
+    if let Some(parent) = &key.parent {
+        let mut parts = find(objects, parent)?.parts.iter().map(|(_, part)| part);
+        return parts.find(|part| part.key.key == *key);
+    }
+    let at = |key: &ObjectRef| {
+        objects
+            .binary_search_by(|object| object.key.key.cmp(key))
+            .ok()
+    };
+    // Settings such as `sys sshd` have no name or an empty name.
+    let nameless = || {
+        let mut other = key.clone();
+        other.name = match key.name.as_deref() {
+            None => Some(Box::default()),
+            Some("") => None,
+            Some(_) => return None,
+        };
+        at(&other)
+    };
+    objects.get(at(key).or_else(nameless)?)
 }
 
 /// The number of fields that two drivers give with different values: one

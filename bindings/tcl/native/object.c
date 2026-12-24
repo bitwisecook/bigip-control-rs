@@ -1,0 +1,270 @@
+/* Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+ * SPDX-License-Identifier: MIT
+ */
+
+/* The objects of a view, their fields and their links. A command names an object by its view and its
+ * ref, the list of key_out(). */
+
+#include "internal.h"
+
+#include "../../c/bigip/model/kinds.h"
+
+static int
+got(Tcl_Interp *interp, State *state, bigip_got found, bigip_error *error)
+{
+    return found == BIGIP_GOT_FAILED ? fail(interp, state, error) : TCL_OK;
+}
+
+static int
+object_in(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[], bigip_object *object)
+{
+    Handle *view = get_handle(interp, state, objv[0], VIEW);
+    bigip_key *key = NULL;
+    if (view == NULL || key_in(interp, state, NULL, objv[1], &key) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    object->view = view->pointer;
+    object->observation = bigip_view_get(object->view, key);
+    bigip_key_free(key);
+    return object->observation != NULL ? TCL_OK : invalid(interp, "the view does not have this object");
+}
+
+int
+cmd_view_authority(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *view = get_handle(interp, state, objv[0], VIEW);
+    if (view == NULL) {
+        return TCL_ERROR;
+    }
+    Tcl_SetObjResult(interp, new_text(state, bigip_view_authority(view->pointer)));
+    return TCL_OK;
+}
+
+/* A dictionary from each kind that the device refused to its -errorcode and its message. */
+int
+cmd_view_refused(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *view = get_handle(interp, state, objv[0], VIEW);
+    if (view == NULL) {
+        return TCL_ERROR;
+    }
+    Tcl_Obj *kinds = Tcl_NewDictObj();
+    const size_t count = bigip_view_refused_count(view->pointer);
+    for (size_t i = 0; i < count; ++i) {
+        const char *kind = bigip_view_refused_at(view->pointer, i);
+        bigip_error *error = NULL;
+        if (bigip_view_check_kind(view->pointer, kind, &error) != BIGIP_SUCCEEDED) {
+            Tcl_Obj *reason[] = {error_code(state, error), new_text(state, bigip_error_message(error))};
+            put(kinds, kind, Tcl_NewListObj(2, reason));
+        }
+        bigip_error_free(error);
+    }
+    Tcl_SetObjResult(interp, kinds);
+    return TCL_OK;
+}
+
+/* view_find view kind name: the ref of an object, or an empty value if the device does not have it. */
+int
+cmd_view_find(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *view = get_handle(interp, state, objv[0], VIEW);
+    if (view == NULL) {
+        return TCL_ERROR;
+    }
+    Arena arena = {0};
+    bigip_object object = {0};
+    bigip_error *error = NULL;
+    const char *name = Tcl_GetCharLength(objv[2]) > 0 ? arena_text(&arena, state, objv[2]) : NULL;
+    const bigip_got found = bigip_model_find(view->pointer, arena_text(&arena, state, objv[1]), name, &object, &error);
+    arena_free(&arena);
+    if (found == BIGIP_GOT_VALUE) {
+        Tcl_SetObjResult(interp, key_out(state, bigip_object_ref(object)));
+    }
+    return got(interp, state, found, error);
+}
+
+/* view_all view kind: the ref of each object of a kind, or of every kind if the kind is empty. */
+int
+cmd_view_all(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *view = get_handle(interp, state, objv[0], VIEW);
+    if (view == NULL) {
+        return TCL_ERROR;
+    }
+    Tcl_Obj *list = Tcl_NewListObj(0, NULL);
+    bigip_error *error = NULL;
+    bigip_got found = BIGIP_GOT_EMPTY;
+    if (Tcl_GetCharLength(objv[1]) == 0) {
+        const size_t count = bigip_view_count(view->pointer);
+        for (size_t i = 0; i < count; ++i) {
+            const bigip_observation *observation = bigip_view_at(view->pointer, i);
+            if (bigip_observation_presence(observation) != 0) {
+                Tcl_ListObjAppendElement(NULL, list, key_out(state, bigip_observation_key(observation)));
+            }
+        }
+    } else {
+        Arena arena = {0};
+        const char *kind = arena_text(&arena, state, objv[1]);
+        bigip_object object;
+        size_t cursor = 0;
+        while ((found = bigip_model_next(view->pointer, kind, &cursor, &object, &error)) == BIGIP_GOT_VALUE) {
+            Tcl_ListObjAppendElement(NULL, list, key_out(state, bigip_object_ref(object)));
+        }
+        arena_free(&arena);
+    }
+    Tcl_SetObjResult(interp, list);
+    return got(interp, state, found, error);
+}
+
+int
+cmd_object_dict(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    bigip_object object;
+    if (object_in(interp, state, objv, &object) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    Tcl_SetObjResult(interp, observation_out(state, object.observation, object.view));
+    return TCL_OK;
+}
+
+/* object_value view ref field: the type and the value of a field, or an empty value if it is not set. */
+int
+cmd_object_value(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    bigip_object object;
+    if (object_in(interp, state, objv, &object) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    Arena arena = {0};
+    const bigip_data *data = NULL;
+    bigip_error *error = NULL;
+    const bigip_got found = bigip_model_field(object, arena_text(&arena, state, objv[2]), &data, &error);
+    arena_free(&arena);
+    if (found == BIGIP_GOT_VALUE) {
+        Tcl_Obj *value[] = {Tcl_NewStringObj(data_type(data), -1), data_out(state, data)};
+        Tcl_SetObjResult(interp, Tcl_NewListObj(2, value));
+    }
+    return got(interp, state, found, error);
+}
+
+/* object_misfit ref field text: fails with the error of a value that does not have the form of its field. */
+int
+cmd_object_misfit(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    bigip_key *key = NULL;
+    if (key_in(interp, state, NULL, objv[0], &key) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    Arena arena = {0};
+    bigip_error *error = NULL;
+    bigip_view_misfit(key, arena_text(&arena, state, objv[1]), arena_text(&arena, state, objv[2]), &error);
+    arena_free(&arena);
+    bigip_key_free(key);
+    return fail(interp, state, error);
+}
+
+/* Each link as a dictionary: the name, the field if the link starts at another object, and the ref of
+ * the other object, or the -errorcode and the message that tell why the view does not have it. */
+static Tcl_Obj *
+links_out(State *state, const bigip_view *view, const bigip_links *links, bool users)
+{
+    Tcl_Obj *list = Tcl_NewListObj(0, NULL);
+    const size_t count = bigip_links_count(links);
+    for (size_t i = 0; i < count; ++i) {
+        Tcl_Obj *link = Tcl_NewDictObj();
+        const bigip_key *key = bigip_links_key_at(links, i);
+        const bigip_observation *target = key != NULL ? bigip_view_get(view, key) : NULL;
+        put(link, "name", new_text(state, bigip_links_name_at(links, i)));
+        if (users) {
+            put(link, "field", new_text(state, bigip_links_field_at(links, i)));
+        }
+        if (target != NULL) {
+            put(link, "ref", key_out(state, bigip_observation_key(target)));
+        } else {
+            const bigip_error *error = bigip_links_error_at(links, i);
+            put(link, "errorcode", error_code(state, error));
+            put(link, "message", new_text(state, bigip_error_message(error)));
+        }
+        Tcl_ListObjAppendElement(NULL, list, link);
+    }
+    return list;
+}
+
+/* object_links view ref field through kind */
+int
+cmd_object_links(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    bigip_object object;
+    if (object_in(interp, state, objv, &object) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    Arena arena = {0};
+    bigip_error *error = NULL;
+    const char *through = Tcl_GetCharLength(objv[3]) > 0 ? arena_text(&arena, state, objv[3]) : NULL;
+    const char *kind = Tcl_GetCharLength(objv[4]) > 0 ? arena_text(&arena, state, objv[4]) : NULL;
+    const bigip_links *links = bigip_view_lend_links(object.view, bigip_object_ref(object),
+                                                     arena_text(&arena, state, objv[2]), through, kind, &error);
+    arena_free(&arena);
+    if (links == NULL) {
+        return fail(interp, state, error);
+    }
+    Tcl_SetObjResult(interp, links_out(state, object.view, links, false));
+    return TCL_OK;
+}
+
+int
+cmd_object_users(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    bigip_object object;
+    if (object_in(interp, state, objv, &object) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    bigip_error *error = NULL;
+    const bigip_links *users = bigip_view_lend_users(object.view, bigip_object_ref(object), &error);
+    if (users == NULL) {
+        return fail(interp, state, error);
+    }
+    Tcl_SetObjResult(interp, links_out(state, object.view, users, true));
+    return TCL_OK;
+}
+
+/* object_parts view ref field kind: a dictionary from the name of each part to its ref. */
+int
+cmd_object_parts(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    bigip_object object, part;
+    if (object_in(interp, state, objv, &object) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    Arena arena = {0};
+    const char *field = arena_text(&arena, state, objv[2]);
+    const char *kind = arena_text(&arena, state, objv[3]);
+    Tcl_Obj *parts = Tcl_NewDictObj();
+    bigip_error *error = NULL;
+    bigip_got found;
+    size_t cursor = 0;
+    while ((found = bigip_model_next_part(object, field, kind, &cursor, &part, &error)) == BIGIP_GOT_VALUE) {
+        Tcl_DictObjPut(NULL, parts, new_text(state, bigip_object_name(part)), key_out(state, bigip_object_ref(part)));
+    }
+    arena_free(&arena);
+    Tcl_SetObjResult(interp, parts);
+    return got(interp, state, found, error);
+}
+
+/* object_pair view ref view ref: true if a certificate and a key have the same public key. */
+int
+cmd_object_pair(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    bigip_object certificate, key;
+    if (object_in(interp, state, objv, &certificate) != TCL_OK || object_in(interp, state, objv + 2, &key) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    bool matches = false;
+    bigip_error *error = NULL;
+    if (bigip_view_is_pair(certificate.view, bigip_object_ref(certificate), key.view, bigip_object_ref(key), &matches,
+                           &error) != BIGIP_SUCCEEDED) {
+        return fail(interp, state, error);
+    }
+    Tcl_SetObjResult(interp, Tcl_NewBooleanObj(matches));
+    return TCL_OK;
+}

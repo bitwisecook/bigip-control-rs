@@ -513,38 +513,41 @@ pub fn schema() -> &'static Schema {
         let records = KindSchema::new("ltm/data-group/internal/records")
             // A record without data has an empty text, and `none` is a word there.
             .field(Field::new("data", Form::Text).omitted(""));
-        let mut schema = Schema::new(
-            catalogue
-                .kinds()
-                .cloned()
-                .chain([
-                    onboarding,
-                    extensions,
-                    lx_block,
-                    software,
-                    software_boot,
-                    network,
-                    records,
-                ])
-                .chain(steps)
-                .chain(iapps)
-                .chain(codec::dns::kinds(&catalogue))
-                .chain(codec::listener::kinds(&catalogue))
-                .chain(codec::node::kinds(&catalogue))
-                .chain([codec::ssl::kind(), codec::ltm_policy::kind(&catalogue)])
-                .map(|mut known| {
-                    let kind = known.kind.path();
-                    for field in &mut known.fields {
-                        if has_no_fixed_default(&kind, &field.name) {
-                            field.omitted = None;
-                        }
-                        if let Some(default) = corrected_default(&kind, &field.name) {
-                            field.omitted = Some(default.into());
-                        }
-                    }
-                    known
-                }),
-        );
+        let own: Vec<_> = [
+            onboarding,
+            extensions,
+            lx_block,
+            software,
+            software_boot,
+            network,
+            records,
+        ]
+        .into_iter()
+        .chain(steps)
+        .chain(iapps)
+        .chain(codec::dns::kinds(&catalogue))
+        .chain(codec::listener::kinds(&catalogue))
+        .chain(codec::node::kinds(&catalogue))
+        .chain([codec::ssl::kind(), codec::ltm_policy::kind(&catalogue)])
+        .collect();
+        // The codecs give an object of these kinds as a part, so it is not a
+        // nested block too.
+        let parts: BTreeSet<Kind> = own.iter().map(|known| known.kind.clone()).collect();
+        let mut schema = Schema::new(catalogue.kinds().cloned().chain(own).map(|mut known| {
+            let kind = known.kind.path();
+            known
+                .fields
+                .retain(|f| f.form.block().is_none_or(|block| !parts.contains(block)));
+            for field in &mut known.fields {
+                if has_no_fixed_default(&kind, &field.name) {
+                    field.omitted = None;
+                }
+                if let Some(default) = corrected_default(&kind, &field.name) {
+                    field.omitted = Some(default.into());
+                }
+            }
+            known
+        }));
         schema.supplied = catalogue.supplied;
         schema.supplied_names = catalogue.supplied_names;
         schema.digest = catalogue.digest;
@@ -785,6 +788,12 @@ fn observe(
     };
     for field in &known.fields {
         let name = field.name.as_ref();
+        if field.form.block().is_some() {
+            let one =
+                |key: &ObjectRef, block: &Input| observe(authority, key, block, schema, provenance);
+            observe_blocks(&mut observation, input, name, one);
+            continue;
+        }
         let given = input.words.contains_key(name)
             || input.lists.contains_key(name)
             || input.collections.contains_key(name);
@@ -870,6 +879,32 @@ fn observe(
     );
     seal(&mut observation);
     observation
+}
+
+/// Adds the nested blocks of one field.
+fn observe_blocks(
+    observation: &mut Observation,
+    input: &Input,
+    name: &str,
+    observe: impl Fn(&ObjectRef, &Input) -> Observation,
+) {
+    if let Some(blocks) = input.blocks.get(name) {
+        let one = |block: &Input| {
+            let key = ObjectRef {
+                kind: block.kind.clone(),
+                name: block.name.clone().filter(|name| !name.is_empty()),
+                parent: Some(Box::new(observation.key.clone())),
+            };
+            observe(&key, block)
+        };
+        let blocks = blocks.iter().map(one).collect();
+        observation.blocks.insert(name.into(), blocks);
+    }
+    // The text of the source stays too, for a comparison and a delete.
+    if let Some(texts) = input.lists.get(name) {
+        let text = FieldState::Opaque(texts.join("\n").into());
+        observation.fields.insert(name.into(), text);
+    }
 }
 
 /// The state of a list of references. One short name makes the list opaque.
@@ -1018,6 +1053,15 @@ fn state_of(field: &Field, text: &str) -> FieldState {
         Form::Text | Form::Network | Form::Link(_) | Form::Links(_) => {
             FieldState::explicit(Value::Text(text.into()))
         }
+        // tmsh writes the name of a port, and REST its number.
+        Form::Target => {
+            let numbered = Value::from(&*bigip_planner::names::with_port_number(text));
+            if field.form.accepts(&numbered) {
+                FieldState::explicit(numbered)
+            } else {
+                FieldState::Opaque(text.into())
+            }
+        }
         form => match form.read(text) {
             Value::Text(text) => FieldState::Opaque(text),
             value => FieldState::explicit(value),
@@ -1030,9 +1074,9 @@ fn fits(form: &Form, value: &Value) -> bool {
     matches!(
         (form, value),
         (
-            Form::Text | Form::Network | Form::Link(_) | Form::Monitors(_),
+            Form::Text | Form::Network | Form::Target | Form::Link(_) | Form::Monitors(_),
             Value::Text(_)
-        ) | (Form::Integer, Value::Integer(_))
+        ) | (Form::Integer | Form::Time, Value::Integer(_))
             | (Form::Flag, Value::Flag(_))
             | (Form::Address, Value::Address(_))
             | (Form::Endpoint(_), Value::Endpoint(_))
@@ -1225,6 +1269,10 @@ fn input_of(observation: &Observation) -> Option<Input> {
         }
     }
     input.parts = observation.parts.values().filter_map(input_of).collect();
+    for (field, blocks) in &observation.blocks {
+        let blocks = blocks.iter().filter_map(input_of).collect();
+        input.blocks.insert(field.clone(), blocks);
+    }
     Some(input)
 }
 

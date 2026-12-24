@@ -17,9 +17,18 @@ proc ::bigip::_unsigned {value maximum} {
 }
 
 oo::class create ::bigip::IPAddress {
-    variable address family domain
+    variable raw address family domain
 
+    # The host can have its route domain, such as 192.0.2.10%5, and can be `any` or `any6`.
     constructor {host {routeDomain {}}} {
+        set raw $host[expr {$routeDomain eq {} ? {} : "%$routeDomain"}]
+        if {$routeDomain eq {}} {
+            regexp {^([^%]+)%(.*)$} $host -> host routeDomain
+        }
+        switch -- $host {
+            any {set host 0.0.0.0}
+            any6 {set host ::}
+        }
         lassign [::bigip::_address $host] family address
         if {$routeDomain ne {} && ![::bigip::_unsigned $routeDomain 4294967295]} {
             error "invalid route domain: $routeDomain"
@@ -27,6 +36,8 @@ oo::class create ::bigip::IPAddress {
         set domain $routeDomain
     }
 
+    # The text as it was read or given.
+    method text {} {return $raw}
     method address {} {return $address}
     method family {} {return $family}
     method route_domain {} {return $domain}
@@ -64,25 +75,42 @@ oo::class create ::bigip::IPAddress {
 
 }
 
+# An IPv4 or IPv6 network in the forms of BIG-IP. A text without a prefix length is one address, and
+# `any` and `any6` are every address.
 oo::class create ::bigip::IPNetwork {
-    variable family prefix length
+    variable raw address family domain length prefix
 
-    constructor {cidr} {
-        if {![regexp {^([^/]+)/([^/]+)$} $cidr -> host bits]} {
-            error "expected an IPv4 or IPv6 CIDR network: $cidr"
+    constructor {network} {
+        set raw $network
+        set text [string map {any6 ::/0 any 0.0.0.0/0} $network]
+        if {![regexp {^([^/%]+)(?:%([0-9]+))?(?:/([0-9]+))?$} $text -> host domain length]} {
+            error "expected an IPv4 or IPv6 network: $network"
         }
         lassign [::bigip::_address $host] family address
-        set limit [expr {$family == 4 ? 32 : 128}]
-        if {![::bigip::_unsigned $bits $limit]} {
-            error "invalid prefix length: $bits"
+        if {$domain ne {} && ![::bigip::_unsigned $domain 4294967295]} {
+            error "invalid route domain: $domain"
         }
-        set length $bits
+        set limit [expr {$family == 4 ? 32 : 128}]
+        if {$length eq {}} {set length $limit}
+        if {![::bigip::_unsigned $length $limit]} {
+            error "invalid prefix length: $length"
+        }
         set prefix [::ip::prefix $address/$length]
     }
 
+    # The text as it was read or given. For BIG-IP, 192.0.2.5 and 192.0.2.5/32 are different entries of
+    # a list, so write this text back.
+    method text {} {return $raw}
+    # The address, with the bits of a host.
+    method address {} {return $address}
     method family {} {return $family}
+    method route_domain {} {return $domain}
+    # The number of fixed bits.
+    method prefix {} {return $length}
+    # The network in its standard form, without the bits of a host.
     method cidr {} {return $prefix/$length}
 
+    # True if an address is in the network. It does not compare the route domains.
     method contains {ip} {
         if {[$ip family] != $family} {
             return 0

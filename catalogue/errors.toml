@@ -928,7 +928,7 @@ facts = { class = "invalid", advice = "never", template = "" }
 part = "errors"
 record = "code"
 id = "bigip.fence.lost-race"
-facts = { class = "conflict", advice = "refresh", template = "an attempt of a different run committed the fence" }
+facts = { class = "conflict", advice = "refresh", template = "another run changed the object first, so this run changed nothing" }
 
 [[record]]
 part = "errors"
@@ -1319,6 +1319,12 @@ part = "errors"
 record = "code"
 id = "bigip.preview.unchecked-name"
 facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.unproven-write"
+facts = { class = "unsupported", advice = "never", template = "" }
 
 [[record]]
 part = "errors"

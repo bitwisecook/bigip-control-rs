@@ -191,7 +191,7 @@ impl<'i> Source<'i> {
         self.imports.extend(package(shape));
         let doc = field.doc();
         let (result, call) = match shape {
-            Shape::Text => ("(string, error)".into(), "text".into()),
+            Shape::Text | Shape::Target => ("(string, error)".into(), "text".into()),
             Shape::Integer => ("(int64, error)".into(), "integer".into()),
             Shape::IntegerOrWord => ("(Number, error)".into(), "number".into()),
             Shape::Flag | Shape::Switch(..) => ("(bool, error)".into(), "flag".into()),
@@ -380,7 +380,7 @@ impl<'i> Source<'i> {
                     format!("e.secret(\"{id}\", token)"),
                 )
             }
-            Shape::Text | Shape::Parts | Shape::Attachments => {
+            Shape::Text | Shape::Target | Shape::Parts | Shape::Attachments => {
                 ("value string".into(), text("Text(value)"))
             }
             Shape::Integer => ("value int64".into(), text("Integer(value)")),

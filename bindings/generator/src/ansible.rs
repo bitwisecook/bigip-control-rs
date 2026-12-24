@@ -181,6 +181,7 @@ fn options_of(interface: &Interface, kind: &Kind, part: bool) -> Result<Vec<Opt>
             | Form::Address
             | Form::Endpoint
             | Form::Network
+            | Form::Target
             | Form::Link
             | Form::Monitors
             | Form::Code

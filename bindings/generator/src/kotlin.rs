@@ -250,7 +250,7 @@ impl Scope<'_> {
                     format!("{}<{to}>", self.model("LinkOrWord"))
                 }
                 Shape::Words | Shape::List(_) => self.words_or_list(kind, &read, field),
-                Shape::Text => "String".into(),
+                Shape::Text | Shape::Target => "String".into(),
                 Shape::Flag | Shape::Switch(..) => "Boolean".into(),
                 Shape::IntegerOrWord => self.model("NumberOrWord"),
                 Shape::Address => self.model("Address"),
@@ -356,7 +356,9 @@ impl Scope<'_> {
                 self.own("io.github.bitwisecook.bigip.secret.SecretToken")
             } else {
                 match shape {
-                    Shape::Text | Shape::Parts | Shape::Attachments => "String".into(),
+                    Shape::Text | Shape::Target | Shape::Parts | Shape::Attachments => {
+                        "String".into()
+                    }
                     Shape::Integer => "Long".into(),
                     Shape::Flag | Shape::Switch(..) => "Boolean".into(),
                     Shape::IntegerOrWord => self.model("NumberOrWord"),
