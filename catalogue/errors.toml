@@ -1503,6 +1503,12 @@ facts = { class = "unsupported", advice = "never", template = "the device does n
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.rest.token-limit"
+facts = { class = "exhausted", advice = "after-delay", template = "the account has the maximum number of login tokens on the device. Close other sessions of this account, or try again after their tokens end" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.rest.reply"
 facts = { class = "any", advice = "never", template = "the transaction has no ID" }
 
