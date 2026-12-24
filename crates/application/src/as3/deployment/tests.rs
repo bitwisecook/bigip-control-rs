@@ -372,7 +372,8 @@ fn finished(results: &Value, traces: Value) -> Task {
 
 #[test]
 fn a_failure_decides_and_has_no_text_of_the_device() {
-    let result = |code: u16, message: &str| json!({"code": code, "message": message, "tenant": "shop", "response": SECRET});
+    let response = format!("0107176c:3: {SECRET}");
+    let result = |code: u16, message: &str| json!({"code": code, "message": message, "tenant": "shop", "response": response});
     let task = finished(
         &json!([result(200, "success"), result(422, "declaration failed")]),
         Value::Null,
@@ -453,4 +454,21 @@ fn the_versions_come_from_the_info_reply() {
     let info = Info::from_reply(&reply).unwrap();
     assert_eq!((&*info.version, &*info.release), ("3.56.0", "10"));
     assert!(Info::from_reply(&json!({})).is_err());
+}
+
+#[test]
+fn a_failure_of_a_call_that_as3_makes_proves_nothing() {
+    for (code, message, response) in [
+        (429, "Too Many Requests", ""),
+        (503, "Service Unavailable", ""),
+        (422, "declaration failed", "socket hang up"),
+        (422, "declaration failed", "response=429 body="),
+        (500, "socket hang up", ""),
+    ] {
+        let result =
+            json!([{"code": code, "message": message, "response": response, "tenant": "shop"}]);
+        let task = finished(&result, Value::Null);
+        let unknown = Some(Outcome::Failed(Failure::Unknown));
+        assert_eq!(task.outcome("shop"), unknown, "{code} {message}");
+    }
 }

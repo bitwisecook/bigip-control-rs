@@ -192,7 +192,7 @@ A device without AS3 gets one more read in ten minutes at most, and none for a c
 
 **Secrets.** A declaration has a token in place of each secret, with a version. The driver gets the value immediately before the request. AS3 encrypts a secret again for each request, so a comparison always shows it as changed.
 
-**After a lost reply** the run is in doubt. `recover` looks for the AS3 task. If AS3 does not have the task any more, for example after a restart of its service, `recover` compares the same declaration with the device one time. The run is `satisfied` only if the device has the declaration. The library never sends the deployment again by itself.
+**After a lost reply** the run is in doubt. `recover` looks for the AS3 task. If AS3 does not have the task any more, for example after a restart of its service, `recover` compares the same declaration with the device one time. The run is `satisfied` only if the device has the declaration. The library never sends the deployment again by itself. The same is true if AS3 stopped in the middle, for example because one of its own requests failed.
 
 **Undo.** The undo of a first deployment removes the tenant. The undo of a later one deploys the earlier stored declaration again. There is no undo if someone changed the tenant after the run, or if the earlier declaration has a secret. The preview tells this before the change.
 

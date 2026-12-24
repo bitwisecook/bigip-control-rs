@@ -661,6 +661,10 @@ impl<E: HttpExchange> RestCodec<E> {
             Some((TaskState::Running, _)) => {
                 in_doubt(Some(receipt), unknown("the AS3 task still runs"))
             }
+            // AS3 stopped in the middle, so only the device shows what it did.
+            Some((TaskState::Finished, task)) if recovery && is_unknown(task) => {
+                self.as3_compared(call, request, receipt)
+            }
             Some((TaskState::Finished, task)) => {
                 self.as3_finished(call, request, attempt, task, receipt)
             }
@@ -723,6 +727,14 @@ impl<E: HttpExchange> RestCodec<E> {
         task: &Task,
         receipt: &Receipt,
     ) -> Outcome {
+        if is_unknown(task) {
+            return in_doubt(
+                Some(receipt),
+                unknown(
+                    "AS3 failed and does not say what it changed, so recover the run to compare the device",
+                ),
+            );
+        }
         let failed = |one: &&TenantResult| matches!(one.outcome, Result_::Failed(_));
         if let Some(failed) = task.results.iter().find(failed) {
             return failed_outcome(request.tenant, failed, receipt);
@@ -784,6 +796,14 @@ impl<E: HttpExchange> RestCodec<E> {
             readback: evidence(open),
         }
     }
+}
+
+/// Whether a task failed and can have changed the device before that.
+fn is_unknown(task: &Task) -> bool {
+    let mut results = task.results.iter().map(|one| one.outcome);
+    let has_failure = results.clone().any(|one| matches!(one, Result_::Failed(_)));
+    has_failure
+        && results.any(|one| matches!(one, Result_::Success | Result_::Failed(Failure::Unknown)))
 }
 
 /// Each request writes its ID, also one for another tenant or a comparison.

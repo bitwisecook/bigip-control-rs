@@ -564,7 +564,9 @@ fn action_with_files() -> Action {
 /// The files after a deployment that the device refused, as `name: state`.
 fn tidied(device: &Device) -> Vec<String> {
     let unit = unit(device, action_with_files());
-    device.edit(|state| state.fault = Fault::Result(422, "declaration failed", ""));
+    device.edit(|state| {
+        state.fault = Fault::Result(422, "declaration failed", "01070151:3: refused");
+    });
     let (outcome, receipts) = submit(device, &unit);
     assert!(matches!(outcome, Outcome::Refused { .. }), "{outcome:?}");
     let receipts = receipts.0.into_inner().unwrap();
@@ -667,4 +669,27 @@ fn a_changed_unit_is_not_sent() {
         }
     ));
     device.edit(|state| assert_eq!(state.deployments.len(), 0));
+}
+
+/// AS3 can lose a call of its own in the middle of a deployment.
+#[test]
+fn a_failure_in_the_middle_is_in_doubt_until_a_comparison_and_is_not_sent_again() {
+    for (code, response) in [(429, "Too Many Requests"), (422, "socket hang up")] {
+        let device = Device::default();
+        let unit = unit(&device, action(80, false));
+        device.edit(|state| state.fault = Fault::Result(code, "declaration failed", response));
+        let (outcome, receipts) = submit(&device, &unit);
+        assert_eq!(cause(outcome).code, "bigip.commit.unknown");
+
+        // The device has only a part.
+        device.edit(|state| state.device = Some(json!({"A1": {}})));
+        assert_eq!(
+            cause(recover(&device, &unit, &receipts)).code,
+            "bigip.commit.unknown"
+        );
+        device.edit(|state| state.device = state.stored.clone());
+        let outcome = recover(&device, &unit, &receipts);
+        assert!(matches!(outcome, Outcome::Satisfied { .. }), "{outcome:?}");
+        device.edit(|state| assert_eq!(state.deployments.len(), 1));
+    }
 }
