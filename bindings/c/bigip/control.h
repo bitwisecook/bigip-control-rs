@@ -422,6 +422,19 @@ bigip_result bigip_device_network_settings(const bigip_device *device, const cha
 /** Reads staged images and boot volume status through tmsh. Free the JSON with bigip_text_free(). */
 bigip_result bigip_device_software_inventory(const bigip_device *device, const bigip_call *call,
                                              char **json, bigip_error **error);
+/** Reads the installed Declarative Onboarding (DO) extension. JSON contains version,
+ *  schema_current and schema_minimum. A device without DO gives a not-found error.
+ *  Free the result with bigip_text_free(). */
+bigip_result bigip_device_onboarding_extension(const bigip_device *device, const bigip_call *call,
+                                               char **json, bigip_error **error);
+/** Shows what a deployment of the DO document would change, without a change of the device. The JSON
+ *  has names and no values. bindings/c/docs/index.md has its members. Free it with bigip_text_free(). */
+bigip_result bigip_device_onboarding_preview(const bigip_device *device, const char *document,
+                                             const bigip_call *call, char **json, bigip_error **error);
+/** Reads the result of one DO task from its UUID. JSON contains id, state (running, succeeded, failed or
+ *  unknown), result_code, rolled_back and message_id. Free the result with bigip_text_free(). */
+bigip_result bigip_device_onboarding_task(const bigip_device *device, const char *id,
+                                          const bigip_call *call, char **json, bigip_error **error);
 /** Reads a statistics facet for a kind against a loaded view of this device.
  *  JSON contains authority, samples, unjoined rows and refused fields.
  *  Each sample includes a recursive object key, source, epoch, time_unix_ns

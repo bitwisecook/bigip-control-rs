@@ -36,6 +36,7 @@ use bigip_transport::HttpExchange;
 pub mod adaptor;
 pub mod driver;
 pub mod model;
+pub mod onboarding;
 mod read_error;
 pub use read_error::ReadError;
 pub mod run_review;

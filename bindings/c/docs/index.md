@@ -151,6 +151,36 @@ The JSON gives `available`, `offline`, `absent` or `unknown`, next to the words
 of the device. `no_status` tells why a state is unknown. The read changes no
 run. Free the result with `bigip_text_free`.
 
+Call `bigip_device_onboarding_extension` to read the version of the Declarative
+Onboarding (DO) extension and the schemas that it takes. `bigip_device_onboarding_preview`
+shows what a deployment of a document would change, and changes nothing. Its
+JSON has names, and never a value of a document:
+
+| Member | Value |
+|---|---|
+| `requested` | The entries of the document. An entry has `class`, `name` and `properties`. The tenant itself has the class `Tenant`, and its name is null. |
+| `previous` | The last document that DO deployed: `state` is `applied` with `entries`, `empty` or `unknown` |
+| `observed` | What DO reads from the device: `state` is `inspected` with `entries`, or `refused` with `code` and `reasons` |
+| `known_classes` | Each class of the document and of the last one |
+| `possible_restores` | The entries and properties that only the last document has, or null if it is not known |
+| `side_effects` | The changes outside the document. Each has `kind` and a sentence in `text`. |
+| `side_effects_known` | False if `side_effects` has only the classes that the document names |
+| `unknown_variables` | Database variables that the device does not have. A deployment refuses them. |
+
+The `kind` of a side effect gives its other members:
+
+| `kind` | Members |
+|---|---|
+| `remove`, `may-remove`, `create` | `class` and `name` |
+| `remove-communities`, `create-communities` | `count` |
+| `other-communities` | `device` and `document`, two numbers of SNMP communities |
+| `module` | `module`, `from` and `to` |
+
+The preview is not complete, so an empty list does not prove that nothing else
+changes. `bigip_device_onboarding_task` reads one DO task from its UUID. Its
+`state` is `running`, `succeeded`, `failed` or `unknown`. Free each result with
+`bigip_text_free`.
+
 Call `bigip_device_network_settings` with `dns` or `ntp` to read the device's
 management lists. `bigip_device_network_baseline` drafts their replacement from
 settings JSON. Use `{"service":"dns","search":["example.net"]}` or

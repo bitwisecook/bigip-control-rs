@@ -7,7 +7,7 @@ import {
   Connection, type Adaptor, type AnyBigipError, type Change, type Delivery, type Device, type LoadOptions,
   type Outcome, type Preview, type ReadyPreview, type RetryAdvice, type Run, type RunState, type Transaction,
   type Draft, type ObjectStatus, type UnavailableError, defineWorkload, isBigipError,
-  type NetworkChange, type Readiness,
+  type NetworkChange, type OnboardingEntry, type OnboardingPreview, type Readiness,
 } from "bigip-control";
 import type * as sync from "bigip-control/sync";
 
@@ -156,6 +156,19 @@ defineWorkload({
 });
 
 // Baseline
+declare const onboarding: OnboardingPreview;
+if (onboarding.previous.state === "applied") onboarding.previous.entries satisfies readonly OnboardingEntry[];
+for (const effect of onboarding.sideEffects) {
+  effect.text satisfies string;
+  switch (effect.kind) {
+    case "remove": case "may-remove": case "create": effect.name satisfies string; break;
+    case "remove-communities": case "create-communities": effect.count satisfies number; break;
+    case "other-communities": effect.device satisfies number; break;
+    case "module": effect.to satisfies string; break;
+    default: effect satisfies never;
+  }
+}
+
 declare const readiness: Readiness;
 if (readiness.configurationReady) readiness.mcpPhase satisfies "running";
 // @ts-expect-error A flag that the device did not give is null, and null is not false.

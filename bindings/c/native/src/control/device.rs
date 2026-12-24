@@ -5,8 +5,10 @@
 
 use std::ffi::{CString, c_char};
 
+use bigip_control::baseline::onboarding::TaskId;
 use bigip_control::blocking::{self};
 use bigip_control::{Kind, Read};
+use bigip_control_protocol::onboarding;
 
 use crate::ffi::{Out, array};
 
@@ -189,6 +191,83 @@ pub unsafe extern "C" fn bigip_device_config_sync_group(
             move |call| device.config_sync_group(call, &group),
         )?;
         Ok(serde_json::json!(report))
+    })
+}
+
+/// Reads the installed Declarative Onboarding extension as JSON. Free the text
+/// with `bigip_text_free`.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_device_onboarding_extension(
+    device: Option<&DeviceHandle>,
+    call: Option<&CallHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    json_out(out, error, || {
+        let device = device
+            .ok_or_else(|| invalid("missing device"))?
+            .device
+            .clone();
+        let extension = wait(call, || None, move |call| device.onboarding_extension(call))?;
+        Ok(onboarding::extension(&extension))
+    })
+}
+
+/// Shows what a deployment of the document would change, as JSON without the
+/// values of the document. Free the text with `bigip_text_free`.
+///
+/// # Safety
+/// The document is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_onboarding_preview(
+    device: Option<&DeviceHandle>,
+    document: *const c_char,
+    call: Option<&CallHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    // SAFETY: the caller promises a readable document.
+    let document = unsafe { text_in(document, "DO declaration") };
+    json_out(out, error, || {
+        // The error of the parser can show a part of a secret.
+        let document: serde_json::Value = serde_json::from_str(document?)
+            .map_err(|_| invalid("expected a JSON Declarative Onboarding declaration"))?;
+        let device = device
+            .ok_or_else(|| invalid("missing device"))?
+            .device
+            .clone();
+        let preview = wait(
+            call,
+            || None,
+            move |call| device.onboarding_preview(call, &document),
+        )?;
+        Ok(onboarding::preview(&preview))
+    })
+}
+
+/// Reads the result of one Declarative Onboarding task as JSON. Free the text
+/// with `bigip_text_free`.
+///
+/// # Safety
+/// The ID is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_onboarding_task(
+    device: Option<&DeviceHandle>,
+    id: *const c_char,
+    call: Option<&CallHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    // SAFETY: the caller promises a readable ID.
+    let id = unsafe { text_in(id, "DO task ID") };
+    json_out(out, error, || {
+        let id = TaskId::parse(id?)?;
+        let device = device
+            .ok_or_else(|| invalid("missing device"))?
+            .device
+            .clone();
+        let task = wait(call, || None, move |call| device.onboarding_task(call, &id))?;
+        Ok(onboarding::task(&task))
     })
 }
 
