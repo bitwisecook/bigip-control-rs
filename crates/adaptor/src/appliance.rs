@@ -1589,6 +1589,9 @@ fn preview_with(
             vec![]
         }
     };
+    let refused = units.iter().flat_map(Unit::each);
+    let refused = refused.filter_map(|unit| crate::codec::tmsh::check_merge(unit).err());
+    plan.blockers.extend(refused);
     let groups = groups(&units, codec);
     let mut preview = in_place(Preview::new(plan, units), baselines, &choices.activations);
     preview.groups = groups;
