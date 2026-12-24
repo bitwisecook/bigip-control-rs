@@ -7,7 +7,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   Adaptor, Connection, ConflictError, InvalidError, NotFoundError, RestDriver, StaleError,
-} from "../../index.mjs";
+} from "bigip-control";
 import { skip, POOL, WEB1, fixture, open, setRatio } from "./lab.mjs";
 
 const adoption = { owner: "shop", managed: ["members"], actor: "ops", approval: "CHG-1" };
@@ -32,7 +32,7 @@ test("an adoption is a claim in the journal and writes nothing", { skip }, async
   const [found] = await later.claims([pool]);
   assert.ok(found.equals(claim));
   assert.equal(lab.writes, 0);
-  assert.throws(() => device.adopt([pool], { ...adoption, expected: {} }), TypeError);
+  await assert.rejects(device.adopt([pool], { ...adoption, expected: {} }), TypeError);
 });
 
 test("a claim blocks another owner until it is relinquished", { skip }, async () => {

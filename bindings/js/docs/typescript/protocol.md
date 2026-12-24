@@ -1,6 +1,6 @@
 # bigip-control/protocol
 
-[TypeScript manual](../../typescript.md#api-reference) · [Declarations](../../protocol/index.d.mts)
+[TypeScript manual](../../typescript.md#api-reference) · [Source](../../protocol/index.mts)
 
 This subpath is for a tool that speaks the [binding protocol](../../../protocol/docs/README.md), such as a
 bridge to another language. A program uses the classes of `bigip-control`.

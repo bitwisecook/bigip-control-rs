@@ -4,8 +4,8 @@
 // Sends the requests of bindings/tests/test_tmsh_change.py, in their order.
 
 import assert from "node:assert/strict";
-import { BigipError, Connection, InternalError, SecretToken, TmshDriver } from "../../index.mjs";
-import { openEnvelope } from "../../adaptor/call.mjs";
+import { BigipError, Connection, InternalError, SecretToken, TmshDriver } from "bigip-control";
+import { openEnvelope } from "../../dist/adaptor/call.mjs";
 
 async function fails(call, type, text) {
   const error = await call().then(() => assert.fail("expected an error"), reason => reason);

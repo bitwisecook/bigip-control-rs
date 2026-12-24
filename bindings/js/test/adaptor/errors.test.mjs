@@ -7,8 +7,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   BigipError, InvalidError, InvalidRangeError, UnavailableError, UnknownBigipError, isRetryable,
-} from "../../index.mjs";
-import { makeError } from "../../adaptor/errors.mjs";
+} from "bigip-control";
+import { makeError } from "../../dist/adaptor/errors.mjs";
 
 test("an error of a value out of range is an InvalidError and a RangeError", () => {
   const error = makeError({

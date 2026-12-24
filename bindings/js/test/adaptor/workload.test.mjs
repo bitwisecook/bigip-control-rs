@@ -11,8 +11,8 @@ import { join } from "node:path";
 import {
   Adaptor, Connection, Draft, InDoubtError, InvalidError, Key, RestDriver, SecretToken, Transaction,
   defineWorkload,
-} from "../../index.mjs";
-import * as sync from "../../sync/index.mjs";
+} from "bigip-control";
+import * as sync from "bigip-control/sync";
 import { skip, POOL, WEB1, fixture, open, rejectsWith } from "./lab.mjs";
 
 const shop = (mode = "ratio-member", owner = "payments") => defineWorkload({

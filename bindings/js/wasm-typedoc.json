@@ -1,8 +1,9 @@
 {
   "extends": "./typedoc.json",
   "name": "BIG-IP browser binding",
+  "intentionallyNotExported": ["ErrorRecord"],
   "entryPoints": [
-    "browser.d.mts"
+    "browser.mts"
   ],
   "externalSymbolLinkMappings": {
     "bigip-control": {

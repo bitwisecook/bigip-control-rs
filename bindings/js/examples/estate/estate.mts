@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 import { readFileSync } from "node:fs";
-import { EstateFixture, type DesiredManifest, type Manifest, type ObjectId, type Observation } from "../../index.mjs";
+import { EstateFixture, type DesiredManifest, type Manifest, type ObjectId, type Observation } from "bigip-control";
 
 interface Fixture {
   manifest: Manifest;

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-import { Endpoint } from "../../index.mjs";
+import { Endpoint } from "bigip-control";
 
 const source = process.argv[2] ?? "/Common/App/[2001:db8::1%0]:any";
 const endpoint = Endpoint.parse(source);

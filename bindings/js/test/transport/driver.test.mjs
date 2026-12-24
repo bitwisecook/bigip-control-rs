@@ -8,10 +8,10 @@ import { lookup } from "node:dns/promises";
 import { readFile } from "node:fs/promises";
 import { inspect } from "node:util";
 import { Worker } from "node:worker_threads";
-import { BigipError, Connection, Exchange, RestDriver } from "../../index.mjs";
+import { BigipError, Connection, Exchange, RestDriver } from "bigip-control";
 
 const SECRET = "sentinel-hunter2";
-const entry = new URL("../../index.mjs", import.meta.url).href;
+const entry = import.meta.resolve("bigip-control");
 const version = JSON.stringify({
   entries: { version: { nestedStats: { entries: { Version: { description: "21.1.0.1" }, Build: { description: "0.0.26" } } } } },
 });

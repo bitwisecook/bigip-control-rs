@@ -49,7 +49,7 @@ mod tests {
             "java/src/io/github/bitwisecook/bigip/NativeLibrary.java",
             "int ABI_VERSION = ",
         ),
-        ("js/adaptor/native.mjs", "const ABI_VERSION = "),
+        ("js/adaptor/native.mts", "const ABI_VERSION = "),
         ("python/python/bigip_control/_abi.py", "_ABI_VERSION = "),
         ("python/src/lib.rs", "const ABI_VERSION: u32 = "),
         ("ruby/lib/bigip/adaptor/native.rb", "ABI_VERSION = "),

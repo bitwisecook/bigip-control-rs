@@ -7,11 +7,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
-import * as main from "../../index.mjs";
+import * as main from "bigip-control";
 import {
   Adaptor, BigipError, Connection, ConflictError, FixtureDevice, InvalidError, Prepared, RestDriver,
   SecretToken, StaleError, TmshDriver, UnsupportedError, WaitTimeoutError,
-} from "../../sync/index.mjs";
+} from "bigip-control/sync";
 
 // The adaptor needs the native module, which tools/node_binding.py builds.
 let skip = false;

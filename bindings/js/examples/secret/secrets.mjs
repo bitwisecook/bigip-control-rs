@@ -4,7 +4,7 @@
 
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { SecretAgent, BigipError, SecretMap, estateSecrets } from "../../index.mjs";
+import { SecretAgent, BigipError, SecretMap, estateSecrets } from "bigip-control";
 
 // Reads a secret that another program, such as Vault Agent, writes to a file.
 async function mountedFile({ settings, location }) {

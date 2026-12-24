@@ -4,7 +4,7 @@
 
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { Adaptor, BigipError, ChainSecretResolver, Connection, EnvSecretResolver, Exchange, RestDriver, SecretToken } from "../../index.mjs";
+import { Adaptor, BigipError, ChainSecretResolver, Connection, EnvSecretResolver, Exchange, RestDriver, SecretToken } from "bigip-control";
 
 // A resolver for secrets that another program, such as Vault Agent, writes to files.
 class DirectorySecretResolver {

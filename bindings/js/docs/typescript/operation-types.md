@@ -1,6 +1,6 @@
 # Planning and profiling types
 
-[TypeScript manual](../../typescript.md#api-reference) · [Declarations](../../index.d.mts) · [Declarations of the protocol](../../protocol/index.d.mts)
+[TypeScript manual](../../typescript.md#api-reference) · [Source](../../index.mts) · [Source of the protocol](../../protocol/index.mts)
 
 ## Planning
 

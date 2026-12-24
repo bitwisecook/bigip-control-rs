@@ -4,8 +4,8 @@
 
 import {
   Adaptor, Connection, Endpoint, MonitorPolicy, TmshDriver, type Key, type ObservedObject, type View,
-} from "../../index.mjs";
-import { MonitorTcp, Pool, Virtual, type PoolMembers } from "../../model/ltm.mjs";
+} from "bigip-control";
+import { MonitorTcp, Pool, Virtual, type PoolMembers } from "bigip-control/model/ltm";
 
 declare const process: { argv: string[]; env: Record<string, string | undefined> };
 

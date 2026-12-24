@@ -5,8 +5,8 @@
 
 import assert from "node:assert/strict";
 import { setImmediate as turn } from "node:timers/promises";
-import { Adaptor, Connection, RestDriver } from "../../index.mjs";
-import { Adaptor as SyncAdaptor } from "../../sync/index.mjs";
+import { Adaptor, Connection, RestDriver } from "bigip-control";
+import { Adaptor as SyncAdaptor } from "bigip-control/sync";
 
 async function open(Form) {
   const exchange = { send: () => ({ status: 500, headers: {}, body: "" }) };

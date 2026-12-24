@@ -6,13 +6,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { inspect } from "node:util";
-import { Adaptor, Connection, RestDriver, SecretToken } from "../../index.mjs";
+import { Adaptor, Connection, RestDriver, SecretToken } from "bigip-control";
 import { skip, POOL, WEB1, fixture } from "./lab.mjs";
 
 const SECRET = "sentinel-hunter2";
 
 test("a view, an object and a key show their fields, and a secret field shows no value", { skip }, async () => {
-  const { Pool } = await import("../../model/ltm.mjs");
+  const { Pool } = await import("bigip-control/model/ltm");
   const lab = fixture().verified();
   lab.addMonitor("/P/probe", 5);
   const adaptor = await Adaptor.open({ "east-a": new RestDriver(Connection.fixture(lab)) },

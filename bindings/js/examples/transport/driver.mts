@@ -4,7 +4,7 @@
 
 import {
   Adaptor, BigipError, Connection, EnvSecretResolver, Exchange, RestDriver, SecretToken,
-} from "../../index.mjs";
+} from "bigip-control";
 
 interface Account {
   origin: string;

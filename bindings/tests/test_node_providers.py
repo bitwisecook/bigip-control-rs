@@ -20,8 +20,8 @@ import node_binding  # noqa: E402
 
 PROGRAM = """
 import assert from "node:assert/strict";
-import * as api from "./index.mjs";
-import * as sync from "./sync/index.mjs";
+import * as api from "bigip-control";
+import * as sync from "bigip-control/sync";
 const open = binding => {
   const driver = new binding.RestDriver(binding.Connection.fixture(binding.FixtureDevice.withPool("/P/x", [])));
   return binding.Adaptor.open({ edge: driver }, { NAME: () => "dummy" });

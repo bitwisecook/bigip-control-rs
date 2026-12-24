@@ -1,6 +1,6 @@
 # ReplayInput
 
-[TypeScript manual](../../../typescript.md#api-reference) · [Declarations](../../../protocol/index.d.mts)
+[TypeScript manual](../../../typescript.md#api-reference) · [Source](../../../protocol/index.mts)
 
 Captured profiler records, and the virtual server, iRule and event to select from them.
 

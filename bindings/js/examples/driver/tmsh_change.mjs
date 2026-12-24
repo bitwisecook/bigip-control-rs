@@ -4,7 +4,7 @@
 
 import {
   Connection, TmshDriver, BigipError,
-} from "../../index.mjs";
+} from "bigip-control";
 
 const [pool, description] = process.argv.slice(2);
 const { BIGIP_HOST: host, BIGIP_USERNAME: account, BIGIP_PASSWORD: password } = process.env;

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 
 import { readFileSync } from "node:fs";
-import { BigipError, type Release } from "../index.mjs";
-import { invoke, respond, type EstateInput, type ReplayInput } from "../protocol/index.mjs";
+import { BigipError, type Release } from "bigip-control";
+import { invoke, respond, type EstateInput, type ReplayInput } from "bigip-control/protocol";
 
 type Request =
   | { operation: "monitor_policy"; input: string }

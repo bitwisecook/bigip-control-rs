@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-import { Connection, RestDriver, type RestResponse } from "../../index.mjs";
+import { Connection, RestDriver, type RestResponse } from "bigip-control";
 
 declare const process: { env: Record<string, string | undefined>; argv: string[] };
 

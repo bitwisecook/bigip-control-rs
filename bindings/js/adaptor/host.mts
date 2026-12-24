@@ -1,0 +1,208 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+// What the native module gives: its functions, and the values as they come from it. The package does not export this
+// module.
+
+import type { NativeError } from "./errors.mjs";
+import type { RunState } from "./run.mjs";
+import type { Change, OrderedGroup } from "./preview.mjs";
+import type { Field, Value } from "./view.mjs";
+
+declare const kind: unique symbol;
+
+/** An object of the library that JavaScript only gives back to the native module. */
+export interface Handle<K extends string> { readonly [kind]: K }
+
+export type AdaptorHandle = Handle<"adaptor">;
+export type CallHandle = Handle<"call">;
+export type DeviceHandle = Handle<"device">;
+export type DraftHandle = Handle<"draft">;
+export type FixtureHandle = Handle<"fixture">;
+export type OutcomeHandle = Handle<"outcome">;
+export type PreparedHandle = Handle<"prepared">;
+export type RunHandle = Handle<"run">;
+export type SlotHandle = Handle<"slot">;
+export type ViewHandle = Handle<"view">;
+
+/** The answer of the native module: an error, or a value. */
+export type Result<T> = readonly [error: NativeError, value: null] | readonly [error: null, value: T];
+
+/** What starts a call with I/O: the result for the sync form, and a Promise of it for the async form. */
+export type Started<T> = Result<T> | Promise<Result<T>>;
+
+export interface RawKey {
+  readonly kind: string;
+  readonly name?: string | null;
+  readonly parent?: RawKey | null;
+}
+
+export interface RawObject {
+  readonly key: RawKey;
+  readonly source: string;
+  readonly presence: "present" | "absent" | "unknown";
+  readonly revision: bigint | null;
+  readonly fields: readonly Field[];
+  readonly parts: readonly (readonly [string, RawObject])[];
+  readonly sources?: readonly (readonly [string, string])[];
+}
+
+export interface RawDifference {
+  readonly key: RawKey;
+  readonly field: string;
+  readonly kept: Field | null;
+  readonly keptSource: string;
+  readonly source: string;
+  readonly other: Field;
+}
+
+export interface RawView {
+  readonly handle?: ViewHandle;
+  readonly authority: string;
+  readonly observations: readonly RawObject[];
+  readonly differences?: readonly RawDifference[] | null;
+}
+
+export type RawRun = readonly [handle: RunHandle, id: string];
+export type RawOutcome = readonly [handle: OutcomeHandle, committed: boolean, attempt: string | null];
+export type RawPrepared = readonly [handle: PreparedHandle, run: RawRun, preview: RawPreview];
+export type RawDraft = readonly [handle: DraftHandle, requestId: string];
+
+export interface RawStatus {
+  readonly id: string;
+  readonly state: RunState;
+  readonly attempts: number;
+  readonly cause: NativeError | null;
+}
+
+export interface RawPreview {
+  readonly json?: string;
+  readonly digest: string;
+  readonly ready: boolean;
+  readonly changes: readonly (Omit<Change, "key"> & { readonly key: RawKey })[];
+  readonly blockers: readonly NativeError[];
+  readonly groups?: readonly (Omit<OrderedGroup, "keys"> & { readonly keys: readonly RawKey[] })[];
+}
+
+export interface RawClaim {
+  readonly authority: string;
+  readonly key: RawKey;
+  readonly owner: string;
+  readonly managed: readonly string[];
+  readonly revision: bigint | null;
+  readonly digest: string;
+  readonly actor: string;
+  readonly approval: string;
+  /** Seconds since 1970. */
+  readonly at: bigint | number;
+}
+
+/** A value of an edit: a scalar or a list. */
+export type RawValue = Value["type"] extends string ? string | number | bigint | boolean | readonly RawValue[] : never;
+
+/** A field of an edit: its name, and its value or the source of a pending value. */
+export type RawEdit = readonly [name: string, value: RawValue | null, pending: string | null];
+
+/** The kinds and the names of a key, from the object to the part. */
+export type KeyTexts = readonly string[];
+
+/** The secret, the source and the version of a token. */
+export type TokenTexts = readonly [secret: string, source: string | null, version: string | null];
+
+/** What the native module calls for an exchange, a resolver or a credentials function of the program. */
+export type HostFunction = (...args: never[]) => void;
+
+/** A connection as the native module reads it. */
+export type RawConnection = readonly [kind: string, ...parts: unknown[]];
+
+export type RawDriver = readonly [
+  kind: string, connection: RawConnection, tmui: RawConnection | null, asm: RawConnection | null,
+  shell: RawConnection | null, format: string | null, secret: string | null, source: string | null,
+  version: string | null,
+];
+
+type Io<Args extends readonly unknown[], T> = (sync: boolean, call: CallHandle | null, ...args: Args) => Started<T>;
+
+type DriverSettingsRaw = [resolver: HostFunction | null, credentials: HostFunction | null, request: string];
+
+/** The functions of the native module: `native/exports.c`. */
+export interface Native {
+  adaptorOpen: Io<[drivers: readonly (readonly [string, RawDriver])[], journal: string | null,
+    resolver: HostFunction | null, credentials: HostFunction | null], AdaptorHandle>;
+  adaptorDevice(adaptor: AdaptorHandle, authority: string): Result<DeviceHandle>;
+  adaptorRun: Io<[AdaptorHandle, id: string], RawRun>;
+  adaptorRunForRequest: Io<[AdaptorHandle, requestId: string], RawRun>;
+  adaptorRecover: Io<[AdaptorHandle], readonly RawStatus[]>;
+  invoke(request: string): Result<string>;
+  driverInvoke: Io<[driver: RawDriver, ...DriverSettingsRaw], string>;
+  driversInvoke: Io<[drivers: readonly (readonly [string, RawDriver])[], ...DriverSettingsRaw], string>;
+  deviceKey(device: DeviceHandle, key: readonly [kind: string, path: string]): Result<RawKey>;
+  deviceLoad: Io<[DeviceHandle, kind: string | null, keys: readonly KeyTexts[], follow: readonly string[],
+    whole: boolean], RawView>;
+  deviceStatistics: Io<[DeviceHandle, ViewHandle, kind: string], string>;
+  deviceTransaction(device: DeviceHandle, requestId: string | null): Result<RawDraft>;
+  deviceDraft(device: DeviceHandle, name: string, texts: readonly string[], generation: number | bigint | null,
+    tokens: readonly TokenTexts[]): Result<RawDraft>;
+  deviceWorkloadStatus: Io<[DeviceHandle, document: string, placement: string], string>;
+  deviceBaseline: Io<[DeviceHandle, name: string, argument: string | TokenTexts | null], string>;
+  deviceRestore(device: DeviceHandle, stored: string): Result<RawDraft>;
+  deviceAdopt: Io<[DeviceHandle, keys: readonly KeyTexts[], owner: string, managed: readonly string[], actor: string,
+    approval: string, expected: ViewHandle | null], readonly RawClaim[]>;
+  deviceClaims: Io<[DeviceHandle, keys: readonly KeyTexts[]], readonly (RawClaim | null)[]>;
+  deviceRelinquish: Io<[DeviceHandle, keys: readonly KeyTexts[], owner: string, actor: string, approval: string],
+    readonly RawClaim[]>;
+  txSetOwner(tx: DraftHandle, owner: string): Result<unknown>;
+  txSet(tx: DraftHandle, device: DeviceHandle, key: KeyTexts, path: readonly string[], value: RawValue): Result<unknown>;
+  txClear(tx: DraftHandle, device: DeviceHandle, key: KeyTexts, path: readonly string[]): Result<unknown>;
+  txPending(tx: DraftHandle, device: DeviceHandle, key: KeyTexts, path: readonly string[], source: string): Result<unknown>;
+  txAdd(tx: DraftHandle, device: DeviceHandle, key: KeyTexts, fields: readonly RawEdit[]): Result<unknown>;
+  txDelete(tx: DraftHandle, device: DeviceHandle, key: KeyTexts): Result<unknown>;
+  txActivation(tx: DraftHandle, device: DeviceHandle, key: KeyTexts, mode: string): Result<unknown>;
+  txConverge(tx: DraftHandle, device: DeviceHandle, key: KeyTexts, fields: readonly RawEdit[],
+    managed: readonly string[] | null): Result<unknown>;
+  txSecret(tx: DraftHandle, device: DeviceHandle, key: KeyTexts, path: readonly string[], ...token: TokenTexts): Result<unknown>;
+  txStored(tx: DraftHandle): Result<string>;
+  txPreview(tx: DraftHandle): Result<RawPreview>;
+  txCheck(tx: DraftHandle): Result<readonly NativeError[]>;
+  txRun(tx: DraftHandle): RawRun | null;
+  txLoad: Io<[DraftHandle], unknown>;
+  txQualify: Io<[DraftHandle], RawPreview>;
+  txFindRun: Io<[DraftHandle], RawRun | null>;
+  txSubmit: Io<[DraftHandle], RawRun>;
+  txCommit: Io<[DraftHandle], RawOutcome>;
+  txPrepare: Io<[DraftHandle], RawPrepared>;
+  txSetHoldLimit(tx: DraftHandle, seconds: number): Result<unknown>;
+  txAcceptIrreversible(tx: DraftHandle): Result<unknown>;
+  txForbidIrreversible(tx: DraftHandle): Result<unknown>;
+  txAcceptOrdered(tx: DraftHandle): Result<unknown>;
+  preparedCommit: Io<[PreparedHandle], RawOutcome>;
+  preparedStop: Io<[PreparedHandle], RawStatus>;
+  runStatus: Io<[RunHandle], RawStatus>;
+  runOutcome: Io<[RunHandle], RawOutcome>;
+  runStop: Io<[RunHandle], RawStatus>;
+  outcomeRevert: Io<[OutcomeHandle], RawOutcome>;
+  outcomeRun(outcome: OutcomeHandle): RawRun;
+  outcomeAcceptIrreversible(outcome: OutcomeHandle): void;
+  outcomeForbidIrreversible(outcome: OutcomeHandle): void;
+  outcomeAcceptOrdered(outcome: OutcomeHandle): void;
+  close(handle: AdaptorHandle | DraftHandle | PreparedHandle): void;
+  slotAnswer(slot: SlotHandle, status?: number, headers?: readonly string[], body?: Uint8Array): boolean;
+  slotSecret(slot: SlotHandle, secret: Uint8Array | null): void;
+  /** Fails the slot, and gives the number of the call that it serves. */
+  slotFail(slot: SlotHandle): number;
+  fixturePool(pool: string, members: readonly (readonly [string, number | bigint])[]): Result<FixtureHandle>;
+  fixtureVerified(fixture: FixtureHandle): FixtureHandle;
+  fixtureAddMonitor(fixture: FixtureHandle, name: string, interval: number | bigint): boolean;
+  fixtureRatio(fixture: FixtureHandle, pool: string, member: string): bigint | null;
+  fixtureHasPassword(fixture: FixtureHandle, monitor: string): boolean;
+  fixtureCounts(fixture: FixtureHandle): readonly [commits: number, writes: number];
+  fixtureAddPortal(fixture: FixtureHandle, profile: string): boolean;
+  fixtureServe(fixture: FixtureHandle, virtualServer: string, profile: string): boolean;
+  fixtureVirtualProfiles(fixture: FixtureHandle, virtualServer: string): number;
+  fixtureLocks(fixture: FixtureHandle): number;
+  fixtureAnswer(fixture: FixtureHandle, slot: SlotHandle): boolean;
+  callNew(limitMs: number): CallHandle;
+  callId(call: CallHandle): number;
+  callCancel(call: CallHandle): void;
+  interfaceModule(module: string): Result<string>;
+}

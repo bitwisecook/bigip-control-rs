@@ -10,8 +10,8 @@ import { readFile } from "node:fs/promises";
 import { Adaptor, Connection, Endpoint, FixtureDevice, NotLoadedError, RestDriver } from "bigip-control";
 import * as sync from "bigip-control/sync";
 import * as ltm from "bigip-control/model/ltm";
-import { CATALOGUE, MODULES } from "../../model/_catalogue.mjs";
-import { interfaceDigest } from "../../model/_kinds.mjs";
+import { CATALOGUE, MODULES } from "../../dist/model/_catalogue.mjs";
+import { interfaceDigest } from "../../dist/model/_kinds.mjs";
 
 const POOL = "/P/checkout";
 const WEB1 = "/P/web1:8443";
@@ -131,7 +131,7 @@ test("every generated module imports and matches its types", async () => {
   assert.equal(interfaceDigest("ltm"), CATALOGUE);
   for (const [module, name] of Object.entries(MODULES)) {
     const found = await import(`bigip-control/model/${name}`);
-    const types = await readFile(new URL(`../../model/${name}.d.mts`, import.meta.url), "utf8");
+    const types = await readFile(new URL(`../../dist/model/${name}.d.mts`, import.meta.url), "utf8");
     assert.ok(Object.keys(found).length > 0, module);
     for (const [exported, value] of Object.entries(found)) {
       assert.equal(typeof value, "function", `${module}.${exported}`);

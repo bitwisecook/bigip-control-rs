@@ -4,7 +4,7 @@
 // Answers requests of the binding protocol, without a device. Each argument is a file that has one request.
 
 import { readFileSync } from "node:fs";
-import { respond } from "../protocol/index.mjs";
+import { respond } from "bigip-control/protocol";
 
 for (const path of process.argv.slice(2)) {
   // A refusal is a part of the reply, so there is no error to catch.

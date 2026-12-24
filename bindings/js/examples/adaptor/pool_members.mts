@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 
 import { isIP } from "node:net";
-import { Adaptor, Connection, MonitorPolicy, RestDriver } from "../../index.mjs";
-import { Pool, type PoolMembers } from "../../model/ltm.mjs";
+import { Adaptor, Connection, MonitorPolicy, RestDriver } from "bigip-control";
+import { Pool, type PoolMembers } from "bigip-control/model/ltm";
 
 const [path, option, ...extra] = process.argv.slice(2);
 if (extra.length !== 0 || (option !== undefined && option !== "--with-monitor")) {

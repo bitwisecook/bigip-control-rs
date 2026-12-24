@@ -2,7 +2,7 @@
 
 // Reads a pool and writes a secret through a driver that uses `fetch`.
 
-import { Adaptor, BigipError, Connection, EnvSecretResolver, Exchange, RestDriver, SecretToken } from "../../index.mjs";
+import { Adaptor, BigipError, Connection, EnvSecretResolver, Exchange, RestDriver, SecretToken } from "bigip-control";
 
 // A driver for one device. The client does not follow a redirect.
 function fetchDriver({ origin, username, password }) {

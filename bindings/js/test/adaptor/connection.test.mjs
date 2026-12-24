@@ -14,8 +14,8 @@ import { fileURLToPath } from "node:url";
 import { inspect } from "node:util";
 import {
   Adaptor, ArchiveDriver, Connection, Exchange, InvalidError, RestDriver, SecretToken, TmshDriver, TmuiDriver,
-} from "../../index.mjs";
-import { Adaptor as SyncAdaptor } from "../../sync/index.mjs";
+} from "bigip-control";
+import { Adaptor as SyncAdaptor } from "bigip-control/sync";
 import { skip, POOL, WEB1, fixture, setRatio, rejectsWith } from "./lab.mjs";
 
 test("an async exchange of the program carries a secret from a resolver", { skip }, async () => {

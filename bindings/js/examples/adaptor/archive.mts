@@ -2,9 +2,9 @@
 
 // Reads a virtual server with its pool, monitors and iRules from an archive.
 
-import { Adaptor, ArchiveDriver, Connection, MonitorPolicy, type Field, type ObservedObject } from "../../index.mjs";
-import { PoolA, WideipA } from "../../model/gtm.mjs";
-import { Pool, Virtual } from "../../model/ltm.mjs";
+import { Adaptor, ArchiveDriver, Connection, MonitorPolicy, type Field, type ObservedObject } from "bigip-control";
+import { PoolA, WideipA } from "bigip-control/model/gtm";
+import { Pool, Virtual } from "bigip-control/model/ltm";
 
 declare const process: { argv: string[] };
 

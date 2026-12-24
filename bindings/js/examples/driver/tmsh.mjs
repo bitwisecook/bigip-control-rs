@@ -4,8 +4,8 @@
 
 import {
   Adaptor, Connection, Endpoint, MonitorPolicy, TmshDriver,
-} from "../../index.mjs";
-import { MonitorTcp, Pool, Virtual } from "../../model/ltm.mjs";
+} from "bigip-control";
+import { MonitorTcp, Pool, Virtual } from "bigip-control/model/ltm";
 
 const { BIGIP_HOST: host, BIGIP_USERNAME: account, BIGIP_PASSWORD: password } = process.env;
 if (!host || !account || password === undefined) {

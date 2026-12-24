@@ -6,7 +6,7 @@
 
 [API and driver coverage](../coverage.md)
 
-Use a supported version of Node.js, and import `index.mjs`: 22 from 22.12, 24, or 26
+Use a supported version of Node.js, and import `bigip-control`: 22 from 22.12, 24, or 26
 from 26.15.1. Earlier releases of 26 have
 [CVE-2026-143945](https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability),
 a fault in `JSON.parse` that can run code from a malformed document. The binding
@@ -14,13 +14,14 @@ refuses to load its native module on them.
 For TypeScript, see the [TypeScript guide](typescript.md).
 
 ```js
-import { MonitorPolicy } from "./index.mjs";
+import { MonitorPolicy } from "bigip-control";
 
 const policy = MonitorPolicy.parse("min 1 of { /Common/tcp /Common/https }");
 console.log(policy.mode, policy.minimum, policy.monitors.map(String));
 ```
 
-From the repository root, build the native module. Each example in this manual uses it:
+From the repository root, build the native module and compile the TypeScript source. Each
+example in this manual uses both:
 
 ```sh
 cargo build --locked -p bigip-control-c
@@ -34,7 +35,7 @@ the [Wasm guide](../wasm/README.md). A tool that speaks the
 
 ## Modules by layer
 
-`index.mjs` exports all of the binding. Each layer also has a module in a
+`bigip-control` exports all of the binding. Each layer also has a module in a
 folder with the name of the layer. In the package, import a layer by its
 subpath, for example `bigip-control/adaptor`. The subpaths are `transport`,
 `driver`, `model`, `adaptor`, `baseline`, `workload`, `application`, `estate`,
@@ -48,7 +49,7 @@ The front door is `Adaptor.open`. Open an adaptor, get a device, load a view and
 change it in a transaction:
 
 ```js
-import { Adaptor, Connection, RestDriver } from "./index.mjs";
+import { Adaptor, Connection, RestDriver } from "bigip-control";
 
 const https = Connection.https("bigip.example:443", "admin");
 const settings = { credentials: (authority, account) => vault.password(authority, account), secrets: resolver };
@@ -247,7 +248,7 @@ the device gives a `Draft`: the steps of a transaction, without the edits. It
 does no I/O until `load`, and its `requestId` is necessary.
 
 ```js
-import { defineWorkload } from "./index.mjs";
+import { defineWorkload } from "bigip-control";
 
 const shop = defineWorkload({
   version: 1, application: "shop", owner: "payments",
@@ -283,7 +284,7 @@ for (const status of await device.workloads.status(shop, { placement })) {
 
 ### The sync entry
 
-For a Node.js script, import `bigip-control/sync` (`sync/index.mjs`). It has
+For a Node.js script, import `bigip-control/sync`. It has
 the same names. Each call gives its result, and takes `{ timeout }` in
 milliseconds. It accepts only a sync exchange, a sync resolver and a sync
 credentials function, and runs them on the thread that waits. `Adaptor.open` refuses an `async` function with an

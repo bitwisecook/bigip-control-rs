@@ -6,7 +6,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BigipError, ConflictError, InvalidError, Pending, Prepared } from "../../index.mjs";
+import { BigipError, ConflictError, InvalidError, Pending, Prepared } from "bigip-control";
 import { skip, POOL, WEB1, WEB2, fixture, open, setRatio, rejectsWith } from "./lab.mjs";
 
 test("a transaction commits and reverts", { skip }, async () => {

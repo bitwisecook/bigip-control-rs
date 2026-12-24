@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-import { Connection, RestDriver, type RestResponse } from "../../index.mjs";
+import { Connection, RestDriver, type RestResponse } from "bigip-control";
 
 const [verb, template, ...arguments_] = process.argv.slice(2);
 if (!template || (verb !== "GET" && verb !== "HEAD" && verb !== "OPTIONS")) {

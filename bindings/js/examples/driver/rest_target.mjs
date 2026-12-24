@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-import { Route } from "../../index.mjs";
+import { Route } from "bigip-control";
 
 const pool = process.argv[2] ?? "/Common/app/pool";
 const template = "/mgmt/tm/ltm/pool/{resource-id}/members/{member-id}";

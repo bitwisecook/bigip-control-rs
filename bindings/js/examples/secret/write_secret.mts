@@ -7,7 +7,7 @@ import { join } from "node:path";
 import {
   Adaptor, BigipError, ChainSecretResolver, Connection, EnvSecretResolver, Exchange, RestDriver, SecretToken,
   type SecretLookup, type SecretResolver,
-} from "../../index.mjs";
+} from "bigip-control";
 
 // A resolver for secrets that another program, such as Vault Agent, writes to files.
 class DirectorySecretResolver implements SecretResolver {

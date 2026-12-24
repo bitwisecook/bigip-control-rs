@@ -5,9 +5,9 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import * as api from "../../index.mjs";
-import * as sync from "../../sync/index.mjs";
-import { invoke, respond } from "../../protocol/index.mjs";
+import * as api from "bigip-control";
+import * as sync from "bigip-control/sync";
+import { invoke, respond } from "bigip-control/protocol";
 import { skip, fixture } from "./lab.mjs";
 
 const { Adaptor, BigipError, Connection, Declaration, RestDriver, SecretMap, SecretToken, TmshDriver } = api;

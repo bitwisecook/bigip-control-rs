@@ -11,7 +11,7 @@ import {
   ArgumentSecretResolver, ChainSecretResolver, DotEnvSecretResolver, EnvSecretResolver,
   KeyValueSecretResolver, SecretAgent, BigipError, SecretMap, SecretToken, SecretValue,
   EstateFixture, estateSecrets, resolveSecret,
-} from "../../index.mjs";
+} from "bigip-control";
 
 const root = new URL("../../../../", import.meta.url);
 const fixture = path => JSON.parse(readFileSync(new URL(path, root), "utf8"));

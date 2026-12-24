@@ -1,0 +1,229 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+// A loaded view, its observed objects, and the values of their fields.
+
+import type { InspectOptionsStylized } from "node:util";
+import { FixedMap, frozen, inspect, mark, plainOf, shown } from "../internal.mjs";
+import type { Inspect } from "../internal.mjs";
+import type { RawDifference, RawObject, RawView, ViewHandle } from "./host.mjs";
+import { keyFrom, keyOf, lookupName } from "./key.mjs";
+import type { Key, KeyRecord } from "./key.mjs";
+
+/** A value of a field in a view or a preview. A 64-bit integer is an exact `bigint`. */
+export type Value =
+  | { readonly type: "text" | "address" | "endpoint"; readonly value: string }
+  | { readonly type: "integer"; readonly value: bigint }
+  | { readonly type: "flag"; readonly value: boolean }
+  | { readonly type: "list"; readonly items: readonly Value[]; readonly text: string | null };
+
+/** One field of an observed object. Test `state` first: only a known field has a value. */
+export type Field =
+  | { readonly name: string; readonly state: "known"; readonly value: Value }
+  | { readonly name: string; readonly state: "null" | "unset" | "unread" }
+  | { readonly name: string; readonly state: "opaque"; readonly text: string | null };
+
+/** A value as JSON. An integer is its digits as text, so no digit is lost. */
+export type ValueRecord =
+  | { readonly type: "text" | "address" | "endpoint" | "integer"; readonly value: string }
+  | { readonly type: "flag"; readonly value: boolean }
+  | { readonly type: "list"; readonly items: readonly ValueRecord[]; readonly text: string | null };
+
+/** A field as JSON. */
+export type FieldRecord =
+  | { readonly name: string; readonly state: "known"; readonly value: ValueRecord }
+  | { readonly name: string; readonly state: "null" | "unset" | "unread" }
+  | { readonly name: string; readonly state: "opaque"; readonly text: string | null };
+
+/** An observed object as JSON. */
+export interface ObservedObjectRecord {
+  readonly key: KeyRecord;
+  readonly source: string;
+  readonly presence: "present" | "absent" | "unknown";
+  readonly revision: string | null;
+  readonly fields: Readonly<Record<string, FieldRecord>>;
+  readonly parts: Readonly<Record<string, ObservedObjectRecord>>;
+  readonly sources: Readonly<Record<string, string>>;
+  readonly differences: Readonly<Record<string, readonly { readonly source: string; readonly field: FieldRecord }[]>>;
+}
+
+/** A view as JSON. */
+export interface ViewRecord {
+  readonly authority: string;
+  readonly objects: readonly ObservedObjectRecord[];
+}
+
+/** The value of a field from one driver of a device. */
+export interface SourceValue {
+  /** The driver, such as `rest` or `tmsh`. */
+  readonly source: string;
+  readonly field: Field;
+}
+
+/** One field that two drivers of a device give with different values. */
+export interface SourceDifference {
+  /** The object or the part. */
+  readonly key: Key;
+  /** The catalogue name of the field. */
+  readonly field: string;
+  /** The value that the view keeps, or null. */
+  readonly kept: Field | null;
+  /** The driver of the kept value: the first driver in the order of the drivers of the authority. */
+  readonly source: string;
+  /** The value of each other driver. */
+  readonly others: readonly SourceValue[];
+}
+
+/** The differences of each key, and of each field of it. */
+type Differences = ReadonlyMap<string, ReadonlyMap<string, readonly SourceValue[]>>;
+
+/** The value of a field for `console.log`. The library never gives the text of a secret field. */
+function shownField(field: Field): unknown {
+  switch (field.state) {
+    case "known": return shownValue(field.value);
+    case "null": return null;
+    case "opaque": return mark(`<opaque ${field.text}>`);
+    default: return mark(`<${field.state}>`);
+  }
+}
+
+const shownValue = (value: Value): unknown => (value.type === "list" ? value.items.map(shownValue) : value.value);
+
+export let observedOf: (raw: RawObject, differences?: Differences) => ObservedObject;
+
+/** The facts about one object from one source. It never changes, and access does no I/O. */
+export class ObservedObject {
+  readonly key: Key;
+  /** Source of the facts, such as `rest` or `archive`. */
+  readonly source: string;
+  /** `present`, `absent`, or `unknown` if no source can tell. */
+  readonly presence: "present" | "absent" | "unknown";
+  /** Revision of the object, or null. */
+  readonly revision: bigint | null;
+  /** Each field that the source gave, by catalogue name. */
+  readonly fields: ReadonlyMap<string, Field>;
+  /** Parts, such as the members of a pool, by name. */
+  readonly parts: ReadonlyMap<string, ObservedObject>;
+  /**
+   * The driver of each field that another driver of the device gave, because the driver of `source` does not give
+   * it.
+   */
+  readonly sources: ReadonlyMap<string, string>;
+  /**
+   * Each field that another driver gives with a different value: the driver and its value. The field keeps the value
+   * of the first driver.
+   */
+  readonly differences: ReadonlyMap<string, readonly SourceValue[]>;
+
+  static { observedOf = (raw, differences = new Map()) => new ObservedObject(raw, differences); }
+
+  private constructor(raw: RawObject, differences: Differences) {
+    this.key = keyFrom(raw.key);
+    this.source = raw.source;
+    this.presence = raw.presence;
+    this.revision = raw.revision;
+    this.fields = new FixedMap(raw.fields.map(field => [field.name, frozen(field)]));
+    this.parts = new FixedMap(raw.parts.map(([name, part]) => [name, new ObservedObject(part, differences)]));
+    this.sources = new FixedMap(raw.sources);
+    this.differences = differences.get(lookupName(this.key)) ?? new FixedMap();
+    Object.freeze(this);
+  }
+
+  /** A field by catalogue name. A field that the source did not give is `unread`. */
+  field(name: string): Field { return this.fields.get(name) ?? Object.freeze({ name, state: "unread" }); }
+  /** The driver that gave a field: `source`, or another driver of the device. */
+  sourceOf(name: string): string { return this.sources.get(name) ?? this.source; }
+  /** The properties, with each `bigint` as text and each map as an object. */
+  toJSON(): ObservedObjectRecord { return plainOf({ ...this }) as ObservedObjectRecord; }
+  /** @internal */
+  [inspect](depth: number, options: InspectOptionsStylized, show: Inspect): string {
+    return shown(`${this.presence === "present" ? "" : `${this.presence} `}${this.key}`, () => ({
+      ...Object.fromEntries([...this.fields].filter(([, { state }]) => state !== "unset")
+        .map(([name, field]) => [name, shownField(field)])),
+      ...(this.parts.size === 0 ? {} : { parts: [...this.parts.values()] }),
+    }), depth, options, show);
+  }
+}
+
+/**
+ * The differences of a view, one for each field of each key. The library gives one entry for each other driver of
+ * each field, in order, so the entries of one field are next to each other.
+ */
+function sourceDifferences(raw: readonly RawDifference[]): readonly SourceDifference[] {
+  const list: (SourceDifference & { readonly others: SourceValue[] })[] = [];
+  for (const entry of raw) {
+    const other = Object.freeze({ source: entry.source, field: frozen(entry.other) });
+    const last = list.at(-1);
+    const key = keyFrom(entry.key);
+    if (last !== undefined && last.key.equals(key) && last.field === entry.field) {
+      last.others.push(other);
+    } else {
+      list.push({ key, field: entry.field, kept: frozen(entry.kept), source: entry.keptSource, others: [other] });
+    }
+  }
+  return Object.freeze(list.map(difference => {
+    Object.freeze(difference.others);
+    return Object.freeze(difference);
+  }));
+}
+
+export let viewOf: (raw: RawView) => View;
+
+/** The native view of a View from a load, or null. */
+export let nativeView: (view: View) => ViewHandle | null;
+
+/**
+ * A loaded view. It never changes, and access does no I/O. Iteration gives each object in key order. A view from a
+ * load also keeps the native view, for the `expected` of `device.adopt`.
+ */
+export class View implements Iterable<ObservedObject> {
+  readonly #objects: ReadonlyMap<string, ObservedObject>;
+  readonly #differences: readonly SourceDifference[];
+  readonly #handle: ViewHandle | null;
+  readonly authority: string;
+
+  static {
+    viewOf = raw => new View(raw);
+    nativeView = view => view.#handle;
+  }
+
+  private constructor(raw: RawView) {
+    this.#handle = raw.handle ?? null;
+    this.authority = raw.authority;
+    this.#differences = sourceDifferences(raw.differences ?? []);
+    const byKey = new Map<string, [string, readonly SourceValue[]][]>();
+    for (const { key, field, others } of this.#differences) {
+      const name = lookupName(key);
+      const found = byKey.get(name) ?? [];
+      found.push([field, others]);
+      byKey.set(name, found);
+    }
+    const differences = new Map([...byKey].map(([name, fields]) => [name, new FixedMap(fields)]));
+    const objects = raw.observations.map(observed => observedOf(observed, differences));
+    this.#objects = new Map(objects.map(observed => [lookupName(observed.key), observed]));
+    Object.freeze(this);
+  }
+
+  /** Number of objects. */
+  get size(): number { return this.#objects.size; }
+  /** The object of a key, or undefined if the view does not have it. */
+  get(key: Key): ObservedObject | undefined { return this.#objects.get(lookupName(keyOf(key))); }
+  /** True if the view has the object of the key. */
+  has(key: Key): boolean { return this.#objects.has(lookupName(keyOf(key))); }
+  /** The keys, in key order. */
+  keys(): Key[] { return [...this.#objects.values()].map(observed => observed.key); }
+  /** The objects, in key order. */
+  values(): ObservedObject[] { return [...this.#objects.values()]; }
+  [Symbol.iterator](): Iterator<ObservedObject> { return this.#objects.values(); }
+  /**
+   * Each field that two drivers of the device give with different values, in key order, the parts after their
+   * object. The view keeps the value of `source`, the first driver in the order of the profile.
+   */
+  differences(): readonly SourceDifference[] { return this.#differences; }
+  /** The authority and the objects, with each `bigint` as text. */
+  toJSON(): ViewRecord { return { authority: this.authority, objects: this.values().map(observed => observed.toJSON()) }; }
+  /** @internal */
+  [inspect](depth: number, options: InspectOptionsStylized, show: Inspect): string {
+    return shown(`View ${this.authority}`, () => this.values(), depth, options, show);
+  }
+}

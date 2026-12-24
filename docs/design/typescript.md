@@ -279,7 +279,7 @@ A class that the package does not know gives `UnknownBigipError` with the class 
     "./baseline": { "types": "./dist/baseline/index.d.mts", "default": "./dist/baseline/index.mjs" },
     "./workload": { "types": "./dist/workload/index.d.mts", "default": "./dist/workload/index.mjs" }
   },
-  "files": ["dist", "native", "README.md", "LICENSE"],
+  "files": ["dist", "native/*/bigip.node"],
   "peerDependencies": { "@types/node": ">=22" },
   "peerDependenciesMeta": { "@types/node": { "optional": true } }
 }
@@ -287,10 +287,14 @@ A class that the package does not know gives `UnknownBigipError` with the class 
 
 The other subpaths of today stay. `private: true` stays until James asks for a publication.
 
-- **Source in TypeScript.** The `.mjs` files and their `.d.mts` files are now written by hand, two files for each fact, and nothing compares them. The source becomes `.mts`, and `tsc` writes both. The source uses only types that Node.js can strip, so the tests run from the source with no build. The generated model stays as it is, because its declarations come from the catalogue.
+- **Source in TypeScript.** The source is `.mts`, and `npm run build` writes the `.mjs` and `.d.mts` files of `dist`. The tests and the examples import `bigip-control` by name, so they use the same files as a program. The generated model stays as it is, because its declarations come from the catalogue. `tools/node_binding.py` builds the native module and `dist`.
+- **Each entry works alone.** A program that imports only `bigip-control/estate` gets the native module too. A test calls each entry in its own process, with `import` and with `require()`.
+- **Two sets of classes.** The classes of `bigip-control/sync` have their own declarations, so an async call cannot come into a synchronous program. Both sets share one implementation.
+- **One reference.** TypeDoc reads the source and makes one API reference for JavaScript and TypeScript.
+- **Not in this version:** npm packages with a native module for each platform. A bundle has the module of its own platform.
 - **ES modules only.** `require("bigip-control")` also works in current Node.js, because the package has no top-level `await`. A test keeps it so. A second CommonJS build would load two copies of each class.
 - **Node.js types.** The declarations use `AbortSignal`, `Response` and `URL`. Without `@types/node` or the DOM library, ten errors come from inside the package. An optional peer dependency states this.
-- **Compilers.** The package builds with TypeScript 7.1. The consumer tests also use 6.0 and 5.9. TypeDoc 0.28.20 accepts only up to 6.0, so the manual builds with 6.0.
+- **Compilers.** The package builds with TypeScript 7.1. The consumer tests also use 6.0 and 5.9. TypeDoc 0.28 accepts only up to 6.0, so the manual builds with 6.0.
 - **The browser** package does not change in this chunk. It has no device, so it has neither boundary.
 
 ## Verification
@@ -321,9 +325,9 @@ The requirements in the C JSON come first, before the final release candidate of
 3. `device.baseline`. **Done.** Two things differ from the first sketch:
    - `sha256` is required for the install and the upgrade of a package. The core accepts a draft without it and refuses the run, so the type finds the error earlier.
    - `baseline.software()` reads the images and the boot volumes, because `installSoftware` needs a volume that is not active.
-4. One family of errors for the raw calls, `bigip-control/protocol`, and the limits in milliseconds.
+4. One family of errors for the raw calls, `bigip-control/protocol`, and the limits in milliseconds. **Done.**
 5. `Key<K>`, `find`, and the fields and keywords from the generator.
-6. The source in TypeScript, one layer at a time, and the package.
+6. The source in TypeScript, one layer at a time, and the package. **Done, before step 5.**
 7. The consumer projects, the manual, and the examples of both boundaries.
 
 Steps 2 and 3 add functions to `bindings/js/native` for calls that `bindings/c/bigip/control.h` already has. The readiness of one service, such as REST after a module change, is only in Rust today. It needs a C function first, so it is not in this design.

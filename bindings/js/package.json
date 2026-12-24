@@ -1,6 +1,13 @@
 {
   "name": "bigip-control",
   "version": "0.1.0",
+  "description": "Read and change F5 BIG-IP devices and archives from Node.js",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bitwisecook/bigip-control-rs.git",
+    "directory": "bindings/js"
+  },
   "type": "module",
   "private": true,
   "engines": {
@@ -8,62 +15,82 @@
   },
   "exports": {
     ".": {
-      "types": "./index.d.mts",
-      "default": "./index.mjs"
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
     },
     "./transport": {
-      "types": "./transport/index.d.mts",
-      "default": "./transport/index.mjs"
+      "types": "./dist/transport/index.d.mts",
+      "default": "./dist/transport/index.mjs"
     },
     "./driver": {
-      "types": "./driver/index.d.mts",
-      "default": "./driver/index.mjs"
+      "types": "./dist/driver/index.d.mts",
+      "default": "./dist/driver/index.mjs"
     },
     "./model": {
-      "types": "./model/index.d.mts",
-      "default": "./model/index.mjs"
+      "types": "./dist/model/index.d.mts",
+      "default": "./dist/model/index.mjs"
     },
     "./model/index": null,
     "./model/_*": null,
     "./model/*": {
-      "types": "./model/*.d.mts",
-      "default": "./model/*.mjs"
+      "types": "./dist/model/*.d.mts",
+      "default": "./dist/model/*.mjs"
     },
     "./adaptor": {
-      "types": "./adaptor/index.d.mts",
-      "default": "./adaptor/index.mjs"
+      "types": "./dist/adaptor/index.d.mts",
+      "default": "./dist/adaptor/index.mjs"
     },
     "./baseline": {
-      "types": "./baseline/index.d.mts",
-      "default": "./baseline/index.mjs"
+      "types": "./dist/baseline/index.d.mts",
+      "default": "./dist/baseline/index.mjs"
     },
     "./workload": {
-      "types": "./workload/index.d.mts",
-      "default": "./workload/index.mjs"
+      "types": "./dist/workload/index.d.mts",
+      "default": "./dist/workload/index.mjs"
     },
     "./application": {
-      "types": "./application/index.d.mts",
-      "default": "./application/index.mjs"
+      "types": "./dist/application/index.d.mts",
+      "default": "./dist/application/index.mjs"
     },
     "./estate": {
-      "types": "./estate/index.d.mts",
-      "default": "./estate/index.mjs"
+      "types": "./dist/estate/index.d.mts",
+      "default": "./dist/estate/index.mjs"
     },
     "./secret": {
-      "types": "./secret/index.d.mts",
-      "default": "./secret/index.mjs"
+      "types": "./dist/secret/index.d.mts",
+      "default": "./dist/secret/index.mjs"
     },
     "./profile": {
-      "types": "./profile/index.d.mts",
-      "default": "./profile/index.mjs"
+      "types": "./dist/profile/index.d.mts",
+      "default": "./dist/profile/index.mjs"
     },
     "./protocol": {
-      "types": "./protocol/index.d.mts",
-      "default": "./protocol/index.mjs"
+      "types": "./dist/protocol/index.d.mts",
+      "default": "./dist/protocol/index.mjs"
     },
     "./sync": {
-      "types": "./sync/index.d.mts",
-      "default": "./sync/index.mjs"
+      "types": "./dist/sync/index.d.mts",
+      "default": "./dist/sync/index.mjs"
     }
+  },
+  "files": [
+    "dist",
+    "native/*/bigip.node"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "tsc --project tsconfig.check.json"
+  },
+  "peerDependencies": {
+    "@types/node": ">=22"
+  },
+  "peerDependenciesMeta": {
+    "@types/node": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "7.1.2"
   }
 }

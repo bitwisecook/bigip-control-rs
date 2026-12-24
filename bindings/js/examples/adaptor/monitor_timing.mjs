@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
-import { Adaptor, Connection, RestDriver } from "../../index.mjs";
-import { MonitorTcp } from "../../model/ltm.mjs";
+import { Adaptor, Connection, RestDriver } from "bigip-control";
+import { MonitorTcp } from "bigip-control/model/ltm";
 
 const [path, ...extra] = process.argv.slice(2);
 const { BIGIP_HOST: host, BIGIP_USERNAME: account, BIGIP_PASSWORD: password, BIGIP_REST_PORT: port = "443",

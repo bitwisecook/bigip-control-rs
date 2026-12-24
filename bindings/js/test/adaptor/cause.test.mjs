@@ -6,8 +6,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
-import { Adaptor, Connection, RestDriver, SecretToken } from "../../index.mjs";
-import * as sync from "../../sync/index.mjs";
+import { Adaptor, Connection, RestDriver, SecretToken } from "bigip-control";
+import * as sync from "bigip-control/sync";
 import { skip, POOL, WEB1, fixture } from "./lab.mjs";
 
 const open = (send, settings) => Adaptor.open(

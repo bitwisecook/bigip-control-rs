@@ -11,8 +11,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   Adaptor, ConflictError, Connection, InDoubtError, RefusedError, RestDriver, SecretToken,
-} from "../../index.mjs";
-import * as sync from "../../sync/index.mjs";
+} from "bigip-control";
+import * as sync from "bigip-control/sync";
 import { skip, POOL, WEB1, fixture, setRatio, rejectsWith } from "./lab.mjs";
 
 const PROBE = "/P/probe";

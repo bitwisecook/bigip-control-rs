@@ -4,7 +4,7 @@
 
 import {
   Connection, TmshDriver, BigipError, type TmshCommand, type TmshQuery,
-} from "../../index.mjs";
+} from "bigip-control";
 
 declare const process: { env: Record<string, string | undefined>; argv: string[]; exitCode?: number };
 

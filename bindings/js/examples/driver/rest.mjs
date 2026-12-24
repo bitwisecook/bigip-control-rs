@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-import { Connection, RestDriver } from "../../index.mjs";
+import { Connection, RestDriver } from "bigip-control";
 
 const { BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD, BIGIP_CA_FILE } = process.env;
 if (!BIGIP_HOST || !BIGIP_USERNAME || !BIGIP_PASSWORD) {

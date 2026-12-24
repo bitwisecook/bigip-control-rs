@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 test("the browser package gives each request to the WebAssembly module, and has no driver", async () => {
-  const exported = await import("../browser.mjs");
+  const exported = await import("../dist/browser.mjs");
   const { BigipError, MonitorPolicy, driverCapabilities, useModule } = exported;
   assert.deepEqual(Object.keys(exported).filter(name => /Resolver|Agent|SecretValue|resolve|Driver|Adaptor|Connection/.test(name)), []);
   assert.throws(() => MonitorPolicy.parse("/Common/tcp"), { code: "bigip.call.no-native" });
@@ -31,7 +31,7 @@ test("the browser package gives each request to the WebAssembly module, and has 
 });
 
 test("a view of the module becomes a view of the package", async () => {
-  const { loadedView, objectKey } = await import("../browser.mjs");
+  const { loadedView, objectKey } = await import("../dist/browser.mjs");
   const key = { kind: "ltm/pool", name: "/Tenant/App/web" };
   const member = {
     key: { kind: "ltm/pool/members", name: "a:80", parent: key }, source: "archive", presence: "present", revision: null,

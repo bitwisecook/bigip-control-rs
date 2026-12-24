@@ -6,8 +6,8 @@ import {
   estateSecrets, planRelease,
   type DesiredManifest, type Ingress, type Key, type ReleasePlan, type SecretLookup, type SecretResolver,
   type SecretResolverFunction, type TmshCommand, type TmshOutput, type TmshWriter, type Transaction,
-} from "../index.mjs";
-import { RestDriver as SyncRestDriver, TmshDriver as SyncTmshDriver } from "../sync/index.mjs";
+} from "bigip-control";
+import { RestDriver as SyncRestDriver, TmshDriver as SyncTmshDriver } from "bigip-control/sync";
 
 export const routeDomain: number | null = Endpoint.parse("/Common/App/[2001:db8::1%0]:any").routeDomain;
 export const monitorPath: string = MonitorPolicy.parse("min 1 of { /Common/tcp /Common/https }").monitors[0].folder.path;

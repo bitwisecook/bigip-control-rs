@@ -6,13 +6,13 @@
 
 [API and driver coverage](../coverage.md)
 
-Use Node.js 22 from 22.12, 24, or 26 from 26.15.1. Build the native module as the
-[Node.js guide](README.md) describes. Import `index.mjs` from an ESM
-TypeScript file. If you set `module` and `moduleResolution` to `NodeNext`,
-TypeScript finds the [API declarations](index.d.mts) next to the module.
+Use Node.js 22 from 22.12, 24, or 26 from 26.15.1, and TypeScript 5.9 or later. Build the
+package as the [Node.js guide](README.md) describes. Set `module` to `NodeNext`, and import
+`bigip-control`: its declarations come from the [TypeScript source](index.mts).
+From version 22.18, Node.js runs the `.mts` examples of this manual without a build.
 
 ```typescript
-import { MonitorPolicy } from "./index.mjs";
+import { MonitorPolicy } from "bigip-control";
 
 const policy = MonitorPolicy.parse("min 1 of { /Common/tcp /Common/https }");
 console.log(policy.mode, policy.minimum, policy.monitors.map(String));
@@ -23,7 +23,7 @@ the [Node.js guide](README.md).
 
 Each layer has a module with its declarations, for example
 `bigip-control/adaptor`. The [Node.js guide](README.md#modules-by-layer) gives
-the list. `index.mjs` exports the declarations of all layers.
+the list. `bigip-control` exports the declarations of all layers.
 
 ## Open an adaptor
 
@@ -31,7 +31,7 @@ the list. `index.mjs` exports the declarations of all layers.
 tells what each call does.
 
 ```typescript
-import { Adaptor, Connection, InDoubtError, RestDriver, type View } from "./index.mjs";
+import { Adaptor, Connection, InDoubtError, RestDriver, type View } from "bigip-control";
 
 const https = Connection.https("bigip.example:443", "admin");
 const settings = { credentials: (authority: string, account: string) => vault.password(authority, account) };
@@ -119,7 +119,7 @@ const draft: Draft = device.workloads.native(shop, { placement: { edge: "east-a"
 not null. The Node.js guide shows how to [deploy a workload](README.md#deploy-a-workload).
 
 The sync entry is `bigip-control/sync`, with the declarations in
-[sync/index.d.mts](sync/index.d.mts). Its types accept only a sync driver and a
+[sync/index.mts](sync/index.mts). Its types accept only a sync driver and a
 sync resolver, so an `async` function does not compile. `using` closes an
 adaptor or a transaction.
 
@@ -172,11 +172,11 @@ For a tool that speaks the binding protocol:
 
 ## Typed estate deployment
 
-Run the checkout rehearsal with Node.js and `tsx`. The fixture contains an isolated
+Run the checkout rehearsal with Node.js. The fixture contains an isolated
 LTM writer and an isolated DNS writer.
 
 ```sh
-npx tsx bindings/js/examples/estate/estate.mts fixtures/estate/checkout-rehearsal.json rollback
+node bindings/js/examples/estate/estate.mts fixtures/estate/checkout-rehearsal.json rollback
 ```
 
 To deploy the fixture without a publication failure, pass `deploy`. An
@@ -203,7 +203,7 @@ The package has declarations for these parts of the library:
 
 ## Parse a destination
 
-Run `npx tsx bindings/js/examples/model/endpoint.mts`. To use your own destination,
+Run `node bindings/js/examples/model/endpoint.mts`. To use your own destination,
 pass an endpoint as the first argument. The address, route domain, wildcard spelling
 and folder each have their own type.
 
@@ -211,7 +211,7 @@ and folder each have their own type.
 
 ## Read a pool monitor policy
 
-Run `npx tsx bindings/js/examples/adaptor/monitor_policy.mts`. To use your own policy,
+Run `node bindings/js/examples/adaptor/monitor_policy.mts`. To use your own policy,
 pass a quoted tmsh monitor expression as the first argument. The policy gives each
 explicit monitor as a qualified object path.
 
@@ -220,7 +220,7 @@ explicit monitor as a qualified object path.
 ## Inspect virtual-server routes
 
 Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
-`npx tsx bindings/js/examples/driver/rest.mts /Common/checkout`.
+`node bindings/js/examples/driver/rest.mts /Common/checkout`.
 
 In the query of a typed route, each name can occur only once. The response has
 the HTTP status, the repeated headers in `headerEntries`, and the body as a byte
@@ -494,7 +494,7 @@ the script with a method, a route template and the resource keys. Do not escape 
 keys.
 
 ```sh
-npx tsx bindings/js/examples/driver/inspect_rest.mts GET '/mgmt/tm/ltm/virtual/{resource-id}' /Common/frontend
+node bindings/js/examples/driver/inspect_rest.mts GET '/mgmt/tm/ltm/virtual/{resource-id}' /Common/frontend
 ```
 
 To add query arguments, put `NAME=VALUE` pairs after `--`. The program prints

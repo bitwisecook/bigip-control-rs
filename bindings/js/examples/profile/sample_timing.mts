@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-import { BigipError, Connection, RestDriver, type TimingSample } from "../../index.mjs";
+import { BigipError, Connection, RestDriver, type TimingSample } from "bigip-control";
 
 const [rule] = process.argv.slice(2);
 const { BIGIP_HOST: host, BIGIP_USERNAME: account, BIGIP_PASSWORD: password, BIGIP_REST_PORT: port = "443",

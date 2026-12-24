@@ -11,8 +11,8 @@ import { join } from "node:path";
 import {
   Adaptor, Connection, Draft, InvalidError, NotFoundError, RestDriver, SecretToken, TmshDriver,
   Transaction,
-} from "../../index.mjs";
-import * as sync from "../../sync/index.mjs";
+} from "bigip-control";
+import * as sync from "bigip-control/sync";
 import { skip, rejectsWith } from "./lab.mjs";
 
 const IMAGE = "BIGIP-21.1.0.4.0.0.3.iso";

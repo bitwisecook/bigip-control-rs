@@ -8,8 +8,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   Adaptor, ArchiveDriver, Connection, Estate, EstateFixture, Exchange, InvalidError, RestDriver, SecretToken, TmshDriver,
-} from "../../index.mjs";
-import * as sync from "../../sync/index.mjs";
+} from "bigip-control";
+import * as sync from "bigip-control/sync";
 import { skip, POOL, fixture, open, rejectsWith } from "./lab.mjs";
 
 const refused = name => error => {
