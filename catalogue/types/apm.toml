@@ -1057,7 +1057,7 @@ facts = { name = "introspect" }
 part = "model"
 record = "field"
 id = "apm/aaa/oauth-provider#last-discovery-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -9673,7 +9673,7 @@ facts = { items = "network" }
 part = "model"
 record = "field"
 id = "apm/resource/address-space#last-discovery-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"

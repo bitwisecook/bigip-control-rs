@@ -138,6 +138,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/afm-sweeper/scheduled-report#first-time"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/afm-sweeper/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
 
@@ -146,6 +152,18 @@ part = "model"
 record = "field"
 id = "analytics/afm-sweeper/scheduled-report#include-total"
 facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/afm-sweeper/scheduled-report#last-failure-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/afm-sweeper/scheduled-report#last-sent-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -218,6 +236,12 @@ part = "rest"
 record = "member"
 id = "analytics/afm-sweeper/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/afm-sweeper/scheduled-report#next-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -528,6 +552,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/application-security-anomalies/scheduled-report#first-time"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/application-security-anomalies/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
 
@@ -536,6 +566,18 @@ part = "model"
 record = "field"
 id = "analytics/application-security-anomalies/scheduled-report#include-total"
 facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/application-security-anomalies/scheduled-report#last-failure-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/application-security-anomalies/scheduled-report#last-sent-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -608,6 +650,12 @@ part = "rest"
 record = "member"
 id = "analytics/application-security-anomalies/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/application-security-anomalies/scheduled-report#next-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -852,6 +900,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/application-security-network/scheduled-report#first-time"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/application-security-network/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
 
@@ -860,6 +914,18 @@ part = "model"
 record = "field"
 id = "analytics/application-security-network/scheduled-report#include-total"
 facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/application-security-network/scheduled-report#last-failure-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/application-security-network/scheduled-report#last-sent-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -932,6 +998,12 @@ part = "rest"
 record = "member"
 id = "analytics/application-security-network/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/application-security-network/scheduled-report#next-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -1074,6 +1146,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/application-security/scheduled-report#first-time"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/application-security/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
 
@@ -1082,6 +1160,18 @@ part = "model"
 record = "field"
 id = "analytics/application-security/scheduled-report#include-total"
 facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/application-security/scheduled-report#last-failure-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/application-security/scheduled-report#last-sent-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -1154,6 +1244,12 @@ part = "rest"
 record = "member"
 id = "analytics/application-security/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/application-security/scheduled-report#next-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -1296,6 +1392,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/asm-bypass/scheduled-report#first-time"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/asm-bypass/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
 
@@ -1304,6 +1406,18 @@ part = "model"
 record = "field"
 id = "analytics/asm-bypass/scheduled-report#include-total"
 facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/asm-bypass/scheduled-report#last-failure-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/asm-bypass/scheduled-report#last-sent-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -1376,6 +1490,12 @@ part = "rest"
 record = "member"
 id = "analytics/asm-bypass/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/asm-bypass/scheduled-report#next-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -1518,6 +1638,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/asm-cpu/scheduled-report#first-time"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/asm-cpu/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
 
@@ -1526,6 +1652,18 @@ part = "model"
 record = "field"
 id = "analytics/asm-cpu/scheduled-report#include-total"
 facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/asm-cpu/scheduled-report#last-failure-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/asm-cpu/scheduled-report#last-sent-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -1598,6 +1736,12 @@ part = "rest"
 record = "member"
 id = "analytics/asm-cpu/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/asm-cpu/scheduled-report#next-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -1926,6 +2070,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/asm-memory/scheduled-report#first-time"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/asm-memory/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
 
@@ -1934,6 +2084,18 @@ part = "model"
 record = "field"
 id = "analytics/asm-memory/scheduled-report#include-total"
 facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/asm-memory/scheduled-report#last-failure-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/asm-memory/scheduled-report#last-sent-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -2006,6 +2168,12 @@ part = "rest"
 record = "member"
 id = "analytics/asm-memory/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/asm-memory/scheduled-report#next-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -2425,7 +2593,7 @@ facts = { name = "name" }
 part = "model"
 record = "field"
 id = "analytics/asm-violation/scheduled-report#first-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -3090,6 +3258,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/cpu/scheduled-report#first-time"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/cpu/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
 
@@ -3098,6 +3272,18 @@ part = "model"
 record = "field"
 id = "analytics/cpu/scheduled-report#include-total"
 facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/cpu/scheduled-report#last-failure-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/cpu/scheduled-report#last-sent-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -3170,6 +3356,12 @@ part = "rest"
 record = "member"
 id = "analytics/cpu/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/cpu/scheduled-report#next-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -3391,7 +3583,7 @@ facts = { name = "emailAddress" }
 part = "model"
 record = "field"
 id = "analytics/device-traffic/scheduled-report#first-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -3642,6 +3834,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/disk-info/scheduled-report#first-time"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/disk-info/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
 
@@ -3650,6 +3848,18 @@ part = "model"
 record = "field"
 id = "analytics/disk-info/scheduled-report#include-total"
 facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/disk-info/scheduled-report#last-failure-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/disk-info/scheduled-report#last-sent-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -3722,6 +3932,12 @@ part = "rest"
 record = "member"
 id = "analytics/disk-info/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/disk-info/scheduled-report#next-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -3997,7 +4213,7 @@ facts = { name = "emailAddress" }
 part = "model"
 record = "field"
 id = "analytics/dns-protocol/scheduled-report#first-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -4422,6 +4638,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/dns/scheduled-report#first-time"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/dns/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
 
@@ -4430,6 +4652,18 @@ part = "model"
 record = "field"
 id = "analytics/dns/scheduled-report#include-total"
 facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/dns/scheduled-report#last-failure-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/dns/scheduled-report#last-sent-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -4502,6 +4736,12 @@ part = "rest"
 record = "member"
 id = "analytics/dns/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/dns/scheduled-report#next-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -4644,6 +4884,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/dos-l3/scheduled-report#first-time"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/dos-l3/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
 
@@ -4652,6 +4898,18 @@ part = "model"
 record = "field"
 id = "analytics/dos-l3/scheduled-report#include-total"
 facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/dos-l3/scheduled-report#last-failure-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/dos-l3/scheduled-report#last-sent-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -4724,6 +4982,12 @@ part = "rest"
 record = "member"
 id = "analytics/dos-l3/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/dos-l3/scheduled-report#next-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -5347,7 +5611,7 @@ facts = { name = "emailAddress" }
 part = "model"
 record = "field"
 id = "analytics/fw-nat/scheduled-report#first-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -5820,6 +6084,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/http/scheduled-report#first-time"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/http/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
 
@@ -5828,6 +6098,18 @@ part = "model"
 record = "field"
 id = "analytics/http/scheduled-report#include-total"
 facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/http/scheduled-report#last-failure-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/http/scheduled-report#last-sent-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -5900,6 +6182,12 @@ part = "rest"
 record = "member"
 id = "analytics/http/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/http/scheduled-report#next-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -6042,6 +6330,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/ip-intelligence/scheduled-report#first-time"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/ip-intelligence/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
 
@@ -6050,6 +6344,18 @@ part = "model"
 record = "field"
 id = "analytics/ip-intelligence/scheduled-report#include-total"
 facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/ip-intelligence/scheduled-report#last-failure-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/ip-intelligence/scheduled-report#last-sent-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -6122,6 +6428,12 @@ part = "rest"
 record = "member"
 id = "analytics/ip-intelligence/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/ip-intelligence/scheduled-report#next-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -6258,6 +6570,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/ip-layer/scheduled-report#first-time"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/ip-layer/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
 
@@ -6266,6 +6584,18 @@ part = "model"
 record = "field"
 id = "analytics/ip-layer/scheduled-report#include-total"
 facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/ip-layer/scheduled-report#last-failure-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/ip-layer/scheduled-report#last-sent-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -6338,6 +6668,12 @@ part = "rest"
 record = "member"
 id = "analytics/ip-layer/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/ip-layer/scheduled-report#next-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -6474,6 +6810,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/lsn-pool/scheduled-report#first-time"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/lsn-pool/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
 
@@ -6482,6 +6824,18 @@ part = "model"
 record = "field"
 id = "analytics/lsn-pool/scheduled-report#include-total"
 facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/lsn-pool/scheduled-report#last-failure-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/lsn-pool/scheduled-report#last-sent-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -6554,6 +6908,12 @@ part = "rest"
 record = "member"
 id = "analytics/lsn-pool/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/lsn-pool/scheduled-report#next-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -6858,6 +7218,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/memory/scheduled-report#first-time"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/memory/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
 
@@ -6866,6 +7232,18 @@ part = "model"
 record = "field"
 id = "analytics/memory/scheduled-report#include-total"
 facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/memory/scheduled-report#last-failure-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/memory/scheduled-report#last-sent-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -6938,6 +7316,12 @@ part = "rest"
 record = "member"
 id = "analytics/memory/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/memory/scheduled-report#next-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -7080,6 +7464,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/network/scheduled-report#first-time"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/network/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
 
@@ -7088,6 +7478,18 @@ part = "model"
 record = "field"
 id = "analytics/network/scheduled-report#include-total"
 facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/network/scheduled-report#last-failure-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/network/scheduled-report#last-sent-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -7160,6 +7562,12 @@ part = "rest"
 record = "member"
 id = "analytics/network/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/network/scheduled-report#next-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -7302,6 +7710,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/pem/scheduled-report#first-time"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/pem/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
 
@@ -7310,6 +7724,18 @@ part = "model"
 record = "field"
 id = "analytics/pem/scheduled-report#include-total"
 facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/pem/scheduled-report#last-failure-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/pem/scheduled-report#last-sent-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -7382,6 +7808,12 @@ part = "rest"
 record = "member"
 id = "analytics/pem/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/pem/scheduled-report#next-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -7524,6 +7956,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/pool-traffic/scheduled-report#first-time"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/pool-traffic/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
 
@@ -7532,6 +7970,18 @@ part = "model"
 record = "field"
 id = "analytics/pool-traffic/scheduled-report#include-total"
 facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/pool-traffic/scheduled-report#last-failure-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/pool-traffic/scheduled-report#last-sent-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -7604,6 +8054,12 @@ part = "rest"
 record = "member"
 id = "analytics/pool-traffic/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/pool-traffic/scheduled-report#next-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -7836,6 +8292,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/proc-cpu/scheduled-report#first-time"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/proc-cpu/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
 
@@ -7844,6 +8306,18 @@ part = "model"
 record = "field"
 id = "analytics/proc-cpu/scheduled-report#include-total"
 facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/proc-cpu/scheduled-report#last-failure-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/proc-cpu/scheduled-report#last-sent-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -7916,6 +8390,12 @@ part = "rest"
 record = "member"
 id = "analytics/proc-cpu/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/proc-cpu/scheduled-report#next-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -8226,6 +8706,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/protocol-security-http/scheduled-report#first-time"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/protocol-security-http/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
 
@@ -8234,6 +8720,18 @@ part = "model"
 record = "field"
 id = "analytics/protocol-security-http/scheduled-report#include-total"
 facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/protocol-security-http/scheduled-report#last-failure-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/protocol-security-http/scheduled-report#last-sent-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -8306,6 +8804,12 @@ part = "rest"
 record = "member"
 id = "analytics/protocol-security-http/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/protocol-security-http/scheduled-report#next-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -8448,6 +8952,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/protocol-security/scheduled-report#first-time"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/protocol-security/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
 
@@ -8456,6 +8966,18 @@ part = "model"
 record = "field"
 id = "analytics/protocol-security/scheduled-report#include-total"
 facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/protocol-security/scheduled-report#last-failure-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/protocol-security/scheduled-report#last-sent-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -8528,6 +9050,12 @@ part = "rest"
 record = "member"
 id = "analytics/protocol-security/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/protocol-security/scheduled-report#next-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -8772,6 +9300,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/sip-dos/scheduled-report#first-time"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/sip-dos/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
 
@@ -8780,6 +9314,18 @@ part = "model"
 record = "field"
 id = "analytics/sip-dos/scheduled-report#include-total"
 facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/sip-dos/scheduled-report#last-failure-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/sip-dos/scheduled-report#last-sent-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -8852,6 +9398,12 @@ part = "rest"
 record = "member"
 id = "analytics/sip-dos/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/sip-dos/scheduled-report#next-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -8994,6 +9546,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/sip/scheduled-report#first-time"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/sip/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
 
@@ -9002,6 +9560,18 @@ part = "model"
 record = "field"
 id = "analytics/sip/scheduled-report#include-total"
 facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/sip/scheduled-report#last-failure-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/sip/scheduled-report#last-sent-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -9074,6 +9644,12 @@ part = "rest"
 record = "member"
 id = "analytics/sip/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/sip/scheduled-report#next-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -9295,7 +9871,7 @@ facts = { name = "emailAddress" }
 part = "model"
 record = "field"
 id = "analytics/ssl-orchestrator-service-virtual/scheduled-report#first-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -9552,6 +10128,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/ssl-orchestrator/scheduled-report#first-time"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/ssl-orchestrator/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
 
@@ -9560,6 +10142,18 @@ part = "model"
 record = "field"
 id = "analytics/ssl-orchestrator/scheduled-report#include-total"
 facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/ssl-orchestrator/scheduled-report#last-failure-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/ssl-orchestrator/scheduled-report#last-sent-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -9632,6 +10226,12 @@ part = "rest"
 record = "member"
 id = "analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/ssl-orchestrator/scheduled-report#next-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -9774,6 +10374,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/swg-blocked/scheduled-report#first-time"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/swg-blocked/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
 
@@ -9782,6 +10388,18 @@ part = "model"
 record = "field"
 id = "analytics/swg-blocked/scheduled-report#include-total"
 facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/swg-blocked/scheduled-report#last-failure-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/swg-blocked/scheduled-report#last-sent-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -9854,6 +10472,12 @@ part = "rest"
 record = "member"
 id = "analytics/swg-blocked/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/swg-blocked/scheduled-report#next-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -9996,6 +10620,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/swg/scheduled-report#first-time"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/swg/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
 
@@ -10004,6 +10634,18 @@ part = "model"
 record = "field"
 id = "analytics/swg/scheduled-report#include-total"
 facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/swg/scheduled-report#last-failure-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/swg/scheduled-report#last-sent-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -10076,6 +10718,12 @@ part = "rest"
 record = "member"
 id = "analytics/swg/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/swg/scheduled-report#next-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -10314,6 +10962,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/tcp-analytics/scheduled-report#first-time"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/tcp-analytics/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
 
@@ -10322,6 +10976,18 @@ part = "model"
 record = "field"
 id = "analytics/tcp-analytics/scheduled-report#include-total"
 facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/tcp-analytics/scheduled-report#last-failure-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/tcp-analytics/scheduled-report#last-sent-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -10394,6 +11060,12 @@ part = "rest"
 record = "member"
 id = "analytics/tcp-analytics/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/tcp-analytics/scheduled-report#next-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -10536,6 +11208,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/tcp/scheduled-report#first-time"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/tcp/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
 
@@ -10544,6 +11222,18 @@ part = "model"
 record = "field"
 id = "analytics/tcp/scheduled-report#include-total"
 facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/tcp/scheduled-report#last-failure-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/tcp/scheduled-report#last-sent-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -10616,6 +11306,12 @@ part = "rest"
 record = "member"
 id = "analytics/tcp/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/tcp/scheduled-report#next-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -10854,6 +11550,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/traffic-classification/scheduled-report#first-time"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/traffic-classification/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
 
@@ -10862,6 +11564,18 @@ part = "model"
 record = "field"
 id = "analytics/traffic-classification/scheduled-report#include-total"
 facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/traffic-classification/scheduled-report#last-failure-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/traffic-classification/scheduled-report#last-sent-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -10934,6 +11648,12 @@ part = "rest"
 record = "member"
 id = "analytics/traffic-classification/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/traffic-classification/scheduled-report#next-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -11076,6 +11796,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/udp/scheduled-report#first-time"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/udp/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
 
@@ -11084,6 +11810,18 @@ part = "model"
 record = "field"
 id = "analytics/udp/scheduled-report#include-total"
 facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/udp/scheduled-report#last-failure-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/udp/scheduled-report#last-sent-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -11156,6 +11894,12 @@ part = "rest"
 record = "member"
 id = "analytics/udp/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/udp/scheduled-report#next-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -11322,6 +12066,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/vcmp/scheduled-report#first-time"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/vcmp/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
 
@@ -11330,6 +12080,18 @@ part = "model"
 record = "field"
 id = "analytics/vcmp/scheduled-report#include-total"
 facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/vcmp/scheduled-report#last-failure-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/vcmp/scheduled-report#last-sent-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -11402,6 +12164,12 @@ part = "rest"
 record = "member"
 id = "analytics/vcmp/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/vcmp/scheduled-report#next-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -11538,6 +12306,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/virtual/scheduled-report#first-time"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/virtual/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
 
@@ -11546,6 +12320,18 @@ part = "model"
 record = "field"
 id = "analytics/virtual/scheduled-report#include-total"
 facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/virtual/scheduled-report#last-failure-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/virtual/scheduled-report#last-sent-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -11618,6 +12404,12 @@ part = "rest"
 record = "member"
 id = "analytics/virtual/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/virtual/scheduled-report#next-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"

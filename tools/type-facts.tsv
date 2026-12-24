@@ -3,6 +3,7 @@
 # `reviewed` says that its owner compared a property of a reviewed kind with the page and the lab.
 # `device` says that only the device sets it, and `rest` gives the name in REST.
 # A word with a space is in quotation marks.
+# `mention` is a link that does not hold its object: a delete of the object leaves the name.
 property	form	kinds or words
 analytics/afm-sweeper/report#email-addresses	list	
 analytics/afm-sweeper/report#measures	open	avg-connections-age evicted-connections total-bytes-in total-bytes-out
@@ -11,14 +12,21 @@ analytics/afm-sweeper/report#smtp-config-override	link	sys/smtp-server
 analytics/afm-sweeper/scheduled-report#app-service	link	sys/application/service
 analytics/afm-sweeper/scheduled-report#device-group	link	cm/device-group
 analytics/afm-sweeper/scheduled-report#email-addresses	list	
+analytics/afm-sweeper/scheduled-report#first-time	time	
 analytics/afm-sweeper/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/afm-sweeper/scheduled-report#include-total	closed	enabled disabled
+analytics/afm-sweeper/scheduled-report#last-failure-time	device	
+analytics/afm-sweeper/scheduled-report#last-failure-time	time	
+analytics/afm-sweeper/scheduled-report#last-sent-time	device	
+analytics/afm-sweeper/scheduled-report#last-sent-time	time	
 analytics/afm-sweeper/scheduled-report#multi-leveled-report	block	
 analytics/afm-sweeper/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/afm-sweeper/scheduled-report#multi-leveled-report/limit	integer	
 analytics/afm-sweeper/scheduled-report#multi-leveled-report/measures	list	
 analytics/afm-sweeper/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/afm-sweeper/scheduled-report#multi-leveled-report/view-by	text	
+analytics/afm-sweeper/scheduled-report#next-time	device	
+analytics/afm-sweeper/scheduled-report#next-time	time	
 analytics/afm-sweeper/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/afm-sweeper/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/apm-api-protection/scheduled-report#device-group	link	cm/device-group
@@ -29,14 +37,21 @@ analytics/application-security-anomalies/report#smtp-config-override	link	sys/sm
 analytics/application-security-anomalies/scheduled-report#app-service	link	sys/application/service
 analytics/application-security-anomalies/scheduled-report#device-group	link	cm/device-group
 analytics/application-security-anomalies/scheduled-report#email-addresses	list	
+analytics/application-security-anomalies/scheduled-report#first-time	time	
 analytics/application-security-anomalies/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/application-security-anomalies/scheduled-report#include-total	closed	enabled disabled
+analytics/application-security-anomalies/scheduled-report#last-failure-time	device	
+analytics/application-security-anomalies/scheduled-report#last-failure-time	time	
+analytics/application-security-anomalies/scheduled-report#last-sent-time	device	
+analytics/application-security-anomalies/scheduled-report#last-sent-time	time	
 analytics/application-security-anomalies/scheduled-report#multi-leveled-report	block	
 analytics/application-security-anomalies/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/application-security-anomalies/scheduled-report#multi-leveled-report/limit	integer	
 analytics/application-security-anomalies/scheduled-report#multi-leveled-report/measures	list	
 analytics/application-security-anomalies/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/application-security-anomalies/scheduled-report#multi-leveled-report/view-by	text	
+analytics/application-security-anomalies/scheduled-report#next-time	device	
+analytics/application-security-anomalies/scheduled-report#next-time	time	
 analytics/application-security-anomalies/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/application-security-anomalies/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/application-security-incidents/report#email-addresses	list	
@@ -50,14 +65,21 @@ analytics/application-security-network/report#smtp-config-override	link	sys/smtp
 analytics/application-security-network/scheduled-report#app-service	link	sys/application/service
 analytics/application-security-network/scheduled-report#device-group	link	cm/device-group
 analytics/application-security-network/scheduled-report#email-addresses	list	
+analytics/application-security-network/scheduled-report#first-time	time	
 analytics/application-security-network/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/application-security-network/scheduled-report#include-total	closed	enabled disabled
+analytics/application-security-network/scheduled-report#last-failure-time	device	
+analytics/application-security-network/scheduled-report#last-failure-time	time	
+analytics/application-security-network/scheduled-report#last-sent-time	device	
+analytics/application-security-network/scheduled-report#last-sent-time	time	
 analytics/application-security-network/scheduled-report#multi-leveled-report	block	
 analytics/application-security-network/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/application-security-network/scheduled-report#multi-leveled-report/limit	integer	
 analytics/application-security-network/scheduled-report#multi-leveled-report/measures	list	
 analytics/application-security-network/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/application-security-network/scheduled-report#multi-leveled-report/view-by	text	
+analytics/application-security-network/scheduled-report#next-time	device	
+analytics/application-security-network/scheduled-report#next-time	time	
 analytics/application-security-network/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/application-security-network/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/application-security/report#drilldown/entity	closed	application virtual request-type severity rating attack-type ip-address-intelligence ip violation country method protocol session-id url virus username policy response-code
@@ -69,14 +91,21 @@ analytics/application-security/report#view-by	closed	application virtual request
 analytics/application-security/scheduled-report#app-service	link	sys/application/service
 analytics/application-security/scheduled-report#device-group	link	cm/device-group
 analytics/application-security/scheduled-report#email-addresses	list	
+analytics/application-security/scheduled-report#first-time	time	
 analytics/application-security/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/application-security/scheduled-report#include-total	closed	enabled disabled
+analytics/application-security/scheduled-report#last-failure-time	device	
+analytics/application-security/scheduled-report#last-failure-time	time	
+analytics/application-security/scheduled-report#last-sent-time	device	
+analytics/application-security/scheduled-report#last-sent-time	time	
 analytics/application-security/scheduled-report#multi-leveled-report	block	
 analytics/application-security/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/application-security/scheduled-report#multi-leveled-report/limit	integer	
 analytics/application-security/scheduled-report#multi-leveled-report/measures	list	
 analytics/application-security/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/application-security/scheduled-report#multi-leveled-report/view-by	text	
+analytics/application-security/scheduled-report#next-time	device	
+analytics/application-security/scheduled-report#next-time	time	
 analytics/application-security/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/application-security/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/asm-bypass/report#email-addresses	list	
@@ -86,14 +115,21 @@ analytics/asm-bypass/report#smtp-config-override	link	sys/smtp-server
 analytics/asm-bypass/scheduled-report#app-service	link	sys/application/service
 analytics/asm-bypass/scheduled-report#device-group	link	cm/device-group
 analytics/asm-bypass/scheduled-report#email-addresses	list	
+analytics/asm-bypass/scheduled-report#first-time	time	
 analytics/asm-bypass/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/asm-bypass/scheduled-report#include-total	closed	enabled disabled
+analytics/asm-bypass/scheduled-report#last-failure-time	device	
+analytics/asm-bypass/scheduled-report#last-failure-time	time	
+analytics/asm-bypass/scheduled-report#last-sent-time	device	
+analytics/asm-bypass/scheduled-report#last-sent-time	time	
 analytics/asm-bypass/scheduled-report#multi-leveled-report	block	
 analytics/asm-bypass/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/asm-bypass/scheduled-report#multi-leveled-report/limit	integer	
 analytics/asm-bypass/scheduled-report#multi-leveled-report/measures	list	
 analytics/asm-bypass/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/asm-bypass/scheduled-report#multi-leveled-report/view-by	text	
+analytics/asm-bypass/scheduled-report#next-time	device	
+analytics/asm-bypass/scheduled-report#next-time	time	
 analytics/asm-bypass/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/asm-bypass/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/asm-cpu/report#email-addresses	list	
@@ -103,14 +139,21 @@ analytics/asm-cpu/report#smtp-config-override	link	sys/smtp-server
 analytics/asm-cpu/scheduled-report#app-service	link	sys/application/service
 analytics/asm-cpu/scheduled-report#device-group	link	cm/device-group
 analytics/asm-cpu/scheduled-report#email-addresses	list	
+analytics/asm-cpu/scheduled-report#first-time	time	
 analytics/asm-cpu/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/asm-cpu/scheduled-report#include-total	closed	enabled disabled
+analytics/asm-cpu/scheduled-report#last-failure-time	device	
+analytics/asm-cpu/scheduled-report#last-failure-time	time	
+analytics/asm-cpu/scheduled-report#last-sent-time	device	
+analytics/asm-cpu/scheduled-report#last-sent-time	time	
 analytics/asm-cpu/scheduled-report#multi-leveled-report	block	
 analytics/asm-cpu/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/asm-cpu/scheduled-report#multi-leveled-report/limit	integer	
 analytics/asm-cpu/scheduled-report#multi-leveled-report/measures	list	
 analytics/asm-cpu/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/asm-cpu/scheduled-report#multi-leveled-report/view-by	text	
+analytics/asm-cpu/scheduled-report#next-time	device	
+analytics/asm-cpu/scheduled-report#next-time	time	
 analytics/asm-cpu/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/asm-cpu/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/asm-enforced-entities/report#email-addresses	list	
@@ -128,14 +171,21 @@ analytics/asm-memory/report#smtp-config-override	link	sys/smtp-server
 analytics/asm-memory/scheduled-report#app-service	link	sys/application/service
 analytics/asm-memory/scheduled-report#device-group	link	cm/device-group
 analytics/asm-memory/scheduled-report#email-addresses	list	
+analytics/asm-memory/scheduled-report#first-time	time	
 analytics/asm-memory/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/asm-memory/scheduled-report#include-total	closed	enabled disabled
+analytics/asm-memory/scheduled-report#last-failure-time	device	
+analytics/asm-memory/scheduled-report#last-failure-time	time	
+analytics/asm-memory/scheduled-report#last-sent-time	device	
+analytics/asm-memory/scheduled-report#last-sent-time	time	
 analytics/asm-memory/scheduled-report#multi-leveled-report	block	
 analytics/asm-memory/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/asm-memory/scheduled-report#multi-leveled-report/limit	integer	
 analytics/asm-memory/scheduled-report#multi-leveled-report/measures	list	
 analytics/asm-memory/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/asm-memory/scheduled-report#multi-leveled-report/view-by	text	
+analytics/asm-memory/scheduled-report#next-time	device	
+analytics/asm-memory/scheduled-report#next-time	time	
 analytics/asm-memory/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/asm-memory/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/asm-policy-changes/report#email-addresses	list	
@@ -146,6 +196,7 @@ analytics/asm-violation/report#measures	open	occurrences requests
 analytics/asm-violation/report#order-by/measure	open	occurrences requests
 analytics/asm-violation/report#smtp-config-override	link	sys/smtp-server
 analytics/asm-violation/scheduled-report#device-group	link	cm/device-group
+analytics/asm-violation/scheduled-report#first-time	time	
 analytics/asm-violation/scheduled-report#multi-leveled-report	block	
 analytics/asm-violation/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/asm-violation/scheduled-report#multi-leveled-report/limit	integer	
@@ -164,19 +215,27 @@ analytics/cpu/report#smtp-config-override	link	sys/smtp-server
 analytics/cpu/scheduled-report#app-service	link	sys/application/service
 analytics/cpu/scheduled-report#device-group	link	cm/device-group
 analytics/cpu/scheduled-report#email-addresses	list	
+analytics/cpu/scheduled-report#first-time	time	
 analytics/cpu/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/cpu/scheduled-report#include-total	closed	enabled disabled
+analytics/cpu/scheduled-report#last-failure-time	device	
+analytics/cpu/scheduled-report#last-failure-time	time	
+analytics/cpu/scheduled-report#last-sent-time	device	
+analytics/cpu/scheduled-report#last-sent-time	time	
 analytics/cpu/scheduled-report#multi-leveled-report	block	
 analytics/cpu/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/cpu/scheduled-report#multi-leveled-report/limit	integer	
 analytics/cpu/scheduled-report#multi-leveled-report/measures	list	
 analytics/cpu/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/cpu/scheduled-report#multi-leveled-report/view-by	text	
+analytics/cpu/scheduled-report#next-time	device	
+analytics/cpu/scheduled-report#next-time	time	
 analytics/cpu/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/cpu/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/device-traffic/report#measures	open	avg-client-concurrent-connections avg-server-concurrent-connections client-bits-in client-bits-out client-connections client-packets-in client-packets-out max-client-concurrent-connections max-server-concurrent-connections requests server-bits-in server-bits-out server-connections server-packets-in server-packets-out
 analytics/device-traffic/report#order-by/measure	open	avg-client-concurrent-connections avg-server-concurrent-connections client-bits-in client-bits-out client-connections client-packets-in client-packets-out max-client-concurrent-connections max-server-concurrent-connections requests server-bits-in server-bits-out server-connections server-packets-in server-packets-out
 analytics/device-traffic/scheduled-report#device-group	link	cm/device-group
+analytics/device-traffic/scheduled-report#first-time	time	
 analytics/device-traffic/scheduled-report#multi-leveled-report	block	
 analytics/device-traffic/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/device-traffic/scheduled-report#multi-leveled-report/limit	integer	
@@ -190,14 +249,21 @@ analytics/disk-info/report#smtp-config-override	link	sys/smtp-server
 analytics/disk-info/scheduled-report#app-service	link	sys/application/service
 analytics/disk-info/scheduled-report#device-group	link	cm/device-group
 analytics/disk-info/scheduled-report#email-addresses	list	
+analytics/disk-info/scheduled-report#first-time	time	
 analytics/disk-info/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/disk-info/scheduled-report#include-total	closed	enabled disabled
+analytics/disk-info/scheduled-report#last-failure-time	device	
+analytics/disk-info/scheduled-report#last-failure-time	time	
+analytics/disk-info/scheduled-report#last-sent-time	device	
+analytics/disk-info/scheduled-report#last-sent-time	time	
 analytics/disk-info/scheduled-report#multi-leveled-report	block	
 analytics/disk-info/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/disk-info/scheduled-report#multi-leveled-report/limit	integer	
 analytics/disk-info/scheduled-report#multi-leveled-report/measures	list	
 analytics/disk-info/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/disk-info/scheduled-report#multi-leveled-report/view-by	text	
+analytics/disk-info/scheduled-report#next-time	device	
+analytics/disk-info/scheduled-report#next-time	time	
 analytics/disk-info/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/disk-info/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/dns-cache-resolver/report#email-addresses	list	
@@ -213,6 +279,7 @@ analytics/dns-profile/report#smtp-config-override	link	sys/smtp-server
 analytics/dns-protocol/report#email-addresses	list	
 analytics/dns-protocol/report#smtp-config-override	link	sys/smtp-server
 analytics/dns-protocol/scheduled-report#device-group	link	cm/device-group
+analytics/dns-protocol/scheduled-report#first-time	time	
 analytics/dns-protocol/scheduled-report#multi-leveled-report	block	
 analytics/dns-protocol/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/dns-protocol/scheduled-report#multi-leveled-report/limit	integer	
@@ -228,14 +295,21 @@ analytics/dns/report#smtp-config-override	link	sys/smtp-server
 analytics/dns/scheduled-report#app-service	link	sys/application/service
 analytics/dns/scheduled-report#device-group	link	cm/device-group
 analytics/dns/scheduled-report#email-addresses	list	
+analytics/dns/scheduled-report#first-time	time	
 analytics/dns/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/dns/scheduled-report#include-total	closed	enabled disabled
+analytics/dns/scheduled-report#last-failure-time	device	
+analytics/dns/scheduled-report#last-failure-time	time	
+analytics/dns/scheduled-report#last-sent-time	device	
+analytics/dns/scheduled-report#last-sent-time	time	
 analytics/dns/scheduled-report#multi-leveled-report	block	
 analytics/dns/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/dns/scheduled-report#multi-leveled-report/limit	integer	
 analytics/dns/scheduled-report#multi-leveled-report/measures	list	
 analytics/dns/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/dns/scheduled-report#multi-leveled-report/view-by	text	
+analytics/dns/scheduled-report#next-time	device	
+analytics/dns/scheduled-report#next-time	time	
 analytics/dns/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/dns/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/dos-l3/report#email-addresses	list	
@@ -245,14 +319,21 @@ analytics/dos-l3/report#smtp-config-override	link	sys/smtp-server
 analytics/dos-l3/scheduled-report#app-service	link	sys/application/service
 analytics/dos-l3/scheduled-report#device-group	link	cm/device-group
 analytics/dos-l3/scheduled-report#email-addresses	list	
+analytics/dos-l3/scheduled-report#first-time	time	
 analytics/dos-l3/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/dos-l3/scheduled-report#include-total	closed	enabled disabled
+analytics/dos-l3/scheduled-report#last-failure-time	device	
+analytics/dos-l3/scheduled-report#last-failure-time	time	
+analytics/dos-l3/scheduled-report#last-sent-time	device	
+analytics/dos-l3/scheduled-report#last-sent-time	time	
 analytics/dos-l3/scheduled-report#multi-leveled-report	block	
 analytics/dos-l3/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/dos-l3/scheduled-report#multi-leveled-report/limit	integer	
 analytics/dos-l3/scheduled-report#multi-leveled-report/measures	list	
 analytics/dos-l3/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/dos-l3/scheduled-report#multi-leveled-report/view-by	text	
+analytics/dos-l3/scheduled-report#next-time	device	
+analytics/dos-l3/scheduled-report#next-time	time	
 analytics/dos-l3/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/dos-l3/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/dos-l7/report#email-addresses	list	
@@ -274,6 +355,7 @@ analytics/dos-vis-vips/report#smtp-config-override	link	sys/smtp-server
 analytics/fw-nat/report#measures	open	avg-source-translation-requests avg-source-translation-request-failures avg-destination-translation-requests avg-destination-translation-request-failures avg-active-translations avg-backup-pool-translations avg-log-attempts avg-log-failures avg-active-port-blocks avg-port-block-allocations avg-port-block-deallocations avg-zombie-port-blocks-created avg-zombie-port-blocks-deleted avg-active-clients-reached-limit avg-clients-reached-limit avg-pcp-request avg-pcp-response avg-pcp-error
 analytics/fw-nat/report#order-by/measure	open	avg-source-translation-requests avg-source-translation-request-failures avg-destination-translation-requests avg-destination-translation-request-failures avg-active-translations avg-backup-pool-translations avg-log-attempts avg-log-failures avg-active-port-blocks avg-port-block-allocations avg-port-block-deallocations avg-zombie-port-blocks-created avg-zombie-port-blocks-deleted avg-active-clients-reached-limit avg-clients-reached-limit avg-pcp-request avg-pcp-response avg-pcp-error
 analytics/fw-nat/scheduled-report#device-group	link	cm/device-group
+analytics/fw-nat/scheduled-report#first-time	time	
 analytics/fw-nat/scheduled-report#multi-leveled-report	block	
 analytics/fw-nat/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/fw-nat/scheduled-report#multi-leveled-report/limit	integer	
@@ -299,14 +381,21 @@ analytics/http/report#smtp-config-override	link	sys/smtp-server
 analytics/http/scheduled-report#app-service	link	sys/application/service
 analytics/http/scheduled-report#device-group	link	cm/device-group
 analytics/http/scheduled-report#email-addresses	list	
+analytics/http/scheduled-report#first-time	time	
 analytics/http/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/http/scheduled-report#include-total	closed	enabled disabled
+analytics/http/scheduled-report#last-failure-time	device	
+analytics/http/scheduled-report#last-failure-time	time	
+analytics/http/scheduled-report#last-sent-time	device	
+analytics/http/scheduled-report#last-sent-time	time	
 analytics/http/scheduled-report#multi-leveled-report	block	
 analytics/http/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/http/scheduled-report#multi-leveled-report/limit	integer	
 analytics/http/scheduled-report#multi-leveled-report/measures	list	
 analytics/http/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/http/scheduled-report#multi-leveled-report/view-by	text	
+analytics/http/scheduled-report#next-time	device	
+analytics/http/scheduled-report#next-time	time	
 analytics/http/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/http/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/ip-intelligence/report#email-addresses	list	
@@ -316,14 +405,21 @@ analytics/ip-intelligence/report#smtp-config-override	link	sys/smtp-server
 analytics/ip-intelligence/scheduled-report#app-service	link	sys/application/service
 analytics/ip-intelligence/scheduled-report#device-group	link	cm/device-group
 analytics/ip-intelligence/scheduled-report#email-addresses	list	
+analytics/ip-intelligence/scheduled-report#first-time	time	
 analytics/ip-intelligence/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/ip-intelligence/scheduled-report#include-total	closed	enabled disabled
+analytics/ip-intelligence/scheduled-report#last-failure-time	device	
+analytics/ip-intelligence/scheduled-report#last-failure-time	time	
+analytics/ip-intelligence/scheduled-report#last-sent-time	device	
+analytics/ip-intelligence/scheduled-report#last-sent-time	time	
 analytics/ip-intelligence/scheduled-report#multi-leveled-report	block	
 analytics/ip-intelligence/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/ip-intelligence/scheduled-report#multi-leveled-report/limit	integer	
 analytics/ip-intelligence/scheduled-report#multi-leveled-report/measures	list	
 analytics/ip-intelligence/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/ip-intelligence/scheduled-report#multi-leveled-report/view-by	text	
+analytics/ip-intelligence/scheduled-report#next-time	device	
+analytics/ip-intelligence/scheduled-report#next-time	time	
 analytics/ip-intelligence/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/ip-intelligence/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/ip-layer/report#email-addresses	list	
@@ -333,14 +429,21 @@ analytics/ip-layer/report#smtp-config-override	link	sys/smtp-server
 analytics/ip-layer/scheduled-report#app-service	link	sys/application/service
 analytics/ip-layer/scheduled-report#device-group	link	cm/device-group
 analytics/ip-layer/scheduled-report#email-addresses	list	
+analytics/ip-layer/scheduled-report#first-time	time	
 analytics/ip-layer/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/ip-layer/scheduled-report#include-total	closed	enabled disabled
+analytics/ip-layer/scheduled-report#last-failure-time	device	
+analytics/ip-layer/scheduled-report#last-failure-time	time	
+analytics/ip-layer/scheduled-report#last-sent-time	device	
+analytics/ip-layer/scheduled-report#last-sent-time	time	
 analytics/ip-layer/scheduled-report#multi-leveled-report	block	
 analytics/ip-layer/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/ip-layer/scheduled-report#multi-leveled-report/limit	integer	
 analytics/ip-layer/scheduled-report#multi-leveled-report/measures	list	
 analytics/ip-layer/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/ip-layer/scheduled-report#multi-leveled-report/view-by	text	
+analytics/ip-layer/scheduled-report#next-time	device	
+analytics/ip-layer/scheduled-report#next-time	time	
 analytics/ip-layer/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/ip-layer/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/lsn-pool/report#email-addresses	list	
@@ -350,14 +453,21 @@ analytics/lsn-pool/report#smtp-config-override	link	sys/smtp-server
 analytics/lsn-pool/scheduled-report#app-service	link	sys/application/service
 analytics/lsn-pool/scheduled-report#device-group	link	cm/device-group
 analytics/lsn-pool/scheduled-report#email-addresses	list	
+analytics/lsn-pool/scheduled-report#first-time	time	
 analytics/lsn-pool/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/lsn-pool/scheduled-report#include-total	closed	enabled disabled
+analytics/lsn-pool/scheduled-report#last-failure-time	device	
+analytics/lsn-pool/scheduled-report#last-failure-time	time	
+analytics/lsn-pool/scheduled-report#last-sent-time	device	
+analytics/lsn-pool/scheduled-report#last-sent-time	time	
 analytics/lsn-pool/scheduled-report#multi-leveled-report	block	
 analytics/lsn-pool/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/lsn-pool/scheduled-report#multi-leveled-report/limit	integer	
 analytics/lsn-pool/scheduled-report#multi-leveled-report/measures	list	
 analytics/lsn-pool/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/lsn-pool/scheduled-report#multi-leveled-report/view-by	text	
+analytics/lsn-pool/scheduled-report#next-time	device	
+analytics/lsn-pool/scheduled-report#next-time	time	
 analytics/lsn-pool/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/lsn-pool/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/memory-per-process/report#measures	open	rss vsz
@@ -367,14 +477,21 @@ analytics/memory/report#smtp-config-override	link	sys/smtp-server
 analytics/memory/scheduled-report#app-service	link	sys/application/service
 analytics/memory/scheduled-report#device-group	link	cm/device-group
 analytics/memory/scheduled-report#email-addresses	list	
+analytics/memory/scheduled-report#first-time	time	
 analytics/memory/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/memory/scheduled-report#include-total	closed	enabled disabled
+analytics/memory/scheduled-report#last-failure-time	device	
+analytics/memory/scheduled-report#last-failure-time	time	
+analytics/memory/scheduled-report#last-sent-time	device	
+analytics/memory/scheduled-report#last-sent-time	time	
 analytics/memory/scheduled-report#multi-leveled-report	block	
 analytics/memory/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/memory/scheduled-report#multi-leveled-report/limit	integer	
 analytics/memory/scheduled-report#multi-leveled-report/measures	list	
 analytics/memory/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/memory/scheduled-report#multi-leveled-report/view-by	text	
+analytics/memory/scheduled-report#next-time	device	
+analytics/memory/scheduled-report#next-time	time	
 analytics/memory/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/memory/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/network/report#email-addresses	list	
@@ -384,14 +501,21 @@ analytics/network/report#smtp-config-override	link	sys/smtp-server
 analytics/network/scheduled-report#app-service	link	sys/application/service
 analytics/network/scheduled-report#device-group	link	cm/device-group
 analytics/network/scheduled-report#email-addresses	list	
+analytics/network/scheduled-report#first-time	time	
 analytics/network/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/network/scheduled-report#include-total	closed	enabled disabled
+analytics/network/scheduled-report#last-failure-time	device	
+analytics/network/scheduled-report#last-failure-time	time	
+analytics/network/scheduled-report#last-sent-time	device	
+analytics/network/scheduled-report#last-sent-time	time	
 analytics/network/scheduled-report#multi-leveled-report	block	
 analytics/network/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/network/scheduled-report#multi-leveled-report/limit	integer	
 analytics/network/scheduled-report#multi-leveled-report/measures	list	
 analytics/network/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/network/scheduled-report#multi-leveled-report/view-by	text	
+analytics/network/scheduled-report#next-time	device	
+analytics/network/scheduled-report#next-time	time	
 analytics/network/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/network/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/pem/report#email-addresses	list	
@@ -401,14 +525,21 @@ analytics/pem/report#smtp-config-override	link	sys/smtp-server
 analytics/pem/scheduled-report#app-service	link	sys/application/service
 analytics/pem/scheduled-report#device-group	link	cm/device-group
 analytics/pem/scheduled-report#email-addresses	list	
+analytics/pem/scheduled-report#first-time	time	
 analytics/pem/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/pem/scheduled-report#include-total	closed	enabled disabled
+analytics/pem/scheduled-report#last-failure-time	device	
+analytics/pem/scheduled-report#last-failure-time	time	
+analytics/pem/scheduled-report#last-sent-time	device	
+analytics/pem/scheduled-report#last-sent-time	time	
 analytics/pem/scheduled-report#multi-leveled-report	block	
 analytics/pem/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/pem/scheduled-report#multi-leveled-report/limit	integer	
 analytics/pem/scheduled-report#multi-leveled-report/measures	list	
 analytics/pem/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/pem/scheduled-report#multi-leveled-report/view-by	text	
+analytics/pem/scheduled-report#next-time	device	
+analytics/pem/scheduled-report#next-time	time	
 analytics/pem/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/pem/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/pool-traffic/report#email-addresses	list	
@@ -418,14 +549,21 @@ analytics/pool-traffic/report#smtp-config-override	link	sys/smtp-server
 analytics/pool-traffic/scheduled-report#app-service	link	sys/application/service
 analytics/pool-traffic/scheduled-report#device-group	link	cm/device-group
 analytics/pool-traffic/scheduled-report#email-addresses	list	
+analytics/pool-traffic/scheduled-report#first-time	time	
 analytics/pool-traffic/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/pool-traffic/scheduled-report#include-total	closed	enabled disabled
+analytics/pool-traffic/scheduled-report#last-failure-time	device	
+analytics/pool-traffic/scheduled-report#last-failure-time	time	
+analytics/pool-traffic/scheduled-report#last-sent-time	device	
+analytics/pool-traffic/scheduled-report#last-sent-time	time	
 analytics/pool-traffic/scheduled-report#multi-leveled-report	block	
 analytics/pool-traffic/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/pool-traffic/scheduled-report#multi-leveled-report/limit	integer	
 analytics/pool-traffic/scheduled-report#multi-leveled-report/measures	list	
 analytics/pool-traffic/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/pool-traffic/scheduled-report#multi-leveled-report/view-by	text	
+analytics/pool-traffic/scheduled-report#next-time	device	
+analytics/pool-traffic/scheduled-report#next-time	time	
 analytics/pool-traffic/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/pool-traffic/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/predefined-report#app-service	link	sys/application/service
@@ -438,14 +576,21 @@ analytics/proc-cpu/report#smtp-config-override	link	sys/smtp-server
 analytics/proc-cpu/scheduled-report#app-service	link	sys/application/service
 analytics/proc-cpu/scheduled-report#device-group	link	cm/device-group
 analytics/proc-cpu/scheduled-report#email-addresses	list	
+analytics/proc-cpu/scheduled-report#first-time	time	
 analytics/proc-cpu/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/proc-cpu/scheduled-report#include-total	closed	enabled disabled
+analytics/proc-cpu/scheduled-report#last-failure-time	device	
+analytics/proc-cpu/scheduled-report#last-failure-time	time	
+analytics/proc-cpu/scheduled-report#last-sent-time	device	
+analytics/proc-cpu/scheduled-report#last-sent-time	time	
 analytics/proc-cpu/scheduled-report#multi-leveled-report	block	
 analytics/proc-cpu/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/proc-cpu/scheduled-report#multi-leveled-report/limit	integer	
 analytics/proc-cpu/scheduled-report#multi-leveled-report/measures	list	
 analytics/proc-cpu/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/proc-cpu/scheduled-report#multi-leveled-report/view-by	text	
+analytics/proc-cpu/scheduled-report#next-time	device	
+analytics/proc-cpu/scheduled-report#next-time	time	
 analytics/proc-cpu/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/proc-cpu/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/protocol-inspection/report#measures	open	dest-ip-count last-updated occurrences source-ip-count virtual-count
@@ -457,14 +602,21 @@ analytics/protocol-security-http/report#smtp-config-override	link	sys/smtp-serve
 analytics/protocol-security-http/scheduled-report#app-service	link	sys/application/service
 analytics/protocol-security-http/scheduled-report#device-group	link	cm/device-group
 analytics/protocol-security-http/scheduled-report#email-addresses	list	
+analytics/protocol-security-http/scheduled-report#first-time	time	
 analytics/protocol-security-http/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/protocol-security-http/scheduled-report#include-total	closed	enabled disabled
+analytics/protocol-security-http/scheduled-report#last-failure-time	device	
+analytics/protocol-security-http/scheduled-report#last-failure-time	time	
+analytics/protocol-security-http/scheduled-report#last-sent-time	device	
+analytics/protocol-security-http/scheduled-report#last-sent-time	time	
 analytics/protocol-security-http/scheduled-report#multi-leveled-report	block	
 analytics/protocol-security-http/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/protocol-security-http/scheduled-report#multi-leveled-report/limit	integer	
 analytics/protocol-security-http/scheduled-report#multi-leveled-report/measures	list	
 analytics/protocol-security-http/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/protocol-security-http/scheduled-report#multi-leveled-report/view-by	text	
+analytics/protocol-security-http/scheduled-report#next-time	device	
+analytics/protocol-security-http/scheduled-report#next-time	time	
 analytics/protocol-security-http/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/protocol-security-http/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/protocol-security/report#email-addresses	list	
@@ -474,14 +626,21 @@ analytics/protocol-security/report#smtp-config-override	link	sys/smtp-server
 analytics/protocol-security/scheduled-report#app-service	link	sys/application/service
 analytics/protocol-security/scheduled-report#device-group	link	cm/device-group
 analytics/protocol-security/scheduled-report#email-addresses	list	
+analytics/protocol-security/scheduled-report#first-time	time	
 analytics/protocol-security/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/protocol-security/scheduled-report#include-total	closed	enabled disabled
+analytics/protocol-security/scheduled-report#last-failure-time	device	
+analytics/protocol-security/scheduled-report#last-failure-time	time	
+analytics/protocol-security/scheduled-report#last-sent-time	device	
+analytics/protocol-security/scheduled-report#last-sent-time	time	
 analytics/protocol-security/scheduled-report#multi-leveled-report	block	
 analytics/protocol-security/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/protocol-security/scheduled-report#multi-leveled-report/limit	integer	
 analytics/protocol-security/scheduled-report#multi-leveled-report/measures	list	
 analytics/protocol-security/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/protocol-security/scheduled-report#multi-leveled-report/view-by	text	
+analytics/protocol-security/scheduled-report#next-time	device	
+analytics/protocol-security/scheduled-report#next-time	time	
 analytics/protocol-security/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/protocol-security/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/report#email-addresses	list	
@@ -495,14 +654,21 @@ analytics/sip-dos/report#smtp-config-override	link	sys/smtp-server
 analytics/sip-dos/scheduled-report#app-service	link	sys/application/service
 analytics/sip-dos/scheduled-report#device-group	link	cm/device-group
 analytics/sip-dos/scheduled-report#email-addresses	list	
+analytics/sip-dos/scheduled-report#first-time	time	
 analytics/sip-dos/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/sip-dos/scheduled-report#include-total	closed	enabled disabled
+analytics/sip-dos/scheduled-report#last-failure-time	device	
+analytics/sip-dos/scheduled-report#last-failure-time	time	
+analytics/sip-dos/scheduled-report#last-sent-time	device	
+analytics/sip-dos/scheduled-report#last-sent-time	time	
 analytics/sip-dos/scheduled-report#multi-leveled-report	block	
 analytics/sip-dos/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/sip-dos/scheduled-report#multi-leveled-report/limit	integer	
 analytics/sip-dos/scheduled-report#multi-leveled-report/measures	list	
 analytics/sip-dos/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/sip-dos/scheduled-report#multi-leveled-report/view-by	text	
+analytics/sip-dos/scheduled-report#next-time	device	
+analytics/sip-dos/scheduled-report#next-time	time	
 analytics/sip-dos/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/sip-dos/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/sip/report#email-addresses	list	
@@ -512,19 +678,27 @@ analytics/sip/report#smtp-config-override	link	sys/smtp-server
 analytics/sip/scheduled-report#app-service	link	sys/application/service
 analytics/sip/scheduled-report#device-group	link	cm/device-group
 analytics/sip/scheduled-report#email-addresses	list	
+analytics/sip/scheduled-report#first-time	time	
 analytics/sip/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/sip/scheduled-report#include-total	closed	enabled disabled
+analytics/sip/scheduled-report#last-failure-time	device	
+analytics/sip/scheduled-report#last-failure-time	time	
+analytics/sip/scheduled-report#last-sent-time	device	
+analytics/sip/scheduled-report#last-sent-time	time	
 analytics/sip/scheduled-report#multi-leveled-report	block	
 analytics/sip/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/sip/scheduled-report#multi-leveled-report/limit	integer	
 analytics/sip/scheduled-report#multi-leveled-report/measures	list	
 analytics/sip/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/sip/scheduled-report#multi-leveled-report/view-by	text	
+analytics/sip/scheduled-report#next-time	device	
+analytics/sip/scheduled-report#next-time	time	
 analytics/sip/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/sip/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/ssl-orchestrator-service-virtual/report#measures	open	avg-server-side-concurrent-conns max-server-side-concurrent-conns server-side-bits-in server-side-bits-out server-side-conns
 analytics/ssl-orchestrator-service-virtual/report#order-by/measure	open	avg-server-side-concurrent-conns max-server-side-concurrent-conns server-side-bits-in server-side-bits-out server-side-conns
 analytics/ssl-orchestrator-service-virtual/scheduled-report#device-group	link	cm/device-group
+analytics/ssl-orchestrator-service-virtual/scheduled-report#first-time	time	
 analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report	block	
 analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report/limit	integer	
@@ -538,14 +712,21 @@ analytics/ssl-orchestrator/report#smtp-config-override	link	sys/smtp-server
 analytics/ssl-orchestrator/scheduled-report#app-service	link	sys/application/service
 analytics/ssl-orchestrator/scheduled-report#device-group	link	cm/device-group
 analytics/ssl-orchestrator/scheduled-report#email-addresses	list	
+analytics/ssl-orchestrator/scheduled-report#first-time	time	
 analytics/ssl-orchestrator/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/ssl-orchestrator/scheduled-report#include-total	closed	enabled disabled
+analytics/ssl-orchestrator/scheduled-report#last-failure-time	device	
+analytics/ssl-orchestrator/scheduled-report#last-failure-time	time	
+analytics/ssl-orchestrator/scheduled-report#last-sent-time	device	
+analytics/ssl-orchestrator/scheduled-report#last-sent-time	time	
 analytics/ssl-orchestrator/scheduled-report#multi-leveled-report	block	
 analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/limit	integer	
 analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/measures	list	
 analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/view-by	text	
+analytics/ssl-orchestrator/scheduled-report#next-time	device	
+analytics/ssl-orchestrator/scheduled-report#next-time	time	
 analytics/ssl-orchestrator/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/ssl-orchestrator/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/swg-blocked/report#email-addresses	list	
@@ -555,14 +736,21 @@ analytics/swg-blocked/report#smtp-config-override	link	sys/smtp-server
 analytics/swg-blocked/scheduled-report#app-service	link	sys/application/service
 analytics/swg-blocked/scheduled-report#device-group	link	cm/device-group
 analytics/swg-blocked/scheduled-report#email-addresses	list	
+analytics/swg-blocked/scheduled-report#first-time	time	
 analytics/swg-blocked/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/swg-blocked/scheduled-report#include-total	closed	enabled disabled
+analytics/swg-blocked/scheduled-report#last-failure-time	device	
+analytics/swg-blocked/scheduled-report#last-failure-time	time	
+analytics/swg-blocked/scheduled-report#last-sent-time	device	
+analytics/swg-blocked/scheduled-report#last-sent-time	time	
 analytics/swg-blocked/scheduled-report#multi-leveled-report	block	
 analytics/swg-blocked/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/swg-blocked/scheduled-report#multi-leveled-report/limit	integer	
 analytics/swg-blocked/scheduled-report#multi-leveled-report/measures	list	
 analytics/swg-blocked/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/swg-blocked/scheduled-report#multi-leveled-report/view-by	text	
+analytics/swg-blocked/scheduled-report#next-time	device	
+analytics/swg-blocked/scheduled-report#next-time	time	
 analytics/swg-blocked/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/swg-blocked/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/swg/report#email-addresses	list	
@@ -572,14 +760,21 @@ analytics/swg/report#smtp-config-override	link	sys/smtp-server
 analytics/swg/scheduled-report#app-service	link	sys/application/service
 analytics/swg/scheduled-report#device-group	link	cm/device-group
 analytics/swg/scheduled-report#email-addresses	list	
+analytics/swg/scheduled-report#first-time	time	
 analytics/swg/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/swg/scheduled-report#include-total	closed	enabled disabled
+analytics/swg/scheduled-report#last-failure-time	device	
+analytics/swg/scheduled-report#last-failure-time	time	
+analytics/swg/scheduled-report#last-sent-time	device	
+analytics/swg/scheduled-report#last-sent-time	time	
 analytics/swg/scheduled-report#multi-leveled-report	block	
 analytics/swg/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/swg/scheduled-report#multi-leveled-report/limit	integer	
 analytics/swg/scheduled-report#multi-leveled-report/measures	list	
 analytics/swg/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/swg/scheduled-report#multi-leveled-report/view-by	text	
+analytics/swg/scheduled-report#next-time	device	
+analytics/swg/scheduled-report#next-time	time	
 analytics/swg/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/swg/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/system-monitor/report#email-addresses	list	
@@ -593,14 +788,21 @@ analytics/tcp-analytics/report#smtp-config-override	link	sys/smtp-server
 analytics/tcp-analytics/scheduled-report#app-service	link	sys/application/service
 analytics/tcp-analytics/scheduled-report#device-group	link	cm/device-group
 analytics/tcp-analytics/scheduled-report#email-addresses	list	
+analytics/tcp-analytics/scheduled-report#first-time	time	
 analytics/tcp-analytics/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/tcp-analytics/scheduled-report#include-total	closed	enabled disabled
+analytics/tcp-analytics/scheduled-report#last-failure-time	device	
+analytics/tcp-analytics/scheduled-report#last-failure-time	time	
+analytics/tcp-analytics/scheduled-report#last-sent-time	device	
+analytics/tcp-analytics/scheduled-report#last-sent-time	time	
 analytics/tcp-analytics/scheduled-report#multi-leveled-report	block	
 analytics/tcp-analytics/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/tcp-analytics/scheduled-report#multi-leveled-report/limit	integer	
 analytics/tcp-analytics/scheduled-report#multi-leveled-report/measures	list	
 analytics/tcp-analytics/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/tcp-analytics/scheduled-report#multi-leveled-report/view-by	text	
+analytics/tcp-analytics/scheduled-report#next-time	device	
+analytics/tcp-analytics/scheduled-report#next-time	time	
 analytics/tcp-analytics/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/tcp-analytics/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/tcp/report#email-addresses	list	
@@ -610,14 +812,21 @@ analytics/tcp/report#smtp-config-override	link	sys/smtp-server
 analytics/tcp/scheduled-report#app-service	link	sys/application/service
 analytics/tcp/scheduled-report#device-group	link	cm/device-group
 analytics/tcp/scheduled-report#email-addresses	list	
+analytics/tcp/scheduled-report#first-time	time	
 analytics/tcp/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/tcp/scheduled-report#include-total	closed	enabled disabled
+analytics/tcp/scheduled-report#last-failure-time	device	
+analytics/tcp/scheduled-report#last-failure-time	time	
+analytics/tcp/scheduled-report#last-sent-time	device	
+analytics/tcp/scheduled-report#last-sent-time	time	
 analytics/tcp/scheduled-report#multi-leveled-report	block	
 analytics/tcp/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/tcp/scheduled-report#multi-leveled-report/limit	integer	
 analytics/tcp/scheduled-report#multi-leveled-report/measures	list	
 analytics/tcp/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/tcp/scheduled-report#multi-leveled-report/view-by	text	
+analytics/tcp/scheduled-report#next-time	device	
+analytics/tcp/scheduled-report#next-time	time	
 analytics/tcp/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/tcp/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/tmm-dns-zone/report#email-addresses	list	
@@ -631,14 +840,21 @@ analytics/traffic-classification/report#smtp-config-override	link	sys/smtp-serve
 analytics/traffic-classification/scheduled-report#app-service	link	sys/application/service
 analytics/traffic-classification/scheduled-report#device-group	link	cm/device-group
 analytics/traffic-classification/scheduled-report#email-addresses	list	
+analytics/traffic-classification/scheduled-report#first-time	time	
 analytics/traffic-classification/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/traffic-classification/scheduled-report#include-total	closed	enabled disabled
+analytics/traffic-classification/scheduled-report#last-failure-time	device	
+analytics/traffic-classification/scheduled-report#last-failure-time	time	
+analytics/traffic-classification/scheduled-report#last-sent-time	device	
+analytics/traffic-classification/scheduled-report#last-sent-time	time	
 analytics/traffic-classification/scheduled-report#multi-leveled-report	block	
 analytics/traffic-classification/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/traffic-classification/scheduled-report#multi-leveled-report/limit	integer	
 analytics/traffic-classification/scheduled-report#multi-leveled-report/measures	list	
 analytics/traffic-classification/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/traffic-classification/scheduled-report#multi-leveled-report/view-by	text	
+analytics/traffic-classification/scheduled-report#next-time	device	
+analytics/traffic-classification/scheduled-report#next-time	time	
 analytics/traffic-classification/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/traffic-classification/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/udp/report#email-addresses	list	
@@ -648,14 +864,21 @@ analytics/udp/report#smtp-config-override	link	sys/smtp-server
 analytics/udp/scheduled-report#app-service	link	sys/application/service
 analytics/udp/scheduled-report#device-group	link	cm/device-group
 analytics/udp/scheduled-report#email-addresses	list	
+analytics/udp/scheduled-report#first-time	time	
 analytics/udp/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/udp/scheduled-report#include-total	closed	enabled disabled
+analytics/udp/scheduled-report#last-failure-time	device	
+analytics/udp/scheduled-report#last-failure-time	time	
+analytics/udp/scheduled-report#last-sent-time	device	
+analytics/udp/scheduled-report#last-sent-time	time	
 analytics/udp/scheduled-report#multi-leveled-report	block	
 analytics/udp/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/udp/scheduled-report#multi-leveled-report/limit	integer	
 analytics/udp/scheduled-report#multi-leveled-report/measures	list	
 analytics/udp/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/udp/scheduled-report#multi-leveled-report/view-by	text	
+analytics/udp/scheduled-report#next-time	device	
+analytics/udp/scheduled-report#next-time	time	
 analytics/udp/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/udp/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/vcmp/report#email-addresses	list	
@@ -665,14 +888,21 @@ analytics/vcmp/report#smtp-config-override	link	sys/smtp-server
 analytics/vcmp/scheduled-report#app-service	link	sys/application/service
 analytics/vcmp/scheduled-report#device-group	link	cm/device-group
 analytics/vcmp/scheduled-report#email-addresses	list	
+analytics/vcmp/scheduled-report#first-time	time	
 analytics/vcmp/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/vcmp/scheduled-report#include-total	closed	enabled disabled
+analytics/vcmp/scheduled-report#last-failure-time	device	
+analytics/vcmp/scheduled-report#last-failure-time	time	
+analytics/vcmp/scheduled-report#last-sent-time	device	
+analytics/vcmp/scheduled-report#last-sent-time	time	
 analytics/vcmp/scheduled-report#multi-leveled-report	block	
 analytics/vcmp/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/vcmp/scheduled-report#multi-leveled-report/limit	integer	
 analytics/vcmp/scheduled-report#multi-leveled-report/measures	list	
 analytics/vcmp/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/vcmp/scheduled-report#multi-leveled-report/view-by	text	
+analytics/vcmp/scheduled-report#next-time	device	
+analytics/vcmp/scheduled-report#next-time	time	
 analytics/vcmp/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/vcmp/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/virtual/report#email-addresses	list	
@@ -682,14 +912,21 @@ analytics/virtual/report#smtp-config-override	link	sys/smtp-server
 analytics/virtual/scheduled-report#app-service	link	sys/application/service
 analytics/virtual/scheduled-report#device-group	link	cm/device-group
 analytics/virtual/scheduled-report#email-addresses	list	
+analytics/virtual/scheduled-report#first-time	time	
 analytics/virtual/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/virtual/scheduled-report#include-total	closed	enabled disabled
+analytics/virtual/scheduled-report#last-failure-time	device	
+analytics/virtual/scheduled-report#last-failure-time	time	
+analytics/virtual/scheduled-report#last-sent-time	device	
+analytics/virtual/scheduled-report#last-sent-time	time	
 analytics/virtual/scheduled-report#multi-leveled-report	block	
 analytics/virtual/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/virtual/scheduled-report#multi-leveled-report/limit	integer	
 analytics/virtual/scheduled-report#multi-leveled-report/measures	list	
 analytics/virtual/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/virtual/scheduled-report#multi-leveled-report/view-by	text	
+analytics/virtual/scheduled-report#next-time	device	
+analytics/virtual/scheduled-report#next-time	time	
 analytics/virtual/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/virtual/scheduled-report#smtp-config	link	sys/smtp-server
 api-protection/profile/apiprotection#create-security-policy	closed	true false
@@ -715,6 +952,8 @@ apm/aaa/oam#access-server-port	text
 apm/aaa/oauth-provider#allow-self-signed-jwk-cert	closed	yes no
 apm/aaa/oauth-provider#auto-jwt-config-name	link	apm/oauth/jwt-config
 apm/aaa/oauth-provider#ignore-expired-cert	open	true false
+apm/aaa/oauth-provider#last-discovery-time	device	
+apm/aaa/oauth-provider#last-discovery-time	time	
 apm/aaa/oauth-provider#manual-jwt-config-name	link	apm/oauth/jwt-config
 apm/aaa/oauth-provider#use-auto-jwt-config	open	true false
 apm/aaa/oauth-request#parameters/type	open	custom client-secret grant-type nonce resource-server-secret vendor-specific
@@ -1005,6 +1244,8 @@ apm/profile/vdi#defaults-from	link	apm/profile/vdi
 apm/profile/vdi#msrdp-ntlm-auth-name	link	apm/ntlm/ntlm-auth
 apm/profile/vdi#vmware-view-udp-transport	open	blast
 apm/report/custom-report-field#report-name	link	apm/report/custom-report
+apm/resource/address-space#last-discovery-time	device	
+apm/resource/address-space#last-discovery-time	time	
 apm/resource/address-space#type	open	custom microsoft zoom
 apm/resource/app-tunnel#type	open	app-tunnel last network-access remote-desktop web-application saml webssh
 apm/resource/app-tunnel/apps#compression-adaptive	open	true
@@ -1147,17 +1388,37 @@ apm/sso/saml-sp-connector#metadata-cert	link	sys/file/ssl-cert
 apm/sso/saml-sp-connector#sp-certificate	link	sys/file/ssl-cert
 apm/sso/saml-sp-connector#sp-encryption-certificate	link	sys/file/ssl-cert
 apm/url-filter#confirmed-categories	links	ltm/classification/category
+asm/action-items#created-date-time	device	
+asm/action-items#created-date-time	time	
 asm/action-items#severity	open	high low
 asm/action-items#type	open	missing-sync-group policy-summary
 asm/advanced-settings#format	open	integer string
 asm/advanced-settings#value	text	
 asm/certificates#certificate-type	open	client
+asm/certificates#expiration-datetime	device	
+asm/certificates#expiration-datetime	time	
+asm/events/bot-defense-events#previous-request-datetime	device	
+asm/events/bot-defense-events#previous-request-datetime	time	
+asm/events/bot-defense-events#request-datetime	device	
+asm/events/bot-defense-events#request-datetime	time	
 asm/events/bot-defense-events#schema	open	http
+asm/events/bot-incidents#first-request-datetime	device	
+asm/events/bot-incidents#first-request-datetime	time	
+asm/events/bot-incidents#last-request-datetime	device	
+asm/events/bot-incidents#last-request-datetime	time	
 asm/events/brute-force-attacks#anomaly-attack-type	open	brute-force-attack
 asm/events/brute-force-attacks#attack-status	open	started
 asm/events/brute-force-attacks#current-mitigation	open	alarm
 asm/events/brute-force-attacks#detection-mode	open	number-of-failed-logins-increased
 asm/events/brute-force-attacks#login-page-protocol	open	http
+asm/events/brute-force-attacks#mitigation-end-time	device	
+asm/events/brute-force-attacks#mitigation-end-time	time	
+asm/events/brute-force-attacks#mitigation-start-time	device	
+asm/events/brute-force-attacks#mitigation-start-time	time	
+asm/events/incidents#first-request-datetime	device	
+asm/events/incidents#first-request-datetime	time	
+asm/events/incidents#last-request-datetime	device	
+asm/events/incidents#last-request-datetime	time	
 asm/events/requests#authentication-type	open	request-body
 asm/events/requests#blocking-exception-reason	open	hostname
 asm/events/requests#captcha-result	open	captcha-expired
@@ -1169,7 +1430,11 @@ asm/events/requests#login-result	open	failed
 asm/events/requests#method	open	GET
 asm/events/requests#raw-request/compression-method	open	gzip
 asm/events/requests#raw-response/compression-method	open	gzip
+asm/events/requests#request-datetime	device	
+asm/events/requests#request-datetime	time	
 asm/events/requests#request-status	open	legal
+asm/events/requests#response-datetime	device	
+asm/events/requests#response-datetime	time	
 asm/events/requests#schema	open	http
 asm/events/requests#web-socket-message-type	open	continuation
 asm/http-methods#default-act-as	open	GET
@@ -1177,11 +1442,23 @@ asm/httpclass-asm#active-policy-name	link	asm/policy
 asm/httpclass-asm#predefined-policy	link	asm/predefined-policy
 asm/monitors/brute-force-login-pages#login-page-protocol	open	http
 asm/policies#application-language	open	utf-8
+asm/policies#created-datetime	device	
+asm/policies#created-datetime	time	
+asm/policies#creator-name	device	
+asm/policies#creator-name	mention	auth/user
 asm/policies#enforcement-mode	open	blocking transparent
+asm/policies#modifier-name	device	
+asm/policies#modifier-name	mention	auth/user
 asm/policies#type	open	security
+asm/policies#version-datetime	device	
+asm/policies#version-datetime	time	
+asm/policies/action-items#created-date-time	device	
+asm/policies/action-items#created-date-time	time	
 asm/policies/action-items#severity	open	low
 asm/policies/action-items#type	open	modified-policy
 asm/policies/audit-logs#event-type	open	update
+asm/policies/audit-logs#username	device	
+asm/policies/audit-logs#username	mention	auth/user
 asm/policies/character-sets#character-set-type	open	url
 asm/policies/extractions#extract-level	open	global
 asm/policies/graphql-profiles#defense-attributes/maximum-batched-queries	integer	
@@ -1194,6 +1471,14 @@ asm/policies/graphql-profiles#defense-attributes/maximum-total-length	integer
 asm/policies/graphql-profiles#defense-attributes/maximum-total-length	open	any
 asm/policies/graphql-profiles#defense-attributes/maximum-value-length	integer	
 asm/policies/graphql-profiles#defense-attributes/maximum-value-length	open	any
+asm/policies/history-revisions#activated-at-datetime	device	
+asm/policies/history-revisions#activated-at-datetime	time	
+asm/policies/history-revisions#active-until-datetime	device	
+asm/policies/history-revisions#active-until-datetime	time	
+asm/policies/history-revisions#username	device	
+asm/policies/history-revisions#username	mention	auth/user
+asm/policies/history-revisions#version-datetime	device	
+asm/policies/history-revisions#version-datetime	time	
 asm/policies/json-profiles#defense-attributes/maximum-array-length	integer	
 asm/policies/json-profiles#defense-attributes/maximum-array-length	open	any
 asm/policies/json-profiles#defense-attributes/maximum-structure-depth	integer	
@@ -1223,49 +1508,249 @@ asm/signature-sets#filter/risk-value	open	all
 asm/signature-sets#filter/signature-type	open	all request response
 asm/signature-sets#filter/tag-filter	open	all untagged
 asm/signature-sets#filter/user-defined-filter	open	all
+asm/signature-statuses#load-time	device	
+asm/signature-statuses#load-time	time	
+asm/signature-statuses#timestamp	device	
+asm/signature-statuses#timestamp	time	
 asm/signature-statuses#update-mode	open	Scheduled
+asm/tasks/api-protection-profile-config#end-time	device	
+asm/tasks/api-protection-profile-config#end-time	time	
+asm/tasks/api-protection-profile-config#execution-start-time	device	
+asm/tasks/api-protection-profile-config#execution-start-time	time	
+asm/tasks/api-protection-profile-config#start-time	device	
+asm/tasks/api-protection-profile-config#start-time	time	
 asm/tasks/api-protection-profile-config#status	open	NEW COMPLETED FAILURE
+asm/tasks/apply-policy#end-time	device	
+asm/tasks/apply-policy#end-time	time	
+asm/tasks/apply-policy#execution-start-time	device	
+asm/tasks/apply-policy#execution-start-time	time	
+asm/tasks/apply-policy#start-time	device	
+asm/tasks/apply-policy#start-time	time	
 asm/tasks/apply-policy#status	open	NEW COMPLETED FAILURE
+asm/tasks/apply-server-technologies#end-time	device	
+asm/tasks/apply-server-technologies#end-time	time	
+asm/tasks/apply-server-technologies#execution-start-time	device	
+asm/tasks/apply-server-technologies#execution-start-time	time	
+asm/tasks/apply-server-technologies#start-time	device	
+asm/tasks/apply-server-technologies#start-time	time	
 asm/tasks/apply-server-technologies#status	open	NEW COMPLETED FAILURE
+asm/tasks/associate-idl-files-to-graphql-profile#end-time	device	
+asm/tasks/associate-idl-files-to-graphql-profile#end-time	time	
+asm/tasks/associate-idl-files-to-graphql-profile#execution-start-time	device	
+asm/tasks/associate-idl-files-to-graphql-profile#execution-start-time	time	
+asm/tasks/associate-idl-files-to-graphql-profile#start-time	device	
+asm/tasks/associate-idl-files-to-graphql-profile#start-time	time	
 asm/tasks/associate-idl-files-to-graphql-profile#status	open	NEW COMPLETED FAILURE
+asm/tasks/associate-json-validation-files-to-json-profile#end-time	device	
+asm/tasks/associate-json-validation-files-to-json-profile#end-time	time	
+asm/tasks/associate-json-validation-files-to-json-profile#execution-start-time	device	
+asm/tasks/associate-json-validation-files-to-json-profile#execution-start-time	time	
+asm/tasks/associate-json-validation-files-to-json-profile#start-time	device	
+asm/tasks/associate-json-validation-files-to-json-profile#start-time	time	
 asm/tasks/associate-json-validation-files-to-json-profile#status	open	NEW COMPLETED FAILURE
+asm/tasks/associate-xml-validation-files-to-xml-profile#end-time	device	
+asm/tasks/associate-xml-validation-files-to-xml-profile#end-time	time	
+asm/tasks/associate-xml-validation-files-to-xml-profile#execution-start-time	device	
+asm/tasks/associate-xml-validation-files-to-xml-profile#execution-start-time	time	
+asm/tasks/associate-xml-validation-files-to-xml-profile#start-time	device	
+asm/tasks/associate-xml-validation-files-to-xml-profile#start-time	time	
 asm/tasks/associate-xml-validation-files-to-xml-profile#status	open	NEW COMPLETED FAILURE
+asm/tasks/bulk#end-time	device	
+asm/tasks/bulk#end-time	time	
+asm/tasks/bulk#execution-start-time	device	
+asm/tasks/bulk#execution-start-time	time	
+asm/tasks/bulk#start-time	device	
+asm/tasks/bulk#start-time	time	
 asm/tasks/bulk#status	open	NEW COMPLETED FAILURE
+asm/tasks/check-signatures#end-time	device	
+asm/tasks/check-signatures#end-time	time	
+asm/tasks/check-signatures#execution-start-time	device	
+asm/tasks/check-signatures#execution-start-time	time	
+asm/tasks/check-signatures#start-time	device	
+asm/tasks/check-signatures#start-time	time	
 asm/tasks/check-signatures#status	open	NEW COMPLETED FAILURE
+asm/tasks/check-threat-campaigns#end-time	device	
+asm/tasks/check-threat-campaigns#end-time	time	
+asm/tasks/check-threat-campaigns#execution-start-time	device	
+asm/tasks/check-threat-campaigns#execution-start-time	time	
+asm/tasks/check-threat-campaigns#start-time	device	
+asm/tasks/check-threat-campaigns#start-time	time	
 asm/tasks/check-threat-campaigns#status	open	NEW COMPLETED FAILURE
+asm/tasks/export-data-protection#end-time	device	
+asm/tasks/export-data-protection#end-time	time	
+asm/tasks/export-data-protection#execution-start-time	device	
+asm/tasks/export-data-protection#execution-start-time	time	
+asm/tasks/export-data-protection#start-time	device	
+asm/tasks/export-data-protection#start-time	time	
 asm/tasks/export-data-protection#status	open	NEW COMPLETED FAILURE
+asm/tasks/export-policy#end-time	device	
+asm/tasks/export-policy#end-time	time	
+asm/tasks/export-policy#execution-start-time	device	
+asm/tasks/export-policy#execution-start-time	time	
 asm/tasks/export-policy#format	open	xml
+asm/tasks/export-policy#start-time	device	
+asm/tasks/export-policy#start-time	time	
 asm/tasks/export-policy#status	open	NEW COMPLETED FAILURE
+asm/tasks/export-policy-template#end-time	device	
+asm/tasks/export-policy-template#end-time	time	
+asm/tasks/export-policy-template#execution-start-time	device	
+asm/tasks/export-policy-template#execution-start-time	time	
+asm/tasks/export-policy-template#start-time	device	
+asm/tasks/export-policy-template#start-time	time	
 asm/tasks/export-policy-template#status	open	NEW COMPLETED FAILURE
+asm/tasks/export-requests#end-time	device	
+asm/tasks/export-requests#end-time	time	
+asm/tasks/export-requests#execution-start-time	device	
+asm/tasks/export-requests#execution-start-time	time	
+asm/tasks/export-requests#start-time	device	
+asm/tasks/export-requests#start-time	time	
 asm/tasks/export-requests#status	open	NEW COMPLETED FAILURE
+asm/tasks/export-signatures#end-time	device	
+asm/tasks/export-signatures#end-time	time	
+asm/tasks/export-signatures#execution-start-time	device	
+asm/tasks/export-signatures#execution-start-time	time	
 asm/tasks/export-signatures#format	open	xml
+asm/tasks/export-signatures#start-time	device	
+asm/tasks/export-signatures#start-time	time	
 asm/tasks/export-signatures#status	open	NEW COMPLETED FAILURE
+asm/tasks/export-suggestions#end-time	device	
+asm/tasks/export-suggestions#end-time	time	
+asm/tasks/export-suggestions#start-time	device	
+asm/tasks/export-suggestions#start-time	time	
 asm/tasks/export-suggestions#status	open	NEW COMPLETED FAILURE
+asm/tasks/export-to-file#end-time	device	
+asm/tasks/export-to-file#end-time	time	
+asm/tasks/export-to-file#execution-start-time	device	
+asm/tasks/export-to-file#execution-start-time	time	
+asm/tasks/export-to-file#start-time	device	
+asm/tasks/export-to-file#start-time	time	
 asm/tasks/export-to-file#status	open	NEW COMPLETED FAILURE
+asm/tasks/get-vulnerability-assessment-subscriptions#end-time	device	
+asm/tasks/get-vulnerability-assessment-subscriptions#end-time	time	
+asm/tasks/get-vulnerability-assessment-subscriptions#execution-start-time	device	
+asm/tasks/get-vulnerability-assessment-subscriptions#execution-start-time	time	
+asm/tasks/get-vulnerability-assessment-subscriptions#start-time	device	
+asm/tasks/get-vulnerability-assessment-subscriptions#start-time	time	
 asm/tasks/get-vulnerability-assessment-subscriptions#status	open	NEW COMPLETED FAILURE
 asm/tasks/import-certificate#certificate-type	open	client
+asm/tasks/import-certificate#end-time	device	
+asm/tasks/import-certificate#end-time	time	
+asm/tasks/import-certificate#execution-start-time	device	
+asm/tasks/import-certificate#execution-start-time	time	
+asm/tasks/import-certificate#start-time	device	
+asm/tasks/import-certificate#start-time	time	
 asm/tasks/import-certificate#status	open	NEW COMPLETED FAILURE
+asm/tasks/import-data-protection#end-time	device	
+asm/tasks/import-data-protection#end-time	time	
+asm/tasks/import-data-protection#execution-start-time	device	
+asm/tasks/import-data-protection#execution-start-time	time	
+asm/tasks/import-data-protection#start-time	device	
+asm/tasks/import-data-protection#start-time	time	
 asm/tasks/import-data-protection#status	open	NEW COMPLETED FAILURE
 asm/tasks/import-open-api#api-content-format	open	json
 asm/tasks/import-open-api#api-type	open	swagger
 asm/tasks/import-open-api#application-language	open	utf-8
+asm/tasks/import-open-api#end-time	device	
+asm/tasks/import-open-api#end-time	time	
+asm/tasks/import-open-api#execution-start-time	device	
+asm/tasks/import-open-api#execution-start-time	time	
+asm/tasks/import-open-api#start-time	device	
+asm/tasks/import-open-api#start-time	time	
 asm/tasks/import-open-api#status	open	NEW COMPLETED FAILURE
+asm/tasks/import-policy#end-time	device	
+asm/tasks/import-policy#end-time	time	
+asm/tasks/import-policy#execution-start-time	device	
+asm/tasks/import-policy#execution-start-time	time	
 asm/tasks/import-policy#policy-type	open	parent
+asm/tasks/import-policy#start-time	device	
+asm/tasks/import-policy#start-time	time	
 asm/tasks/import-policy#status	open	NEW COMPLETED FAILURE
+asm/tasks/import-policy-template#end-time	device	
+asm/tasks/import-policy-template#end-time	time	
+asm/tasks/import-policy-template#execution-start-time	device	
+asm/tasks/import-policy-template#execution-start-time	time	
+asm/tasks/import-policy-template#start-time	device	
+asm/tasks/import-policy-template#start-time	time	
 asm/tasks/import-policy-template#status	open	NEW COMPLETED FAILURE
+asm/tasks/import-vulnerabilities#end-time	device	
+asm/tasks/import-vulnerabilities#end-time	time	
+asm/tasks/import-vulnerabilities#execution-start-time	device	
+asm/tasks/import-vulnerabilities#execution-start-time	time	
+asm/tasks/import-vulnerabilities#start-time	device	
+asm/tasks/import-vulnerabilities#start-time	time	
 asm/tasks/import-vulnerabilities#status	open	NEW COMPLETED FAILURE
+asm/tasks/initiate-vulnerability-assessment#end-time	device	
+asm/tasks/initiate-vulnerability-assessment#end-time	time	
+asm/tasks/initiate-vulnerability-assessment#execution-start-time	device	
+asm/tasks/initiate-vulnerability-assessment#execution-start-time	time	
+asm/tasks/initiate-vulnerability-assessment#start-time	device	
+asm/tasks/initiate-vulnerability-assessment#start-time	time	
 asm/tasks/initiate-vulnerability-assessment#status	open	NEW COMPLETED FAILURE
+asm/tasks/policy-diff#end-time	device	
+asm/tasks/policy-diff#end-time	time	
+asm/tasks/policy-diff#execution-start-time	device	
+asm/tasks/policy-diff#execution-start-time	time	
+asm/tasks/policy-diff#start-time	device	
+asm/tasks/policy-diff#start-time	time	
 asm/tasks/policy-diff#status	open	NEW COMPLETED FAILURE
+asm/tasks/policy-merge#end-time	device	
+asm/tasks/policy-merge#end-time	time	
+asm/tasks/policy-merge#execution-start-time	device	
+asm/tasks/policy-merge#execution-start-time	time	
 asm/tasks/policy-merge#handle-common-entities	open	ignore
+asm/tasks/policy-merge#start-time	device	
+asm/tasks/policy-merge#start-time	time	
 asm/tasks/policy-merge#status	open	NEW COMPLETED FAILURE
+asm/tasks/resolve-vulnerabilities#end-time	device	
+asm/tasks/resolve-vulnerabilities#end-time	time	
+asm/tasks/resolve-vulnerabilities#execution-start-time	device	
+asm/tasks/resolve-vulnerabilities#execution-start-time	time	
+asm/tasks/resolve-vulnerabilities#start-time	device	
+asm/tasks/resolve-vulnerabilities#start-time	time	
 asm/tasks/resolve-vulnerabilities#status	open	NEW COMPLETED FAILURE
+asm/tasks/terminate-vulnerability-assessment#end-time	device	
+asm/tasks/terminate-vulnerability-assessment#end-time	time	
+asm/tasks/terminate-vulnerability-assessment#execution-start-time	device	
+asm/tasks/terminate-vulnerability-assessment#execution-start-time	time	
+asm/tasks/terminate-vulnerability-assessment#start-time	device	
+asm/tasks/terminate-vulnerability-assessment#start-time	time	
 asm/tasks/terminate-vulnerability-assessment#status	open	NEW COMPLETED FAILURE
+asm/tasks/update-enforcer#end-time	device	
+asm/tasks/update-enforcer#end-time	time	
+asm/tasks/update-enforcer#execution-start-time	device	
+asm/tasks/update-enforcer#execution-start-time	time	
+asm/tasks/update-enforcer#start-time	device	
+asm/tasks/update-enforcer#start-time	time	
 asm/tasks/update-enforcer#status	open	NEW COMPLETED FAILURE
+asm/tasks/update-signatures#end-time	device	
+asm/tasks/update-signatures#end-time	time	
+asm/tasks/update-signatures#execution-start-time	device	
+asm/tasks/update-signatures#execution-start-time	time	
+asm/tasks/update-signatures#start-time	device	
+asm/tasks/update-signatures#start-time	time	
 asm/tasks/update-signatures#status	open	NEW COMPLETED FAILURE
+asm/tasks/update-threat-campaigns#end-time	device	
+asm/tasks/update-threat-campaigns#end-time	time	
+asm/tasks/update-threat-campaigns#execution-start-time	device	
+asm/tasks/update-threat-campaigns#execution-start-time	time	
+asm/tasks/update-threat-campaigns#start-time	device	
+asm/tasks/update-threat-campaigns#start-time	time	
 asm/tasks/update-threat-campaigns#status	open	NEW COMPLETED FAILURE
+asm/threat-campaign-statuses#load-time	device	
+asm/threat-campaign-statuses#load-time	time	
+asm/threat-campaign-statuses#timestamp	device	
+asm/threat-campaign-statuses#timestamp	time	
 asm/threat-campaign-statuses#update-mode	open	Scheduled
+asm/threat-campaigns#first-observed	device	
+asm/threat-campaigns#first-observed	time	
+asm/threat-campaigns#last-observed	device	
+asm/threat-campaigns#last-observed	time	
 asm/threat-campaigns#risk	open	high
+asm/threat-campaigns#source-datetime	device	
+asm/threat-campaigns#source-datetime	time	
 asm/threat-campaigns#status	open	active
+asm/violations#deleted-datetime	device	
+asm/violations#deleted-datetime	time	
 asm/violations#severity	open	critical emergency error informational notice warning
 asm/violations#type	open	access-violation cookie-violation input-violation length-violation negative-security-violation none rfc-violation
 asm/virtual-server-profiles#profile-type	open	access botdefenseasm http ipip tcp websecurity
@@ -1374,7 +1859,11 @@ cloud/ltm/virtual-servers#stats-context/stats/name	text
 cloud/ltm/virtual-servers#stats-context/stats/update-type	open	BASIC
 cloud/ltm/virtual-servers#stats-context/stats/value	text	
 cm/cert#app-service	link	sys/application/service
+cm/cert#create-time	device	
+cm/cert#create-time	time	
 cm/cert#is-bundle	open	false
+cm/cert#last-update-time	device	
+cm/cert#last-update-time	time	
 cm/device#app-service	link	sys/application/service
 cm/device#chassis-type	open	individual viprion
 cm/device#configsync-ip	address	
@@ -1395,7 +1884,11 @@ cm/device-group#network-failover	closed	enabled disabled
 cm/device-group#save-on-auto-sync	closed	true false
 cm/device-group#type	closed	sync-only sync-failover
 cm/key#app-service	link	sys/application/service
+cm/key#create-time	device	
+cm/key#create-time	time	
 cm/key#key-type	open	rsa-private dsa-private
+cm/key#last-update-time	device	
+cm/key#last-update-time	time	
 cm/key#security-type	open	normal fips password nethsm
 cm/traffic-group#app-service	link	sys/application/service
 cm/traffic-group#auto-failback-enabled	open	enabled disabled false
@@ -1449,78 +1942,78 @@ gtm/listener-doh-server#profiles	parts	gtm/listener-doh-server/profiles
 gtm/listener-doh-server#rules	links	ltm/rule
 gtm/listener-doh-server#source-address-translation/pool	link	ltm/snatpool
 gtm/monitor/bigip#defaults-from	link	gtm/monitor/bigip
-gtm/monitor/bigip#destination	text	
+gtm/monitor/bigip#destination	target	
 gtm/monitor/bigip-link#defaults-from	link	gtm/monitor/bigip-link
-gtm/monitor/bigip-link#destination	text	
+gtm/monitor/bigip-link#destination	target	
 gtm/monitor/external#defaults-from	link	gtm/monitor/external
-gtm/monitor/external#destination	text	
+gtm/monitor/external#destination	target	
 gtm/monitor/external#run	link	sys/file/external-monitor
 gtm/monitor/firepass#defaults-from	link	gtm/monitor/firepass
-gtm/monitor/firepass#destination	text	
+gtm/monitor/firepass#destination	target	
 gtm/monitor/ftp#defaults-from	link	gtm/monitor/ftp
-gtm/monitor/ftp#destination	text	
+gtm/monitor/ftp#destination	target	
 gtm/monitor/gateway-icmp#defaults-from	link	gtm/monitor/gateway-icmp
-gtm/monitor/gateway-icmp#destination	text	
+gtm/monitor/gateway-icmp#destination	target	
 gtm/monitor/gtp#defaults-from	link	gtm/monitor/gtp
-gtm/monitor/gtp#destination	text	
+gtm/monitor/gtp#destination	target	
 gtm/monitor/http#defaults-from	link	gtm/monitor/http
-gtm/monitor/http#destination	text	
+gtm/monitor/http#destination	target	
 gtm/monitor/https#cert	link	sys/file/ssl-cert
 gtm/monitor/https#defaults-from	link	gtm/monitor/https
-gtm/monitor/https#destination	text	
+gtm/monitor/https#destination	target	
 gtm/monitor/https#key	link	sys/file/ssl-key
 gtm/monitor/imap#defaults-from	link	gtm/monitor/imap
-gtm/monitor/imap#destination	text	
+gtm/monitor/imap#destination	target	
 gtm/monitor/ldap#defaults-from	link	gtm/monitor/ldap
-gtm/monitor/ldap#destination	text	
+gtm/monitor/ldap#destination	target	
 gtm/monitor/mssql#defaults-from	link	gtm/monitor/mssql
-gtm/monitor/mssql#destination	text	
+gtm/monitor/mssql#destination	target	
 gtm/monitor/mysql#defaults-from	link	gtm/monitor/mysql
-gtm/monitor/mysql#destination	text	
+gtm/monitor/mysql#destination	target	
 gtm/monitor/nntp#defaults-from	link	gtm/monitor/nntp
-gtm/monitor/nntp#destination	text	
+gtm/monitor/nntp#destination	target	
 gtm/monitor/none#defaults-from	link	gtm/monitor/none
-gtm/monitor/none#destination	text	
+gtm/monitor/none#destination	target	
 gtm/monitor/none#ignore-down-response	open	enabled disabled
 gtm/monitor/oracle#defaults-from	link	gtm/monitor/oracle
-gtm/monitor/oracle#destination	text	
+gtm/monitor/oracle#destination	target	
 gtm/monitor/pop3#defaults-from	link	gtm/monitor/pop3
-gtm/monitor/pop3#destination	text	
+gtm/monitor/pop3#destination	target	
 gtm/monitor/postgresql#defaults-from	link	gtm/monitor/postgresql
-gtm/monitor/postgresql#destination	text	
+gtm/monitor/postgresql#destination	target	
 gtm/monitor/radius#defaults-from	link	gtm/monitor/radius
-gtm/monitor/radius#destination	text	
+gtm/monitor/radius#destination	target	
 gtm/monitor/radius#nas-ip-address	address	
 gtm/monitor/radius-accounting#defaults-from	link	gtm/monitor/radius-accounting
-gtm/monitor/radius-accounting#destination	text	
+gtm/monitor/radius-accounting#destination	target	
 gtm/monitor/radius-accounting#nas-ip-address	address	
 gtm/monitor/real-server#defaults-from	link	gtm/monitor/real-server
-gtm/monitor/real-server#destination	text	
+gtm/monitor/real-server#destination	target	
 gtm/monitor/scripted#defaults-from	link	gtm/monitor/scripted
-gtm/monitor/scripted#destination	text	
+gtm/monitor/scripted#destination	target	
 gtm/monitor/sip#cert	link	sys/file/ssl-cert
 gtm/monitor/sip#defaults-from	link	gtm/monitor/sip
-gtm/monitor/sip#destination	text	
+gtm/monitor/sip#destination	target	
 gtm/monitor/sip#key	link	sys/file/ssl-key
 gtm/monitor/smtp#defaults-from	link	gtm/monitor/smtp
-gtm/monitor/smtp#destination	text	
+gtm/monitor/smtp#destination	target	
 gtm/monitor/snmp#defaults-from	link	gtm/monitor/snmp
-gtm/monitor/snmp#destination	text	
+gtm/monitor/snmp#destination	target	
 gtm/monitor/snmp-link#defaults-from	link	gtm/monitor/snmp-link
-gtm/monitor/snmp-link#destination	text	
+gtm/monitor/snmp-link#destination	target	
 gtm/monitor/soap#defaults-from	link	gtm/monitor/soap
-gtm/monitor/soap#destination	text	
+gtm/monitor/soap#destination	target	
 gtm/monitor/tcp#defaults-from	link	gtm/monitor/tcp
-gtm/monitor/tcp#destination	text	
+gtm/monitor/tcp#destination	target	
 gtm/monitor/tcp-half-open#defaults-from	link	gtm/monitor/tcp-half-open
-gtm/monitor/tcp-half-open#destination	text	
+gtm/monitor/tcp-half-open#destination	target	
 gtm/monitor/udp#defaults-from	link	gtm/monitor/udp
-gtm/monitor/udp#destination	text	
+gtm/monitor/udp#destination	target	
 gtm/monitor/wap#defaults-from	link	gtm/monitor/wap
-gtm/monitor/wap#destination	text	
+gtm/monitor/wap#destination	target	
 gtm/monitor/wap#framed-address	address	
 gtm/monitor/wmi#defaults-from	link	gtm/monitor/wmi
-gtm/monitor/wmi#destination	text	
+gtm/monitor/wmi#destination	target	
 gtm/pool/a#fallback-ip	address	
 gtm/pool/a#monitor	monitors	gtm/monitor/*
 gtm/pool/a/members#depends-on	list	
@@ -1588,11 +2081,31 @@ gtm/wideip/svcb#rules	links	gtm/rule
 ilx/plugin#from-workspace	link	ilx/workspace
 ilx/workspace#from-plugin	link	ilx/plugin
 ilx/workspace#from-workspace	link	ilx/workspace
+live-update/asm-attack-signatures/installations#load-date-time	device	
+live-update/asm-attack-signatures/installations#load-date-time	time	
 live-update/asm-attack-signatures/installations#status	open	install-complete
+live-update/asm-attack-signatures/update-files#create-date-time	device	
+live-update/asm-attack-signatures/update-files#create-date-time	time	
+live-update/behavioral-waf/installations#load-date-time	device	
+live-update/behavioral-waf/installations#load-date-time	time	
 live-update/behavioral-waf/installations#status	open	install-complete
+live-update/behavioral-waf/update-files#create-date-time	device	
+live-update/behavioral-waf/update-files#create-date-time	time	
+live-update/bot-signatures/installations#load-date-time	device	
+live-update/bot-signatures/installations#load-date-time	time	
 live-update/bot-signatures/installations#status	open	install-complete
+live-update/bot-signatures/update-files#create-date-time	device	
+live-update/bot-signatures/update-files#create-date-time	time	
+live-update/browser-challenges/installations#load-date-time	device	
+live-update/browser-challenges/installations#load-date-time	time	
 live-update/browser-challenges/installations#status	open	install-complete
+live-update/browser-challenges/update-files#create-date-time	device	
+live-update/browser-challenges/update-files#create-date-time	time	
+live-update/server-technologies/installations#load-date-time	device	
+live-update/server-technologies/installations#load-date-time	time	
 live-update/server-technologies/installations#status	open	install-complete
+live-update/server-technologies/update-files#create-date-time	device	
+live-update/server-technologies/update-files#create-date-time	time	
 ltm/alg-log-profile#defaults-from	link	ltm/alg-log-profile
 ltm/alg-log-profile#end-control-channel/elements	list	
 ltm/alg-log-profile#end-data-channel/elements	list	
@@ -1627,7 +2140,12 @@ ltm/classification/auto-update/status#message	device
 ltm/classification/auto-update/status#message	text	
 ltm/classification/auto-update/status#progress-status	device	
 ltm/classification/auto-update/status#progress-status	text	
+ltm/classification/signature-definition#last-attempt-datetime	device	
+ltm/classification/signature-definition#last-attempt-datetime	time	
+ltm/classification/signature-definition#last-update-datetime	device	
+ltm/classification/signature-definition#last-update-datetime	time	
 ltm/classification/signature-definition#progress-status	open	none success failure
+ltm/classification/signature-version#updated-time	device	
 ltm/classification/urldb-feed-list#default-url-category	link	ltm/classification/url-category sys/url-db/url-category
 ltm/classification/urldb-file#ca-file	link	sys/file/ssl-cert
 ltm/clientssl-proxy/cached-certs#clientssl-profile	link	ltm/profile/client-ssl
@@ -1727,110 +2245,110 @@ ltm/message-routing/sip/route#peers	links	ltm/message-routing/sip/peer
 ltm/message-routing/sip/route#virtual-server	link	ltm/virtual
 ltm/message-routing/sip/transport-config#source-address-translation/pool	link	ltm/snatpool
 ltm/monitor/arp#defaults-from	link	ltm/monitor/arp
-ltm/monitor/arp#destination	text	
+ltm/monitor/arp#destination	target	
 ltm/monitor/diameter#defaults-from	link	ltm/monitor/diameter
-ltm/monitor/diameter#destination	text	
+ltm/monitor/diameter#destination	target	
 ltm/monitor/dns#defaults-from	link	ltm/monitor/dns
-ltm/monitor/dns#destination	text	
+ltm/monitor/dns#destination	target	
 ltm/monitor/external#defaults-from	link	ltm/monitor/external
-ltm/monitor/external#destination	text	
+ltm/monitor/external#destination	target	
 ltm/monitor/external#run	link	sys/file/external-monitor
 ltm/monitor/firepass#defaults-from	link	ltm/monitor/firepass
-ltm/monitor/firepass#destination	text	
+ltm/monitor/firepass#destination	target	
 ltm/monitor/ftp#defaults-from	link	ltm/monitor/ftp
-ltm/monitor/ftp#destination	text	
+ltm/monitor/ftp#destination	target	
 ltm/monitor/ftp#mode	open	port
 ltm/monitor/gateway-icmp#defaults-from	link	ltm/monitor/gateway-icmp
-ltm/monitor/gateway-icmp#destination	text	
+ltm/monitor/gateway-icmp#destination	target	
 ltm/monitor/http#defaults-from	link	ltm/monitor/http
-ltm/monitor/http#destination	text	
+ltm/monitor/http#destination	target	
 ltm/monitor/http2#defaults-from	link	ltm/monitor/http2
-ltm/monitor/http2#destination	text	
+ltm/monitor/http2#destination	target	
 ltm/monitor/http2#ssl-profile	link	ltm/profile/server-ssl
 ltm/monitor/https#cert	link	sys/file/ssl-cert
 ltm/monitor/https#defaults-from	link	ltm/monitor/https
-ltm/monitor/https#destination	text	
+ltm/monitor/https#destination	target	
 ltm/monitor/https#key	link	sys/file/ssl-key
 ltm/monitor/https#ssl-profile	link	ltm/profile/server-ssl
 ltm/monitor/icmp#defaults-from	link	ltm/monitor/icmp
-ltm/monitor/icmp#destination	text	
+ltm/monitor/icmp#destination	target	
 ltm/monitor/imap#defaults-from	link	ltm/monitor/imap
-ltm/monitor/imap#destination	text	
+ltm/monitor/imap#destination	target	
 ltm/monitor/inband#defaults-from	link	ltm/monitor/inband
-ltm/monitor/inband#destination	text	
+ltm/monitor/inband#destination	target	
 ltm/monitor/ldap#defaults-from	link	ltm/monitor/ldap
-ltm/monitor/ldap#destination	text	
+ltm/monitor/ldap#destination	target	
 ltm/monitor/module-score#defaults-from	link	ltm/monitor/module-score
-ltm/monitor/module-score#destination	text	
+ltm/monitor/module-score#destination	target	
 ltm/monitor/module-score#pool	link	ltm/pool
 ltm/monitor/module-score#snmp-ip-address	address	
 ltm/monitor/mqtt#debug	closed	yes no
 ltm/monitor/mqtt#defaults-from	link	ltm/monitor/mqtt
-ltm/monitor/mqtt#destination	text	
+ltm/monitor/mqtt#destination	target	
 ltm/monitor/mqtt#mqtt-version	open	3.1
 ltm/monitor/mqtt#snat-pool	link	ltm/snatpool
 ltm/monitor/mssql#defaults-from	link	ltm/monitor/mssql
-ltm/monitor/mssql#destination	text	
+ltm/monitor/mssql#destination	target	
 ltm/monitor/mysql#defaults-from	link	ltm/monitor/mysql
-ltm/monitor/mysql#destination	text	
+ltm/monitor/mysql#destination	target	
 ltm/monitor/nntp#defaults-from	link	ltm/monitor/nntp
-ltm/monitor/nntp#destination	text	
+ltm/monitor/nntp#destination	target	
 ltm/monitor/none#defaults-from	link	ltm/monitor/none
-ltm/monitor/none#destination	text	
+ltm/monitor/none#destination	target	
 ltm/monitor/oracle#defaults-from	link	ltm/monitor/oracle
-ltm/monitor/oracle#destination	text	
+ltm/monitor/oracle#destination	target	
 ltm/monitor/pop3#defaults-from	link	ltm/monitor/pop3
-ltm/monitor/pop3#destination	text	
+ltm/monitor/pop3#destination	target	
 ltm/monitor/postgresql#defaults-from	link	ltm/monitor/postgresql
-ltm/monitor/postgresql#destination	text	
+ltm/monitor/postgresql#destination	target	
 ltm/monitor/radius#defaults-from	link	ltm/monitor/radius
-ltm/monitor/radius#destination	text	
+ltm/monitor/radius#destination	target	
 ltm/monitor/radius#nas-ip-address	address	
 ltm/monitor/radius-accounting#defaults-from	link	ltm/monitor/radius-accounting
-ltm/monitor/radius-accounting#destination	text	
+ltm/monitor/radius-accounting#destination	target	
 ltm/monitor/radius-accounting#nas-ip-address	address	
 ltm/monitor/real-server#defaults-from	link	ltm/monitor/real-server
-ltm/monitor/real-server#destination	text	
+ltm/monitor/real-server#destination	target	
 ltm/monitor/rpc#defaults-from	link	ltm/monitor/rpc
-ltm/monitor/rpc#destination	text	
+ltm/monitor/rpc#destination	target	
 ltm/monitor/sasp#defaults-from	link	ltm/monitor/sasp
-ltm/monitor/sasp#destination	text	
+ltm/monitor/sasp#destination	target	
 ltm/monitor/sasp#primary-address	address	
 ltm/monitor/sasp#secondary-address	address	
 ltm/monitor/scripted#defaults-from	link	ltm/monitor/scripted
-ltm/monitor/scripted#destination	text	
+ltm/monitor/scripted#destination	target	
 ltm/monitor/sip#cert	link	sys/file/ssl-cert
 ltm/monitor/sip#defaults-from	link	ltm/monitor/sip
-ltm/monitor/sip#destination	text	
+ltm/monitor/sip#destination	target	
 ltm/monitor/sip#key	link	sys/file/ssl-key
 ltm/monitor/smb#defaults-from	link	ltm/monitor/smb
-ltm/monitor/smb#destination	text	
+ltm/monitor/smb#destination	target	
 ltm/monitor/smtp#defaults-from	link	ltm/monitor/smtp
-ltm/monitor/smtp#destination	text	
+ltm/monitor/smtp#destination	target	
 ltm/monitor/snmp-dca#defaults-from	link	ltm/monitor/snmp-dca
-ltm/monitor/snmp-dca#destination	text	
+ltm/monitor/snmp-dca#destination	target	
 ltm/monitor/snmp-dca-base#defaults-from	link	ltm/monitor/snmp-dca-base
-ltm/monitor/snmp-dca-base#destination	text	
+ltm/monitor/snmp-dca-base#destination	target	
 ltm/monitor/soap#defaults-from	link	ltm/monitor/soap
-ltm/monitor/soap#destination	text	
+ltm/monitor/soap#destination	target	
 ltm/monitor/soap#parameter-type	open	bool long int string
 ltm/monitor/soap#return-type	open	bool char double long short float int string
 ltm/monitor/tcp#defaults-from	link	ltm/monitor/tcp
-ltm/monitor/tcp#destination	text	
+ltm/monitor/tcp#destination	target	
 ltm/monitor/tcp-echo#defaults-from	link	ltm/monitor/tcp-echo
-ltm/monitor/tcp-echo#destination	text	
+ltm/monitor/tcp-echo#destination	target	
 ltm/monitor/tcp-half-open#defaults-from	link	ltm/monitor/tcp-half-open
-ltm/monitor/tcp-half-open#destination	text	
+ltm/monitor/tcp-half-open#destination	target	
 ltm/monitor/udp#defaults-from	link	ltm/monitor/udp
-ltm/monitor/udp#destination	text	
+ltm/monitor/udp#destination	target	
 ltm/monitor/virtual-location#defaults-from	link	ltm/monitor/virtual-location
-ltm/monitor/virtual-location#destination	text	
+ltm/monitor/virtual-location#destination	target	
 ltm/monitor/virtual-location#pool	link	ltm/pool
 ltm/monitor/wap#defaults-from	link	ltm/monitor/wap
-ltm/monitor/wap#destination	text	
+ltm/monitor/wap#destination	target	
 ltm/monitor/wap#framed-address	address	
 ltm/monitor/wmi#defaults-from	link	ltm/monitor/wmi
-ltm/monitor/wmi#destination	text	
+ltm/monitor/wmi#destination	target	
 ltm/nat#arp	closed	enabled disabled
 ltm/nat#originating-address	address	
 ltm/nat#traffic-group	link	cm/traffic-group
@@ -2170,6 +2688,7 @@ ltm/snat#vlans	links	net/tunnels/tunnel net/vlan net/vlan-group
 ltm/snat-translation#address	address	
 ltm/snat-translation#traffic-group	link	cm/traffic-group
 ltm/tacdb/customdb-file#ca-file	link	sys/file/ssl-cert
+ltm/tacdb/licenseddb#last-sync-datetime	device	
 ltm/traffic-class#destination-address	address	
 ltm/traffic-class#destination-mask	address	
 ltm/traffic-class#source-address	address	
@@ -2945,6 +3464,10 @@ saas/bd/profile/mobile-protected-endpoints#flow-label	open	account-creation add-
 saas/bd/profile/mobile-protected-endpoints#put	closed	enabled disabled
 saas/bd/profile/protected-endpoints#flow-label	open	account-creation add-to-cart checkout flight-search gift-card-validation login login-MFA logout money-transfer order-submit password-reset payment-billing product-search profile-update profile-view room-search token-refresh undefined
 saas/csd/profile#gui-advanced	closed	enabled disabled
+security/anti-fraud/engine-update#install-datetime	device	
+security/anti-fraud/engine-update#install-datetime	time	
+security/anti-fraud/engine-update#progress-status-datetime	device	
+security/anti-fraud/engine-update#progress-status-datetime	time	
 security/anti-fraud/profile#phishing/application-css	open	enabled disabled
 security/anti-fraud/profile#phishing/expiration-checks	open	enabled disabled
 security/anti-fraud/profile#risk-engine-publisher	link	sys/log-config/publisher
@@ -2952,6 +3475,10 @@ security/anti-fraud/profile#trigger-irule	open	enabled disabled
 security/anti-fraud/profile#urls/include-query-string	open	enabled disabled
 security/anti-fraud/profile#urls/inject-javascript	open	enabled disabled
 security/anti-fraud/profile#urls/mobilesafe-encryption	open	enabled disabled
+security/anti-fraud/signatures-update#install-datetime	device	
+security/anti-fraud/signatures-update#install-datetime	time	
+security/anti-fraud/signatures-update#progress-status-datetime	device	
+security/anti-fraud/signatures-update#progress-status-datetime	time	
 security/blacklist-publisher/blacklist-publisher-stats#category-name	link	security/blacklist-publisher/category
 security/blacklist-publisher/blacklist-publisher-stats#profile-name	link	security/blacklist-publisher/profile
 security/bot-defense/asm-profile#inject-javascript	closed	enabled disabled
@@ -2971,6 +3498,7 @@ security/cloud-services/application#service-class	open	globapp
 security/cloud-services/endpoint#compression	closed	enabled disabled
 security/cloud-services/endpoint#dns-resolver	link	net/dns-resolver
 security/cloud-services/endpoint#ssl-profile	link	ltm/profile/server-ssl
+security/datasync/update-file#original-create-time	device	
 security/dns/profile#query-type-inclusion	closed	yes no
 security/dos/bot-signature#category	link	security/dos/bot-signature-category
 security/dos/bot-signature#risk	open	medium high low na
@@ -2983,6 +3511,10 @@ security/dos/device-config#log-publisher	link	sys/log-config/publisher
 security/dos/dos-signature#parent-context-type	open	
 security/dos/dos-signature#parent-profile	link	security/dos/device-config security/dos/profile
 security/dos/l4bdos-file-object#context-name	link	ltm/virtual
+security/dos/profile#creation-user	device	
+security/dos/profile#creation-user	mention	auth/user
+security/dos/profile#modify-user	device	
+security/dos/profile#modify-user	mention	auth/user
 security/dos/profile#threshold-sensitivity	open	medium high low
 security/dos/profile/application#bot-signatures/categories/action	open	
 security/dos/profile/application#geolocations/black-listed	closed	true false
@@ -3091,6 +3623,14 @@ security/nat/source-translation#nat-stats-profile	link	ltm/profile/nat-stats
 security/nat/source-translation#pcp/profile	link	ltm/profile/pcp
 security/nat/source-translation#port-block-allocation/periodic-refresh-log	integer	
 security/packet-filter/default-rules#policy	link	security/packet-filter/policy
+security/presentation/tmui/profile-list#user/creation-time	device	
+security/presentation/tmui/profile-list#user/creation-time	time	
+security/presentation/tmui/profile-list#user/creation-user	device	
+security/presentation/tmui/profile-list#user/creation-user	mention	auth/user
+security/presentation/tmui/profile-list#user/modify-time	device	
+security/presentation/tmui/profile-list#user/modify-time	time	
+security/presentation/tmui/profile-list#user/modify-user	device	
+security/presentation/tmui/profile-list#user/modify-user	mention	auth/user
 security/protected-servers/traffic-matching-criteria#description	text	
 security/protected-servers/traffic-matching-criteria#destination-address-inline	address	
 security/protected-servers/traffic-matching-criteria#destination-address-list	link	net/address-list security/firewall/address-list
@@ -3145,6 +3685,7 @@ security/protocol-inspection/profile#system/log	closed	yes no
 security/protocol-inspection/profile#system/name	link	security/protocol-inspection/system
 security/protocol-inspection/profile#system/value	text	
 security/protocol-inspection/service-config-enums#value	text	
+security/protocol-inspection/signature#last-updated	time	
 security/protocol-inspection/signature#protocol	open	
 security/protocol-inspection/signature#service	link	security/protocol-inspection/service
 security/protocol-inspection/signature#subscription	integer	
@@ -3274,33 +3815,73 @@ sys/ecm/config#nodes-dyn-disc-upd	open	disabled
 sys/ecm/config#ssl-key-pair-name	text	
 sys/failover#device	link	cm/device
 sys/file/apache-ssl-cert#app-service	link	sys/application/service
+sys/file/apache-ssl-cert#create-time	device	
+sys/file/apache-ssl-cert#create-time	time	
+sys/file/apache-ssl-cert#last-update-time	device	
+sys/file/apache-ssl-cert#last-update-time	time	
 sys/file/browser-capabilities-db#app-service	link	sys/application/service
+sys/file/browser-capabilities-db#create-time	device	
+sys/file/browser-capabilities-db#create-time	time	
+sys/file/browser-capabilities-db#last-update-time	device	
+sys/file/browser-capabilities-db#last-update-time	time	
 sys/file/dashboard-viewset#app-service	link	sys/application/service
 sys/file/data-group#app-service	link	sys/application/service
+sys/file/data-group#create-time	device	
+sys/file/data-group#create-time	time	
+sys/file/data-group#last-update-time	device	
+sys/file/data-group#last-update-time	time	
 sys/file/data-group#type	closed	integer ip string
 sys/file/device-capabilities-db#app-service	link	sys/application/service
+sys/file/device-capabilities-db#create-time	device	
+sys/file/device-capabilities-db#create-time	time	
+sys/file/device-capabilities-db#last-update-time	device	
+sys/file/device-capabilities-db#last-update-time	time	
 sys/file/external-monitor#app-service	link	sys/application/service
 sys/file/external-monitor#checksum	text	
+sys/file/external-monitor#create-time	device	
+sys/file/external-monitor#create-time	time	
+sys/file/external-monitor#last-update-time	device	
+sys/file/external-monitor#last-update-time	time	
 sys/file/external-monitor#system-path	text	
 sys/file/ifile#app-service	link	sys/application/service
+sys/file/ifile#create-time	device	
+sys/file/ifile#create-time	time	
+sys/file/ifile#last-update-time	device	
+sys/file/ifile#last-update-time	time	
 sys/file/lwtunneltbl#app-service	link	sys/application/service
+sys/file/lwtunneltbl#create-time	device	
+sys/file/lwtunneltbl#create-time	time	
+sys/file/lwtunneltbl#last-update-time	device	
+sys/file/lwtunneltbl#last-update-time	time	
 sys/file/ssl-cert#app-service	link	sys/application/service
 sys/file/ssl-cert#cert-validation-options	open	none ocsp
+sys/file/ssl-cert#create-time	device	
+sys/file/ssl-cert#create-time	time	
 sys/file/ssl-cert#fingerprint	text	
 sys/file/ssl-cert#is-bundle	open	false true
 sys/file/ssl-cert#issuer	text	
 sys/file/ssl-cert#issuer-cert	link	sys/file/ssl-cert
 sys/file/ssl-cert#key-type	open	ec-public rsa-private rsa-public
+sys/file/ssl-cert#last-update-time	device	
+sys/file/ssl-cert#last-update-time	time	
 sys/file/ssl-cert#subject	text	
 sys/file/ssl-cert#system-path	text	
 sys/file/ssl-cert/bundle-certificates#fingerprint	text	
 sys/file/ssl-cert/bundle-certificates#issuer	text	
 sys/file/ssl-cert/bundle-certificates#subject	text	
 sys/file/ssl-crl#app-service	link	sys/application/service
+sys/file/ssl-crl#create-time	device	
+sys/file/ssl-crl#create-time	time	
+sys/file/ssl-crl#last-update-time	device	
+sys/file/ssl-crl#last-update-time	time	
 sys/file/ssl-csr#app-service	link	sys/application/service
 sys/file/ssl-key#app-service	link	sys/application/service
 sys/file/ssl-key#checksum	text	
+sys/file/ssl-key#create-time	device	
+sys/file/ssl-key#create-time	time	
 sys/file/ssl-key#key-type	open	rsa-private
+sys/file/ssl-key#last-update-time	device	
+sys/file/ssl-key#last-update-time	time	
 sys/file/ssl-key/cert-order-manager#check-status	closed	no yes
 sys/file/ssl-key/cert-order-manager#order-id	text	
 sys/file/ssl-key/cert-order-manager#order-type	closed	cancel new renew revoke
@@ -3362,6 +3943,8 @@ sys/httpd#ssl-ocsp-use-request-nonce	closed	on off
 sys/httpd#ssl-verify-client	closed	no require optional optional-no-ca
 sys/icall/handler/periodic#app-service	link	sys/application/service
 sys/icall/handler/periodic#arguments	blocks	
+sys/icall/handler/periodic#first-occurrence	time	
+sys/icall/handler/periodic#last-occurrence	time	
 sys/icall/handler/periodic#script	link	sys/icall/script
 sys/icall/handler/periodic#status	closed	active inactive
 sys/icall/handler/perpetual#app-service	link	sys/application/service

@@ -714,6 +714,18 @@ facts = { keywords = ["on", "off"], closed = true }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/classification/signature-definition#last-attempt-datetime"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/classification/signature-definition#last-update-datetime"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/classification/signature-definition#progress-status"
 facts = { keywords = ["none", "success", "failure"] }
 
@@ -722,6 +734,12 @@ part = "model"
 record = "field"
 id = "ltm/classification/signature-update-schedule#auto-update-interval"
 facts = { keywords = ["daily", "weekly", "monthly"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/classification/signature-version#updated-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -6637,7 +6655,7 @@ facts = { name = "description" }
 part = "model"
 record = "field"
 id = "ltm/monitor/arp#destination"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "target", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -6738,6 +6756,12 @@ facts = { to = ["ltm/monitor/diameter"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/monitor/diameter#destination"
+facts = { form = "target" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/monitor/diameter#host-ip-address"
 facts = { keywords = ["none"], form = "address" }
 
@@ -6834,6 +6858,12 @@ facts = { to = ["ltm/monitor/dns"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/monitor/dns#destination"
+facts = { form = "target" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/monitor/dns#manual-resume"
 facts = { keywords = ["enabled", "disabled"], closed = true }
 
@@ -6864,6 +6894,12 @@ facts = { to = ["ltm/monitor/external"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/monitor/external#destination"
+facts = { form = "target" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/monitor/external#manual-resume"
 facts = { keywords = ["enabled", "disabled"], closed = true }
 
@@ -6888,6 +6924,12 @@ facts = { to = ["ltm/monitor/firepass"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/monitor/firepass#destination"
+facts = { form = "target" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/monitor/firepass#max-load-average"
 facts = { form = "integer" }
 
@@ -6902,6 +6944,12 @@ part = "model"
 record = "field"
 id = "ltm/monitor/ftp#defaults-from"
 facts = { to = ["ltm/monitor/ftp"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/ftp#destination"
+facts = { form = "target" }
 
 [[record]]
 part = "model"
@@ -6932,6 +6980,12 @@ part = "model"
 record = "field"
 id = "ltm/monitor/gateway-icmp#defaults-from"
 facts = { to = ["ltm/monitor/gateway-icmp"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/gateway-icmp#destination"
+facts = { form = "target" }
 
 [[record]]
 part = "model"
@@ -6974,6 +7028,12 @@ part = "model"
 record = "field"
 id = "ltm/monitor/http#defaults-from"
 facts = { to = ["ltm/monitor/http"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/http#destination"
+facts = { form = "target" }
 
 [[record]]
 part = "model"
@@ -7117,7 +7177,7 @@ facts = { name = "description" }
 part = "model"
 record = "field"
 id = "ltm/monitor/http2#destination"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "target", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -7326,6 +7386,12 @@ facts = { to = ["ltm/monitor/https"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/monitor/https#destination"
+facts = { form = "target" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/monitor/https#key"
 facts = { to = ["sys/file/ssl-key"], form = "link" }
 
@@ -7392,6 +7458,12 @@ facts = { to = ["ltm/monitor/icmp"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/monitor/icmp#destination"
+facts = { form = "target" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/monitor/icmp#manual-resume"
 facts = { keywords = ["enabled", "disabled"], closed = true }
 
@@ -7416,6 +7488,12 @@ facts = { to = ["ltm/monitor/imap"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/monitor/imap#destination"
+facts = { form = "target" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/monitor/imap#manual-resume"
 facts = { keywords = ["enabled", "disabled"], closed = true }
 
@@ -7424,6 +7502,12 @@ part = "model"
 record = "field"
 id = "ltm/monitor/inband#defaults-from"
 facts = { to = ["ltm/monitor/inband"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/inband#destination"
+facts = { form = "target" }
 
 [[record]]
 part = "model"
@@ -7442,6 +7526,12 @@ part = "model"
 record = "field"
 id = "ltm/monitor/ldap#defaults-from"
 facts = { to = ["ltm/monitor/ldap"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/ldap#destination"
+facts = { form = "target" }
 
 [[record]]
 part = "model"
@@ -7472,6 +7562,12 @@ part = "model"
 record = "field"
 id = "ltm/monitor/module-score#defaults-from"
 facts = { to = ["ltm/monitor/module-score"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/module-score#destination"
+facts = { form = "target" }
 
 [[record]]
 part = "model"
@@ -7549,7 +7645,7 @@ facts = { name = "description" }
 part = "model"
 record = "field"
 id = "ltm/monitor/mqtt#destination"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "target", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -7674,6 +7770,12 @@ facts = { to = ["ltm/monitor/mssql"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/monitor/mssql#destination"
+facts = { form = "target" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/monitor/mssql#manual-resume"
 facts = { keywords = ["enabled", "disabled"], closed = true }
 
@@ -7698,6 +7800,12 @@ facts = { to = ["ltm/monitor/mysql"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/monitor/mysql#destination"
+facts = { form = "target" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/monitor/mysql#manual-resume"
 facts = { keywords = ["enabled", "disabled"], closed = true }
 
@@ -7716,6 +7824,12 @@ facts = { to = ["ltm/monitor/nntp"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/monitor/nntp#destination"
+facts = { form = "target" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/monitor/nntp#manual-resume"
 facts = { keywords = ["enabled", "disabled"], closed = true }
 
@@ -7724,6 +7838,12 @@ part = "model"
 record = "field"
 id = "ltm/monitor/none#defaults-from"
 facts = { to = ["ltm/monitor/none"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/none#destination"
+facts = { form = "target" }
 
 [[record]]
 part = "model"
@@ -7746,6 +7866,12 @@ facts = { to = ["ltm/monitor/oracle"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/monitor/oracle#destination"
+facts = { form = "target" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/monitor/oracle#manual-resume"
 facts = { keywords = ["enabled", "disabled"], closed = true }
 
@@ -7760,6 +7886,12 @@ part = "model"
 record = "field"
 id = "ltm/monitor/pop3#defaults-from"
 facts = { to = ["ltm/monitor/pop3"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/pop3#destination"
+facts = { form = "target" }
 
 [[record]]
 part = "model"
@@ -7788,6 +7920,12 @@ facts = { to = ["ltm/monitor/postgresql"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/monitor/postgresql#destination"
+facts = { form = "target" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/monitor/postgresql#manual-resume"
 facts = { keywords = ["enabled", "disabled"], closed = true }
 
@@ -7802,6 +7940,12 @@ part = "model"
 record = "field"
 id = "ltm/monitor/radius#defaults-from"
 facts = { to = ["ltm/monitor/radius"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/radius#destination"
+facts = { form = "target" }
 
 [[record]]
 part = "model"
@@ -7830,6 +7974,12 @@ facts = { to = ["ltm/monitor/radius-accounting"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/monitor/radius-accounting#destination"
+facts = { form = "target" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/monitor/radius-accounting#manual-resume"
 facts = { keywords = ["disabled", "enabled"], closed = true }
 
@@ -7848,6 +7998,12 @@ facts = { to = ["ltm/monitor/real-server"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/monitor/real-server#destination"
+facts = { form = "target" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/monitor/rpc#debug"
 facts = { keywords = ["no", "yes"], closed = true }
 
@@ -7856,6 +8012,12 @@ part = "model"
 record = "field"
 id = "ltm/monitor/rpc#defaults-from"
 facts = { to = ["ltm/monitor/rpc"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/rpc#destination"
+facts = { form = "target" }
 
 [[record]]
 part = "model"
@@ -7886,6 +8048,12 @@ part = "model"
 record = "field"
 id = "ltm/monitor/sasp#defaults-from"
 facts = { to = ["ltm/monitor/sasp"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/sasp#destination"
+facts = { form = "target" }
 
 [[record]]
 part = "model"
@@ -7932,6 +8100,12 @@ facts = { to = ["ltm/monitor/scripted"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/monitor/scripted#destination"
+facts = { form = "target" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/monitor/scripted#manual-resume"
 facts = { keywords = ["enabled", "disabled"], closed = true }
 
@@ -7958,6 +8132,12 @@ part = "model"
 record = "field"
 id = "ltm/monitor/sip#defaults-from"
 facts = { to = ["ltm/monitor/sip"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/sip#destination"
+facts = { form = "target" }
 
 [[record]]
 part = "model"
@@ -8028,6 +8208,12 @@ facts = { to = ["ltm/monitor/smb"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/monitor/smb#destination"
+facts = { form = "target" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/monitor/smb#manual-resume"
 facts = { keywords = ["enabled", "disabled"], closed = true }
 
@@ -8042,6 +8228,12 @@ part = "model"
 record = "field"
 id = "ltm/monitor/smtp#defaults-from"
 facts = { to = ["ltm/monitor/smtp"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/smtp#destination"
+facts = { form = "target" }
 
 [[record]]
 part = "model"
@@ -8066,6 +8258,12 @@ part = "model"
 record = "field"
 id = "ltm/monitor/snmp-dca#defaults-from"
 facts = { to = ["ltm/monitor/snmp-dca"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/snmp-dca#destination"
+facts = { form = "target" }
 
 [[record]]
 part = "model"
@@ -8112,6 +8310,12 @@ facts = { to = ["ltm/monitor/snmp-dca-base"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/monitor/snmp-dca-base#destination"
+facts = { form = "target" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/monitor/snmp-dca-base#user-defined"
 facts = { form = "list" }
 
@@ -8132,6 +8336,12 @@ part = "model"
 record = "field"
 id = "ltm/monitor/soap#defaults-from"
 facts = { to = ["ltm/monitor/soap"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/soap#destination"
+facts = { form = "target" }
 
 [[record]]
 part = "model"
@@ -8184,6 +8394,12 @@ facts = { to = ["ltm/monitor/tcp"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/monitor/tcp#destination"
+facts = { form = "target" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/monitor/tcp#manual-resume"
 facts = { keywords = ["enabled", "disabled"], closed = true }
 
@@ -8232,6 +8448,12 @@ facts = { to = ["ltm/monitor/tcp-echo"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/monitor/tcp-echo#destination"
+facts = { form = "target" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/monitor/tcp-echo#manual-resume"
 facts = { keywords = ["enabled", "disabled"], closed = true }
 
@@ -8258,6 +8480,12 @@ part = "model"
 record = "field"
 id = "ltm/monitor/tcp-half-open#defaults-from"
 facts = { to = ["ltm/monitor/tcp-half-open"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/tcp-half-open#destination"
+facts = { form = "target" }
 
 [[record]]
 part = "model"
@@ -8310,6 +8538,12 @@ facts = { to = ["ltm/monitor/udp"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/monitor/udp#destination"
+facts = { form = "target" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/monitor/udp#manual-resume"
 facts = { keywords = ["enabled", "disabled"], closed = true }
 
@@ -8340,6 +8574,12 @@ facts = { to = ["ltm/monitor/virtual-location"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/monitor/virtual-location#destination"
+facts = { form = "target" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/monitor/virtual-location#pool"
 facts = { to = ["ltm/pool"], form = "link" }
 
@@ -8360,6 +8600,12 @@ part = "model"
 record = "field"
 id = "ltm/monitor/wap#defaults-from"
 facts = { to = ["ltm/monitor/wap"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/wap#destination"
+facts = { form = "target" }
 
 [[record]]
 part = "model"
@@ -8390,6 +8636,12 @@ part = "model"
 record = "field"
 id = "ltm/monitor/wmi#defaults-from"
 facts = { to = ["ltm/monitor/wmi"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/wmi#destination"
+facts = { form = "target" }
 
 [[record]]
 part = "model"
@@ -17592,6 +17844,12 @@ facts = { name = "certificateVerification" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/tacdb/licenseddb#last-sync-datetime"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/tacdb/licenseddb#poll-interval"
 facts = { form = "integer" }
 
@@ -17821,7 +18079,7 @@ facts = { name = "name" }
 part = "model"
 record = "field"
 id = "ltm/virtual#creation-time"
-facts = { form = "text", unstated = "unread", device = "true", reviewed = "true" }
+facts = { form = "time", unstated = "unread", reviewed = "true", device = "true" }
 
 [[record]]
 part = "rest"
@@ -17845,7 +18103,7 @@ facts = { keywords = ["any", "tcp"] }
 part = "model"
 record = "field"
 id = "ltm/virtual#last-modified-time"
-facts = { form = "text", unstated = "unread", device = "true", reviewed = "true" }
+facts = { form = "time", unstated = "unread", reviewed = "true", device = "true" }
 
 [[record]]
 part = "rest"

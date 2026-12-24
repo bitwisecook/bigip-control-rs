@@ -271,3 +271,18 @@ def test_a_word_with_a_space_needs_a_row(tmp_path: Path) -> None:
     tool.check_words("ltm/thing#mode", facts, stated)
     with pytest.raises(SystemExit, match="'very slow' has a space"):
         tool.check_words("ltm/thing#mode", facts, {})
+
+
+def test_a_mention_is_a_link_that_does_not_hold_its_object(tmp_path: Path) -> None:
+    table = tmp_path / "type-facts.tsv"
+    table.write_text("property\tform\twords\nltm/thing#made-by\tmention\tltm/pool\n")
+    assert tool.stated_facts(table, KINDS)["ltm/thing#made-by"] == {
+        "form": "link",
+        "to": ["ltm/pool"],
+        "mention": "true",
+    }
+
+
+def test_a_date_with_a_time_is_a_point_in_time() -> None:
+    assert tool.shape_facts({"date-time", "none"}, set()) == {"form": "time"}
+    assert tool.shape_facts({"date-time", "text"}, set()) == {}
