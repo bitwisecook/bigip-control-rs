@@ -6,7 +6,7 @@
 /// The catalogue that the generated sources come from.
 public enum Catalogue {
     /// The digest of the compiled catalogue.
-    public static let digest = "sha256:e7a9c5443b4cf95e9860ada8fd0aaa82e17181417ea8ea1702c3a3e606fb5a56"
+    public static let digest = "sha256:6bf906e14a296ba293292180dd47287db046b20d50e27d3a6acd879aca90b92d"
     /// The namespace of each module.
     public static let modules: [Swift.String] = [
         "Access",

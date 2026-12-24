@@ -1215,6 +1215,12 @@ facts = { class = "invalid", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.preview.state"
+facts = { class = "conflict", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.preview.stored"
 facts = { class = "invalid", advice = "never", template = "" }
 
