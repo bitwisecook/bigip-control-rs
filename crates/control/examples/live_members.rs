@@ -39,7 +39,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use bigip_adaptor::port::Step;
-use bigip_control::blocking::{Adaptor, CommitOutcome, Device, Drivers, Providers};
+use bigip_control::blocking::{Adaptor, CommitOutcome, Device, Driver, Providers};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
@@ -456,7 +456,7 @@ fn main() {
         [
             (
                 "rest",
-                Drivers::from(RestDriver::new(Connection::exchange(Arc::new(
+                Driver::from(RestDriver::new(Connection::exchange(Arc::new(
                     CurlExchange::new(shell.clone()),
                 )))),
             ),
