@@ -47,6 +47,18 @@ export class AnalyticsSettings extends $kinds.KindObject<
   get publisher(): string | null;
   /** smtp-config. */
   get smtpConfig(): string | null;
+  /** dns-collect-stats. */
+  get dnsCollectStats(): string | null;
+  /** dosl3-collect-stats. */
+  get dosl3CollectStats(): string | null;
+  /** fw-acl-collect-stats. */
+  get fwAclCollectStats(): string | null;
+  /** fw-drops-collect-stats. */
+  get fwDropsCollectStats(): string | null;
+  /** ip-reputation-collect-stats. */
+  get ipReputationCollectStats(): string | null;
+  /** sip-collect-stats. */
+  get sipCollectStats(): string | null;
 }
 
 /**
@@ -336,25 +348,39 @@ export class BlacklistPublisherProfile extends $kinds.KindObject<
 /**
  * security/bot-defense/anomaly.
  *
- * Kind `security/bot-defense/anomaly`. Access: refer.
+ * Kind `security/bot-defense/anomaly`. Access: read.
  */
 export class BotDefenseAnomaly extends $kinds.KindObject<
   "security/bot-defense/anomaly"
 > {
   static readonly KIND: "security/bot-defense/anomaly";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** category. */
+  get category(): BotDefenseAnomalyCategory | null;
+  /** The full path that `category` gives, also if the load did not read the object. */
+  get categoryName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** type. */
+  get type(): string | null;
 }
 
 /**
  * security/bot-defense/anomaly-category.
  *
- * Kind `security/bot-defense/anomaly-category`. Access: refer.
+ * Kind `security/bot-defense/anomaly-category`. Access: read.
  */
 export class BotDefenseAnomalyCategory extends $kinds.KindObject<
   "security/bot-defense/anomaly-category"
 > {
   static readonly KIND: "security/bot-defense/anomaly-category";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** description. */
+  get description(): string | null;
+  /** tm-class. */
+  get tmClass(): BotDefenseClass | null;
+  /** The full path that `tmClass` gives, also if the load did not read the object. */
+  get tmClassName(): string | null;
 }
 
 /**
@@ -383,18 +409,28 @@ export class BotDefenseAsmProfile extends $kinds.KindObject<
   get sendJavascriptEfoxy(): string | null;
   /** send-javascript-fingerprint. Default: `disabled`. */
   get sendJavascriptFingerprint(): string | null;
+  /** clientside-in-use. */
+  get clientsideInUse(): string | null;
+  /** persistent-data-validity-period. */
+  get persistentDataValidityPeriod(): number | null;
 }
 
 /**
  * security/bot-defense/class.
  *
- * Kind `security/bot-defense/class`. Access: refer.
+ * Kind `security/bot-defense/class`. Access: read.
  */
 export class BotDefenseClass extends $kinds.KindObject<
   "security/bot-defense/class"
 > {
   static readonly KIND: "security/bot-defense/class";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** description. */
+  get description(): string | null;
+  /** templates. */
+  get templates(): $kinds.Parts<BotDefenseClassTemplate>;
+  /** type. */
+  get type(): string | null;
 }
 
 /**
@@ -407,18 +443,40 @@ export class BotDefenseClassTemplate extends $kinds.KindObject<
 > {
   static readonly KIND: "security/bot-defense/class/templates";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): BotDefenseClass;
 }
 
 /**
  * security/bot-defense/micro-service.
  *
- * Kind `security/bot-defense/micro-service`. Access: refer.
+ * Kind `security/bot-defense/micro-service`. Access: read.
  */
 export class BotDefenseMicroService extends $kinds.KindObject<
   "security/bot-defense/micro-service"
 > {
   static readonly KIND: "security/bot-defense/micro-service";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** action. */
+  get action(): string | null;
+  /** anomaly. */
+  get anomaly(): BotDefenseAnomaly | null;
+  /** The full path that `anomaly` gives, also if the load did not read the object. */
+  get anomalyName(): string | null;
+  /** classes. */
+  get classes(): $kinds.Parts<BotDefenseMicroServiceClass>;
+  /** description. */
+  get description(): string | null;
+  /** detection-threshold. */
+  get detectionThreshold(): number | null;
+  /** detection-time. */
+  get detectionTime(): number | null;
+  /** intent. */
+  get intent(): string | null;
+  /** mitigation-time. */
+  get mitigationTime(): number | null;
+  /** type. */
+  get type(): string | null;
 }
 
 /**
@@ -431,18 +489,70 @@ export class BotDefenseMicroServiceClass extends $kinds.KindObject<
 > {
   static readonly KIND: "security/bot-defense/micro-service/classes";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): BotDefenseMicroService;
 }
 
 /**
  * security/bot-defense/profile.
  *
- * Kind `security/bot-defense/profile`. Access: refer.
+ * Kind `security/bot-defense/profile`. Access: read.
  */
 export class BotDefenseProfile extends $kinds.KindObject<
   "security/bot-defense/profile"
 > {
   static readonly KIND: "security/bot-defense/profile";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** allow-browser-access. */
+  get allowBrowserAccess(): string | null;
+  /** anomaly-category-overrides. */
+  get anomalyCategoryOverrides(): $kinds.Parts<
+    BotDefenseProfileAnomalyCategoryOverride
+  >;
+  /** anomaly-overrides. */
+  get anomalyOverrides(): $kinds.Parts<BotDefenseProfileAnomalyOverride>;
+  /** api-access-strict-mitigation. */
+  get apiAccessStrictMitigation(): string | null;
+  /** browser-mitigation-action. */
+  get browserMitigationAction(): string | null;
+  /** class-overrides. */
+  get classOverrides(): $kinds.Parts<BotDefenseProfileClassOverride>;
+  /** cross-domain-requests. */
+  get crossDomainRequests(): string | null;
+  /** deviceid-mode. */
+  get deviceidMode(): string | null;
+  /** dos-attack-strict-mitigation. */
+  get dosAttackStrictMitigation(): string | null;
+  /** enforcement-mode. */
+  get enforcementMode(): string | null;
+  /** enforcement-readiness-period. */
+  get enforcementReadinessPeriod(): number | null;
+  /** external-domains. */
+  get externalDomains(): $kinds.Parts<BotDefenseProfileExternalDomain>;
+  /** grace-period. */
+  get gracePeriod(): number | null;
+  /** micro-services. */
+  get microServices(): $kinds.Parts<BotDefenseProfileMicroService>;
+  /** perform-challenge-in-transparent. */
+  get performChallengeInTransparent(): string | null;
+  /** signature-category-overrides. */
+  get signatureCategoryOverrides(): $kinds.Parts<
+    BotDefenseProfileSignatureCategoryOverride
+  >;
+  /** signature-overrides. */
+  get signatureOverrides(): $kinds.Parts<BotDefenseProfileSignatureOverride>;
+  /** signature-staging-upon-update. */
+  get signatureStagingUponUpdate(): string | null;
+  /** single-page-application. */
+  get singlePageApplication(): string | null;
+  /** site-domains. */
+  get siteDomains(): $kinds.Parts<BotDefenseProfileSiteDomain>;
+  /** staged-signatures. */
+  get stagedSignatures(): $kinds.Parts<BotDefenseProfileStagedSignature>;
+  /** template. */
+  get template(): string | null;
+  /** whitelist. */
+  get whitelist(): $kinds.Parts<BotDefenseProfileWhitelist>;
 }
 
 /**
@@ -456,18 +566,24 @@ export class BotDefenseProfileAnomalyCategoryOverride extends $kinds.KindObject<
   static readonly KIND:
     "security/bot-defense/profile/anomaly-category-overrides";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): BotDefenseProfile;
 }
 
 /**
  * security/bot-defense/profile/anomaly-overrides.
  *
- * Kind `security/bot-defense/profile/anomaly-overrides`. Access: refer.
+ * Kind `security/bot-defense/profile/anomaly-overrides`. Access: read.
  */
 export class BotDefenseProfileAnomalyOverride extends $kinds.KindObject<
   "security/bot-defense/profile/anomaly-overrides"
 > {
   static readonly KIND: "security/bot-defense/profile/anomaly-overrides";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): BotDefenseProfile;
+  /** action. */
+  get action(): string | null;
 }
 
 /**
@@ -480,6 +596,8 @@ export class BotDefenseProfileClassOverride extends $kinds.KindObject<
 > {
   static readonly KIND: "security/bot-defense/profile/class-overrides";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): BotDefenseProfile;
 }
 
 /**
@@ -492,6 +610,8 @@ export class BotDefenseProfileExternalDomain extends $kinds.KindObject<
 > {
   static readonly KIND: "security/bot-defense/profile/external-domains";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): BotDefenseProfile;
 }
 
 /**
@@ -504,6 +624,8 @@ export class BotDefenseProfileMicroService extends $kinds.KindObject<
 > {
   static readonly KIND: "security/bot-defense/profile/micro-services";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): BotDefenseProfile;
 }
 
 /**
@@ -544,6 +666,8 @@ export class BotDefenseProfileSignatureCategoryOverride
   static readonly KIND:
     "security/bot-defense/profile/signature-category-overrides";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): BotDefenseProfile;
 }
 
 /**
@@ -556,6 +680,8 @@ export class BotDefenseProfileSignatureOverride extends $kinds.KindObject<
 > {
   static readonly KIND: "security/bot-defense/profile/signature-overrides";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): BotDefenseProfile;
 }
 
 /**
@@ -568,6 +694,8 @@ export class BotDefenseProfileSiteDomain extends $kinds.KindObject<
 > {
   static readonly KIND: "security/bot-defense/profile/site-domains";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): BotDefenseProfile;
 }
 
 /**
@@ -580,66 +708,104 @@ export class BotDefenseProfileStagedSignature extends $kinds.KindObject<
 > {
   static readonly KIND: "security/bot-defense/profile/staged-signatures";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): BotDefenseProfile;
 }
 
 /**
  * security/bot-defense/profile/whitelist.
  *
- * Kind `security/bot-defense/profile/whitelist`. Access: refer.
+ * Kind `security/bot-defense/profile/whitelist`. Access: read.
  */
 export class BotDefenseProfileWhitelist extends $kinds.KindObject<
   "security/bot-defense/profile/whitelist"
 > {
   static readonly KIND: "security/bot-defense/profile/whitelist";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): BotDefenseProfile;
+  /** disable-mitigation. */
+  get disableMitigation(): string | null;
+  /** disable-verification. */
+  get disableVerification(): string | null;
+  /** match-order. */
+  get matchOrder(): number | null;
+  /** source-address. */
+  get sourceAddress(): string | null;
+  /** url. */
+  get url(): string | null;
 }
 
 /**
  * security/bot-defense/signature.
  *
- * Kind `security/bot-defense/signature`. Access: refer.
+ * Kind `security/bot-defense/signature`. Access: read.
  */
 export class BotDefenseSignature extends $kinds.KindObject<
   "security/bot-defense/signature"
 > {
   static readonly KIND: "security/bot-defense/signature";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** category. */
+  get category(): BotDefenseSignatureCategory | null;
+  /** The full path that `category` gives, also if the load did not read the object. */
+  get categoryName(): string | null;
+  /** risk. */
+  get risk(): string | null;
+  /** user-defined. */
+  get userDefined(): string | null;
 }
 
 /**
  * security/bot-defense/signature-category.
  *
- * Kind `security/bot-defense/signature-category`. Access: refer.
+ * Kind `security/bot-defense/signature-category`. Access: read.
  */
 export class BotDefenseSignatureCategory extends $kinds.KindObject<
   "security/bot-defense/signature-category"
 > {
   static readonly KIND: "security/bot-defense/signature-category";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** tm-class. */
+  get tmClass(): BotDefenseClass | null;
+  /** The full path that `tmClass` gives, also if the load did not read the object. */
+  get tmClassName(): string | null;
+  /** user-defined. */
+  get userDefined(): string | null;
 }
 
 /**
  * security/bot-defense/template.
  *
- * Kind `security/bot-defense/template`. Access: refer.
+ * Kind `security/bot-defense/template`. Access: read.
  */
 export class BotDefenseTemplate extends $kinds.KindObject<
   "security/bot-defense/template"
 > {
   static readonly KIND: "security/bot-defense/template";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** api-access-strict-mitigation. */
+  get apiAccessStrictMitigation(): string | null;
+  /** deviceid-mode. */
+  get deviceidMode(): string | null;
+  /** dos-attack-strict-mitigation. */
+  get dosAttackStrictMitigation(): string | null;
 }
 
 /**
  * security/cloud-services/application.
  *
- * Kind `security/cloud-services/application`. Access: refer.
+ * Kind `security/cloud-services/application`. Access: read.
  */
 export class CloudServicesApplication extends $kinds.KindObject<
   "security/cloud-services/application"
 > {
   static readonly KIND: "security/cloud-services/application";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** parameters. */
+  get parameters(): $kinds.Parts<CloudServicesApplicationParameter>;
+  /** service-class. */
+  get serviceClass(): string | null;
 }
 
 /**
@@ -657,13 +823,19 @@ export class CloudServicesApplicationStats extends $kinds.KindObject<
 /**
  * security/cloud-services/application/parameters.
  *
- * Kind `security/cloud-services/application/parameters`. Access: refer.
+ * Kind `security/cloud-services/application/parameters`. Access: read.
  */
 export class CloudServicesApplicationParameter extends $kinds.KindObject<
   "security/cloud-services/application/parameters"
 > {
   static readonly KIND: "security/cloud-services/application/parameters";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): CloudServicesApplication;
+  /** status. */
+  get status(): string | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -741,13 +913,19 @@ export class CloudServicesEndpointApi extends $kinds.KindObject<
 /**
  * security/datasync/background-tasks.
  *
- * Kind `security/datasync/background-tasks`. Access: refer.
+ * Kind `security/datasync/background-tasks`. Access: read.
  */
 export class DatasyncBackgroundTasks extends $kinds.KindObject<
   "security/datasync/background-tasks"
 > {
   static readonly KIND: "security/datasync/background-tasks";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** daily-start-time. */
+  get dailyStartTime(): string | null;
+  /** daily-start-time-must-be-after. */
+  get dailyStartTimeMustBeAfter(): string | null;
+  /** daily-start-time-must-be-before. */
+  get dailyStartTimeMustBeBefore(): string | null;
 }
 
 /**
@@ -860,6 +1038,8 @@ export class DatasyncLocalProfile extends $kinds.KindObject<
   get offlineUntilGen(): string | null;
   /** rows-bulk. */
   get rowsBulk(): number | null;
+  /** max-iowait-percent. */
+  get maxIowaitPercent(): number | null;
 }
 
 /**
@@ -941,13 +1121,17 @@ export class DebugRegister extends $kinds.KindObject<
 /**
  * security/device-id/attribute.
  *
- * Kind `security/device-id/attribute`. Access: refer.
+ * Kind `security/device-id/attribute`. Access: read.
  */
 export class DeviceIdAttribute extends $kinds.KindObject<
   "security/device-id/attribute"
 > {
   static readonly KIND: "security/device-id/attribute";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** collect. */
+  get collect(): string | null;
+  /** id. */
+  get id(): number | null;
 }
 
 /**
@@ -1221,25 +1405,31 @@ export class DosDynamicSignatures extends $kinds.KindObject<
 /**
  * security/dos/ip-uncommon-protolist.
  *
- * Kind `security/dos/ip-uncommon-protolist`. Access: refer.
+ * Kind `security/dos/ip-uncommon-protolist`. Access: read.
  */
 export class DosIpUncommonProtolist extends $kinds.KindObject<
   "security/dos/ip-uncommon-protolist"
 > {
   static readonly KIND: "security/dos/ip-uncommon-protolist";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** description. */
+  get description(): string | null;
+  /** entries. */
+  get entries(): readonly string[] | null;
 }
 
 /**
  * security/dos/ipv6-ext-hdr.
  *
- * Kind `security/dos/ipv6-ext-hdr`. Access: refer.
+ * Kind `security/dos/ipv6-ext-hdr`. Access: read.
  */
 export class DosIpv6ExtHdr extends $kinds.KindObject<
   "security/dos/ipv6-ext-hdr"
 > {
   static readonly KIND: "security/dos/ipv6-ext-hdr";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** frame-types. */
+  get frameTypes(): readonly string[] | null;
 }
 
 /**
@@ -1300,6 +1490,14 @@ export class DosProfile extends $kinds.KindObject<
   get protocolDns(): string | null;
   /** protocol-sip. */
   get protocolSip(): string | null;
+  /** creation-time. */
+  get creationTime(): string | null;
+  /** creation-user. */
+  get creationUser(): string | null;
+  /** last-modified-time. */
+  get lastModifiedTime(): string | null;
+  /** modify-user. */
+  get modifyUser(): string | null;
 }
 
 /**
@@ -2479,6 +2677,8 @@ export class LogProfile extends $kinds.KindObject<
   get protocolDns(): string | null;
   /** protocol-sip. */
   get protocolSip(): string | null;
+  /** hidden. */
+  get hidden(): string | null;
 }
 
 /**
@@ -2543,6 +2743,14 @@ export class LogProfileApplication extends $kinds.KindObject<
   get reportAnomalies(): string | null;
   /** response-logging. Default: `none`. */
   get responseLogging(): string | null;
+  /** filter-gui-config-level. */
+  get filterGuiConfigLevel(): string | null;
+  /** gui-config-level. */
+  get guiConfigLevel(): string | null;
+  /** logger-type. */
+  get loggerType(): string | null;
+  /** report-challenge-failure-messages. */
+  get reportChallengeFailureMessages(): string | null;
 }
 
 /**

@@ -29,7 +29,7 @@ func (o ASM) Ref() Ref[ASM] { return Ref[ASM]{o.NativeKey()} }
 //
 // asm/action-items.
 //
-// Kind asm/action-items. Access: refer.
+// Kind asm/action-items. Access: read.
 type ASMActionItems struct{ node }
 
 // KindASMActionItems is the kind of [ASMActionItems], for a load.
@@ -41,11 +41,26 @@ func (ASMActionItems) Kind() string { return KindASMActionItems }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMActionItems) Ref() Ref[ASMActionItems] { return Ref[ASMActionItems]{o.NativeKey()} }
 
+// CreatedDateTime returns created-date-time. created-date-time.
+func (o ASMActionItems) CreatedDateTime() (string, error) { return text(o.node, "created-date-time") }
+
+// ID returns id. id.
+func (o ASMActionItems) ID() (string, error) { return text(o.node, "id") }
+
+// Message returns message. message.
+func (o ASMActionItems) Message() (string, error) { return text(o.node, "message") }
+
+// Severity returns severity. severity.
+func (o ASMActionItems) Severity() (string, error) { return text(o.node, "severity") }
+
+// Type returns type. type.
+func (o ASMActionItems) Type() (string, error) { return text(o.node, "type") }
+
 // ASMAdvancedSettings is an object of the kind asm/advanced-settings.
 //
 // asm/advanced-settings.
 //
-// Kind asm/advanced-settings. Access: refer.
+// Kind asm/advanced-settings. Access: read.
 type ASMAdvancedSettings struct{ node }
 
 // KindASMAdvancedSettings is the kind of [ASMAdvancedSettings], for a load.
@@ -59,11 +74,29 @@ func (o ASMAdvancedSettings) Ref() Ref[ASMAdvancedSettings] {
 	return Ref[ASMAdvancedSettings]{o.NativeKey()}
 }
 
+// Format returns format. format.
+func (o ASMAdvancedSettings) Format() (string, error) { return text(o.node, "format") }
+
+// ID returns id. id.
+func (o ASMAdvancedSettings) ID() (string, error) { return text(o.node, "id") }
+
+// IsUserDefined returns is-user-defined. is-user-defined.
+func (o ASMAdvancedSettings) IsUserDefined() (bool, error) { return flag(o.node, "is-user-defined") }
+
+// MaxValue returns max-value. max-value.
+func (o ASMAdvancedSettings) MaxValue() (int64, error) { return integer(o.node, "max-value") }
+
+// MinValue returns min-value. min-value.
+func (o ASMAdvancedSettings) MinValue() (int64, error) { return integer(o.node, "min-value") }
+
+// Units returns units. units.
+func (o ASMAdvancedSettings) Units() (string, error) { return text(o.node, "units") }
+
 // ASMAttackTypes is an object of the kind asm/attack-types.
 //
 // asm/attack-types.
 //
-// Kind asm/attack-types. Access: refer.
+// Kind asm/attack-types. Access: read.
 type ASMAttackTypes struct{ node }
 
 // KindASMAttackTypes is the kind of [ASMAttackTypes], for a load.
@@ -74,6 +107,12 @@ func (ASMAttackTypes) Kind() string { return KindASMAttackTypes }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMAttackTypes) Ref() Ref[ASMAttackTypes] { return Ref[ASMAttackTypes]{o.NativeKey()} }
+
+// Description returns description. description.
+func (o ASMAttackTypes) Description() (string, error) { return text(o.node, "description") }
+
+// ID returns id. id.
+func (o ASMAttackTypes) ID() (string, error) { return text(o.node, "id") }
 
 // ASMCertificates is an object of the kind asm/certificates.
 //
@@ -199,7 +238,7 @@ func (o ASMEventsRequests) Ref() Ref[ASMEventsRequests] { return Ref[ASMEventsRe
 //
 // asm/file-content-detection-formats.
 //
-// Kind asm/file-content-detection-formats. Access: refer.
+// Kind asm/file-content-detection-formats. Access: read.
 type ASMFileContentDetectionFormats struct{ node }
 
 // KindASMFileContentDetectionFormats is the kind of [ASMFileContentDetectionFormats], for a load.
@@ -212,6 +251,14 @@ func (ASMFileContentDetectionFormats) Kind() string { return KindASMFileContentD
 func (o ASMFileContentDetectionFormats) Ref() Ref[ASMFileContentDetectionFormats] {
 	return Ref[ASMFileContentDetectionFormats]{o.NativeKey()}
 }
+
+// FormatType returns format-type. format-type.
+func (o ASMFileContentDetectionFormats) FormatType() (string, error) {
+	return text(o.node, "format-type")
+}
+
+// ID returns id. id.
+func (o ASMFileContentDetectionFormats) ID() (string, error) { return text(o.node, "id") }
 
 // ASMFileTransferDownloads is an object of the kind asm/file-transfer/downloads.
 //
@@ -269,7 +316,7 @@ func (o ASMHTTPMethod) Ref() Ref[ASMHTTPMethod] { return Ref[ASMHTTPMethod]{o.Na
 //
 // asm/http-methods.
 //
-// Kind asm/http-methods. Access: refer.
+// Kind asm/http-methods. Access: read.
 type ASMHTTPMethods struct{ node }
 
 // KindASMHTTPMethods is the kind of [ASMHTTPMethods], for a load.
@@ -280,6 +327,18 @@ func (ASMHTTPMethods) Kind() string { return KindASMHTTPMethods }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMHTTPMethods) Ref() Ref[ASMHTTPMethods] { return Ref[ASMHTTPMethods]{o.NativeKey()} }
+
+// DefaultActAs returns default-act-as. default-act-as.
+func (o ASMHTTPMethods) DefaultActAs() (string, error) { return text(o.node, "default-act-as") }
+
+// ID returns id. id.
+func (o ASMHTTPMethods) ID() (string, error) { return text(o.node, "id") }
+
+// IsUserDefined returns is-user-defined. is-user-defined.
+func (o ASMHTTPMethods) IsUserDefined() (bool, error) { return flag(o.node, "is-user-defined") }
+
+// MethodName returns method-name. method-name.
+func (o ASMHTTPMethods) MethodName() (string, error) { return text(o.node, "method-name") }
 
 // ASMHttpclassASM is an object of the kind asm/httpclass-asm.
 //
@@ -301,7 +360,7 @@ func (o ASMHttpclassASM) Ref() Ref[ASMHttpclassASM] { return Ref[ASMHttpclassASM
 //
 // asm/incident-types.
 //
-// Kind asm/incident-types. Access: refer.
+// Kind asm/incident-types. Access: read.
 type ASMIncidentTypes struct{ node }
 
 // KindASMIncidentTypes is the kind of [ASMIncidentTypes], for a load.
@@ -312,6 +371,12 @@ func (ASMIncidentTypes) Kind() string { return KindASMIncidentTypes }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMIncidentTypes) Ref() Ref[ASMIncidentTypes] { return Ref[ASMIncidentTypes]{o.NativeKey()} }
+
+// DisplayName returns display-name. display-name.
+func (o ASMIncidentTypes) DisplayName() (string, error) { return text(o.node, "display-name") }
+
+// ID returns id. id.
+func (o ASMIncidentTypes) ID() (string, error) { return text(o.node, "id") }
 
 // ASMMonitorsBruteForceLoginPages is an object of the kind asm/monitors/brute-force-login-pages.
 //
@@ -355,7 +420,7 @@ func (o ASMMonitorsPolicyBuilderCentralConfigurationAddresses) Ref() Ref[ASMMoni
 //
 // asm/owasp/policy-score.
 //
-// Kind asm/owasp/policy-score. Access: refer.
+// Kind asm/owasp/policy-score. Access: read.
 type ASMOwaspPolicyScore struct{ node }
 
 // KindASMOwaspPolicyScore is the kind of [ASMOwaspPolicyScore], for a load.
@@ -369,11 +434,30 @@ func (o ASMOwaspPolicyScore) Ref() Ref[ASMOwaspPolicyScore] {
 	return Ref[ASMOwaspPolicyScore]{o.NativeKey()}
 }
 
+// ErrorMessage returns error-message. error-message.
+func (o ASMOwaspPolicyScore) ErrorMessage() (string, error) { return text(o.node, "error-message") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros.
+func (o ASMOwaspPolicyScore) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// PolicyID returns policy-id. policy-id.
+func (o ASMOwaspPolicyScore) PolicyID() (string, error) { return text(o.node, "policy-id") }
+
+// PolicyScore returns policy-score. policy-score.
+func (o ASMOwaspPolicyScore) PolicyScore() (int64, error) { return integer(o.node, "policy-score") }
+
+// SignatureStagingEnabled returns signature-staging-enabled. signature-staging-enabled.
+func (o ASMOwaspPolicyScore) SignatureStagingEnabled() (bool, error) {
+	return flag(o.node, "signature-staging-enabled")
+}
+
 // ASMOwaspPolicySetting is an object of the kind asm/owasp/policy-setting.
 //
 // asm/owasp/policy-setting.
 //
-// Kind asm/owasp/policy-setting. Access: refer.
+// Kind asm/owasp/policy-setting. Access: read.
 type ASMOwaspPolicySetting struct{ node }
 
 // KindASMOwaspPolicySetting is the kind of [ASMOwaspPolicySetting], for a load.
@@ -386,6 +470,14 @@ func (ASMOwaspPolicySetting) Kind() string { return KindASMOwaspPolicySetting }
 func (o ASMOwaspPolicySetting) Ref() Ref[ASMOwaspPolicySetting] {
 	return Ref[ASMOwaspPolicySetting]{o.NativeKey()}
 }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros.
+func (o ASMOwaspPolicySetting) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// PolicyID returns policy-id. policy-id.
+func (o ASMOwaspPolicySetting) PolicyID() (string, error) { return text(o.node, "policy-id") }
 
 // ASMPoliciesActionItem is an object of the kind asm/policies/action-items.
 //
@@ -1781,7 +1873,7 @@ func (e ASMPolicyEdit) ClearDynamicSessionIDDescription() ASMPolicyEdit {
 
 // SetAutoApplyFrequency sets auto-apply-frequency. Automatic apply: frequency.
 func (e ASMPolicyEdit) SetAutoApplyFrequency(value ASMPolicyAutoApplyFrequency) ASMPolicyEdit {
-	e.word("auto-apply-frequency", string(value), value.Known())
+	e.set("auto-apply-frequency", native.Text(string(value)))
 	return e
 }
 
@@ -2607,7 +2699,7 @@ func (e ASMPolicyEdit) RemoveSections(name string) ASMPolicyEdit {
 //
 // asm/policy-building/disallowed-filetypes.
 //
-// Kind asm/policy-building/disallowed-filetypes. Access: refer.
+// Kind asm/policy-building/disallowed-filetypes. Access: read.
 type ASMPolicyBuildingDisallowedFiletypes struct{ node }
 
 // KindASMPolicyBuildingDisallowedFiletypes is the kind of [ASMPolicyBuildingDisallowedFiletypes], for a load.
@@ -2622,6 +2714,9 @@ func (ASMPolicyBuildingDisallowedFiletypes) Kind() string {
 func (o ASMPolicyBuildingDisallowedFiletypes) Ref() Ref[ASMPolicyBuildingDisallowedFiletypes] {
 	return Ref[ASMPolicyBuildingDisallowedFiletypes]{o.NativeKey()}
 }
+
+// ID returns id. id.
+func (o ASMPolicyBuildingDisallowedFiletypes) ID() (string, error) { return text(o.node, "id") }
 
 // ASMPolicyDiffs is an object of the kind asm/policy-diffs.
 //
@@ -2659,7 +2754,7 @@ func (o ASMPolicyGroups) Ref() Ref[ASMPolicyGroups] { return Ref[ASMPolicyGroups
 //
 // asm/policy-templates.
 //
-// Kind asm/policy-templates. Access: refer.
+// Kind asm/policy-templates. Access: read.
 type ASMPolicyTemplates struct{ node }
 
 // KindASMPolicyTemplates is the kind of [ASMPolicyTemplates], for a load.
@@ -2672,6 +2767,24 @@ func (ASMPolicyTemplates) Kind() string { return KindASMPolicyTemplates }
 func (o ASMPolicyTemplates) Ref() Ref[ASMPolicyTemplates] {
 	return Ref[ASMPolicyTemplates]{o.NativeKey()}
 }
+
+// Description returns description. description.
+func (o ASMPolicyTemplates) Description() (string, error) { return text(o.node, "description") }
+
+// ID returns id. id.
+func (o ASMPolicyTemplates) ID() (string, error) { return text(o.node, "id") }
+
+// IsDeprecated returns is-deprecated. is-deprecated.
+func (o ASMPolicyTemplates) IsDeprecated() (bool, error) { return flag(o.node, "is-deprecated") }
+
+// PolicyType returns policy-type. policy-type.
+func (o ASMPolicyTemplates) PolicyType() (string, error) { return text(o.node, "policy-type") }
+
+// TemplateType returns template-type. template-type.
+func (o ASMPolicyTemplates) TemplateType() (string, error) { return text(o.node, "template-type") }
+
+// Title returns title. title.
+func (o ASMPolicyTemplates) Title() (string, error) { return text(o.node, "title") }
 
 // ASMPolicyAccessProfileLocationIn is a word of the method LocationIn of [ASMPolicyAccessProfile]. A device of a later version
 // can give another word.
@@ -2808,7 +2921,7 @@ func (e ASMPolicyAccessProfileEdit) ClearDescription() ASMPolicyAccessProfileEdi
 
 // SetLocationIn sets location-in. Location of the access token.
 func (e ASMPolicyAccessProfileEdit) SetLocationIn(value ASMPolicyAccessProfileLocationIn) ASMPolicyAccessProfileEdit {
-	e.word("location-in", string(value), value.Known())
+	e.set("location-in", native.Text(string(value)))
 	return e
 }
 
@@ -3251,7 +3364,7 @@ func (e ASMPolicyBruteForceEdit) ClearSameUserEnabled() ASMPolicyBruteForceEdit 
 
 // SetSameUserAction sets same-user-action. Username: action.
 func (e ASMPolicyBruteForceEdit) SetSameUserAction(value ASMPolicyBruteForceSameUserAction) ASMPolicyBruteForceEdit {
-	e.word("same-user-action", string(value), value.Known())
+	e.set("same-user-action", native.Text(string(value)))
 	return e
 }
 
@@ -3287,7 +3400,7 @@ func (e ASMPolicyBruteForceEdit) ClearSameDeviceIDEnabled() ASMPolicyBruteForceE
 
 // SetSameDeviceIDAction sets same-device-id-action. Device ID: action.
 func (e ASMPolicyBruteForceEdit) SetSameDeviceIDAction(value ASMPolicyBruteForceSameDeviceIDAction) ASMPolicyBruteForceEdit {
-	e.word("same-device-id-action", string(value), value.Known())
+	e.set("same-device-id-action", native.Text(string(value)))
 	return e
 }
 
@@ -3323,7 +3436,7 @@ func (e ASMPolicyBruteForceEdit) ClearSameIPEnabled() ASMPolicyBruteForceEdit {
 
 // SetSameIPAction sets same-ip-action. IP address: action.
 func (e ASMPolicyBruteForceEdit) SetSameIPAction(value ASMPolicyBruteForceSameIPAction) ASMPolicyBruteForceEdit {
-	e.word("same-ip-action", string(value), value.Known())
+	e.set("same-ip-action", native.Text(string(value)))
 	return e
 }
 
@@ -3395,7 +3508,7 @@ func (e ASMPolicyBruteForceEdit) ClearCaptchaBypassEnabled() ASMPolicyBruteForce
 
 // SetCaptchaBypassAction sets captcha-bypass-action. CAPTCHA bypass: action.
 func (e ASMPolicyBruteForceEdit) SetCaptchaBypassAction(value ASMPolicyBruteForceCaptchaBypassAction) ASMPolicyBruteForceEdit {
-	e.word("captcha-bypass-action", string(value), value.Known())
+	e.set("captcha-bypass-action", native.Text(string(value)))
 	return e
 }
 
@@ -3431,7 +3544,7 @@ func (e ASMPolicyBruteForceEdit) ClearLeakedCredentialsEnabled() ASMPolicyBruteF
 
 // SetLeakedCredentialsAction sets leaked-credentials-action. Leaked credentials: action.
 func (e ASMPolicyBruteForceEdit) SetLeakedCredentialsAction(value ASMPolicyBruteForceLeakedCredentialsAction) ASMPolicyBruteForceEdit {
-	e.word("leaked-credentials-action", string(value), value.Known())
+	e.set("leaked-credentials-action", native.Text(string(value)))
 	return e
 }
 
@@ -3443,7 +3556,7 @@ func (e ASMPolicyBruteForceEdit) ClearLeakedCredentialsAction() ASMPolicyBruteFo
 
 // SetDistributedAttackAction sets distributed-attack-action. Distributed attack: action.
 func (e ASMPolicyBruteForceEdit) SetDistributedAttackAction(value ASMPolicyBruteForceDistributedAttackAction) ASMPolicyBruteForceEdit {
-	e.word("distributed-attack-action", string(value), value.Known())
+	e.set("distributed-attack-action", native.Text(string(value)))
 	return e
 }
 
@@ -3876,7 +3989,7 @@ type ASMPolicyCSRFURLEdit struct{ edit }
 
 // SetMethod sets method. Method. Only a replacement of the object changes it.
 func (e ASMPolicyCSRFURLEdit) SetMethod(value ASMPolicyCSRFURLMethod) ASMPolicyCSRFURLEdit {
-	e.word("method", string(value), value.Known())
+	e.set("method", native.Text(string(value)))
 	return e
 }
 
@@ -3900,7 +4013,7 @@ func (e ASMPolicyCSRFURLEdit) ClearURL() ASMPolicyCSRFURLEdit {
 
 // SetEnforcementAction sets enforcement-action. Enforcement action.
 func (e ASMPolicyCSRFURLEdit) SetEnforcementAction(value ASMPolicyCSRFURLEnforcementAction) ASMPolicyCSRFURLEdit {
-	e.word("enforcement-action", string(value), value.Known())
+	e.set("enforcement-action", native.Text(string(value)))
 	return e
 }
 
@@ -3912,7 +4025,7 @@ func (e ASMPolicyCSRFURLEdit) ClearEnforcementAction() ASMPolicyCSRFURLEdit {
 
 // SetRequiredParameters sets required-parameters. Required parameters. Default: ignore.
 func (e ASMPolicyCSRFURLEdit) SetRequiredParameters(value ASMPolicyCSRFURLRequiredParameters) ASMPolicyCSRFURLEdit {
-	e.word("required-parameters", string(value), value.Known())
+	e.set("required-parameters", native.Text(string(value)))
 	return e
 }
 
@@ -4592,7 +4705,7 @@ func (e ASMPolicyFlowParameterEdit) ClearName() ASMPolicyFlowParameterEdit {
 
 // SetType sets type. Type. Default: explicit. Only a replacement of the object changes it.
 func (e ASMPolicyFlowParameterEdit) SetType(value ASMPolicyFlowParameterType) ASMPolicyFlowParameterEdit {
-	e.word("type", string(value), value.Known())
+	e.set("type", native.Text(string(value)))
 	return e
 }
 
@@ -5125,7 +5238,7 @@ func (e ASMPolicyIPExceptionEdit) ClearDescription() ASMPolicyIPExceptionEdit {
 
 // SetBlockRequests sets block-requests. Block this IP address. Default: policy-default.
 func (e ASMPolicyIPExceptionEdit) SetBlockRequests(value ASMPolicyIPExceptionBlockRequests) ASMPolicyIPExceptionEdit {
-	e.word("block-requests", string(value), value.Known())
+	e.set("block-requests", native.Text(string(value)))
 	return e
 }
 
@@ -5363,7 +5476,7 @@ func (e ASMPolicyLoginPageEdit) ClearURL() ASMPolicyLoginPageEdit {
 
 // SetAuthenticationType sets authentication-type. Authentication type.
 func (e ASMPolicyLoginPageEdit) SetAuthenticationType(value ASMPolicyLoginPageAuthenticationType) ASMPolicyLoginPageEdit {
-	e.word("authentication-type", string(value), value.Known())
+	e.set("authentication-type", native.Text(string(value)))
 	return e
 }
 
@@ -5483,7 +5596,7 @@ func (e ASMPolicyLoginPageEdit) ClearHeaderContains() ASMPolicyLoginPageEdit {
 
 // SetHeaderContainsMatchCondition sets header-contains-match-condition. Access validation: match of the header that the response must have.
 func (e ASMPolicyLoginPageEdit) SetHeaderContainsMatchCondition(value ASMPolicyLoginPageHeaderContainsMatchCondition) ASMPolicyLoginPageEdit {
-	e.word("header-contains-match-condition", string(value), value.Known())
+	e.set("header-contains-match-condition", native.Text(string(value)))
 	return e
 }
 
@@ -5507,7 +5620,7 @@ func (e ASMPolicyLoginPageEdit) ClearHeaderOmits() ASMPolicyLoginPageEdit {
 
 // SetHeaderOmitsMatchCondition sets header-omits-match-condition. Access validation: match of the header that the response must not have.
 func (e ASMPolicyLoginPageEdit) SetHeaderOmitsMatchCondition(value ASMPolicyLoginPageHeaderOmitsMatchCondition) ASMPolicyLoginPageEdit {
-	e.word("header-omits-match-condition", string(value), value.Known())
+	e.set("header-omits-match-condition", native.Text(string(value)))
 	return e
 }
 
@@ -5752,7 +5865,7 @@ func (e ASMPolicyMicroserviceEdit) ClearHostName() ASMPolicyMicroserviceEdit {
 
 // SetHostNameType sets host-name-type. Type of the host name. Default: wildcard. Only a replacement of the object changes it.
 func (e ASMPolicyMicroserviceEdit) SetHostNameType(value ASMPolicyMicroserviceHostNameType) ASMPolicyMicroserviceEdit {
-	e.word("host-name-type", string(value), value.Known())
+	e.set("host-name-type", native.Text(string(value)))
 	return e
 }
 
@@ -5776,7 +5889,7 @@ func (e ASMPolicyMicroserviceEdit) ClearURL() ASMPolicyMicroserviceEdit {
 
 // SetURLType sets url-type. Type of the URL. Default: wildcard. Only a replacement of the object changes it.
 func (e ASMPolicyMicroserviceEdit) SetURLType(value ASMPolicyMicroserviceURLType) ASMPolicyMicroserviceEdit {
-	e.word("url-type", string(value), value.Known())
+	e.set("url-type", native.Text(string(value)))
 	return e
 }
 
@@ -5812,7 +5925,7 @@ func (e ASMPolicyMicroserviceEdit) ClearDescription() ASMPolicyMicroserviceEdit 
 
 // SetEnforcementMode sets enforcement-mode. Enforcement mode. Default: policy-default.
 func (e ASMPolicyMicroserviceEdit) SetEnforcementMode(value ASMPolicyMicroserviceEnforcementMode) ASMPolicyMicroserviceEdit {
-	e.word("enforcement-mode", string(value), value.Known())
+	e.set("enforcement-mode", native.Text(string(value)))
 	return e
 }
 
@@ -6229,7 +6342,7 @@ func (e ASMPolicyRedirectionDomainEdit) ClearName() ASMPolicyRedirectionDomainEd
 
 // SetType sets type. Type. Default: explicit. Only a replacement of the object changes it.
 func (e ASMPolicyRedirectionDomainEdit) SetType(value ASMPolicyRedirectionDomainType) ASMPolicyRedirectionDomainEdit {
-	e.word("type", string(value), value.Known())
+	e.set("type", native.Text(string(value)))
 	return e
 }
 
@@ -6371,7 +6484,7 @@ func (e ASMPolicyResponsePageEdit) ClearType() ASMPolicyResponsePageEdit {
 
 // SetAction sets action. Response type.
 func (e ASMPolicyResponsePageEdit) SetAction(value ASMPolicyResponsePageAction) ASMPolicyResponsePageEdit {
-	e.word("action", string(value), value.Known())
+	e.set("action", native.Text(string(value)))
 	return e
 }
 
@@ -6431,7 +6544,7 @@ func (e ASMPolicyResponsePageEdit) ClearAjaxEnabled() ASMPolicyResponsePageEdit 
 
 // SetAjaxAction sets ajax-action. AJAX response.
 func (e ASMPolicyResponsePageEdit) SetAjaxAction(value ASMPolicyResponsePageAjaxAction) ASMPolicyResponsePageEdit {
-	e.word("ajax-action", string(value), value.Known())
+	e.set("ajax-action", native.Text(string(value)))
 	return e
 }
 
@@ -6566,7 +6679,7 @@ func (e ASMPolicySectionEdit) ClearType() ASMPolicySectionEdit {
 
 // SetParentInheritanceStatus sets parent-inheritance-status. Inheritance. A parent policy sets it.
 func (e ASMPolicySectionEdit) SetParentInheritanceStatus(value ASMPolicySectionParentInheritanceStatus) ASMPolicySectionEdit {
-	e.word("parent-inheritance-status", string(value), value.Known())
+	e.set("parent-inheritance-status", native.Text(string(value)))
 	return e
 }
 
@@ -6578,7 +6691,7 @@ func (e ASMPolicySectionEdit) ClearParentInheritanceStatus() ASMPolicySectionEdi
 
 // SetChildInheritanceStatus sets child-inheritance-status. Inheritance in the child policy. A child policy sets it.
 func (e ASMPolicySectionEdit) SetChildInheritanceStatus(value ASMPolicySectionChildInheritanceStatus) ASMPolicySectionEdit {
-	e.word("child-inheritance-status", string(value), value.Known())
+	e.set("child-inheritance-status", native.Text(string(value)))
 	return e
 }
 
@@ -6798,7 +6911,7 @@ func (e ASMPolicySSRFHostEdit) ClearHost() ASMPolicySSRFHostEdit {
 
 // SetAction sets action. Action.
 func (e ASMPolicySSRFHostEdit) SetAction(value ASMPolicySSRFHostAction) ASMPolicySSRFHostEdit {
-	e.word("action", string(value), value.Known())
+	e.set("action", native.Text(string(value)))
 	return e
 }
 
@@ -7246,7 +7359,7 @@ func (e ASMPolicyURLEdit) ClearWildcardIncludesSlash() ASMPolicyURLEdit {
 
 // SetCorsEnforcementMode sets cors-enforcement-mode. HTML5 cross-domain requests: enforcement.
 func (e ASMPolicyURLEdit) SetCorsEnforcementMode(value ASMPolicyURLCorsEnforcementMode) ASMPolicyURLEdit {
-	e.word("cors-enforcement-mode", string(value), value.Known())
+	e.set("cors-enforcement-mode", native.Text(string(value)))
 	return e
 }
 
@@ -7258,7 +7371,7 @@ func (e ASMPolicyURLEdit) ClearCorsEnforcementMode() ASMPolicyURLEdit {
 
 // SetRenderingInFrames sets rendering-in-frames. Allow rendering in frames.
 func (e ASMPolicyURLEdit) SetRenderingInFrames(value ASMPolicyURLRenderingInFrames) ASMPolicyURLEdit {
-	e.word("rendering-in-frames", string(value), value.Known())
+	e.set("rendering-in-frames", native.Text(string(value)))
 	return e
 }
 
@@ -7414,7 +7527,7 @@ func (e ASMPolicyURLEdit) ClearAccessProfile() ASMPolicyURLEdit {
 
 // SetCorsAllowOriginsMode sets cors-allow-origins-mode. HTML5 cross-domain requests: change of the allowed origins.
 func (e ASMPolicyURLEdit) SetCorsAllowOriginsMode(value ASMPolicyURLCorsAllowOriginsMode) ASMPolicyURLEdit {
-	e.word("cors-allow-origins-mode", string(value), value.Known())
+	e.set("cors-allow-origins-mode", native.Text(string(value)))
 	return e
 }
 
@@ -7677,7 +7790,7 @@ func (e ASMPolicyURLParameterEdit) ClearName() ASMPolicyURLParameterEdit {
 
 // SetType sets type. Type. Default: explicit. Only a replacement of the object changes it.
 func (e ASMPolicyURLParameterEdit) SetType(value ASMPolicyURLParameterType) ASMPolicyURLParameterEdit {
-	e.word("type", string(value), value.Known())
+	e.set("type", native.Text(string(value)))
 	return e
 }
 
@@ -7883,7 +7996,7 @@ func (e ASMPolicyWebhookEdit) ClearName() ASMPolicyWebhookEdit {
 
 // SetTriggerEvent sets trigger-event. Trigger event.
 func (e ASMPolicyWebhookEdit) SetTriggerEvent(value ASMPolicyWebhookTriggerEvent) ASMPolicyWebhookEdit {
-	e.word("trigger-event", string(value), value.Known())
+	e.set("trigger-event", native.Text(string(value)))
 	return e
 }
 
@@ -8142,7 +8255,7 @@ type ASMPolicyWebsocketURLEdit struct{ edit }
 
 // SetProtocol sets protocol. Protocol. Only a replacement of the object changes it.
 func (e ASMPolicyWebsocketURLEdit) SetProtocol(value ASMPolicyWebsocketURLProtocol) ASMPolicyWebsocketURLEdit {
-	e.word("protocol", string(value), value.Known())
+	e.set("protocol", native.Text(string(value)))
 	return e
 }
 
@@ -8166,7 +8279,7 @@ func (e ASMPolicyWebsocketURLEdit) ClearName() ASMPolicyWebsocketURLEdit {
 
 // SetType sets type. Type. Default: explicit. Only a replacement of the object changes it.
 func (e ASMPolicyWebsocketURLEdit) SetType(value ASMPolicyWebsocketURLType) ASMPolicyWebsocketURLEdit {
-	e.word("type", string(value), value.Known())
+	e.set("type", native.Text(string(value)))
 	return e
 }
 
@@ -8274,7 +8387,7 @@ func (e ASMPolicyWebsocketURLEdit) ClearAllowBinaryMessage() ASMPolicyWebsocketU
 
 // SetUnsupportedExtensions sets unsupported-extensions. Action on an extension that is not supported.
 func (e ASMPolicyWebsocketURLEdit) SetUnsupportedExtensions(value ASMPolicyWebsocketURLUnsupportedExtensions) ASMPolicyWebsocketURLEdit {
-	e.word("unsupported-extensions", string(value), value.Known())
+	e.set("unsupported-extensions", native.Text(string(value)))
 	return e
 }
 
@@ -8370,7 +8483,7 @@ func (e ASMPolicyWebsocketURLEdit) ClearWildcardIncludesSlash() ASMPolicyWebsock
 
 // SetCorsEnforcementMode sets cors-enforcement-mode. HTML5 cross-domain requests: enforcement.
 func (e ASMPolicyWebsocketURLEdit) SetCorsEnforcementMode(value ASMPolicyWebsocketURLCorsEnforcementMode) ASMPolicyWebsocketURLEdit {
-	e.word("cors-enforcement-mode", string(value), value.Known())
+	e.set("cors-enforcement-mode", native.Text(string(value)))
 	return e
 }
 
@@ -8549,7 +8662,7 @@ func (o ASMPredefinedPolicy) Ref() Ref[ASMPredefinedPolicy] {
 //
 // asm/refinements.
 //
-// Kind asm/refinements. Access: refer.
+// Kind asm/refinements. Access: read.
 type ASMRefinements struct{ node }
 
 // KindASMRefinements is the kind of [ASMRefinements], for a load.
@@ -8560,6 +8673,21 @@ func (ASMRefinements) Kind() string { return KindASMRefinements }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMRefinements) Ref() Ref[ASMRefinements] { return Ref[ASMRefinements]{o.NativeKey()} }
+
+// Description returns description. description.
+func (o ASMRefinements) Description() (string, error) { return text(o.node, "description") }
+
+// Examples returns examples. examples.
+func (o ASMRefinements) Examples() (string, error) { return text(o.node, "examples") }
+
+// GroupName returns group-name. group-name.
+func (o ASMRefinements) GroupName() (string, error) { return text(o.node, "group-name") }
+
+// ID returns id. id.
+func (o ASMRefinements) ID() (string, error) { return text(o.node, "id") }
+
+// Title returns title. title.
+func (o ASMRefinements) Title() (string, error) { return text(o.node, "title") }
 
 // ASMResponseCode is an object of the kind asm/response-code.
 //
@@ -8581,7 +8709,7 @@ func (o ASMResponseCode) Ref() Ref[ASMResponseCode] { return Ref[ASMResponseCode
 //
 // asm/response-codes.
 //
-// Kind asm/response-codes. Access: refer.
+// Kind asm/response-codes. Access: read.
 type ASMResponseCodes struct{ node }
 
 // KindASMResponseCodes is the kind of [ASMResponseCodes], for a load.
@@ -8592,6 +8720,9 @@ func (ASMResponseCodes) Kind() string { return KindASMResponseCodes }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMResponseCodes) Ref() Ref[ASMResponseCodes] { return Ref[ASMResponseCodes]{o.NativeKey()} }
+
+// ID returns id. id.
+func (o ASMResponseCodes) ID() (string, error) { return text(o.node, "id") }
 
 // ASMSavedFilters is an object of the kind asm/saved-filters.
 //
@@ -8613,7 +8744,7 @@ func (o ASMSavedFilters) Ref() Ref[ASMSavedFilters] { return Ref[ASMSavedFilters
 //
 // asm/sections.
 //
-// Kind asm/sections. Access: refer.
+// Kind asm/sections. Access: read.
 type ASMSections struct{ node }
 
 // KindASMSections is the kind of [ASMSections], for a load.
@@ -8625,11 +8756,31 @@ func (ASMSections) Kind() string { return KindASMSections }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMSections) Ref() Ref[ASMSections] { return Ref[ASMSections]{o.NativeKey()} }
 
+// Description returns description. description.
+func (o ASMSections) Description() (string, error) { return text(o.node, "description") }
+
+// DisplayName returns display-name. display-name.
+func (o ASMSections) DisplayName() (string, error) { return text(o.node, "display-name") }
+
+// ID returns id. id.
+func (o ASMSections) ID() (string, error) { return text(o.node, "id") }
+
+// InheritanceExceptions returns inheritance-exceptions. inheritance-exceptions.
+func (o ASMSections) InheritanceExceptions() (string, error) {
+	return text(o.node, "inheritance-exceptions")
+}
+
+// IsInheritable returns is-inheritable. is-inheritable.
+func (o ASMSections) IsInheritable() (bool, error) { return flag(o.node, "is-inheritable") }
+
+// SectionType returns section-type. section-type.
+func (o ASMSections) SectionType() (string, error) { return text(o.node, "section-type") }
+
 // ASMServerTechnologies is an object of the kind asm/server-technologies.
 //
 // asm/server-technologies.
 //
-// Kind asm/server-technologies. Access: refer.
+// Kind asm/server-technologies. Access: read.
 type ASMServerTechnologies struct{ node }
 
 // KindASMServerTechnologies is the kind of [ASMServerTechnologies], for a load.
@@ -8641,6 +8792,33 @@ func (ASMServerTechnologies) Kind() string { return KindASMServerTechnologies }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMServerTechnologies) Ref() Ref[ASMServerTechnologies] {
 	return Ref[ASMServerTechnologies]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o ASMServerTechnologies) Description() (string, error) { return text(o.node, "description") }
+
+// HasDeceptionResponses returns has-deception-responses. has-deception-responses.
+func (o ASMServerTechnologies) HasDeceptionResponses() (bool, error) {
+	return flag(o.node, "has-deception-responses")
+}
+
+// ID returns id. id.
+func (o ASMServerTechnologies) ID() (string, error) { return text(o.node, "id") }
+
+// IsLearnable returns is-learnable. is-learnable.
+func (o ASMServerTechnologies) IsLearnable() (bool, error) { return flag(o.node, "is-learnable") }
+
+// LogoFileName returns logo-file-name. logo-file-name.
+func (o ASMServerTechnologies) LogoFileName() (string, error) { return text(o.node, "logo-file-name") }
+
+// ServerTechnologyDisplayName returns server-technology-display-name. server-technology-display-name.
+func (o ASMServerTechnologies) ServerTechnologyDisplayName() (string, error) {
+	return text(o.node, "server-technology-display-name")
+}
+
+// ServerTechnologyName returns server-technology-name. server-technology-name.
+func (o ASMServerTechnologies) ServerTechnologyName() (string, error) {
+	return text(o.node, "server-technology-name")
 }
 
 // ASMSignatureSetsType is a word of the method Type of [ASMSignatureSets]. A device of a later version
@@ -8757,7 +8935,7 @@ func (e ASMSignatureSetsEdit) ClearName() ASMSignatureSetsEdit {
 
 // SetType sets type. Type. Default: filter-based. Only a replacement of the object changes it.
 func (e ASMSignatureSetsEdit) SetType(value ASMSignatureSetsType) ASMSignatureSetsEdit {
-	e.word("type", string(value), value.Known())
+	e.set("type", native.Text(string(value)))
 	return e
 }
 
@@ -8915,7 +9093,7 @@ func (e ASMSignatureSetsEdit) ClearSignatures() ASMSignatureSetsEdit {
 //
 // asm/signature-statuses.
 //
-// Kind asm/signature-statuses. Access: refer.
+// Kind asm/signature-statuses. Access: read.
 type ASMSignatureStatuses struct{ node }
 
 // KindASMSignatureStatuses is the kind of [ASMSignatureStatuses], for a load.
@@ -8929,11 +9107,79 @@ func (o ASMSignatureStatuses) Ref() Ref[ASMSignatureStatuses] {
 	return Ref[ASMSignatureStatuses]{o.NativeKey()}
 }
 
+// BotSigsAdded returns bot-sigs-added. bot-sigs-added.
+func (o ASMSignatureStatuses) BotSigsAdded() (int64, error) { return integer(o.node, "bot-sigs-added") }
+
+// BotSigsDeleted returns bot-sigs-deleted. bot-sigs-deleted.
+func (o ASMSignatureStatuses) BotSigsDeleted() (int64, error) {
+	return integer(o.node, "bot-sigs-deleted")
+}
+
+// BotSigsUpdated returns bot-sigs-updated. bot-sigs-updated.
+func (o ASMSignatureStatuses) BotSigsUpdated() (int64, error) {
+	return integer(o.node, "bot-sigs-updated")
+}
+
+// ID returns id. id.
+func (o ASMSignatureStatuses) ID() (string, error) { return text(o.node, "id") }
+
+// IsUserDefined returns is-user-defined. is-user-defined.
+func (o ASMSignatureStatuses) IsUserDefined() (bool, error) { return flag(o.node, "is-user-defined") }
+
+// LoadTime returns load-time. load-time.
+func (o ASMSignatureStatuses) LoadTime() (string, error) { return text(o.node, "load-time") }
+
+// Readme returns readme. readme.
+func (o ASMSignatureStatuses) Readme() (string, error) { return text(o.node, "readme") }
+
+// ServerTechnologiesAdded returns server-technologies-added. server-technologies-added.
+func (o ASMSignatureStatuses) ServerTechnologiesAdded() (int64, error) {
+	return integer(o.node, "server-technologies-added")
+}
+
+// ServerTechnologiesDeleted returns server-technologies-deleted. server-technologies-deleted.
+func (o ASMSignatureStatuses) ServerTechnologiesDeleted() (int64, error) {
+	return integer(o.node, "server-technologies-deleted")
+}
+
+// ServerTechnologiesUpdated returns server-technologies-updated. server-technologies-updated.
+func (o ASMSignatureStatuses) ServerTechnologiesUpdated() (int64, error) {
+	return integer(o.node, "server-technologies-updated")
+}
+
+// SigsAdded returns sigs-added. sigs-added.
+func (o ASMSignatureStatuses) SigsAdded() (int64, error) { return integer(o.node, "sigs-added") }
+
+// SigsDeleted returns sigs-deleted. sigs-deleted.
+func (o ASMSignatureStatuses) SigsDeleted() (int64, error) { return integer(o.node, "sigs-deleted") }
+
+// SigsTotal returns sigs-total. sigs-total.
+func (o ASMSignatureStatuses) SigsTotal() (int64, error) { return integer(o.node, "sigs-total") }
+
+// SigsUpdated returns sigs-updated. sigs-updated.
+func (o ASMSignatureStatuses) SigsUpdated() (int64, error) { return integer(o.node, "sigs-updated") }
+
+// SigsUpdatedMajor returns sigs-updated-major. sigs-updated-major.
+func (o ASMSignatureStatuses) SigsUpdatedMajor() (int64, error) {
+	return integer(o.node, "sigs-updated-major")
+}
+
+// SigsUpdatedMinor returns sigs-updated-minor. sigs-updated-minor.
+func (o ASMSignatureStatuses) SigsUpdatedMinor() (int64, error) {
+	return integer(o.node, "sigs-updated-minor")
+}
+
+// Tag returns tag. tag.
+func (o ASMSignatureStatuses) Tag() (string, error) { return text(o.node, "tag") }
+
+// Timestamp returns timestamp. timestamp.
+func (o ASMSignatureStatuses) Timestamp() (string, error) { return text(o.node, "timestamp") }
+
 // ASMSignatureSystemGroups is an object of the kind asm/signature-system-groups.
 //
 // asm/signature-system-groups.
 //
-// Kind asm/signature-system-groups. Access: refer.
+// Kind asm/signature-system-groups. Access: read.
 type ASMSignatureSystemGroups struct{ node }
 
 // KindASMSignatureSystemGroups is the kind of [ASMSignatureSystemGroups], for a load.
@@ -8947,11 +9193,22 @@ func (o ASMSignatureSystemGroups) Ref() Ref[ASMSignatureSystemGroups] {
 	return Ref[ASMSignatureSystemGroups]{o.NativeKey()}
 }
 
+// DisplayName returns display-name. display-name.
+func (o ASMSignatureSystemGroups) DisplayName() (string, error) { return text(o.node, "display-name") }
+
+// DisplayOrder returns display-order. display-order.
+func (o ASMSignatureSystemGroups) DisplayOrder() (int64, error) {
+	return integer(o.node, "display-order")
+}
+
+// ID returns id. id.
+func (o ASMSignatureSystemGroups) ID() (string, error) { return text(o.node, "id") }
+
 // ASMSignatureSystems is an object of the kind asm/signature-systems.
 //
 // asm/signature-systems.
 //
-// Kind asm/signature-systems. Access: refer.
+// Kind asm/signature-systems. Access: read.
 type ASMSignatureSystems struct{ node }
 
 // KindASMSignatureSystems is the kind of [ASMSignatureSystems], for a load.
@@ -8964,6 +9221,9 @@ func (ASMSignatureSystems) Kind() string { return KindASMSignatureSystems }
 func (o ASMSignatureSystems) Ref() Ref[ASMSignatureSystems] {
 	return Ref[ASMSignatureSystems]{o.NativeKey()}
 }
+
+// ID returns id. id.
+func (o ASMSignatureSystems) ID() (string, error) { return text(o.node, "id") }
 
 // ASMSignaturesSignatureType is a word of the method SignatureType of [ASMSignatures]. A device of a later version
 // can give another word.
@@ -9103,7 +9363,7 @@ func (e ASMSignaturesEdit) ClearName() ASMSignaturesEdit {
 
 // SetSignatureType sets signature-type. Apply to.
 func (e ASMSignaturesEdit) SetSignatureType(value ASMSignaturesSignatureType) ASMSignaturesEdit {
-	e.word("signature-type", string(value), value.Known())
+	e.set("signature-type", native.Text(string(value)))
 	return e
 }
 
@@ -9139,7 +9399,7 @@ func (e ASMSignaturesEdit) ClearSystems() ASMSignaturesEdit {
 
 // SetAccuracy sets accuracy. Accuracy.
 func (e ASMSignaturesEdit) SetAccuracy(value ASMSignaturesAccuracy) ASMSignaturesEdit {
-	e.word("accuracy", string(value), value.Known())
+	e.set("accuracy", native.Text(string(value)))
 	return e
 }
 
@@ -9151,7 +9411,7 @@ func (e ASMSignaturesEdit) ClearAccuracy() ASMSignaturesEdit {
 
 // SetRisk sets risk. Risk.
 func (e ASMSignaturesEdit) SetRisk(value ASMSignaturesRisk) ASMSignaturesEdit {
-	e.word("risk", string(value), value.Known())
+	e.set("risk", native.Text(string(value)))
 	return e
 }
 
@@ -9189,7 +9449,7 @@ func (e ASMSignaturesEdit) ClearRule() ASMSignaturesEdit {
 //
 // asm/sub-violations/evasions.
 //
-// Kind asm/sub-violations/evasions. Access: refer.
+// Kind asm/sub-violations/evasions. Access: read.
 type ASMSubViolationsEvasions struct{ node }
 
 // KindASMSubViolationsEvasions is the kind of [ASMSubViolationsEvasions], for a load.
@@ -9203,11 +9463,33 @@ func (o ASMSubViolationsEvasions) Ref() Ref[ASMSubViolationsEvasions] {
 	return Ref[ASMSubViolationsEvasions]{o.NativeKey()}
 }
 
+// AllowMicroserviceOverride returns allow-microservice-override. allow-microservice-override.
+func (o ASMSubViolationsEvasions) AllowMicroserviceOverride() (bool, error) {
+	return flag(o.node, "allow-microservice-override")
+}
+
+// Description returns description. description.
+func (o ASMSubViolationsEvasions) Description() (string, error) { return text(o.node, "description") }
+
+// Examples returns examples. examples.
+func (o ASMSubViolationsEvasions) Examples() (string, error) { return text(o.node, "examples") }
+
+// FullDescription returns full-description. full-description.
+func (o ASMSubViolationsEvasions) FullDescription() (string, error) {
+	return text(o.node, "full-description")
+}
+
+// ID returns id. id.
+func (o ASMSubViolationsEvasions) ID() (string, error) { return text(o.node, "id") }
+
+// Risk returns risk. risk.
+func (o ASMSubViolationsEvasions) Risk() (string, error) { return text(o.node, "risk") }
+
 // ASMSubViolationsHTTPProtocols is an object of the kind asm/sub-violations/http-protocols.
 //
 // asm/sub-violations/http-protocols.
 //
-// Kind asm/sub-violations/http-protocols. Access: refer.
+// Kind asm/sub-violations/http-protocols. Access: read.
 type ASMSubViolationsHTTPProtocols struct{ node }
 
 // KindASMSubViolationsHTTPProtocols is the kind of [ASMSubViolationsHTTPProtocols], for a load.
@@ -9221,11 +9503,35 @@ func (o ASMSubViolationsHTTPProtocols) Ref() Ref[ASMSubViolationsHTTPProtocols] 
 	return Ref[ASMSubViolationsHTTPProtocols]{o.NativeKey()}
 }
 
+// AllowMicroserviceOverride returns allow-microservice-override. allow-microservice-override.
+func (o ASMSubViolationsHTTPProtocols) AllowMicroserviceOverride() (bool, error) {
+	return flag(o.node, "allow-microservice-override")
+}
+
+// Description returns description. description.
+func (o ASMSubViolationsHTTPProtocols) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// Examples returns examples. examples.
+func (o ASMSubViolationsHTTPProtocols) Examples() (string, error) { return text(o.node, "examples") }
+
+// FullDescription returns full-description. full-description.
+func (o ASMSubViolationsHTTPProtocols) FullDescription() (string, error) {
+	return text(o.node, "full-description")
+}
+
+// ID returns id. id.
+func (o ASMSubViolationsHTTPProtocols) ID() (string, error) { return text(o.node, "id") }
+
+// Risk returns risk. risk.
+func (o ASMSubViolationsHTTPProtocols) Risk() (string, error) { return text(o.node, "risk") }
+
 // ASMSubViolationsWebServicesSecurities is an object of the kind asm/sub-violations/web-services-securities.
 //
 // asm/sub-violations/web-services-securities.
 //
-// Kind asm/sub-violations/web-services-securities. Access: refer.
+// Kind asm/sub-violations/web-services-securities. Access: read.
 type ASMSubViolationsWebServicesSecurities struct{ node }
 
 // KindASMSubViolationsWebServicesSecurities is the kind of [ASMSubViolationsWebServicesSecurities], for a load.
@@ -9240,6 +9546,27 @@ func (ASMSubViolationsWebServicesSecurities) Kind() string {
 func (o ASMSubViolationsWebServicesSecurities) Ref() Ref[ASMSubViolationsWebServicesSecurities] {
 	return Ref[ASMSubViolationsWebServicesSecurities]{o.NativeKey()}
 }
+
+// Description returns description. description.
+func (o ASMSubViolationsWebServicesSecurities) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// Examples returns examples. examples.
+func (o ASMSubViolationsWebServicesSecurities) Examples() (string, error) {
+	return text(o.node, "examples")
+}
+
+// FullDescription returns full-description. full-description.
+func (o ASMSubViolationsWebServicesSecurities) FullDescription() (string, error) {
+	return text(o.node, "full-description")
+}
+
+// ID returns id. id.
+func (o ASMSubViolationsWebServicesSecurities) ID() (string, error) { return text(o.node, "id") }
+
+// Risk returns risk. risk.
+func (o ASMSubViolationsWebServicesSecurities) Risk() (string, error) { return text(o.node, "risk") }
 
 // ASMTags is an object of the kind asm/tags.
 //
@@ -9281,7 +9608,7 @@ func (o ASMTasksAPIProtectionProfileConfig) Ref() Ref[ASMTasksAPIProtectionProfi
 //
 // asm/tasks/apply-policy.
 //
-// Kind asm/tasks/apply-policy. Access: refer.
+// Kind asm/tasks/apply-policy. Access: read.
 type ASMTasksApplyPolicy struct{ node }
 
 // KindASMTasksApplyPolicy is the kind of [ASMTasksApplyPolicy], for a load.
@@ -9294,6 +9621,23 @@ func (ASMTasksApplyPolicy) Kind() string { return KindASMTasksApplyPolicy }
 func (o ASMTasksApplyPolicy) Ref() Ref[ASMTasksApplyPolicy] {
 	return Ref[ASMTasksApplyPolicy]{o.NativeKey()}
 }
+
+// EndTime returns end-time. end-time.
+func (o ASMTasksApplyPolicy) EndTime() (string, error) { return text(o.node, "end-time") }
+
+// ExecutionStartTime returns execution-start-time. execution-start-time.
+func (o ASMTasksApplyPolicy) ExecutionStartTime() (string, error) {
+	return text(o.node, "execution-start-time")
+}
+
+// ID returns id. id.
+func (o ASMTasksApplyPolicy) ID() (string, error) { return text(o.node, "id") }
+
+// StartTime returns start-time. start-time.
+func (o ASMTasksApplyPolicy) StartTime() (string, error) { return text(o.node, "start-time") }
+
+// Status returns status. status.
+func (o ASMTasksApplyPolicy) Status() (string, error) { return text(o.node, "status") }
 
 // ASMTasksApplyServerTechnologies is an object of the kind asm/tasks/apply-server-technologies.
 //
@@ -9377,7 +9721,7 @@ func (o ASMTasksAssociateXMLValidationFilesToXMLProfile) Ref() Ref[ASMTasksAssoc
 //
 // asm/tasks/bulk.
 //
-// Kind asm/tasks/bulk. Access: refer.
+// Kind asm/tasks/bulk. Access: read.
 type ASMTasksBulk struct{ node }
 
 // KindASMTasksBulk is the kind of [ASMTasksBulk], for a load.
@@ -9388,6 +9732,29 @@ func (ASMTasksBulk) Kind() string { return KindASMTasksBulk }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMTasksBulk) Ref() Ref[ASMTasksBulk] { return Ref[ASMTasksBulk]{o.NativeKey()} }
+
+// EndTime returns end-time. end-time.
+func (o ASMTasksBulk) EndTime() (string, error) { return text(o.node, "end-time") }
+
+// ExecutionStartTime returns execution-start-time. execution-start-time.
+func (o ASMTasksBulk) ExecutionStartTime() (string, error) {
+	return text(o.node, "execution-start-time")
+}
+
+// ID returns id. id.
+func (o ASMTasksBulk) ID() (string, error) { return text(o.node, "id") }
+
+// StartTime returns start-time. start-time.
+func (o ASMTasksBulk) StartTime() (string, error) { return text(o.node, "start-time") }
+
+// Status returns status. status.
+func (o ASMTasksBulk) Status() (string, error) { return text(o.node, "status") }
+
+// TimeoutSeconds returns timeout-seconds. timeout-seconds.
+func (o ASMTasksBulk) TimeoutSeconds() (int64, error) { return integer(o.node, "timeout-seconds") }
+
+// Transaction returns transaction. transaction.
+func (o ASMTasksBulk) Transaction() (bool, error) { return flag(o.node, "transaction") }
 
 // ASMTasksCheckSignatures is an object of the kind asm/tasks/check-signatures.
 //
@@ -9867,7 +10234,7 @@ func (o ASMThreatCampaigns) Ref() Ref[ASMThreatCampaigns] {
 //
 // asm/violations.
 //
-// Kind asm/violations. Access: refer.
+// Kind asm/violations. Access: read.
 type ASMViolations struct{ node }
 
 // KindASMViolations is the kind of [ASMViolations], for a load.
@@ -9879,11 +10246,45 @@ func (ASMViolations) Kind() string { return KindASMViolations }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMViolations) Ref() Ref[ASMViolations] { return Ref[ASMViolations]{o.NativeKey()} }
 
+// AllowSessionTracking returns allow-session-tracking. allow-session-tracking.
+func (o ASMViolations) AllowSessionTracking() (bool, error) {
+	return flag(o.node, "allow-session-tracking")
+}
+
+// AllowViolationAccess returns allow-violation-access. allow-violation-access.
+func (o ASMViolations) AllowViolationAccess() (bool, error) {
+	return flag(o.node, "allow-violation-access")
+}
+
+// Description returns description. description.
+func (o ASMViolations) Description() (string, error) { return text(o.node, "description") }
+
+// Examples returns examples. examples.
+func (o ASMViolations) Examples() (string, error) { return text(o.node, "examples") }
+
+// ID returns id. id.
+func (o ASMViolations) ID() (string, error) { return text(o.node, "id") }
+
+// IsUserDefined returns is-user-defined. is-user-defined.
+func (o ASMViolations) IsUserDefined() (bool, error) { return flag(o.node, "is-user-defined") }
+
+// Risk returns risk. risk.
+func (o ASMViolations) Risk() (string, error) { return text(o.node, "risk") }
+
+// Severity returns severity. severity.
+func (o ASMViolations) Severity() (string, error) { return text(o.node, "severity") }
+
+// Title returns title. title.
+func (o ASMViolations) Title() (string, error) { return text(o.node, "title") }
+
+// Type returns type. type.
+func (o ASMViolations) Type() (string, error) { return text(o.node, "type") }
+
 // ASMVirtualServerProfiles is an object of the kind asm/virtual-server-profiles.
 //
 // asm/virtual-server-profiles.
 //
-// Kind asm/virtual-server-profiles. Access: refer.
+// Kind asm/virtual-server-profiles. Access: read.
 type ASMVirtualServerProfiles struct{ node }
 
 // KindASMVirtualServerProfiles is the kind of [ASMVirtualServerProfiles], for a load.
@@ -9895,6 +10296,20 @@ func (ASMVirtualServerProfiles) Kind() string { return KindASMVirtualServerProfi
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMVirtualServerProfiles) Ref() Ref[ASMVirtualServerProfiles] {
 	return Ref[ASMVirtualServerProfiles]{o.NativeKey()}
+}
+
+// ID returns id. id.
+func (o ASMVirtualServerProfiles) ID() (string, error) { return text(o.node, "id") }
+
+// ProfileName returns profile-name. profile-name.
+func (o ASMVirtualServerProfiles) ProfileName() (string, error) { return text(o.node, "profile-name") }
+
+// ProfileType returns profile-type. profile-type.
+func (o ASMVirtualServerProfiles) ProfileType() (string, error) { return text(o.node, "profile-type") }
+
+// VirtualServerName returns virtual-server-name. virtual-server-name.
+func (o ASMVirtualServerProfiles) VirtualServerName() (string, error) {
+	return text(o.node, "virtual-server-name")
 }
 
 // ASMWebappLanguage is an object of the kind asm/webapp-language.

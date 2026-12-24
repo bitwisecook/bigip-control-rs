@@ -162,8 +162,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DeviceObjectLinks
+
         # active-modules.
-        def active_modules: () -> String?
+        def active_modules: () -> Array[String]?
 
         # app-service.
         def app_service: () -> String?
@@ -175,7 +178,7 @@ module BigIP
         def build: () -> String?
 
         # cert.
-        def cert: () -> String?
+        def cert: () -> (::BigIP::Model::Cm::Cert)?
 
         # chassis-id.
         def chassis_id: () -> String?
@@ -211,7 +214,7 @@ module BigIP
         def inactive_modules: () -> String?
 
         # key.
-        def key: () -> String?
+        def key: () -> (::BigIP::Model::Cm::KeyObject)?
 
         # location.
         def location: () -> String?
@@ -238,7 +241,7 @@ module BigIP
         def multicast_port: () -> Integer?
 
         # optional-modules.
-        def optional_modules: () -> String?
+        def optional_modules: () -> Array[String]?
 
         # tm-partition.
         def tm_partition: () -> String?
@@ -253,7 +256,7 @@ module BigIP
         def self_device: () -> String?
 
         # time-limited-modules.
-        def time_limited_modules: () -> String?
+        def time_limited_modules: () -> Array[String]?
 
         # time-zone.
         def time_zone: () -> String?
@@ -263,6 +266,18 @@ module BigIP
 
         # version.
         def version: () -> String?
+
+        # alternate-ip.
+        def alternate_ip: () -> String?
+
+        # mgmt-unicast-mode.
+        def mgmt_unicast_mode: () -> String?
+      end
+
+      # The state of each link of a <tt>cm/device</tt>.
+      class DeviceObjectLinks < ::BigIP::Model::ObjectLinks
+        def cert: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::Cert]
+        def key: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::KeyObject]
       end
 
       # cm/device-group.
@@ -496,20 +511,23 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> TrustDomainLinks
+
         # app-service.
         def app_service: () -> String?
 
         # ca-cert.
-        def ca_cert: () -> String?
+        def ca_cert: () -> (::BigIP::Model::Cm::Cert)?
 
         # ca-cert-bundle.
-        def ca_cert_bundle: () -> String?
+        def ca_cert_bundle: () -> (::BigIP::Model::Cm::Cert)?
 
         # ca-devices.
         def ca_devices: () -> String?
 
         # ca-key.
-        def ca_key: () -> String?
+        def ca_key: () -> (::BigIP::Model::Cm::KeyObject)?
 
         # devices.
         def devices: () -> String?
@@ -548,10 +566,18 @@ module BigIP
         def status: () -> String?
 
         # trust-group.
-        def trust_group: () -> String?
+        def trust_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
 
         # username.
         def username: () -> String?
+      end
+
+      # The state of each link of a <tt>cm/trust-domain</tt>.
+      class TrustDomainLinks < ::BigIP::Model::ObjectLinks
+        def ca_cert: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::Cert]
+        def ca_cert_bundle: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::Cert]
+        def ca_key: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::KeyObject]
+        def trust_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # cm/watch-devicegroup-device.

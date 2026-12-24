@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
@@ -62,12 +63,23 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
     /**
      * defaults-from.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultsFrom() {
-        return readText("defaults-from");
+    public Optional<ProfileFastl4> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ProfileFastl4>> defaultsFromLink() {
+        return readLink("defaults-from", ProfileFastl4.class);
     }
 
     /**
@@ -563,5 +575,126 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      */
     public Optional<String> timeoutRecovery() {
         return readText("timeout-recovery");
+    }
+
+    /**
+     * other-pva-clientpkts-threshold.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong otherPvaClientpktsThreshold() {
+        return readInteger("other-pva-clientpkts-threshold");
+    }
+
+    /**
+     * other-pva-offload-direction.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> otherPvaOffloadDirection() {
+        return readText("other-pva-offload-direction");
+    }
+
+    /**
+     * other-pva-serverpkts-threshold.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong otherPvaServerpktsThreshold() {
+        return readInteger("other-pva-serverpkts-threshold");
+    }
+
+    /**
+     * other-pva-whento-offload.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> otherPvaWhentoOffload() {
+        return readText("other-pva-whento-offload");
+    }
+
+    /**
+     * pva-offload-dynamic-priority.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> pvaOffloadDynamicPriority() {
+        return readText("pva-offload-dynamic-priority");
+    }
+
+    /**
+     * pva-offload-initial-priority.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> pvaOffloadInitialPriority() {
+        return readText("pva-offload-initial-priority");
+    }
+
+    /**
+     * reset-on-client-fin.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> resetOnClientFin() {
+        return readText("reset-on-client-fin");
+    }
+
+    /**
+     * syn-cookie-dsr-flow-reset-by.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> synCookieDsrFlowResetBy() {
+        return readText("syn-cookie-dsr-flow-reset-by");
+    }
+
+    /**
+     * syn-cookie-mss.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong synCookieMss() {
+        return readInteger("syn-cookie-mss");
+    }
+
+    /**
+     * tcp-pva-offload-direction.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> tcpPvaOffloadDirection() {
+        return readText("tcp-pva-offload-direction");
+    }
+
+    /**
+     * tcp-pva-whento-offload.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> tcpPvaWhentoOffload() {
+        return readText("tcp-pva-whento-offload");
     }
 }

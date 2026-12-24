@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
@@ -190,5 +191,27 @@ public final class PolicyCustomizationGroup extends TypedObject
      */
     public Optional<String> templates() {
         return readText("templates");
+    }
+
+    /**
+     * source.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<PolicyCustomizationSource> source() {
+        return sourceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #source}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<PolicyCustomizationSource>> sourceLink() {
+        return readLink("source", PolicyCustomizationSource.class);
     }
 }

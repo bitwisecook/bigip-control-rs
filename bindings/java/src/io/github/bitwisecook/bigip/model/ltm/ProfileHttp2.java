@@ -10,7 +10,10 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -44,8 +47,8 @@ public final class ProfileHttp2 extends TypedObject implements Named<ProfileHttp
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> activationModes() {
-        return readText("activation-modes");
+    public Optional<List<ValueOrText<ActivationModes>>> activationModes() {
+        return readList("activation-modes", text -> openWord(text, ActivationModes.values()));
     }
 
     /**
@@ -189,5 +192,38 @@ public final class ProfileHttp2 extends TypedObject implements Named<ProfileHttp
      */
     public OptionalLong writeSize() {
         return readInteger("write-size");
+    }
+
+    /**
+     * include-content-length.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> includeContentLength() {
+        return readText("include-content-length");
+    }
+
+    /** The words of <code>activation-modes</code>. */
+    public enum ActivationModes implements Word {
+        /** <code>alpn</code>. */
+        ALPN("alpn"),
+        /** <code>npn</code>. */
+        NPN("npn"),
+        /** <code>always</code>. */
+        ALWAYS("always"),
+        ;
+
+        private final String text;
+
+        ActivationModes(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

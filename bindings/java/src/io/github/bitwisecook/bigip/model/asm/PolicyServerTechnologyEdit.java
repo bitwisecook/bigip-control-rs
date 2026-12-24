@@ -6,8 +6,8 @@
 package io.github.bitwisecook.bigip.model.asm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>asm/policy/server-technology</code> in a transaction. A setter sets a
@@ -21,11 +21,10 @@ public final class PolicyServerTechnologyEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public PolicyServerTechnologyEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public PolicyServerTechnologyEdit(Draft tx, Named<PolicyServerTechnology> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -42,14 +41,21 @@ public final class PolicyServerTechnologyEdit extends Edit {
     /**
      * Sets: Server technology. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearServerTechnology</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setServerTechnology(String value) {
-        change("server-technology", value, "clearServerTechnology");
+    public PolicyServerTechnologyEdit setServerTechnology(Named<ServerTechnologies> value) {
+        change("server-technology", value);
+        return this;
     }
 
-    /** Clears <code>server-technology</code>: the field takes its default. */
-    public void clearServerTechnology() {
+    /**
+     * Clears <code>server-technology</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyServerTechnologyEdit clearServerTechnology() {
         clearField("server-technology");
+        return this;
     }
 }

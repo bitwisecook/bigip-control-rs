@@ -15,7 +15,7 @@ use std::time::SystemTime;
 use bigip_call::Error;
 use bigip_object::Value;
 
-use super::runtime::{edit_kind, link, links, number_or_word, read_kind, words};
+use super::runtime::{edit_kind, items, link, links, number_or_word, read_kind, words};
 use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
 
 read_kind! {
@@ -238,7 +238,16 @@ impl<'v> ApplicationAplScript<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn signing_key(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn signing_key(&self) -> Result<Option<FileSslKey<'v>>, Error> {
+        self.0.link("signing-key")
+    }
+
+    /// The full path of the target of [`signing_key`](Self::signing_key), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn signing_key_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("signing-key")
     }
 
@@ -256,6 +265,14 @@ impl<'v> ApplicationAplScript<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn verification_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("verification-status")
+    }
+
+    /// api-anonymous.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_anonymous(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("api-anonymous")
     }
 }
 
@@ -473,8 +490,8 @@ impl<'v> ApplicationTemplate<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn requires_modules(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("requires-modules")
+    pub fn requires_modules(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("requires-modules")
     }
 
     /// signing-action. Default: `none`.
@@ -489,7 +506,16 @@ impl<'v> ApplicationTemplate<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn signing_key(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn signing_key(&self) -> Result<Option<FileSslKey<'v>>, Error> {
+        self.0.link("signing-key")
+    }
+
+    /// The full path of the target of [`signing_key`](Self::signing_key), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn signing_key_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("signing-key")
     }
 
@@ -545,8 +571,34 @@ impl<'v> ApplicationTemplate<'v> {
 read_kind! {
     /// sys/application/template/actions.
     ///
-    /// Kind `sys/application/template/actions`. Access: refer.
-    ApplicationTemplateAction, "sys/application/template/actions", Refer
+    /// Kind `sys/application/template/actions`. Access: read.
+    ApplicationTemplateAction, "sys/application/template/actions", Read
+}
+
+impl<'v> ApplicationTemplateAction<'v> {
+    /// html-help.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn html_help(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("html-help")
+    }
+
+    /// implementation.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn implementation(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("implementation")
+    }
+
+    /// presentation.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn presentation(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("presentation")
+    }
 }
 
 read_kind! {
@@ -911,7 +963,16 @@ impl<'v> CryptoCaBundleManager<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn trusted_ca_bundle(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn trusted_ca_bundle(&self) -> Result<Option<FileSslCert<'v>>, Error> {
+        self.0.link("trusted-ca-bundle")
+    }
+
+    /// The full path of the target of [`trusted_ca_bundle`](Self::trusted_ca_bundle), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn trusted_ca_bundle_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("trusted-ca-bundle")
     }
 
@@ -953,6 +1014,14 @@ impl<'v> CryptoCaBundleManager<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn include_bundle(&self) -> Result<Links<'v, FileSslCert<'v>>, Error> {
         self.0.links("include-bundle")
+    }
+
+    /// include-url.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn include_url(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("include-url")
     }
 }
 
@@ -1098,6 +1167,14 @@ impl<'v> CryptoCert<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn cert_validators(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("cert-validators")
+    }
+
+    /// fingerprint.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn fingerprint(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("fingerprint")
     }
 }
 
@@ -2407,6 +2484,14 @@ impl<'v> DiagsIhealth<'v> {
     pub fn user(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("user")
     }
+
+    /// no-ihealth.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn no_ihealth(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("no-ihealth")
+    }
 }
 
 read_kind! {
@@ -3033,6 +3118,30 @@ impl<'v> EcmConfig<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn user_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("user-name")
+    }
+
+    /// nodes-dyn-disc.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn nodes_dyn_disc(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("nodes-dyn-disc")
+    }
+
+    /// nodes-dyn-disc-upd.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn nodes_dyn_disc_upd(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("nodes-dyn-disc-upd")
+    }
+
+    /// tenant-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn tenant_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("tenant-id")
     }
 }
 
@@ -6234,6 +6343,54 @@ impl<'v> GlobalSettings<'v> {
     pub fn username_prompt(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("username-prompt")
     }
+
+    /// gui-audit.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn gui_audit(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("gui-audit")
+    }
+
+    /// gui-expired-cert-alert.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn gui_expired_cert_alert(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("gui-expired-cert-alert")
+    }
+
+    /// ssh-max-session-limit.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ssh_max_session_limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ssh-max-session-limit")
+    }
+
+    /// ssh-max-session-limit-per-user.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ssh_max_session_limit_per_user(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ssh-max-session-limit-per-user")
+    }
+
+    /// ssh-root-session-limit.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ssh_root_session_limit(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ssh-root-session-limit")
+    }
+
+    /// ssh-session-limit.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ssh_session_limit(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ssh-session-limit")
+    }
 }
 
 read_kind! {
@@ -6318,8 +6475,8 @@ impl<'v> Httpd<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn allow(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("allow")
+    pub fn allow(&self) -> Result<Option<Vec<OrKeyword<'v, Network>>>, Error> {
+        self.0.items("allow")
     }
 
     /// auth-name.
@@ -6592,6 +6749,70 @@ impl<'v> Httpd<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn ssl_verify_depth(&self) -> Result<Option<i64>, Error> {
         self.0.integer("ssl-verify-depth")
+    }
+
+    /// api-ratelimit.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_ratelimit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("api-ratelimit")
+    }
+
+    /// api-ratelimit-errcode.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_ratelimit_errcode(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("api-ratelimit-errcode")
+    }
+
+    /// api-requestlimit.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_requestlimit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("api-requestlimit")
+    }
+
+    /// max-connections-per-client.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn max_connections_per_client(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("max-connections-per-client")
+    }
+
+    /// max-workers.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn max_workers(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("max-workers")
+    }
+
+    /// mpm-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mpm_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("mpm-type")
+    }
+
+    /// request-timeout.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn request_timeout(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("request-timeout")
+    }
+
+    /// ssl-ocsp-use-request-nonce.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ssl_ocsp_use_request_nonce(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ssl-ocsp-use-request-nonce")
     }
 }
 
@@ -6961,8 +7182,8 @@ impl<'v> IcontrolSoap<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn allow(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("allow")
+    pub fn allow(&self) -> Result<Option<Vec<OrKeyword<'v, Network>>>, Error> {
+        self.0.items("allow")
     }
 }
 
@@ -7969,8 +8190,8 @@ impl<'v> ManagementDhcp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn request_options(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("request-options")
+    pub fn request_options(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("request-options")
     }
 
     /// send-options.
@@ -8133,6 +8354,14 @@ impl<'v> ManagementOvsdb<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn tunnel_maintenance_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tunnel-maintenance-mode")
+    }
+
+    /// bfd-disabled.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn bfd_disabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("bfd-disabled")
     }
 }
 
@@ -9293,8 +9522,8 @@ impl<'v> Snmp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn agent_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("agent-addresses")
+    pub fn agent_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("agent-addresses")
     }
 
     /// agent-trap.
@@ -9309,8 +9538,8 @@ impl<'v> Snmp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn allowed_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("allowed-addresses")
+    pub fn allowed_addresses(&self) -> Result<Option<Vec<OrKeyword<'v, Network>>>, Error> {
+        self.0.items("allowed-addresses")
     }
 
     /// auth-trap.
@@ -10356,8 +10585,8 @@ impl<'v> Sshd<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn allow(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("allow")
+    pub fn allow(&self) -> Result<Option<Vec<OrKeyword<'v, Network>>>, Error> {
+        self.0.items("allow")
     }
 
     /// banner.

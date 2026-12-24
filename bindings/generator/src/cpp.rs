@@ -15,7 +15,7 @@ use std::{
 };
 
 use bigip_control_generator::{
-    Access, Field, Form, Interface, Kind, Language, Module, Shape, field_name,
+    Access, Field, Form, Interface, Item, Kind, Language, Module, Shape, field_name,
 };
 
 use crate::{
@@ -302,6 +302,10 @@ fn getter(out: &mut String, interface: &Interface, module: &Module, kind: &Kind,
                 format!("word_<{words}>"),
             )
         }
+        Shape::List(item) => {
+            let item = item_type(module, kind, field, item);
+            (format!("::std::vector<{item}>"), format!("list_<{item}>"))
+        }
         Shape::Time => ("::bigip::model::Time".into(), "time_".into()),
         Shape::Address => ("::bigip::Address".into(), "address_".into()),
         Shape::Endpoint => ("::bigip::Endpoint".into(), "endpoint_".into()),
@@ -372,6 +376,17 @@ fn getter(out: &mut String, interface: &Interface, module: &Module, kind: &Kind,
     );
 }
 
+/// The type of an item of a list. An item that does not fit stays text.
+fn item_type(module: &Module, kind: &Kind, field: &Field, item: Item) -> String {
+    match (module.words_class(CPP, kind, field), item) {
+        (Some(words), _) => format!("::bigip::model::Word<{words}>"),
+        (None, Item::Text) => "::std::string".into(),
+        (None, Item::Integer) => "::bigip::model::NumberOrWord".into(),
+        (None, Item::Address) => "::bigip::model::ValueOrText<::bigip::Address>".into(),
+        (None, Item::Network) => "::bigip::model::ValueOrText<::bigip::Network>".into(),
+    }
+}
+
 /// The parameter of a setter, and the call that sets the field.
 fn setting(interface: &Interface, module: &Module, kind: &Kind, field: &Field) -> (String, String) {
     let id = &field.id;
@@ -404,7 +419,22 @@ fn setting(interface: &Interface, module: &Module, kind: &Kind, field: &Field) -
                 "const ::bigip::model::Word<{}> &value",
                 module.words_class(CPP, kind, field).unwrap_or_default()
             ),
-            format!("word_(\"{id}\", value)"),
+            if field.words.closed {
+                format!("word_(\"{id}\", value)")
+            } else {
+                assign("value.text()")
+            },
+        ),
+        Shape::List(item) => (
+            format!(
+                "const ::std::vector<{}> &values",
+                item_type(module, kind, field, item)
+            ),
+            if field.has_words() && field.words.closed {
+                format!("words_(\"{id}\", values)")
+            } else {
+                format!("list_(\"{id}\", values)")
+            },
         ),
         Shape::Time => (
             "::bigip::model::Time value".into(),

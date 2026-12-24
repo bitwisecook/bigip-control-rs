@@ -823,6 +823,28 @@ class AaaOauthProvider : public ::bigip::model::Typed<AaaOauthProvider> {
     ::std::optional<::std::string> token_validation_scope_uri() const { return text_("token-validation-scope-uri"); }
     /** type. Default: `f5`. */
     ::std::optional<::std::string> type() const { return text_("type"); }
+    /** allow-self-signed-jwk-cert. */
+    ::std::optional<::std::string> allow_self_signed_jwk_cert() const { return text_("allow-self-signed-jwk-cert"); }
+    /** discovery-interval. */
+    ::std::optional<::std::int64_t> discovery_interval() const { return integer_("discovery-interval"); }
+    /** ignore-expired-cert. */
+    ::std::optional<::std::string> ignore_expired_cert() const { return text_("ignore-expired-cert"); }
+    /** introspect. */
+    ::std::optional<::std::string> introspect() const { return text_("introspect"); }
+    /** last-discovery-time. */
+    ::std::optional<::std::string> last_discovery_time() const { return text_("last-discovery-time"); }
+    /** max-json-nesting-layers. */
+    ::std::optional<::std::int64_t> max_json_nesting_layers() const { return integer_("max-json-nesting-layers"); }
+    /** max-response-size. */
+    ::std::optional<::std::int64_t> max_response_size() const { return integer_("max-response-size"); }
+    /** openid-cfg-uri. */
+    ::std::optional<::std::string> openid_cfg_uri() const { return text_("openid-cfg-uri"); }
+    /** save-json-payload. */
+    ::std::optional<::std::string> save_json_payload() const { return text_("save-json-payload"); }
+    /** use-auto-jwt-config. */
+    ::std::optional<::std::string> use_auto_jwt_config() const { return text_("use-auto-jwt-config"); }
+    /** userinfo-request-uri. */
+    ::std::optional<::std::string> userinfo_request_uri() const { return text_("userinfo-request-uri"); }
 };
 
 /**
@@ -1488,7 +1510,9 @@ class Application : public ::bigip::model::Typed<Application> {
     Application(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<Application>(::std::move(view), observation) {}
     /** app-family. */
-    ::std::optional<::std::string> app_family() const { return text_("app-family"); }
+    ::bigip::model::Link<::bigip::model::apm::ApplicationFamily> app_family() const {
+        return link_<::bigip::model::apm::ApplicationFamily>("app-family");
+    }
     /** app-family-id. */
     ::std::optional<::std::int64_t> app_family_id() const { return integer_("app-family-id"); }
     /** app-service. */
@@ -1580,17 +1604,25 @@ class ClientPackaging : public ::bigip::model::Typed<ClientPackaging> {
 /**
  * apm/client/image.
  *
- * Kind `apm/client/image`. Access: refer.
+ * Kind `apm/client/image`. Access: read.
  */
 class ClientImage : public ::bigip::model::Typed<ClientImage> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/client/image";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ClientImage(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ClientImage>(::std::move(view), observation) {}
+    /** checksum. */
+    ::std::optional<::std::string> checksum() const { return text_("checksum"); }
+    /** config-source. */
+    ::std::optional<::std::string> config_source() const { return text_("config-source"); }
+    /** file-size. */
+    ::std::optional<::std::string> file_size() const { return text_("file-size"); }
+    /** last-modified. */
+    ::std::optional<::std::string> last_modified() const { return text_("last-modified"); }
 };
 
 /**
@@ -1730,17 +1762,26 @@ class EphemeralAuthRadiusAuthClientHostGroup : public ::bigip::model::Typed<Ephe
 /**
  * apm/ephemeral-auth/radius-auth/profile.
  *
- * Kind `apm/ephemeral-auth/radius-auth/profile`. Access: refer.
+ * Kind `apm/ephemeral-auth/radius-auth/profile`. Access: read.
  */
 class EphemeralAuthRadiusAuthProfile : public ::bigip::model::Typed<EphemeralAuthRadiusAuthProfile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/ephemeral-auth/radius-auth/profile";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     EphemeralAuthRadiusAuthProfile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<EphemeralAuthRadiusAuthProfile>(::std::move(view), observation) {}
+    /** clients. */
+    ::bigip::model::Parts<::bigip::model::apm::EphemeralAuthRadiusAuthProfileClient> clients() const {
+        return parts_<::bigip::model::apm::EphemeralAuthRadiusAuthProfileClient>(
+            "clients", "apm/ephemeral-auth/radius-auth/profile/clients");
+    }
+    /** enable-radius-attributes. */
+    ::std::optional<::std::string> enable_radius_attributes() const { return text_("enable-radius-attributes"); }
+    /** radius-user-groups-sess-var. */
+    ::std::optional<::std::string> radius_user_groups_sess_var() const { return text_("radius-user-groups-sess-var"); }
 };
 
 /**
@@ -3390,7 +3431,9 @@ class PolicyAgentEndingDeny : public ::bigip::model::Typed<PolicyAgentEndingDeny
     /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** customization-group. */
-    ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> customization_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("customization-group");
+    }
     /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
@@ -3983,6 +4026,10 @@ class PolicyAgentKerberos : public ::bigip::model::Typed<PolicyAgentKerberos> {
     ::std::optional<::std::string> request_based_auth() const { return text_("request-based-auth"); }
     /** server. */
     ::std::optional<::std::string> server() const { return text_("server"); }
+    /** extract-group-sids. */
+    ::std::optional<::std::string> extract_group_sids() const { return text_("extract-group-sids"); }
+    /** group-sids-sess-var. */
+    ::std::optional<::std::string> group_sids_sess_var() const { return text_("group-sids-sess-var"); }
 };
 
 /**
@@ -4707,6 +4754,10 @@ class PolicyCustomizationGroup : public ::bigip::model::Typed<PolicyCustomizatio
     ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
     /** templates. */
     ::std::optional<::std::string> templates() const { return text_("templates"); }
+    /** source. */
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationSource> source() const {
+        return link_<::bigip::model::apm::PolicyCustomizationSource>("source");
+    }
 };
 
 /**
@@ -5274,27 +5325,37 @@ class ProfileAccess : public ::bigip::model::Typed<ProfileAccess> {
     /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** customization-group. */
-    ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> customization_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("customization-group");
+    }
     /** default-language. */
     ::std::optional<::std::string> default_language() const { return text_("default-language"); }
     /** defaults-from. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
+    ::bigip::model::Link<::bigip::model::apm::ProfileAccess> defaults_from() const {
+        return link_<::bigip::model::apm::ProfileAccess>("defaults-from");
+    }
     /** domain-cookie. */
     ::std::optional<::std::string> domain_cookie() const { return text_("domain-cookie"); }
     /** domain-mode. Default: `single-domain`. */
     ::std::optional<::std::string> domain_mode() const { return text_("domain-mode"); }
     /** eps-group. */
-    ::std::optional<::std::string> eps_group() const { return text_("eps-group"); }
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> eps_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("eps-group");
+    }
     /** errormap-group. */
-    ::std::optional<::std::string> errormap_group() const { return text_("errormap-group"); }
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> errormap_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("errormap-group");
+    }
     /** exchange-profile. */
     ::std::optional<::std::string> exchange_profile() const { return text_("exchange-profile"); }
     /** framework-installation-group. */
-    ::std::optional<::std::string> framework_installation_group() const {
-        return text_("framework-installation-group");
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> framework_installation_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("framework-installation-group");
     }
     /** general-ui-group. */
-    ::std::optional<::std::string> general_ui_group() const { return text_("general-ui-group"); }
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> general_ui_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("general-ui-group");
+    }
     /** generation-action. Default: `noop`. */
     ::std::optional<::std::string> generation_action() const { return text_("generation-action"); }
     /** httponly-cookie. Default: `false`. */
@@ -5426,8 +5487,9 @@ class ProfileAccessEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** customization-group. */
-    ProfileAccessEdit &customization_group(::std::string_view value) {
-        assign_("customization-group", ::bigip::Value(value));
+    ProfileAccessEdit &
+    customization_group(const ::bigip::model::Named<::bigip::model::apm::PolicyCustomizationGroup> &target) {
+        assign_("customization-group", ::bigip::Value(target.name()));
         return *this;
     }
     /** Gives `customization-group` back its default. */
@@ -5446,8 +5508,8 @@ class ProfileAccessEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** defaults-from. */
-    ProfileAccessEdit &defaults_from(::std::string_view value) {
-        assign_("defaults-from", ::bigip::Value(value));
+    ProfileAccessEdit &defaults_from(const ::bigip::model::Named<::bigip::model::apm::ProfileAccess> &target) {
+        assign_("defaults-from", ::bigip::Value(target.name()));
         return *this;
     }
     /** Gives `defaults-from` back its default. */
@@ -5476,8 +5538,8 @@ class ProfileAccessEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** eps-group. */
-    ProfileAccessEdit &eps_group(::std::string_view value) {
-        assign_("eps-group", ::bigip::Value(value));
+    ProfileAccessEdit &eps_group(const ::bigip::model::Named<::bigip::model::apm::PolicyCustomizationGroup> &target) {
+        assign_("eps-group", ::bigip::Value(target.name()));
         return *this;
     }
     /** Gives `eps-group` back its default. */
@@ -5486,8 +5548,9 @@ class ProfileAccessEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** errormap-group. */
-    ProfileAccessEdit &errormap_group(::std::string_view value) {
-        assign_("errormap-group", ::bigip::Value(value));
+    ProfileAccessEdit &
+    errormap_group(const ::bigip::model::Named<::bigip::model::apm::PolicyCustomizationGroup> &target) {
+        assign_("errormap-group", ::bigip::Value(target.name()));
         return *this;
     }
     /** Gives `errormap-group` back its default. */
@@ -5506,8 +5569,9 @@ class ProfileAccessEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** framework-installation-group. */
-    ProfileAccessEdit &framework_installation_group(::std::string_view value) {
-        assign_("framework-installation-group", ::bigip::Value(value));
+    ProfileAccessEdit &
+    framework_installation_group(const ::bigip::model::Named<::bigip::model::apm::PolicyCustomizationGroup> &target) {
+        assign_("framework-installation-group", ::bigip::Value(target.name()));
         return *this;
     }
     /** Gives `framework-installation-group` back its default. */
@@ -5516,8 +5580,9 @@ class ProfileAccessEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** general-ui-group. */
-    ProfileAccessEdit &general_ui_group(::std::string_view value) {
-        assign_("general-ui-group", ::bigip::Value(value));
+    ProfileAccessEdit &
+    general_ui_group(const ::bigip::model::Named<::bigip::model::apm::PolicyCustomizationGroup> &target) {
+        assign_("general-ui-group", ::bigip::Value(target.name()));
         return *this;
     }
     /** Gives `general-ui-group` back its default. */
@@ -5803,7 +5868,9 @@ class ProfileConnectivity : public ::bigip::model::Typed<ProfileConnectivity> {
     /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** citrix-client-bundle. Default: `default-citrix-client-bundle`. */
-    ::std::optional<::std::string> citrix_client_bundle() const { return text_("citrix-client-bundle"); }
+    ::bigip::model::Link<::bigip::model::apm::ResourceRemoteDesktopCitrixClientBundle> citrix_client_bundle() const {
+        return link_<::bigip::model::apm::ResourceRemoteDesktopCitrixClientBundle>("citrix-client-bundle");
+    }
     /** compress-buffer-size. Default: `4096`. */
     ::std::optional<::std::int64_t> compress_buffer_size() const { return integer_("compress-buffer-size"); }
     /** compress-cpu-saver. Default: `true`. */
@@ -5825,7 +5892,9 @@ class ProfileConnectivity : public ::bigip::model::Typed<ProfileConnectivity> {
     /** compression. Default: `enabled`. */
     ::std::optional<::std::string> compression() const { return text_("compression"); }
     /** compression-codecs. */
-    ::std::optional<::std::string> compression_codecs() const { return text_("compression-codecs"); }
+    ::std::optional<::std::vector<::std::string>> compression_codecs() const {
+        return list_<::std::string>("compression-codecs");
+    }
     /** customization-group. */
     ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
     /** defaults-from. */
@@ -5844,22 +5913,30 @@ class ProfileConnectivity : public ::bigip::model::Typed<ProfileConnectivity> {
     ::std::optional<::std::string> tunnel_name() const { return text_("tunnel-name"); }
     /** client-policy. */
     ::std::optional<::std::string> client_policy() const { return text_("client-policy"); }
+    /** allow-tls-fallback. */
+    ::std::optional<::std::string> allow_tls_fallback() const { return text_("allow-tls-fallback"); }
+    /** apm-clients-log-level. */
+    ::std::optional<::std::string> apm_clients_log_level() const { return text_("apm-clients-log-level"); }
+    /** vpn-profile-type. */
+    ::std::optional<::std::string> vpn_profile_type() const { return text_("vpn-profile-type"); }
 };
 
 /**
  * apm/profile/connectivity/client-policy.
  *
- * Kind `apm/profile/connectivity/client-policy`. Access: refer.
+ * Kind `apm/profile/connectivity/client-policy`. Access: read.
  */
 class ProfileConnectivityClientPolicy : public ::bigip::model::Typed<ProfileConnectivityClientPolicy> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/connectivity/client-policy";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ProfileConnectivityClientPolicy(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProfileConnectivityClientPolicy>(::std::move(view), observation) {}
+    /** location-specific. */
+    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
 };
 
 /**
@@ -5967,7 +6044,9 @@ class ProfileOauth : public ::bigip::model::Typed<ProfileOauth> {
     /** auth-url. Default: `/f5-oauth2/v1/authorize`. */
     ::std::optional<::std::string> auth_url() const { return text_("auth-url"); }
     /** db-instance. */
-    ::std::optional<::std::string> db_instance() const { return text_("db-instance"); }
+    ::bigip::model::Link<::bigip::model::apm::OauthDbInstance> db_instance() const {
+        return link_<::bigip::model::apm::OauthDbInstance>("db-instance");
+    }
     /** defaults-from. */
     ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
     /** generate-refresh-token. Default: `true`. */
@@ -5998,6 +6077,85 @@ class ProfileOauth : public ::bigip::model::Typed<ProfileOauth> {
     ::bigip::model::Links<::bigip::model::apm::OauthOauthResourceServer> resource_servers() const {
         return links_<::bigip::model::apm::OauthOauthResourceServer>("resource-servers");
     }
+    /** allow-plain-code-challenge. */
+    ::std::optional<::std::string> allow_plain_code_challenge() const { return text_("allow-plain-code-challenge"); }
+    /** client-registration-url. */
+    ::std::optional<::std::string> client_registration_url() const { return text_("client-registration-url"); }
+    /** dynamic-client-auth-type-cert. */
+    ::std::optional<::std::string> dynamic_client_auth_type_cert() const {
+        return text_("dynamic-client-auth-type-cert");
+    }
+    /** dynamic-client-auth-type-none. */
+    ::std::optional<::std::string> dynamic_client_auth_type_none() const {
+        return text_("dynamic-client-auth-type-none");
+    }
+    /** dynamic-client-grant-code. */
+    ::std::optional<::std::string> dynamic_client_grant_code() const { return text_("dynamic-client-grant-code"); }
+    /** dynamic-client-openid-connect. */
+    ::std::optional<::std::string> dynamic_client_openid_connect() const {
+        return text_("dynamic-client-openid-connect");
+    }
+    /** dynamic-client-registration. */
+    ::std::optional<::std::string> dynamic_client_registration() const { return text_("dynamic-client-registration"); }
+    /** dynamic-client-scopes. */
+    ::bigip::model::Parts<::bigip::model::apm::ProfileOauthDynamicClientScope> dynamic_client_scopes() const {
+        return parts_<::bigip::model::apm::ProfileOauthDynamicClientScope>("dynamic-client-scopes",
+                                                                           "apm/profile/oauth/dynamic-client-scopes");
+    }
+    /** dynamic-client-secret-expires-in. */
+    ::std::optional<::std::int64_t> dynamic_client_secret_expires_in() const {
+        return integer_("dynamic-client-secret-expires-in");
+    }
+    /** iat-client-apps. */
+    ::bigip::model::Parts<::bigip::model::apm::ProfileOauthIatClientApp> iat_client_apps() const {
+        return parts_<::bigip::model::apm::ProfileOauthIatClientApp>("iat-client-apps",
+                                                                     "apm/profile/oauth/iat-client-apps");
+    }
+    /** id-token-claims. */
+    ::bigip::model::Parts<::bigip::model::apm::ProfileOauthIdTokenClaim> id_token_claims() const {
+        return parts_<::bigip::model::apm::ProfileOauthIdTokenClaim>("id-token-claims",
+                                                                     "apm/profile/oauth/id-token-claims");
+    }
+    /** id-token-lifetime. */
+    ::std::optional<::std::int64_t> id_token_lifetime() const { return integer_("id-token-lifetime"); }
+    /** ignore-expired-cert. */
+    ::std::optional<::std::string> ignore_expired_cert() const { return text_("ignore-expired-cert"); }
+    /** jwks-url. */
+    ::std::optional<::std::string> jwks_url() const { return text_("jwks-url"); }
+    /** jwt-access-token-claims. */
+    ::bigip::model::Parts<::bigip::model::apm::ProfileOauthJwtAccessTokenClaim> jwt_access_token_claims() const {
+        return parts_<::bigip::model::apm::ProfileOauthJwtAccessTokenClaim>(
+            "jwt-access-token-claims", "apm/profile/oauth/jwt-access-token-claims");
+    }
+    /** jwt-access-token-lifetime. */
+    ::std::optional<::std::int64_t> jwt_access_token_lifetime() const { return integer_("jwt-access-token-lifetime"); }
+    /** jwt-ec-signature-format. */
+    ::std::optional<::std::string> jwt_ec_signature_format() const { return text_("jwt-ec-signature-format"); }
+    /** jwt-refresh-token-lifetime. */
+    ::std::optional<::std::int64_t> jwt_refresh_token_lifetime() const {
+        return integer_("jwt-refresh-token-lifetime");
+    }
+    /** jwt-type. */
+    ::std::optional<::std::string> jwt_type() const { return text_("jwt-type"); }
+    /** openid-cfg-url. */
+    ::std::optional<::std::string> openid_cfg_url() const { return text_("openid-cfg-url"); }
+    /** openid-connect. */
+    ::std::optional<::std::string> openid_connect() const { return text_("openid-connect"); }
+    /** require-pkce. */
+    ::std::optional<::std::string> require_pkce() const { return text_("require-pkce"); }
+    /** rotation-keys. */
+    ::bigip::model::Parts<::bigip::model::apm::ProfileOauthRotationKey> rotation_keys() const {
+        return parts_<::bigip::model::apm::ProfileOauthRotationKey>("rotation-keys", "apm/profile/oauth/rotation-keys");
+    }
+    /** subject. */
+    ::std::optional<::std::string> subject() const { return text_("subject"); }
+    /** userinfo-claims. */
+    ::bigip::model::Parts<::bigip::model::apm::ProfileOauthUserinfoClaim> userinfo_claims() const {
+        return parts_<::bigip::model::apm::ProfileOauthUserinfoClaim>("userinfo-claims",
+                                                                      "apm/profile/oauth/userinfo-claims");
+    }
+    /** userinfo-url. */
+    ::std::optional<::std::string> userinfo_url() const { return text_("userinfo-url"); }
 };
 
 /**
@@ -6228,6 +6386,8 @@ class ProfileVdi : public ::bigip::model::Typed<ProfileVdi> {
     ::std::optional<::std::string> msrdp_ntlm_auth_name() const { return text_("msrdp-ntlm-auth-name"); }
     /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    /** vmware-view-udp-transport. */
+    ::std::optional<::std::string> vmware_view_udp_transport() const { return text_("vmware-view-udp-transport"); }
 };
 
 /**
@@ -6377,17 +6537,33 @@ class ReportFavoriteReport : public ::bigip::model::Typed<ReportFavoriteReport> 
 /**
  * apm/resource/address-space.
  *
- * Kind `apm/resource/address-space`. Access: refer.
+ * Kind `apm/resource/address-space`. Access: read.
  */
 class ResourceAddressSpace : public ::bigip::model::Typed<ResourceAddressSpace> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/address-space";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ResourceAddressSpace(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ResourceAddressSpace>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** discovery-interval. */
+    ::std::optional<::std::int64_t> discovery_interval() const { return integer_("discovery-interval"); }
+    /** dns. */
+    ::std::optional<::std::vector<::std::string>> dns() const { return list_<::std::string>("dns"); }
+    /** ipv4. */
+    ::std::optional<::std::vector<::std::string>> ipv4() const { return list_<::std::string>("ipv4"); }
+    /** ipv6. */
+    ::std::optional<::std::vector<::std::string>> ipv6() const { return list_<::std::string>("ipv6"); }
+    /** last-discovery-time. */
+    ::std::optional<::std::string> last_discovery_time() const { return text_("last-discovery-time"); }
+    /** max-response-size. */
+    ::std::optional<::std::int64_t> max_response_size() const { return integer_("max-response-size"); }
+    /** type. */
+    ::std::optional<::std::string> type() const { return text_("type"); }
 };
 
 /**
@@ -7971,6 +8147,10 @@ class SsoSamlSpConnector : public ::bigip::model::Typed<SsoSamlSpConnector> {
     ::std::optional<::std::string> want_assertion_signed() const { return text_("want-assertion-signed"); }
     /** want-response-signed. Default: `false`. */
     ::std::optional<::std::string> want_response_signed() const { return text_("want-response-signed"); }
+    /** single-logout-uri-path. */
+    ::std::optional<::std::string> single_logout_uri_path() const { return text_("single-logout-uri-path"); }
+    /** sp-location. */
+    ::std::optional<::std::string> sp_location() const { return text_("sp-location"); }
 };
 
 /**

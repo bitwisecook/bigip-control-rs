@@ -289,6 +289,18 @@ class AnalyticsSettings : public ::bigip::model::Typed<AnalyticsSettings> {
     ::std::optional<::std::string> publisher() const { return text_("publisher"); }
     /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    /** dns-collect-stats. */
+    ::std::optional<::std::string> dns_collect_stats() const { return text_("dns-collect-stats"); }
+    /** dosl3-collect-stats. */
+    ::std::optional<::std::string> dosl3_collect_stats() const { return text_("dosl3-collect-stats"); }
+    /** fw-acl-collect-stats. */
+    ::std::optional<::std::string> fw_acl_collect_stats() const { return text_("fw-acl-collect-stats"); }
+    /** fw-drops-collect-stats. */
+    ::std::optional<::std::string> fw_drops_collect_stats() const { return text_("fw-drops-collect-stats"); }
+    /** ip-reputation-collect-stats. */
+    ::std::optional<::std::string> ip_reputation_collect_stats() const { return text_("ip-reputation-collect-stats"); }
+    /** sip-collect-stats. */
+    ::std::optional<::std::string> sip_collect_stats() const { return text_("sip-collect-stats"); }
 };
 
 /**
@@ -635,33 +647,47 @@ class BlacklistPublisherProfile : public ::bigip::model::Typed<BlacklistPublishe
 /**
  * security/bot-defense/anomaly.
  *
- * Kind `security/bot-defense/anomaly`. Access: refer.
+ * Kind `security/bot-defense/anomaly`. Access: read.
  */
 class BotDefenseAnomaly : public ::bigip::model::Typed<BotDefenseAnomaly> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/anomaly";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     BotDefenseAnomaly(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<BotDefenseAnomaly>(::std::move(view), observation) {}
+    /** category. */
+    ::bigip::model::Link<::bigip::model::security::BotDefenseAnomalyCategory> category() const {
+        return link_<::bigip::model::security::BotDefenseAnomalyCategory>("category");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** type. */
+    ::std::optional<::std::string> type() const { return text_("type"); }
 };
 
 /**
  * security/bot-defense/anomaly-category.
  *
- * Kind `security/bot-defense/anomaly-category`. Access: refer.
+ * Kind `security/bot-defense/anomaly-category`. Access: read.
  */
 class BotDefenseAnomalyCategory : public ::bigip::model::Typed<BotDefenseAnomalyCategory> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/anomaly-category";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     BotDefenseAnomalyCategory(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<BotDefenseAnomalyCategory>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** tm-class. */
+    ::bigip::model::Link<::bigip::model::security::BotDefenseClass> tm_class() const {
+        return link_<::bigip::model::security::BotDefenseClass>("tm-class");
+    }
 };
 
 /**
@@ -694,22 +720,37 @@ class BotDefenseAsmProfile : public ::bigip::model::Typed<BotDefenseAsmProfile> 
     ::std::optional<::std::string> send_javascript_efoxy() const { return text_("send-javascript-efoxy"); }
     /** send-javascript-fingerprint. Default: `disabled`. */
     ::std::optional<::std::string> send_javascript_fingerprint() const { return text_("send-javascript-fingerprint"); }
+    /** clientside-in-use. */
+    ::std::optional<::std::string> clientside_in_use() const { return text_("clientside-in-use"); }
+    /** persistent-data-validity-period. */
+    ::std::optional<::std::int64_t> persistent_data_validity_period() const {
+        return integer_("persistent-data-validity-period");
+    }
 };
 
 /**
  * security/bot-defense/class.
  *
- * Kind `security/bot-defense/class`. Access: refer.
+ * Kind `security/bot-defense/class`. Access: read.
  */
 class BotDefenseClass : public ::bigip::model::Typed<BotDefenseClass> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/class";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     BotDefenseClass(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<BotDefenseClass>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** templates. */
+    ::bigip::model::Parts<::bigip::model::security::BotDefenseClassTemplate> templates() const {
+        return parts_<::bigip::model::security::BotDefenseClassTemplate>("templates",
+                                                                         "security/bot-defense/class/templates");
+    }
+    /** type. */
+    ::std::optional<::std::string> type() const { return text_("type"); }
 };
 
 /**
@@ -731,17 +772,40 @@ class BotDefenseClassTemplate : public ::bigip::model::Typed<BotDefenseClassTemp
 /**
  * security/bot-defense/micro-service.
  *
- * Kind `security/bot-defense/micro-service`. Access: refer.
+ * Kind `security/bot-defense/micro-service`. Access: read.
  */
 class BotDefenseMicroService : public ::bigip::model::Typed<BotDefenseMicroService> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/micro-service";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     BotDefenseMicroService(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<BotDefenseMicroService>(::std::move(view), observation) {}
+    /** action. */
+    ::std::optional<::std::string> action() const { return text_("action"); }
+    /** anomaly. */
+    ::bigip::model::Link<::bigip::model::security::BotDefenseAnomaly> anomaly() const {
+        return link_<::bigip::model::security::BotDefenseAnomaly>("anomaly");
+    }
+    /** classes. */
+    ::bigip::model::Parts<::bigip::model::security::BotDefenseMicroServiceClass> classes() const {
+        return parts_<::bigip::model::security::BotDefenseMicroServiceClass>(
+            "classes", "security/bot-defense/micro-service/classes");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** detection-threshold. */
+    ::std::optional<::std::int64_t> detection_threshold() const { return integer_("detection-threshold"); }
+    /** detection-time. */
+    ::std::optional<::std::int64_t> detection_time() const { return integer_("detection-time"); }
+    /** intent. */
+    ::std::optional<::std::string> intent() const { return text_("intent"); }
+    /** mitigation-time. */
+    ::std::optional<::std::int64_t> mitigation_time() const { return integer_("mitigation-time"); }
+    /** type. */
+    ::std::optional<::std::string> type() const { return text_("type"); }
 };
 
 /**
@@ -763,17 +827,105 @@ class BotDefenseMicroServiceClass : public ::bigip::model::Typed<BotDefenseMicro
 /**
  * security/bot-defense/profile.
  *
- * Kind `security/bot-defense/profile`. Access: refer.
+ * Kind `security/bot-defense/profile`. Access: read.
  */
 class BotDefenseProfile : public ::bigip::model::Typed<BotDefenseProfile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/profile";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     BotDefenseProfile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<BotDefenseProfile>(::std::move(view), observation) {}
+    /** allow-browser-access. */
+    ::std::optional<::std::string> allow_browser_access() const { return text_("allow-browser-access"); }
+    /** anomaly-category-overrides. */
+    ::bigip::model::Parts<::bigip::model::security::BotDefenseProfileAnomalyCategoryOverride>
+    anomaly_category_overrides() const {
+        return parts_<::bigip::model::security::BotDefenseProfileAnomalyCategoryOverride>(
+            "anomaly-category-overrides", "security/bot-defense/profile/anomaly-category-overrides");
+    }
+    /** anomaly-overrides. */
+    ::bigip::model::Parts<::bigip::model::security::BotDefenseProfileAnomalyOverride> anomaly_overrides() const {
+        return parts_<::bigip::model::security::BotDefenseProfileAnomalyOverride>(
+            "anomaly-overrides", "security/bot-defense/profile/anomaly-overrides");
+    }
+    /** api-access-strict-mitigation. */
+    ::std::optional<::std::string> api_access_strict_mitigation() const {
+        return text_("api-access-strict-mitigation");
+    }
+    /** browser-mitigation-action. */
+    ::std::optional<::std::string> browser_mitigation_action() const { return text_("browser-mitigation-action"); }
+    /** class-overrides. */
+    ::bigip::model::Parts<::bigip::model::security::BotDefenseProfileClassOverride> class_overrides() const {
+        return parts_<::bigip::model::security::BotDefenseProfileClassOverride>(
+            "class-overrides", "security/bot-defense/profile/class-overrides");
+    }
+    /** cross-domain-requests. */
+    ::std::optional<::std::string> cross_domain_requests() const { return text_("cross-domain-requests"); }
+    /** deviceid-mode. */
+    ::std::optional<::std::string> deviceid_mode() const { return text_("deviceid-mode"); }
+    /** dos-attack-strict-mitigation. */
+    ::std::optional<::std::string> dos_attack_strict_mitigation() const {
+        return text_("dos-attack-strict-mitigation");
+    }
+    /** enforcement-mode. */
+    ::std::optional<::std::string> enforcement_mode() const { return text_("enforcement-mode"); }
+    /** enforcement-readiness-period. */
+    ::std::optional<::std::int64_t> enforcement_readiness_period() const {
+        return integer_("enforcement-readiness-period");
+    }
+    /** external-domains. */
+    ::bigip::model::Parts<::bigip::model::security::BotDefenseProfileExternalDomain> external_domains() const {
+        return parts_<::bigip::model::security::BotDefenseProfileExternalDomain>(
+            "external-domains", "security/bot-defense/profile/external-domains");
+    }
+    /** grace-period. */
+    ::std::optional<::std::int64_t> grace_period() const { return integer_("grace-period"); }
+    /** micro-services. */
+    ::bigip::model::Parts<::bigip::model::security::BotDefenseProfileMicroService> micro_services() const {
+        return parts_<::bigip::model::security::BotDefenseProfileMicroService>(
+            "micro-services", "security/bot-defense/profile/micro-services");
+    }
+    /** perform-challenge-in-transparent. */
+    ::std::optional<::std::string> perform_challenge_in_transparent() const {
+        return text_("perform-challenge-in-transparent");
+    }
+    /** signature-category-overrides. */
+    ::bigip::model::Parts<::bigip::model::security::BotDefenseProfileSignatureCategoryOverride>
+    signature_category_overrides() const {
+        return parts_<::bigip::model::security::BotDefenseProfileSignatureCategoryOverride>(
+            "signature-category-overrides", "security/bot-defense/profile/signature-category-overrides");
+    }
+    /** signature-overrides. */
+    ::bigip::model::Parts<::bigip::model::security::BotDefenseProfileSignatureOverride> signature_overrides() const {
+        return parts_<::bigip::model::security::BotDefenseProfileSignatureOverride>(
+            "signature-overrides", "security/bot-defense/profile/signature-overrides");
+    }
+    /** signature-staging-upon-update. */
+    ::std::optional<::std::string> signature_staging_upon_update() const {
+        return text_("signature-staging-upon-update");
+    }
+    /** single-page-application. */
+    ::std::optional<::std::string> single_page_application() const { return text_("single-page-application"); }
+    /** site-domains. */
+    ::bigip::model::Parts<::bigip::model::security::BotDefenseProfileSiteDomain> site_domains() const {
+        return parts_<::bigip::model::security::BotDefenseProfileSiteDomain>(
+            "site-domains", "security/bot-defense/profile/site-domains");
+    }
+    /** staged-signatures. */
+    ::bigip::model::Parts<::bigip::model::security::BotDefenseProfileStagedSignature> staged_signatures() const {
+        return parts_<::bigip::model::security::BotDefenseProfileStagedSignature>(
+            "staged-signatures", "security/bot-defense/profile/staged-signatures");
+    }
+    /** template. */
+    ::std::optional<::std::string> template_() const { return text_("template"); }
+    /** whitelist. */
+    ::bigip::model::Parts<::bigip::model::security::BotDefenseProfileWhitelist> whitelist() const {
+        return parts_<::bigip::model::security::BotDefenseProfileWhitelist>("whitelist",
+                                                                            "security/bot-defense/profile/whitelist");
+    }
 };
 
 /**
@@ -796,17 +948,19 @@ class BotDefenseProfileAnomalyCategoryOverride
 /**
  * security/bot-defense/profile/anomaly-overrides.
  *
- * Kind `security/bot-defense/profile/anomaly-overrides`. Access: refer.
+ * Kind `security/bot-defense/profile/anomaly-overrides`. Access: read.
  */
 class BotDefenseProfileAnomalyOverride : public ::bigip::model::Typed<BotDefenseProfileAnomalyOverride> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/profile/anomaly-overrides";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     BotDefenseProfileAnomalyOverride(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<BotDefenseProfileAnomalyOverride>(::std::move(view), observation) {}
+    /** action. */
+    ::std::optional<::std::string> action() const { return text_("action"); }
 };
 
 /**
@@ -958,81 +1112,122 @@ class BotDefenseProfileStagedSignature : public ::bigip::model::Typed<BotDefense
 /**
  * security/bot-defense/profile/whitelist.
  *
- * Kind `security/bot-defense/profile/whitelist`. Access: refer.
+ * Kind `security/bot-defense/profile/whitelist`. Access: read.
  */
 class BotDefenseProfileWhitelist : public ::bigip::model::Typed<BotDefenseProfileWhitelist> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/profile/whitelist";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     BotDefenseProfileWhitelist(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<BotDefenseProfileWhitelist>(::std::move(view), observation) {}
+    /** disable-mitigation. */
+    ::std::optional<::std::string> disable_mitigation() const { return text_("disable-mitigation"); }
+    /** disable-verification. */
+    ::std::optional<::std::string> disable_verification() const { return text_("disable-verification"); }
+    /** match-order. */
+    ::std::optional<::std::int64_t> match_order() const { return integer_("match-order"); }
+    /** source-address. */
+    ::std::optional<::std::string> source_address() const { return text_("source-address"); }
+    /** url. */
+    ::std::optional<::std::string> url() const { return text_("url"); }
 };
 
 /**
  * security/bot-defense/signature.
  *
- * Kind `security/bot-defense/signature`. Access: refer.
+ * Kind `security/bot-defense/signature`. Access: read.
  */
 class BotDefenseSignature : public ::bigip::model::Typed<BotDefenseSignature> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/signature";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     BotDefenseSignature(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<BotDefenseSignature>(::std::move(view), observation) {}
+    /** category. */
+    ::bigip::model::Link<::bigip::model::security::BotDefenseSignatureCategory> category() const {
+        return link_<::bigip::model::security::BotDefenseSignatureCategory>("category");
+    }
+    /** risk. */
+    ::std::optional<::std::string> risk() const { return text_("risk"); }
+    /** user-defined. */
+    ::std::optional<::std::string> user_defined() const { return text_("user-defined"); }
 };
 
 /**
  * security/bot-defense/signature-category.
  *
- * Kind `security/bot-defense/signature-category`. Access: refer.
+ * Kind `security/bot-defense/signature-category`. Access: read.
  */
 class BotDefenseSignatureCategory : public ::bigip::model::Typed<BotDefenseSignatureCategory> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/signature-category";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     BotDefenseSignatureCategory(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<BotDefenseSignatureCategory>(::std::move(view), observation) {}
+    /** tm-class. */
+    ::bigip::model::Link<::bigip::model::security::BotDefenseClass> tm_class() const {
+        return link_<::bigip::model::security::BotDefenseClass>("tm-class");
+    }
+    /** user-defined. */
+    ::std::optional<::std::string> user_defined() const { return text_("user-defined"); }
 };
 
 /**
  * security/bot-defense/template.
  *
- * Kind `security/bot-defense/template`. Access: refer.
+ * Kind `security/bot-defense/template`. Access: read.
  */
 class BotDefenseTemplate : public ::bigip::model::Typed<BotDefenseTemplate> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/template";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     BotDefenseTemplate(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<BotDefenseTemplate>(::std::move(view), observation) {}
+    /** api-access-strict-mitigation. */
+    ::std::optional<::std::string> api_access_strict_mitigation() const {
+        return text_("api-access-strict-mitigation");
+    }
+    /** deviceid-mode. */
+    ::std::optional<::std::string> deviceid_mode() const { return text_("deviceid-mode"); }
+    /** dos-attack-strict-mitigation. */
+    ::std::optional<::std::string> dos_attack_strict_mitigation() const {
+        return text_("dos-attack-strict-mitigation");
+    }
 };
 
 /**
  * security/cloud-services/application.
  *
- * Kind `security/cloud-services/application`. Access: refer.
+ * Kind `security/cloud-services/application`. Access: read.
  */
 class CloudServicesApplication : public ::bigip::model::Typed<CloudServicesApplication> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/cloud-services/application";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     CloudServicesApplication(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<CloudServicesApplication>(::std::move(view), observation) {}
+    /** parameters. */
+    ::bigip::model::Parts<::bigip::model::security::CloudServicesApplicationParameter> parameters() const {
+        return parts_<::bigip::model::security::CloudServicesApplicationParameter>(
+            "parameters", "security/cloud-services/application/parameters");
+    }
+    /** service-class. */
+    ::std::optional<::std::string> service_class() const { return text_("service-class"); }
 };
 
 /**
@@ -1054,17 +1249,21 @@ class CloudServicesApplicationStats : public ::bigip::model::Typed<CloudServices
 /**
  * security/cloud-services/application/parameters.
  *
- * Kind `security/cloud-services/application/parameters`. Access: refer.
+ * Kind `security/cloud-services/application/parameters`. Access: read.
  */
 class CloudServicesApplicationParameter : public ::bigip::model::Typed<CloudServicesApplicationParameter> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/cloud-services/application/parameters";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     CloudServicesApplicationParameter(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<CloudServicesApplicationParameter>(::std::move(view), observation) {}
+    /** status. */
+    ::std::optional<::std::string> status() const { return text_("status"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /**
@@ -1166,17 +1365,27 @@ class CloudServicesEndpointApi : public ::bigip::model::Typed<CloudServicesEndpo
 /**
  * security/datasync/background-tasks.
  *
- * Kind `security/datasync/background-tasks`. Access: refer.
+ * Kind `security/datasync/background-tasks`. Access: read.
  */
 class DatasyncBackgroundTasks : public ::bigip::model::Typed<DatasyncBackgroundTasks> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/datasync/background-tasks";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     DatasyncBackgroundTasks(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<DatasyncBackgroundTasks>(::std::move(view), observation) {}
+    /** daily-start-time. */
+    ::std::optional<::std::string> daily_start_time() const { return text_("daily-start-time"); }
+    /** daily-start-time-must-be-after. */
+    ::std::optional<::std::string> daily_start_time_must_be_after() const {
+        return text_("daily-start-time-must-be-after");
+    }
+    /** daily-start-time-must-be-before. */
+    ::std::optional<::std::string> daily_start_time_must_be_before() const {
+        return text_("daily-start-time-must-be-before");
+    }
 };
 
 /**
@@ -1301,6 +1510,8 @@ class DatasyncLocalProfile : public ::bigip::model::Typed<DatasyncLocalProfile> 
     ::std::optional<::std::string> offline_until_gen() const { return text_("offline-until-gen"); }
     /** rows-bulk. */
     ::std::optional<::std::int64_t> rows_bulk() const { return integer_("rows-bulk"); }
+    /** max-iowait-percent. */
+    ::std::optional<::std::int64_t> max_iowait_percent() const { return integer_("max-iowait-percent"); }
 };
 
 /**
@@ -1398,17 +1609,21 @@ class DebugRegister : public ::bigip::model::Typed<DebugRegister> {
 /**
  * security/device-id/attribute.
  *
- * Kind `security/device-id/attribute`. Access: refer.
+ * Kind `security/device-id/attribute`. Access: read.
  */
 class DeviceIdAttribute : public ::bigip::model::Typed<DeviceIdAttribute> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/device-id/attribute";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     DeviceIdAttribute(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<DeviceIdAttribute>(::std::move(view), observation) {}
+    /** collect. */
+    ::std::optional<::std::string> collect() const { return text_("collect"); }
+    /** id. */
+    ::std::optional<::std::int64_t> id() const { return integer_("id"); }
 };
 
 /**
@@ -1756,33 +1971,39 @@ class DosDynamicSignatures : public ::bigip::model::Typed<DosDynamicSignatures> 
 /**
  * security/dos/ip-uncommon-protolist.
  *
- * Kind `security/dos/ip-uncommon-protolist`. Access: refer.
+ * Kind `security/dos/ip-uncommon-protolist`. Access: read.
  */
 class DosIpUncommonProtolist : public ::bigip::model::Typed<DosIpUncommonProtolist> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/dos/ip-uncommon-protolist";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     DosIpUncommonProtolist(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<DosIpUncommonProtolist>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** entries. */
+    ::std::optional<::std::vector<::std::string>> entries() const { return list_<::std::string>("entries"); }
 };
 
 /**
  * security/dos/ipv6-ext-hdr.
  *
- * Kind `security/dos/ipv6-ext-hdr`. Access: refer.
+ * Kind `security/dos/ipv6-ext-hdr`. Access: read.
  */
 class DosIpv6ExtHdr : public ::bigip::model::Typed<DosIpv6ExtHdr> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/dos/ipv6-ext-hdr";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     DosIpv6ExtHdr(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<DosIpv6ExtHdr>(::std::move(view), observation) {}
+    /** frame-types. */
+    ::std::optional<::std::vector<::std::string>> frame_types() const { return list_<::std::string>("frame-types"); }
 };
 
 /**
@@ -1855,6 +2076,14 @@ class DosProfile : public ::bigip::model::Typed<DosProfile> {
     ::std::optional<::std::string> protocol_dns() const { return text_("protocol-dns"); }
     /** protocol-sip. */
     ::std::optional<::std::string> protocol_sip() const { return text_("protocol-sip"); }
+    /** creation-time. */
+    ::std::optional<::std::string> creation_time() const { return text_("creation-time"); }
+    /** creation-user. */
+    ::std::optional<::std::string> creation_user() const { return text_("creation-user"); }
+    /** last-modified-time. */
+    ::std::optional<::std::string> last_modified_time() const { return text_("last-modified-time"); }
+    /** modify-user. */
+    ::std::optional<::std::string> modify_user() const { return text_("modify-user"); }
 };
 
 /**
@@ -3449,6 +3678,8 @@ class LogProfile : public ::bigip::model::Typed<LogProfile> {
     ::std::optional<::std::string> protocol_dns() const { return text_("protocol-dns"); }
     /** protocol-sip. */
     ::std::optional<::std::string> protocol_sip() const { return text_("protocol-sip"); }
+    /** hidden. */
+    ::std::optional<::std::string> hidden() const { return text_("hidden"); }
 };
 
 /**
@@ -3525,6 +3756,16 @@ class LogProfileApplication : public ::bigip::model::Typed<LogProfileApplication
     ::std::optional<::std::string> report_anomalies() const { return text_("report-anomalies"); }
     /** response-logging. Default: `none`. */
     ::std::optional<::std::string> response_logging() const { return text_("response-logging"); }
+    /** filter-gui-config-level. */
+    ::std::optional<::std::string> filter_gui_config_level() const { return text_("filter-gui-config-level"); }
+    /** gui-config-level. */
+    ::std::optional<::std::string> gui_config_level() const { return text_("gui-config-level"); }
+    /** logger-type. */
+    ::std::optional<::std::string> logger_type() const { return text_("logger-type"); }
+    /** report-challenge-failure-messages. */
+    ::std::optional<::std::string> report_challenge_failure_messages() const {
+        return text_("report-challenge-failure-messages");
+    }
 };
 
 /**

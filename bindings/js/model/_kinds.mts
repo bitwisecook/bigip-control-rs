@@ -71,6 +71,8 @@ interface FieldFacts {
   readonly words?: readonly string[];
   /** The words of true and false. */
   readonly switch?: readonly [on: string, off: string];
+  /** The items of a list are integers. */
+  readonly items?: "integer";
   /** An edit cannot change it. */
   readonly fixed?: true;
 }
@@ -151,7 +153,13 @@ function converted(object: ObservedObject, id: string, form: Form, facts: FieldF
       return new Date(seconds * 1000);
     }
     case "endpoint": return Endpoint.parse(textOf(value));
-    case "list": return Object.freeze([...namesOf(value)]);
+    case "list": {
+      const items = namesOf(value);
+      if (facts.items !== "integer") return Object.freeze([...items]);
+      const wrong = items.find(item => !/^-?\d+$/.test(item) || !Number.isSafeInteger(Number(item)));
+      if (wrong !== undefined) throw notRecognised(object, id, wrong);
+      return Object.freeze(items.map(Number));
+    }
     default: return textOf(value);
   }
 }
@@ -509,8 +517,12 @@ function inputOf([name, id, form, facts = NO_FACTS]: FieldRow, value: unknown): 
       return items.map(item => linkText(item, name, facts.to ?? []));
     }
     case "list":
-      return Array.isArray(value) && value.every(item => typeof item === "string") ? value
-        : refuse("an array of strings");
+      if (facts.items === "integer") {
+        return Array.isArray(value) && value.every(Number.isSafeInteger) ? value : refuse("an array of integers");
+      }
+      if (!Array.isArray(value) || !value.every(item => typeof item === "string")) return refuse("an array of strings");
+      if (facts.words && !value.every(item => facts.words?.includes(item))) return refuse(`words of ${facts.words.join(", ")}`);
+      return value;
     case "monitors":
     case "endpoint":
       return typeof value === "string" || value instanceof Endpoint || value instanceof MonitorRule ? String(value)

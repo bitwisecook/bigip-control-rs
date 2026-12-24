@@ -35,129 +35,217 @@ class ThreatCampaignsUpdateFiles;
 /**
  * live-update/asm-attack-signatures/installations.
  *
- * Kind `live-update/asm-attack-signatures/installations`. Access: refer.
+ * Kind `live-update/asm-attack-signatures/installations`. Access: read.
  */
 class AsmAttackSignaturesInstallations : public ::bigip::model::Typed<AsmAttackSignaturesInstallations> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/asm-attack-signatures/installations";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     AsmAttackSignaturesInstallations(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AsmAttackSignaturesInstallations>(::std::move(view), observation) {}
+    /** id. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** last-update-micros. */
+    ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
+    /** load-date-time. */
+    ::std::optional<::std::string> load_date_time() const { return text_("load-date-time"); }
+    /** status. */
+    ::std::optional<::std::string> status() const { return text_("status"); }
 };
 
 /**
  * live-update/asm-attack-signatures/update-files.
  *
- * Kind `live-update/asm-attack-signatures/update-files`. Access: refer.
+ * Kind `live-update/asm-attack-signatures/update-files`. Access: read.
  */
 class AsmAttackSignaturesUpdateFiles : public ::bigip::model::Typed<AsmAttackSignaturesUpdateFiles> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/asm-attack-signatures/update-files";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     AsmAttackSignaturesUpdateFiles(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AsmAttackSignaturesUpdateFiles>(::std::move(view), observation) {}
+    /** create-date-time. */
+    ::std::optional<::std::string> create_date_time() const { return text_("create-date-time"); }
+    /** filename. */
+    ::std::optional<::std::string> filename() const { return text_("filename"); }
+    /** id. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** is-file-available. */
+    ::std::optional<bool> is_file_available() const { return flag_("is-file-available"); }
+    /** is-file-manually-uploaded. */
+    ::std::optional<bool> is_file_manually_uploaded() const { return flag_("is-file-manually-uploaded"); }
+    /** is-genesis. */
+    ::std::optional<bool> is_genesis() const { return flag_("is-genesis"); }
+    /** md5. */
+    ::std::optional<::std::string> md5() const { return text_("md5"); }
 };
 
 /**
  * live-update/behavioral-waf/installations.
  *
- * Kind `live-update/behavioral-waf/installations`. Access: refer.
+ * Kind `live-update/behavioral-waf/installations`. Access: read.
  */
 class BehavioralWafInstallations : public ::bigip::model::Typed<BehavioralWafInstallations> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/behavioral-waf/installations";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     BehavioralWafInstallations(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<BehavioralWafInstallations>(::std::move(view), observation) {}
+    /** id. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** last-update-micros. */
+    ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
+    /** load-date-time. */
+    ::std::optional<::std::string> load_date_time() const { return text_("load-date-time"); }
+    /** status. */
+    ::std::optional<::std::string> status() const { return text_("status"); }
 };
 
 /**
  * live-update/behavioral-waf/update-files.
  *
- * Kind `live-update/behavioral-waf/update-files`. Access: refer.
+ * Kind `live-update/behavioral-waf/update-files`. Access: read.
  */
 class BehavioralWafUpdateFiles : public ::bigip::model::Typed<BehavioralWafUpdateFiles> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/behavioral-waf/update-files";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     BehavioralWafUpdateFiles(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<BehavioralWafUpdateFiles>(::std::move(view), observation) {}
+    /** create-date-time. */
+    ::std::optional<::std::string> create_date_time() const { return text_("create-date-time"); }
+    /** filename. */
+    ::std::optional<::std::string> filename() const { return text_("filename"); }
+    /** id. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** is-file-available. */
+    ::std::optional<bool> is_file_available() const { return flag_("is-file-available"); }
+    /** is-file-manually-uploaded. */
+    ::std::optional<bool> is_file_manually_uploaded() const { return flag_("is-file-manually-uploaded"); }
+    /** is-genesis. */
+    ::std::optional<bool> is_genesis() const { return flag_("is-genesis"); }
+    /** md5. */
+    ::std::optional<::std::string> md5() const { return text_("md5"); }
 };
 
 /**
  * live-update/bot-signatures/installations.
  *
- * Kind `live-update/bot-signatures/installations`. Access: refer.
+ * Kind `live-update/bot-signatures/installations`. Access: read.
  */
 class BotSignaturesInstallations : public ::bigip::model::Typed<BotSignaturesInstallations> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/bot-signatures/installations";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     BotSignaturesInstallations(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<BotSignaturesInstallations>(::std::move(view), observation) {}
+    /** id. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** last-update-micros. */
+    ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
+    /** load-date-time. */
+    ::std::optional<::std::string> load_date_time() const { return text_("load-date-time"); }
+    /** status. */
+    ::std::optional<::std::string> status() const { return text_("status"); }
 };
 
 /**
  * live-update/bot-signatures/update-files.
  *
- * Kind `live-update/bot-signatures/update-files`. Access: refer.
+ * Kind `live-update/bot-signatures/update-files`. Access: read.
  */
 class BotSignaturesUpdateFiles : public ::bigip::model::Typed<BotSignaturesUpdateFiles> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/bot-signatures/update-files";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     BotSignaturesUpdateFiles(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<BotSignaturesUpdateFiles>(::std::move(view), observation) {}
+    /** create-date-time. */
+    ::std::optional<::std::string> create_date_time() const { return text_("create-date-time"); }
+    /** filename. */
+    ::std::optional<::std::string> filename() const { return text_("filename"); }
+    /** id. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** is-file-available. */
+    ::std::optional<bool> is_file_available() const { return flag_("is-file-available"); }
+    /** is-file-manually-uploaded. */
+    ::std::optional<bool> is_file_manually_uploaded() const { return flag_("is-file-manually-uploaded"); }
+    /** is-genesis. */
+    ::std::optional<bool> is_genesis() const { return flag_("is-genesis"); }
+    /** md5. */
+    ::std::optional<::std::string> md5() const { return text_("md5"); }
 };
 
 /**
  * live-update/browser-challenges/installations.
  *
- * Kind `live-update/browser-challenges/installations`. Access: refer.
+ * Kind `live-update/browser-challenges/installations`. Access: read.
  */
 class BrowserChallengesInstallations : public ::bigip::model::Typed<BrowserChallengesInstallations> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/browser-challenges/installations";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     BrowserChallengesInstallations(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<BrowserChallengesInstallations>(::std::move(view), observation) {}
+    /** id. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** last-update-micros. */
+    ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
+    /** load-date-time. */
+    ::std::optional<::std::string> load_date_time() const { return text_("load-date-time"); }
+    /** status. */
+    ::std::optional<::std::string> status() const { return text_("status"); }
 };
 
 /**
  * live-update/browser-challenges/update-files.
  *
- * Kind `live-update/browser-challenges/update-files`. Access: refer.
+ * Kind `live-update/browser-challenges/update-files`. Access: read.
  */
 class BrowserChallengesUpdateFiles : public ::bigip::model::Typed<BrowserChallengesUpdateFiles> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/browser-challenges/update-files";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     BrowserChallengesUpdateFiles(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<BrowserChallengesUpdateFiles>(::std::move(view), observation) {}
+    /** create-date-time. */
+    ::std::optional<::std::string> create_date_time() const { return text_("create-date-time"); }
+    /** filename. */
+    ::std::optional<::std::string> filename() const { return text_("filename"); }
+    /** id. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** is-file-available. */
+    ::std::optional<bool> is_file_available() const { return flag_("is-file-available"); }
+    /** is-file-manually-uploaded. */
+    ::std::optional<bool> is_file_manually_uploaded() const { return flag_("is-file-manually-uploaded"); }
+    /** is-genesis. */
+    ::std::optional<bool> is_genesis() const { return flag_("is-genesis"); }
+    /** md5. */
+    ::std::optional<::std::string> md5() const { return text_("md5"); }
 };
 
 /**
@@ -195,33 +283,55 @@ class FileTransferUploads : public ::bigip::model::Typed<FileTransferUploads> {
 /**
  * live-update/server-technologies/installations.
  *
- * Kind `live-update/server-technologies/installations`. Access: refer.
+ * Kind `live-update/server-technologies/installations`. Access: read.
  */
 class ServerTechnologiesInstallations : public ::bigip::model::Typed<ServerTechnologiesInstallations> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/server-technologies/installations";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ServerTechnologiesInstallations(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ServerTechnologiesInstallations>(::std::move(view), observation) {}
+    /** id. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** last-update-micros. */
+    ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
+    /** load-date-time. */
+    ::std::optional<::std::string> load_date_time() const { return text_("load-date-time"); }
+    /** status. */
+    ::std::optional<::std::string> status() const { return text_("status"); }
 };
 
 /**
  * live-update/server-technologies/update-files.
  *
- * Kind `live-update/server-technologies/update-files`. Access: refer.
+ * Kind `live-update/server-technologies/update-files`. Access: read.
  */
 class ServerTechnologiesUpdateFiles : public ::bigip::model::Typed<ServerTechnologiesUpdateFiles> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/server-technologies/update-files";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ServerTechnologiesUpdateFiles(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ServerTechnologiesUpdateFiles>(::std::move(view), observation) {}
+    /** create-date-time. */
+    ::std::optional<::std::string> create_date_time() const { return text_("create-date-time"); }
+    /** filename. */
+    ::std::optional<::std::string> filename() const { return text_("filename"); }
+    /** id. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** is-file-available. */
+    ::std::optional<bool> is_file_available() const { return flag_("is-file-available"); }
+    /** is-file-manually-uploaded. */
+    ::std::optional<bool> is_file_manually_uploaded() const { return flag_("is-file-manually-uploaded"); }
+    /** is-genesis. */
+    ::std::optional<bool> is_genesis() const { return flag_("is-genesis"); }
+    /** md5. */
+    ::std::optional<::std::string> md5() const { return text_("md5"); }
 };
 
 /**

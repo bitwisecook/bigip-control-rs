@@ -84,14 +84,21 @@ public final class PolicyParameterEdit extends Edit {
      * Sets: Mandatory. Only an explicit parameter has it. Default: <code>false</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMandatory(boolean value) {
-        change("mandatory", Value.of(value));
+    public PolicyParameterEdit setMandatory(boolean value) {
+        change("mandatory", value);
+        return this;
     }
 
-    /** Clears <code>mandatory</code>: the field takes its default. */
-    public void clearMandatory() {
+    /**
+     * Clears <code>mandatory</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyParameterEdit clearMandatory() {
         clearField("mandatory");
+        return this;
     }
 
     /**

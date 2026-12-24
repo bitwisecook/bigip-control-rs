@@ -42,6 +42,24 @@ module BigIP
 
         # smtp-config.
         def smtp_config: () -> String?
+
+        # dns-collect-stats.
+        def dns_collect_stats: () -> String?
+
+        # dosl3-collect-stats.
+        def dosl3_collect_stats: () -> String?
+
+        # fw-acl-collect-stats.
+        def fw_acl_collect_stats: () -> String?
+
+        # fw-drops-collect-stats.
+        def fw_drops_collect_stats: () -> String?
+
+        # ip-reputation-collect-stats.
+        def ip_reputation_collect_stats: () -> String?
+
+        # sip-collect-stats.
+        def sip_collect_stats: () -> String?
       end
 
       # security/anti-fraud/engine-update.
@@ -349,18 +367,49 @@ module BigIP
 
       # security/bot-defense/anomaly.
       #
-      # Kind <tt>security/bot-defense/anomaly</tt>. Access: refer.
+      # Kind <tt>security/bot-defense/anomaly</tt>. Access: read.
       class BotDefenseAnomaly < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> BotDefenseAnomalyLinks
+
+        # category.
+        def category: () -> (::BigIP::Model::Security::BotDefenseAnomalyCategory)?
+
+        # description.
+        def description: () -> String?
+
+        # type.
+        def `type`: () -> String?
+      end
+
+      # The state of each link of a <tt>security/bot-defense/anomaly</tt>.
+      class BotDefenseAnomalyLinks < ::BigIP::Model::ObjectLinks
+        def category: () -> ::BigIP::Model::Link[::BigIP::Model::Security::BotDefenseAnomalyCategory]
       end
 
       # security/bot-defense/anomaly-category.
       #
-      # Kind <tt>security/bot-defense/anomaly-category</tt>. Access: refer.
+      # Kind <tt>security/bot-defense/anomaly-category</tt>. Access: read.
       class BotDefenseAnomalyCategory < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> BotDefenseAnomalyCategoryLinks
+
+        # description.
+        def description: () -> String?
+
+        # tm-class.
+        def tm_class: () -> (::BigIP::Model::Security::BotDefenseClass)?
+      end
+
+      # The state of each link of a <tt>security/bot-defense/anomaly-category</tt>.
+      class BotDefenseAnomalyCategoryLinks < ::BigIP::Model::ObjectLinks
+        def tm_class: () -> ::BigIP::Model::Link[::BigIP::Model::Security::BotDefenseClass]
       end
 
       # security/bot-defense/asm-profile.
@@ -393,14 +442,29 @@ module BigIP
 
         # send-javascript-fingerprint. Default: <tt>disabled</tt>.
         def send_javascript_fingerprint: () -> String?
+
+        # clientside-in-use.
+        def clientside_in_use: () -> String?
+
+        # persistent-data-validity-period.
+        def persistent_data_validity_period: () -> Integer?
       end
 
       # security/bot-defense/class.
       #
-      # Kind <tt>security/bot-defense/class</tt>. Access: refer.
+      # Kind <tt>security/bot-defense/class</tt>. Access: read.
       class BotDefenseClass < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # description.
+        def description: () -> String?
+
+        # templates.
+        def templates: () -> Hash[String, ::BigIP::Model::Security::BotDefenseClassTemplate]
+
+        # type.
+        def `type`: () -> String?
       end
 
       # security/bot-defense/class/templates.
@@ -413,10 +477,45 @@ module BigIP
 
       # security/bot-defense/micro-service.
       #
-      # Kind <tt>security/bot-defense/micro-service</tt>. Access: refer.
+      # Kind <tt>security/bot-defense/micro-service</tt>. Access: read.
       class BotDefenseMicroService < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> BotDefenseMicroServiceLinks
+
+        # action.
+        def action: () -> String?
+
+        # anomaly.
+        def anomaly: () -> (::BigIP::Model::Security::BotDefenseAnomaly)?
+
+        # classes.
+        def classes: () -> Hash[String, ::BigIP::Model::Security::BotDefenseMicroServiceClass]
+
+        # description.
+        def description: () -> String?
+
+        # detection-threshold.
+        def detection_threshold: () -> Integer?
+
+        # detection-time.
+        def detection_time: () -> Integer?
+
+        # intent.
+        def intent: () -> String?
+
+        # mitigation-time.
+        def mitigation_time: () -> Integer?
+
+        # type.
+        def `type`: () -> String?
+      end
+
+      # The state of each link of a <tt>security/bot-defense/micro-service</tt>.
+      class BotDefenseMicroServiceLinks < ::BigIP::Model::ObjectLinks
+        def anomaly: () -> ::BigIP::Model::Link[::BigIP::Model::Security::BotDefenseAnomaly]
       end
 
       # security/bot-defense/micro-service/classes.
@@ -429,10 +528,79 @@ module BigIP
 
       # security/bot-defense/profile.
       #
-      # Kind <tt>security/bot-defense/profile</tt>. Access: refer.
+      # Kind <tt>security/bot-defense/profile</tt>. Access: read.
       class BotDefenseProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # allow-browser-access.
+        def allow_browser_access: () -> String?
+
+        # anomaly-category-overrides.
+        def anomaly_category_overrides: () -> Hash[String, ::BigIP::Model::Security::BotDefenseProfileAnomalyCategoryOverride]
+
+        # anomaly-overrides.
+        def anomaly_overrides: () -> Hash[String, ::BigIP::Model::Security::BotDefenseProfileAnomalyOverride]
+
+        # api-access-strict-mitigation.
+        def api_access_strict_mitigation: () -> String?
+
+        # browser-mitigation-action.
+        def browser_mitigation_action: () -> String?
+
+        # class-overrides.
+        def class_overrides: () -> Hash[String, ::BigIP::Model::Security::BotDefenseProfileClassOverride]
+
+        # cross-domain-requests.
+        def cross_domain_requests: () -> String?
+
+        # deviceid-mode.
+        def deviceid_mode: () -> String?
+
+        # dos-attack-strict-mitigation.
+        def dos_attack_strict_mitigation: () -> String?
+
+        # enforcement-mode.
+        def enforcement_mode: () -> String?
+
+        # enforcement-readiness-period.
+        def enforcement_readiness_period: () -> Integer?
+
+        # external-domains.
+        def external_domains: () -> Hash[String, ::BigIP::Model::Security::BotDefenseProfileExternalDomain]
+
+        # grace-period.
+        def grace_period: () -> Integer?
+
+        # micro-services.
+        def micro_services: () -> Hash[String, ::BigIP::Model::Security::BotDefenseProfileMicroService]
+
+        # perform-challenge-in-transparent.
+        def perform_challenge_in_transparent: () -> String?
+
+        # signature-category-overrides.
+        def signature_category_overrides: () -> Hash[String, ::BigIP::Model::Security::BotDefenseProfileSignatureCategoryOverride]
+
+        # signature-overrides.
+        def signature_overrides: () -> Hash[String, ::BigIP::Model::Security::BotDefenseProfileSignatureOverride]
+
+        # signature-staging-upon-update.
+        def signature_staging_upon_update: () -> String?
+
+        # single-page-application.
+        def single_page_application: () -> String?
+
+        # site-domains.
+        def site_domains: () -> Hash[String, ::BigIP::Model::Security::BotDefenseProfileSiteDomain]
+
+        # staged-signatures.
+        def staged_signatures: () -> Hash[String, ::BigIP::Model::Security::BotDefenseProfileStagedSignature]
+
+        # template.
+        def template: () -> String?
+
+        # whitelist.
+        def whitelist: () -> Hash[String, ::BigIP::Model::Security::BotDefenseProfileWhitelist]
       end
 
       # security/bot-defense/profile/anomaly-category-overrides.
@@ -445,10 +613,13 @@ module BigIP
 
       # security/bot-defense/profile/anomaly-overrides.
       #
-      # Kind <tt>security/bot-defense/profile/anomaly-overrides</tt>. Access: refer.
+      # Kind <tt>security/bot-defense/profile/anomaly-overrides</tt>. Access: read.
       class BotDefenseProfileAnomalyOverride < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # action.
+        def action: () -> String?
       end
 
       # security/bot-defense/profile/class-overrides.
@@ -525,42 +696,103 @@ module BigIP
 
       # security/bot-defense/profile/whitelist.
       #
-      # Kind <tt>security/bot-defense/profile/whitelist</tt>. Access: refer.
+      # Kind <tt>security/bot-defense/profile/whitelist</tt>. Access: read.
       class BotDefenseProfileWhitelist < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # disable-mitigation.
+        def disable_mitigation: () -> String?
+
+        # disable-verification.
+        def disable_verification: () -> String?
+
+        # match-order.
+        def match_order: () -> Integer?
+
+        # source-address.
+        def source_address: () -> String?
+
+        # url.
+        def url: () -> String?
       end
 
       # security/bot-defense/signature.
       #
-      # Kind <tt>security/bot-defense/signature</tt>. Access: refer.
+      # Kind <tt>security/bot-defense/signature</tt>. Access: read.
       class BotDefenseSignature < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> BotDefenseSignatureLinks
+
+        # category.
+        def category: () -> (::BigIP::Model::Security::BotDefenseSignatureCategory)?
+
+        # risk.
+        def risk: () -> String?
+
+        # user-defined.
+        def user_defined: () -> String?
+      end
+
+      # The state of each link of a <tt>security/bot-defense/signature</tt>.
+      class BotDefenseSignatureLinks < ::BigIP::Model::ObjectLinks
+        def category: () -> ::BigIP::Model::Link[::BigIP::Model::Security::BotDefenseSignatureCategory]
       end
 
       # security/bot-defense/signature-category.
       #
-      # Kind <tt>security/bot-defense/signature-category</tt>. Access: refer.
+      # Kind <tt>security/bot-defense/signature-category</tt>. Access: read.
       class BotDefenseSignatureCategory < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> BotDefenseSignatureCategoryLinks
+
+        # tm-class.
+        def tm_class: () -> (::BigIP::Model::Security::BotDefenseClass)?
+
+        # user-defined.
+        def user_defined: () -> String?
+      end
+
+      # The state of each link of a <tt>security/bot-defense/signature-category</tt>.
+      class BotDefenseSignatureCategoryLinks < ::BigIP::Model::ObjectLinks
+        def tm_class: () -> ::BigIP::Model::Link[::BigIP::Model::Security::BotDefenseClass]
       end
 
       # security/bot-defense/template.
       #
-      # Kind <tt>security/bot-defense/template</tt>. Access: refer.
+      # Kind <tt>security/bot-defense/template</tt>. Access: read.
       class BotDefenseTemplate < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # api-access-strict-mitigation.
+        def api_access_strict_mitigation: () -> String?
+
+        # deviceid-mode.
+        def deviceid_mode: () -> String?
+
+        # dos-attack-strict-mitigation.
+        def dos_attack_strict_mitigation: () -> String?
       end
 
       # security/cloud-services/application.
       #
-      # Kind <tt>security/cloud-services/application</tt>. Access: refer.
+      # Kind <tt>security/cloud-services/application</tt>. Access: read.
       class CloudServicesApplication < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # parameters.
+        def parameters: () -> Hash[String, ::BigIP::Model::Security::CloudServicesApplicationParameter]
+
+        # service-class.
+        def service_class: () -> String?
       end
 
       # security/cloud-services/application-stats.
@@ -573,10 +805,16 @@ module BigIP
 
       # security/cloud-services/application/parameters.
       #
-      # Kind <tt>security/cloud-services/application/parameters</tt>. Access: refer.
+      # Kind <tt>security/cloud-services/application/parameters</tt>. Access: read.
       class CloudServicesApplicationParameter < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # status.
+        def status: () -> String?
+
+        # value.
+        def value: () -> String?
       end
 
       # security/cloud-services/asm-cloud-services.
@@ -629,10 +867,19 @@ module BigIP
 
       # security/datasync/background-tasks.
       #
-      # Kind <tt>security/datasync/background-tasks</tt>. Access: refer.
+      # Kind <tt>security/datasync/background-tasks</tt>. Access: read.
       class DatasyncBackgroundTasks < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # daily-start-time.
+        def daily_start_time: () -> String?
+
+        # daily-start-time-must-be-after.
+        def daily_start_time_must_be_after: () -> String?
+
+        # daily-start-time-must-be-before.
+        def daily_start_time_must_be_before: () -> String?
       end
 
       # security/datasync/device-stats.
@@ -771,6 +1018,9 @@ module BigIP
 
         # rows-bulk.
         def rows_bulk: () -> Integer?
+
+        # max-iowait-percent.
+        def max_iowait_percent: () -> Integer?
       end
 
       # security/datasync/update-file.
@@ -849,10 +1099,16 @@ module BigIP
 
       # security/device-id/attribute.
       #
-      # Kind <tt>security/device-id/attribute</tt>. Access: refer.
+      # Kind <tt>security/device-id/attribute</tt>. Access: read.
       class DeviceIdAttribute < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # collect.
+        def collect: () -> String?
+
+        # id.
+        def id: () -> Integer?
       end
 
       # security/device/device-context.
@@ -1079,18 +1335,27 @@ module BigIP
 
       # security/dos/ip-uncommon-protolist.
       #
-      # Kind <tt>security/dos/ip-uncommon-protolist</tt>. Access: refer.
+      # Kind <tt>security/dos/ip-uncommon-protolist</tt>. Access: read.
       class DosIpUncommonProtolist < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # description.
+        def description: () -> String?
+
+        # entries.
+        def entries: () -> Array[String]?
       end
 
       # security/dos/ipv6-ext-hdr.
       #
-      # Kind <tt>security/dos/ipv6-ext-hdr</tt>. Access: refer.
+      # Kind <tt>security/dos/ipv6-ext-hdr</tt>. Access: read.
       class DosIpv6ExtHdr < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # frame-types.
+        def frame_types: () -> Array[String]?
       end
 
       # security/dos/l4bdos-file-object.
@@ -1151,6 +1416,18 @@ module BigIP
 
         # protocol-sip.
         def protocol_sip: () -> String?
+
+        # creation-time.
+        def creation_time: () -> String?
+
+        # creation-user.
+        def creation_user: () -> String?
+
+        # last-modified-time.
+        def last_modified_time: () -> String?
+
+        # modify-user.
+        def modify_user: () -> String?
       end
 
       # security/dos/profile/application.
@@ -2294,6 +2571,9 @@ module BigIP
 
         # protocol-sip.
         def protocol_sip: () -> String?
+
+        # hidden.
+        def hidden: () -> String?
       end
 
       # security/log/profile/antifraud.
@@ -2360,6 +2640,18 @@ module BigIP
 
         # response-logging. Default: <tt>none</tt>.
         def response_logging: () -> String?
+
+        # filter-gui-config-level.
+        def filter_gui_config_level: () -> String?
+
+        # gui-config-level.
+        def gui_config_level: () -> String?
+
+        # logger-type.
+        def logger_type: () -> String?
+
+        # report-challenge-failure-messages.
+        def report_challenge_failure_messages: () -> String?
       end
 
       # security/log/profile/network.

@@ -16,6 +16,7 @@ import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.Network;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Map;
@@ -390,8 +391,8 @@ public final class Virtual extends TypedObject implements Named<Virtual> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> mask() {
-        return readText("mask");
+    public Optional<ValueOrText<Mask>> mask() {
+        return readOpenWord("mask", Mask.values());
     }
 
     /**
@@ -998,6 +999,26 @@ public final class Virtual extends TypedObject implements Named<Virtual> {
         private final String text;
 
         AutoLasthop(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>mask</code>. */
+    public enum Mask implements Word {
+        /** <code>any</code>. */
+        ANY("any"),
+        /** <code>any6</code>. */
+        ANY6("any6"),
+        ;
+
+        private final String text;
+
+        Mask(String text) {
             this.text = text;
         }
 

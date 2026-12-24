@@ -6,9 +6,8 @@
 package io.github.bitwisecook.bigip.model.asm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>asm/policy/xml-profile</code> in a transaction. A setter sets a field,
@@ -22,11 +21,10 @@ public final class PolicyXmlProfileEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public PolicyXmlProfileEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public PolicyXmlProfileEdit(Draft tx, Named<PolicyXmlProfile> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -43,29 +41,43 @@ public final class PolicyXmlProfileEdit extends Edit {
     /**
      * Sets: Profile name. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearName</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setNameValue(String value) {
-        change("name", value, "clearName");
+    public PolicyXmlProfileEdit setNameValue(String value) {
+        change("name", value);
+        return this;
     }
 
-    /** Clears <code>name</code>: the field takes its default. */
-    public void clearName() {
+    /**
+     * Clears <code>name</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyXmlProfileEdit clearName() {
         clearField("name");
+        return this;
     }
 
     /**
      * Sets: Description.
      *
-     * @param value the value. Null is refused: call <code>clearDescription</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDescription(String value) {
-        change("description", value, "clearDescription");
+    public PolicyXmlProfileEdit setDescription(String value) {
+        change("description", value);
+        return this;
     }
 
-    /** Clears <code>description</code>: the field takes its default. */
-    public void clearDescription() {
+    /**
+     * Clears <code>description</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyXmlProfileEdit clearDescription() {
         clearField("description");
+        return this;
     }
 
     /**
@@ -73,27 +85,41 @@ public final class PolicyXmlProfileEdit extends Edit {
      * when attachments-in-soap-messages is true too.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setInspectSoapAttachments(boolean value) {
-        change("inspect-soap-attachments", Value.of(value));
+    public PolicyXmlProfileEdit setInspectSoapAttachments(boolean value) {
+        change("inspect-soap-attachments", value);
+        return this;
     }
 
-    /** Clears <code>inspect-soap-attachments</code>: the field takes its default. */
-    public void clearInspectSoapAttachments() {
+    /**
+     * Clears <code>inspect-soap-attachments</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyXmlProfileEdit clearInspectSoapAttachments() {
         clearField("inspect-soap-attachments");
+        return this;
     }
 
     /**
      * Sets: Allow attachments in SOAP messages.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setAttachmentsInSoapMessages(boolean value) {
-        change("attachments-in-soap-messages", Value.of(value));
+    public PolicyXmlProfileEdit setAttachmentsInSoapMessages(boolean value) {
+        change("attachments-in-soap-messages", value);
+        return this;
     }
 
-    /** Clears <code>attachments-in-soap-messages</code>: the field takes its default. */
-    public void clearAttachmentsInSoapMessages() {
+    /**
+     * Clears <code>attachments-in-soap-messages</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyXmlProfileEdit clearAttachmentsInSoapMessages() {
         clearField("attachments-in-soap-messages");
+        return this;
     }
 }

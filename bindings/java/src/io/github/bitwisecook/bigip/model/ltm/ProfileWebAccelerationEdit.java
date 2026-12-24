@@ -9,6 +9,8 @@ import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
 
+import java.util.List;
+
 /**
  * The changes to one <code>ltm/profile/web-acceleration</code> in a transaction. A setter sets a
  * field, and a <code>clear</code> method gives it back its default. The edits do no I/O.
@@ -254,8 +256,8 @@ public final class ProfileWebAccelerationEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileWebAccelerationEdit setCacheUriExclude(String value) {
-        change("cache-uri-exclude", value);
+    public ProfileWebAccelerationEdit setCacheUriExclude(List<String> value) {
+        changeList("cache-uri-exclude", value);
         return this;
     }
 
@@ -275,8 +277,8 @@ public final class ProfileWebAccelerationEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileWebAccelerationEdit setCacheUriInclude(String value) {
-        change("cache-uri-include", value);
+    public ProfileWebAccelerationEdit setCacheUriInclude(List<String> value) {
+        changeList("cache-uri-include", value);
         return this;
     }
 
@@ -296,8 +298,8 @@ public final class ProfileWebAccelerationEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileWebAccelerationEdit setCacheUriIncludeOverride(String value) {
-        change("cache-uri-include-override", value);
+    public ProfileWebAccelerationEdit setCacheUriIncludeOverride(List<String> value) {
+        changeList("cache-uri-include-override", value);
         return this;
     }
 
@@ -317,8 +319,8 @@ public final class ProfileWebAccelerationEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileWebAccelerationEdit setCacheUriPinned(String value) {
-        change("cache-uri-pinned", value);
+    public ProfileWebAccelerationEdit setCacheUriPinned(List<String> value) {
+        changeList("cache-uri-pinned", value);
         return this;
     }
 
@@ -338,7 +340,7 @@ public final class ProfileWebAccelerationEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileWebAccelerationEdit setDefaultsFrom(String value) {
+    public ProfileWebAccelerationEdit setDefaultsFrom(Named<ProfileWebAcceleration> value) {
         change("defaults-from", value);
         return this;
     }

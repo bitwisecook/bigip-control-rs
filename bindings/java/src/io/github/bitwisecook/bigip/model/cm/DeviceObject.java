@@ -8,9 +8,11 @@ package io.github.bitwisecook.bigip.model.cm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -44,8 +46,8 @@ public final class DeviceObject extends TypedObject implements Named<DeviceObjec
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> activeModules() {
-        return readText("active-modules");
+    public Optional<List<String>> activeModules() {
+        return readList("active-modules", text -> text);
     }
 
     /**
@@ -84,12 +86,23 @@ public final class DeviceObject extends TypedObject implements Named<DeviceObjec
     /**
      * cert.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> cert() {
-        return readText("cert");
+    public Optional<Cert> cert() {
+        return certLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #cert}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<Cert>> certLink() {
+        return readLink("cert", Cert.class);
     }
 
     /**
@@ -216,12 +229,23 @@ public final class DeviceObject extends TypedObject implements Named<DeviceObjec
     /**
      * key.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> key() {
-        return readText("key");
+    public Optional<KeyObject> key() {
+        return keyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #key}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<KeyObject>> keyLink() {
+        return readLink("key", KeyObject.class);
     }
 
     /**
@@ -319,8 +343,8 @@ public final class DeviceObject extends TypedObject implements Named<DeviceObjec
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> optionalModules() {
-        return readText("optional-modules");
+    public Optional<List<String>> optionalModules() {
+        return readList("optional-modules", text -> text);
     }
 
     /**
@@ -374,8 +398,8 @@ public final class DeviceObject extends TypedObject implements Named<DeviceObjec
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> timeLimitedModules() {
-        return readText("time-limited-modules");
+    public Optional<List<String>> timeLimitedModules() {
+        return readList("time-limited-modules", text -> text);
     }
 
     /**
@@ -409,5 +433,27 @@ public final class DeviceObject extends TypedObject implements Named<DeviceObjec
      */
     public Optional<String> version() {
         return readText("version");
+    }
+
+    /**
+     * alternate-ip.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> alternateIp() {
+        return readText("alternate-ip");
+    }
+
+    /**
+     * mgmt-unicast-mode.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> mgmtUnicastMode() {
+        return readText("mgmt-unicast-mode");
     }
 }

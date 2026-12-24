@@ -1550,6 +1550,16 @@ export class GlobalSettings extends $kinds.KindObject<
   get useHsl(): string | null;
   /** use-offbox. Default: `disabled`. */
   get useOffbox(): string | null;
+  /** enable-bigiq-configuration. */
+  get enableBigiqConfiguration(): string | null;
+  /** offbox-protocol. */
+  get offboxProtocol(): string | null;
+  /** offbox-tcp-port. */
+  get offboxTcpPort(): number | null;
+  /** tenant-id. */
+  get tenantId(): string | null;
+  /** trigger-configuration-update. */
+  get triggerConfigurationUpdate(): string | null;
 }
 
 /**
@@ -2335,7 +2345,7 @@ export class PredefinedReport extends $kinds.KindObject<
   /** limit. Default: `10`. */
   get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures(): readonly string[] | null;
   /** module. Default: `asm`. */
   get module(): string | null;
   /** module-name. */

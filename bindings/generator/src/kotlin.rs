@@ -9,7 +9,7 @@
 
 use std::{collections::BTreeSet, fmt::Write as _, path::PathBuf};
 
-use bigip_control_generator::{Access, Field, Interface, Kind, Language, Module, Shape};
+use bigip_control_generator::{Access, Field, Interface, Item, Kind, Language, Module, Shape};
 
 use crate::{Files, java};
 
@@ -249,7 +249,7 @@ impl Scope<'_> {
                     let to = self.target(field);
                     format!("{}<{to}>", self.model("LinkOrWord"))
                 }
-                Shape::Words => self.words(kind, &read, field),
+                Shape::Words | Shape::List(_) => self.words_or_list(kind, &read, field),
                 Shape::Text => "String".into(),
                 Shape::Flag | Shape::Switch(..) => "Boolean".into(),
                 Shape::IntegerOrWord => self.model("NumberOrWord"),
@@ -289,6 +289,35 @@ impl Scope<'_> {
     fn words(&self, kind: &Kind, read: &str, field: &Field) -> String {
         // The enum is nested in the Java class, which looks at the names of its own module.
         format!("{read}.{}", java::words_class(&self.classes, kind, field))
+    }
+
+    /// The type of a word of the field, or of its list of items.
+    fn words_or_list(&mut self, kind: &Kind, read: &str, field: &Field) -> String {
+        let value = |this: &mut Self| {
+            let words = this.words(kind, read, field);
+            if field.words.closed {
+                words
+            } else {
+                format!("{}<{words}>", this.model("ValueOrText"))
+            }
+        };
+        let Shape::List(item) = field.shape() else {
+            return value(self);
+        };
+        let item = match item {
+            Item::Text if field.has_words() => value(self),
+            Item::Text => "String".into(),
+            Item::Integer => self.model("NumberOrWord"),
+            Item::Address | Item::Network => {
+                let class = self.model(if item == Item::Address {
+                    "Address"
+                } else {
+                    "Network"
+                });
+                format!("{}<{class}>", self.model("ValueOrText"))
+            }
+        };
+        format!("List<{item}>")
     }
 
     /// `Transaction.edit`, and a `var` for each field of an edit class.
@@ -331,7 +360,7 @@ impl Scope<'_> {
                     Shape::Integer => "Long".into(),
                     Shape::Flag | Shape::Switch(..) => "Boolean".into(),
                     Shape::IntegerOrWord => self.model("NumberOrWord"),
-                    Shape::Words => self.words(kind, &read, field),
+                    Shape::Words | Shape::List(_) => self.words_or_list(kind, &read, field),
                     Shape::Time => {
                         self.imports.insert("kotlin.time.toJavaInstant".into());
                         value = "value.toJavaInstant()";

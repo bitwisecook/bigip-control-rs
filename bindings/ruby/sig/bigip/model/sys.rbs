@@ -102,6 +102,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ApplicationAplScriptLinks
+
         # apl-checksum.
         def apl_checksum: () -> String?
 
@@ -127,13 +130,21 @@ module BigIP
         def signing_action: () -> String?
 
         # signing-key.
-        def signing_key: () -> String?
+        def signing_key: () -> (::BigIP::Model::Sys::FileSslKey)?
 
         # total-signing-status. Default: <tt>init</tt>. The device sets it.
         def total_signing_status: () -> String?
 
         # verification-status. Default: <tt>none</tt>. The device sets it.
         def verification_status: () -> String?
+
+        # api-anonymous.
+        def api_anonymous: () -> String?
+      end
+
+      # The state of each link of a <tt>sys/application/apl-script</tt>.
+      class ApplicationAplScriptLinks < ::BigIP::Model::ObjectLinks
+        def signing_key: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslKey]
       end
 
       # sys/application/custom-stat.
@@ -207,6 +218,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ApplicationTemplateLinks
+
         # description.
         def description: () -> String?
 
@@ -229,13 +243,13 @@ module BigIP
         def requires_bigip_version_min: () -> String?
 
         # requires-modules.
-        def requires_modules: () -> String?
+        def requires_modules: () -> Array[String]?
 
         # signing-action. Default: <tt>none</tt>.
         def signing_action: () -> String?
 
         # signing-key.
-        def signing_key: () -> String?
+        def signing_key: () -> (::BigIP::Model::Sys::FileSslKey)?
 
         # tmpl-checksum.
         def tmpl_checksum: () -> String?
@@ -256,12 +270,26 @@ module BigIP
         def state: () -> String?
       end
 
+      # The state of each link of a <tt>sys/application/template</tt>.
+      class ApplicationTemplateLinks < ::BigIP::Model::ObjectLinks
+        def signing_key: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslKey]
+      end
+
       # sys/application/template/actions.
       #
-      # Kind <tt>sys/application/template/actions</tt>. Access: refer.
+      # Kind <tt>sys/application/template/actions</tt>. Access: read.
       class ApplicationTemplateAction < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # html-help.
+        def html_help: () -> String?
+
+        # implementation.
+        def implementation: () -> String?
+
+        # presentation.
+        def presentation: () -> String?
       end
 
       # sys/autoscale-group.
@@ -477,7 +505,7 @@ module BigIP
         def time_out: () -> Integer?
 
         # trusted-ca-bundle.
-        def trusted_ca_bundle: () -> String?
+        def trusted_ca_bundle: () -> (::BigIP::Model::Sys::FileSslCert)?
 
         # update-interval. Default: <tt>0</tt>.
         def update_interval: () -> Integer?
@@ -493,10 +521,14 @@ module BigIP
 
         # include-bundle.
         def include_bundle: () -> ::BigIP::Model::Links[::BigIP::Model::Sys::FileSslCert]
+
+        # include-url.
+        def include_url: () -> Array[String]?
       end
 
       # The state of each link of a <tt>sys/crypto/ca-bundle-manager</tt>.
       class CryptoCaBundleManagerLinks < ::BigIP::Model::ObjectLinks
+        def trusted_ca_bundle: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
         def exclude_bundle: () -> Array[::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]]
         def include_bundle: () -> Array[::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]]
       end
@@ -558,6 +590,9 @@ module BigIP
 
         # cert-validators.
         def cert_validators: () -> String?
+
+        # fingerprint.
+        def fingerprint: () -> String?
       end
 
       # sys/crypto/cert-order-manager.
@@ -1225,6 +1260,9 @@ module BigIP
 
         # user.
         def user: () -> String?
+
+        # no-ihealth.
+        def no_ihealth: () -> String?
       end
 
       # sys/diags/ihealth-request.
@@ -1525,6 +1563,15 @@ module BigIP
 
         # user-name.
         def user_name: () -> String?
+
+        # nodes-dyn-disc.
+        def nodes_dyn_disc: () -> String?
+
+        # nodes-dyn-disc-upd.
+        def nodes_dyn_disc_upd: () -> String?
+
+        # tenant-id.
+        def tenant_id: () -> String?
       end
 
       # sys/ecm/register.
@@ -2896,6 +2943,24 @@ module BigIP
 
         # username-prompt.
         def username_prompt: () -> String?
+
+        # gui-audit.
+        def gui_audit: () -> String?
+
+        # gui-expired-cert-alert.
+        def gui_expired_cert_alert: () -> String?
+
+        # ssh-max-session-limit.
+        def ssh_max_session_limit: () -> Integer?
+
+        # ssh-max-session-limit-per-user.
+        def ssh_max_session_limit_per_user: () -> Integer?
+
+        # ssh-root-session-limit.
+        def ssh_root_session_limit: () -> String?
+
+        # ssh-session-limit.
+        def ssh_session_limit: () -> String?
       end
 
       # sys/ha-group.
@@ -2955,7 +3020,7 @@ module BigIP
         ACCESS: String
 
         # allow.
-        def allow: () -> String?
+        def allow: () -> Array[::BigIP::Network | String]?
 
         # auth-name.
         def auth_name: () -> String?
@@ -3058,6 +3123,30 @@ module BigIP
 
         # ssl-verify-depth.
         def ssl_verify_depth: () -> Integer?
+
+        # api-ratelimit.
+        def api_ratelimit: () -> Integer?
+
+        # api-ratelimit-errcode.
+        def api_ratelimit_errcode: () -> Integer?
+
+        # api-requestlimit.
+        def api_requestlimit: () -> Integer?
+
+        # max-connections-per-client.
+        def max_connections_per_client: () -> Integer?
+
+        # max-workers.
+        def max_workers: () -> Integer?
+
+        # mpm-type.
+        def mpm_type: () -> String?
+
+        # request-timeout.
+        def request_timeout: () -> Integer?
+
+        # ssl-ocsp-use-request-nonce.
+        def ssl_ocsp_use_request_nonce: () -> String?
       end
 
       # sys/hypervisor-info.
@@ -3260,7 +3349,7 @@ module BigIP
         ACCESS: String
 
         # allow.
-        def allow: () -> String?
+        def allow: () -> Array[::BigIP::Network | String]?
       end
 
       # sys/integrity/status-check.
@@ -3776,7 +3865,7 @@ module BigIP
         def hostname: () -> String?
 
         # request-options.
-        def request_options: () -> String?
+        def request_options: () -> Array[String]?
 
         # send-options.
         def send_options: () -> String?
@@ -3849,6 +3938,10 @@ module BigIP
 
         # tunnel-maintenance-mode. Default: <tt>active</tt>.
         def tunnel_maintenance_mode: () -> String?
+
+        # bfd-disabled.
+        def bfd_disabled: () -> bool?
+        def bfd_disabled?: () -> bool
       end
 
       # sys/management-proxy-config.
@@ -4502,13 +4595,13 @@ module BigIP
         ACCESS: String
 
         # agent-addresses.
-        def agent_addresses: () -> String?
+        def agent_addresses: () -> Array[String]?
 
         # agent-trap.
         def agent_trap: () -> String?
 
         # allowed-addresses.
-        def allowed_addresses: () -> String?
+        def allowed_addresses: () -> Array[::BigIP::Network | String]?
 
         # auth-trap.
         def auth_trap: () -> String?
@@ -4974,7 +5067,7 @@ module BigIP
         ACCESS: String
 
         # allow.
-        def allow: () -> String?
+        def allow: () -> Array[::BigIP::Network | String]?
 
         # banner.
         def banner: () -> String?

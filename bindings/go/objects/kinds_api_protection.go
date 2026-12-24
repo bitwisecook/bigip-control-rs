@@ -25,7 +25,7 @@ func (o APIProtection) Ref() Ref[APIProtection] { return Ref[APIProtection]{o.Na
 //
 // api-protection/profile/apiprotection.
 //
-// Kind api-protection/profile/apiprotection. Access: refer.
+// Kind api-protection/profile/apiprotection. Access: read.
 type APIProtectionProfileApiprotection struct{ node }
 
 // KindAPIProtectionProfileApiprotection is the kind of [APIProtectionProfileApiprotection], for a load.
@@ -38,6 +38,62 @@ func (APIProtectionProfileApiprotection) Kind() string { return KindAPIProtectio
 func (o APIProtectionProfileApiprotection) Ref() Ref[APIProtectionProfileApiprotection] {
 	return Ref[APIProtectionProfileApiprotection]{o.NativeKey()}
 }
+
+// BlackWhiteLists returns the parts black-white-lists. black-white-lists.
+func (o APIProtectionProfileApiprotection) BlackWhiteLists() (Parts[APIProtectionProfileApiprotectionBlackWhiteList], error) {
+	return partsOf[APIProtectionProfileApiprotectionBlackWhiteList](o.node, "black-white-lists")
+}
+
+// CreateSecurityPolicy returns create-security-policy. create-security-policy.
+func (o APIProtectionProfileApiprotection) CreateSecurityPolicy() (string, error) {
+	return text(o.node, "create-security-policy")
+}
+
+// DNSMode returns dns-mode. dns-mode.
+func (o APIProtectionProfileApiprotection) DNSMode() (string, error) { return text(o.node, "dns-mode") }
+
+// LastGeneratedPathID returns last-generated-path-id. last-generated-path-id.
+func (o APIProtectionProfileApiprotection) LastGeneratedPathID() (int64, error) {
+	return integer(o.node, "last-generated-path-id")
+}
+
+// MaxConcurrentSubsessions returns max-concurrent-subsessions. max-concurrent-subsessions.
+func (o APIProtectionProfileApiprotection) MaxConcurrentSubsessions() (int64, error) {
+	return integer(o.node, "max-concurrent-subsessions")
+}
+
+// Paths returns the parts paths. paths.
+func (o APIProtectionProfileApiprotection) Paths() (Parts[APIProtectionProfileApiprotectionPath], error) {
+	return partsOf[APIProtectionProfileApiprotectionPath](o.node, "paths")
+}
+
+// RateLimitingConfigs returns the parts rate-limiting-configs. rate-limiting-configs.
+func (o APIProtectionProfileApiprotection) RateLimitingConfigs() (Parts[APIProtectionProfileApiprotectionRateLimitingConfig], error) {
+	return partsOf[APIProtectionProfileApiprotectionRateLimitingConfig](o.node, "rate-limiting-configs")
+}
+
+// RateLimitingKeys returns the parts rate-limiting-keys. rate-limiting-keys.
+func (o APIProtectionProfileApiprotection) RateLimitingKeys() (Parts[APIProtectionProfileApiprotectionRateLimitingKey], error) {
+	return partsOf[APIProtectionProfileApiprotectionRateLimitingKey](o.node, "rate-limiting-keys")
+}
+
+// Responses returns the parts responses. responses.
+func (o APIProtectionProfileApiprotection) Responses() (Parts[APIProtectionProfileApiprotectionResponse], error) {
+	return partsOf[APIProtectionProfileApiprotectionResponse](o.node, "responses")
+}
+
+// SecurityPolicyCreated returns security-policy-created. security-policy-created.
+func (o APIProtectionProfileApiprotection) SecurityPolicyCreated() (string, error) {
+	return text(o.node, "security-policy-created")
+}
+
+// Servers returns the parts servers. servers.
+func (o APIProtectionProfileApiprotection) Servers() (Parts[APIProtectionProfileApiprotectionServer], error) {
+	return partsOf[APIProtectionProfileApiprotectionServer](o.node, "servers")
+}
+
+// UsePool returns use-pool. use-pool.
+func (o APIProtectionProfileApiprotection) UsePool() (string, error) { return text(o.node, "use-pool") }
 
 // APIProtectionProfileApiprotectionBlackWhiteList is an object of the kind api-protection/profile/apiprotection/black-white-lists.
 //

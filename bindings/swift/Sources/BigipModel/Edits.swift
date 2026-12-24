@@ -168,6 +168,28 @@ extension ModelEdit {
         set(field, value) { .text($0.text) }
     }
 
+    func _set(_ field: String, _ value: [String]?) { set(field, value) { .list($0.map { .text($0) }) } }
+    func _set(_ field: String, _ value: [NumberOrWord]?) {
+        set(field, value) {
+            .list(
+                $0.map {
+                    switch $0 {
+                    case .number(let number): .integer(Int64(number))
+                    case .word(let word): .text(word)
+                    }
+                })
+        }
+    }
+    func _set<T>(_ field: String, _ value: [ValueOrText<T>]?) {
+        set(field, value) { .list($0.map { .text($0.description) }) }
+    }
+    func _set(_ field: String, words value: [some Word]?) {
+        if let unknown = value?.first(where: { !$0.isKnown }) {
+            return refuse(field, "\(unknown.text) is not a word of the field")
+        }
+        set(field, value) { .list($0.map { .text($0.text) }) }
+    }
+
     func _set(_ field: String, _ value: SecretToken?) {
         guard let value else { return _changes.add(field, .clear) }
         _changes.add(field, .secret(value), value)

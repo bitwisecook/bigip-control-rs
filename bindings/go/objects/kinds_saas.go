@@ -25,7 +25,7 @@ func (o Saas) Ref() Ref[Saas] { return Ref[Saas]{o.NativeKey()} }
 //
 // saas/ap-ai/profile.
 //
-// Kind saas/ap-ai/profile. Access: refer.
+// Kind saas/ap-ai/profile. Access: read.
 type SaasApAiProfile struct{ node }
 
 // KindSaasApAiProfile is the kind of [SaasApAiProfile], for a load.
@@ -36,6 +36,101 @@ func (SaasApAiProfile) Kind() string { return KindSaasApAiProfile }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SaasApAiProfile) Ref() Ref[SaasApAiProfile] { return Ref[SaasApAiProfile]{o.NativeKey()} }
+
+// AccountProtection returns account-protection. account-protection.
+func (o SaasApAiProfile) AccountProtection() (string, error) {
+	return text(o.node, "account-protection")
+}
+
+// AddConnectingIP returns add-connecting-ip. add-connecting-ip.
+func (o SaasApAiProfile) AddConnectingIP() (string, error) { return text(o.node, "add-connecting-ip") }
+
+// AiHeaderName returns ai-header-name. ai-header-name.
+func (o SaasApAiProfile) AiHeaderName() (string, error) { return text(o.node, "ai-header-name") }
+
+// ApHeaderName returns ap-header-name. ap-header-name.
+func (o SaasApAiProfile) ApHeaderName() (string, error) { return text(o.node, "ap-header-name") }
+
+// AuthenticationIntelligence returns authentication-intelligence. authentication-intelligence.
+func (o SaasApAiProfile) AuthenticationIntelligence() (string, error) {
+	return text(o.node, "authentication-intelligence")
+}
+
+// BlockResponseBody returns block-response-body. block-response-body.
+func (o SaasApAiProfile) BlockResponseBody() (string, error) {
+	return text(o.node, "block-response-body")
+}
+
+// BlockResponseCode returns block-response-code. block-response-code.
+func (o SaasApAiProfile) BlockResponseCode() (int64, error) {
+	return integer(o.node, "block-response-code")
+}
+
+// BlockResponseContentType returns block-response-content-type. block-response-content-type.
+func (o SaasApAiProfile) BlockResponseContentType() (string, error) {
+	return text(o.node, "block-response-content-type")
+}
+
+// ConnectingIPHeader returns connecting-ip-header. connecting-ip-header.
+func (o SaasApAiProfile) ConnectingIPHeader() (string, error) {
+	return text(o.node, "connecting-ip-header")
+}
+
+// DecryptCookie returns decrypt-cookie. decrypt-cookie.
+func (o SaasApAiProfile) DecryptCookie() (string, error) { return text(o.node, "decrypt-cookie") }
+
+// GUIAdvanced returns gui-advanced. gui-advanced.
+func (o SaasApAiProfile) GUIAdvanced() (string, error) { return text(o.node, "gui-advanced") }
+
+// Hostname returns hostname. hostname.
+func (o SaasApAiProfile) Hostname() (string, error) { return text(o.node, "hostname") }
+
+// JsInjectExcludePathsEnable returns js-inject-exclude-paths-enable. js-inject-exclude-paths-enable.
+func (o SaasApAiProfile) JsInjectExcludePathsEnable() (string, error) {
+	return text(o.node, "js-inject-exclude-paths-enable")
+}
+
+// JsInjectIncludePathsEnable returns js-inject-include-paths-enable. js-inject-include-paths-enable.
+func (o SaasApAiProfile) JsInjectIncludePathsEnable() (string, error) {
+	return text(o.node, "js-inject-include-paths-enable")
+}
+
+// JsInjectLocation returns js-inject-location. js-inject-location.
+func (o SaasApAiProfile) JsInjectLocation() (string, error) {
+	return text(o.node, "js-inject-location")
+}
+
+// JsInjectScriptAttribute returns js-inject-script-attribute. js-inject-script-attribute.
+func (o SaasApAiProfile) JsInjectScriptAttribute() (string, error) {
+	return text(o.node, "js-inject-script-attribute")
+}
+
+// ProtectedEndpoints returns the parts protected-endpoints. protected-endpoints.
+func (o SaasApAiProfile) ProtectedEndpoints() (Parts[SaasApAiProfileProtectedEndpoint], error) {
+	return partsOf[SaasApAiProfileProtectedEndpoint](o.node, "protected-endpoints")
+}
+
+// ProxyDestination returns proxy-destination. proxy-destination.
+func (o SaasApAiProfile) ProxyDestination() (string, error) { return text(o.node, "proxy-destination") }
+
+// RecommendationCookieName returns recommendation-cookie-name. recommendation-cookie-name.
+func (o SaasApAiProfile) RecommendationCookieName() (string, error) {
+	return text(o.node, "recommendation-cookie-name")
+}
+
+// RedirectResponseCode returns redirect-response-code. redirect-response-code.
+func (o SaasApAiProfile) RedirectResponseCode() (int64, error) {
+	return integer(o.node, "redirect-response-code")
+}
+
+// TelemetryPath returns telemetry-path. telemetry-path.
+func (o SaasApAiProfile) TelemetryPath() (string, error) { return text(o.node, "telemetry-path") }
+
+// UseProxyServer returns use-proxy-server. use-proxy-server.
+func (o SaasApAiProfile) UseProxyServer() (string, error) { return text(o.node, "use-proxy-server") }
+
+// UseSNI returns use-sni. use-sni.
+func (o SaasApAiProfile) UseSNI() (string, error) { return text(o.node, "use-sni") }
 
 // SaasApAiProfileProtectedEndpoint is an object of the kind saas/ap-ai/profile/protected-endpoints.
 //
@@ -59,7 +154,7 @@ func (o SaasApAiProfileProtectedEndpoint) Ref() Ref[SaasApAiProfileProtectedEndp
 //
 // saas/ati/profile.
 //
-// Kind saas/ati/profile. Access: refer.
+// Kind saas/ati/profile. Access: read.
 type SaasAtiProfile struct{ node }
 
 // KindSaasAtiProfile is the kind of [SaasAtiProfile], for a load.
@@ -71,11 +166,73 @@ func (SaasAtiProfile) Kind() string { return KindSaasAtiProfile }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SaasAtiProfile) Ref() Ref[SaasAtiProfile] { return Ref[SaasAtiProfile]{o.NativeKey()} }
 
+// APISvcAddConnectingIP returns api-svc-add-connecting-ip. api-svc-add-connecting-ip.
+func (o SaasAtiProfile) APISvcAddConnectingIP() (string, error) {
+	return text(o.node, "api-svc-add-connecting-ip")
+}
+
+// APISvcConnectingIPHeader returns api-svc-connecting-ip-header. api-svc-connecting-ip-header.
+func (o SaasAtiProfile) APISvcConnectingIPHeader() (string, error) {
+	return text(o.node, "api-svc-connecting-ip-header")
+}
+
+// APISvcHostname returns api-svc-hostname. api-svc-hostname.
+func (o SaasAtiProfile) APISvcHostname() (string, error) { return text(o.node, "api-svc-hostname") }
+
+// APISvcTelemetryPath returns api-svc-telemetry-path. api-svc-telemetry-path.
+func (o SaasAtiProfile) APISvcTelemetryPath() (string, error) {
+	return text(o.node, "api-svc-telemetry-path")
+}
+
+// APISvcUseSNI returns api-svc-use-sni. api-svc-use-sni.
+func (o SaasAtiProfile) APISvcUseSNI() (string, error) { return text(o.node, "api-svc-use-sni") }
+
+// BasEnable returns bas-enable. bas-enable.
+func (o SaasAtiProfile) BasEnable() (string, error) { return text(o.node, "bas-enable") }
+
+// BasHostname returns bas-hostname. bas-hostname.
+func (o SaasAtiProfile) BasHostname() (string, error) { return text(o.node, "bas-hostname") }
+
+// BasProxyDestination returns bas-proxy-destination. bas-proxy-destination.
+func (o SaasAtiProfile) BasProxyDestination() (string, error) {
+	return text(o.node, "bas-proxy-destination")
+}
+
+// BasTelemetryPath returns bas-telemetry-path. bas-telemetry-path.
+func (o SaasAtiProfile) BasTelemetryPath() (string, error) { return text(o.node, "bas-telemetry-path") }
+
+// GUIAdvanced returns gui-advanced. gui-advanced.
+func (o SaasAtiProfile) GUIAdvanced() (string, error) { return text(o.node, "gui-advanced") }
+
+// JsInjectExcludePathsEnable returns js-inject-exclude-paths-enable. js-inject-exclude-paths-enable.
+func (o SaasAtiProfile) JsInjectExcludePathsEnable() (string, error) {
+	return text(o.node, "js-inject-exclude-paths-enable")
+}
+
+// JsInjectIncludePathsEnable returns js-inject-include-paths-enable. js-inject-include-paths-enable.
+func (o SaasAtiProfile) JsInjectIncludePathsEnable() (string, error) {
+	return text(o.node, "js-inject-include-paths-enable")
+}
+
+// JsInjectLocation returns js-inject-location. js-inject-location.
+func (o SaasAtiProfile) JsInjectLocation() (string, error) { return text(o.node, "js-inject-location") }
+
+// JsInjectScriptAttribute returns js-inject-script-attribute. js-inject-script-attribute.
+func (o SaasAtiProfile) JsInjectScriptAttribute() (string, error) {
+	return text(o.node, "js-inject-script-attribute")
+}
+
+// ProxyDestination returns proxy-destination. proxy-destination.
+func (o SaasAtiProfile) ProxyDestination() (string, error) { return text(o.node, "proxy-destination") }
+
+// UseProxyServer returns use-proxy-server. use-proxy-server.
+func (o SaasAtiProfile) UseProxyServer() (string, error) { return text(o.node, "use-proxy-server") }
+
 // SaasBdProfile is an object of the kind saas/bd/profile.
 //
 // saas/bd/profile.
 //
-// Kind saas/bd/profile. Access: refer.
+// Kind saas/bd/profile. Access: read.
 type SaasBdProfile struct{ node }
 
 // KindSaasBdProfile is the kind of [SaasBdProfile], for a load.
@@ -86,6 +243,196 @@ func (SaasBdProfile) Kind() string { return KindSaasBdProfile }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SaasBdProfile) Ref() Ref[SaasBdProfile] { return Ref[SaasBdProfile]{o.NativeKey()} }
+
+// APIHostname returns api-hostname. api-hostname.
+func (o SaasBdProfile) APIHostname() (string, error) { return text(o.node, "api-hostname") }
+
+// BigipHandlesJsInjections returns bigip-handles-js-injections. bigip-handles-js-injections.
+func (o SaasBdProfile) BigipHandlesJsInjections() (string, error) {
+	return text(o.node, "bigip-handles-js-injections")
+}
+
+// BlockResponseBody returns block-response-body. block-response-body.
+func (o SaasBdProfile) BlockResponseBody() (string, error) {
+	return text(o.node, "block-response-body")
+}
+
+// BlockResponseCode returns block-response-code. block-response-code.
+func (o SaasBdProfile) BlockResponseCode() (int64, error) {
+	return integer(o.node, "block-response-code")
+}
+
+// BlockResponseContentType returns block-response-content-type. block-response-content-type.
+func (o SaasBdProfile) BlockResponseContentType() (string, error) {
+	return text(o.node, "block-response-content-type")
+}
+
+// BlockResponses returns the parts block-responses. block-responses.
+func (o SaasBdProfile) BlockResponses() (Parts[SaasBdProfileBlockResponse], error) {
+	return partsOf[SaasBdProfileBlockResponse](o.node, "block-responses")
+}
+
+// CorsSupport returns cors-support. cors-support.
+func (o SaasBdProfile) CorsSupport() (string, error) { return text(o.node, "cors-support") }
+
+// DeploymentEnvironment returns deployment-environment. deployment-environment.
+func (o SaasBdProfile) DeploymentEnvironment() (string, error) {
+	return text(o.node, "deployment-environment")
+}
+
+// ExcludeJsInjectionFromSpecificURL returns exclude-js-injection-from-specific-url. exclude-js-injection-from-specific-url.
+func (o SaasBdProfile) ExcludeJsInjectionFromSpecificURL() (string, error) {
+	return text(o.node, "exclude-js-injection-from-specific-url")
+}
+
+// IncludePostBody returns include-post-body. include-post-body.
+func (o SaasBdProfile) IncludePostBody() (string, error) { return text(o.node, "include-post-body") }
+
+// InjectJsInSpecificURL returns inject-js-in-specific-url. inject-js-in-specific-url.
+func (o SaasBdProfile) InjectJsInSpecificURL() (string, error) {
+	return text(o.node, "inject-js-in-specific-url")
+}
+
+// InjectTelemetryJsInBodyTag returns inject-telemetry-js-in-body-tag. inject-telemetry-js-in-body-tag.
+func (o SaasBdProfile) InjectTelemetryJsInBodyTag() (string, error) {
+	return text(o.node, "inject-telemetry-js-in-body-tag")
+}
+
+// JsMode returns js-mode. js-mode.
+func (o SaasBdProfile) JsMode() (string, error) { return text(o.node, "js-mode") }
+
+// LocationForShapeJsInjection returns location-for-shape-js-injection. location-for-shape-js-injection.
+func (o SaasBdProfile) LocationForShapeJsInjection() (string, error) {
+	return text(o.node, "location-for-shape-js-injection")
+}
+
+// LogLevel returns log-level. log-level.
+func (o SaasBdProfile) LogLevel() (string, error) { return text(o.node, "log-level") }
+
+// LogPublisherLink returns the link of [SaasBdProfile.LogPublisher] with its state.
+func (o SaasBdProfile) LogPublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "log-publisher")
+}
+
+// LogPublisher follows the link log-publisher. log-publisher.
+func (o SaasBdProfile) LogPublisher() (SysLogConfigPublisher, error) {
+	return o.LogPublisherLink().Get()
+}
+
+// MitigationHandler returns mitigation-handler. mitigation-handler.
+func (o SaasBdProfile) MitigationHandler() (string, error) { return text(o.node, "mitigation-handler") }
+
+// MobileAPIHostname returns mobile-api-hostname. mobile-api-hostname.
+func (o SaasBdProfile) MobileAPIHostname() (string, error) {
+	return text(o.node, "mobile-api-hostname")
+}
+
+// MobileApplicationsInScope returns mobile-applications-in-scope. mobile-applications-in-scope.
+func (o SaasBdProfile) MobileApplicationsInScope() (string, error) {
+	return text(o.node, "mobile-applications-in-scope")
+}
+
+// MobileBlockResponseBody returns mobile-block-response-body. mobile-block-response-body.
+func (o SaasBdProfile) MobileBlockResponseBody() (string, error) {
+	return text(o.node, "mobile-block-response-body")
+}
+
+// MobileBlockResponseCode returns mobile-block-response-code. mobile-block-response-code.
+func (o SaasBdProfile) MobileBlockResponseCode() (int64, error) {
+	return integer(o.node, "mobile-block-response-code")
+}
+
+// MobileBlockResponseContentType returns mobile-block-response-content-type. mobile-block-response-content-type.
+func (o SaasBdProfile) MobileBlockResponseContentType() (string, error) {
+	return text(o.node, "mobile-block-response-content-type")
+}
+
+// MobileIncludePostBody returns mobile-include-post-body. mobile-include-post-body.
+func (o SaasBdProfile) MobileIncludePostBody() (string, error) {
+	return text(o.node, "mobile-include-post-body")
+}
+
+// MobileMitigationHandler returns mobile-mitigation-handler. mobile-mitigation-handler.
+func (o SaasBdProfile) MobileMitigationHandler() (string, error) {
+	return text(o.node, "mobile-mitigation-handler")
+}
+
+// MobileProtectedEndpoints returns the parts mobile-protected-endpoints. mobile-protected-endpoints.
+func (o SaasBdProfile) MobileProtectedEndpoints() (Parts[SaasBdProfileMobileProtectedEndpoint], error) {
+	return partsOf[SaasBdProfileMobileProtectedEndpoint](o.node, "mobile-protected-endpoints")
+}
+
+// MobileSdkConfigFetchURLAndroid returns mobile-sdk-config-fetch-url-android. mobile-sdk-config-fetch-url-android.
+func (o SaasBdProfile) MobileSdkConfigFetchURLAndroid() (string, error) {
+	return text(o.node, "mobile-sdk-config-fetch-url-android")
+}
+
+// MobileSdkConfigFetchURLIos returns mobile-sdk-config-fetch-url-ios. mobile-sdk-config-fetch-url-ios.
+func (o SaasBdProfile) MobileSdkConfigFetchURLIos() (string, error) {
+	return text(o.node, "mobile-sdk-config-fetch-url-ios")
+}
+
+// ProtectedEndpoints returns the parts protected-endpoints. protected-endpoints.
+func (o SaasBdProfile) ProtectedEndpoints() (Parts[SaasBdProfileProtectedEndpoint], error) {
+	return partsOf[SaasBdProfileProtectedEndpoint](o.node, "protected-endpoints")
+}
+
+// RedirectResponseCode returns redirect-response-code. redirect-response-code.
+func (o SaasBdProfile) RedirectResponseCode() (int64, error) {
+	return integer(o.node, "redirect-response-code")
+}
+
+// RedirectResponses returns the parts redirect-responses. redirect-responses.
+func (o SaasBdProfile) RedirectResponses() (Parts[SaasBdProfileRedirectResponse], error) {
+	return partsOf[SaasBdProfileRedirectResponse](o.node, "redirect-responses")
+}
+
+// ReportTransactionResult returns report-transaction-result. report-transaction-result.
+func (o SaasBdProfile) ReportTransactionResult() (string, error) {
+	return text(o.node, "report-transaction-result")
+}
+
+// ServiceLevel returns service-level. service-level.
+func (o SaasBdProfile) ServiceLevel() (string, error) { return text(o.node, "service-level") }
+
+// ShapeAPIResponseTimeout returns shape-api-response-timeout. shape-api-response-timeout.
+func (o SaasBdProfile) ShapeAPIResponseTimeout() (int64, error) {
+	return integer(o.node, "shape-api-response-timeout")
+}
+
+// ShapeJsURLOrPath returns shape-js-url-or-path. shape-js-url-or-path.
+func (o SaasBdProfile) ShapeJsURLOrPath() (string, error) {
+	return text(o.node, "shape-js-url-or-path")
+}
+
+// SourceOfClientIPAddress returns source-of-client-ip-address. source-of-client-ip-address.
+func (o SaasBdProfile) SourceOfClientIPAddress() (string, error) {
+	return text(o.node, "source-of-client-ip-address")
+}
+
+// TelemetryHeaderPrefix returns telemetry-header-prefix. telemetry-header-prefix.
+func (o SaasBdProfile) TelemetryHeaderPrefix() (string, error) {
+	return text(o.node, "telemetry-header-prefix")
+}
+
+// TelemetryRequestBodySize returns telemetry-request-body-size. telemetry-request-body-size.
+func (o SaasBdProfile) TelemetryRequestBodySize() (int64, error) {
+	return integer(o.node, "telemetry-request-body-size")
+}
+
+// TLSFingerprint returns tls-fingerprint. tls-fingerprint.
+func (o SaasBdProfile) TLSFingerprint() (string, error) { return text(o.node, "tls-fingerprint") }
+
+// UseProxy returns use-proxy. use-proxy.
+func (o SaasBdProfile) UseProxy() (string, error) { return text(o.node, "use-proxy") }
+
+// UseSNI returns use-sni. use-sni.
+func (o SaasBdProfile) UseSNI() (string, error) { return text(o.node, "use-sni") }
+
+// WebApplicationsInScope returns web-applications-in-scope. web-applications-in-scope.
+func (o SaasBdProfile) WebApplicationsInScope() (string, error) {
+	return text(o.node, "web-applications-in-scope")
+}
 
 // SaasBdProfileBlockResponse is an object of the kind saas/bd/profile/block-responses.
 //
@@ -165,7 +512,7 @@ func (o SaasBdProfileRedirectResponse) Ref() Ref[SaasBdProfileRedirectResponse] 
 //
 // saas/csd/profile.
 //
-// Kind saas/csd/profile. Access: refer.
+// Kind saas/csd/profile. Access: read.
 type SaasCsdProfile struct{ node }
 
 // KindSaasCsdProfile is the kind of [SaasCsdProfile], for a load.
@@ -176,3 +523,59 @@ func (SaasCsdProfile) Kind() string { return KindSaasCsdProfile }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SaasCsdProfile) Ref() Ref[SaasCsdProfile] { return Ref[SaasCsdProfile]{o.NativeKey()} }
+
+// AddConnectingIP returns add-connecting-ip. add-connecting-ip.
+func (o SaasCsdProfile) AddConnectingIP() (string, error) { return text(o.node, "add-connecting-ip") }
+
+// APIHostname returns api-hostname. api-hostname.
+func (o SaasCsdProfile) APIHostname() (string, error) { return text(o.node, "api-hostname") }
+
+// APIProxyDestination returns api-proxy-destination. api-proxy-destination.
+func (o SaasCsdProfile) APIProxyDestination() (string, error) {
+	return text(o.node, "api-proxy-destination")
+}
+
+// ConnectingIPHeader returns connecting-ip-header. connecting-ip-header.
+func (o SaasCsdProfile) ConnectingIPHeader() (string, error) {
+	return text(o.node, "connecting-ip-header")
+}
+
+// GUIAdvanced returns gui-advanced. gui-advanced.
+func (o SaasCsdProfile) GUIAdvanced() (string, error) { return text(o.node, "gui-advanced") }
+
+// JsInjectExcludePathsEnable returns js-inject-exclude-paths-enable. js-inject-exclude-paths-enable.
+func (o SaasCsdProfile) JsInjectExcludePathsEnable() (string, error) {
+	return text(o.node, "js-inject-exclude-paths-enable")
+}
+
+// JsInjectIncludePathsEnable returns js-inject-include-paths-enable. js-inject-include-paths-enable.
+func (o SaasCsdProfile) JsInjectIncludePathsEnable() (string, error) {
+	return text(o.node, "js-inject-include-paths-enable")
+}
+
+// JsInjectLocation returns js-inject-location. js-inject-location.
+func (o SaasCsdProfile) JsInjectLocation() (string, error) { return text(o.node, "js-inject-location") }
+
+// JsInjectScriptAttribute returns js-inject-script-attribute. js-inject-script-attribute.
+func (o SaasCsdProfile) JsInjectScriptAttribute() (string, error) {
+	return text(o.node, "js-inject-script-attribute")
+}
+
+// TelemetryHostname returns telemetry-hostname. telemetry-hostname.
+func (o SaasCsdProfile) TelemetryHostname() (string, error) {
+	return text(o.node, "telemetry-hostname")
+}
+
+// TelemetryPath returns telemetry-path. telemetry-path.
+func (o SaasCsdProfile) TelemetryPath() (string, error) { return text(o.node, "telemetry-path") }
+
+// TelemetryProxyDestination returns telemetry-proxy-destination. telemetry-proxy-destination.
+func (o SaasCsdProfile) TelemetryProxyDestination() (string, error) {
+	return text(o.node, "telemetry-proxy-destination")
+}
+
+// UseProxyServer returns use-proxy-server. use-proxy-server.
+func (o SaasCsdProfile) UseProxyServer() (string, error) { return text(o.node, "use-proxy-server") }
+
+// UseSNI returns use-sni. use-sni.
+func (o SaasCsdProfile) UseSNI() (string, error) { return text(o.node, "use-sni") }

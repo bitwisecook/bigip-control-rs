@@ -6,8 +6,8 @@
 package io.github.bitwisecook.bigip.model.asm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>asm/policy/navigation-parameter</code> in a transaction. A setter sets a
@@ -21,11 +21,10 @@ public final class PolicyNavigationParameterEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public PolicyNavigationParameterEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public PolicyNavigationParameterEdit(Draft tx, Named<PolicyNavigationParameter> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -43,28 +42,42 @@ public final class PolicyNavigationParameterEdit extends Edit {
      * Sets: URL. The path of the URL, without the protocol. Only a replacement of the object
      * changes it.
      *
-     * @param value the value. Null is refused: call <code>clearUrl</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setUrl(String value) {
-        change("url", value, "clearUrl");
+    public PolicyNavigationParameterEdit setUrl(String value) {
+        change("url", value);
+        return this;
     }
 
-    /** Clears <code>url</code>: the field takes its default. */
-    public void clearUrl() {
+    /**
+     * Clears <code>url</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyNavigationParameterEdit clearUrl() {
         clearField("url");
+        return this;
     }
 
     /**
      * Sets: Navigation parameter. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearName</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setNameValue(String value) {
-        change("name", value, "clearName");
+    public PolicyNavigationParameterEdit setNameValue(String value) {
+        change("name", value);
+        return this;
     }
 
-    /** Clears <code>name</code>: the field takes its default. */
-    public void clearName() {
+    /**
+     * Clears <code>name</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyNavigationParameterEdit clearName() {
         clearField("name");
+        return this;
     }
 }

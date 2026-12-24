@@ -423,6 +423,11 @@ func (o NetDagGlobals) ICMPHash() (string, error) { return text(o.node, "icmp-ha
 // RoundRobinMode returns round-robin-mode. round-robin-mode. Default: global.
 func (o NetDagGlobals) RoundRobinMode() (string, error) { return text(o.node, "round-robin-mode") }
 
+// ICMPMonitorPriority returns icmp-monitor-priority. icmp-monitor-priority.
+func (o NetDagGlobals) ICMPMonitorPriority() (string, error) {
+	return text(o.node, "icmp-monitor-priority")
+}
+
 // NetDNSResolver is an object of the kind net/dns-resolver.
 //
 // net/dns-resolver.
@@ -464,8 +469,13 @@ func (o NetDNSResolver) RandomizeQueryNameCase() (string, error) {
 	return text(o.node, "randomize-query-name-case")
 }
 
-// RouteDomain returns route-domain. route-domain.
-func (o NetDNSResolver) RouteDomain() (string, error) { return text(o.node, "route-domain") }
+// RouteDomainLink returns the link of [NetDNSResolver.RouteDomain] with its state.
+func (o NetDNSResolver) RouteDomainLink() Link[NetRouteDomain] {
+	return linkOf[NetRouteDomain](o.node, "route-domain")
+}
+
+// RouteDomain follows the link route-domain. route-domain.
+func (o NetDNSResolver) RouteDomain() (NetRouteDomain, error) { return o.RouteDomainLink().Get() }
 
 // Type returns type. type. Default: cache-resolver.
 func (o NetDNSResolver) Type() (string, error) { return text(o.node, "type") }
@@ -481,6 +491,27 @@ func (o NetDNSResolver) UseTCP() (string, error) { return text(o.node, "use-tcp"
 
 // UseUDP returns use-udp. use-udp. Default: yes.
 func (o NetDNSResolver) UseUDP() (string, error) { return text(o.node, "use-udp") }
+
+// NameserverMinRTT returns nameserver-min-rtt. nameserver-min-rtt.
+func (o NetDNSResolver) NameserverMinRTT() (int64, error) {
+	return integer(o.node, "nameserver-min-rtt")
+}
+
+// NameserverTTL returns nameserver-ttl. nameserver-ttl.
+func (o NetDNSResolver) NameserverTTL() (int64, error) { return integer(o.node, "nameserver-ttl") }
+
+// OutboundMsgRetry returns outbound-msg-retry. outbound-msg-retry.
+func (o NetDNSResolver) OutboundMsgRetry() (int64, error) {
+	return integer(o.node, "outbound-msg-retry")
+}
+
+// Prefetch returns prefetch. prefetch.
+func (o NetDNSResolver) Prefetch() (string, error) { return text(o.node, "prefetch") }
+
+// QnameMinimisation returns qname-minimisation. qname-minimisation.
+func (o NetDNSResolver) QnameMinimisation() (string, error) {
+	return text(o.node, "qname-minimisation")
+}
 
 // NetDNSValidatingResolver is an object of the kind net/dns-validating-resolver.
 //
@@ -736,6 +767,12 @@ func (o NetInterface) VendorPartnum() (string, error) { return text(o.node, "ven
 // VendorRevision returns vendor-revision. vendor-revision.
 func (o NetInterface) VendorRevision() (string, error) { return text(o.node, "vendor-revision") }
 
+// LacpPortPriority returns lacp-port-priority. lacp-port-priority.
+func (o NetInterface) LacpPortPriority() (int64, error) { return integer(o.node, "lacp-port-priority") }
+
+// LinkTrapsEnabled returns link-traps-enabled. link-traps-enabled.
+func (o NetInterface) LinkTrapsEnabled() (string, error) { return text(o.node, "link-traps-enabled") }
+
 // NetInterfaceCos is an object of the kind net/interface-cos.
 //
 // net/interface-cos.
@@ -832,11 +869,37 @@ func (o NetIpsecIkeDaemon) IsakmpPort() (int64, error) { return integer(o.node, 
 // LogLevel returns log-level. log-level. Default: info.
 func (o NetIpsecIkeDaemon) LogLevel() (string, error) { return text(o.node, "log-level") }
 
-// LogPublisher returns log-publisher. log-publisher.
-func (o NetIpsecIkeDaemon) LogPublisher() (string, error) { return text(o.node, "log-publisher") }
+// LogPublisherLink returns the link of [NetIpsecIkeDaemon.LogPublisher] with its state.
+func (o NetIpsecIkeDaemon) LogPublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "log-publisher")
+}
+
+// LogPublisher follows the link log-publisher. log-publisher.
+func (o NetIpsecIkeDaemon) LogPublisher() (SysLogConfigPublisher, error) {
+	return o.LogPublisherLink().Get()
+}
 
 // NattKeepAlive returns natt-keep-alive. natt-keep-alive. Default: 0.
 func (o NetIpsecIkeDaemon) NattKeepAlive() (int64, error) { return integer(o.node, "natt-keep-alive") }
+
+// NetIpsecIkePeerVersion is a word of the method Version of [NetIpsecIkePeer]. A device of a later version
+// can give another word.
+type NetIpsecIkePeerVersion string
+
+// The words that the catalogue has.
+const (
+	NetIpsecIkePeerVersionV1 NetIpsecIkePeerVersion = "v1"
+	NetIpsecIkePeerVersionV2 NetIpsecIkePeerVersion = "v2"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetIpsecIkePeerVersion) Known() bool {
+	switch word {
+	case NetIpsecIkePeerVersionV1, NetIpsecIkePeerVersionV2:
+		return true
+	}
+	return false
+}
 
 // NetIpsecIkePeer is an object of the kind net/ipsec/ike-peer.
 //
@@ -878,11 +941,21 @@ func (o NetIpsecIkePeer) Lifetime() (int64, error) { return integer(o.node, "lif
 // Mode returns mode. mode. Default: main.
 func (o NetIpsecIkePeer) Mode() (string, error) { return text(o.node, "mode") }
 
-// MyCertFile returns my-cert-file. my-cert-file.
-func (o NetIpsecIkePeer) MyCertFile() (string, error) { return text(o.node, "my-cert-file") }
+// MyCertFileLink returns the link of [NetIpsecIkePeer.MyCertFile] with its state.
+func (o NetIpsecIkePeer) MyCertFileLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "my-cert-file")
+}
 
-// MyCertKeyFile returns my-cert-key-file. my-cert-key-file.
-func (o NetIpsecIkePeer) MyCertKeyFile() (string, error) { return text(o.node, "my-cert-key-file") }
+// MyCertFile follows the link my-cert-file. my-cert-file.
+func (o NetIpsecIkePeer) MyCertFile() (SysFileSSLCert, error) { return o.MyCertFileLink().Get() }
+
+// MyCertKeyFileLink returns the link of [NetIpsecIkePeer.MyCertKeyFile] with its state.
+func (o NetIpsecIkePeer) MyCertKeyFileLink() Link[SysFileSSLKey] {
+	return linkOf[SysFileSSLKey](o.node, "my-cert-key-file")
+}
+
+// MyCertKeyFile follows the link my-cert-key-file. my-cert-key-file.
+func (o NetIpsecIkePeer) MyCertKeyFile() (SysFileSSLKey, error) { return o.MyCertKeyFileLink().Get() }
 
 // MyCertKeyPassphrase returns my-cert-key-passphrase. my-cert-key-passphrase.
 func (o NetIpsecIkePeer) MyCertKeyPassphrase() (string, error) {
@@ -965,7 +1038,67 @@ func (o NetIpsecIkePeer) TrafficSelector() (string, error) { return text(o.node,
 func (o NetIpsecIkePeer) VerifyCert() (string, error) { return text(o.node, "verify-cert") }
 
 // Version returns version. version. Default: v1.
-func (o NetIpsecIkePeer) Version() (string, error) { return text(o.node, "version") }
+func (o NetIpsecIkePeer) Version() ([]NetIpsecIkePeerVersion, error) {
+	return list(o.node, "version", asWord[NetIpsecIkePeerVersion])
+}
+
+// Ip4DHCP returns ip4-dhcp. ip4-dhcp.
+func (o NetIpsecIkePeer) Ip4DHCP() (string, error) { return text(o.node, "ip4-dhcp") }
+
+// Ip4DNS returns ip4-dns. ip4-dns.
+func (o NetIpsecIkePeer) Ip4DNS() (string, error) { return text(o.node, "ip4-dns") }
+
+// Ip6DHCP returns ip6-dhcp. ip6-dhcp.
+func (o NetIpsecIkePeer) Ip6DHCP() (string, error) { return text(o.node, "ip6-dhcp") }
+
+// Ip6DNS returns ip6-dns. ip6-dns.
+func (o NetIpsecIkePeer) Ip6DNS() (string, error) { return text(o.node, "ip6-dns") }
+
+// IsAccessIpsec returns is-access-ipsec. is-access-ipsec.
+func (o NetIpsecIkePeer) IsAccessIpsec() (string, error) { return text(o.node, "is-access-ipsec") }
+
+// LocalPort returns local-port. local-port.
+func (o NetIpsecIkePeer) LocalPort() (int64, error) { return integer(o.node, "local-port") }
+
+// OCSPHaReauth returns ocsp-ha-reauth. ocsp-ha-reauth.
+func (o NetIpsecIkePeer) OCSPHaReauth() (int64, error) { return integer(o.node, "ocsp-ha-reauth") }
+
+// OCSPJitterPercent returns ocsp-jitter-percent. ocsp-jitter-percent.
+func (o NetIpsecIkePeer) OCSPJitterPercent() (int64, error) {
+	return integer(o.node, "ocsp-jitter-percent")
+}
+
+// OCSPLifetime returns ocsp-lifetime. ocsp-lifetime.
+func (o NetIpsecIkePeer) OCSPLifetime() (int64, error) { return integer(o.node, "ocsp-lifetime") }
+
+// OCSPReauthFailOpen returns ocsp-reauth-fail-open. ocsp-reauth-fail-open.
+func (o NetIpsecIkePeer) OCSPReauthFailOpen() (string, error) {
+	return text(o.node, "ocsp-reauth-fail-open")
+}
+
+// PeerDynamicIP returns peer-dynamic-ip. peer-dynamic-ip.
+func (o NetIpsecIkePeer) PeerDynamicIP() (string, error) { return text(o.node, "peer-dynamic-ip") }
+
+// Phase1EncryptAlgorithms returns phase1-encrypt-algorithms. phase1-encrypt-algorithms.
+func (o NetIpsecIkePeer) Phase1EncryptAlgorithms() ([]string, error) {
+	return list(o.node, "phase1-encrypt-algorithms", asWord[string])
+}
+
+// Phase1HashAlgorithms returns phase1-hash-algorithms. phase1-hash-algorithms.
+func (o NetIpsecIkePeer) Phase1HashAlgorithms() ([]string, error) {
+	return list(o.node, "phase1-hash-algorithms", asWord[string])
+}
+
+// Phase1PerfectForwardSecrecies returns phase1-perfect-forward-secrecies. phase1-perfect-forward-secrecies.
+func (o NetIpsecIkePeer) Phase1PerfectForwardSecrecies() ([]string, error) {
+	return list(o.node, "phase1-perfect-forward-secrecies", asWord[string])
+}
+
+// Prfs returns prfs. prfs.
+func (o NetIpsecIkePeer) Prfs() ([]string, error) { return list(o.node, "prfs", asWord[string]) }
+
+// RemotePort returns remote-port. remote-port.
+func (o NetIpsecIkePeer) RemotePort() (int64, error) { return integer(o.node, "remote-port") }
 
 // NetIpsecIkeSa is an object of the kind net/ipsec/ike-sa.
 //
@@ -1065,6 +1198,24 @@ func (o NetIpsecIpsecPolicy) TunnelLocalAddress() (string, error) {
 func (o NetIpsecIpsecPolicy) TunnelRemoteAddress() (string, error) {
 	return text(o.node, "tunnel-remote-address")
 }
+
+// IkePhase2AuthAlgorithms returns ike-phase2-auth-algorithms. ike-phase2-auth-algorithms.
+func (o NetIpsecIpsecPolicy) IkePhase2AuthAlgorithms() ([]string, error) {
+	return list(o.node, "ike-phase2-auth-algorithms", asWord[string])
+}
+
+// IkePhase2EncryptAlgorithms returns ike-phase2-encrypt-algorithms. ike-phase2-encrypt-algorithms.
+func (o NetIpsecIpsecPolicy) IkePhase2EncryptAlgorithms() ([]string, error) {
+	return list(o.node, "ike-phase2-encrypt-algorithms", asWord[string])
+}
+
+// IkePhase2PerfectForwardSecrecies returns ike-phase2-perfect-forward-secrecies. ike-phase2-perfect-forward-secrecies.
+func (o NetIpsecIpsecPolicy) IkePhase2PerfectForwardSecrecies() ([]string, error) {
+	return list(o.node, "ike-phase2-perfect-forward-secrecies", asWord[string])
+}
+
+// IsAccessIpsec returns is-access-ipsec. is-access-ipsec.
+func (o NetIpsecIpsecPolicy) IsAccessIpsec() (string, error) { return text(o.node, "is-access-ipsec") }
 
 // NetIpsecIpsecSa is an object of the kind net/ipsec/ipsec-sa.
 //
@@ -1219,8 +1370,15 @@ func (o NetIpsecTrafficSelector) Direction() (string, error) { return text(o.nod
 // IPProtocol returns ip-protocol. ip-protocol. Default: 255.
 func (o NetIpsecTrafficSelector) IPProtocol() (int64, error) { return integer(o.node, "ip-protocol") }
 
-// IpsecPolicy returns ipsec-policy. ipsec-policy.
-func (o NetIpsecTrafficSelector) IpsecPolicy() (string, error) { return text(o.node, "ipsec-policy") }
+// IpsecPolicyLink returns the link of [NetIpsecTrafficSelector.IpsecPolicy] with its state.
+func (o NetIpsecTrafficSelector) IpsecPolicyLink() Link[NetIpsecIpsecPolicy] {
+	return linkOf[NetIpsecIpsecPolicy](o.node, "ipsec-policy")
+}
+
+// IpsecPolicy follows the link ipsec-policy. ipsec-policy.
+func (o NetIpsecTrafficSelector) IpsecPolicy() (NetIpsecIpsecPolicy, error) {
+	return o.IpsecPolicyLink().Get()
+}
 
 // Order returns order. order.
 func (o NetIpsecTrafficSelector) Order() (int64, error) { return integer(o.node, "order") }
@@ -1235,6 +1393,11 @@ func (o NetIpsecTrafficSelector) SourceAddress() (string, error) {
 
 // SourcePort returns source-port. source-port.
 func (o NetIpsecTrafficSelector) SourcePort() (int64, error) { return integer(o.node, "source-port") }
+
+// IsAccessIpsec returns is-access-ipsec. is-access-ipsec.
+func (o NetIpsecTrafficSelector) IsAccessIpsec() (string, error) {
+	return text(o.node, "is-access-ipsec")
+}
 
 // NetIpv6SubscriberPrefix is an object of the kind net/ipv6-subscriber-prefix.
 //
@@ -2762,7 +2925,7 @@ func (o NetRoutingPrefixListEntry) Ref() Ref[NetRoutingPrefixListEntry] {
 //
 // net/routing/profile/bgp.
 //
-// Kind net/routing/profile/bgp. Access: refer.
+// Kind net/routing/profile/bgp. Access: read.
 type NetRoutingProfileBGP struct{ node }
 
 // KindNetRoutingProfileBGP is the kind of [NetRoutingProfileBGP], for a load.
@@ -2775,6 +2938,30 @@ func (NetRoutingProfileBGP) Kind() string { return KindNetRoutingProfileBGP }
 func (o NetRoutingProfileBGP) Ref() Ref[NetRoutingProfileBGP] {
 	return Ref[NetRoutingProfileBGP]{o.NativeKey()}
 }
+
+// AdjOut returns adj-out. adj-out.
+func (o NetRoutingProfileBGP) AdjOut() (string, error) { return text(o.node, "adj-out") }
+
+// AggregateNexthopCheck returns aggregate-nexthop-check. aggregate-nexthop-check.
+func (o NetRoutingProfileBGP) AggregateNexthopCheck() (string, error) {
+	return text(o.node, "aggregate-nexthop-check")
+}
+
+// AsLocalCount returns as-local-count. as-local-count.
+func (o NetRoutingProfileBGP) AsLocalCount() (int64, error) { return integer(o.node, "as-local-count") }
+
+// BGPMultipleInstance returns bgp-multiple-instance. bgp-multiple-instance.
+func (o NetRoutingProfileBGP) BGPMultipleInstance() (string, error) {
+	return text(o.node, "bgp-multiple-instance")
+}
+
+// ExtendedAsnCap returns extended-asn-cap. extended-asn-cap.
+func (o NetRoutingProfileBGP) ExtendedAsnCap() (string, error) {
+	return text(o.node, "extended-asn-cap")
+}
+
+// RouterID returns router-id. router-id.
+func (o NetRoutingProfileBGP) RouterID() (string, error) { return text(o.node, "router-id") }
 
 // NetRoutingRouteMap is an object of the kind net/routing/route-map.
 //
@@ -2876,14 +3063,22 @@ func (o NetSelf) TmPartition() (string, error) { return text(o.node, "tm-partiti
 // ServicePolicy returns service-policy. service-policy.
 func (o NetSelf) ServicePolicy() (string, error) { return text(o.node, "service-policy") }
 
-// TrafficGroup returns traffic-group. traffic-group.
-func (o NetSelf) TrafficGroup() (string, error) { return text(o.node, "traffic-group") }
+// TrafficGroupLink returns the link of [NetSelf.TrafficGroup] with its state.
+func (o NetSelf) TrafficGroupLink() Link[CmTrafficGroup] {
+	return linkOf[CmTrafficGroup](o.node, "traffic-group")
+}
+
+// TrafficGroup follows the link traffic-group. traffic-group.
+func (o NetSelf) TrafficGroup() (CmTrafficGroup, error) { return o.TrafficGroupLink().Get() }
 
 // Unit returns unit. unit.
 func (o NetSelf) Unit() (int64, error) { return integer(o.node, "unit") }
 
-// VLAN returns vlan. vlan.
-func (o NetSelf) VLAN() (string, error) { return text(o.node, "vlan") }
+// VLANLink returns the link of [NetSelf.VLAN] with its state.
+func (o NetSelf) VLANLink() Link[Object] { return linkOf[Object](o.node, "vlan") }
+
+// VLAN follows the link vlan. vlan.
+func (o NetSelf) VLAN() (Object, error) { return o.VLANLink().Get() }
 
 // FwActive returns fw-active. fw-active. The device sets it.
 func (o NetSelf) FwActive() (string, error) { return text(o.node, "fw-active") }
@@ -2916,7 +3111,7 @@ func (NetSelfAllow) Kind() string { return KindNetSelfAllow }
 func (o NetSelfAllow) Ref() Ref[NetSelfAllow] { return Ref[NetSelfAllow]{o.NativeKey()} }
 
 // Defaults returns defaults. defaults.
-func (o NetSelfAllow) Defaults() (string, error) { return text(o.node, "defaults") }
+func (o NetSelfAllow) Defaults() ([]string, error) { return list(o.node, "defaults", asWord[string]) }
 
 // NetSelfFwActive is an object of the kind net/self/fw-active.
 //
@@ -3580,8 +3775,13 @@ func (o NetTunnelsGRE) Ref() Ref[NetTunnelsGRE] { return Ref[NetTunnelsGRE]{o.Na
 // AppService returns app-service. app-service.
 func (o NetTunnelsGRE) AppService() (string, error) { return text(o.node, "app-service") }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o NetTunnelsGRE) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [NetTunnelsGRE.DefaultsFrom] with its state.
+func (o NetTunnelsGRE) DefaultsFromLink() Link[NetTunnelsGRE] {
+	return linkOf[NetTunnelsGRE](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o NetTunnelsGRE) DefaultsFrom() (NetTunnelsGRE, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o NetTunnelsGRE) Description() (string, error) { return text(o.node, "description") }
@@ -3620,8 +3820,13 @@ func (o NetTunnelsIpip) Ref() Ref[NetTunnelsIpip] { return Ref[NetTunnelsIpip]{o
 // AppService returns app-service. app-service.
 func (o NetTunnelsIpip) AppService() (string, error) { return text(o.node, "app-service") }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o NetTunnelsIpip) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [NetTunnelsIpip.DefaultsFrom] with its state.
+func (o NetTunnelsIpip) DefaultsFromLink() Link[NetTunnelsIpip] {
+	return linkOf[NetTunnelsIpip](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o NetTunnelsIpip) DefaultsFrom() (NetTunnelsIpip, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o NetTunnelsIpip) Description() (string, error) { return text(o.node, "description") }
@@ -3663,8 +3868,15 @@ func (o NetTunnelsIpsec) Description() (string, error) { return text(o.node, "de
 // TmPartition returns tm-partition. tm-partition.
 func (o NetTunnelsIpsec) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
-// TrafficSelector returns traffic-selector. traffic-selector.
-func (o NetTunnelsIpsec) TrafficSelector() (string, error) { return text(o.node, "traffic-selector") }
+// TrafficSelectorLink returns the link of [NetTunnelsIpsec.TrafficSelector] with its state.
+func (o NetTunnelsIpsec) TrafficSelectorLink() Link[NetIpsecTrafficSelector] {
+	return linkOf[NetIpsecTrafficSelector](o.node, "traffic-selector")
+}
+
+// TrafficSelector follows the link traffic-selector. traffic-selector.
+func (o NetTunnelsIpsec) TrafficSelector() (NetIpsecTrafficSelector, error) {
+	return o.TrafficSelectorLink().Get()
+}
 
 // NetTunnelsLw4o6 is an object of the kind net/tunnels/lw4o6.
 //
@@ -3864,8 +4076,11 @@ func (o NetTunnelsTunnel) MTU() (int64, error) { return integer(o.node, "mtu") }
 // TmPartition returns tm-partition. tm-partition.
 func (o NetTunnelsTunnel) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
-// Profile returns profile. profile.
-func (o NetTunnelsTunnel) Profile() (string, error) { return text(o.node, "profile") }
+// ProfileLink returns the link of [NetTunnelsTunnel.Profile] with its state.
+func (o NetTunnelsTunnel) ProfileLink() Link[Object] { return linkOf[Object](o.node, "profile") }
+
+// Profile follows the link profile. profile.
+func (o NetTunnelsTunnel) Profile() (Object, error) { return o.ProfileLink().Get() }
 
 // RemoteAddress returns remote-address. remote-address.
 func (o NetTunnelsTunnel) RemoteAddress() (string, error) { return text(o.node, "remote-address") }
@@ -4018,8 +4233,8 @@ func (e NetTunnelsTunnelEdit) ClearTmPartition() NetTunnelsTunnelEdit {
 }
 
 // SetProfile sets profile. profile.
-func (e NetTunnelsTunnelEdit) SetProfile(value string) NetTunnelsTunnelEdit {
-	e.set("profile", native.Text(value))
+func (e NetTunnelsTunnelEdit) SetProfile(target Target) NetTunnelsTunnelEdit {
+	e.link("profile", target, "net/tunnels/endpoint", "net/tunnels/etherip", "net/tunnels/fec", "net/tunnels/fec-stat", "net/tunnels/geneve", "net/tunnels/gre", "net/tunnels/ipip", "net/tunnels/ipsec", "net/tunnels/lw4o6", "net/tunnels/map", "net/tunnels/ppp", "net/tunnels/tcp-forward", "net/tunnels/tunnel", "net/tunnels/v6rd", "net/tunnels/vxlan", "net/tunnels/wccp")
 	return e
 }
 
@@ -4160,8 +4375,13 @@ func (o NetTunnelsVXLAN) Ref() Ref[NetTunnelsVXLAN] { return Ref[NetTunnelsVXLAN
 // AppService returns app-service. app-service.
 func (o NetTunnelsVXLAN) AppService() (string, error) { return text(o.node, "app-service") }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o NetTunnelsVXLAN) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [NetTunnelsVXLAN.DefaultsFrom] with its state.
+func (o NetTunnelsVXLAN) DefaultsFromLink() Link[NetTunnelsVXLAN] {
+	return linkOf[NetTunnelsVXLAN](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o NetTunnelsVXLAN) DefaultsFrom() (NetTunnelsVXLAN, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o NetTunnelsVXLAN) Description() (string, error) { return text(o.node, "description") }
@@ -4292,6 +4512,18 @@ func (o NetVLAN) Tag() (int64, error) { return integer(o.node, "tag") }
 
 // Interfaces returns interfaces. interfaces.
 func (o NetVLAN) Interfaces() (string, error) { return text(o.node, "interfaces") }
+
+// DagAdjustment returns dag-adjustment. dag-adjustment.
+func (o NetVLAN) DagAdjustment() (string, error) { return text(o.node, "dag-adjustment") }
+
+// FwdMode returns fwd-mode. fwd-mode.
+func (o NetVLAN) FwdMode() (string, error) { return text(o.node, "fwd-mode") }
+
+// Ipv6PrefixLen returns ipv6-prefix-len. ipv6-prefix-len.
+func (o NetVLAN) Ipv6PrefixLen() (int64, error) { return integer(o.node, "ipv6-prefix-len") }
+
+// Nti returns nti. nti.
+func (o NetVLAN) Nti() (int64, error) { return integer(o.node, "nti") }
 
 // NetVLANAllowed is an object of the kind net/vlan-allowed.
 //

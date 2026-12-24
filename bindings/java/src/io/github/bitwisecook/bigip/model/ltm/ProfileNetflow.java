@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
 import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/profile/netflow.
@@ -89,5 +90,16 @@ public final class ProfileNetflow extends TypedObject implements Named<ProfileNe
      */
     public Optional<String> tmPartition() {
         return readText("tm-partition");
+    }
+
+    /**
+     * sampling-rate.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong samplingRate() {
+        return readInteger("sampling-rate");
     }
 }

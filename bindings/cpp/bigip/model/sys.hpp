@@ -424,11 +424,15 @@ class ApplicationAplScript : public ::bigip::model::Typed<ApplicationAplScript> 
     /** signing-action. Default: `none`. */
     ::std::optional<::std::string> signing_action() const { return text_("signing-action"); }
     /** signing-key. */
-    ::std::optional<::std::string> signing_key() const { return text_("signing-key"); }
+    ::bigip::model::Link<::bigip::model::sys::FileSslKey> signing_key() const {
+        return link_<::bigip::model::sys::FileSslKey>("signing-key");
+    }
     /** total-signing-status. Default: `init`. The device sets it. */
     ::std::optional<::std::string> total_signing_status() const { return text_("total-signing-status"); }
     /** verification-status. Default: `none`. The device sets it. */
     ::std::optional<::std::string> verification_status() const { return text_("verification-status"); }
+    /** api-anonymous. */
+    ::std::optional<::std::string> api_anonymous() const { return text_("api-anonymous"); }
 };
 
 /**
@@ -526,11 +530,15 @@ class ApplicationTemplate : public ::bigip::model::Typed<ApplicationTemplate> {
     /** requires-bigip-version-min. */
     ::std::optional<::std::string> requires_bigip_version_min() const { return text_("requires-bigip-version-min"); }
     /** requires-modules. */
-    ::std::optional<::std::string> requires_modules() const { return text_("requires-modules"); }
+    ::std::optional<::std::vector<::std::string>> requires_modules() const {
+        return list_<::std::string>("requires-modules");
+    }
     /** signing-action. Default: `none`. */
     ::std::optional<::std::string> signing_action() const { return text_("signing-action"); }
     /** signing-key. */
-    ::std::optional<::std::string> signing_key() const { return text_("signing-key"); }
+    ::bigip::model::Link<::bigip::model::sys::FileSslKey> signing_key() const {
+        return link_<::bigip::model::sys::FileSslKey>("signing-key");
+    }
     /** tmpl-checksum. */
     ::std::optional<::std::string> tmpl_checksum() const { return text_("tmpl-checksum"); }
     /** tmpl-signature. */
@@ -548,17 +556,23 @@ class ApplicationTemplate : public ::bigip::model::Typed<ApplicationTemplate> {
 /**
  * sys/application/template/actions.
  *
- * Kind `sys/application/template/actions`. Access: refer.
+ * Kind `sys/application/template/actions`. Access: read.
  */
 class ApplicationTemplateAction : public ::bigip::model::Typed<ApplicationTemplateAction> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "sys/application/template/actions";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ApplicationTemplateAction(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ApplicationTemplateAction>(::std::move(view), observation) {}
+    /** html-help. */
+    ::std::optional<::std::string> html_help() const { return text_("html-help"); }
+    /** implementation. */
+    ::std::optional<::std::string> implementation() const { return text_("implementation"); }
+    /** presentation. */
+    ::std::optional<::std::string> presentation() const { return text_("presentation"); }
 };
 
 /**
@@ -860,7 +874,9 @@ class CryptoCaBundleManager : public ::bigip::model::Typed<CryptoCaBundleManager
     /** time-out. Default: `8`. */
     ::std::optional<::std::int64_t> time_out() const { return integer_("time-out"); }
     /** trusted-ca-bundle. */
-    ::std::optional<::std::string> trusted_ca_bundle() const { return text_("trusted-ca-bundle"); }
+    ::bigip::model::Link<::bigip::model::sys::FileSslCert> trusted_ca_bundle() const {
+        return link_<::bigip::model::sys::FileSslCert>("trusted-ca-bundle");
+    }
     /** update-interval. Default: `0`. */
     ::std::optional<::std::int64_t> update_interval() const { return integer_("update-interval"); }
     /** update-now. Default: `no`. */
@@ -875,6 +891,8 @@ class CryptoCaBundleManager : public ::bigip::model::Typed<CryptoCaBundleManager
     ::bigip::model::Links<::bigip::model::sys::FileSslCert> include_bundle() const {
         return links_<::bigip::model::sys::FileSslCert>("include-bundle");
     }
+    /** include-url. */
+    ::std::optional<::std::vector<::std::string>> include_url() const { return list_<::std::string>("include-url"); }
 };
 
 /**
@@ -925,6 +943,8 @@ class CryptoCert : public ::bigip::model::Typed<CryptoCert> {
     ::std::optional<::std::string> subject_alternative_name() const { return text_("subject-alternative-name"); }
     /** cert-validators. */
     ::std::optional<::std::string> cert_validators() const { return text_("cert-validators"); }
+    /** fingerprint. */
+    ::std::optional<::std::string> fingerprint() const { return text_("fingerprint"); }
 };
 
 /**
@@ -1703,6 +1723,8 @@ class DiagsIhealth : public ::bigip::model::Typed<DiagsIhealth> {
     ::std::optional<::std::string> password() const { return text_("password"); }
     /** user. */
     ::std::optional<::std::string> user() const { return text_("user"); }
+    /** no-ihealth. */
+    ::std::optional<::std::string> no_ihealth() const { return text_("no-ihealth"); }
 };
 
 /**
@@ -2045,6 +2067,12 @@ class EcmConfig : public ::bigip::model::Typed<EcmConfig> {
     }
     /** user-name. */
     ::std::optional<::std::string> user_name() const { return text_("user-name"); }
+    /** nodes-dyn-disc. */
+    ::std::optional<::std::string> nodes_dyn_disc() const { return text_("nodes-dyn-disc"); }
+    /** nodes-dyn-disc-upd. */
+    ::std::optional<::std::string> nodes_dyn_disc_upd() const { return text_("nodes-dyn-disc-upd"); }
+    /** tenant-id. */
+    ::std::optional<::std::string> tenant_id() const { return text_("tenant-id"); }
 };
 
 /**
@@ -3454,6 +3482,20 @@ class GlobalSettings : public ::bigip::model::Typed<GlobalSettings> {
     ::std::optional<::std::string> quiet_boot() const { return text_("quiet-boot"); }
     /** username-prompt. */
     ::std::optional<::std::string> username_prompt() const { return text_("username-prompt"); }
+    /** gui-audit. */
+    ::std::optional<::std::string> gui_audit() const { return text_("gui-audit"); }
+    /** gui-expired-cert-alert. */
+    ::std::optional<::std::string> gui_expired_cert_alert() const { return text_("gui-expired-cert-alert"); }
+    /** ssh-max-session-limit. */
+    ::std::optional<::std::int64_t> ssh_max_session_limit() const { return integer_("ssh-max-session-limit"); }
+    /** ssh-max-session-limit-per-user. */
+    ::std::optional<::std::int64_t> ssh_max_session_limit_per_user() const {
+        return integer_("ssh-max-session-limit-per-user");
+    }
+    /** ssh-root-session-limit. */
+    ::std::optional<::std::string> ssh_root_session_limit() const { return text_("ssh-root-session-limit"); }
+    /** ssh-session-limit. */
+    ::std::optional<::std::string> ssh_session_limit() const { return text_("ssh-session-limit"); }
 };
 
 /**
@@ -3545,7 +3587,9 @@ class Httpd : public ::bigip::model::Typed<Httpd> {
     Httpd(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<Httpd>(::std::move(view), observation) {}
     /** allow. */
-    ::std::optional<::std::string> allow() const { return text_("allow"); }
+    ::std::optional<::std::vector<::bigip::model::ValueOrText<::bigip::Network>>> allow() const {
+        return list_<::bigip::model::ValueOrText<::bigip::Network>>("allow");
+    }
     /** auth-name. */
     ::std::optional<::std::string> auth_name() const { return text_("auth-name"); }
     /** auth-pam-dashboard-timeout. */
@@ -3620,6 +3664,24 @@ class Httpd : public ::bigip::model::Typed<Httpd> {
     ::std::optional<::std::string> ssl_verify_client() const { return text_("ssl-verify-client"); }
     /** ssl-verify-depth. */
     ::std::optional<::std::int64_t> ssl_verify_depth() const { return integer_("ssl-verify-depth"); }
+    /** api-ratelimit. */
+    ::std::optional<::std::int64_t> api_ratelimit() const { return integer_("api-ratelimit"); }
+    /** api-ratelimit-errcode. */
+    ::std::optional<::std::int64_t> api_ratelimit_errcode() const { return integer_("api-ratelimit-errcode"); }
+    /** api-requestlimit. */
+    ::std::optional<::std::int64_t> api_requestlimit() const { return integer_("api-requestlimit"); }
+    /** max-connections-per-client. */
+    ::std::optional<::std::int64_t> max_connections_per_client() const {
+        return integer_("max-connections-per-client");
+    }
+    /** max-workers. */
+    ::std::optional<::std::int64_t> max_workers() const { return integer_("max-workers"); }
+    /** mpm-type. */
+    ::std::optional<::std::string> mpm_type() const { return text_("mpm-type"); }
+    /** request-timeout. */
+    ::std::optional<::std::int64_t> request_timeout() const { return integer_("request-timeout"); }
+    /** ssl-ocsp-use-request-nonce. */
+    ::std::optional<::std::string> ssl_ocsp_use_request_nonce() const { return text_("ssl-ocsp-use-request-nonce"); }
 };
 
 /**
@@ -3893,7 +3955,9 @@ class IcontrolSoap : public ::bigip::model::Typed<IcontrolSoap> {
     IcontrolSoap(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<IcontrolSoap>(::std::move(view), observation) {}
     /** allow. */
-    ::std::optional<::std::string> allow() const { return text_("allow"); }
+    ::std::optional<::std::vector<::bigip::model::ValueOrText<::bigip::Network>>> allow() const {
+        return list_<::bigip::model::ValueOrText<::bigip::Network>>("allow");
+    }
 };
 
 /**
@@ -4537,7 +4601,9 @@ class ManagementDhcp : public ::bigip::model::Typed<ManagementDhcp> {
     /** hostname. */
     ::std::optional<::std::string> hostname() const { return text_("hostname"); }
     /** request-options. */
-    ::std::optional<::std::string> request_options() const { return text_("request-options"); }
+    ::std::optional<::std::vector<::std::string>> request_options() const {
+        return list_<::std::string>("request-options");
+    }
     /** send-options. */
     ::std::optional<::std::string> send_options() const { return text_("send-options"); }
 };
@@ -4606,6 +4672,8 @@ class ManagementOvsdb : public ::bigip::model::Typed<ManagementOvsdb> {
     ::std::optional<::std::string> tunnel_local_address() const { return text_("tunnel-local-address"); }
     /** tunnel-maintenance-mode. Default: `active`. */
     ::std::optional<::std::string> tunnel_maintenance_mode() const { return text_("tunnel-maintenance-mode"); }
+    /** bfd-disabled. */
+    ::std::optional<bool> bfd_disabled() const { return flag_("bfd-disabled"); }
 };
 
 /**
@@ -5483,11 +5551,15 @@ class Snmp : public ::bigip::model::Typed<Snmp> {
     Snmp(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<Snmp>(::std::move(view), observation) {}
     /** agent-addresses. */
-    ::std::optional<::std::string> agent_addresses() const { return text_("agent-addresses"); }
+    ::std::optional<::std::vector<::std::string>> agent_addresses() const {
+        return list_<::std::string>("agent-addresses");
+    }
     /** agent-trap. */
     ::std::optional<::std::string> agent_trap() const { return text_("agent-trap"); }
     /** allowed-addresses. */
-    ::std::optional<::std::string> allowed_addresses() const { return text_("allowed-addresses"); }
+    ::std::optional<::std::vector<::bigip::model::ValueOrText<::bigip::Network>>> allowed_addresses() const {
+        return list_<::bigip::model::ValueOrText<::bigip::Network>>("allowed-addresses");
+    }
     /** auth-trap. */
     ::std::optional<::std::string> auth_trap() const { return text_("auth-trap"); }
     /** bigip-traps. */
@@ -5957,7 +6029,9 @@ class Sshd : public ::bigip::model::Typed<Sshd> {
     Sshd(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<Sshd>(::std::move(view), observation) {}
     /** allow. */
-    ::std::optional<::std::string> allow() const { return text_("allow"); }
+    ::std::optional<::std::vector<::bigip::model::ValueOrText<::bigip::Network>>> allow() const {
+        return list_<::bigip::model::ValueOrText<::bigip::Network>>("allow");
+    }
     /** banner. */
     ::std::optional<::std::string> banner() const { return text_("banner"); }
     /** banner-text. */

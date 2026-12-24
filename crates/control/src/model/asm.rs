@@ -15,7 +15,7 @@ use std::time::SystemTime;
 use bigip_call::Error;
 use bigip_object::Value;
 
-use super::runtime::{edit_kind, link, links, number_or_word, read_kind, words};
+use super::runtime::{edit_kind, items, link, links, number_or_word, read_kind, words};
 use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
 
 read_kind! {
@@ -28,22 +28,132 @@ read_kind! {
 read_kind! {
     /// asm/action-items.
     ///
-    /// Kind `asm/action-items`. Access: refer.
-    ActionItems, "asm/action-items", Refer
+    /// Kind `asm/action-items`. Access: read.
+    ActionItems, "asm/action-items", Read
+}
+
+impl<'v> ActionItems<'v> {
+    /// created-date-time.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn created_date_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("created-date-time")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// message.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn message(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("message")
+    }
+
+    /// severity.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn severity(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("severity")
+    }
+
+    /// type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("type")
+    }
 }
 
 read_kind! {
     /// asm/advanced-settings.
     ///
-    /// Kind `asm/advanced-settings`. Access: refer.
-    AdvancedSettings, "asm/advanced-settings", Refer
+    /// Kind `asm/advanced-settings`. Access: read.
+    AdvancedSettings, "asm/advanced-settings", Read
+}
+
+impl<'v> AdvancedSettings<'v> {
+    /// format.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("format")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-user-defined.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_user_defined(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-user-defined")
+    }
+
+    /// max-value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn max_value(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("max-value")
+    }
+
+    /// min-value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn min_value(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("min-value")
+    }
+
+    /// units.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn units(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("units")
+    }
 }
 
 read_kind! {
     /// asm/attack-types.
     ///
-    /// Kind `asm/attack-types`. Access: refer.
-    AttackTypes, "asm/attack-types", Refer
+    /// Kind `asm/attack-types`. Access: read.
+    AttackTypes, "asm/attack-types", Read
+}
+
+impl<'v> AttackTypes<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
 }
 
 read_kind! {
@@ -98,8 +208,26 @@ read_kind! {
 read_kind! {
     /// asm/file-content-detection-formats.
     ///
-    /// Kind `asm/file-content-detection-formats`. Access: refer.
-    FileContentDetectionFormats, "asm/file-content-detection-formats", Refer
+    /// Kind `asm/file-content-detection-formats`. Access: read.
+    FileContentDetectionFormats, "asm/file-content-detection-formats", Read
+}
+
+impl<'v> FileContentDetectionFormats<'v> {
+    /// format-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("format-type")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
 }
 
 read_kind! {
@@ -126,8 +254,42 @@ read_kind! {
 read_kind! {
     /// asm/http-methods.
     ///
-    /// Kind `asm/http-methods`. Access: refer.
-    HttpMethods, "asm/http-methods", Refer
+    /// Kind `asm/http-methods`. Access: read.
+    HttpMethods, "asm/http-methods", Read
+}
+
+impl<'v> HttpMethods<'v> {
+    /// default-act-as.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn default_act_as(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("default-act-as")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-user-defined.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_user_defined(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-user-defined")
+    }
+
+    /// method-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn method_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("method-name")
+    }
 }
 
 read_kind! {
@@ -140,8 +302,26 @@ read_kind! {
 read_kind! {
     /// asm/incident-types.
     ///
-    /// Kind `asm/incident-types`. Access: refer.
-    IncidentTypes, "asm/incident-types", Refer
+    /// Kind `asm/incident-types`. Access: read.
+    IncidentTypes, "asm/incident-types", Read
+}
+
+impl<'v> IncidentTypes<'v> {
+    /// display-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn display_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("display-name")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
 }
 
 read_kind! {
@@ -161,15 +341,75 @@ read_kind! {
 read_kind! {
     /// asm/owasp/policy-score.
     ///
-    /// Kind `asm/owasp/policy-score`. Access: refer.
-    OwaspPolicyScore, "asm/owasp/policy-score", Refer
+    /// Kind `asm/owasp/policy-score`. Access: read.
+    OwaspPolicyScore, "asm/owasp/policy-score", Read
+}
+
+impl<'v> OwaspPolicyScore<'v> {
+    /// error-message.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("error-message")
+    }
+
+    /// last-update-micros.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// policy-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn policy_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("policy-id")
+    }
+
+    /// policy-score.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn policy_score(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("policy-score")
+    }
+
+    /// signature-staging-enabled.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn signature_staging_enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("signature-staging-enabled")
+    }
 }
 
 read_kind! {
     /// asm/owasp/policy-setting.
     ///
-    /// Kind `asm/owasp/policy-setting`. Access: refer.
-    OwaspPolicySetting, "asm/owasp/policy-setting", Refer
+    /// Kind `asm/owasp/policy-setting`. Access: read.
+    OwaspPolicySetting, "asm/owasp/policy-setting", Read
+}
+
+impl<'v> OwaspPolicySetting<'v> {
+    /// last-update-micros.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// policy-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn policy_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("policy-id")
+    }
 }
 
 read_kind! {
@@ -2374,8 +2614,18 @@ impl PolicyEdit<'_> {
 read_kind! {
     /// asm/policy-building/disallowed-filetypes.
     ///
-    /// Kind `asm/policy-building/disallowed-filetypes`. Access: refer.
-    PolicyBuildingDisallowedFiletypes, "asm/policy-building/disallowed-filetypes", Refer
+    /// Kind `asm/policy-building/disallowed-filetypes`. Access: read.
+    PolicyBuildingDisallowedFiletypes, "asm/policy-building/disallowed-filetypes", Read
+}
+
+impl<'v> PolicyBuildingDisallowedFiletypes<'v> {
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
 }
 
 read_kind! {
@@ -2395,8 +2645,58 @@ read_kind! {
 read_kind! {
     /// asm/policy-templates.
     ///
-    /// Kind `asm/policy-templates`. Access: refer.
-    PolicyTemplates, "asm/policy-templates", Refer
+    /// Kind `asm/policy-templates`. Access: read.
+    PolicyTemplates, "asm/policy-templates", Read
+}
+
+impl<'v> PolicyTemplates<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-deprecated.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_deprecated(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-deprecated")
+    }
+
+    /// policy-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn policy_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("policy-type")
+    }
+
+    /// template-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn template_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("template-type")
+    }
+
+    /// title.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn title(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("title")
+    }
 }
 
 read_kind! {
@@ -9482,8 +9782,50 @@ read_kind! {
 read_kind! {
     /// asm/refinements.
     ///
-    /// Kind `asm/refinements`. Access: refer.
-    Refinements, "asm/refinements", Refer
+    /// Kind `asm/refinements`. Access: read.
+    Refinements, "asm/refinements", Read
+}
+
+impl<'v> Refinements<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// examples.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn examples(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("examples")
+    }
+
+    /// group-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("group-name")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// title.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn title(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("title")
+    }
 }
 
 read_kind! {
@@ -9496,8 +9838,18 @@ read_kind! {
 read_kind! {
     /// asm/response-codes.
     ///
-    /// Kind `asm/response-codes`. Access: refer.
-    ResponseCodes, "asm/response-codes", Refer
+    /// Kind `asm/response-codes`. Access: read.
+    ResponseCodes, "asm/response-codes", Read
+}
+
+impl<'v> ResponseCodes<'v> {
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
 }
 
 read_kind! {
@@ -9510,15 +9862,123 @@ read_kind! {
 read_kind! {
     /// asm/sections.
     ///
-    /// Kind `asm/sections`. Access: refer.
-    Sections, "asm/sections", Refer
+    /// Kind `asm/sections`. Access: read.
+    Sections, "asm/sections", Read
+}
+
+impl<'v> Sections<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// display-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn display_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("display-name")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// inheritance-exceptions.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn inheritance_exceptions(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("inheritance-exceptions")
+    }
+
+    /// is-inheritable.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_inheritable(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-inheritable")
+    }
+
+    /// section-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn section_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("section-type")
+    }
 }
 
 read_kind! {
     /// asm/server-technologies.
     ///
-    /// Kind `asm/server-technologies`. Access: refer.
-    ServerTechnologies, "asm/server-technologies", Refer
+    /// Kind `asm/server-technologies`. Access: read.
+    ServerTechnologies, "asm/server-technologies", Read
+}
+
+impl<'v> ServerTechnologies<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// has-deception-responses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn has_deception_responses(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("has-deception-responses")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-learnable.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_learnable(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-learnable")
+    }
+
+    /// logo-file-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn logo_file_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("logo-file-name")
+    }
+
+    /// server-technology-display-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn server_technology_display_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("server-technology-display-name")
+    }
+
+    /// server-technology-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn server_technology_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("server-technology-name")
+    }
 }
 
 read_kind! {
@@ -9869,22 +10329,204 @@ impl SignatureSetsEdit<'_> {
 read_kind! {
     /// asm/signature-statuses.
     ///
-    /// Kind `asm/signature-statuses`. Access: refer.
-    SignatureStatuses, "asm/signature-statuses", Refer
+    /// Kind `asm/signature-statuses`. Access: read.
+    SignatureStatuses, "asm/signature-statuses", Read
+}
+
+impl<'v> SignatureStatuses<'v> {
+    /// bot-sigs-added.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn bot_sigs_added(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("bot-sigs-added")
+    }
+
+    /// bot-sigs-deleted.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn bot_sigs_deleted(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("bot-sigs-deleted")
+    }
+
+    /// bot-sigs-updated.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn bot_sigs_updated(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("bot-sigs-updated")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-user-defined.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_user_defined(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-user-defined")
+    }
+
+    /// load-time.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn load_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("load-time")
+    }
+
+    /// readme.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn readme(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("readme")
+    }
+
+    /// server-technologies-added.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn server_technologies_added(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("server-technologies-added")
+    }
+
+    /// server-technologies-deleted.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn server_technologies_deleted(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("server-technologies-deleted")
+    }
+
+    /// server-technologies-updated.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn server_technologies_updated(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("server-technologies-updated")
+    }
+
+    /// sigs-added.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sigs_added(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("sigs-added")
+    }
+
+    /// sigs-deleted.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sigs_deleted(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("sigs-deleted")
+    }
+
+    /// sigs-total.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sigs_total(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("sigs-total")
+    }
+
+    /// sigs-updated.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sigs_updated(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("sigs-updated")
+    }
+
+    /// sigs-updated-major.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sigs_updated_major(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("sigs-updated-major")
+    }
+
+    /// sigs-updated-minor.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sigs_updated_minor(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("sigs-updated-minor")
+    }
+
+    /// tag.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn tag(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("tag")
+    }
+
+    /// timestamp.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn timestamp(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("timestamp")
+    }
 }
 
 read_kind! {
     /// asm/signature-system-groups.
     ///
-    /// Kind `asm/signature-system-groups`. Access: refer.
-    SignatureSystemGroups, "asm/signature-system-groups", Refer
+    /// Kind `asm/signature-system-groups`. Access: read.
+    SignatureSystemGroups, "asm/signature-system-groups", Read
+}
+
+impl<'v> SignatureSystemGroups<'v> {
+    /// display-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn display_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("display-name")
+    }
+
+    /// display-order.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn display_order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("display-order")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
 }
 
 read_kind! {
     /// asm/signature-systems.
     ///
-    /// Kind `asm/signature-systems`. Access: refer.
-    SignatureSystems, "asm/signature-systems", Refer
+    /// Kind `asm/signature-systems`. Access: read.
+    SignatureSystems, "asm/signature-systems", Read
+}
+
+impl<'v> SignatureSystems<'v> {
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
 }
 
 read_kind! {
@@ -10136,22 +10778,164 @@ impl SignaturesEdit<'_> {
 read_kind! {
     /// asm/sub-violations/evasions.
     ///
-    /// Kind `asm/sub-violations/evasions`. Access: refer.
-    SubViolationsEvasions, "asm/sub-violations/evasions", Refer
+    /// Kind `asm/sub-violations/evasions`. Access: read.
+    SubViolationsEvasions, "asm/sub-violations/evasions", Read
+}
+
+impl<'v> SubViolationsEvasions<'v> {
+    /// allow-microservice-override.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn allow_microservice_override(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("allow-microservice-override")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// examples.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn examples(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("examples")
+    }
+
+    /// full-description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn full_description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("full-description")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// risk.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn risk(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("risk")
+    }
 }
 
 read_kind! {
     /// asm/sub-violations/http-protocols.
     ///
-    /// Kind `asm/sub-violations/http-protocols`. Access: refer.
-    SubViolationsHttpProtocols, "asm/sub-violations/http-protocols", Refer
+    /// Kind `asm/sub-violations/http-protocols`. Access: read.
+    SubViolationsHttpProtocols, "asm/sub-violations/http-protocols", Read
+}
+
+impl<'v> SubViolationsHttpProtocols<'v> {
+    /// allow-microservice-override.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn allow_microservice_override(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("allow-microservice-override")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// examples.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn examples(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("examples")
+    }
+
+    /// full-description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn full_description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("full-description")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// risk.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn risk(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("risk")
+    }
 }
 
 read_kind! {
     /// asm/sub-violations/web-services-securities.
     ///
-    /// Kind `asm/sub-violations/web-services-securities`. Access: refer.
-    SubViolationsWebServicesSecurities, "asm/sub-violations/web-services-securities", Refer
+    /// Kind `asm/sub-violations/web-services-securities`. Access: read.
+    SubViolationsWebServicesSecurities, "asm/sub-violations/web-services-securities", Read
+}
+
+impl<'v> SubViolationsWebServicesSecurities<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// examples.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn examples(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("examples")
+    }
+
+    /// full-description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn full_description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("full-description")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// risk.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn risk(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("risk")
+    }
 }
 
 read_kind! {
@@ -10171,8 +10955,50 @@ read_kind! {
 read_kind! {
     /// asm/tasks/apply-policy.
     ///
-    /// Kind `asm/tasks/apply-policy`. Access: refer.
-    TasksApplyPolicy, "asm/tasks/apply-policy", Refer
+    /// Kind `asm/tasks/apply-policy`. Access: read.
+    TasksApplyPolicy, "asm/tasks/apply-policy", Read
+}
+
+impl<'v> TasksApplyPolicy<'v> {
+    /// end-time.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("end-time")
+    }
+
+    /// execution-start-time.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn execution_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("execution-start-time")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// start-time.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("start-time")
+    }
+
+    /// status.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("status")
+    }
 }
 
 read_kind! {
@@ -10206,8 +11032,66 @@ read_kind! {
 read_kind! {
     /// asm/tasks/bulk.
     ///
-    /// Kind `asm/tasks/bulk`. Access: refer.
-    TasksBulk, "asm/tasks/bulk", Refer
+    /// Kind `asm/tasks/bulk`. Access: read.
+    TasksBulk, "asm/tasks/bulk", Read
+}
+
+impl<'v> TasksBulk<'v> {
+    /// end-time.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("end-time")
+    }
+
+    /// execution-start-time.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn execution_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("execution-start-time")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// start-time.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("start-time")
+    }
+
+    /// status.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("status")
+    }
+
+    /// timeout-seconds.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn timeout_seconds(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("timeout-seconds")
+    }
+
+    /// transaction.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn transaction(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("transaction")
+    }
 }
 
 read_kind! {
@@ -10395,15 +11279,131 @@ read_kind! {
 read_kind! {
     /// asm/violations.
     ///
-    /// Kind `asm/violations`. Access: refer.
-    Violations, "asm/violations", Refer
+    /// Kind `asm/violations`. Access: read.
+    Violations, "asm/violations", Read
+}
+
+impl<'v> Violations<'v> {
+    /// allow-session-tracking.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn allow_session_tracking(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("allow-session-tracking")
+    }
+
+    /// allow-violation-access.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn allow_violation_access(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("allow-violation-access")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// examples.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn examples(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("examples")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-user-defined.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_user_defined(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-user-defined")
+    }
+
+    /// risk.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn risk(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("risk")
+    }
+
+    /// severity.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn severity(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("severity")
+    }
+
+    /// title.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn title(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("title")
+    }
+
+    /// type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("type")
+    }
 }
 
 read_kind! {
     /// asm/virtual-server-profiles.
     ///
-    /// Kind `asm/virtual-server-profiles`. Access: refer.
-    VirtualServerProfiles, "asm/virtual-server-profiles", Refer
+    /// Kind `asm/virtual-server-profiles`. Access: read.
+    VirtualServerProfiles, "asm/virtual-server-profiles", Read
+}
+
+impl<'v> VirtualServerProfiles<'v> {
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// profile-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn profile_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("profile-name")
+    }
+
+    /// profile-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn profile_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("profile-type")
+    }
+
+    /// virtual-server-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn virtual_server_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("virtual-server-name")
+    }
 }
 
 read_kind! {

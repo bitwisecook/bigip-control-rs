@@ -84,6 +84,7 @@ fn interface_json(
                             .map(|word| constant_name(word))
                             .collect::<Vec<_>>(),
                         "closed": field.words.closed,
+                        "items": field.items.as_str(),
                         "on": switch.map(|(on, _)| on),
                         "off": switch.map(|(_, off)| off),
                         "unit": field.unit.as_deref(),

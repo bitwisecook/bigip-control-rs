@@ -172,7 +172,7 @@ public final class ProfileAccessEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileAccessEdit setCustomizationGroup(String value) {
+    public ProfileAccessEdit setCustomizationGroup(Named<PolicyCustomizationGroup> value) {
         change("customization-group", value);
         return this;
     }
@@ -214,7 +214,7 @@ public final class ProfileAccessEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileAccessEdit setDefaultsFrom(String value) {
+    public ProfileAccessEdit setDefaultsFrom(Named<ProfileAccess> value) {
         change("defaults-from", value);
         return this;
     }
@@ -277,7 +277,7 @@ public final class ProfileAccessEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileAccessEdit setEpsGroup(String value) {
+    public ProfileAccessEdit setEpsGroup(Named<PolicyCustomizationGroup> value) {
         change("eps-group", value);
         return this;
     }
@@ -298,7 +298,7 @@ public final class ProfileAccessEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileAccessEdit setErrormapGroup(String value) {
+    public ProfileAccessEdit setErrormapGroup(Named<PolicyCustomizationGroup> value) {
         change("errormap-group", value);
         return this;
     }
@@ -340,7 +340,7 @@ public final class ProfileAccessEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileAccessEdit setFrameworkInstallationGroup(String value) {
+    public ProfileAccessEdit setFrameworkInstallationGroup(Named<PolicyCustomizationGroup> value) {
         change("framework-installation-group", value);
         return this;
     }
@@ -361,7 +361,7 @@ public final class ProfileAccessEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileAccessEdit setGeneralUiGroup(String value) {
+    public ProfileAccessEdit setGeneralUiGroup(Named<PolicyCustomizationGroup> value) {
         change("general-ui-group", value);
         return this;
     }

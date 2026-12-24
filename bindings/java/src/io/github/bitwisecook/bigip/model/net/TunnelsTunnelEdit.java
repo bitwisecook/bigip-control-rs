@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.Target;
 
 /**
  * The changes to one <code>net/tunnels/tunnel</code> in a transaction. A setter sets a field, and a
@@ -251,11 +252,29 @@ public final class TunnelsTunnelEdit extends Edit {
     /**
      * Sets: profile.
      *
-     * @param value the value
+     * @param value the object, or its name with {@link io.github.bitwisecook.bigip.model.Ref#to}
      * @return this edit
      */
-    public TunnelsTunnelEdit setProfile(String value) {
-        change("profile", value);
+    public TunnelsTunnelEdit setProfile(Target value) {
+        change(
+                "profile",
+                value,
+                "net/tunnels/endpoint",
+                "net/tunnels/etherip",
+                "net/tunnels/fec",
+                "net/tunnels/fec-stat",
+                "net/tunnels/geneve",
+                "net/tunnels/gre",
+                "net/tunnels/ipip",
+                "net/tunnels/ipsec",
+                "net/tunnels/lw4o6",
+                "net/tunnels/map",
+                "net/tunnels/ppp",
+                "net/tunnels/tcp-forward",
+                "net/tunnels/tunnel",
+                "net/tunnels/v6rd",
+                "net/tunnels/vxlan",
+                "net/tunnels/wccp");
         return this;
     }
 

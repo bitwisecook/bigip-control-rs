@@ -14,6 +14,10 @@
  * each kind that the library can manage. kinds.hpp has the rules.
  */
 
+namespace bigip::model::sys {
+class FileSslKey;
+}
+
 /** The kinds of the module `cli`. */
 namespace bigip::model::cli {
 
@@ -188,7 +192,7 @@ class Preference : public ::bigip::model::Typed<Preference> {
     /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** prompt. */
-    ::std::optional<::std::string> prompt() const { return text_("prompt"); }
+    ::std::optional<::std::vector<::std::string>> prompt() const { return list_<::std::string>("prompt"); }
     /** show-aliases. Default: `enabled`. */
     ::std::optional<::std::string> show_aliases() const { return text_("show-aliases"); }
     /** show-imported-versions. Default: `disabled`. */
@@ -250,7 +254,9 @@ class Script : public ::bigip::model::Typed<Script> {
     /** signing-action. Default: `none`. */
     ::std::optional<::std::string> signing_action() const { return text_("signing-action"); }
     /** signing-key. */
-    ::std::optional<::std::string> signing_key() const { return text_("signing-key"); }
+    ::bigip::model::Link<::bigip::model::sys::FileSslKey> signing_key() const {
+        return link_<::bigip::model::sys::FileSslKey>("signing-key");
+    }
 };
 
 /**
@@ -369,8 +375,8 @@ class ScriptEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** signing-key. */
-    ScriptEdit &signing_key(::std::string_view value) {
-        assign_("signing-key", ::bigip::Value(value));
+    ScriptEdit &signing_key(const ::bigip::model::Named<::bigip::model::sys::FileSslKey> &target) {
+        assign_("signing-key", ::bigip::Value(target.name()));
         return *this;
     }
     /** Gives `signing-key` back its default. */

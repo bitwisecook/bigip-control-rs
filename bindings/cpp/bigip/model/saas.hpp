@@ -14,6 +14,10 @@
  * each kind that the library can manage. kinds.hpp has the rules.
  */
 
+namespace bigip::model::sys {
+class LogConfigPublisher;
+}
+
 /** The kinds of the module `saas`. */
 namespace bigip::model::saas {
 
@@ -47,17 +51,70 @@ class Saas : public ::bigip::model::Typed<Saas> {
 /**
  * saas/ap-ai/profile.
  *
- * Kind `saas/ap-ai/profile`. Access: refer.
+ * Kind `saas/ap-ai/profile`. Access: read.
  */
 class ApAiProfile : public ::bigip::model::Typed<ApAiProfile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "saas/ap-ai/profile";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ApAiProfile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ApAiProfile>(::std::move(view), observation) {}
+    /** account-protection. */
+    ::std::optional<::std::string> account_protection() const { return text_("account-protection"); }
+    /** add-connecting-ip. */
+    ::std::optional<::std::string> add_connecting_ip() const { return text_("add-connecting-ip"); }
+    /** ai-header-name. */
+    ::std::optional<::std::string> ai_header_name() const { return text_("ai-header-name"); }
+    /** ap-header-name. */
+    ::std::optional<::std::string> ap_header_name() const { return text_("ap-header-name"); }
+    /** authentication-intelligence. */
+    ::std::optional<::std::string> authentication_intelligence() const { return text_("authentication-intelligence"); }
+    /** block-response-body. */
+    ::std::optional<::std::string> block_response_body() const { return text_("block-response-body"); }
+    /** block-response-code. */
+    ::std::optional<::std::int64_t> block_response_code() const { return integer_("block-response-code"); }
+    /** block-response-content-type. */
+    ::std::optional<::std::string> block_response_content_type() const { return text_("block-response-content-type"); }
+    /** connecting-ip-header. */
+    ::std::optional<::std::string> connecting_ip_header() const { return text_("connecting-ip-header"); }
+    /** decrypt-cookie. */
+    ::std::optional<::std::string> decrypt_cookie() const { return text_("decrypt-cookie"); }
+    /** gui-advanced. */
+    ::std::optional<::std::string> gui_advanced() const { return text_("gui-advanced"); }
+    /** hostname. */
+    ::std::optional<::std::string> hostname() const { return text_("hostname"); }
+    /** js-inject-exclude-paths-enable. */
+    ::std::optional<::std::string> js_inject_exclude_paths_enable() const {
+        return text_("js-inject-exclude-paths-enable");
+    }
+    /** js-inject-include-paths-enable. */
+    ::std::optional<::std::string> js_inject_include_paths_enable() const {
+        return text_("js-inject-include-paths-enable");
+    }
+    /** js-inject-location. */
+    ::std::optional<::std::string> js_inject_location() const { return text_("js-inject-location"); }
+    /** js-inject-script-attribute. */
+    ::std::optional<::std::string> js_inject_script_attribute() const { return text_("js-inject-script-attribute"); }
+    /** protected-endpoints. */
+    ::bigip::model::Parts<::bigip::model::saas::ApAiProfileProtectedEndpoint> protected_endpoints() const {
+        return parts_<::bigip::model::saas::ApAiProfileProtectedEndpoint>("protected-endpoints",
+                                                                          "saas/ap-ai/profile/protected-endpoints");
+    }
+    /** proxy-destination. */
+    ::std::optional<::std::string> proxy_destination() const { return text_("proxy-destination"); }
+    /** recommendation-cookie-name. */
+    ::std::optional<::std::string> recommendation_cookie_name() const { return text_("recommendation-cookie-name"); }
+    /** redirect-response-code. */
+    ::std::optional<::std::int64_t> redirect_response_code() const { return integer_("redirect-response-code"); }
+    /** telemetry-path. */
+    ::std::optional<::std::string> telemetry_path() const { return text_("telemetry-path"); }
+    /** use-proxy-server. */
+    ::std::optional<::std::string> use_proxy_server() const { return text_("use-proxy-server"); }
+    /** use-sni. */
+    ::std::optional<::std::string> use_sni() const { return text_("use-sni"); }
 };
 
 /**
@@ -79,33 +136,187 @@ class ApAiProfileProtectedEndpoint : public ::bigip::model::Typed<ApAiProfilePro
 /**
  * saas/ati/profile.
  *
- * Kind `saas/ati/profile`. Access: refer.
+ * Kind `saas/ati/profile`. Access: read.
  */
 class AtiProfile : public ::bigip::model::Typed<AtiProfile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "saas/ati/profile";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     AtiProfile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AtiProfile>(::std::move(view), observation) {}
+    /** api-svc-add-connecting-ip. */
+    ::std::optional<::std::string> api_svc_add_connecting_ip() const { return text_("api-svc-add-connecting-ip"); }
+    /** api-svc-connecting-ip-header. */
+    ::std::optional<::std::string> api_svc_connecting_ip_header() const {
+        return text_("api-svc-connecting-ip-header");
+    }
+    /** api-svc-hostname. */
+    ::std::optional<::std::string> api_svc_hostname() const { return text_("api-svc-hostname"); }
+    /** api-svc-telemetry-path. */
+    ::std::optional<::std::string> api_svc_telemetry_path() const { return text_("api-svc-telemetry-path"); }
+    /** api-svc-use-sni. */
+    ::std::optional<::std::string> api_svc_use_sni() const { return text_("api-svc-use-sni"); }
+    /** bas-enable. */
+    ::std::optional<::std::string> bas_enable() const { return text_("bas-enable"); }
+    /** bas-hostname. */
+    ::std::optional<::std::string> bas_hostname() const { return text_("bas-hostname"); }
+    /** bas-proxy-destination. */
+    ::std::optional<::std::string> bas_proxy_destination() const { return text_("bas-proxy-destination"); }
+    /** bas-telemetry-path. */
+    ::std::optional<::std::string> bas_telemetry_path() const { return text_("bas-telemetry-path"); }
+    /** gui-advanced. */
+    ::std::optional<::std::string> gui_advanced() const { return text_("gui-advanced"); }
+    /** js-inject-exclude-paths-enable. */
+    ::std::optional<::std::string> js_inject_exclude_paths_enable() const {
+        return text_("js-inject-exclude-paths-enable");
+    }
+    /** js-inject-include-paths-enable. */
+    ::std::optional<::std::string> js_inject_include_paths_enable() const {
+        return text_("js-inject-include-paths-enable");
+    }
+    /** js-inject-location. */
+    ::std::optional<::std::string> js_inject_location() const { return text_("js-inject-location"); }
+    /** js-inject-script-attribute. */
+    ::std::optional<::std::string> js_inject_script_attribute() const { return text_("js-inject-script-attribute"); }
+    /** proxy-destination. */
+    ::std::optional<::std::string> proxy_destination() const { return text_("proxy-destination"); }
+    /** use-proxy-server. */
+    ::std::optional<::std::string> use_proxy_server() const { return text_("use-proxy-server"); }
 };
 
 /**
  * saas/bd/profile.
  *
- * Kind `saas/bd/profile`. Access: refer.
+ * Kind `saas/bd/profile`. Access: read.
  */
 class BdProfile : public ::bigip::model::Typed<BdProfile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "saas/bd/profile";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     BdProfile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<BdProfile>(::std::move(view), observation) {}
+    /** api-hostname. */
+    ::std::optional<::std::string> api_hostname() const { return text_("api-hostname"); }
+    /** bigip-handles-js-injections. */
+    ::std::optional<::std::string> bigip_handles_js_injections() const { return text_("bigip-handles-js-injections"); }
+    /** block-response-body. */
+    ::std::optional<::std::string> block_response_body() const { return text_("block-response-body"); }
+    /** block-response-code. */
+    ::std::optional<::std::int64_t> block_response_code() const { return integer_("block-response-code"); }
+    /** block-response-content-type. */
+    ::std::optional<::std::string> block_response_content_type() const { return text_("block-response-content-type"); }
+    /** block-responses. */
+    ::bigip::model::Parts<::bigip::model::saas::BdProfileBlockResponse> block_responses() const {
+        return parts_<::bigip::model::saas::BdProfileBlockResponse>("block-responses",
+                                                                    "saas/bd/profile/block-responses");
+    }
+    /** cors-support. */
+    ::std::optional<::std::string> cors_support() const { return text_("cors-support"); }
+    /** deployment-environment. */
+    ::std::optional<::std::string> deployment_environment() const { return text_("deployment-environment"); }
+    /** exclude-js-injection-from-specific-url. */
+    ::std::optional<::std::string> exclude_js_injection_from_specific_url() const {
+        return text_("exclude-js-injection-from-specific-url");
+    }
+    /** include-post-body. */
+    ::std::optional<::std::string> include_post_body() const { return text_("include-post-body"); }
+    /** inject-js-in-specific-url. */
+    ::std::optional<::std::string> inject_js_in_specific_url() const { return text_("inject-js-in-specific-url"); }
+    /** inject-telemetry-js-in-body-tag. */
+    ::std::optional<::std::string> inject_telemetry_js_in_body_tag() const {
+        return text_("inject-telemetry-js-in-body-tag");
+    }
+    /** js-mode. */
+    ::std::optional<::std::string> js_mode() const { return text_("js-mode"); }
+    /** location-for-shape-js-injection. */
+    ::std::optional<::std::string> location_for_shape_js_injection() const {
+        return text_("location-for-shape-js-injection");
+    }
+    /** log-level. */
+    ::std::optional<::std::string> log_level() const { return text_("log-level"); }
+    /** log-publisher. */
+    ::bigip::model::Link<::bigip::model::sys::LogConfigPublisher> log_publisher() const {
+        return link_<::bigip::model::sys::LogConfigPublisher>("log-publisher");
+    }
+    /** mitigation-handler. */
+    ::std::optional<::std::string> mitigation_handler() const { return text_("mitigation-handler"); }
+    /** mobile-api-hostname. */
+    ::std::optional<::std::string> mobile_api_hostname() const { return text_("mobile-api-hostname"); }
+    /** mobile-applications-in-scope. */
+    ::std::optional<::std::string> mobile_applications_in_scope() const {
+        return text_("mobile-applications-in-scope");
+    }
+    /** mobile-block-response-body. */
+    ::std::optional<::std::string> mobile_block_response_body() const { return text_("mobile-block-response-body"); }
+    /** mobile-block-response-code. */
+    ::std::optional<::std::int64_t> mobile_block_response_code() const {
+        return integer_("mobile-block-response-code");
+    }
+    /** mobile-block-response-content-type. */
+    ::std::optional<::std::string> mobile_block_response_content_type() const {
+        return text_("mobile-block-response-content-type");
+    }
+    /** mobile-include-post-body. */
+    ::std::optional<::std::string> mobile_include_post_body() const { return text_("mobile-include-post-body"); }
+    /** mobile-mitigation-handler. */
+    ::std::optional<::std::string> mobile_mitigation_handler() const { return text_("mobile-mitigation-handler"); }
+    /** mobile-protected-endpoints. */
+    ::bigip::model::Parts<::bigip::model::saas::BdProfileMobileProtectedEndpoint> mobile_protected_endpoints() const {
+        return parts_<::bigip::model::saas::BdProfileMobileProtectedEndpoint>(
+            "mobile-protected-endpoints", "saas/bd/profile/mobile-protected-endpoints");
+    }
+    /** mobile-sdk-config-fetch-url-android. */
+    ::std::optional<::std::string> mobile_sdk_config_fetch_url_android() const {
+        return text_("mobile-sdk-config-fetch-url-android");
+    }
+    /** mobile-sdk-config-fetch-url-ios. */
+    ::std::optional<::std::string> mobile_sdk_config_fetch_url_ios() const {
+        return text_("mobile-sdk-config-fetch-url-ios");
+    }
+    /** protected-endpoints. */
+    ::bigip::model::Parts<::bigip::model::saas::BdProfileProtectedEndpoint> protected_endpoints() const {
+        return parts_<::bigip::model::saas::BdProfileProtectedEndpoint>("protected-endpoints",
+                                                                        "saas/bd/profile/protected-endpoints");
+    }
+    /** redirect-response-code. */
+    ::std::optional<::std::int64_t> redirect_response_code() const { return integer_("redirect-response-code"); }
+    /** redirect-responses. */
+    ::bigip::model::Parts<::bigip::model::saas::BdProfileRedirectResponse> redirect_responses() const {
+        return parts_<::bigip::model::saas::BdProfileRedirectResponse>("redirect-responses",
+                                                                       "saas/bd/profile/redirect-responses");
+    }
+    /** report-transaction-result. */
+    ::std::optional<::std::string> report_transaction_result() const { return text_("report-transaction-result"); }
+    /** service-level. */
+    ::std::optional<::std::string> service_level() const { return text_("service-level"); }
+    /** shape-api-response-timeout. */
+    ::std::optional<::std::int64_t> shape_api_response_timeout() const {
+        return integer_("shape-api-response-timeout");
+    }
+    /** shape-js-url-or-path. */
+    ::std::optional<::std::string> shape_js_url_or_path() const { return text_("shape-js-url-or-path"); }
+    /** source-of-client-ip-address. */
+    ::std::optional<::std::string> source_of_client_ip_address() const { return text_("source-of-client-ip-address"); }
+    /** telemetry-header-prefix. */
+    ::std::optional<::std::string> telemetry_header_prefix() const { return text_("telemetry-header-prefix"); }
+    /** telemetry-request-body-size. */
+    ::std::optional<::std::int64_t> telemetry_request_body_size() const {
+        return integer_("telemetry-request-body-size");
+    }
+    /** tls-fingerprint. */
+    ::std::optional<::std::string> tls_fingerprint() const { return text_("tls-fingerprint"); }
+    /** use-proxy. */
+    ::std::optional<::std::string> use_proxy() const { return text_("use-proxy"); }
+    /** use-sni. */
+    ::std::optional<::std::string> use_sni() const { return text_("use-sni"); }
+    /** web-applications-in-scope. */
+    ::std::optional<::std::string> web_applications_in_scope() const { return text_("web-applications-in-scope"); }
 };
 
 /**
@@ -175,17 +386,49 @@ class BdProfileRedirectResponse : public ::bigip::model::Typed<BdProfileRedirect
 /**
  * saas/csd/profile.
  *
- * Kind `saas/csd/profile`. Access: refer.
+ * Kind `saas/csd/profile`. Access: read.
  */
 class CsdProfile : public ::bigip::model::Typed<CsdProfile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "saas/csd/profile";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     CsdProfile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<CsdProfile>(::std::move(view), observation) {}
+    /** add-connecting-ip. */
+    ::std::optional<::std::string> add_connecting_ip() const { return text_("add-connecting-ip"); }
+    /** api-hostname. */
+    ::std::optional<::std::string> api_hostname() const { return text_("api-hostname"); }
+    /** api-proxy-destination. */
+    ::std::optional<::std::string> api_proxy_destination() const { return text_("api-proxy-destination"); }
+    /** connecting-ip-header. */
+    ::std::optional<::std::string> connecting_ip_header() const { return text_("connecting-ip-header"); }
+    /** gui-advanced. */
+    ::std::optional<::std::string> gui_advanced() const { return text_("gui-advanced"); }
+    /** js-inject-exclude-paths-enable. */
+    ::std::optional<::std::string> js_inject_exclude_paths_enable() const {
+        return text_("js-inject-exclude-paths-enable");
+    }
+    /** js-inject-include-paths-enable. */
+    ::std::optional<::std::string> js_inject_include_paths_enable() const {
+        return text_("js-inject-include-paths-enable");
+    }
+    /** js-inject-location. */
+    ::std::optional<::std::string> js_inject_location() const { return text_("js-inject-location"); }
+    /** js-inject-script-attribute. */
+    ::std::optional<::std::string> js_inject_script_attribute() const { return text_("js-inject-script-attribute"); }
+    /** telemetry-hostname. */
+    ::std::optional<::std::string> telemetry_hostname() const { return text_("telemetry-hostname"); }
+    /** telemetry-path. */
+    ::std::optional<::std::string> telemetry_path() const { return text_("telemetry-path"); }
+    /** telemetry-proxy-destination. */
+    ::std::optional<::std::string> telemetry_proxy_destination() const { return text_("telemetry-proxy-destination"); }
+    /** use-proxy-server. */
+    ::std::optional<::std::string> use_proxy_server() const { return text_("use-proxy-server"); }
+    /** use-sni. */
+    ::std::optional<::std::string> use_sni() const { return text_("use-sni"); }
 };
 
 } // namespace bigip::model::saas

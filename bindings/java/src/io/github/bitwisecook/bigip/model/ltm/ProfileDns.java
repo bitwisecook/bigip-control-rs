@@ -311,4 +311,26 @@ public final class ProfileDns extends TypedObject implements Named<ProfileDns> {
     public Optional<String> useLocalBind() {
         return readText("use-local-bind");
     }
+
+    /**
+     * edns0-client-subnet-insert.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> edns0ClientSubnetInsert() {
+        return readText("edns0-client-subnet-insert");
+    }
+
+    /**
+     * enable-odoh.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> enableOdoh() {
+        return readText("enable-odoh");
+    }
 }

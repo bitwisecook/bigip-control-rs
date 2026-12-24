@@ -9,7 +9,7 @@
 use std::{fmt::Write as _, path::PathBuf};
 
 use bigip_control_generator::{
-    Access, Field, Interface, Kind, Language, Module, Shape, class_name, field_name,
+    Access, Field, Interface, Item, Kind, Language, Module, Shape, class_name, field_name,
 };
 
 use crate::{
@@ -260,7 +260,7 @@ fn read_struct(out: &mut String, interface: &Interface, kind: &Kind) {
         ),
         _ => {}
     }
-    for field in kind.fields.iter().filter(|f| f.shape() == Shape::Words) {
+    for field in kind.fields.iter().filter(|f| f.has_words()) {
         words(out, kind, field);
     }
     out.push_str("    }\n");
@@ -285,6 +285,15 @@ fn property(out: &mut String, interface: &Interface, kind: &Kind, field: &Field)
         Shape::IntegerOrWord => ("BigipModel.NumberOrWord".into(), "_number"),
         Shape::Flag | Shape::Switch(..) => ("Swift.Bool".into(), "_flag"),
         Shape::Words => (words_name(kind, field), "_word"),
+        Shape::List(item) => (
+            format!("[{}]", item_type(field, item, &words_name(kind, field))),
+            match item {
+                Item::Text if field.has_words() => "_words",
+                Item::Text => "_texts",
+                Item::Integer => "_numbers",
+                Item::Address | Item::Network => "_values",
+            },
+        ),
         Shape::Time => ("Foundation.Date".into(), "_time"),
         Shape::Address => ("BigipModel.Address".into(), "_address"),
         Shape::Endpoint => ("BigipModel.Endpoint".into(), "_endpoint"),
@@ -350,6 +359,17 @@ fn property(out: &mut String, interface: &Interface, kind: &Kind, field: &Field)
     );
 }
 
+/// The type of an item of a list. An item that does not fit stays text.
+fn item_type(field: &Field, item: Item, words: &str) -> String {
+    match item {
+        Item::Text if field.has_words() => words.to_owned(),
+        Item::Text => "Swift.String".into(),
+        Item::Integer => "BigipModel.NumberOrWord".into(),
+        Item::Address => "BigipModel.ValueOrText<BigipModel.Address>".into(),
+        Item::Network => "BigipModel.ValueOrText<BigipModel.IPNetwork>".into(),
+    }
+}
+
 /// The type that an edit takes, and the arguments of `_set`.
 fn setting(interface: &Interface, kind: &Kind, field: &Field) -> (String, String) {
     let plain = |value: &str| (value.to_owned(), "newValue".to_owned());
@@ -372,8 +392,24 @@ fn setting(interface: &Interface, kind: &Kind, field: &Field) -> (String, String
         ),
         Shape::Words => (
             format!("{}.{}", full(kind, ""), words_name(kind, field)),
-            "word: newValue".into(),
+            if field.words.closed {
+                "word: newValue".into()
+            } else {
+                "newValue?.text".into()
+            },
         ),
+        Shape::List(item) => {
+            let words = format!("{}.{}", full(kind, ""), words_name(kind, field));
+            let value = match item {
+                Item::Text if field.has_words() && field.words.closed => "words: newValue",
+                Item::Text if field.has_words() => "newValue?.map(\\.text)",
+                _ => "newValue",
+            };
+            (
+                format!("[{}]", item_type(field, item, &words)),
+                value.into(),
+            )
+        }
         Shape::Time => plain("Foundation.Date"),
         Shape::Address => plain("BigipModel.Address"),
         Shape::Endpoint => plain("BigipModel.Endpoint"),

@@ -6,9 +6,8 @@
 package io.github.bitwisecook.bigip.model.asm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>asm/policy/flow</code> in a transaction. A setter sets a field, and a
@@ -22,11 +21,10 @@ public final class PolicyFlowEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public PolicyFlowEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public PolicyFlowEdit(Draft tx, Named<PolicyFlow> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -44,112 +42,168 @@ public final class PolicyFlowEdit extends Edit {
      * Sets: From URL. A URL such as https:/a, or - for an entry point. Only a replacement of the
      * object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearFromUrl</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setFromUrl(String value) {
-        change("from-url", value, "clearFromUrl");
+    public PolicyFlowEdit setFromUrl(String value) {
+        change("from-url", value);
+        return this;
     }
 
-    /** Clears <code>from-url</code>: the field takes its default. */
-    public void clearFromUrl() {
+    /**
+     * Clears <code>from-url</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyFlowEdit clearFromUrl() {
         clearField("from-url");
+        return this;
     }
 
     /**
      * Sets: To URL. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearToUrl</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setToUrl(String value) {
-        change("to-url", value, "clearToUrl");
+    public PolicyFlowEdit setToUrl(String value) {
+        change("to-url", value);
+        return this;
     }
 
-    /** Clears <code>to-url</code>: the field takes its default. */
-    public void clearToUrl() {
+    /**
+     * Clears <code>to-url</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyFlowEdit clearToUrl() {
         clearField("to-url");
+        return this;
     }
 
     /**
      * Sets: Method. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearMethod</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setMethod(String value) {
-        change("method", value, "clearMethod");
+    public PolicyFlowEdit setMethod(String value) {
+        change("method", value);
+        return this;
     }
 
-    /** Clears <code>method</code>: the field takes its default. */
-    public void clearMethod() {
+    /**
+     * Clears <code>method</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyFlowEdit clearMethod() {
         clearField("method");
+        return this;
     }
 
     /**
      * Sets: Allow a query string. Default: <code>true</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setAllowQueryString(boolean value) {
-        change("allow-query-string", Value.of(value));
+    public PolicyFlowEdit setAllowQueryString(boolean value) {
+        change("allow-query-string", value);
+        return this;
     }
 
-    /** Clears <code>allow-query-string</code>: the field takes its default. */
-    public void clearAllowQueryString() {
+    /**
+     * Clears <code>allow-query-string</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyFlowEdit clearAllowQueryString() {
         clearField("allow-query-string");
+        return this;
     }
 
     /**
      * Sets: Check the query string. Default: <code>true</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setCheckQueryString(boolean value) {
-        change("check-query-string", Value.of(value));
+    public PolicyFlowEdit setCheckQueryString(boolean value) {
+        change("check-query-string", value);
+        return this;
     }
 
-    /** Clears <code>check-query-string</code>: the field takes its default. */
-    public void clearCheckQueryString() {
+    /**
+     * Clears <code>check-query-string</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyFlowEdit clearCheckQueryString() {
         clearField("check-query-string");
+        return this;
     }
 
     /**
      * Sets: Allow POST data.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setAllowPostData(boolean value) {
-        change("allow-post-data", Value.of(value));
+    public PolicyFlowEdit setAllowPostData(boolean value) {
+        change("allow-post-data", value);
+        return this;
     }
 
-    /** Clears <code>allow-post-data</code>: the field takes its default. */
-    public void clearAllowPostData() {
+    /**
+     * Clears <code>allow-post-data</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyFlowEdit clearAllowPostData() {
         clearField("allow-post-data");
+        return this;
     }
 
     /**
      * Sets: Check POST data.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setCheckPostData(boolean value) {
-        change("check-post-data", Value.of(value));
+    public PolicyFlowEdit setCheckPostData(boolean value) {
+        change("check-post-data", value);
+        return this;
     }
 
-    /** Clears <code>check-post-data</code>: the field takes its default. */
-    public void clearCheckPostData() {
+    /**
+     * Clears <code>check-post-data</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyFlowEdit clearCheckPostData() {
         clearField("check-post-data");
+        return this;
     }
 
     /**
      * Sets: Frame target.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setFrameIndex(long value) {
-        change("frame-index", Value.of(value));
+    public PolicyFlowEdit setFrameIndex(long value) {
+        change("frame-index", value);
+        return this;
     }
 
-    /** Clears <code>frame-index</code>: the field takes its default. */
-    public void clearFrameIndex() {
+    /**
+     * Clears <code>frame-index</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyFlowEdit clearFrameIndex() {
         clearField("frame-index");
+        return this;
     }
 }

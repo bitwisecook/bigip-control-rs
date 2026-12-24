@@ -243,7 +243,7 @@ facts = { form = "list" }
 part = "model"
 record = "field"
 id = "ltm/profile/http2#activation-modes"
-facts = { form = "list" }
+facts = { form = "list", keywords = ["alpn", "npn", "always"] }
 
 [[record]]
 part = "model"
@@ -267,7 +267,7 @@ facts = { form = "list" }
 part = "model"
 record = "field"
 id = "ltm/profile/socks#protocol-versions"
-facts = { form = "list" }
+facts = { form = "list", keywords = ["socks4", "socks4a", "socks5"] }
 
 [[record]]
 part = "model"
@@ -357,7 +357,7 @@ facts = { name = "prfs" }
 part = "model"
 record = "field"
 id = "net/ipsec/ike-peer#version"
-facts = { form = "list" }
+facts = { form = "list", keywords = ["v1", "v2"] }
 
 [[record]]
 part = "model"

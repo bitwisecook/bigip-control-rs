@@ -661,6 +661,11 @@ bigip_auth_password_policy_get_required_uppercase(bigip_auth_password_policy obj
                                                   int64_t *value) {
     return bigip_model_integer(object.observation, "required-uppercase", value);
 }
+/** lockout-duration. */
+static inline bigip_got
+bigip_auth_password_policy_get_lockout_duration(bigip_auth_password_policy object, int64_t *value) {
+    return bigip_model_integer(object.observation, "lockout-duration", value);
+}
 
 // auth/radius
 
@@ -1006,6 +1011,10 @@ static inline bigip_got bigip_auth_user_get_prompt_for_password(bigip_auth_user 
 /** shell. */
 static inline bigip_got bigip_auth_user_get_shell(bigip_auth_user object, const char **value) {
     return bigip_model_text(object.observation, "shell", value);
+}
+/** session-limit. */
+static inline bigip_got bigip_auth_user_get_session_limit(bigip_auth_user object, int64_t *value) {
+    return bigip_model_integer(object.observation, "session-limit", value);
 }
 
 #ifdef __cplusplus

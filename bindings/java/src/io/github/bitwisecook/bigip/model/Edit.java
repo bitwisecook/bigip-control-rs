@@ -136,6 +136,31 @@ public abstract class Edit implements Target {
     }
 
     /**
+     * Sets a field to a value, or to a text in its place.
+     *
+     * @param id catalogue name
+     * @param value value
+     */
+    protected final void change(String id, ValueOrText<?> value) { change(id, present(id, value).toString()); }
+
+    /**
+     * Sets a list.
+     *
+     * @param id catalogue name
+     * @param items items, in order
+     */
+    protected final void changeList(String id, List<?> items) {
+        set(id, Value.list(present(id, items).stream().map(item -> item(id, item)).toList()));
+    }
+
+    private static Value item(String id, Object item) {
+        if (item instanceof NumberOrWord.Number(long number)) return Value.of(number);
+        var text = item instanceof Word word ? word.text() : item.toString();
+        if (text.isEmpty()) throw new IllegalArgumentException(id + ": " + item + " is not an item of the list");
+        return Value.of(text);
+    }
+
+    /**
      * Sets a field to a time.
      *
      * @param id catalogue name

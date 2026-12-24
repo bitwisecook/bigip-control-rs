@@ -11,10 +11,13 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Optional;
+import java.util.OptionalLong;
+
 /**
  * asm/signature-system-groups.
  *
- * <p>Kind <code>asm/signature-system-groups</code>. Access: refer.
+ * <p>Kind <code>asm/signature-system-groups</code>. Access: read.
  */
 public final class SignatureSystemGroups extends TypedObject
         implements Named<SignatureSystemGroups> {
@@ -22,7 +25,7 @@ public final class SignatureSystemGroups extends TypedObject
     public static final String KIND = "asm/signature-system-groups";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +36,38 @@ public final class SignatureSystemGroups extends TypedObject
      */
     public SignatureSystemGroups(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * display-name.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> displayName() {
+        return readText("display-name");
+    }
+
+    /**
+     * display-order.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong displayOrder() {
+        return readInteger("display-order");
+    }
+
+    /**
+     * id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> id() {
+        return readText("id");
     }
 }

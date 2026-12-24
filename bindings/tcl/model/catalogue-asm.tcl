@@ -13,18 +13,31 @@
         }
     }
     ActionItems {
-        kind asm/action-items access refer
+        kind asm/action-items access read
         fields {
+            created_date_time {created-date-time text 1 clear_created_date_time {} {}}
+            id {id text 1 clear_id {} {}}
+            message {message text 1 clear_message {} {}}
+            severity {severity text 1 clear_severity {} {}}
+            type {type text 1 clear_type {} {}}
         }
     }
     AdvancedSettings {
-        kind asm/advanced-settings access refer
+        kind asm/advanced-settings access read
         fields {
+            format {format text 1 clear_format {} {}}
+            id {id text 1 clear_id {} {}}
+            is_user_defined {is-user-defined flag 1 clear_is_user_defined {} {}}
+            max_value {max-value integer 1 clear_max_value {} {}}
+            min_value {min-value integer 1 clear_min_value {} {}}
+            units {units text 1 clear_units {} {}}
         }
     }
     AttackTypes {
-        kind asm/attack-types access refer
+        kind asm/attack-types access read
         fields {
+            description {description text 1 clear_description {} {}}
+            id {id text 1 clear_id {} {}}
         }
     }
     Certificates {
@@ -63,8 +76,10 @@
         }
     }
     FileContentDetectionFormats {
-        kind asm/file-content-detection-formats access refer
+        kind asm/file-content-detection-formats access read
         fields {
+            format_type {format-type text 1 clear_format_type {} {}}
+            id {id text 1 clear_id {} {}}
         }
     }
     FileTransferDownloads {
@@ -83,8 +98,12 @@
         }
     }
     HttpMethods {
-        kind asm/http-methods access refer
+        kind asm/http-methods access read
         fields {
+            default_act_as {default-act-as text 1 clear_default_act_as {} {}}
+            id {id text 1 clear_id {} {}}
+            is_user_defined {is-user-defined flag 1 clear_is_user_defined {} {}}
+            method_name {method-name text 1 clear_method_name {} {}}
         }
     }
     HttpclassAsm {
@@ -93,8 +112,10 @@
         }
     }
     IncidentTypes {
-        kind asm/incident-types access refer
+        kind asm/incident-types access read
         fields {
+            display_name {display-name text 1 clear_display_name {} {}}
+            id {id text 1 clear_id {} {}}
         }
     }
     MonitorsBruteForceLoginPages {
@@ -108,13 +129,20 @@
         }
     }
     OwaspPolicyScore {
-        kind asm/owasp/policy-score access refer
+        kind asm/owasp/policy-score access read
         fields {
+            error_message {error-message text 1 clear_error_message {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            policy_id {policy-id text 1 clear_policy_id {} {}}
+            policy_score {policy-score integer 1 clear_policy_score {} {}}
+            signature_staging_enabled {signature-staging-enabled flag 1 clear_signature_staging_enabled {} {}}
         }
     }
     OwaspPolicySetting {
-        kind asm/owasp/policy-setting access refer
+        kind asm/owasp/policy-setting access read
         fields {
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            policy_id {policy-id text 1 clear_policy_id {} {}}
         }
     }
     PoliciesActionItem {
@@ -362,8 +390,9 @@
         }
     }
     PolicyBuildingDisallowedFiletypes {
-        kind asm/policy-building/disallowed-filetypes access refer
+        kind asm/policy-building/disallowed-filetypes access read
         fields {
+            id {id text 1 clear_id {} {}}
         }
     }
     PolicyDiffs {
@@ -377,8 +406,14 @@
         }
     }
     PolicyTemplates {
-        kind asm/policy-templates access refer
+        kind asm/policy-templates access read
         fields {
+            description {description text 1 clear_description {} {}}
+            id {id text 1 clear_id {} {}}
+            is_deprecated {is-deprecated flag 1 clear_is_deprecated {} {}}
+            policy_type {policy-type text 1 clear_policy_type {} {}}
+            template_type {template-type text 1 clear_template_type {} {}}
+            title {title text 1 clear_title {} {}}
         }
     }
     PolicyAccessProfile {
@@ -801,8 +836,13 @@
         }
     }
     Refinements {
-        kind asm/refinements access refer
+        kind asm/refinements access read
         fields {
+            description {description text 1 clear_description {} {}}
+            examples {examples text 1 clear_examples {} {}}
+            group_name {group-name text 1 clear_group_name {} {}}
+            id {id text 1 clear_id {} {}}
+            title {title text 1 clear_title {} {}}
         }
     }
     ResponseCode {
@@ -811,8 +851,9 @@
         }
     }
     ResponseCodes {
-        kind asm/response-codes access refer
+        kind asm/response-codes access read
         fields {
+            id {id text 1 clear_id {} {}}
         }
     }
     SavedFilters {
@@ -821,13 +862,26 @@
         }
     }
     Sections {
-        kind asm/sections access refer
+        kind asm/sections access read
         fields {
+            description {description text 1 clear_description {} {}}
+            display_name {display-name text 1 clear_display_name {} {}}
+            id {id text 1 clear_id {} {}}
+            inheritance_exceptions {inheritance-exceptions text 1 clear_inheritance_exceptions {} {}}
+            is_inheritable {is-inheritable flag 1 clear_is_inheritable {} {}}
+            section_type {section-type text 1 clear_section_type {} {}}
         }
     }
     ServerTechnologies {
-        kind asm/server-technologies access refer
+        kind asm/server-technologies access read
         fields {
+            description {description text 1 clear_description {} {}}
+            has_deception_responses {has-deception-responses flag 1 clear_has_deception_responses {} {}}
+            id {id text 1 clear_id {} {}}
+            is_learnable {is-learnable flag 1 clear_is_learnable {} {}}
+            logo_file_name {logo-file-name text 1 clear_logo_file_name {} {}}
+            server_technology_display_name {server-technology-display-name text 1 clear_server_technology_display_name {} {}}
+            server_technology_name {server-technology-name text 1 clear_server_technology_name {} {}}
         }
     }
     SignatureSets {
@@ -851,18 +905,40 @@
         }
     }
     SignatureStatuses {
-        kind asm/signature-statuses access refer
+        kind asm/signature-statuses access read
         fields {
+            bot_sigs_added {bot-sigs-added integer 1 clear_bot_sigs_added {} {}}
+            bot_sigs_deleted {bot-sigs-deleted integer 1 clear_bot_sigs_deleted {} {}}
+            bot_sigs_updated {bot-sigs-updated integer 1 clear_bot_sigs_updated {} {}}
+            id {id text 1 clear_id {} {}}
+            is_user_defined {is-user-defined flag 1 clear_is_user_defined {} {}}
+            load_time {load-time text 1 clear_load_time {} {}}
+            readme {readme text 1 clear_readme {} {}}
+            server_technologies_added {server-technologies-added integer 1 clear_server_technologies_added {} {}}
+            server_technologies_deleted {server-technologies-deleted integer 1 clear_server_technologies_deleted {} {}}
+            server_technologies_updated {server-technologies-updated integer 1 clear_server_technologies_updated {} {}}
+            sigs_added {sigs-added integer 1 clear_sigs_added {} {}}
+            sigs_deleted {sigs-deleted integer 1 clear_sigs_deleted {} {}}
+            sigs_total {sigs-total integer 1 clear_sigs_total {} {}}
+            sigs_updated {sigs-updated integer 1 clear_sigs_updated {} {}}
+            sigs_updated_major {sigs-updated-major integer 1 clear_sigs_updated_major {} {}}
+            sigs_updated_minor {sigs-updated-minor integer 1 clear_sigs_updated_minor {} {}}
+            tag {tag text 1 clear_tag {} {}}
+            timestamp {timestamp text 1 clear_timestamp {} {}}
         }
     }
     SignatureSystemGroups {
-        kind asm/signature-system-groups access refer
+        kind asm/signature-system-groups access read
         fields {
+            display_name {display-name text 1 clear_display_name {} {}}
+            display_order {display-order integer 1 clear_display_order {} {}}
+            id {id text 1 clear_id {} {}}
         }
     }
     SignatureSystems {
-        kind asm/signature-systems access refer
+        kind asm/signature-systems access read
         fields {
+            id {id text 1 clear_id {} {}}
         }
     }
     Signatures {
@@ -882,18 +958,35 @@
         }
     }
     SubViolationsEvasions {
-        kind asm/sub-violations/evasions access refer
+        kind asm/sub-violations/evasions access read
         fields {
+            allow_microservice_override {allow-microservice-override flag 1 clear_allow_microservice_override {} {}}
+            description {description text 1 clear_description {} {}}
+            examples {examples text 1 clear_examples {} {}}
+            full_description {full-description text 1 clear_full_description {} {}}
+            id {id text 1 clear_id {} {}}
+            risk {risk text 1 clear_risk {} {}}
         }
     }
     SubViolationsHttpProtocols {
-        kind asm/sub-violations/http-protocols access refer
+        kind asm/sub-violations/http-protocols access read
         fields {
+            allow_microservice_override {allow-microservice-override flag 1 clear_allow_microservice_override {} {}}
+            description {description text 1 clear_description {} {}}
+            examples {examples text 1 clear_examples {} {}}
+            full_description {full-description text 1 clear_full_description {} {}}
+            id {id text 1 clear_id {} {}}
+            risk {risk text 1 clear_risk {} {}}
         }
     }
     SubViolationsWebServicesSecurities {
-        kind asm/sub-violations/web-services-securities access refer
+        kind asm/sub-violations/web-services-securities access read
         fields {
+            description {description text 1 clear_description {} {}}
+            examples {examples text 1 clear_examples {} {}}
+            full_description {full-description text 1 clear_full_description {} {}}
+            id {id text 1 clear_id {} {}}
+            risk {risk text 1 clear_risk {} {}}
         }
     }
     Tags {
@@ -907,8 +1000,13 @@
         }
     }
     TasksApplyPolicy {
-        kind asm/tasks/apply-policy access refer
+        kind asm/tasks/apply-policy access read
         fields {
+            end_time {end-time text 1 clear_end_time {} {}}
+            execution_start_time {execution-start-time text 1 clear_execution_start_time {} {}}
+            id {id text 1 clear_id {} {}}
+            start_time {start-time text 1 clear_start_time {} {}}
+            status {status text 1 clear_status {} {}}
         }
     }
     TasksApplyServerTechnologies {
@@ -932,8 +1030,15 @@
         }
     }
     TasksBulk {
-        kind asm/tasks/bulk access refer
+        kind asm/tasks/bulk access read
         fields {
+            end_time {end-time text 1 clear_end_time {} {}}
+            execution_start_time {execution-start-time text 1 clear_execution_start_time {} {}}
+            id {id text 1 clear_id {} {}}
+            start_time {start-time text 1 clear_start_time {} {}}
+            status {status text 1 clear_status {} {}}
+            timeout_seconds {timeout-seconds integer 1 clear_timeout_seconds {} {}}
+            transaction {transaction flag 1 clear_transaction {} {}}
         }
     }
     TasksCheckSignatures {
@@ -1067,13 +1172,27 @@
         }
     }
     Violations {
-        kind asm/violations access refer
+        kind asm/violations access read
         fields {
+            allow_session_tracking {allow-session-tracking flag 1 clear_allow_session_tracking {} {}}
+            allow_violation_access {allow-violation-access flag 1 clear_allow_violation_access {} {}}
+            description {description text 1 clear_description {} {}}
+            examples {examples text 1 clear_examples {} {}}
+            id {id text 1 clear_id {} {}}
+            is_user_defined {is-user-defined flag 1 clear_is_user_defined {} {}}
+            risk {risk text 1 clear_risk {} {}}
+            severity {severity text 1 clear_severity {} {}}
+            title {title text 1 clear_title {} {}}
+            type {type text 1 clear_type {} {}}
         }
     }
     VirtualServerProfiles {
-        kind asm/virtual-server-profiles access refer
+        kind asm/virtual-server-profiles access read
         fields {
+            id {id text 1 clear_id {} {}}
+            profile_name {profile-name text 1 clear_profile_name {} {}}
+            profile_type {profile-type text 1 clear_profile_type {} {}}
+            virtual_server_name {virtual-server-name text 1 clear_virtual_server_name {} {}}
         }
     }
     WebappLanguage {

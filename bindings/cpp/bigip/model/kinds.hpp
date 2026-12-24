@@ -78,6 +78,10 @@ enum class Access {
 /** An integer, or a word in its place, such as `indefinite`. */
 using NumberOrWord = std::variant<std::int64_t, std::string>;
 
+/** An item of a list, or a text that is not such a value, such as `ALL` between networks. */
+template <typename Type>
+using ValueOrText = std::variant<Type, std::string>;
+
 /** A point in time. The device gives seconds. */
 using Time = std::chrono::system_clock::time_point;
 
@@ -190,7 +194,7 @@ public:
     operator Enum() const noexcept { return value_; }
     /** The word of the BIG-IP. */
     const std::string &text() const noexcept { return text_; }
-    /** False for a word that this version does not know. An edit refuses it. */
+    /** False for a word that this version does not know. The edit of a closed set refuses it. */
     bool known() const noexcept { return value_ != Enum::unrecognised; }
     friend bool operator==(const Word &a, const Word &b) { return a.text_ == b.text_; }
     friend bool operator!=(const Word &a, const Word &b) { return !(a == b); }
@@ -203,6 +207,47 @@ private:
     std::string text_;
     Enum value_;
 };
+
+namespace detail {
+// How a list reads and writes an item.
+template <typename Type>
+struct Item;
+template <>
+struct Item<std::string> {
+    static std::string read(std::string text) { return text; }
+    static Value value(const std::string &item) { return item; }
+};
+template <>
+struct Item<NumberOrWord> {
+    static NumberOrWord read(std::string text) {
+        if (const auto number = integer_of(text)) return *number;
+        return text;
+    }
+    static Value value(const NumberOrWord &item) {
+        return std::visit([](const auto &found) { return Value(found); }, item);
+    }
+};
+template <typename Enum>
+struct Item<Word<Enum>> {
+    static Word<Enum> read(const std::string &text) { return Word<Enum>(std::string_view(text)); }
+    static Value value(const Word<Enum> &item) { return item.text(); }
+};
+template <typename Type>
+struct Item<ValueOrText<Type>> {
+    static ValueOrText<Type> read(std::string text) {
+        try {
+            if constexpr (std::is_same_v<Type, Address>) return parse_address(text);
+            else return parse_network(text);
+        } catch (const std::invalid_argument &) {
+            return text;
+        }
+    }
+    static Value value(const ValueOrText<Type> &item) {
+        if (const auto *text = std::get_if<std::string>(&item)) return *text;
+        return to_string(std::get<Type>(item));
+    }
+};
+}
 
 /**
  * The name of an object of one kind, such as `ltm::Pool::named("/Common/web")`. It needs no view, and
@@ -547,6 +592,19 @@ protected:
     std::optional<Word<Enum>> word_(const char *field) const {
         return read_(field, [](const std::string &text) { return std::optional(Word<Enum>(text)); });
     }
+    template <typename Item>
+    std::optional<std::vector<Item>> list_(const char *field) const {
+        const auto text = text_(field);
+        if (!text) return std::nullopt;
+        std::vector<Item> items;
+        const auto found = observation().field(field);
+        if (const auto *list = found->value.get_if<List>()) {
+            for (const auto &item : list->items) items.push_back(detail::Item<Item>::read(detail::text_of(item)));
+        } else if (!text->empty() && *text != "none") {
+            items.push_back(detail::Item<Item>::read(*text));
+        }
+        return items;
+    }
     std::optional<Time> time_(const char *field) const {
         return read_(field, [](const std::string &text) -> std::optional<Time> {
             const auto seconds = detail::integer_of(text);
@@ -685,6 +743,19 @@ protected:
     void word_(const char *field, const Word<Enum> &word) {
         if (!word.known()) detail::throw_not_recognised(key_, field, word.text() + " is not a word of the field");
         assign_(field, word.text());
+    }
+    template <typename Item>
+    void list_(const char *field, const std::vector<Item> &values) {
+        List list;
+        for (const auto &value : values) list.items.push_back(detail::Item<Item>::value(value));
+        assign_(field, std::move(list));
+    }
+    template <typename Enum>
+    void words_(const char *field, const std::vector<Word<Enum>> &words) {
+        for (const auto &word : words) {
+            if (!word.known()) detail::throw_not_recognised(key_, field, word.text() + " is not a word of the field");
+        }
+        list_(field, words);
     }
     template <typename Kind>
     void links_(const char *field, const std::vector<Named<Kind>> &targets) {

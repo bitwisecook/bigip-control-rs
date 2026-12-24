@@ -51,17 +51,64 @@ class ApiProtection : public ::bigip::model::Typed<ApiProtection> {
 /**
  * api-protection/profile/apiprotection.
  *
- * Kind `api-protection/profile/apiprotection`. Access: refer.
+ * Kind `api-protection/profile/apiprotection`. Access: read.
  */
 class ProfileApiprotection : public ::bigip::model::Typed<ProfileApiprotection> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "api-protection/profile/apiprotection";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ProfileApiprotection(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProfileApiprotection>(::std::move(view), observation) {}
+    /** black-white-lists. */
+    ::bigip::model::Parts<::bigip::model::api_protection::ProfileApiprotectionBlackWhiteList>
+    black_white_lists() const {
+        return parts_<::bigip::model::api_protection::ProfileApiprotectionBlackWhiteList>(
+            "black-white-lists", "api-protection/profile/apiprotection/black-white-lists");
+    }
+    /** create-security-policy. */
+    ::std::optional<::std::string> create_security_policy() const { return text_("create-security-policy"); }
+    /** dns-mode. */
+    ::std::optional<::std::string> dns_mode() const { return text_("dns-mode"); }
+    /** last-generated-path-id. */
+    ::std::optional<::std::int64_t> last_generated_path_id() const { return integer_("last-generated-path-id"); }
+    /** max-concurrent-subsessions. */
+    ::std::optional<::std::int64_t> max_concurrent_subsessions() const {
+        return integer_("max-concurrent-subsessions");
+    }
+    /** paths. */
+    ::bigip::model::Parts<::bigip::model::api_protection::ProfileApiprotectionPath> paths() const {
+        return parts_<::bigip::model::api_protection::ProfileApiprotectionPath>(
+            "paths", "api-protection/profile/apiprotection/paths");
+    }
+    /** rate-limiting-configs. */
+    ::bigip::model::Parts<::bigip::model::api_protection::ProfileApiprotectionRateLimitingConfig>
+    rate_limiting_configs() const {
+        return parts_<::bigip::model::api_protection::ProfileApiprotectionRateLimitingConfig>(
+            "rate-limiting-configs", "api-protection/profile/apiprotection/rate-limiting-configs");
+    }
+    /** rate-limiting-keys. */
+    ::bigip::model::Parts<::bigip::model::api_protection::ProfileApiprotectionRateLimitingKey>
+    rate_limiting_keys() const {
+        return parts_<::bigip::model::api_protection::ProfileApiprotectionRateLimitingKey>(
+            "rate-limiting-keys", "api-protection/profile/apiprotection/rate-limiting-keys");
+    }
+    /** responses. */
+    ::bigip::model::Parts<::bigip::model::api_protection::ProfileApiprotectionResponse> responses() const {
+        return parts_<::bigip::model::api_protection::ProfileApiprotectionResponse>(
+            "responses", "api-protection/profile/apiprotection/responses");
+    }
+    /** security-policy-created. */
+    ::std::optional<::std::string> security_policy_created() const { return text_("security-policy-created"); }
+    /** servers. */
+    ::bigip::model::Parts<::bigip::model::api_protection::ProfileApiprotectionServer> servers() const {
+        return parts_<::bigip::model::api_protection::ProfileApiprotectionServer>(
+            "servers", "api-protection/profile/apiprotection/servers");
+    }
+    /** use-pool. */
+    ::std::optional<::std::string> use_pool() const { return text_("use-pool"); }
 };
 
 /**

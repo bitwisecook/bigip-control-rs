@@ -14,6 +14,7 @@ import io.github.bitwisecook.bigip.kotlin.adaptor.Transaction
 import io.github.bitwisecook.bigip.kotlin.model.WRITE_ONLY
 import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.kotlin.model.writeOnly
+import io.github.bitwisecook.bigip.model.Link
 import io.github.bitwisecook.bigip.model.Named
 import io.github.bitwisecook.bigip.model.cli.AdminPartitions
 import io.github.bitwisecook.bigip.model.cli.AliasPrivate
@@ -121,7 +122,7 @@ val Preference.tmPartition: String?
     get() = tmPartition().orElse(null)
 
 /** prompt. */
-val Preference.prompt: String?
+val Preference.prompt: List<String>?
     get() = prompt().orElse(null)
 
 /** show-aliases. Default: `enabled`. */
@@ -209,8 +210,12 @@ val Script.signingAction: String?
     get() = signingAction().orElse(null)
 
 /** signing-key. */
-val Script.signingKey: String?
+val Script.signingKey: io.github.bitwisecook.bigip.model.sys.FileSslKey?
     get() = signingKey().orElse(null)
+
+/** The link of [signingKey], with the name of its target. It does not follow the link. */
+val Script.signingKeyLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslKey>?
+    get() = signingKeyLink().orElse(null)
 
 /**
  * Edits a `cli/script` in this transaction, in a block or with the edit that it returns. No I/O.
@@ -289,7 +294,7 @@ var ScriptEdit.signingAction: String
     }
 
 /** signing-key. */
-var ScriptEdit.signingKey: String
+var ScriptEdit.signingKey: Named<io.github.bitwisecook.bigip.model.sys.FileSslKey>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("signing-key")
     set(value) {
         setSigningKey(value)

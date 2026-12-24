@@ -41,6 +41,26 @@ public enum NumberOrWord: Sendable, Hashable, CustomStringConvertible, Expressib
     }
 }
 
+/// An item of a list, or a text that is not such a value, such as `ALL` between networks.
+public enum ValueOrText<Value: Sendable & Hashable & LosslessStringConvertible>: Sendable, Hashable,
+    CustomStringConvertible, ExpressibleByStringLiteral
+{
+    case value(Value)
+    case text(String)
+
+    /// Reads the value, or keeps the text.
+    public init(_ text: String) { self = Value(text).map(Self.value) ?? .text(text) }
+
+    public init(stringLiteral text: String) { self.init(text) }
+
+    public var description: String {
+        switch self {
+        case .value(let value): value.description
+        case .text(let text): text
+        }
+    }
+}
+
 /// An IPv4 or IPv6 address, without DNS.
 public struct IPAddress: Sendable, Hashable, LosslessStringConvertible {
     /// The 4 or 16 bytes, in network order.

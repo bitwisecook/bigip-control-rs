@@ -573,6 +573,11 @@ extension Auth {
         public var requiredUppercase: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("required-uppercase") }
         }
+
+        /// lockout-duration.
+        public var lockoutDuration: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("lockout-duration") }
+        }
     }
 
     /// auth/radius.
@@ -950,6 +955,11 @@ extension Auth {
         /// shell.
         public var shell: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("shell") }
+        }
+
+        /// session-limit.
+        public var sessionLimit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("session-limit") }
         }
     }
 }

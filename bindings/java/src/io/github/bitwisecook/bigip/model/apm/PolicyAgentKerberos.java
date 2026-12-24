@@ -91,4 +91,26 @@ public final class PolicyAgentKerberos extends TypedObject implements Named<Poli
     public Optional<String> server() {
         return readText("server");
     }
+
+    /**
+     * extract-group-sids.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> extractGroupSids() {
+        return readText("extract-group-sids");
+    }
+
+    /**
+     * group-sids-sess-var.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> groupSidsSessVar() {
+        return readText("group-sids-sess-var");
+    }
 }

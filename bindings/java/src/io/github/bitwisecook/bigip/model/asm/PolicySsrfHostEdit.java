@@ -6,8 +6,9 @@
 package io.github.bitwisecook.bigip.model.asm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 /**
  * The changes to one <code>asm/policy/ssrf-host</code> in a transaction. A setter sets a field, and
@@ -21,11 +22,10 @@ public final class PolicySsrfHostEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public PolicySsrfHostEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public PolicySsrfHostEdit(Draft tx, Named<PolicySsrfHost> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -42,28 +42,64 @@ public final class PolicySsrfHostEdit extends Edit {
     /**
      * Sets: Host. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearHost</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setHost(String value) {
-        change("host", value, "clearHost");
+    public PolicySsrfHostEdit setHost(String value) {
+        change("host", value);
+        return this;
     }
 
-    /** Clears <code>host</code>: the field takes its default. */
-    public void clearHost() {
+    /**
+     * Clears <code>host</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicySsrfHostEdit clearHost() {
         clearField("host");
+        return this;
     }
 
     /**
      * Sets: Action.
      *
-     * @param value the value. Null is refused: call <code>clearAction</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAction(String value) {
-        change("action", value, "clearAction");
+    public PolicySsrfHostEdit setAction(PolicySsrfHost.Action value) {
+        change("action", value);
+        return this;
     }
 
-    /** Clears <code>action</code>: the field takes its default. */
-    public void clearAction() {
+    /**
+     * Clears <code>action</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicySsrfHostEdit clearAction() {
         clearField("action");
+        return this;
+    }
+
+    /**
+     * Sets: Action.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicySsrfHostEdit setAction(ValueOrText<PolicySsrfHost.Action> value) {
+        change("action", value);
+        return this;
+    }
+
+    /**
+     * Sets: Action.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicySsrfHostEdit setAction(String value) {
+        change("action", value);
+        return this;
     }
 }

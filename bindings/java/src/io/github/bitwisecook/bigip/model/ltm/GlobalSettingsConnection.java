@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
@@ -85,12 +86,24 @@ public final class GlobalSettingsConnection extends TypedObject
     /**
      * global-flow-eviction-policy.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> globalFlowEvictionPolicy() {
-        return readText("global-flow-eviction-policy");
+    public Optional<EvictionPolicy> globalFlowEvictionPolicy() {
+        return globalFlowEvictionPolicyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #globalFlowEvictionPolicy}, with the name of its target. It does not
+     * follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<EvictionPolicy>> globalFlowEvictionPolicyLink() {
+        return readLink("global-flow-eviction-policy", EvictionPolicy.class);
     }
 
     /**

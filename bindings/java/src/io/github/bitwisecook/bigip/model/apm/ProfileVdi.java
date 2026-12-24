@@ -101,4 +101,15 @@ public final class ProfileVdi extends TypedObject implements Named<ProfileVdi> {
     public Optional<String> tmPartition() {
         return readText("tm-partition");
     }
+
+    /**
+     * vmware-view-udp-transport.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> vmwareViewUdpTransport() {
+        return readText("vmware-view-udp-transport");
+    }
 }

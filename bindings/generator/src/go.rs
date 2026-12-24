@@ -11,7 +11,7 @@
 use std::{collections::BTreeSet, fmt::Write as _, path::PathBuf};
 
 use bigip_control_generator::{
-    Access, Field, Interface, Kind, Language, Module, Shape, class_name,
+    Access, Field, Interface, Item, Kind, Language, Module, Shape, class_name,
 };
 
 use crate::Files;
@@ -74,7 +74,10 @@ fn part<'i>(interface: &'i Interface, field: &Field) -> Option<&'i Kind> {
 const fn package(shape: Shape) -> Option<&'static str> {
     match shape {
         Shape::Time => Some("time"),
-        Shape::Address | Shape::Endpoint | Shape::Network => Some("model"),
+        Shape::Address
+        | Shape::Endpoint
+        | Shape::Network
+        | Shape::List(Item::Address | Item::Network) => Some("model"),
         _ => None,
     }
 }
@@ -201,6 +204,15 @@ impl<'i> Source<'i> {
             Shape::Endpoint => ("(model.Destination, error)".into(), "destination".into()),
             Shape::Network => ("(model.Network, error)".into(), "network".into()),
             Shape::Monitors => ("(MonitorRule, error)".into(), "monitorRule".into()),
+            Shape::List(item) => {
+                let (result, parse) = self.item(kind, field, item);
+                let _ = write!(
+                    self.out,
+                    "\n{}func (o {class}) {name}() ([]{result}, error) {{ return list(o.node, \"{id}\", {parse}) }}\n",
+                    comment(&format!("{name} returns {id}. {doc}")),
+                );
+                return;
+            }
             Shape::Link | Shape::LinkOrWord => {
                 let target = self.target(field);
                 let _ = write!(
@@ -242,6 +254,18 @@ impl<'i> Source<'i> {
             "\n{}func (o {class}) {name}() {result} {{ return {call}(o.node, \"{id}\") }}\n",
             comment(&format!("{name} returns {id}. {doc}")),
         );
+    }
+
+    /// The type of an item of a list, and the function that makes it from its text.
+    fn item(&self, kind: &Kind, field: &Field, item: Item) -> (String, String) {
+        let (result, parse) = match (self.module.words_class(GO, kind, field), item) {
+            (Some(words), _) => return (words.clone(), format!("asWord[{words}]")),
+            (None, Item::Text) => ("string", "asWord[string]"),
+            (None, Item::Integer) => ("Number", "asNumber"),
+            (None, Item::Address) => ("ValueOrText[model.Address]", "orText(model.ParseAddress)"),
+            (None, Item::Network) => ("ValueOrText[model.Network]", "orText(model.ParseNetwork)"),
+        };
+        (result.into(), parse.into())
     }
 
     fn links(&mut self, class: &str, field: &Field) {
@@ -369,7 +393,23 @@ impl<'i> Source<'i> {
                 let words = self.module.words_class(GO, kind, field).unwrap_or_default();
                 (
                     format!("value {words}"),
-                    format!("e.word(\"{id}\", string(value), value.Known())"),
+                    if field.words.closed {
+                        format!("e.word(\"{id}\", string(value), value.Known())")
+                    } else {
+                        text("Text(string(value))")
+                    },
+                )
+            }
+            Shape::List(item) => {
+                let (item, _) = self.item(kind, field, item);
+                let value = match (field.has_words(), field.words.closed, &*item) {
+                    (true, true, _) => "knownValue",
+                    (true, false, _) | (_, _, "string") => "textValue",
+                    _ => "itemValue",
+                };
+                (
+                    format!("values ...{item}"),
+                    format!("setList(e.edit, \"{id}\", values, {value})"),
                 )
             }
             Shape::Time => ("value time.Time".into(), format!("e.time(\"{id}\", value)")),

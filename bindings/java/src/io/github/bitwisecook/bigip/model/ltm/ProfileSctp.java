@@ -378,4 +378,48 @@ public final class ProfileSctp extends TypedObject implements Named<ProfileSctp>
     public Links<VirtualAddress> alternateAddresses() {
         return readLinks("alternate-addresses", null, VirtualAddress.class);
     }
+
+    /**
+     * rto-initial.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong rtoInitial() {
+        return readInteger("rto-initial");
+    }
+
+    /**
+     * rto-max.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong rtoMax() {
+        return readInteger("rto-max");
+    }
+
+    /**
+     * rto-min.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong rtoMin() {
+        return readInteger("rto-min");
+    }
+
+    /**
+     * sack-timeout.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong sackTimeout() {
+        return readInteger("sack-timeout");
+    }
 }

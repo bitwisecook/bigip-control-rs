@@ -256,4 +256,48 @@ public final class Vlan extends TypedObject implements Named<Vlan> {
     public Optional<String> interfaces() {
         return readText("interfaces");
     }
+
+    /**
+     * dag-adjustment.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> dagAdjustment() {
+        return readText("dag-adjustment");
+    }
+
+    /**
+     * fwd-mode.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> fwdMode() {
+        return readText("fwd-mode");
+    }
+
+    /**
+     * ipv6-prefix-len.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong ipv6PrefixLen() {
+        return readInteger("ipv6-prefix-len");
+    }
+
+    /**
+     * nti.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong nti() {
+        return readInteger("nti");
+    }
 }

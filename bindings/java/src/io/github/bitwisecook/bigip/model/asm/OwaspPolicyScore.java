@@ -11,17 +11,20 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Optional;
+import java.util.OptionalLong;
+
 /**
  * asm/owasp/policy-score.
  *
- * <p>Kind <code>asm/owasp/policy-score</code>. Access: refer.
+ * <p>Kind <code>asm/owasp/policy-score</code>. Access: read.
  */
 public final class OwaspPolicyScore extends TypedObject implements Named<OwaspPolicyScore> {
     /** The kind. */
     public static final String KIND = "asm/owasp/policy-score";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -32,5 +35,60 @@ public final class OwaspPolicyScore extends TypedObject implements Named<OwaspPo
      */
     public OwaspPolicyScore(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * error-message.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> errorMessage() {
+        return readText("error-message");
+    }
+
+    /**
+     * last-update-micros.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong lastUpdateMicros() {
+        return readInteger("last-update-micros");
+    }
+
+    /**
+     * policy-id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> policyId() {
+        return readText("policy-id");
+    }
+
+    /**
+     * policy-score.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong policyScore() {
+        return readInteger("policy-score");
+    }
+
+    /**
+     * signature-staging-enabled.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> signatureStagingEnabled() {
+        return readFlag("signature-staging-enabled");
     }
 }

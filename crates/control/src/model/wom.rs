@@ -15,7 +15,7 @@ use std::time::SystemTime;
 use bigip_call::Error;
 use bigip_object::Value;
 
-use super::runtime::{edit_kind, link, links, number_or_word, read_kind, words};
+use super::runtime::{edit_kind, items, link, links, number_or_word, read_kind, words};
 use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
 
 read_kind! {
@@ -481,8 +481,8 @@ impl<'v> ProfileIsession<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn compression_codecs(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("compression-codecs")
+    pub fn compression_codecs(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("compression-codecs")
     }
 
     /// data-encryption. Default: `disabled`.
@@ -505,7 +505,16 @@ impl<'v> ProfileIsession<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn defaults_from(&self) -> Result<Option<ProfileIsession<'v>>, Error> {
+        self.0.link("defaults-from")
+    }
+
+    /// The full path of the target of [`defaults_from`](Self::defaults_from), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn defaults_from_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
 

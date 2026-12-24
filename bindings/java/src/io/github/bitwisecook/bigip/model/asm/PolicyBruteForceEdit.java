@@ -6,9 +6,9 @@
 package io.github.bitwisecook.bigip.model.asm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 /**
  * The changes to one <code>asm/policy/brute-force</code> in a transaction. A setter sets a field,
@@ -22,11 +22,10 @@ public final class PolicyBruteForceEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public PolicyBruteForceEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public PolicyBruteForceEdit(Draft tx, Named<PolicyBruteForce> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -44,396 +43,727 @@ public final class PolicyBruteForceEdit extends Edit {
      * Sets: Login page. The name of a URL of the policy, such as https:/login, or default. Only a
      * replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearUrl</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setUrl(String value) {
-        change("url", value, "clearUrl");
+    public PolicyBruteForceEdit setUrl(String value) {
+        change("url", value);
+        return this;
     }
 
-    /** Clears <code>url</code>: the field takes its default. */
-    public void clearUrl() {
+    /**
+     * Clears <code>url</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyBruteForceEdit clearUrl() {
         clearField("url");
+        return this;
     }
 
     /**
      * Sets: Protect all login pages. Only the entry default has it.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setForAllLoginPages(boolean value) {
-        change("for-all-login-pages", Value.of(value));
+    public PolicyBruteForceEdit setForAllLoginPages(boolean value) {
+        change("for-all-login-pages", value);
+        return this;
     }
 
-    /** Clears <code>for-all-login-pages</code>: the field takes its default. */
-    public void clearForAllLoginPages() {
+    /**
+     * Clears <code>for-all-login-pages</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyBruteForceEdit clearForAllLoginPages() {
         clearField("for-all-login-pages");
+        return this;
     }
 
     /**
      * Sets: Username: on.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setSameUserEnabled(boolean value) {
-        change("same-user-enabled", Value.of(value));
+    public PolicyBruteForceEdit setSameUserEnabled(boolean value) {
+        change("same-user-enabled", value);
+        return this;
     }
 
-    /** Clears <code>same-user-enabled</code>: the field takes its default. */
-    public void clearSameUserEnabled() {
+    /**
+     * Clears <code>same-user-enabled</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyBruteForceEdit clearSameUserEnabled() {
         clearField("same-user-enabled");
+        return this;
     }
 
     /**
      * Sets: Username: action.
      *
-     * @param value the value. Null is refused: call <code>clearSameUserAction</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSameUserAction(String value) {
-        change("same-user-action", value, "clearSameUserAction");
+    public PolicyBruteForceEdit setSameUserAction(PolicyBruteForce.SameUserAction value) {
+        change("same-user-action", value);
+        return this;
     }
 
-    /** Clears <code>same-user-action</code>: the field takes its default. */
-    public void clearSameUserAction() {
+    /**
+     * Clears <code>same-user-action</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyBruteForceEdit clearSameUserAction() {
         clearField("same-user-action");
+        return this;
+    }
+
+    /**
+     * Sets: Username: action.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyBruteForceEdit setSameUserAction(
+            ValueOrText<PolicyBruteForce.SameUserAction> value) {
+        change("same-user-action", value);
+        return this;
+    }
+
+    /**
+     * Sets: Username: action.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyBruteForceEdit setSameUserAction(String value) {
+        change("same-user-action", value);
+        return this;
     }
 
     /**
      * Sets: Username: threshold.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setSameUserThreshold(long value) {
-        change("same-user-threshold", Value.of(value));
+    public PolicyBruteForceEdit setSameUserThreshold(long value) {
+        change("same-user-threshold", value);
+        return this;
     }
 
-    /** Clears <code>same-user-threshold</code>: the field takes its default. */
-    public void clearSameUserThreshold() {
+    /**
+     * Clears <code>same-user-threshold</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyBruteForceEdit clearSameUserThreshold() {
         clearField("same-user-threshold");
+        return this;
     }
 
     /**
      * Sets: Device ID: on.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setSameDeviceIdEnabled(boolean value) {
-        change("same-device-id-enabled", Value.of(value));
+    public PolicyBruteForceEdit setSameDeviceIdEnabled(boolean value) {
+        change("same-device-id-enabled", value);
+        return this;
     }
 
-    /** Clears <code>same-device-id-enabled</code>: the field takes its default. */
-    public void clearSameDeviceIdEnabled() {
+    /**
+     * Clears <code>same-device-id-enabled</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyBruteForceEdit clearSameDeviceIdEnabled() {
         clearField("same-device-id-enabled");
+        return this;
     }
 
     /**
      * Sets: Device ID: action.
      *
-     * @param value the value. Null is refused: call <code>clearSameDeviceIdAction</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSameDeviceIdAction(String value) {
-        change("same-device-id-action", value, "clearSameDeviceIdAction");
+    public PolicyBruteForceEdit setSameDeviceIdAction(PolicyBruteForce.SameDeviceIdAction value) {
+        change("same-device-id-action", value);
+        return this;
     }
 
-    /** Clears <code>same-device-id-action</code>: the field takes its default. */
-    public void clearSameDeviceIdAction() {
+    /**
+     * Clears <code>same-device-id-action</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyBruteForceEdit clearSameDeviceIdAction() {
         clearField("same-device-id-action");
+        return this;
+    }
+
+    /**
+     * Sets: Device ID: action.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyBruteForceEdit setSameDeviceIdAction(
+            ValueOrText<PolicyBruteForce.SameDeviceIdAction> value) {
+        change("same-device-id-action", value);
+        return this;
+    }
+
+    /**
+     * Sets: Device ID: action.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyBruteForceEdit setSameDeviceIdAction(String value) {
+        change("same-device-id-action", value);
+        return this;
     }
 
     /**
      * Sets: Device ID: threshold.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setSameDeviceIdThreshold(long value) {
-        change("same-device-id-threshold", Value.of(value));
+    public PolicyBruteForceEdit setSameDeviceIdThreshold(long value) {
+        change("same-device-id-threshold", value);
+        return this;
     }
 
-    /** Clears <code>same-device-id-threshold</code>: the field takes its default. */
-    public void clearSameDeviceIdThreshold() {
+    /**
+     * Clears <code>same-device-id-threshold</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyBruteForceEdit clearSameDeviceIdThreshold() {
         clearField("same-device-id-threshold");
+        return this;
     }
 
     /**
      * Sets: IP address: on.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setSameIpEnabled(boolean value) {
-        change("same-ip-enabled", Value.of(value));
+    public PolicyBruteForceEdit setSameIpEnabled(boolean value) {
+        change("same-ip-enabled", value);
+        return this;
     }
 
-    /** Clears <code>same-ip-enabled</code>: the field takes its default. */
-    public void clearSameIpEnabled() {
+    /**
+     * Clears <code>same-ip-enabled</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyBruteForceEdit clearSameIpEnabled() {
         clearField("same-ip-enabled");
+        return this;
     }
 
     /**
      * Sets: IP address: action.
      *
-     * @param value the value. Null is refused: call <code>clearSameIpAction</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSameIpAction(String value) {
-        change("same-ip-action", value, "clearSameIpAction");
+    public PolicyBruteForceEdit setSameIpAction(PolicyBruteForce.SameIpAction value) {
+        change("same-ip-action", value);
+        return this;
     }
 
-    /** Clears <code>same-ip-action</code>: the field takes its default. */
-    public void clearSameIpAction() {
+    /**
+     * Clears <code>same-ip-action</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyBruteForceEdit clearSameIpAction() {
         clearField("same-ip-action");
+        return this;
+    }
+
+    /**
+     * Sets: IP address: action.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyBruteForceEdit setSameIpAction(ValueOrText<PolicyBruteForce.SameIpAction> value) {
+        change("same-ip-action", value);
+        return this;
+    }
+
+    /**
+     * Sets: IP address: action.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyBruteForceEdit setSameIpAction(String value) {
+        change("same-ip-action", value);
+        return this;
     }
 
     /**
      * Sets: IP address: threshold.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setSameIpThreshold(long value) {
-        change("same-ip-threshold", Value.of(value));
+    public PolicyBruteForceEdit setSameIpThreshold(long value) {
+        change("same-ip-threshold", value);
+        return this;
     }
 
-    /** Clears <code>same-ip-threshold</code>: the field takes its default. */
-    public void clearSameIpThreshold() {
+    /**
+     * Clears <code>same-ip-threshold</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyBruteForceEdit clearSameIpThreshold() {
         clearField("same-ip-threshold");
+        return this;
     }
 
     /**
      * Sets: Client-side integrity bypass: on.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setClientSideIntegrityBypassEnabled(boolean value) {
-        change("client-side-integrity-bypass-enabled", Value.of(value));
+    public PolicyBruteForceEdit setClientSideIntegrityBypassEnabled(boolean value) {
+        change("client-side-integrity-bypass-enabled", value);
+        return this;
     }
 
-    /** Clears <code>client-side-integrity-bypass-enabled</code>: the field takes its default. */
-    public void clearClientSideIntegrityBypassEnabled() {
+    /**
+     * Clears <code>client-side-integrity-bypass-enabled</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyBruteForceEdit clearClientSideIntegrityBypassEnabled() {
         clearField("client-side-integrity-bypass-enabled");
+        return this;
     }
 
     /**
      * Sets: Client-side integrity bypass: action.
      *
-     * @param value the value. Null is refused: call <code>clearClientSideIntegrityBypassAction
-     *     </code>
+     * @param value the value
+     * @return this edit
      */
-    public void setClientSideIntegrityBypassAction(String value) {
-        change(
-                "client-side-integrity-bypass-action",
-                value,
-                "clearClientSideIntegrityBypassAction");
+    public PolicyBruteForceEdit setClientSideIntegrityBypassAction(String value) {
+        change("client-side-integrity-bypass-action", value);
+        return this;
     }
 
-    /** Clears <code>client-side-integrity-bypass-action</code>: the field takes its default. */
-    public void clearClientSideIntegrityBypassAction() {
+    /**
+     * Clears <code>client-side-integrity-bypass-action</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyBruteForceEdit clearClientSideIntegrityBypassAction() {
         clearField("client-side-integrity-bypass-action");
+        return this;
     }
 
     /**
      * Sets: Client-side integrity bypass: threshold.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setClientSideIntegrityBypassThreshold(long value) {
-        change("client-side-integrity-bypass-threshold", Value.of(value));
+    public PolicyBruteForceEdit setClientSideIntegrityBypassThreshold(long value) {
+        change("client-side-integrity-bypass-threshold", value);
+        return this;
     }
 
-    /** Clears <code>client-side-integrity-bypass-threshold</code>: the field takes its default. */
-    public void clearClientSideIntegrityBypassThreshold() {
+    /**
+     * Clears <code>client-side-integrity-bypass-threshold</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyBruteForceEdit clearClientSideIntegrityBypassThreshold() {
         clearField("client-side-integrity-bypass-threshold");
+        return this;
     }
 
     /**
      * Sets: CAPTCHA bypass: on.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setCaptchaBypassEnabled(boolean value) {
-        change("captcha-bypass-enabled", Value.of(value));
+    public PolicyBruteForceEdit setCaptchaBypassEnabled(boolean value) {
+        change("captcha-bypass-enabled", value);
+        return this;
     }
 
-    /** Clears <code>captcha-bypass-enabled</code>: the field takes its default. */
-    public void clearCaptchaBypassEnabled() {
+    /**
+     * Clears <code>captcha-bypass-enabled</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyBruteForceEdit clearCaptchaBypassEnabled() {
         clearField("captcha-bypass-enabled");
+        return this;
     }
 
     /**
      * Sets: CAPTCHA bypass: action.
      *
-     * @param value the value. Null is refused: call <code>clearCaptchaBypassAction</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setCaptchaBypassAction(String value) {
-        change("captcha-bypass-action", value, "clearCaptchaBypassAction");
+    public PolicyBruteForceEdit setCaptchaBypassAction(PolicyBruteForce.CaptchaBypassAction value) {
+        change("captcha-bypass-action", value);
+        return this;
     }
 
-    /** Clears <code>captcha-bypass-action</code>: the field takes its default. */
-    public void clearCaptchaBypassAction() {
+    /**
+     * Clears <code>captcha-bypass-action</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyBruteForceEdit clearCaptchaBypassAction() {
         clearField("captcha-bypass-action");
+        return this;
+    }
+
+    /**
+     * Sets: CAPTCHA bypass: action.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyBruteForceEdit setCaptchaBypassAction(
+            ValueOrText<PolicyBruteForce.CaptchaBypassAction> value) {
+        change("captcha-bypass-action", value);
+        return this;
+    }
+
+    /**
+     * Sets: CAPTCHA bypass: action.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyBruteForceEdit setCaptchaBypassAction(String value) {
+        change("captcha-bypass-action", value);
+        return this;
     }
 
     /**
      * Sets: CAPTCHA bypass: threshold.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setCaptchaBypassThreshold(long value) {
-        change("captcha-bypass-threshold", Value.of(value));
+    public PolicyBruteForceEdit setCaptchaBypassThreshold(long value) {
+        change("captcha-bypass-threshold", value);
+        return this;
     }
 
-    /** Clears <code>captcha-bypass-threshold</code>: the field takes its default. */
-    public void clearCaptchaBypassThreshold() {
+    /**
+     * Clears <code>captcha-bypass-threshold</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyBruteForceEdit clearCaptchaBypassThreshold() {
         clearField("captcha-bypass-threshold");
+        return this;
     }
 
     /**
      * Sets: Leaked credentials: on.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setLeakedCredentialsEnabled(boolean value) {
-        change("leaked-credentials-enabled", Value.of(value));
+    public PolicyBruteForceEdit setLeakedCredentialsEnabled(boolean value) {
+        change("leaked-credentials-enabled", value);
+        return this;
     }
 
-    /** Clears <code>leaked-credentials-enabled</code>: the field takes its default. */
-    public void clearLeakedCredentialsEnabled() {
+    /**
+     * Clears <code>leaked-credentials-enabled</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyBruteForceEdit clearLeakedCredentialsEnabled() {
         clearField("leaked-credentials-enabled");
+        return this;
     }
 
     /**
      * Sets: Leaked credentials: action.
      *
-     * @param value the value. Null is refused: call <code>clearLeakedCredentialsAction</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setLeakedCredentialsAction(String value) {
-        change("leaked-credentials-action", value, "clearLeakedCredentialsAction");
+    public PolicyBruteForceEdit setLeakedCredentialsAction(
+            PolicyBruteForce.LeakedCredentialsAction value) {
+        change("leaked-credentials-action", value);
+        return this;
     }
 
-    /** Clears <code>leaked-credentials-action</code>: the field takes its default. */
-    public void clearLeakedCredentialsAction() {
+    /**
+     * Clears <code>leaked-credentials-action</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyBruteForceEdit clearLeakedCredentialsAction() {
         clearField("leaked-credentials-action");
+        return this;
+    }
+
+    /**
+     * Sets: Leaked credentials: action.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyBruteForceEdit setLeakedCredentialsAction(
+            ValueOrText<PolicyBruteForce.LeakedCredentialsAction> value) {
+        change("leaked-credentials-action", value);
+        return this;
+    }
+
+    /**
+     * Sets: Leaked credentials: action.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyBruteForceEdit setLeakedCredentialsAction(String value) {
+        change("leaked-credentials-action", value);
+        return this;
     }
 
     /**
      * Sets: Distributed attack: action.
      *
-     * @param value the value. Null is refused: call <code>clearDistributedAttackAction</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDistributedAttackAction(String value) {
-        change("distributed-attack-action", value, "clearDistributedAttackAction");
+    public PolicyBruteForceEdit setDistributedAttackAction(
+            PolicyBruteForce.DistributedAttackAction value) {
+        change("distributed-attack-action", value);
+        return this;
     }
 
-    /** Clears <code>distributed-attack-action</code>: the field takes its default. */
-    public void clearDistributedAttackAction() {
+    /**
+     * Clears <code>distributed-attack-action</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyBruteForceEdit clearDistributedAttackAction() {
         clearField("distributed-attack-action");
+        return this;
+    }
+
+    /**
+     * Sets: Distributed attack: action.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyBruteForceEdit setDistributedAttackAction(
+            ValueOrText<PolicyBruteForce.DistributedAttackAction> value) {
+        change("distributed-attack-action", value);
+        return this;
+    }
+
+    /**
+     * Sets: Distributed attack: action.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyBruteForceEdit setDistributedAttackAction(String value) {
+        change("distributed-attack-action", value);
+        return this;
     }
 
     /**
      * Sets: Distributed attack: detect a distributed attack.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setDetectDistributedAttack(boolean value) {
-        change("detect-distributed-attack", Value.of(value));
+    public PolicyBruteForceEdit setDetectDistributedAttack(boolean value) {
+        change("detect-distributed-attack", value);
+        return this;
     }
 
-    /** Clears <code>detect-distributed-attack</code>: the field takes its default. */
-    public void clearDetectDistributedAttack() {
+    /**
+     * Clears <code>detect-distributed-attack</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyBruteForceEdit clearDetectDistributedAttack() {
         clearField("detect-distributed-attack");
+        return this;
     }
 
     /**
      * Sets: Distributed attack: failed logins that show an attack.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setFailedLoginAttemptsRate(long value) {
-        change("failed-login-attempts-rate", Value.of(value));
+    public PolicyBruteForceEdit setFailedLoginAttemptsRate(long value) {
+        change("failed-login-attempts-rate", value);
+        return this;
     }
 
-    /** Clears <code>failed-login-attempts-rate</code>: the field takes its default. */
-    public void clearFailedLoginAttemptsRate() {
+    /**
+     * Clears <code>failed-login-attempts-rate</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyBruteForceEdit clearFailedLoginAttemptsRate() {
         clearField("failed-login-attempts-rate");
+        return this;
     }
 
     /**
      * Sets: Distributed attack: detect credential stuffing.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setDetectCredentialStuffing(boolean value) {
-        change("detect-credential-stuffing", Value.of(value));
+    public PolicyBruteForceEdit setDetectCredentialStuffing(boolean value) {
+        change("detect-credential-stuffing", value);
+        return this;
     }
 
-    /** Clears <code>detect-credential-stuffing</code>: the field takes its default. */
-    public void clearDetectCredentialStuffing() {
+    /**
+     * Clears <code>detect-credential-stuffing</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyBruteForceEdit clearDetectCredentialStuffing() {
         clearField("detect-credential-stuffing");
+        return this;
     }
 
     /**
      * Sets: Distributed attack: matches that show credential stuffing.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setCredentialStuffingMatches(long value) {
-        change("credential-stuffing-matches", Value.of(value));
+    public PolicyBruteForceEdit setCredentialStuffingMatches(long value) {
+        change("credential-stuffing-matches", value);
+        return this;
     }
 
-    /** Clears <code>credential-stuffing-matches</code>: the field takes its default. */
-    public void clearCredentialStuffingMatches() {
+    /**
+     * Clears <code>credential-stuffing-matches</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyBruteForceEdit clearCredentialStuffingMatches() {
         clearField("credential-stuffing-matches");
+        return this;
     }
 
     /**
      * Sets: Measurement period, in seconds.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMeasurementPeriod(long value) {
-        change("measurement-period", Value.of(value));
+    public PolicyBruteForceEdit setMeasurementPeriod(long value) {
+        change("measurement-period", value);
+        return this;
     }
 
-    /** Clears <code>measurement-period</code>: the field takes its default. */
-    public void clearMeasurementPeriod() {
+    /**
+     * Clears <code>measurement-period</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyBruteForceEdit clearMeasurementPeriod() {
         clearField("measurement-period");
+        return this;
     }
 
     /**
      * Sets: Detection period of a source, in seconds.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setSourceBasedDetectionPeriod(long value) {
-        change("source-based-detection-period", Value.of(value));
+    public PolicyBruteForceEdit setSourceBasedDetectionPeriod(long value) {
+        change("source-based-detection-period", value);
+        return this;
     }
 
-    /** Clears <code>source-based-detection-period</code>: the field takes its default. */
-    public void clearSourceBasedDetectionPeriod() {
+    /**
+     * Clears <code>source-based-detection-period</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyBruteForceEdit clearSourceBasedDetectionPeriod() {
         clearField("source-based-detection-period");
+        return this;
     }
 
     /**
      * Sets: Time until a login is possible again, in seconds.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setReEnableLoginAfter(long value) {
-        change("re-enable-login-after", Value.of(value));
+    public PolicyBruteForceEdit setReEnableLoginAfter(long value) {
+        change("re-enable-login-after", value);
+        return this;
     }
 
-    /** Clears <code>re-enable-login-after</code>: the field takes its default. */
-    public void clearReEnableLoginAfter() {
+    /**
+     * Clears <code>re-enable-login-after</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyBruteForceEdit clearReEnableLoginAfter() {
         clearField("re-enable-login-after");
+        return this;
     }
 
     /**
      * Sets: Duration of the prevention, in seconds. The service gives this number as text.
      *
-     * @param value the value. Null is refused: call <code>clearPreventionDuration</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setPreventionDuration(String value) {
-        change("prevention-duration", value, "clearPreventionDuration");
+    public PolicyBruteForceEdit setPreventionDuration(String value) {
+        change("prevention-duration", value);
+        return this;
     }
 
-    /** Clears <code>prevention-duration</code>: the field takes its default. */
-    public void clearPreventionDuration() {
+    /**
+     * Clears <code>prevention-duration</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyBruteForceEdit clearPreventionDuration() {
         clearField("prevention-duration");
+        return this;
     }
 }

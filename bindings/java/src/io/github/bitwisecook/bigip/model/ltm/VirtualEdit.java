@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.Network;
 import io.github.bitwisecook.bigip.model.PartsEdit;
 import io.github.bitwisecook.bigip.model.Target;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 import java.util.List;
 
@@ -536,7 +537,7 @@ public final class VirtualEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public VirtualEdit setMask(String value) {
+    public VirtualEdit setMask(Virtual.Mask value) {
         change("mask", value);
         return this;
     }
@@ -548,6 +549,28 @@ public final class VirtualEdit extends Edit {
      */
     public VirtualEdit clearMask() {
         clearField("mask");
+        return this;
+    }
+
+    /**
+     * Sets: Mask. Address mask for matching a network virtual destination.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public VirtualEdit setMask(ValueOrText<Virtual.Mask> value) {
+        change("mask", value);
+        return this;
+    }
+
+    /**
+     * Sets: Mask. Address mask for matching a network virtual destination.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public VirtualEdit setMask(String value) {
+        change("mask", value);
         return this;
     }
 

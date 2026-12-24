@@ -190,4 +190,48 @@ public final class LogProfileApplication extends TypedObject
     public Optional<String> responseLogging() {
         return readText("response-logging");
     }
+
+    /**
+     * filter-gui-config-level.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> filterGuiConfigLevel() {
+        return readText("filter-gui-config-level");
+    }
+
+    /**
+     * gui-config-level.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> guiConfigLevel() {
+        return readText("gui-config-level");
+    }
+
+    /**
+     * logger-type.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> loggerType() {
+        return readText("logger-type");
+    }
+
+    /**
+     * report-challenge-failure-messages.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> reportChallengeFailureMessages() {
+        return readText("report-challenge-failure-messages");
+    }
 }

@@ -191,7 +191,9 @@ class DeviceObject : public ::bigip::model::Typed<DeviceObject> {
     DeviceObject(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<DeviceObject>(::std::move(view), observation) {}
     /** active-modules. */
-    ::std::optional<::std::string> active_modules() const { return text_("active-modules"); }
+    ::std::optional<::std::vector<::std::string>> active_modules() const {
+        return list_<::std::string>("active-modules");
+    }
     /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** base-mac. */
@@ -199,7 +201,7 @@ class DeviceObject : public ::bigip::model::Typed<DeviceObject> {
     /** build. */
     ::std::optional<::std::string> build() const { return text_("build"); }
     /** cert. */
-    ::std::optional<::std::string> cert() const { return text_("cert"); }
+    ::bigip::model::Link<::bigip::model::cm::Cert> cert() const { return link_<::bigip::model::cm::Cert>("cert"); }
     /** chassis-id. */
     ::std::optional<::std::string> chassis_id() const { return text_("chassis-id"); }
     /** chassis-type. Default: `individual`. */
@@ -223,7 +225,9 @@ class DeviceObject : public ::bigip::model::Typed<DeviceObject> {
     /** inactive-modules. */
     ::std::optional<::std::string> inactive_modules() const { return text_("inactive-modules"); }
     /** key. */
-    ::std::optional<::std::string> key() const { return text_("key"); }
+    ::bigip::model::Link<::bigip::model::cm::KeyObject> key() const {
+        return link_<::bigip::model::cm::KeyObject>("key");
+    }
     /** location. */
     ::std::optional<::std::string> location() const { return text_("location"); }
     /** management-ip. */
@@ -241,7 +245,9 @@ class DeviceObject : public ::bigip::model::Typed<DeviceObject> {
     /** multicast-port. */
     ::std::optional<::std::int64_t> multicast_port() const { return integer_("multicast-port"); }
     /** optional-modules. */
-    ::std::optional<::std::string> optional_modules() const { return text_("optional-modules"); }
+    ::std::optional<::std::vector<::std::string>> optional_modules() const {
+        return list_<::std::string>("optional-modules");
+    }
     /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** platform-id. */
@@ -251,13 +257,19 @@ class DeviceObject : public ::bigip::model::Typed<DeviceObject> {
     /** self-device. Default: `false`. */
     ::std::optional<::std::string> self_device() const { return text_("self-device"); }
     /** time-limited-modules. */
-    ::std::optional<::std::string> time_limited_modules() const { return text_("time-limited-modules"); }
+    ::std::optional<::std::vector<::std::string>> time_limited_modules() const {
+        return list_<::std::string>("time-limited-modules");
+    }
     /** time-zone. */
     ::std::optional<::std::string> time_zone() const { return text_("time-zone"); }
     /** unicast-address. */
     ::std::optional<::std::string> unicast_address() const { return text_("unicast-address"); }
     /** version. */
     ::std::optional<::std::string> version() const { return text_("version"); }
+    /** alternate-ip. */
+    ::std::optional<::std::string> alternate_ip() const { return text_("alternate-ip"); }
+    /** mgmt-unicast-mode. */
+    ::std::optional<::std::string> mgmt_unicast_mode() const { return text_("mgmt-unicast-mode"); }
 };
 
 /**
@@ -519,13 +531,19 @@ class TrustDomain : public ::bigip::model::Typed<TrustDomain> {
     /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** ca-cert. */
-    ::std::optional<::std::string> ca_cert() const { return text_("ca-cert"); }
+    ::bigip::model::Link<::bigip::model::cm::Cert> ca_cert() const {
+        return link_<::bigip::model::cm::Cert>("ca-cert");
+    }
     /** ca-cert-bundle. */
-    ::std::optional<::std::string> ca_cert_bundle() const { return text_("ca-cert-bundle"); }
+    ::bigip::model::Link<::bigip::model::cm::Cert> ca_cert_bundle() const {
+        return link_<::bigip::model::cm::Cert>("ca-cert-bundle");
+    }
     /** ca-devices. */
     ::std::optional<::std::string> ca_devices() const { return text_("ca-devices"); }
     /** ca-key. */
-    ::std::optional<::std::string> ca_key() const { return text_("ca-key"); }
+    ::bigip::model::Link<::bigip::model::cm::KeyObject> ca_key() const {
+        return link_<::bigip::model::cm::KeyObject>("ca-key");
+    }
     /** devices. */
     ::std::optional<::std::string> devices() const { return text_("devices"); }
     /** guid. */
@@ -551,7 +569,9 @@ class TrustDomain : public ::bigip::model::Typed<TrustDomain> {
     /** status. Default: `not-set`. */
     ::std::optional<::std::string> status() const { return text_("status"); }
     /** trust-group. */
-    ::std::optional<::std::string> trust_group() const { return text_("trust-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> trust_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("trust-group");
+    }
     /** username. */
     ::std::optional<::std::string> username() const { return text_("username"); }
 };

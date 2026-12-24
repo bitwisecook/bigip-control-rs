@@ -8,9 +8,13 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -109,29 +113,84 @@ public final class ProfileSocks extends TypedObject implements Named<ProfileSock
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> protocolVersions() {
-        return readText("protocol-versions");
+    public Optional<List<ValueOrText<ProtocolVersions>>> protocolVersions() {
+        return readList("protocol-versions", text -> openWord(text, ProtocolVersions.values()));
     }
 
     /**
      * route-domain.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> routeDomain() {
-        return readText("route-domain");
+    public Optional<io.github.bitwisecook.bigip.model.net.RouteDomain> routeDomain() {
+        return routeDomainLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #routeDomain}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.net.RouteDomain>> routeDomainLink() {
+        return readLink("route-domain", io.github.bitwisecook.bigip.model.net.RouteDomain.class);
     }
 
     /**
      * tunnel-name.
      *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.net.TunnelsTunnel> tunnelName() {
+        return tunnelNameLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tunnelName}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.net.TunnelsTunnel>> tunnelNameLink() {
+        return readLink("tunnel-name", io.github.bitwisecook.bigip.model.net.TunnelsTunnel.class);
+    }
+
+    /**
+     * ipv6.
+     *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tunnelName() {
-        return readText("tunnel-name");
+    public Optional<String> ipv6() {
+        return readText("ipv6");
+    }
+
+    /** The words of <code>protocol-versions</code>. */
+    public enum ProtocolVersions implements Word {
+        /** <code>socks4</code>. */
+        SOCKS4("socks4"),
+        /** <code>socks4a</code>. */
+        SOCKS4A("socks4a"),
+        /** <code>socks5</code>. */
+        SOCKS5("socks5"),
+        ;
+
+        private final String text;
+
+        ProtocolVersions(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

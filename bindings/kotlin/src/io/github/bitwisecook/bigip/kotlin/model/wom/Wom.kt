@@ -11,6 +11,7 @@
 package io.github.bitwisecook.bigip.kotlin.model.wom
 
 import io.github.bitwisecook.bigip.kotlin.model.orNull
+import io.github.bitwisecook.bigip.model.Link
 import io.github.bitwisecook.bigip.model.wom.AdvertisedRoute
 import io.github.bitwisecook.bigip.model.wom.Deduplication
 import io.github.bitwisecook.bigip.model.wom.EndpointDiscovery
@@ -219,7 +220,7 @@ val ProfileIsession.compression: String?
     get() = compression().orElse(null)
 
 /** compression-codecs. */
-val ProfileIsession.compressionCodecs: String?
+val ProfileIsession.compressionCodecs: List<String>?
     get() = compressionCodecs().orElse(null)
 
 /** data-encryption. Default: `disabled`. */
@@ -231,8 +232,12 @@ val ProfileIsession.deduplication: String?
     get() = deduplication().orElse(null)
 
 /** defaults-from. */
-val ProfileIsession.defaultsFrom: String?
+val ProfileIsession.defaultsFrom: ProfileIsession?
     get() = defaultsFrom().orElse(null)
+
+/** The link of [defaultsFrom], with the name of its target. It does not follow the link. */
+val ProfileIsession.defaultsFromLink: Link<ProfileIsession>?
+    get() = defaultsFromLink().orElse(null)
 
 /** deflate-compression-level. Default: `1`. */
 val ProfileIsession.deflateCompressionLevel: Long?

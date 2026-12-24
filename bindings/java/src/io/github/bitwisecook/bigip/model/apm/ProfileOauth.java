@@ -8,10 +8,12 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -85,12 +87,23 @@ public final class ProfileOauth extends TypedObject implements Named<ProfileOaut
     /**
      * db-instance.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dbInstance() {
-        return readText("db-instance");
+    public Optional<OauthDbInstance> dbInstance() {
+        return dbInstanceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #dbInstance}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<OauthDbInstance>> dbInstanceLink() {
+        return readLink("db-instance", OauthDbInstance.class);
     }
 
     /**
@@ -234,5 +247,291 @@ public final class ProfileOauth extends TypedObject implements Named<ProfileOaut
      */
     public Links<OauthOauthResourceServer> resourceServers() {
         return readLinks("resource-servers", null, OauthOauthResourceServer.class);
+    }
+
+    /**
+     * allow-plain-code-challenge.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> allowPlainCodeChallenge() {
+        return readText("allow-plain-code-challenge");
+    }
+
+    /**
+     * client-registration-url.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> clientRegistrationUrl() {
+        return readText("client-registration-url");
+    }
+
+    /**
+     * dynamic-client-auth-type-cert.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> dynamicClientAuthTypeCert() {
+        return readText("dynamic-client-auth-type-cert");
+    }
+
+    /**
+     * dynamic-client-auth-type-none.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> dynamicClientAuthTypeNone() {
+        return readText("dynamic-client-auth-type-none");
+    }
+
+    /**
+     * dynamic-client-grant-code.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> dynamicClientGrantCode() {
+        return readText("dynamic-client-grant-code");
+    }
+
+    /**
+     * dynamic-client-openid-connect.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> dynamicClientOpenidConnect() {
+        return readText("dynamic-client-openid-connect");
+    }
+
+    /**
+     * dynamic-client-registration.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> dynamicClientRegistration() {
+        return readText("dynamic-client-registration");
+    }
+
+    /**
+     * dynamic-client-scopes.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, ProfileOauthDynamicClientScope> dynamicClientScopes() {
+        return readParts("dynamic-client-scopes", ProfileOauthDynamicClientScope.class);
+    }
+
+    /**
+     * dynamic-client-secret-expires-in.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong dynamicClientSecretExpiresIn() {
+        return readInteger("dynamic-client-secret-expires-in");
+    }
+
+    /**
+     * iat-client-apps.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, ProfileOauthIatClientApp> iatClientApps() {
+        return readParts("iat-client-apps", ProfileOauthIatClientApp.class);
+    }
+
+    /**
+     * id-token-claims.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, ProfileOauthIdTokenClaim> idTokenClaims() {
+        return readParts("id-token-claims", ProfileOauthIdTokenClaim.class);
+    }
+
+    /**
+     * id-token-lifetime.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong idTokenLifetime() {
+        return readInteger("id-token-lifetime");
+    }
+
+    /**
+     * ignore-expired-cert.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> ignoreExpiredCert() {
+        return readText("ignore-expired-cert");
+    }
+
+    /**
+     * jwks-url.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> jwksUrl() {
+        return readText("jwks-url");
+    }
+
+    /**
+     * jwt-access-token-claims.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, ProfileOauthJwtAccessTokenClaim> jwtAccessTokenClaims() {
+        return readParts("jwt-access-token-claims", ProfileOauthJwtAccessTokenClaim.class);
+    }
+
+    /**
+     * jwt-access-token-lifetime.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong jwtAccessTokenLifetime() {
+        return readInteger("jwt-access-token-lifetime");
+    }
+
+    /**
+     * jwt-ec-signature-format.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> jwtEcSignatureFormat() {
+        return readText("jwt-ec-signature-format");
+    }
+
+    /**
+     * jwt-refresh-token-lifetime.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong jwtRefreshTokenLifetime() {
+        return readInteger("jwt-refresh-token-lifetime");
+    }
+
+    /**
+     * jwt-type.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> jwtType() {
+        return readText("jwt-type");
+    }
+
+    /**
+     * openid-cfg-url.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> openidCfgUrl() {
+        return readText("openid-cfg-url");
+    }
+
+    /**
+     * openid-connect.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> openidConnect() {
+        return readText("openid-connect");
+    }
+
+    /**
+     * require-pkce.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> requirePkce() {
+        return readText("require-pkce");
+    }
+
+    /**
+     * rotation-keys.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, ProfileOauthRotationKey> rotationKeys() {
+        return readParts("rotation-keys", ProfileOauthRotationKey.class);
+    }
+
+    /**
+     * subject.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> subject() {
+        return readText("subject");
+    }
+
+    /**
+     * userinfo-claims.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, ProfileOauthUserinfoClaim> userinfoClaims() {
+        return readParts("userinfo-claims", ProfileOauthUserinfoClaim.class);
+    }
+
+    /**
+     * userinfo-url.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> userinfoUrl() {
+        return readText("userinfo-url");
     }
 }

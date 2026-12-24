@@ -11,10 +11,13 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Optional;
+import java.util.OptionalLong;
+
 /**
  * security/bot-defense/profile/whitelist.
  *
- * <p>Kind <code>security/bot-defense/profile/whitelist</code>. Access: refer.
+ * <p>Kind <code>security/bot-defense/profile/whitelist</code>. Access: read.
  */
 public final class BotDefenseProfileWhitelist extends TypedObject
         implements Named<BotDefenseProfileWhitelist> {
@@ -22,7 +25,7 @@ public final class BotDefenseProfileWhitelist extends TypedObject
     public static final String KIND = "security/bot-defense/profile/whitelist";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +36,60 @@ public final class BotDefenseProfileWhitelist extends TypedObject
      */
     public BotDefenseProfileWhitelist(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * disable-mitigation.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> disableMitigation() {
+        return readText("disable-mitigation");
+    }
+
+    /**
+     * disable-verification.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> disableVerification() {
+        return readText("disable-verification");
+    }
+
+    /**
+     * match-order.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong matchOrder() {
+        return readInteger("match-order");
+    }
+
+    /**
+     * source-address.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> sourceAddress() {
+        return readText("source-address");
+    }
+
+    /**
+     * url.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> url() {
+        return readText("url");
     }
 }

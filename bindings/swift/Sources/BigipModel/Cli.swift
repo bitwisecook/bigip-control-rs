@@ -258,8 +258,8 @@ extension Cli {
         }
 
         /// prompt.
-        public var prompt: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("prompt") }
+        public var prompt: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("prompt") }
         }
 
         /// show-aliases. Default: `enabled`.
@@ -385,8 +385,13 @@ extension Cli {
         }
 
         /// signing-key.
-        public var signingKey: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("signing-key") }
+        public var signingKey: BigipModel.Sys.FileSslKey? {
+            get throws(BigipErrors.BigipError) { try signingKeyLink?.target }
+        }
+
+        /// The link of `signingKey`, with the name of its target. It does not follow the link.
+        public var signingKeyLink: BigipModel.Link<BigipModel.Sys.FileSslKey>? {
+            get throws(BigipErrors.BigipError) { try _link("signing-key") }
         }
     }
 
@@ -458,9 +463,9 @@ extension Cli {
         }
 
         /// signing-key.
-        public var signingKey: Swift.String? {
+        public var signingKey: (any BigipModel.Named<BigipModel.Sys.FileSslKey>)? {
             get { _get("signing-key") }
-            nonmutating set { _set("signing-key", newValue) }
+            nonmutating set { _set("signing-key", link: newValue) }
         }
     }
 

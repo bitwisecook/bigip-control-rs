@@ -9,6 +9,8 @@ from typing import Literal
 
 from bigip_control import Key
 from bigip_control.model import addresses
+from bigip_control.model import cm as _cm
+from bigip_control.model import sys as _sys
 from bigip_control.model._kinds import (
     Certificate,
     Edit,
@@ -270,6 +272,16 @@ class DagGlobals(Object):
     @property
     def round_robin_mode(self) -> str | None:
         """round-robin-mode. Default: ``global``."""
+    @property
+    def icmp_monitor_priority(self) -> str | None:
+        """icmp-monitor-priority."""
+
+class DnsResolverLinks(ObjectLinks):
+    """The state of each link of a ``net/dns-resolver``."""
+
+    @property
+    def route_domain(self) -> Link[RouteDomain]:
+        """route-domain."""
 
 class DnsResolver(Object):
     """net/dns-resolver.
@@ -277,6 +289,9 @@ class DnsResolver(Object):
     Kind ``net/dns-resolver``. Access: read.
     """
 
+    @property
+    def links(self) -> DnsResolverLinks:
+        """Each link of the object with its state."""
     @property
     def answer_default_zones(self) -> str | None:
         """answer-default-zones. Default: ``no``."""
@@ -299,7 +314,7 @@ class DnsResolver(Object):
     def randomize_query_name_case(self) -> str | None:
         """randomize-query-name-case. Default: ``yes``."""
     @property
-    def route_domain(self) -> str | None:
+    def route_domain(self) -> RouteDomain | None:
         """route-domain."""
     @property
     def type(self) -> str | None:
@@ -316,6 +331,21 @@ class DnsResolver(Object):
     @property
     def use_udp(self) -> str | None:
         """use-udp. Default: ``yes``."""
+    @property
+    def nameserver_min_rtt(self) -> int | None:
+        """nameserver-min-rtt."""
+    @property
+    def nameserver_ttl(self) -> int | None:
+        """nameserver-ttl."""
+    @property
+    def outbound_msg_retry(self) -> int | None:
+        """outbound-msg-retry."""
+    @property
+    def prefetch(self) -> str | None:
+        """prefetch."""
+    @property
+    def qname_minimisation(self) -> str | None:
+        """qname-minimisation."""
 
 class DnsValidatingResolver(Object):
     """net/dns-validating-resolver.
@@ -488,6 +518,12 @@ class Interface(Object):
     @property
     def vendor_revision(self) -> str | None:
         """vendor-revision."""
+    @property
+    def lacp_port_priority(self) -> int | None:
+        """lacp-port-priority."""
+    @property
+    def link_traps_enabled(self) -> str | None:
+        """link-traps-enabled."""
 
 class InterfaceCos(Object):
     """net/interface-cos.
@@ -513,12 +549,22 @@ class IpsecAccessIpsec(Object):
     Kind ``net/ipsec/access-ipsec``. Access: refer.
     """
 
+class IpsecIkeDaemonLinks(ObjectLinks):
+    """The state of each link of a ``net/ipsec/ike-daemon``."""
+
+    @property
+    def log_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """log-publisher."""
+
 class IpsecIkeDaemon(Object):
     """net/ipsec/ike-daemon.
 
     Kind ``net/ipsec/ike-daemon``. Access: read.
     """
 
+    @property
+    def links(self) -> IpsecIkeDaemonLinks:
+        """Each link of the object with its state."""
     @property
     def description(self) -> str | None:
         """description."""
@@ -532,11 +578,27 @@ class IpsecIkeDaemon(Object):
     def log_level(self) -> str | None:
         """log-level. Default: ``info``."""
     @property
-    def log_publisher(self) -> str | None:
+    def log_publisher(self) -> _sys.LogConfigPublisher | None:
         """log-publisher."""
     @property
     def natt_keep_alive(self) -> int | None:
         """natt-keep-alive. Default: ``0``."""
+
+class IpsecIkePeerVersion(Word):
+    """The words of ``IpsecIkePeer.version``."""
+
+    V1 = "v1"
+    V2 = "v2"
+
+class IpsecIkePeerLinks(ObjectLinks):
+    """The state of each link of a ``net/ipsec/ike-peer``."""
+
+    @property
+    def my_cert_file(self) -> Link[_sys.FileSslCert]:
+        """my-cert-file."""
+    @property
+    def my_cert_key_file(self) -> Link[_sys.FileSslKey]:
+        """my-cert-key-file."""
 
 class IpsecIkePeer(Object):
     """net/ipsec/ike-peer.
@@ -544,6 +606,9 @@ class IpsecIkePeer(Object):
     Kind ``net/ipsec/ike-peer``. Access: read.
     """
 
+    @property
+    def links(self) -> IpsecIkePeerLinks:
+        """Each link of the object with its state."""
     @property
     def app_service(self) -> str | None:
         """app-service."""
@@ -569,10 +634,10 @@ class IpsecIkePeer(Object):
     def mode(self) -> str | None:
         """mode. Default: ``main``."""
     @property
-    def my_cert_file(self) -> str | None:
+    def my_cert_file(self) -> _sys.FileSslCert | None:
         """my-cert-file."""
     @property
-    def my_cert_key_file(self) -> str | None:
+    def my_cert_key_file(self) -> _sys.FileSslKey | None:
         """my-cert-key-file."""
     @property
     def my_cert_key_passphrase(self) -> str | None:
@@ -641,8 +706,56 @@ class IpsecIkePeer(Object):
     def verify_cert(self) -> str | None:
         """verify-cert. Default: ``false``."""
     @property
-    def version(self) -> str | None:
+    def version(self) -> tuple[IpsecIkePeerVersion, ...] | None:
         """version. Default: ``v1``."""
+    @property
+    def ip4_dhcp(self) -> str | None:
+        """ip4-dhcp."""
+    @property
+    def ip4_dns(self) -> str | None:
+        """ip4-dns."""
+    @property
+    def ip6_dhcp(self) -> str | None:
+        """ip6-dhcp."""
+    @property
+    def ip6_dns(self) -> str | None:
+        """ip6-dns."""
+    @property
+    def is_access_ipsec(self) -> str | None:
+        """is-access-ipsec."""
+    @property
+    def local_port(self) -> int | None:
+        """local-port."""
+    @property
+    def ocsp_ha_reauth(self) -> int | None:
+        """ocsp-ha-reauth."""
+    @property
+    def ocsp_jitter_percent(self) -> int | None:
+        """ocsp-jitter-percent."""
+    @property
+    def ocsp_lifetime(self) -> int | None:
+        """ocsp-lifetime."""
+    @property
+    def ocsp_reauth_fail_open(self) -> str | None:
+        """ocsp-reauth-fail-open."""
+    @property
+    def peer_dynamic_ip(self) -> str | None:
+        """peer-dynamic-ip."""
+    @property
+    def phase1_encrypt_algorithms(self) -> tuple[str, ...] | None:
+        """phase1-encrypt-algorithms."""
+    @property
+    def phase1_hash_algorithms(self) -> tuple[str, ...] | None:
+        """phase1-hash-algorithms."""
+    @property
+    def phase1_perfect_forward_secrecies(self) -> tuple[str, ...] | None:
+        """phase1-perfect-forward-secrecies."""
+    @property
+    def prfs(self) -> tuple[str, ...] | None:
+        """prfs."""
+    @property
+    def remote_port(self) -> int | None:
+        """remote-port."""
 
 class IpsecIkeSa(Object):
     """net/ipsec/ike-sa.
@@ -708,6 +821,18 @@ class IpsecIpsecPolicy(Object):
     @property
     def tunnel_remote_address(self) -> str | None:
         """tunnel-remote-address."""
+    @property
+    def ike_phase2_auth_algorithms(self) -> tuple[str, ...] | None:
+        """ike-phase2-auth-algorithms."""
+    @property
+    def ike_phase2_encrypt_algorithms(self) -> tuple[str, ...] | None:
+        """ike-phase2-encrypt-algorithms."""
+    @property
+    def ike_phase2_perfect_forward_secrecies(self) -> tuple[str, ...] | None:
+        """ike-phase2-perfect-forward-secrecies."""
+    @property
+    def is_access_ipsec(self) -> str | None:
+        """is-access-ipsec."""
 
 class IpsecIpsecSa(Object):
     """net/ipsec/ipsec-sa.
@@ -777,12 +902,22 @@ class IpsecManualSecurityAssociation(Object):
     def spi(self) -> int | None:
         """spi."""
 
+class IpsecTrafficSelectorLinks(ObjectLinks):
+    """The state of each link of a ``net/ipsec/traffic-selector``."""
+
+    @property
+    def ipsec_policy(self) -> Link[IpsecIpsecPolicy]:
+        """ipsec-policy."""
+
 class IpsecTrafficSelector(Object):
     """net/ipsec/traffic-selector.
 
     Kind ``net/ipsec/traffic-selector``. Access: read.
     """
 
+    @property
+    def links(self) -> IpsecTrafficSelectorLinks:
+        """Each link of the object with its state."""
     @property
     def action(self) -> str | None:
         """action. Default: ``protect``."""
@@ -805,7 +940,7 @@ class IpsecTrafficSelector(Object):
     def ip_protocol(self) -> int | None:
         """ip-protocol. Default: ``255``."""
     @property
-    def ipsec_policy(self) -> str | None:
+    def ipsec_policy(self) -> IpsecIpsecPolicy | None:
         """ipsec-policy."""
     @property
     def order(self) -> int | None:
@@ -819,6 +954,9 @@ class IpsecTrafficSelector(Object):
     @property
     def source_port(self) -> int | None:
         """source-port."""
+    @property
+    def is_access_ipsec(self) -> str | None:
+        """is-access-ipsec."""
 
 class Ipv6SubscriberPrefix(Object):
     """net/ipv6-subscriber-prefix.
@@ -1734,8 +1872,27 @@ class RoutingPrefixListEntry(Object):
 class RoutingProfileBgp(Object):
     """net/routing/profile/bgp.
 
-    Kind ``net/routing/profile/bgp``. Access: refer.
+    Kind ``net/routing/profile/bgp``. Access: read.
     """
+
+    @property
+    def adj_out(self) -> str | None:
+        """adj-out."""
+    @property
+    def aggregate_nexthop_check(self) -> str | None:
+        """aggregate-nexthop-check."""
+    @property
+    def as_local_count(self) -> int | None:
+        """as-local-count."""
+    @property
+    def bgp_multiple_instance(self) -> str | None:
+        """bgp-multiple-instance."""
+    @property
+    def extended_asn_cap(self) -> str | None:
+        """extended-asn-cap."""
+    @property
+    def router_id(self) -> str | None:
+        """router-id."""
 
 class RoutingRouteMap(Object):
     """net/routing/route-map.
@@ -1755,12 +1912,25 @@ class RstCause(Object):
     Kind ``net/rst-cause``. Access: refer.
     """
 
+class SelfLinks(ObjectLinks):
+    """The state of each link of a ``net/self``."""
+
+    @property
+    def traffic_group(self) -> Link[_cm.TrafficGroup]:
+        """traffic-group."""
+    @property
+    def vlan(self) -> Link[TunnelsTunnel | Vlan | VlanGroup]:
+        """vlan."""
+
 class Self(Object):
     """net/self.
 
     Kind ``net/self``. Access: read.
     """
 
+    @property
+    def links(self) -> SelfLinks:
+        """Each link of the object with its state."""
     @property
     def address(self) -> str | None:
         """address."""
@@ -1792,13 +1962,13 @@ class Self(Object):
     def service_policy(self) -> str | None:
         """service-policy."""
     @property
-    def traffic_group(self) -> str | None:
+    def traffic_group(self) -> _cm.TrafficGroup | None:
         """traffic-group."""
     @property
     def unit(self) -> int | None:
         """unit."""
     @property
-    def vlan(self) -> str | None:
+    def vlan(self) -> TunnelsTunnel | Vlan | VlanGroup | None:
         """vlan."""
     @property
     def fw_active(self) -> str | None:
@@ -1820,7 +1990,7 @@ class SelfAllow(Object):
     """
 
     @property
-    def defaults(self) -> str | None:
+    def defaults(self) -> tuple[str, ...] | None:
         """defaults."""
 
 class SelfFwActive(Object):
@@ -2283,6 +2453,13 @@ class TunnelsGeneve(Object):
     def port(self) -> int | None:
         """port. Default: ``6081``."""
 
+class TunnelsGreLinks(ObjectLinks):
+    """The state of each link of a ``net/tunnels/gre``."""
+
+    @property
+    def defaults_from(self) -> Link[TunnelsGre]:
+        """defaults-from."""
+
 class TunnelsGre(Object):
     """net/tunnels/gre.
 
@@ -2290,10 +2467,13 @@ class TunnelsGre(Object):
     """
 
     @property
+    def links(self) -> TunnelsGreLinks:
+        """Each link of the object with its state."""
+    @property
     def app_service(self) -> str | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> TunnelsGre | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -2314,6 +2494,13 @@ class TunnelsGre(Object):
     def tx_csum(self) -> str | None:
         """tx-csum."""
 
+class TunnelsIpipLinks(ObjectLinks):
+    """The state of each link of a ``net/tunnels/ipip``."""
+
+    @property
+    def defaults_from(self) -> Link[TunnelsIpip]:
+        """defaults-from."""
+
 class TunnelsIpip(Object):
     """net/tunnels/ipip.
 
@@ -2321,10 +2508,13 @@ class TunnelsIpip(Object):
     """
 
     @property
+    def links(self) -> TunnelsIpipLinks:
+        """Each link of the object with its state."""
+    @property
     def app_service(self) -> str | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> TunnelsIpip | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -2339,12 +2529,22 @@ class TunnelsIpip(Object):
     def proto(self) -> str | None:
         """proto. Default: ``IPv4``."""
 
+class TunnelsIpsecLinks(ObjectLinks):
+    """The state of each link of a ``net/tunnels/ipsec``."""
+
+    @property
+    def traffic_selector(self) -> Link[IpsecTrafficSelector]:
+        """traffic-selector."""
+
 class TunnelsIpsec(Object):
     """net/tunnels/ipsec.
 
     Kind ``net/tunnels/ipsec``. Access: read.
     """
 
+    @property
+    def links(self) -> TunnelsIpsecLinks:
+        """Each link of the object with its state."""
     @property
     def app_service(self) -> str | None:
         """app-service."""
@@ -2358,7 +2558,7 @@ class TunnelsIpsec(Object):
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @property
-    def traffic_selector(self) -> str | None:
+    def traffic_selector(self) -> IpsecTrafficSelector | None:
         """traffic-selector."""
 
 class TunnelsLw4o6(Object):
@@ -2473,12 +2673,22 @@ class TunnelsTcpForward(Object):
     def tm_partition(self) -> str | None:
         """tm-partition."""
 
+class TunnelsTunnelLinks(ObjectLinks):
+    """The state of each link of a ``net/tunnels/tunnel``."""
+
+    @property
+    def profile(self) -> Link[Object]:
+        """profile."""
+
 class TunnelsTunnel(Object):
     """net/tunnels/tunnel.
 
     Kind ``net/tunnels/tunnel``. Access: manage.
     """
 
+    @property
+    def links(self) -> TunnelsTunnelLinks:
+        """Each link of the object with its state."""
     @property
     def app_service(self) -> str | None:
         """app-service."""
@@ -2510,7 +2720,7 @@ class TunnelsTunnel(Object):
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @property
-    def profile(self) -> str | None:
+    def profile(self) -> Object | None:
         """profile."""
     @property
     def remote_address(self) -> str | None:
@@ -2601,7 +2811,7 @@ class TunnelsTunnelEdit(Edit):
     def profile(self) -> str | None:
         """profile."""
     @profile.setter
-    def profile(self, value: str) -> None: ...
+    def profile(self, value: Object | Key[Object] | str) -> None: ...
     def clear_profile(self) -> None: ...
     @property
     def remote_address(self) -> str | None:
@@ -2671,6 +2881,13 @@ class TunnelsV6rd(Object):
     def v6rdprefixlen(self) -> int | None:
         """v6rdprefixlen. Default: ``56``."""
 
+class TunnelsVxlanLinks(ObjectLinks):
+    """The state of each link of a ``net/tunnels/vxlan``."""
+
+    @property
+    def defaults_from(self) -> Link[TunnelsVxlan]:
+        """defaults-from."""
+
 class TunnelsVxlan(Object):
     """net/tunnels/vxlan.
 
@@ -2678,10 +2895,13 @@ class TunnelsVxlan(Object):
     """
 
     @property
+    def links(self) -> TunnelsVxlanLinks:
+        """Each link of the object with its state."""
+    @property
     def app_service(self) -> str | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> TunnelsVxlan | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -2793,6 +3013,18 @@ class Vlan(Object):
     @property
     def interfaces(self) -> str | None:
         """interfaces."""
+    @property
+    def dag_adjustment(self) -> str | None:
+        """dag-adjustment."""
+    @property
+    def fwd_mode(self) -> str | None:
+        """fwd-mode."""
+    @property
+    def ipv6_prefix_len(self) -> int | None:
+        """ipv6-prefix-len."""
+    @property
+    def nti(self) -> int | None:
+        """nti."""
 
 class VlanAllowed(Object):
     """net/vlan-allowed.
@@ -2953,6 +3185,7 @@ __all__ = [
     "CosTrafficPriority",
     "DagGlobals",
     "DnsResolver",
+    "DnsResolverLinks",
     "DnsValidatingResolver",
     "F5optics",
     "FdbTunnel",
@@ -2965,13 +3198,17 @@ __all__ = [
     "InterfaceDdm",
     "IpsecAccessIpsec",
     "IpsecIkeDaemon",
+    "IpsecIkeDaemonLinks",
     "IpsecIkePeer",
+    "IpsecIkePeerLinks",
+    "IpsecIkePeerVersion",
     "IpsecIkeSa",
     "IpsecIpsecPolicy",
     "IpsecIpsecSa",
     "IpsecManualSecurityAssociation",
     "IpsecStat",
     "IpsecTrafficSelector",
+    "IpsecTrafficSelectorLinks",
     "Ipv6SubscriberPrefix",
     "Ipv6SubscriberPrefixLength",
     "LacpGlobals",
@@ -3029,6 +3266,7 @@ __all__ = [
     "SelfFwActive",
     "SelfFwEnforcedPolicyRule",
     "SelfFwStagedPolicyRule",
+    "SelfLinks",
     "ServicePolicy",
     "SfcChain",
     "SfcChainHop",
@@ -3047,16 +3285,21 @@ __all__ = [
     "TunnelsFecStat",
     "TunnelsGeneve",
     "TunnelsGre",
+    "TunnelsGreLinks",
     "TunnelsIpip",
+    "TunnelsIpipLinks",
     "TunnelsIpsec",
+    "TunnelsIpsecLinks",
     "TunnelsLw4o6",
     "TunnelsMap",
     "TunnelsPpp",
     "TunnelsTcpForward",
     "TunnelsTunnel",
     "TunnelsTunnelEdit",
+    "TunnelsTunnelLinks",
     "TunnelsV6rd",
     "TunnelsVxlan",
+    "TunnelsVxlanLinks",
     "TunnelsWccp",
     "Vlan",
     "VlanAllowed",

@@ -1,0 +1,76 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//go:build cgo
+
+package objects_test
+
+import (
+	"context"
+	"errors"
+	"slices"
+	"testing"
+
+	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/objects"
+)
+
+func TestAListHasTypedItems(t *testing.T) {
+	ctx := context.Background()
+	file := must[*native.Connection](t)(native.File("../../../fixtures/lists.scf"))
+	defer file.Close()
+	drivers := native.Drivers{"backup": {native.ArchiveDriver{Connection: file}}}
+	adaptor := must[*native.Adaptor](t)(native.Open(ctx, drivers, native.Providers{}))
+	defer adaptor.Close()
+	device := must[*native.Device](t)(adaptor.Device("backup"))
+	defer device.Close()
+	view := must[*native.View](t)(device.Load(ctx, native.LoadOptions{Kinds: []string{
+		objects.KindLTMProfileHTTP, objects.KindLTMProfileHttp2,
+		objects.KindLTMMessageRoutingDiameterProfileSession, objects.KindSysSshd,
+	}}))
+
+	for name, want := range map[string][]string{
+		"/Common/two-words": {"session", "basket"}, "/Common/one-word": {"session"}, "/Common/no-word": {},
+	} {
+		profile := must[objects.LTMProfileHTTP](t)(objects.Get[objects.LTMProfileHTTP](view, name))
+		if got := must[[]string](t)(profile.EncryptCookies()); got == nil || !slices.Equal(got, want) {
+			t.Errorf("%s has the cookies %q", name, got)
+		}
+	}
+	modes := must[[]objects.LTMProfileHttp2ActivationModes](t)(
+		must[objects.LTMProfileHttp2](t)(objects.Get[objects.LTMProfileHttp2](view, "/Common/modes")).ActivationModes())
+	if !slices.Equal(modes, []objects.LTMProfileHttp2ActivationModes{objects.LTMProfileHttp2ActivationModesAlpn, "h3"}) ||
+		!modes[0].Known() || modes[1].Known() {
+		t.Errorf("the modes are %q", modes)
+	}
+	peer := must[objects.LTMMessageRoutingDiameterProfileSession](t)(
+		objects.Get[objects.LTMMessageRoutingDiameterProfileSession](view, "/Common/peer"))
+	if ids := must[[]objects.Number](t)(peer.ArrayAcctApplicationID()); !slices.Equal(ids, []objects.Number{objects.Int(3), objects.Int(4)}) {
+		t.Errorf("the applications are %v", ids)
+	}
+	allow := must[[]objects.ValueOrText[model.Network]](t)(
+		must[objects.SysSshd](t)(objects.Get[objects.SysSshd](view, "")).Allow())
+	if len(allow) != 3 {
+		t.Fatalf("sshd permits %v", allow)
+	}
+	if network, ok := allow[1].Value(); !ok || network.Bits != 32 {
+		t.Errorf("the second item is %v", allow[1])
+	}
+	if text, ok := allow[2].Text(); !ok || text != "ALL" {
+		t.Errorf("the third item is %v", allow[2])
+	}
+
+	tx := must[*native.Transaction](t)(device.Transaction("lists-1"))
+	defer tx.Close()
+	objects.EditLTMProfileHttp2(tx, objects.At[objects.LTMProfileHttp2]("/Common/modes")).
+		SetActivationModes(objects.LTMProfileHttp2ActivationModesNpn, "h3")
+	if err := tx.Err(); err != nil {
+		t.Errorf("an open set refuses a new word: %v", err)
+	}
+	objects.EditLTMPool(tx, objects.At[objects.LTMPool]("/Common/web")).SetServiceDownAction("explode")
+	if !errors.Is(tx.Err(), bigip.ErrInvalid) {
+		t.Errorf("a closed set takes a new word: %v", tx.Err())
+	}
+}

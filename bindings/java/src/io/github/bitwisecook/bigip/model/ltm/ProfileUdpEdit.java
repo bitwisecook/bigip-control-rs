@@ -149,7 +149,7 @@ public final class ProfileUdpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileUdpEdit setDefaultsFrom(String value) {
+    public ProfileUdpEdit setDefaultsFrom(Named<ProfileUdp> value) {
         change("defaults-from", value);
         return this;
     }
@@ -392,6 +392,27 @@ public final class ProfileUdpEdit extends Edit {
      */
     public ProfileUdpEdit clearProxyMss() {
         clearField("proxy-mss");
+        return this;
+    }
+
+    /**
+     * Sets: send-buffer-size.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileUdpEdit setSendBufferSize(long value) {
+        change("send-buffer-size", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>send-buffer-size</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileUdpEdit clearSendBufferSize() {
+        clearField("send-buffer-size");
         return this;
     }
 }

@@ -92,4 +92,15 @@ public final class GlobalSettingsGeneral extends TypedObject
     public Optional<String> snatPacketForward() {
         return readText("snat-packet-forward");
     }
+
+    /**
+     * mgmt-auto-last-hop.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> mgmtAutoLastHop() {
+        return readText("mgmt-auto-last-hop");
+    }
 }

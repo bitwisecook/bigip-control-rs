@@ -149,7 +149,7 @@ export class DeviceObject extends $kinds.KindObject<
   static readonly KIND: "cm/device";
   static readonly ACCESS: "read";
   /** active-modules. */
-  get activeModules(): string | null;
+  get activeModules(): readonly string[] | null;
   /** app-service. */
   get appService(): string | null;
   /** base-mac. */
@@ -157,7 +157,9 @@ export class DeviceObject extends $kinds.KindObject<
   /** build. */
   get build(): string | null;
   /** cert. */
-  get cert(): string | null;
+  get cert(): Cert | null;
+  /** The full path that `cert` gives, also if the load did not read the object. */
+  get certName(): string | null;
   /** chassis-id. */
   get chassisId(): string | null;
   /** chassis-type. Default: `individual`. */
@@ -181,7 +183,9 @@ export class DeviceObject extends $kinds.KindObject<
   /** inactive-modules. */
   get inactiveModules(): string | null;
   /** key. */
-  get key(): string | null;
+  get key(): KeyObject | null;
+  /** The full path that `key` gives, also if the load did not read the object. */
+  get keyName(): string | null;
   /** location. */
   get location(): string | null;
   /** management-ip. */
@@ -199,7 +203,7 @@ export class DeviceObject extends $kinds.KindObject<
   /** multicast-port. */
   get multicastPort(): number | null;
   /** optional-modules. */
-  get optionalModules(): string | null;
+  get optionalModules(): readonly string[] | null;
   /** tm-partition. */
   get tmPartition(): string | null;
   /** platform-id. */
@@ -209,13 +213,17 @@ export class DeviceObject extends $kinds.KindObject<
   /** self-device. Default: `false`. */
   get selfDevice(): string | null;
   /** time-limited-modules. */
-  get timeLimitedModules(): string | null;
+  get timeLimitedModules(): readonly string[] | null;
   /** time-zone. */
   get timeZone(): string | null;
   /** unicast-address. */
   get unicastAddress(): string | null;
   /** version. */
   get version(): string | null;
+  /** alternate-ip. */
+  get alternateIp(): string | null;
+  /** mgmt-unicast-mode. */
+  get mgmtUnicastMode(): string | null;
 }
 
 /**
@@ -433,13 +441,19 @@ export class TrustDomain extends $kinds.KindObject<
   /** app-service. */
   get appService(): string | null;
   /** ca-cert. */
-  get caCert(): string | null;
+  get caCert(): Cert | null;
+  /** The full path that `caCert` gives, also if the load did not read the object. */
+  get caCertName(): string | null;
   /** ca-cert-bundle. */
-  get caCertBundle(): string | null;
+  get caCertBundle(): Cert | null;
+  /** The full path that `caCertBundle` gives, also if the load did not read the object. */
+  get caCertBundleName(): string | null;
   /** ca-devices. */
   get caDevices(): string | null;
   /** ca-key. */
-  get caKey(): string | null;
+  get caKey(): KeyObject | null;
+  /** The full path that `caKey` gives, also if the load did not read the object. */
+  get caKeyName(): string | null;
   /** devices. */
   get devices(): string | null;
   /** guid. */
@@ -469,7 +483,9 @@ export class TrustDomain extends $kinds.KindObject<
   /** status. Default: `not-set`. */
   get status(): string | null;
   /** trust-group. */
-  get trustGroup(): string | null;
+  get trustGroup(): DeviceGroup | null;
+  /** The full path that `trustGroup` gives, also if the load did not read the object. */
+  get trustGroupName(): string | null;
   /** username. */
   get username(): string | null;
 }

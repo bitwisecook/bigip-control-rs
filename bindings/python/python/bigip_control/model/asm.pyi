@@ -30,20 +30,62 @@ class Asm(Object):
 class ActionItems(Object):
     """asm/action-items.
 
-    Kind ``asm/action-items``. Access: refer.
+    Kind ``asm/action-items``. Access: read.
     """
+
+    @property
+    def created_date_time(self) -> str | None:
+        """created-date-time."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def message(self) -> str | None:
+        """message."""
+    @property
+    def severity(self) -> str | None:
+        """severity."""
+    @property
+    def type(self) -> str | None:
+        """type."""
 
 class AdvancedSettings(Object):
     """asm/advanced-settings.
 
-    Kind ``asm/advanced-settings``. Access: refer.
+    Kind ``asm/advanced-settings``. Access: read.
     """
+
+    @property
+    def format(self) -> str | None:
+        """format."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def is_user_defined(self) -> bool | None:
+        """is-user-defined."""
+    @property
+    def max_value(self) -> int | None:
+        """max-value."""
+    @property
+    def min_value(self) -> int | None:
+        """min-value."""
+    @property
+    def units(self) -> str | None:
+        """units."""
 
 class AttackTypes(Object):
     """asm/attack-types.
 
-    Kind ``asm/attack-types``. Access: refer.
+    Kind ``asm/attack-types``. Access: read.
     """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def id(self) -> str | None:
+        """id."""
 
 class Certificates(Object):
     """asm/certificates.
@@ -90,8 +132,15 @@ class EventsRequests(Object):
 class FileContentDetectionFormats(Object):
     """asm/file-content-detection-formats.
 
-    Kind ``asm/file-content-detection-formats``. Access: refer.
+    Kind ``asm/file-content-detection-formats``. Access: read.
     """
+
+    @property
+    def format_type(self) -> str | None:
+        """format-type."""
+    @property
+    def id(self) -> str | None:
+        """id."""
 
 class FileTransferDownloads(Object):
     """asm/file-transfer/downloads.
@@ -114,8 +163,21 @@ class HttpMethod(Object):
 class HttpMethods(Object):
     """asm/http-methods.
 
-    Kind ``asm/http-methods``. Access: refer.
+    Kind ``asm/http-methods``. Access: read.
     """
+
+    @property
+    def default_act_as(self) -> str | None:
+        """default-act-as."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def is_user_defined(self) -> bool | None:
+        """is-user-defined."""
+    @property
+    def method_name(self) -> str | None:
+        """method-name."""
 
 class HttpclassAsm(Object):
     """asm/httpclass-asm.
@@ -126,8 +188,15 @@ class HttpclassAsm(Object):
 class IncidentTypes(Object):
     """asm/incident-types.
 
-    Kind ``asm/incident-types``. Access: refer.
+    Kind ``asm/incident-types``. Access: read.
     """
+
+    @property
+    def display_name(self) -> str | None:
+        """display-name."""
+    @property
+    def id(self) -> str | None:
+        """id."""
 
 class MonitorsBruteForceLoginPages(Object):
     """asm/monitors/brute-force-login-pages.
@@ -144,14 +213,37 @@ class MonitorsPolicyBuilderCentralConfigurationAddresses(Object):
 class OwaspPolicyScore(Object):
     """asm/owasp/policy-score.
 
-    Kind ``asm/owasp/policy-score``. Access: refer.
+    Kind ``asm/owasp/policy-score``. Access: read.
     """
+
+    @property
+    def error_message(self) -> str | None:
+        """error-message."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros."""
+    @property
+    def policy_id(self) -> str | None:
+        """policy-id."""
+    @property
+    def policy_score(self) -> int | None:
+        """policy-score."""
+    @property
+    def signature_staging_enabled(self) -> bool | None:
+        """signature-staging-enabled."""
 
 class OwaspPolicySetting(Object):
     """asm/owasp/policy-setting.
 
-    Kind ``asm/owasp/policy-setting``. Access: refer.
+    Kind ``asm/owasp/policy-setting``. Access: read.
     """
+
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros."""
+    @property
+    def policy_id(self) -> str | None:
+        """policy-id."""
 
 class PoliciesActionItem(Object):
     """asm/policies/action-items.
@@ -835,10 +927,7 @@ class PolicyEdit(Edit):
     def auto_apply_frequency(self) -> PolicyAutoApplyFrequency | None:
         """Automatic apply: frequency."""
     @auto_apply_frequency.setter
-    def auto_apply_frequency(
-        self,
-        value: PolicyAutoApplyFrequency | Literal["real-time", "scheduled", "never"],
-    ) -> None: ...
+    def auto_apply_frequency(self, value: PolicyAutoApplyFrequency | str) -> None: ...
     def clear_auto_apply_frequency(self) -> None: ...
     @property
     def auto_apply_on_all_days(self) -> bool | None:
@@ -1184,8 +1273,12 @@ class PolicyEdit(Edit):
 class PolicyBuildingDisallowedFiletypes(Object):
     """asm/policy-building/disallowed-filetypes.
 
-    Kind ``asm/policy-building/disallowed-filetypes``. Access: refer.
+    Kind ``asm/policy-building/disallowed-filetypes``. Access: read.
     """
+
+    @property
+    def id(self) -> str | None:
+        """id."""
 
 class PolicyDiffs(Object):
     """asm/policy-diffs.
@@ -1202,8 +1295,27 @@ class PolicyGroups(Object):
 class PolicyTemplates(Object):
     """asm/policy-templates.
 
-    Kind ``asm/policy-templates``. Access: refer.
+    Kind ``asm/policy-templates``. Access: read.
     """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def is_deprecated(self) -> bool | None:
+        """is-deprecated."""
+    @property
+    def policy_type(self) -> str | None:
+        """policy-type."""
+    @property
+    def template_type(self) -> str | None:
+        """template-type."""
+    @property
+    def title(self) -> str | None:
+        """title."""
 
 class PolicyAccessProfileLocationIn(Word):
     """The words of ``PolicyAccessProfile.location_in``."""
@@ -1285,9 +1397,7 @@ class PolicyAccessProfileEdit(Edit):
     def location_in(self) -> PolicyAccessProfileLocationIn | None:
         """Location of the access token."""
     @location_in.setter
-    def location_in(
-        self, value: PolicyAccessProfileLocationIn | Literal["header", "query"]
-    ) -> None: ...
+    def location_in(self, value: PolicyAccessProfileLocationIn | str) -> None: ...
     def clear_location_in(self) -> None: ...
     @property
     def location_name(self) -> str | None:
@@ -1519,11 +1629,7 @@ class PolicyBruteForceEdit(Edit):
     def same_user_action(self) -> PolicyBruteForceSameUserAction | None:
         """Username: action."""
     @same_user_action.setter
-    def same_user_action(
-        self,
-        value: PolicyBruteForceSameUserAction
-        | Literal["alarm", "alarm-and-captcha", "alarm-and-client-side-integrity"],
-    ) -> None: ...
+    def same_user_action(self, value: PolicyBruteForceSameUserAction | str) -> None: ...
     def clear_same_user_action(self) -> None: ...
     @property
     def same_user_threshold(self) -> int | None:
@@ -1542,16 +1648,7 @@ class PolicyBruteForceEdit(Edit):
         """Device ID: action."""
     @same_device_id_action.setter
     def same_device_id_action(
-        self,
-        value: PolicyBruteForceSameDeviceIdAction
-        | Literal[
-            "alarm",
-            "alarm-and-blocking-page",
-            "alarm-and-captcha",
-            "alarm-and-client-side-integrity",
-            "alarm-and-drop",
-            "alarm-and-honeypot-page",
-        ],
+        self, value: PolicyBruteForceSameDeviceIdAction | str
     ) -> None: ...
     def clear_same_device_id_action(self) -> None: ...
     @property
@@ -1570,18 +1667,7 @@ class PolicyBruteForceEdit(Edit):
     def same_ip_action(self) -> PolicyBruteForceSameIpAction | None:
         """IP address: action."""
     @same_ip_action.setter
-    def same_ip_action(
-        self,
-        value: PolicyBruteForceSameIpAction
-        | Literal[
-            "alarm",
-            "alarm-and-blocking-page",
-            "alarm-and-captcha",
-            "alarm-and-client-side-integrity",
-            "alarm-and-drop",
-            "alarm-and-honeypot-page",
-        ],
-    ) -> None: ...
+    def same_ip_action(self, value: PolicyBruteForceSameIpAction | str) -> None: ...
     def clear_same_ip_action(self) -> None: ...
     @property
     def same_ip_threshold(self) -> int | None:
@@ -1618,11 +1704,7 @@ class PolicyBruteForceEdit(Edit):
         """CAPTCHA bypass: action."""
     @captcha_bypass_action.setter
     def captcha_bypass_action(
-        self,
-        value: PolicyBruteForceCaptchaBypassAction
-        | Literal[
-            "alarm-and-blocking-page", "alarm-and-drop", "alarm-and-honeypot-page"
-        ],
+        self, value: PolicyBruteForceCaptchaBypassAction | str
     ) -> None: ...
     def clear_captcha_bypass_action(self) -> None: ...
     @property
@@ -1644,14 +1726,7 @@ class PolicyBruteForceEdit(Edit):
         """Leaked credentials: action."""
     @leaked_credentials_action.setter
     def leaked_credentials_action(
-        self,
-        value: PolicyBruteForceLeakedCredentialsAction
-        | Literal[
-            "alarm",
-            "alarm-and-blocking-page",
-            "alarm-and-honeypot-page",
-            "alarm-and-leaked-credentials-response-page",
-        ],
+        self, value: PolicyBruteForceLeakedCredentialsAction | str
     ) -> None: ...
     def clear_leaked_credentials_action(self) -> None: ...
     @property
@@ -1661,14 +1736,7 @@ class PolicyBruteForceEdit(Edit):
         """Distributed attack: action."""
     @distributed_attack_action.setter
     def distributed_attack_action(
-        self,
-        value: PolicyBruteForceDistributedAttackAction
-        | Literal[
-            "alarm",
-            "alarm-and-captcha",
-            "alarm-and-client-side-integrity",
-            "alarm-and-client-side-integrity-captcha",
-        ],
+        self, value: PolicyBruteForceDistributedAttackAction | str
     ) -> None: ...
     def clear_distributed_attack_action(self) -> None: ...
     @property
@@ -1893,9 +1961,7 @@ class PolicyCsrfUrlEdit(Edit):
     def method(self) -> PolicyCsrfUrlMethod | None:
         """Method. Only a replacement of the object changes it."""
     @method.setter
-    def method(
-        self, value: PolicyCsrfUrlMethod | Literal["any", "GET", "POST"]
-    ) -> None: ...
+    def method(self, value: PolicyCsrfUrlMethod | str) -> None: ...
     def clear_method(self) -> None: ...
     @property
     def url(self) -> str | None:
@@ -1908,9 +1974,7 @@ class PolicyCsrfUrlEdit(Edit):
         """Enforcement action."""
     @enforcement_action.setter
     def enforcement_action(
-        self,
-        value: PolicyCsrfUrlEnforcementAction
-        | Literal["none", "verify-csrf-token", "verify-origin"],
+        self, value: PolicyCsrfUrlEnforcementAction | str
     ) -> None: ...
     def clear_enforcement_action(self) -> None: ...
     @property
@@ -1918,9 +1982,7 @@ class PolicyCsrfUrlEdit(Edit):
         """Required parameters. Default: ``ignore``."""
     @required_parameters.setter
     def required_parameters(
-        self,
-        value: PolicyCsrfUrlRequiredParameters
-        | Literal["ignore", "at-least-one", "from-parameters-list"],
+        self, value: PolicyCsrfUrlRequiredParameters | str
     ) -> None: ...
     def clear_required_parameters(self) -> None: ...
     @property
@@ -2314,9 +2376,7 @@ class PolicyFlowParameterEdit(Edit):
     def type(self) -> PolicyFlowParameterType | None:
         """Type. Default: ``explicit``. Only a replacement of the object changes it."""
     @type.setter
-    def type(
-        self, value: PolicyFlowParameterType | Literal["explicit", "wildcard"]
-    ) -> None: ...
+    def type(self, value: PolicyFlowParameterType | str) -> None: ...
     def clear_type(self) -> None: ...
     @property
     def mandatory(self) -> bool | None:
@@ -2610,11 +2670,7 @@ class PolicyIpExceptionEdit(Edit):
     def block_requests(self) -> PolicyIpExceptionBlockRequests | None:
         """Block this IP address. Default: ``policy-default``."""
     @block_requests.setter
-    def block_requests(
-        self,
-        value: PolicyIpExceptionBlockRequests
-        | Literal["policy-default", "never", "always"],
-    ) -> None: ...
+    def block_requests(self, value: PolicyIpExceptionBlockRequests | str) -> None: ...
     def clear_block_requests(self) -> None: ...
     @property
     def ignore_anomalies(self) -> bool | None:
@@ -2749,17 +2805,7 @@ class PolicyLoginPageEdit(Edit):
         """Authentication type."""
     @authentication_type.setter
     def authentication_type(
-        self,
-        value: PolicyLoginPageAuthenticationType
-        | Literal[
-            "none",
-            "form",
-            "http-basic",
-            "http-digest",
-            "ntlm",
-            "ajax-or-json-request",
-            "request-body",
-        ],
+        self, value: PolicyLoginPageAuthenticationType | str
     ) -> None: ...
     def clear_authentication_type(self) -> None: ...
     @property
@@ -2823,8 +2869,7 @@ class PolicyLoginPageEdit(Edit):
         """Access validation: match of the header that the response must have."""
     @header_contains_match_condition.setter
     def header_contains_match_condition(
-        self,
-        value: PolicyLoginPageHeaderContainsMatchCondition | Literal["exact", "regex"],
+        self, value: PolicyLoginPageHeaderContainsMatchCondition | str
     ) -> None: ...
     def clear_header_contains_match_condition(self) -> None: ...
     @property
@@ -2840,8 +2885,7 @@ class PolicyLoginPageEdit(Edit):
         """Access validation: match of the header that the response must not have."""
     @header_omits_match_condition.setter
     def header_omits_match_condition(
-        self,
-        value: PolicyLoginPageHeaderOmitsMatchCondition | Literal["exact", "regex"],
+        self, value: PolicyLoginPageHeaderOmitsMatchCondition | str
     ) -> None: ...
     def clear_header_omits_match_condition(self) -> None: ...
     @property
@@ -2969,9 +3013,7 @@ class PolicyMicroserviceEdit(Edit):
     def host_name_type(self) -> PolicyMicroserviceHostNameType | None:
         """Type of the host name. Default: ``wildcard``. Only a replacement of the object changes it."""
     @host_name_type.setter
-    def host_name_type(
-        self, value: PolicyMicroserviceHostNameType | Literal["explicit", "wildcard"]
-    ) -> None: ...
+    def host_name_type(self, value: PolicyMicroserviceHostNameType | str) -> None: ...
     def clear_host_name_type(self) -> None: ...
     @property
     def url(self) -> str | None:
@@ -2983,9 +3025,7 @@ class PolicyMicroserviceEdit(Edit):
     def url_type(self) -> PolicyMicroserviceUrlType | None:
         """Type of the URL. Default: ``wildcard``. Only a replacement of the object changes it."""
     @url_type.setter
-    def url_type(
-        self, value: PolicyMicroserviceUrlType | Literal["explicit", "wildcard"]
-    ) -> None: ...
+    def url_type(self, value: PolicyMicroserviceUrlType | str) -> None: ...
     def clear_url_type(self) -> None: ...
     @property
     def wildcard_includes_slash(self) -> bool | None:
@@ -3004,9 +3044,7 @@ class PolicyMicroserviceEdit(Edit):
         """Enforcement mode. Default: ``policy-default``."""
     @enforcement_mode.setter
     def enforcement_mode(
-        self,
-        value: PolicyMicroserviceEnforcementMode
-        | Literal["policy-default", "transparent", "blocking"],
+        self, value: PolicyMicroserviceEnforcementMode | str
     ) -> None: ...
     def clear_enforcement_mode(self) -> None: ...
     @property
@@ -3237,9 +3275,7 @@ class PolicyRedirectionDomainEdit(Edit):
     def type(self) -> PolicyRedirectionDomainType | None:
         """Type. Default: ``explicit``. Only a replacement of the object changes it."""
     @type.setter
-    def type(
-        self, value: PolicyRedirectionDomainType | Literal["explicit", "wildcard"]
-    ) -> None: ...
+    def type(self, value: PolicyRedirectionDomainType | str) -> None: ...
     def clear_type(self) -> None: ...
     @property
     def include_subdomains(self) -> bool | None:
@@ -3318,13 +3354,7 @@ class PolicyResponsePageEdit(Edit):
     def action(self) -> PolicyResponsePageAction | None:
         """Response type."""
     @action.setter
-    def action(
-        self,
-        value: PolicyResponsePageAction
-        | Literal[
-            "default", "custom", "redirect", "soap-fault", "erase-cookies", "mcp"
-        ],
-    ) -> None: ...
+    def action(self, value: PolicyResponsePageAction | str) -> None: ...
     def clear_action(self) -> None: ...
     @property
     def header(self) -> str | None:
@@ -3354,11 +3384,7 @@ class PolicyResponsePageEdit(Edit):
     def ajax_action(self) -> PolicyResponsePageAjaxAction | None:
         """AJAX response."""
     @ajax_action.setter
-    def ajax_action(
-        self,
-        value: PolicyResponsePageAjaxAction
-        | Literal["alert-popup", "custom", "redirect"],
-    ) -> None: ...
+    def ajax_action(self, value: PolicyResponsePageAjaxAction | str) -> None: ...
     def clear_ajax_action(self) -> None: ...
     @property
     def ajax_popup_message(self) -> str | None:
@@ -3427,8 +3453,7 @@ class PolicySectionEdit(Edit):
         """Inheritance. A parent policy sets it."""
     @parent_inheritance_status.setter
     def parent_inheritance_status(
-        self,
-        value: PolicySectionParentInheritanceStatus | Literal["mandatory", "optional"],
+        self, value: PolicySectionParentInheritanceStatus | str
     ) -> None: ...
     def clear_parent_inheritance_status(self) -> None: ...
     @property
@@ -3436,8 +3461,7 @@ class PolicySectionEdit(Edit):
         """Inheritance in the child policy. A child policy sets it."""
     @child_inheritance_status.setter
     def child_inheritance_status(
-        self,
-        value: PolicySectionChildInheritanceStatus | Literal["accepted", "declined"],
+        self, value: PolicySectionChildInheritanceStatus | str
     ) -> None: ...
     def clear_child_inheritance_status(self) -> None: ...
     @property
@@ -3580,9 +3604,7 @@ class PolicySsrfHostEdit(Edit):
     def action(self) -> PolicySsrfHostAction | None:
         """Action."""
     @action.setter
-    def action(
-        self, value: PolicySsrfHostAction | Literal["allow", "disallow", "resolve"]
-    ) -> None: ...
+    def action(self, value: PolicySsrfHostAction | str) -> None: ...
     def clear_action(self) -> None: ...
 
 class PolicyUrlProtocol(Word):
@@ -3831,19 +3853,14 @@ class PolicyUrlEdit(Edit):
         """HTML5 cross-domain requests: enforcement."""
     @cors_enforcement_mode.setter
     def cors_enforcement_mode(
-        self,
-        value: PolicyUrlCorsEnforcementMode
-        | Literal["disabled", "remove-all-headers", "replace-headers", "enforce"],
+        self, value: PolicyUrlCorsEnforcementMode | str
     ) -> None: ...
     def clear_cors_enforcement_mode(self) -> None: ...
     @property
     def rendering_in_frames(self) -> PolicyUrlRenderingInFrames | None:
         """Allow rendering in frames."""
     @rendering_in_frames.setter
-    def rendering_in_frames(
-        self,
-        value: PolicyUrlRenderingInFrames | Literal["never", "only-same", "only-from"],
-    ) -> None: ...
+    def rendering_in_frames(self, value: PolicyUrlRenderingInFrames | str) -> None: ...
     def clear_rendering_in_frames(self) -> None: ...
     @property
     def rendering_in_frames_only_from(self) -> str | None:
@@ -3922,8 +3939,7 @@ class PolicyUrlEdit(Edit):
         """HTML5 cross-domain requests: change of the allowed origins."""
     @cors_allow_origins_mode.setter
     def cors_allow_origins_mode(
-        self,
-        value: PolicyUrlCorsAllowOriginsMode | Literal["unmodified", "replace-with"],
+        self, value: PolicyUrlCorsAllowOriginsMode | str
     ) -> None: ...
     def clear_cors_allow_origins_mode(self) -> None: ...
     @property
@@ -4067,9 +4083,7 @@ class PolicyUrlParameterEdit(Edit):
     def type(self) -> PolicyUrlParameterType | None:
         """Type. Default: ``explicit``. Only a replacement of the object changes it."""
     @type.setter
-    def type(
-        self, value: PolicyUrlParameterType | Literal["explicit", "wildcard"]
-    ) -> None: ...
+    def type(self, value: PolicyUrlParameterType | str) -> None: ...
     def clear_type(self) -> None: ...
     @property
     def mandatory(self) -> bool | None:
@@ -4181,19 +4195,7 @@ class PolicyWebhookEdit(Edit):
     def trigger_event(self) -> PolicyWebhookTriggerEvent | None:
         """Trigger event."""
     @trigger_event.setter
-    def trigger_event(
-        self,
-        value: PolicyWebhookTriggerEvent
-        | Literal[
-            "apply-policy",
-            "apply-policy-failed",
-            "http-request-illegal",
-            "http-request-needing-examination",
-            "http-request-likely-malicious",
-            "incident-start",
-            "incident-end",
-        ],
-    ) -> None: ...
+    def trigger_event(self, value: PolicyWebhookTriggerEvent | str) -> None: ...
     def clear_trigger_event(self) -> None: ...
     @property
     def url(self) -> str | None:
@@ -4331,9 +4333,7 @@ class PolicyWebsocketUrlEdit(Edit):
     def protocol(self) -> PolicyWebsocketUrlProtocol | None:
         """Protocol. Only a replacement of the object changes it."""
     @protocol.setter
-    def protocol(
-        self, value: PolicyWebsocketUrlProtocol | Literal["ws", "wss"]
-    ) -> None: ...
+    def protocol(self, value: PolicyWebsocketUrlProtocol | str) -> None: ...
     def clear_protocol(self) -> None: ...
     @property
     def name_value(self) -> str | None:
@@ -4345,9 +4345,7 @@ class PolicyWebsocketUrlEdit(Edit):
     def type(self) -> PolicyWebsocketUrlType | None:
         """Type. Default: ``explicit``. Only a replacement of the object changes it."""
     @type.setter
-    def type(
-        self, value: PolicyWebsocketUrlType | Literal["explicit", "wildcard"]
-    ) -> None: ...
+    def type(self, value: PolicyWebsocketUrlType | str) -> None: ...
     def clear_type(self) -> None: ...
     @property
     def description(self) -> str | None:
@@ -4402,9 +4400,7 @@ class PolicyWebsocketUrlEdit(Edit):
         """Action on an extension that is not supported."""
     @unsupported_extensions.setter
     def unsupported_extensions(
-        self,
-        value: PolicyWebsocketUrlUnsupportedExtensions
-        | Literal["remove", "ignore", "block"],
+        self, value: PolicyWebsocketUrlUnsupportedExtensions | str
     ) -> None: ...
     def clear_unsupported_extensions(self) -> None: ...
     @property
@@ -4454,8 +4450,7 @@ class PolicyWebsocketUrlEdit(Edit):
         """HTML5 cross-domain requests: enforcement."""
     @cors_enforcement_mode.setter
     def cors_enforcement_mode(
-        self,
-        value: PolicyWebsocketUrlCorsEnforcementMode | Literal["disabled", "enforce"],
+        self, value: PolicyWebsocketUrlCorsEnforcementMode | str
     ) -> None: ...
     def clear_cors_enforcement_mode(self) -> None: ...
     @property
@@ -4548,8 +4543,24 @@ class PredefinedPolicy(Object):
 class Refinements(Object):
     """asm/refinements.
 
-    Kind ``asm/refinements``. Access: refer.
+    Kind ``asm/refinements``. Access: read.
     """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def examples(self) -> str | None:
+        """examples."""
+    @property
+    def group_name(self) -> str | None:
+        """group-name."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def title(self) -> str | None:
+        """title."""
 
 class ResponseCode(Object):
     """asm/response-code.
@@ -4560,8 +4571,12 @@ class ResponseCode(Object):
 class ResponseCodes(Object):
     """asm/response-codes.
 
-    Kind ``asm/response-codes``. Access: refer.
+    Kind ``asm/response-codes``. Access: read.
     """
+
+    @property
+    def id(self) -> str | None:
+        """id."""
 
 class SavedFilters(Object):
     """asm/saved-filters.
@@ -4572,14 +4587,55 @@ class SavedFilters(Object):
 class Sections(Object):
     """asm/sections.
 
-    Kind ``asm/sections``. Access: refer.
+    Kind ``asm/sections``. Access: read.
     """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def display_name(self) -> str | None:
+        """display-name."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def inheritance_exceptions(self) -> str | None:
+        """inheritance-exceptions."""
+    @property
+    def is_inheritable(self) -> bool | None:
+        """is-inheritable."""
+    @property
+    def section_type(self) -> str | None:
+        """section-type."""
 
 class ServerTechnologies(Object):
     """asm/server-technologies.
 
-    Kind ``asm/server-technologies``. Access: refer.
+    Kind ``asm/server-technologies``. Access: read.
     """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def has_deception_responses(self) -> bool | None:
+        """has-deception-responses."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def is_learnable(self) -> bool | None:
+        """is-learnable."""
+    @property
+    def logo_file_name(self) -> str | None:
+        """logo-file-name."""
+    @property
+    def server_technology_display_name(self) -> str | None:
+        """server-technology-display-name."""
+    @property
+    def server_technology_name(self) -> str | None:
+        """server-technology-name."""
 
 class SignatureSetsType(Word):
     """The words of ``SignatureSets.type``."""
@@ -4655,9 +4711,7 @@ class SignatureSetsEdit(Edit):
     def type(self) -> SignatureSetsType | None:
         """Type. Default: ``filter-based``. Only a replacement of the object changes it."""
     @type.setter
-    def type(
-        self, value: SignatureSetsType | Literal["filter-based", "manual"]
-    ) -> None: ...
+    def type(self, value: SignatureSetsType | str) -> None: ...
     def clear_type(self) -> None: ...
     @property
     def default_alarm(self) -> bool | None:
@@ -4735,20 +4789,89 @@ class SignatureSetsEdit(Edit):
 class SignatureStatuses(Object):
     """asm/signature-statuses.
 
-    Kind ``asm/signature-statuses``. Access: refer.
+    Kind ``asm/signature-statuses``. Access: read.
     """
+
+    @property
+    def bot_sigs_added(self) -> int | None:
+        """bot-sigs-added."""
+    @property
+    def bot_sigs_deleted(self) -> int | None:
+        """bot-sigs-deleted."""
+    @property
+    def bot_sigs_updated(self) -> int | None:
+        """bot-sigs-updated."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def is_user_defined(self) -> bool | None:
+        """is-user-defined."""
+    @property
+    def load_time(self) -> str | None:
+        """load-time."""
+    @property
+    def readme(self) -> str | None:
+        """readme."""
+    @property
+    def server_technologies_added(self) -> int | None:
+        """server-technologies-added."""
+    @property
+    def server_technologies_deleted(self) -> int | None:
+        """server-technologies-deleted."""
+    @property
+    def server_technologies_updated(self) -> int | None:
+        """server-technologies-updated."""
+    @property
+    def sigs_added(self) -> int | None:
+        """sigs-added."""
+    @property
+    def sigs_deleted(self) -> int | None:
+        """sigs-deleted."""
+    @property
+    def sigs_total(self) -> int | None:
+        """sigs-total."""
+    @property
+    def sigs_updated(self) -> int | None:
+        """sigs-updated."""
+    @property
+    def sigs_updated_major(self) -> int | None:
+        """sigs-updated-major."""
+    @property
+    def sigs_updated_minor(self) -> int | None:
+        """sigs-updated-minor."""
+    @property
+    def tag(self) -> str | None:
+        """tag."""
+    @property
+    def timestamp(self) -> str | None:
+        """timestamp."""
 
 class SignatureSystemGroups(Object):
     """asm/signature-system-groups.
 
-    Kind ``asm/signature-system-groups``. Access: refer.
+    Kind ``asm/signature-system-groups``. Access: read.
     """
+
+    @property
+    def display_name(self) -> str | None:
+        """display-name."""
+    @property
+    def display_order(self) -> int | None:
+        """display-order."""
+    @property
+    def id(self) -> str | None:
+        """id."""
 
 class SignatureSystems(Object):
     """asm/signature-systems.
 
-    Kind ``asm/signature-systems``. Access: refer.
+    Kind ``asm/signature-systems``. Access: read.
     """
+
+    @property
+    def id(self) -> str | None:
+        """id."""
 
 class SignaturesSignatureType(Word):
     """The words of ``Signatures.signature_type``."""
@@ -4826,9 +4949,7 @@ class SignaturesEdit(Edit):
     def signature_type(self) -> SignaturesSignatureType | None:
         """Apply to."""
     @signature_type.setter
-    def signature_type(
-        self, value: SignaturesSignatureType | Literal["request", "response"]
-    ) -> None: ...
+    def signature_type(self, value: SignaturesSignatureType | str) -> None: ...
     def clear_signature_type(self) -> None: ...
     @property
     def attack_type(self) -> str | None:
@@ -4846,17 +4967,13 @@ class SignaturesEdit(Edit):
     def accuracy(self) -> SignaturesAccuracy | None:
         """Accuracy."""
     @accuracy.setter
-    def accuracy(
-        self, value: SignaturesAccuracy | Literal["low", "medium", "high"]
-    ) -> None: ...
+    def accuracy(self, value: SignaturesAccuracy | str) -> None: ...
     def clear_accuracy(self) -> None: ...
     @property
     def risk(self) -> SignaturesRisk | None:
         """Risk."""
     @risk.setter
-    def risk(
-        self, value: SignaturesRisk | Literal["low", "medium", "high"]
-    ) -> None: ...
+    def risk(self, value: SignaturesRisk | str) -> None: ...
     def clear_risk(self) -> None: ...
     @property
     def description(self) -> str | None:
@@ -4874,20 +4991,74 @@ class SignaturesEdit(Edit):
 class SubViolationsEvasions(Object):
     """asm/sub-violations/evasions.
 
-    Kind ``asm/sub-violations/evasions``. Access: refer.
+    Kind ``asm/sub-violations/evasions``. Access: read.
     """
+
+    @property
+    def allow_microservice_override(self) -> bool | None:
+        """allow-microservice-override."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def examples(self) -> str | None:
+        """examples."""
+    @property
+    def full_description(self) -> str | None:
+        """full-description."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def risk(self) -> str | None:
+        """risk."""
 
 class SubViolationsHttpProtocols(Object):
     """asm/sub-violations/http-protocols.
 
-    Kind ``asm/sub-violations/http-protocols``. Access: refer.
+    Kind ``asm/sub-violations/http-protocols``. Access: read.
     """
+
+    @property
+    def allow_microservice_override(self) -> bool | None:
+        """allow-microservice-override."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def examples(self) -> str | None:
+        """examples."""
+    @property
+    def full_description(self) -> str | None:
+        """full-description."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def risk(self) -> str | None:
+        """risk."""
 
 class SubViolationsWebServicesSecurities(Object):
     """asm/sub-violations/web-services-securities.
 
-    Kind ``asm/sub-violations/web-services-securities``. Access: refer.
+    Kind ``asm/sub-violations/web-services-securities``. Access: read.
     """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def examples(self) -> str | None:
+        """examples."""
+    @property
+    def full_description(self) -> str | None:
+        """full-description."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def risk(self) -> str | None:
+        """risk."""
 
 class Tags(Object):
     """asm/tags.
@@ -4904,8 +5075,24 @@ class TasksApiProtectionProfileConfig(Object):
 class TasksApplyPolicy(Object):
     """asm/tasks/apply-policy.
 
-    Kind ``asm/tasks/apply-policy``. Access: refer.
+    Kind ``asm/tasks/apply-policy``. Access: read.
     """
+
+    @property
+    def end_time(self) -> str | None:
+        """end-time."""
+    @property
+    def execution_start_time(self) -> str | None:
+        """execution-start-time."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def start_time(self) -> str | None:
+        """start-time."""
+    @property
+    def status(self) -> str | None:
+        """status."""
 
 class TasksApplyServerTechnologies(Object):
     """asm/tasks/apply-server-technologies.
@@ -4934,8 +5121,30 @@ class TasksAssociateXmlValidationFilesToXmlProfile(Object):
 class TasksBulk(Object):
     """asm/tasks/bulk.
 
-    Kind ``asm/tasks/bulk``. Access: refer.
+    Kind ``asm/tasks/bulk``. Access: read.
     """
+
+    @property
+    def end_time(self) -> str | None:
+        """end-time."""
+    @property
+    def execution_start_time(self) -> str | None:
+        """execution-start-time."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def start_time(self) -> str | None:
+        """start-time."""
+    @property
+    def status(self) -> str | None:
+        """status."""
+    @property
+    def timeout_seconds(self) -> int | None:
+        """timeout-seconds."""
+    @property
+    def transaction(self) -> bool | None:
+        """transaction."""
 
 class TasksCheckSignatures(Object):
     """asm/tasks/check-signatures.
@@ -5096,14 +5305,58 @@ class ThreatCampaigns(Object):
 class Violations(Object):
     """asm/violations.
 
-    Kind ``asm/violations``. Access: refer.
+    Kind ``asm/violations``. Access: read.
     """
+
+    @property
+    def allow_session_tracking(self) -> bool | None:
+        """allow-session-tracking."""
+    @property
+    def allow_violation_access(self) -> bool | None:
+        """allow-violation-access."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def examples(self) -> str | None:
+        """examples."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def is_user_defined(self) -> bool | None:
+        """is-user-defined."""
+    @property
+    def risk(self) -> str | None:
+        """risk."""
+    @property
+    def severity(self) -> str | None:
+        """severity."""
+    @property
+    def title(self) -> str | None:
+        """title."""
+    @property
+    def type(self) -> str | None:
+        """type."""
 
 class VirtualServerProfiles(Object):
     """asm/virtual-server-profiles.
 
-    Kind ``asm/virtual-server-profiles``. Access: refer.
+    Kind ``asm/virtual-server-profiles``. Access: read.
     """
+
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def profile_name(self) -> str | None:
+        """profile-name."""
+    @property
+    def profile_type(self) -> str | None:
+        """profile-type."""
+    @property
+    def virtual_server_name(self) -> str | None:
+        """virtual-server-name."""
 
 class WebappLanguage(Object):
     """asm/webapp-language.

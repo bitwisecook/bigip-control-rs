@@ -47,6 +47,20 @@ public sealed interface NumberOrWord {
     static NumberOrWord of(long value) { return new Number(value); }
 
     /**
+     * Reads a text.
+     *
+     * @param text the text
+     * @return the number, or the word if the text is not a number
+     */
+    static NumberOrWord parse(String text) {
+        try {
+            return of(Long.parseLong(text));
+        } catch (NumberFormatException word) {
+            return of(text);
+        }
+    }
+
+    /**
      * Returns a word.
      *
      * @param word the word

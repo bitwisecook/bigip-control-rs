@@ -9,6 +9,8 @@ import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
 
+import java.util.List;
+
 /**
  * The changes to one <code>ltm/profile/http-compression</code> in a transaction. A setter sets a
  * field, and a <code>clear</code> method gives it back its default. The edits do no I/O.
@@ -128,8 +130,8 @@ public final class ProfileHttpCompressionEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttpCompressionEdit setContentTypeExclude(String value) {
-        change("content-type-exclude", value);
+    public ProfileHttpCompressionEdit setContentTypeExclude(List<String> value) {
+        changeList("content-type-exclude", value);
         return this;
     }
 
@@ -149,8 +151,8 @@ public final class ProfileHttpCompressionEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttpCompressionEdit setContentTypeInclude(String value) {
-        change("content-type-include", value);
+    public ProfileHttpCompressionEdit setContentTypeInclude(List<String> value) {
+        changeList("content-type-include", value);
         return this;
     }
 
@@ -233,7 +235,7 @@ public final class ProfileHttpCompressionEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttpCompressionEdit setDefaultsFrom(String value) {
+    public ProfileHttpCompressionEdit setDefaultsFrom(Named<ProfileHttpCompression> value) {
         change("defaults-from", value);
         return this;
     }
@@ -443,8 +445,8 @@ public final class ProfileHttpCompressionEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttpCompressionEdit setUriExclude(String value) {
-        change("uri-exclude", value);
+    public ProfileHttpCompressionEdit setUriExclude(List<String> value) {
+        changeList("uri-exclude", value);
         return this;
     }
 
@@ -464,8 +466,8 @@ public final class ProfileHttpCompressionEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttpCompressionEdit setUriInclude(String value) {
-        change("uri-include", value);
+    public ProfileHttpCompressionEdit setUriInclude(List<String> value) {
+        changeList("uri-include", value);
         return this;
     }
 

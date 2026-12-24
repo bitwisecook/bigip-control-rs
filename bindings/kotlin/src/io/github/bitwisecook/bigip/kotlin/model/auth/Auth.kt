@@ -360,6 +360,10 @@ val PasswordPolicy.requiredSpecial: Long?
 val PasswordPolicy.requiredUppercase: Long?
     get() = requiredUppercase().orNull()
 
+/** lockout-duration. */
+val PasswordPolicy.lockoutDuration: Long?
+    get() = lockoutDuration().orNull()
+
 /** accounting-bug. Default: `disabled`. */
 val Radius.accountingBug: String?
     get() = accountingBug().orElse(null)
@@ -559,3 +563,7 @@ val User.promptForPassword: Boolean?
 /** shell. */
 val User.shell: String?
     get() = shell().orElse(null)
+
+/** session-limit. */
+val User.sessionLimit: Long?
+    get() = sessionLimit().orNull()

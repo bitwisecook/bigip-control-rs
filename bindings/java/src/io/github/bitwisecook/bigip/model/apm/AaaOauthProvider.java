@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
 import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/aaa/oauth-provider.
@@ -111,5 +112,126 @@ public final class AaaOauthProvider extends TypedObject implements Named<AaaOaut
      */
     public Optional<String> type() {
         return readText("type");
+    }
+
+    /**
+     * allow-self-signed-jwk-cert.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> allowSelfSignedJwkCert() {
+        return readText("allow-self-signed-jwk-cert");
+    }
+
+    /**
+     * discovery-interval.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong discoveryInterval() {
+        return readInteger("discovery-interval");
+    }
+
+    /**
+     * ignore-expired-cert.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> ignoreExpiredCert() {
+        return readText("ignore-expired-cert");
+    }
+
+    /**
+     * introspect.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> introspect() {
+        return readText("introspect");
+    }
+
+    /**
+     * last-discovery-time.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> lastDiscoveryTime() {
+        return readText("last-discovery-time");
+    }
+
+    /**
+     * max-json-nesting-layers.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong maxJsonNestingLayers() {
+        return readInteger("max-json-nesting-layers");
+    }
+
+    /**
+     * max-response-size.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong maxResponseSize() {
+        return readInteger("max-response-size");
+    }
+
+    /**
+     * openid-cfg-uri.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> openidCfgUri() {
+        return readText("openid-cfg-uri");
+    }
+
+    /**
+     * save-json-payload.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> saveJsonPayload() {
+        return readText("save-json-payload");
+    }
+
+    /**
+     * use-auto-jwt-config.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> useAutoJwtConfig() {
+        return readText("use-auto-jwt-config");
+    }
+
+    /**
+     * userinfo-request-uri.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> userinfoRequestUri() {
+        return readText("userinfo-request-uri");
     }
 }

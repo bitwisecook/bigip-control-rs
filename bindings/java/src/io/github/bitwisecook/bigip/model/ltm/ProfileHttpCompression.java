@@ -8,9 +8,11 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -89,8 +91,8 @@ public final class ProfileHttpCompression extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> contentTypeExclude() {
-        return readText("content-type-exclude");
+    public Optional<List<String>> contentTypeExclude() {
+        return readList("content-type-exclude", text -> text);
     }
 
     /**
@@ -100,8 +102,8 @@ public final class ProfileHttpCompression extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> contentTypeInclude() {
-        return readText("content-type-include");
+    public Optional<List<String>> contentTypeInclude() {
+        return readList("content-type-include", text -> text);
     }
 
     /**
@@ -140,12 +142,23 @@ public final class ProfileHttpCompression extends TypedObject
     /**
      * defaults-from.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultsFrom() {
-        return readText("defaults-from");
+    public Optional<ProfileHttpCompression> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ProfileHttpCompression>> defaultsFromLink() {
+        return readLink("defaults-from", ProfileHttpCompression.class);
     }
 
     /**
@@ -254,8 +267,8 @@ public final class ProfileHttpCompression extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> uriExclude() {
-        return readText("uri-exclude");
+    public Optional<List<String>> uriExclude() {
+        return readList("uri-exclude", text -> text);
     }
 
     /**
@@ -265,8 +278,8 @@ public final class ProfileHttpCompression extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> uriInclude() {
-        return readText("uri-include");
+    public Optional<List<String>> uriInclude() {
+        return readList("uri-include", text -> text);
     }
 
     /**

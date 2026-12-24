@@ -6,9 +6,9 @@
 package io.github.bitwisecook.bigip.model.asm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 /**
  * The changes to one <code>asm/policy/websocket-url</code> in a transaction. A setter sets a field,
@@ -22,11 +22,10 @@ public final class PolicyWebsocketUrlEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public PolicyWebsocketUrlEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public PolicyWebsocketUrlEdit(Draft tx, Named<PolicyWebsocketUrl> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -43,225 +42,405 @@ public final class PolicyWebsocketUrlEdit extends Edit {
     /**
      * Sets: Protocol. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearProtocol</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setProtocol(String value) {
-        change("protocol", value, "clearProtocol");
+    public PolicyWebsocketUrlEdit setProtocol(PolicyWebsocketUrl.Protocol value) {
+        change("protocol", value);
+        return this;
     }
 
-    /** Clears <code>protocol</code>: the field takes its default. */
-    public void clearProtocol() {
+    /**
+     * Clears <code>protocol</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit clearProtocol() {
         clearField("protocol");
+        return this;
+    }
+
+    /**
+     * Sets: Protocol. Only a replacement of the object changes it.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit setProtocol(ValueOrText<PolicyWebsocketUrl.Protocol> value) {
+        change("protocol", value);
+        return this;
+    }
+
+    /**
+     * Sets: Protocol. Only a replacement of the object changes it.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit setProtocol(String value) {
+        change("protocol", value);
+        return this;
     }
 
     /**
      * Sets: WebSocket URL. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearName</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setNameValue(String value) {
-        change("name", value, "clearName");
+    public PolicyWebsocketUrlEdit setNameValue(String value) {
+        change("name", value);
+        return this;
     }
 
-    /** Clears <code>name</code>: the field takes its default. */
-    public void clearName() {
+    /**
+     * Clears <code>name</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit clearName() {
         clearField("name");
+        return this;
     }
 
     /**
      * Sets: Type. Default: <code>explicit</code>. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearType</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setType(String value) {
-        change("type", value, "clearType");
+    public PolicyWebsocketUrlEdit setType(PolicyWebsocketUrl.Type value) {
+        change("type", value);
+        return this;
     }
 
-    /** Clears <code>type</code>: the field takes its default. */
-    public void clearType() {
+    /**
+     * Clears <code>type</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit clearType() {
         clearField("type");
+        return this;
+    }
+
+    /**
+     * Sets: Type. Default: <code>explicit</code>. Only a replacement of the object changes it.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit setType(ValueOrText<PolicyWebsocketUrl.Type> value) {
+        change("type", value);
+        return this;
+    }
+
+    /**
+     * Sets: Type. Default: <code>explicit</code>. Only a replacement of the object changes it.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit setType(String value) {
+        change("type", value);
+        return this;
     }
 
     /**
      * Sets: Description.
      *
-     * @param value the value. Null is refused: call <code>clearDescription</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDescription(String value) {
-        change("description", value, "clearDescription");
+    public PolicyWebsocketUrlEdit setDescription(String value) {
+        change("description", value);
+        return this;
     }
 
-    /** Clears <code>description</code>: the field takes its default. */
-    public void clearDescription() {
+    /**
+     * Clears <code>description</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit clearDescription() {
         clearField("description");
+        return this;
     }
 
     /**
      * Sets: Allowed. Default: <code>true</code>. Only a replacement of the object changes it.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setIsAllowed(boolean value) {
-        change("is-allowed", Value.of(value));
+    public PolicyWebsocketUrlEdit setIsAllowed(boolean value) {
+        change("is-allowed", value);
+        return this;
     }
 
-    /** Clears <code>is-allowed</code>: the field takes its default. */
-    public void clearIsAllowed() {
+    /**
+     * Clears <code>is-allowed</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit clearIsAllowed() {
         clearField("is-allowed");
+        return this;
     }
 
     /**
      * Sets: Staging.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setPerformStaging(boolean value) {
-        change("perform-staging", Value.of(value));
+    public PolicyWebsocketUrlEdit setPerformStaging(boolean value) {
+        change("perform-staging", value);
+        return this;
     }
 
-    /** Clears <code>perform-staging</code>: the field takes its default. */
-    public void clearPerformStaging() {
+    /**
+     * Clears <code>perform-staging</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit clearPerformStaging() {
         clearField("perform-staging");
+        return this;
     }
 
     /**
      * Sets: Check attack signatures.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setAttackSignaturesCheck(boolean value) {
-        change("attack-signatures-check", Value.of(value));
+    public PolicyWebsocketUrlEdit setAttackSignaturesCheck(boolean value) {
+        change("attack-signatures-check", value);
+        return this;
     }
 
-    /** Clears <code>attack-signatures-check</code>: the field takes its default. */
-    public void clearAttackSignaturesCheck() {
+    /**
+     * Clears <code>attack-signatures-check</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit clearAttackSignaturesCheck() {
         clearField("attack-signatures-check");
+        return this;
     }
 
     /**
      * Sets: Check the payload of messages.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setCheckPayload(boolean value) {
-        change("check-payload", Value.of(value));
+    public PolicyWebsocketUrlEdit setCheckPayload(boolean value) {
+        change("check-payload", value);
+        return this;
     }
 
-    /** Clears <code>check-payload</code>: the field takes its default. */
-    public void clearCheckPayload() {
+    /**
+     * Clears <code>check-payload</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit clearCheckPayload() {
         clearField("check-payload");
+        return this;
     }
 
     /**
      * Sets: Allow plain text messages. Default: <code>true</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setAllowTextMessage(boolean value) {
-        change("allow-text-message", Value.of(value));
+    public PolicyWebsocketUrlEdit setAllowTextMessage(boolean value) {
+        change("allow-text-message", value);
+        return this;
     }
 
-    /** Clears <code>allow-text-message</code>: the field takes its default. */
-    public void clearAllowTextMessage() {
+    /**
+     * Clears <code>allow-text-message</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit clearAllowTextMessage() {
         clearField("allow-text-message");
+        return this;
     }
 
     /**
      * Sets: Allow JSON messages.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setAllowJsonMessage(boolean value) {
-        change("allow-json-message", Value.of(value));
+    public PolicyWebsocketUrlEdit setAllowJsonMessage(boolean value) {
+        change("allow-json-message", value);
+        return this;
     }
 
-    /** Clears <code>allow-json-message</code>: the field takes its default. */
-    public void clearAllowJsonMessage() {
+    /**
+     * Clears <code>allow-json-message</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit clearAllowJsonMessage() {
         clearField("allow-json-message");
+        return this;
     }
 
     /**
      * Sets: Allow binary messages.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setAllowBinaryMessage(boolean value) {
-        change("allow-binary-message", Value.of(value));
+    public PolicyWebsocketUrlEdit setAllowBinaryMessage(boolean value) {
+        change("allow-binary-message", value);
+        return this;
     }
 
-    /** Clears <code>allow-binary-message</code>: the field takes its default. */
-    public void clearAllowBinaryMessage() {
+    /**
+     * Clears <code>allow-binary-message</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit clearAllowBinaryMessage() {
         clearField("allow-binary-message");
+        return this;
     }
 
     /**
      * Sets: Action on an extension that is not supported.
      *
-     * @param value the value. Null is refused: call <code>clearUnsupportedExtensions</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setUnsupportedExtensions(String value) {
-        change("unsupported-extensions", value, "clearUnsupportedExtensions");
+    public PolicyWebsocketUrlEdit setUnsupportedExtensions(
+            PolicyWebsocketUrl.UnsupportedExtensions value) {
+        change("unsupported-extensions", value);
+        return this;
     }
 
-    /** Clears <code>unsupported-extensions</code>: the field takes its default. */
-    public void clearUnsupportedExtensions() {
+    /**
+     * Clears <code>unsupported-extensions</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit clearUnsupportedExtensions() {
         clearField("unsupported-extensions");
+        return this;
+    }
+
+    /**
+     * Sets: Action on an extension that is not supported.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit setUnsupportedExtensions(
+            ValueOrText<PolicyWebsocketUrl.UnsupportedExtensions> value) {
+        change("unsupported-extensions", value);
+        return this;
+    }
+
+    /**
+     * Sets: Action on an extension that is not supported.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit setUnsupportedExtensions(String value) {
+        change("unsupported-extensions", value);
+        return this;
     }
 
     /**
      * Sets: Check the largest size of a message frame.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setCheckMessageFrameMaxSize(boolean value) {
-        change("check-message-frame-max-size", Value.of(value));
+    public PolicyWebsocketUrlEdit setCheckMessageFrameMaxSize(boolean value) {
+        change("check-message-frame-max-size", value);
+        return this;
     }
 
-    /** Clears <code>check-message-frame-max-size</code>: the field takes its default. */
-    public void clearCheckMessageFrameMaxSize() {
+    /**
+     * Clears <code>check-message-frame-max-size</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit clearCheckMessageFrameMaxSize() {
         clearField("check-message-frame-max-size");
+        return this;
     }
 
     /**
      * Sets: Largest size of a message frame, in bytes.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMessageFrameMaxSize(long value) {
-        change("message-frame-max-size", Value.of(value));
+    public PolicyWebsocketUrlEdit setMessageFrameMaxSize(long value) {
+        change("message-frame-max-size", value);
+        return this;
     }
 
-    /** Clears <code>message-frame-max-size</code>: the field takes its default. */
-    public void clearMessageFrameMaxSize() {
+    /**
+     * Clears <code>message-frame-max-size</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit clearMessageFrameMaxSize() {
         clearField("message-frame-max-size");
+        return this;
     }
 
     /**
      * Sets: Check the largest number of frames of a message.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setCheckMessageFrameMaxCount(boolean value) {
-        change("check-message-frame-max-count", Value.of(value));
+    public PolicyWebsocketUrlEdit setCheckMessageFrameMaxCount(boolean value) {
+        change("check-message-frame-max-count", value);
+        return this;
     }
 
-    /** Clears <code>check-message-frame-max-count</code>: the field takes its default. */
-    public void clearCheckMessageFrameMaxCount() {
+    /**
+     * Clears <code>check-message-frame-max-count</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit clearCheckMessageFrameMaxCount() {
         clearField("check-message-frame-max-count");
+        return this;
     }
 
     /**
      * Sets: Largest number of frames of a message.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMessageFrameMaxCount(long value) {
-        change("message-frame-max-count", Value.of(value));
+    public PolicyWebsocketUrlEdit setMessageFrameMaxCount(long value) {
+        change("message-frame-max-count", value);
+        return this;
     }
 
-    /** Clears <code>message-frame-max-count</code>: the field takes its default. */
-    public void clearMessageFrameMaxCount() {
+    /**
+     * Clears <code>message-frame-max-count</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit clearMessageFrameMaxCount() {
         clearField("message-frame-max-count");
+        return this;
     }
 
     /**
@@ -269,14 +448,21 @@ public final class PolicyWebsocketUrlEdit extends Edit {
      * allow-binary-message is true.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setCheckBinaryMessageMaxSize(boolean value) {
-        change("check-binary-message-max-size", Value.of(value));
+    public PolicyWebsocketUrlEdit setCheckBinaryMessageMaxSize(boolean value) {
+        change("check-binary-message-max-size", value);
+        return this;
     }
 
-    /** Clears <code>check-binary-message-max-size</code>: the field takes its default. */
-    public void clearCheckBinaryMessageMaxSize() {
+    /**
+     * Clears <code>check-binary-message-max-size</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit clearCheckBinaryMessageMaxSize() {
         clearField("check-binary-message-max-size");
+        return this;
     }
 
     /**
@@ -284,42 +470,87 @@ public final class PolicyWebsocketUrlEdit extends Edit {
      * allow-binary-message is true.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setBinaryMessageMaxSize(long value) {
-        change("binary-message-max-size", Value.of(value));
+    public PolicyWebsocketUrlEdit setBinaryMessageMaxSize(long value) {
+        change("binary-message-max-size", value);
+        return this;
     }
 
-    /** Clears <code>binary-message-max-size</code>: the field takes its default. */
-    public void clearBinaryMessageMaxSize() {
+    /**
+     * Clears <code>binary-message-max-size</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit clearBinaryMessageMaxSize() {
         clearField("binary-message-max-size");
+        return this;
     }
 
     /**
      * Sets: Wildcard matches a slash. Only a wildcard has it.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setWildcardIncludesSlash(boolean value) {
-        change("wildcard-includes-slash", Value.of(value));
+    public PolicyWebsocketUrlEdit setWildcardIncludesSlash(boolean value) {
+        change("wildcard-includes-slash", value);
+        return this;
     }
 
-    /** Clears <code>wildcard-includes-slash</code>: the field takes its default. */
-    public void clearWildcardIncludesSlash() {
+    /**
+     * Clears <code>wildcard-includes-slash</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit clearWildcardIncludesSlash() {
         clearField("wildcard-includes-slash");
+        return this;
     }
 
     /**
      * Sets: HTML5 cross-domain requests: enforcement.
      *
-     * @param value the value. Null is refused: call <code>clearCorsEnforcementMode</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setCorsEnforcementMode(String value) {
-        change("cors-enforcement-mode", value, "clearCorsEnforcementMode");
+    public PolicyWebsocketUrlEdit setCorsEnforcementMode(
+            PolicyWebsocketUrl.CorsEnforcementMode value) {
+        change("cors-enforcement-mode", value);
+        return this;
     }
 
-    /** Clears <code>cors-enforcement-mode</code>: the field takes its default. */
-    public void clearCorsEnforcementMode() {
+    /**
+     * Clears <code>cors-enforcement-mode</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit clearCorsEnforcementMode() {
         clearField("cors-enforcement-mode");
+        return this;
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: enforcement.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit setCorsEnforcementMode(
+            ValueOrText<PolicyWebsocketUrl.CorsEnforcementMode> value) {
+        change("cors-enforcement-mode", value);
+        return this;
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: enforcement.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit setCorsEnforcementMode(String value) {
+        change("cors-enforcement-mode", value);
+        return this;
     }
 
     /**
@@ -327,71 +558,106 @@ public final class PolicyWebsocketUrlEdit extends Edit {
      * the name, the port and true for its subdomains, such as https one.example 8443 true. The
      * order has no meaning.
      *
-     * @param value the value. Null is refused: call <code>clearCorsAllowedOrigins</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setCorsAllowedOrigins(String value) {
-        change("cors-allowed-origins", value, "clearCorsAllowedOrigins");
+    public PolicyWebsocketUrlEdit setCorsAllowedOrigins(String value) {
+        change("cors-allowed-origins", value);
+        return this;
     }
 
-    /** Clears <code>cors-allowed-origins</code>: the field takes its default. */
-    public void clearCorsAllowedOrigins() {
+    /**
+     * Clears <code>cors-allowed-origins</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit clearCorsAllowedOrigins() {
         clearField("cors-allowed-origins");
+        return this;
     }
 
     /**
      * Sets: Check characters on this URL. Only a wildcard has it.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMetacharsCheck(boolean value) {
-        change("metachars-check", Value.of(value));
+    public PolicyWebsocketUrlEdit setMetacharsCheck(boolean value) {
+        change("metachars-check", value);
+        return this;
     }
 
-    /** Clears <code>metachars-check</code>: the field takes its default. */
-    public void clearMetacharsCheck() {
+    /**
+     * Clears <code>metachars-check</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit clearMetacharsCheck() {
         clearField("metachars-check");
+        return this;
     }
 
     /**
      * Sets: Overridden characters. One character on each line, with true to allow it, such as 0x3c
      * true. The order has no meaning.
      *
-     * @param value the value. Null is refused: call <code>clearMetacharOverrides</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setMetacharOverrides(String value) {
-        change("metachar-overrides", value, "clearMetacharOverrides");
+    public PolicyWebsocketUrlEdit setMetacharOverrides(String value) {
+        change("metachar-overrides", value);
+        return this;
     }
 
-    /** Clears <code>metachar-overrides</code>: the field takes its default. */
-    public void clearMetacharOverrides() {
+    /**
+     * Clears <code>metachar-overrides</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit clearMetacharOverrides() {
         clearField("metachar-overrides");
+        return this;
     }
 
     /**
      * Sets: JSON profile.
      *
-     * @param value the value. Null is refused: call <code>clearJsonProfile</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setJsonProfile(String value) {
-        change("json-profile", value, "clearJsonProfile");
+    public PolicyWebsocketUrlEdit setJsonProfile(String value) {
+        change("json-profile", value);
+        return this;
     }
 
-    /** Clears <code>json-profile</code>: the field takes its default. */
-    public void clearJsonProfile() {
+    /**
+     * Clears <code>json-profile</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit clearJsonProfile() {
         clearField("json-profile");
+        return this;
     }
 
     /**
      * Sets: Plain text profile.
      *
-     * @param value the value. Null is refused: call <code>clearPlainTextProfile</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setPlainTextProfile(String value) {
-        change("plain-text-profile", value, "clearPlainTextProfile");
+    public PolicyWebsocketUrlEdit setPlainTextProfile(String value) {
+        change("plain-text-profile", value);
+        return this;
     }
 
-    /** Clears <code>plain-text-profile</code>: the field takes its default. */
-    public void clearPlainTextProfile() {
+    /**
+     * Clears <code>plain-text-profile</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit clearPlainTextProfile() {
         clearField("plain-text-profile");
+        return this;
     }
 }

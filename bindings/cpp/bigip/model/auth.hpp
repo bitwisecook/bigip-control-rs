@@ -326,6 +326,8 @@ class PasswordPolicy : public ::bigip::model::Typed<PasswordPolicy> {
     ::std::optional<::std::int64_t> required_special() const { return integer_("required-special"); }
     /** required-uppercase. */
     ::std::optional<::std::int64_t> required_uppercase() const { return integer_("required-uppercase"); }
+    /** lockout-duration. */
+    ::std::optional<::std::int64_t> lockout_duration() const { return integer_("lockout-duration"); }
 };
 
 /**
@@ -556,6 +558,8 @@ class User : public ::bigip::model::Typed<User> {
     ::std::optional<bool> prompt_for_password() const { return flag_("prompt-for-password"); }
     /** shell. */
     ::std::optional<::std::string> shell() const { return text_("shell"); }
+    /** session-limit. */
+    ::std::optional<::std::int64_t> session_limit() const { return integer_("session-limit"); }
 };
 
 } // namespace bigip::model::auth

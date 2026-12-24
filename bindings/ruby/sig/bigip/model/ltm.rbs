@@ -290,6 +290,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> AuthProfileLinks
+
         # app-service.
         def app_service: () -> String?
 
@@ -324,10 +327,15 @@ module BigIP
         def tm_partition: () -> String?
 
         # rule.
-        def rule: () -> String?
+        def rule: () -> (::BigIP::Model::Ltm::Rule)?
 
         # type.
         def `type`: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/auth/profile</tt>.
+      class AuthProfileLinks < ::BigIP::Model::ObjectLinks
+        def rule: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Rule]
       end
 
       # ltm/auth/radius.
@@ -733,6 +741,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ClassificationApplicationLinks
+
         # app-service.
         def app_service: () -> String?
 
@@ -740,7 +751,7 @@ module BigIP
         def application_id: () -> Integer?
 
         # category.
-        def category: () -> String?
+        def category: () -> (::BigIP::Model::Ltm::ClassificationCategory)?
 
         # deprecated. Default: <tt>no</tt>.
         def deprecated: () -> String?
@@ -759,6 +770,11 @@ module BigIP
 
         # status. Default: <tt>enabled</tt>.
         def status: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/classification/application</tt>.
+      class ClassificationApplicationLinks < ::BigIP::Model::ObjectLinks
+        def category: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ClassificationCategory]
       end
 
       # ltm/classification/auto-update/settings.
@@ -1302,6 +1318,21 @@ module BigIP
 
         # resolver-edns-buffer-size. Default: <tt>4096</tt>.
         def resolver_edns_buffer_size: () -> Integer?
+
+        # serve-expired.
+        def serve_expired: () -> String?
+
+        # serve-expired-client-timeout.
+        def serve_expired_client_timeout: () -> Integer?
+
+        # serve-expired-reply-ttl.
+        def serve_expired_reply_ttl: () -> Integer?
+
+        # serve-expired-ttl.
+        def serve_expired_ttl: () -> Integer?
+
+        # serve-expired-ttl-reset.
+        def serve_expired_ttl_reset: () -> String?
       end
 
       # ltm/dns/cache/records/all.
@@ -1886,6 +1917,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> GlobalSettingsConnectionLinks
+
         # adaptive-reaper-hiwater.
         def adaptive_reaper_hiwater: () -> Integer?
 
@@ -1899,7 +1933,7 @@ module BigIP
         def default_vs_syn_challenge_threshold: () -> String?
 
         # global-flow-eviction-policy.
-        def global_flow_eviction_policy: () -> String?
+        def global_flow_eviction_policy: () -> (::BigIP::Model::Ltm::EvictionPolicy)?
 
         # global-syn-challenge-threshold.
         def global_syn_challenge_threshold: () -> String?
@@ -1912,6 +1946,11 @@ module BigIP
 
         # vlan-syn-cookie.
         def vlan_syn_cookie: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/global-settings/connection</tt>.
+      class GlobalSettingsConnectionLinks < ::BigIP::Model::ObjectLinks
+        def global_flow_eviction_policy: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::EvictionPolicy]
       end
 
       # ltm/global-settings/general.
@@ -1935,6 +1974,9 @@ module BigIP
 
         # snat-packet-forward.
         def snat_packet_forward: () -> String?
+
+        # mgmt-auto-last-hop.
+        def mgmt_auto_last_hop: () -> String?
       end
 
       # ltm/global-settings/rule.
@@ -2284,18 +2326,191 @@ module BigIP
 
       # ltm/message-routing/diameter/profile/router.
       #
-      # Kind <tt>ltm/message-routing/diameter/profile/router</tt>. Access: refer.
+      # Kind <tt>ltm/message-routing/diameter/profile/router</tt>. Access: read.
       class MessageRoutingDiameterProfileRouter < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> MessageRoutingDiameterProfileRouterLinks
+
+        # associate-clientside-to-poolmember.
+        def associate_clientside_to_poolmember: () -> String?
+
+        # ignore-peer-port.
+        def ignore_peer_port: () -> String?
+
+        # inherited-traffic-group.
+        def inherited_traffic_group: () -> String?
+
+        # irule-scope-message.
+        def irule_scope_message: () -> String?
+
+        # max-pending-bytes.
+        def max_pending_bytes: () -> Integer?
+
+        # max-pending-messages.
+        def max_pending_messages: () -> Integer?
+
+        # max-retries.
+        def max_retries: () -> Integer?
+
+        # mirror.
+        def mirror: () -> String?
+
+        # mirrored-message-sweeper-interval.
+        def mirrored_message_sweeper_interval: () -> Integer?
+
+        # pending-request-sweeper-interval.
+        def pending_request_sweeper_interval: () -> Integer?
+
+        # per-peer-stats.
+        def per_peer_stats: () -> String?
+
+        # traffic-group.
+        def traffic_group: () -> (::BigIP::Model::Cm::TrafficGroup)?
+
+        # transaction-timeout.
+        def transaction_timeout: () -> Integer?
+
+        # use-local-connection.
+        def use_local_connection: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/message-routing/diameter/profile/router</tt>.
+      class MessageRoutingDiameterProfileRouterLinks < ::BigIP::Model::ObjectLinks
+        def traffic_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::TrafficGroup]
       end
 
       # ltm/message-routing/diameter/profile/session.
       #
-      # Kind <tt>ltm/message-routing/diameter/profile/session</tt>. Access: refer.
+      # Kind <tt>ltm/message-routing/diameter/profile/session</tt>. Access: read.
       class MessageRoutingDiameterProfileSession < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # acct-application-id.
+        def acct_application_id: () -> Integer?
+
+        # array-acct-application-id.
+        def array_acct_application_id: () -> Array[Integer | String]?
+
+        # array-auth-application-id.
+        def array_auth_application_id: () -> Array[Integer | String]?
+
+        # array-retransmission-result-codes.
+        def array_retransmission_result_codes: () -> Array[Integer | String]?
+
+        # auth-application-id.
+        def auth_application_id: () -> Integer?
+
+        # discard-unroutable.
+        def discard_unroutable: () -> String?
+
+        # disconnect-peer-action.
+        def disconnect_peer_action: () -> String?
+
+        # dynamic-route-insertion.
+        def dynamic_route_insertion: () -> String?
+
+        # dynamic-route-lookup.
+        def dynamic_route_lookup: () -> String?
+
+        # dynamic-route-timeout.
+        def dynamic_route_timeout: () -> Integer?
+
+        # egress-critical-message-rate-limit.
+        def egress_critical_message_rate_limit: () -> Integer?
+
+        # egress-major-message-rate-limit.
+        def egress_major_message_rate_limit: () -> Integer?
+
+        # firmware-revision.
+        def firmware_revision: () -> Integer?
+
+        # handshake-timeout.
+        def handshake_timeout: () -> Integer?
+
+        # host-ip-address.
+        def host_ip_address: () -> String?
+
+        # ingress-critical-message-rate-limit.
+        def ingress_critical_message_rate_limit: () -> Integer?
+
+        # ingress-major-message-rate-limit.
+        def ingress_major_message_rate_limit: () -> Integer?
+
+        # loop-detection.
+        def loop_detection: () -> String?
+
+        # max-message-size.
+        def max_message_size: () -> Integer?
+
+        # max-retransmissions.
+        def max_retransmissions: () -> Integer?
+
+        # max-watchdog-failures.
+        def max_watchdog_failures: () -> Integer?
+
+        # peer-delay-critical-limit.
+        def peer_delay_critical_limit: () -> Integer?
+
+        # peer-errors-major-threshold.
+        def peer_errors_major_threshold: () -> Integer?
+
+        # peer-timeouts-major-threshold.
+        def peer_timeouts_major_threshold: () -> Integer?
+
+        # persist-avp.
+        def persist_avp: () -> String?
+
+        # persist-timeout.
+        def persist_timeout: () -> Integer?
+
+        # persist-type.
+        def persist_type: () -> String?
+
+        # reset-on-timeout.
+        def reset_on_timeout: () -> String?
+
+        # respond-unroutable.
+        def respond_unroutable: () -> String?
+
+        # retransmission-action.
+        def retransmission_action: () -> String?
+
+        # retransmission-queue-limit-high.
+        def retransmission_queue_limit_high: () -> Integer?
+
+        # retransmission-queue-limit-low.
+        def retransmission_queue_limit_low: () -> Integer?
+
+        # retransmission-queue-max-bytes.
+        def retransmission_queue_max_bytes: () -> Integer?
+
+        # retransmission-queue-max-messages.
+        def retransmission_queue_max_messages: () -> Integer?
+
+        # retransmission-timeout.
+        def retransmission_timeout: () -> Integer?
+
+        # route-unconfigured-peers.
+        def route_unconfigured_peers: () -> String?
+
+        # vendor-id.
+        def vendor_id: () -> Integer?
+
+        # vendor-specific-acct-application-id.
+        def vendor_specific_acct_application_id: () -> Integer?
+
+        # vendor-specific-auth-application-id.
+        def vendor_specific_auth_application_id: () -> Integer?
+
+        # vendor-specific-vendor-id.
+        def vendor_specific_vendor_id: () -> Integer?
+
+        # watchdog-timeout.
+        def watchdog_timeout: () -> Integer?
       end
 
       # ltm/message-routing/diameter/route.
@@ -2348,10 +2563,28 @@ module BigIP
 
       # ltm/message-routing/generic/protocol.
       #
-      # Kind <tt>ltm/message-routing/generic/protocol</tt>. Access: refer.
+      # Kind <tt>ltm/message-routing/generic/protocol</tt>. Access: read.
       class MessageRoutingGenericProtocol < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # cur-pending-req-sweeper-interval.
+        def cur_pending_req_sweeper_interval: () -> Integer?
+
+        # disable-parser.
+        def disable_parser: () -> String?
+
+        # max-egress-buffer.
+        def max_egress_buffer: () -> Integer?
+
+        # max-message-size.
+        def max_message_size: () -> Integer?
+
+        # no-response.
+        def no_response: () -> String?
+
+        # transaction-timeout.
+        def transaction_timeout: () -> Integer?
       end
 
       # ltm/message-routing/generic/route.
@@ -2364,10 +2597,54 @@ module BigIP
 
       # ltm/message-routing/generic/router.
       #
-      # Kind <tt>ltm/message-routing/generic/router</tt>. Access: refer.
+      # Kind <tt>ltm/message-routing/generic/router</tt>. Access: read.
       class MessageRoutingGenericRouter < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> MessageRoutingGenericRouterLinks
+
+        # ignore-client-port.
+        def ignore_client_port: () -> String?
+
+        # inherited-traffic-group.
+        def inherited_traffic_group: () -> String?
+
+        # irule-scope-message.
+        def irule_scope_message: () -> String?
+
+        # max-payload-pending-bytes.
+        def max_payload_pending_bytes: () -> Integer?
+
+        # max-pending-bytes.
+        def max_pending_bytes: () -> Integer?
+
+        # max-pending-messages.
+        def max_pending_messages: () -> Integer?
+
+        # max-retries.
+        def max_retries: () -> Integer?
+
+        # mirror.
+        def mirror: () -> String?
+
+        # mirrored-message-sweeper-interval.
+        def mirrored_message_sweeper_interval: () -> Integer?
+
+        # per-peer-stats.
+        def per_peer_stats: () -> String?
+
+        # traffic-group.
+        def traffic_group: () -> (::BigIP::Model::Cm::TrafficGroup)?
+
+        # use-local-connection.
+        def use_local_connection: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/message-routing/generic/router</tt>.
+      class MessageRoutingGenericRouterLinks < ::BigIP::Model::ObjectLinks
+        def traffic_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::TrafficGroup]
       end
 
       # ltm/message-routing/generic/transport-config.
@@ -2412,18 +2689,62 @@ module BigIP
 
       # ltm/message-routing/mqtt/profile/router.
       #
-      # Kind <tt>ltm/message-routing/mqtt/profile/router</tt>. Access: refer.
+      # Kind <tt>ltm/message-routing/mqtt/profile/router</tt>. Access: read.
       class MessageRoutingMqttProfileRouter < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> MessageRoutingMqttProfileRouterLinks
+
+        # inherited-traffic-group.
+        def inherited_traffic_group: () -> String?
+
+        # max-payload-pending-bytes.
+        def max_payload_pending_bytes: () -> Integer?
+
+        # max-pending-bytes.
+        def max_pending_bytes: () -> Integer?
+
+        # max-pending-messages.
+        def max_pending_messages: () -> Integer?
+
+        # max-retries.
+        def max_retries: () -> Integer?
+
+        # per-peer-stats.
+        def per_peer_stats: () -> String?
+
+        # traffic-group.
+        def traffic_group: () -> (::BigIP::Model::Cm::TrafficGroup)?
+
+        # use-local-connection.
+        def use_local_connection: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/message-routing/mqtt/profile/router</tt>.
+      class MessageRoutingMqttProfileRouterLinks < ::BigIP::Model::ObjectLinks
+        def traffic_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::TrafficGroup]
       end
 
       # ltm/message-routing/mqtt/profile/session.
       #
-      # Kind <tt>ltm/message-routing/mqtt/profile/session</tt>. Access: refer.
+      # Kind <tt>ltm/message-routing/mqtt/profile/session</tt>. Access: read.
       class MessageRoutingMqttProfileSession < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # client-will-handling-mode.
+        def client_will_handling_mode: () -> String?
+
+        # keepalive-int.
+        def keepalive_int: () -> Integer?
+
+        # peered-session-mode.
+        def peered_session_mode: () -> String?
+
+        # server-will-handling-mode.
+        def server_will_handling_mode: () -> String?
       end
 
       # ltm/message-routing/mqtt/route.
@@ -2476,18 +2797,149 @@ module BigIP
 
       # ltm/message-routing/sip/profile/router.
       #
-      # Kind <tt>ltm/message-routing/sip/profile/router</tt>. Access: refer.
+      # Kind <tt>ltm/message-routing/sip/profile/router</tt>. Access: read.
       class MessageRoutingSipProfileRouter < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> MessageRoutingSipProfileRouterLinks
+
+        # concurrent-sessions-per-subscriber.
+        def concurrent_sessions_per_subscriber: () -> Integer?
+
+        # defaults-from.
+        def defaults_from: () -> (::BigIP::Model::Ltm::MessageRoutingSipProfileRouter)?
+
+        # dialog-establishment-timeout.
+        def dialog_establishment_timeout: () -> Integer?
+
+        # inherited-traffic-group.
+        def inherited_traffic_group: () -> String?
+
+        # max-global-registrations.
+        def max_global_registrations: () -> Integer?
+
+        # max-pending-bytes.
+        def max_pending_bytes: () -> Integer?
+
+        # max-pending-messages.
+        def max_pending_messages: () -> Integer?
+
+        # max-registrations-per-subscriber.
+        def max_registrations_per_subscriber: () -> Integer?
+
+        # max-retries.
+        def max_retries: () -> Integer?
+
+        # mirror.
+        def mirror: () -> String?
+
+        # mirrored-message-sweeper-interval.
+        def mirrored_message_sweeper_interval: () -> Integer?
+
+        # nonregister-subscriber-callout.
+        def nonregister_subscriber_callout: () -> String?
+
+        # nonregister-subscriber-listener.
+        def nonregister_subscriber_listener: () -> String?
+
+        # operation-mode.
+        def operation_mode: () -> String?
+
+        # per-peer-stats.
+        def per_peer_stats: () -> String?
+
+        # registration-timeout.
+        def registration_timeout: () -> Integer?
+
+        # traffic-group.
+        def traffic_group: () -> (::BigIP::Model::Cm::TrafficGroup)?
+
+        # use-local-connection.
+        def use_local_connection: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/message-routing/sip/profile/router</tt>.
+      class MessageRoutingSipProfileRouterLinks < ::BigIP::Model::ObjectLinks
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::MessageRoutingSipProfileRouter]
+        def traffic_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::TrafficGroup]
       end
 
       # ltm/message-routing/sip/profile/session.
       #
-      # Kind <tt>ltm/message-routing/sip/profile/session</tt>. Access: refer.
+      # Kind <tt>ltm/message-routing/sip/profile/session</tt>. Access: read.
       class MessageRoutingSipProfileSession < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> MessageRoutingSipProfileSessionLinks
+
+        # allow-unknown-methods.
+        def allow_unknown_methods: () -> String?
+
+        # defaults-from.
+        def defaults_from: () -> (::BigIP::Model::Ltm::MessageRoutingSipProfileSession)?
+
+        # do-not-connect-back.
+        def do_not_connect_back: () -> String?
+
+        # enable-sip-firewall.
+        def enable_sip_firewall: () -> String?
+
+        # generate-response-on-failure.
+        def generate_response_on_failure: () -> String?
+
+        # honor-route-header.
+        def honor_route_header: () -> String?
+
+        # honor-route-mode.
+        def honor_route_mode: () -> String?
+
+        # honor-via.
+        def honor_via: () -> String?
+
+        # insert-record-route-header.
+        def insert_record_route_header: () -> String?
+
+        # insert-via-header.
+        def insert_via_header: () -> String?
+
+        # loop-detection.
+        def loop_detection: () -> String?
+
+        # loop-detection-mode.
+        def loop_detection_mode: () -> String?
+
+        # maintenance-mode.
+        def maintenance_mode: () -> String?
+
+        # max-forwards-check.
+        def max_forwards_check: () -> String?
+
+        # max-msg-header-count.
+        def max_msg_header_count: () -> Integer?
+
+        # max-msg-header-size.
+        def max_msg_header_size: () -> Integer?
+
+        # max-msg-size.
+        def max_msg_size: () -> Integer?
+
+        # passthru-mode.
+        def passthru_mode: () -> String?
+
+        # record-route-mode.
+        def record_route_mode: () -> String?
+
+        # service-port.
+        def service_port: () -> Integer?
+      end
+
+      # The state of each link of a <tt>ltm/message-routing/sip/profile/session</tt>.
+      class MessageRoutingSipProfileSessionLinks < ::BigIP::Model::ObjectLinks
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::MessageRoutingSipProfileSession]
       end
 
       # ltm/message-routing/sip/route.
@@ -2516,10 +2968,46 @@ module BigIP
 
       # ltm/monitor/arp.
       #
-      # Kind <tt>ltm/monitor/arp</tt>. Access: refer.
+      # Kind <tt>ltm/monitor/arp</tt>. Access: read.
       class MonitorArp < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # adaptive.
+        def adaptive: () -> String?
+
+        # adaptive-divergence-type.
+        def adaptive_divergence_type: () -> String?
+
+        # adaptive-divergence-value.
+        def adaptive_divergence_value: () -> Integer?
+
+        # adaptive-limit.
+        def adaptive_limit: () -> Integer?
+
+        # adaptive-sampling-timespan.
+        def adaptive_sampling_timespan: () -> Integer?
+
+        # destination.
+        def destination: () -> String?
+
+        # interval.
+        def interval: () -> Integer?
+
+        # manual-resume.
+        def manual_resume: () -> String?
+
+        # time-until-up.
+        def time_until_up: () -> Integer?
+
+        # timeout.
+        def timeout: () -> Integer?
+
+        # transparent.
+        def transparent: () -> String?
+
+        # up-interval.
+        def up_interval: () -> Integer?
       end
 
       # ltm/monitor/diameter.
@@ -2588,6 +3076,9 @@ module BigIP
 
         # vendor-specific-vendor-id.
         def vendor_specific_vendor_id: () -> String?
+
+        # mode.
+        def mode: () -> String?
       end
 
       # ltm/monitor/dns.
@@ -2740,7 +3231,7 @@ module BigIP
         def interval: () -> Integer?
 
         # max-load-average.
-        def max_load_average: () -> String?
+        def max_load_average: () -> Integer?
 
         # tm-partition.
         def tm_partition: () -> String?
@@ -2964,10 +3455,61 @@ module BigIP
 
       # ltm/monitor/http2.
       #
-      # Kind <tt>ltm/monitor/http2</tt>. Access: refer.
+      # Kind <tt>ltm/monitor/http2</tt>. Access: read.
       class MonitorHttp2 < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # adaptive.
+        def adaptive: () -> String?
+
+        # adaptive-divergence-type.
+        def adaptive_divergence_type: () -> String?
+
+        # adaptive-divergence-value.
+        def adaptive_divergence_value: () -> Integer?
+
+        # adaptive-limit.
+        def adaptive_limit: () -> Integer?
+
+        # adaptive-sampling-timespan.
+        def adaptive_sampling_timespan: () -> Integer?
+
+        # defaults-from.
+        def defaults_from: () -> String?
+
+        # destination.
+        def destination: () -> String?
+
+        # interval.
+        def interval: () -> Integer?
+
+        # ip-dscp.
+        def ip_dscp: () -> Integer?
+
+        # manual-resume.
+        def manual_resume: () -> String?
+
+        # recv.
+        def recv: () -> String?
+
+        # reverse.
+        def reverse: () -> String?
+
+        # send.
+        def send_value: () -> String?
+
+        # time-until-up.
+        def time_until_up: () -> Integer?
+
+        # timeout.
+        def timeout: () -> Integer?
+
+        # transparent.
+        def transparent: () -> String?
+
+        # up-interval.
+        def up_interval: () -> Integer?
       end
 
       # ltm/monitor/https.
@@ -3317,10 +3859,34 @@ module BigIP
 
       # ltm/monitor/mqtt.
       #
-      # Kind <tt>ltm/monitor/mqtt</tt>. Access: refer.
+      # Kind <tt>ltm/monitor/mqtt</tt>. Access: read.
       class MonitorMqtt < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # debug.
+        def debug: () -> String?
+
+        # destination.
+        def destination: () -> String?
+
+        # interval.
+        def interval: () -> Integer?
+
+        # manual-resume.
+        def manual_resume: () -> String?
+
+        # mqtt-version.
+        def mqtt_version: () -> String?
+
+        # time-until-up.
+        def time_until_up: () -> Integer?
+
+        # timeout.
+        def timeout: () -> Integer?
+
+        # up-interval.
+        def up_interval: () -> Integer?
       end
 
       # ltm/monitor/mssql.
@@ -5066,6 +5632,9 @@ module BigIP
 
         # timeout. Default: <tt>180</tt>.
         def timeout: () -> String?
+
+        # encrypt-cookie-poolname.
+        def encrypt_cookie_poolname: () -> String?
       end
 
       # ltm/persistence/dest-addr.
@@ -5240,10 +5809,22 @@ module BigIP
 
       # ltm/persistence/mcp.
       #
-      # Kind <tt>ltm/persistence/mcp</tt>. Access: refer.
+      # Kind <tt>ltm/persistence/mcp</tt>. Access: read.
       class PersistenceMcp < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # app-service.
+        def app_service: () -> String?
+
+        # defaults-from.
+        def defaults_from: () -> String?
+
+        # description.
+        def description: () -> String?
+
+        # override-connection-limit.
+        def override_connection_limit: () -> String?
       end
 
       # ltm/persistence/msrdp.
@@ -5511,11 +6092,14 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PolicyLinks
+
         # app-service.
         def app_service: () -> String?
 
         # controls.
-        def controls: () -> String?
+        def controls: () -> Array[String]?
 
         # copy-from.
         def copy_from: () -> String?
@@ -5547,16 +6131,21 @@ module BigIP
         def published_copy: () -> String?
 
         # requires.
-        def requires: () -> String?
+        def requires: () -> Array[String]?
 
         # status. Default: <tt>uninitialized</tt>.
         def status: () -> String?
 
         # strategy.
-        def strategy: () -> String?
+        def strategy: () -> (::BigIP::Model::Ltm::PolicyStrategy)?
 
         # rules.
         def rules: () -> Hash[String, ::BigIP::Model::Ltm::PolicyRule]
+      end
+
+      # The state of each link of a <tt>ltm/policy</tt>.
+      class PolicyLinks < ::BigIP::Model::ObjectLinks
+        def strategy: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::PolicyStrategy]
       end
 
       # ltm/policy-strategy.
@@ -7156,10 +7745,19 @@ module BigIP
 
       # ltm/profile/aimcp.
       #
-      # Kind <tt>ltm/profile/aimcp</tt>. Access: refer.
+      # Kind <tt>ltm/profile/aimcp</tt>. Access: read.
       class ProfileAimcp < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # app-service.
+        def app_service: () -> String?
+
+        # defaults-from.
+        def defaults_from: () -> String?
+
+        # description.
+        def description: () -> String?
       end
 
       # ltm/profile/analytics.
@@ -7333,6 +7931,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProfileClassificationLinks
+
         # app-detection. Default: <tt>on</tt>.
         def app_detection: () -> String?
 
@@ -7343,7 +7944,7 @@ module BigIP
         def avr_stat_collect: () -> String?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Ltm::ProfileClassification)?
 
         # description.
         def description: () -> String?
@@ -7361,13 +7962,19 @@ module BigIP
         def tm_partition: () -> String?
 
         # preset. Default: <tt>/Common/ce</tt>.
-        def preset: () -> String?
+        def preset: () -> (::BigIP::Model::Ltm::ClassificationCe)?
 
         # smtp-server.
         def smtp_server: () -> String?
 
         # urlcat. Default: <tt>off</tt>.
         def urlcat: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/profile/classification</tt>.
+      class ProfileClassificationLinks < ::BigIP::Model::ObjectLinks
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileClassification]
+        def preset: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ClassificationCe]
       end
 
       # ltm/profile/client-ldap.
@@ -7617,14 +8224,17 @@ module BigIP
         def unclean_shutdown: () -> bool?
         def unclean_shutdown?: () -> bool
 
+        # Extensions of a made certificate.
+        def cert_extension_includes: () -> Array[String]?
+
+        # Extensions of the hello message.
+        def hello_extension_includes: () -> Array[String]?
+
         # alert-timeout.
         def alert_timeout: () -> String?
 
         # app-service.
         def app_service: () -> String?
-
-        # cert-extension-includes.
-        def cert_extension_includes: () -> String?
 
         # crl-file.
         def crl_file: () -> String?
@@ -7991,6 +8601,16 @@ module BigIP
         # Gives <tt>unclean-shutdown</tt> its default.
         def clear_unclean_shutdown: () -> self
 
+        # Extensions of a made certificate.
+        def cert_extension_includes=: ((Array[String] | ::BigIP::Model::later) value) -> void
+        # Gives <tt>cert-extension-includes</tt> its default.
+        def clear_cert_extension_includes: () -> self
+
+        # Extensions of the hello message.
+        def hello_extension_includes=: ((Array[String] | ::BigIP::Model::later) value) -> void
+        # Gives <tt>hello-extension-includes</tt> its default.
+        def clear_hello_extension_includes: () -> self
+
         # alert-timeout.
         def alert_timeout=: ((String | ::BigIP::Model::later) value) -> void
         # Gives <tt>alert-timeout</tt> its default.
@@ -8000,11 +8620,6 @@ module BigIP
         def app_service=: ((String | ::BigIP::Model::later) value) -> void
         # Gives <tt>app-service</tt> its default.
         def clear_app_service: () -> self
-
-        # cert-extension-includes.
-        def cert_extension_includes=: ((String | ::BigIP::Model::later) value) -> void
-        # Gives <tt>cert-extension-includes</tt> its default.
-        def clear_cert_extension_includes: () -> self
 
         # crl-file.
         def crl_file=: ((String | ::BigIP::Model::later) value) -> void
@@ -8143,10 +8758,25 @@ module BigIP
 
       # ltm/profile/connector.
       #
-      # Kind <tt>ltm/profile/connector</tt>. Access: refer.
+      # Kind <tt>ltm/profile/connector</tt>. Access: read.
       class ProfileConnector < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # app-service.
+        def app_service: () -> String?
+
+        # connect-on-data.
+        def connect_on_data: () -> String?
+
+        # connection-timeout.
+        def connection_timeout: () -> Integer?
+
+        # entry-virtual-server.
+        def entry_virtual_server: () -> String?
+
+        # service-down-action.
+        def service_down_action: () -> String?
       end
 
       # ltm/profile/dhcpv4.
@@ -8156,6 +8786,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProfileDhcpv4Links
+
         # app-service.
         def app_service: () -> String?
 
@@ -8163,7 +8796,7 @@ module BigIP
         def default_lease_time: () -> Integer?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Ltm::ProfileDhcpv4)?
 
         # description.
         def description: () -> String?
@@ -8188,6 +8821,17 @@ module BigIP
 
         # ttl-value. Default: <tt>0</tt>.
         def ttl_value: () -> Integer?
+
+        # lease-query-max-retry.
+        def lease_query_max_retry: () -> Integer?
+
+        # lease-query-only.
+        def lease_query_only: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/profile/dhcpv4</tt>.
+      class ProfileDhcpv4Links < ::BigIP::Model::ObjectLinks
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileDhcpv4]
       end
 
       # ltm/profile/dhcpv6.
@@ -8197,6 +8841,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProfileDhcpv6Links
+
         # app-service.
         def app_service: () -> String?
 
@@ -8204,7 +8851,7 @@ module BigIP
         def default_lease_time: () -> Integer?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Ltm::ProfileDhcpv6)?
 
         # description.
         def description: () -> String?
@@ -8220,6 +8867,17 @@ module BigIP
 
         # transaction-timeout. Default: <tt>45</tt>.
         def transaction_timeout: () -> Integer?
+
+        # lease-query-max-retry.
+        def lease_query_max_retry: () -> Integer?
+
+        # lease-query-only.
+        def lease_query_only: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/profile/dhcpv6</tt>.
+      class ProfileDhcpv6Links < ::BigIP::Model::ObjectLinks
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileDhcpv6]
       end
 
       # ltm/profile/diameter.
@@ -8368,6 +9026,12 @@ module BigIP
 
         # use-local-bind. Default: <tt>yes</tt>.
         def use_local_bind: () -> String?
+
+        # edns0-client-subnet-insert.
+        def edns0_client_subnet_insert: () -> String?
+
+        # enable-odoh.
+        def enable_odoh: () -> String?
       end
 
       # ltm/profile/dns-logging.
@@ -8413,18 +9077,36 @@ module BigIP
 
       # ltm/profile/doh-proxy.
       #
-      # Kind <tt>ltm/profile/doh-proxy</tt>. Access: refer.
+      # Kind <tt>ltm/profile/doh-proxy</tt>. Access: read.
       class ProfileDohProxy < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # app-service.
+        def app_service: () -> String?
+
+        # defaults-from.
+        def defaults_from: () -> String?
+
+        # description.
+        def description: () -> String?
       end
 
       # ltm/profile/doh-server.
       #
-      # Kind <tt>ltm/profile/doh-server</tt>. Access: refer.
+      # Kind <tt>ltm/profile/doh-server</tt>. Access: read.
       class ProfileDohServer < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # app-service.
+        def app_service: () -> String?
+
+        # defaults-from.
+        def defaults_from: () -> String?
+
+        # description.
+        def description: () -> String?
       end
 
       # ltm/profile/fasthttp.
@@ -8523,6 +9205,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProfileFastl4Links
+
         def _edit: (::BigIP::Transaction tx) -> ProfileFastl4Edit
 
         # app-service.
@@ -8532,7 +9217,7 @@ module BigIP
         def client_timeout: () -> Integer?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Ltm::ProfileFastl4)?
 
         # description.
         def description: () -> String?
@@ -8668,6 +9353,44 @@ module BigIP
 
         # timeout-recovery. Default: <tt>disconnect</tt>.
         def timeout_recovery: () -> String?
+
+        # other-pva-clientpkts-threshold.
+        def other_pva_clientpkts_threshold: () -> Integer?
+
+        # other-pva-offload-direction.
+        def other_pva_offload_direction: () -> String?
+
+        # other-pva-serverpkts-threshold.
+        def other_pva_serverpkts_threshold: () -> Integer?
+
+        # other-pva-whento-offload.
+        def other_pva_whento_offload: () -> String?
+
+        # pva-offload-dynamic-priority.
+        def pva_offload_dynamic_priority: () -> String?
+
+        # pva-offload-initial-priority.
+        def pva_offload_initial_priority: () -> String?
+
+        # reset-on-client-fin.
+        def reset_on_client_fin: () -> String?
+
+        # syn-cookie-dsr-flow-reset-by.
+        def syn_cookie_dsr_flow_reset_by: () -> String?
+
+        # syn-cookie-mss.
+        def syn_cookie_mss: () -> Integer?
+
+        # tcp-pva-offload-direction.
+        def tcp_pva_offload_direction: () -> String?
+
+        # tcp-pva-whento-offload.
+        def tcp_pva_whento_offload: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/profile/fastl4</tt>.
+      class ProfileFastl4Links < ::BigIP::Model::ObjectLinks
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileFastl4]
       end
 
       # The changes to one <tt>ltm/profile/fastl4</tt> in a transaction. Assign a field to set it, and call its
@@ -8686,7 +9409,7 @@ module BigIP
         def clear_client_timeout: () -> self
 
         # defaults-from.
-        def defaults_from=: ((String | ::BigIP::Model::later) value) -> void
+        def defaults_from=: ((::BigIP::Model::Ltm::ProfileFastl4 | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>defaults-from</tt> its default.
         def clear_defaults_from: () -> self
 
@@ -8914,6 +9637,61 @@ module BigIP
         def timeout_recovery=: ((String | ::BigIP::Model::later) value) -> void
         # Gives <tt>timeout-recovery</tt> its default.
         def clear_timeout_recovery: () -> self
+
+        # other-pva-clientpkts-threshold.
+        def other_pva_clientpkts_threshold=: ((Integer | ::BigIP::Model::later) value) -> void
+        # Gives <tt>other-pva-clientpkts-threshold</tt> its default.
+        def clear_other_pva_clientpkts_threshold: () -> self
+
+        # other-pva-offload-direction.
+        def other_pva_offload_direction=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>other-pva-offload-direction</tt> its default.
+        def clear_other_pva_offload_direction: () -> self
+
+        # other-pva-serverpkts-threshold.
+        def other_pva_serverpkts_threshold=: ((Integer | ::BigIP::Model::later) value) -> void
+        # Gives <tt>other-pva-serverpkts-threshold</tt> its default.
+        def clear_other_pva_serverpkts_threshold: () -> self
+
+        # other-pva-whento-offload.
+        def other_pva_whento_offload=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>other-pva-whento-offload</tt> its default.
+        def clear_other_pva_whento_offload: () -> self
+
+        # pva-offload-dynamic-priority.
+        def pva_offload_dynamic_priority=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>pva-offload-dynamic-priority</tt> its default.
+        def clear_pva_offload_dynamic_priority: () -> self
+
+        # pva-offload-initial-priority.
+        def pva_offload_initial_priority=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>pva-offload-initial-priority</tt> its default.
+        def clear_pva_offload_initial_priority: () -> self
+
+        # reset-on-client-fin.
+        def reset_on_client_fin=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>reset-on-client-fin</tt> its default.
+        def clear_reset_on_client_fin: () -> self
+
+        # syn-cookie-dsr-flow-reset-by.
+        def syn_cookie_dsr_flow_reset_by=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>syn-cookie-dsr-flow-reset-by</tt> its default.
+        def clear_syn_cookie_dsr_flow_reset_by: () -> self
+
+        # syn-cookie-mss.
+        def syn_cookie_mss=: ((Integer | ::BigIP::Model::later) value) -> void
+        # Gives <tt>syn-cookie-mss</tt> its default.
+        def clear_syn_cookie_mss: () -> self
+
+        # tcp-pva-offload-direction.
+        def tcp_pva_offload_direction=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>tcp-pva-offload-direction</tt> its default.
+        def clear_tcp_pva_offload_direction: () -> self
+
+        # tcp-pva-whento-offload.
+        def tcp_pva_whento_offload=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>tcp-pva-whento-offload</tt> its default.
+        def clear_tcp_pva_whento_offload: () -> self
       end
 
       # ltm/profile/fix.
@@ -8954,7 +9732,7 @@ module BigIP
         def response_parsing: () -> String?
 
         # sender-tag-class.
-        def sender_tag_class: () -> String?
+        def sender_tag_class: () -> Array[String]?
 
         # statistics-sample-interval. Default: <tt>20</tt>.
         def statistics_sample_interval: () -> Integer?
@@ -9002,14 +9780,62 @@ module BigIP
 
         # translate-extended. Default: <tt>enabled</tt>.
         def translate_extended: () -> String?
+
+        # allow-active-mode.
+        def allow_active_mode: () -> String?
+
+        # enforce-tls-session-reuse.
+        def enforce_tls_session_reuse: () -> String?
+
+        # ftps-mode.
+        def ftps_mode: () -> String?
       end
 
       # ltm/profile/georedundancy.
       #
-      # Kind <tt>ltm/profile/georedundancy</tt>. Access: refer.
+      # Kind <tt>ltm/profile/georedundancy</tt>. Access: read.
       class ProfileGeoredundancy < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # app-service.
+        def app_service: () -> String?
+
+        # defaults-from.
+        def defaults_from: () -> String?
+
+        # description.
+        def description: () -> String?
+
+        # group-id.
+        def group_id: () -> String?
+
+        # local-site-id.
+        def local_site_id: () -> String?
+
+        # message-send-max-retries.
+        def message_send_max_retries: () -> Integer?
+
+        # message-timeout-ms.
+        def message_timeout_ms: () -> Integer?
+
+        # metadata-refresh-interval-ms.
+        def metadata_refresh_interval_ms: () -> Integer?
+
+        # prefix.
+        def prefix: () -> Array[String]?
+
+        # read-broker-list.
+        def read_broker_list: () -> String?
+
+        # remote-site-id.
+        def remote_site_id: () -> String?
+
+        # transport-name.
+        def transport_name: () -> String?
+
+        # write-broker-list.
+        def write_broker_list: () -> String?
       end
 
       # ltm/profile/gtp.
@@ -9052,7 +9878,7 @@ module BigIP
         def content_detection: () -> String?
 
         # content-selection.
-        def content_selection: () -> String?
+        def content_selection: () -> Array[String]?
 
         # defaults-from.
         def defaults_from: () -> String?
@@ -9100,13 +9926,13 @@ module BigIP
         def encrypt_cookie_secret: () -> String?
 
         # encrypt-cookies.
-        def encrypt_cookies: () -> String?
+        def encrypt_cookies: () -> Array[String]?
 
         # fallback-host.
         def fallback_host: () -> String?
 
         # fallback-status-codes.
-        def fallback_status_codes: () -> String?
+        def fallback_status_codes: () -> Array[String]?
 
         # header-erase.
         def header_erase: () -> String?
@@ -9142,7 +9968,7 @@ module BigIP
         def response_chunking: () -> String?
 
         # response-headers-permitted.
-        def response_headers_permitted: () -> String?
+        def response_headers_permitted: () -> Array[String]?
 
         # server-agent-name. Default: <tt>BigIP</tt>.
         def server_agent_name: () -> String?
@@ -9157,7 +9983,10 @@ module BigIP
         def via_response: () -> String?
 
         # xff-alternative-names.
-        def xff_alternative_names: () -> String?
+        def xff_alternative_names: () -> Array[String]?
+
+        # oneconnect-status-reuse.
+        def oneconnect_status_reuse: () -> String?
       end
 
       # The changes to one <tt>ltm/profile/http</tt> in a transaction. Assign a field to set it, and call its
@@ -9196,7 +10025,7 @@ module BigIP
         def clear_encrypt_cookie_secret: () -> self
 
         # encrypt-cookies.
-        def encrypt_cookies=: ((String | ::BigIP::Model::later) value) -> void
+        def encrypt_cookies=: ((Array[String] | ::BigIP::Model::later) value) -> void
         # Gives <tt>encrypt-cookies</tt> its default.
         def clear_encrypt_cookies: () -> self
 
@@ -9206,7 +10035,7 @@ module BigIP
         def clear_fallback_host: () -> self
 
         # fallback-status-codes.
-        def fallback_status_codes=: ((String | ::BigIP::Model::later) value) -> void
+        def fallback_status_codes=: ((Array[String] | ::BigIP::Model::later) value) -> void
         # Gives <tt>fallback-status-codes</tt> its default.
         def clear_fallback_status_codes: () -> self
 
@@ -9266,7 +10095,7 @@ module BigIP
         def clear_response_chunking: () -> self
 
         # response-headers-permitted.
-        def response_headers_permitted=: ((String | ::BigIP::Model::later) value) -> void
+        def response_headers_permitted=: ((Array[String] | ::BigIP::Model::later) value) -> void
         # Gives <tt>response-headers-permitted</tt> its default.
         def clear_response_headers_permitted: () -> self
 
@@ -9291,9 +10120,14 @@ module BigIP
         def clear_via_response: () -> self
 
         # xff-alternative-names.
-        def xff_alternative_names=: ((String | ::BigIP::Model::later) value) -> void
+        def xff_alternative_names=: ((Array[String] | ::BigIP::Model::later) value) -> void
         # Gives <tt>xff-alternative-names</tt> its default.
         def clear_xff_alternative_names: () -> self
+
+        # oneconnect-status-reuse.
+        def oneconnect_status_reuse=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>oneconnect-status-reuse</tt> its default.
+        def clear_oneconnect_status_reuse: () -> self
       end
 
       # ltm/profile/http-compression.
@@ -9302,6 +10136,9 @@ module BigIP
       class ProfileHttpCompression < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ProfileHttpCompressionLinks
 
         def _edit: (::BigIP::Transaction tx) -> ProfileHttpCompressionEdit
 
@@ -9318,10 +10155,10 @@ module BigIP
         def buffer_size: () -> Integer?
 
         # content-type-exclude.
-        def content_type_exclude: () -> String?
+        def content_type_exclude: () -> Array[String]?
 
         # content-type-include.
-        def content_type_include: () -> String?
+        def content_type_include: () -> Array[String]?
 
         # cpu-saver.
         def cpu_saver: () -> String?
@@ -9333,7 +10170,7 @@ module BigIP
         def cpu_saver_low: () -> Integer?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Ltm::ProfileHttpCompression)?
 
         # description.
         def description: () -> String?
@@ -9363,13 +10200,18 @@ module BigIP
         def selective: () -> String?
 
         # uri-exclude.
-        def uri_exclude: () -> String?
+        def uri_exclude: () -> Array[String]?
 
         # uri-include.
-        def uri_include: () -> String?
+        def uri_include: () -> Array[String]?
 
         # vary-header.
         def vary_header: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/profile/http-compression</tt>.
+      class ProfileHttpCompressionLinks < ::BigIP::Model::ObjectLinks
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileHttpCompression]
       end
 
       # The changes to one <tt>ltm/profile/http-compression</tt> in a transaction. Assign a field to set it, and call its
@@ -9398,12 +10240,12 @@ module BigIP
         def clear_buffer_size: () -> self
 
         # content-type-exclude.
-        def content_type_exclude=: ((String | ::BigIP::Model::later) value) -> void
+        def content_type_exclude=: ((Array[String] | ::BigIP::Model::later) value) -> void
         # Gives <tt>content-type-exclude</tt> its default.
         def clear_content_type_exclude: () -> self
 
         # content-type-include.
-        def content_type_include=: ((String | ::BigIP::Model::later) value) -> void
+        def content_type_include=: ((Array[String] | ::BigIP::Model::later) value) -> void
         # Gives <tt>content-type-include</tt> its default.
         def clear_content_type_include: () -> self
 
@@ -9423,7 +10265,7 @@ module BigIP
         def clear_cpu_saver_low: () -> self
 
         # defaults-from.
-        def defaults_from=: ((String | ::BigIP::Model::later) value) -> void
+        def defaults_from=: ((::BigIP::Model::Ltm::ProfileHttpCompression | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>defaults-from</tt> its default.
         def clear_defaults_from: () -> self
 
@@ -9473,12 +10315,12 @@ module BigIP
         def clear_selective: () -> self
 
         # uri-exclude.
-        def uri_exclude=: ((String | ::BigIP::Model::later) value) -> void
+        def uri_exclude=: ((Array[String] | ::BigIP::Model::later) value) -> void
         # Gives <tt>uri-exclude</tt> its default.
         def clear_uri_exclude: () -> self
 
         # uri-include.
-        def uri_include=: ((String | ::BigIP::Model::later) value) -> void
+        def uri_include=: ((Array[String] | ::BigIP::Model::later) value) -> void
         # Gives <tt>uri-include</tt> its default.
         def clear_uri_include: () -> self
 
@@ -9521,7 +10363,7 @@ module BigIP
         def _edit: (::BigIP::Transaction tx) -> ProfileHttp2Edit
 
         # activation-modes. Default: <tt>alpn npn</tt>.
-        def activation_modes: () -> String?
+        def activation_modes: () -> Array[:alpn | :npn | :always | String]?
 
         # app-service.
         def app_service: () -> String?
@@ -9561,6 +10403,9 @@ module BigIP
 
         # write-size. Default: <tt>16384</tt>.
         def write_size: () -> Integer?
+
+        # include-content-length.
+        def include_content_length: () -> String?
       end
 
       # The changes to one <tt>ltm/profile/http2</tt> in a transaction. Assign a field to set it, and call its
@@ -9569,7 +10414,7 @@ module BigIP
         KIND: String
 
         # activation-modes. Default: <tt>alpn npn</tt>.
-        def activation_modes=: ((String | ::BigIP::Model::later) value) -> void
+        def activation_modes=: ((Array[:alpn | :npn | :always | String] | ::BigIP::Model::later) value) -> void
         # Gives <tt>activation-modes</tt> its default.
         def clear_activation_modes: () -> self
 
@@ -9637,22 +10482,48 @@ module BigIP
         def write_size=: ((Integer | ::BigIP::Model::later) value) -> void
         # Gives <tt>write-size</tt> its default.
         def clear_write_size: () -> self
+
+        # include-content-length.
+        def include_content_length=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>include-content-length</tt> its default.
+        def clear_include_content_length: () -> self
       end
 
       # ltm/profile/http3.
       #
-      # Kind <tt>ltm/profile/http3</tt>. Access: refer.
+      # Kind <tt>ltm/profile/http3</tt>. Access: read.
       class ProfileHttp3 < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # app-service.
+        def app_service: () -> String?
+
+        # defaults-from.
+        def defaults_from: () -> String?
+
+        # description.
+        def description: () -> String?
+
+        # header-table-size.
+        def header_table_size: () -> Integer?
       end
 
       # ltm/profile/httprouter.
       #
-      # Kind <tt>ltm/profile/httprouter</tt>. Access: refer.
+      # Kind <tt>ltm/profile/httprouter</tt>. Access: read.
       class ProfileHttprouter < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # app-service.
+        def app_service: () -> String?
+
+        # defaults-from.
+        def defaults_from: () -> String?
+
+        # description.
+        def description: () -> String?
       end
 
       # ltm/profile/icap.
@@ -9726,10 +10597,22 @@ module BigIP
 
       # ltm/profile/imap.
       #
-      # Kind <tt>ltm/profile/imap</tt>. Access: refer.
+      # Kind <tt>ltm/profile/imap</tt>. Access: read.
       class ProfileImap < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # activation-mode.
+        def activation_mode: () -> String?
+
+        # app-service.
+        def app_service: () -> String?
+
+        # defaults-from.
+        def defaults_from: () -> String?
+
+        # description.
+        def description: () -> String?
       end
 
       # ltm/profile/ipother.
@@ -9753,6 +10636,15 @@ module BigIP
 
         # tm-partition.
         def tm_partition: () -> String?
+
+        # ip-ttl-mode.
+        def ip_ttl_mode: () -> String?
+
+        # ip-ttl-v4.
+        def ip_ttl_v4: () -> Integer?
+
+        # ip-ttl-v6.
+        def ip_ttl_v6: () -> Integer?
       end
 
       # ltm/profile/ipsecalg.
@@ -9792,10 +10684,28 @@ module BigIP
 
       # ltm/profile/json.
       #
-      # Kind <tt>ltm/profile/json</tt>. Access: refer.
+      # Kind <tt>ltm/profile/json</tt>. Access: read.
       class ProfileJson < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # app-service.
+        def app_service: () -> String?
+
+        # defaults-from.
+        def defaults_from: () -> String?
+
+        # description.
+        def description: () -> String?
+
+        # maximum-bytes.
+        def maximum_bytes: () -> Integer?
+
+        # maximum-entries.
+        def maximum_entries: () -> Integer?
+
+        # maximum-non-json-bytes.
+        def maximum_non_json_bytes: () -> Integer?
       end
 
       # ltm/profile/map-t.
@@ -9914,10 +10824,31 @@ module BigIP
 
       # ltm/profile/mr-ratelimit.
       #
-      # Kind <tt>ltm/profile/mr-ratelimit</tt>. Access: refer.
+      # Kind <tt>ltm/profile/mr-ratelimit</tt>. Access: read.
       class ProfileMrRatelimit < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # app-service.
+        def app_service: () -> String?
+
+        # defaults-from.
+        def defaults_from: () -> String?
+
+        # description.
+        def description: () -> String?
+
+        # egress-byte-rate-threshold-per-conn.
+        def egress_byte_rate_threshold_per_conn: () -> Integer?
+
+        # egress-msg-rate-threshold-per-conn.
+        def egress_msg_rate_threshold_per_conn: () -> Integer?
+
+        # ingress-byte-rate-threshold-per-conn.
+        def ingress_byte_rate_threshold_per_conn: () -> Integer?
+
+        # ingress-msg-rate-threshold-per-conn.
+        def ingress_msg_rate_threshold_per_conn: () -> Integer?
       end
 
       # ltm/profile/mr-ratelimit-action.
@@ -9965,6 +10896,9 @@ module BigIP
 
         # tm-partition.
         def tm_partition: () -> String?
+
+        # sampling-rate.
+        def sampling_rate: () -> Integer?
       end
 
       # ltm/profile/ntlm.
@@ -10016,10 +10950,22 @@ module BigIP
 
       # ltm/profile/ocsp.
       #
-      # Kind <tt>ltm/profile/ocsp</tt>. Access: refer.
+      # Kind <tt>ltm/profile/ocsp</tt>. Access: read.
       class ProfileOcsp < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # app-service.
+        def app_service: () -> String?
+
+        # defaults-from.
+        def defaults_from: () -> String?
+
+        # max-age.
+        def max_age: () -> Integer?
+
+        # nonce.
+        def nonce: () -> String?
       end
 
       # ltm/profile/ocsp-stapling-params.
@@ -10252,10 +11198,22 @@ module BigIP
 
       # ltm/profile/pop3.
       #
-      # Kind <tt>ltm/profile/pop3</tt>. Access: refer.
+      # Kind <tt>ltm/profile/pop3</tt>. Access: read.
       class ProfilePop3 < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # activation-mode.
+        def activation_mode: () -> String?
+
+        # app-service.
+        def app_service: () -> String?
+
+        # defaults-from.
+        def defaults_from: () -> String?
+
+        # description.
+        def description: () -> String?
       end
 
       # ltm/profile/pptp.
@@ -10312,10 +11270,28 @@ module BigIP
 
       # ltm/profile/quic.
       #
-      # Kind <tt>ltm/profile/quic</tt>. Access: refer.
+      # Kind <tt>ltm/profile/quic</tt>. Access: read.
       class ProfileQuic < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # app-service.
+        def app_service: () -> String?
+
+        # bidi-concurrent-streams-per-connection.
+        def bidi_concurrent_streams_per_connection: () -> Integer?
+
+        # defaults-from.
+        def defaults_from: () -> String?
+
+        # description.
+        def description: () -> String?
+
+        # spin-bit.
+        def spin_bit: () -> String?
+
+        # uni-concurrent-streams-per-connection.
+        def uni_concurrent_streams_per_connection: () -> Integer?
       end
 
       # ltm/profile/radius.
@@ -10325,14 +11301,17 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProfileRadiusLinks
+
         # app-service.
         def app_service: () -> String?
 
         # clients.
-        def clients: () -> String?
+        def clients: () -> Array[::BigIP::Network | String]?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Ltm::ProfileRadius)?
 
         # description.
         def description: () -> String?
@@ -10348,6 +11327,11 @@ module BigIP
 
         # subscriber-discovery. Default: <tt>disabled</tt>.
         def subscriber_discovery: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/profile/radius</tt>.
+      class ProfileRadiusLinks < ::BigIP::Model::ObjectLinks
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileRadius]
       end
 
       # ltm/profile/ramcache.
@@ -10528,26 +11512,29 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProfileRewriteLinks
+
         # app-service.
         def app_service: () -> String?
 
         # bypass-list.
-        def bypass_list: () -> String?
+        def bypass_list: () -> Array[String]?
 
         # client-caching-type. Default: <tt>cache-css-js</tt>.
         def client_caching_type: () -> String?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Ltm::ProfileRewrite)?
 
         # java-ca-file.
-        def java_ca_file: () -> String?
+        def java_ca_file: () -> (::BigIP::Model::Sys::FileSslCert)?
 
         # java-crl.
         def java_crl: () -> String?
 
         # java-sign-key.
-        def java_sign_key: () -> String?
+        def java_sign_key: () -> (::BigIP::Model::Sys::FileSslKey)?
 
         # java-sign-key-passphrase.
         def java_sign_key_passphrase: () -> String?
@@ -10556,7 +11543,7 @@ module BigIP
         def java_sign_key_passphrase_encrypted: () -> String?
 
         # java-signer.
-        def java_signer: () -> String?
+        def java_signer: () -> (::BigIP::Model::Sys::FileSslCert)?
 
         # location-specific. Default: <tt>false</tt>.
         def location_specific: () -> String?
@@ -10565,7 +11552,7 @@ module BigIP
         def tm_partition: () -> String?
 
         # rewrite-list.
-        def rewrite_list: () -> String?
+        def rewrite_list: () -> Array[String]?
 
         # rewrite-mode. Default: <tt>portal</tt>.
         def rewrite_mode: () -> String?
@@ -10575,6 +11562,14 @@ module BigIP
 
         # uri-rules.
         def uri_rules: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/profile/rewrite</tt>.
+      class ProfileRewriteLinks < ::BigIP::Model::ObjectLinks
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileRewrite]
+        def java_ca_file: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
+        def java_sign_key: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslKey]
+        def java_signer: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
       end
 
       # ltm/profile/rewrite/uri-rules.
@@ -10749,6 +11744,18 @@ module BigIP
 
         # alternate-addresses.
         def alternate_addresses: () -> ::BigIP::Model::Links[::BigIP::Model::Ltm::VirtualAddress]
+
+        # rto-initial.
+        def rto_initial: () -> Integer?
+
+        # rto-max.
+        def rto_max: () -> Integer?
+
+        # rto-min.
+        def rto_min: () -> Integer?
+
+        # sack-timeout.
+        def sack_timeout: () -> Integer?
       end
 
       # The state of each link of a <tt>ltm/profile/sctp</tt>.
@@ -10835,6 +11842,12 @@ module BigIP
 
         # Untrusted server certificate. Default: <tt>drop</tt>.
         def untrusted_cert_response_control: () -> (:drop | :ignore | :mask | String)?
+
+        # Extensions of a delegated certificate.
+        def c3d_cert_extension_includes: () -> Array[String]?
+
+        # Custom extensions of a delegated certificate.
+        def c3d_cert_extension_custom_oids: () -> Array[String]?
 
         # alert-timeout.
         def alert_timeout: () -> String?
@@ -10982,7 +11995,7 @@ module BigIP
         def clear_ciphers: () -> self
 
         # Frequency of server authentication.
-        def authenticate=: ((:always | :once | ::BigIP::Model::later) value) -> void
+        def authenticate=: ((:always | :once | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>authenticate</tt> its default.
         def clear_authenticate: () -> self
 
@@ -11007,12 +12020,12 @@ module BigIP
         def clear_ca_file: () -> self
 
         # Expired server certificate. Default: <tt>drop</tt>.
-        def expire_cert_response_control=: ((:drop | :ignore | :mask | ::BigIP::Model::later) value) -> void
+        def expire_cert_response_control=: ((:drop | :ignore | :mask | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>expire-cert-response-control</tt> its default.
         def clear_expire_cert_response_control: () -> self
 
         # Server certificate. Default: <tt>ignore</tt>.
-        def peer_cert_mode=: ((:ignore | :require | ::BigIP::Model::later) value) -> void
+        def peer_cert_mode=: ((:ignore | :require | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>peer-cert-mode</tt> its default.
         def clear_peer_cert_mode: () -> self
 
@@ -11022,9 +12035,19 @@ module BigIP
         def clear_server_name: () -> self
 
         # Untrusted server certificate. Default: <tt>drop</tt>.
-        def untrusted_cert_response_control=: ((:drop | :ignore | :mask | ::BigIP::Model::later) value) -> void
+        def untrusted_cert_response_control=: ((:drop | :ignore | :mask | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>untrusted-cert-response-control</tt> its default.
         def clear_untrusted_cert_response_control: () -> self
+
+        # Extensions of a delegated certificate.
+        def c3d_cert_extension_includes=: ((Array[String] | ::BigIP::Model::later) value) -> void
+        # Gives <tt>c3d-cert-extension-includes</tt> its default.
+        def clear_c3d_cert_extension_includes: () -> self
+
+        # Custom extensions of a delegated certificate.
+        def c3d_cert_extension_custom_oids=: ((Array[String] | ::BigIP::Model::later) value) -> void
+        # Gives <tt>c3d-cert-extension-custom-oids</tt> its default.
+        def clear_c3d_cert_extension_custom_oids: () -> self
 
         # alert-timeout.
         def alert_timeout=: ((String | ::BigIP::Model::later) value) -> void
@@ -11194,10 +12217,16 @@ module BigIP
 
       # ltm/profile/service.
       #
-      # Kind <tt>ltm/profile/service</tt>. Access: refer.
+      # Kind <tt>ltm/profile/service</tt>. Access: read.
       class ProfileService < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # app-service.
+        def app_service: () -> String?
+
+        # type.
+        def `type`: () -> String?
       end
 
       # ltm/profile/sip.
@@ -11330,6 +12359,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProfileSocksLinks
+
         # app-service.
         def app_service: () -> String?
 
@@ -11349,13 +12381,22 @@ module BigIP
         def tm_partition: () -> String?
 
         # protocol-versions. Default: <tt>socks4 socks4a socks5</tt>.
-        def protocol_versions: () -> String?
+        def protocol_versions: () -> Array[:socks4 | :socks4a | :socks5 | String]?
 
         # route-domain.
-        def route_domain: () -> String?
+        def route_domain: () -> (::BigIP::Model::Net::RouteDomain)?
 
         # tunnel-name.
-        def tunnel_name: () -> String?
+        def tunnel_name: () -> (::BigIP::Model::Net::TunnelsTunnel)?
+
+        # ipv6.
+        def ipv6: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/profile/socks</tt>.
+      class ProfileSocksLinks < ::BigIP::Model::ObjectLinks
+        def route_domain: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RouteDomain]
+        def tunnel_name: () -> ::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel]
       end
 
       # ltm/profile/splitsessionclient.
@@ -11382,6 +12423,15 @@ module BigIP
 
         # peer-port.
         def peer_port: () -> Integer?
+
+        # http-header.
+        def http_header: () -> String?
+
+        # local-peer.
+        def local_peer: () -> String?
+
+        # session-lookup-type.
+        def session_lookup_type: () -> String?
       end
 
       # ltm/profile/splitsessionserver.
@@ -11408,14 +12458,41 @@ module BigIP
 
         # tm-partition.
         def tm_partition: () -> String?
+
+        # http-header.
+        def http_header: () -> String?
+
+        # local-peer.
+        def local_peer: () -> String?
+
+        # session-lookup-type.
+        def session_lookup_type: () -> String?
+
+        # splitsessionclient.
+        def splitsessionclient: () -> String?
       end
 
       # ltm/profile/sse.
       #
-      # Kind <tt>ltm/profile/sse</tt>. Access: refer.
+      # Kind <tt>ltm/profile/sse</tt>. Access: read.
       class ProfileSse < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # app-service.
+        def app_service: () -> String?
+
+        # defaults-from.
+        def defaults_from: () -> String?
+
+        # description.
+        def description: () -> String?
+
+        # max-buffered-msg-bytes.
+        def max_buffered_msg_bytes: () -> Integer?
+
+        # max-field-name-size.
+        def max_field_name_size: () -> Integer?
       end
 
       # ltm/profile/statistics.
@@ -11621,6 +12698,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProfileTcpLinks
+
         def _edit: (::BigIP::Transaction tx) -> ProfileTcpEdit
 
         # abc. Default: <tt>enabled</tt>.
@@ -11654,7 +12734,7 @@ module BigIP
         def congestion_control: () -> String?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Ltm::ProfileTcp)?
 
         # deferred-accept.
         def deferred_accept: () -> String?
@@ -11868,6 +12948,14 @@ module BigIP
 
         # zero-window-timeout. Default: <tt>20000</tt>.
         def zero_window_timeout: () -> Integer?
+
+        # push-flag.
+        def push_flag: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/profile/tcp</tt>.
+      class ProfileTcpLinks < ::BigIP::Model::ObjectLinks
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileTcp]
       end
 
       # The changes to one <tt>ltm/profile/tcp</tt> in a transaction. Assign a field to set it, and call its
@@ -11926,7 +13014,7 @@ module BigIP
         def clear_congestion_control: () -> self
 
         # defaults-from.
-        def defaults_from=: ((String | ::BigIP::Model::later) value) -> void
+        def defaults_from=: ((::BigIP::Model::Ltm::ProfileTcp | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>defaults-from</tt> its default.
         def clear_defaults_from: () -> self
 
@@ -12284,6 +13372,11 @@ module BigIP
         def zero_window_timeout=: ((Integer | ::BigIP::Model::later) value) -> void
         # Gives <tt>zero-window-timeout</tt> its default.
         def clear_zero_window_timeout: () -> self
+
+        # push-flag.
+        def push_flag=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>push-flag</tt> its default.
+        def clear_push_flag: () -> self
       end
 
       # ltm/profile/tcp-analytics.
@@ -12347,18 +13440,57 @@ module BigIP
 
       # ltm/profile/tdr.
       #
-      # Kind <tt>ltm/profile/tdr</tt>. Access: refer.
+      # Kind <tt>ltm/profile/tdr</tt>. Access: read.
       class ProfileTdr < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ProfileTdrLinks
+
+        # app-service.
+        def app_service: () -> String?
+
+        # defaults-from.
+        def defaults_from: () -> (::BigIP::Model::Ltm::ProfileTdr)?
+
+        # description.
+        def description: () -> String?
+
+        # filters.
+        def filters: () -> Hash[String, ::BigIP::Model::Ltm::ProfileTdrFilter]
+
+        # log-publisher.
+        def log_publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
+      end
+
+      # The state of each link of a <tt>ltm/profile/tdr</tt>.
+      class ProfileTdrLinks < ::BigIP::Model::ObjectLinks
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileTdr]
+        def log_publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
       end
 
       # ltm/profile/tdr/filters.
       #
-      # Kind <tt>ltm/profile/tdr/filters</tt>. Access: refer.
+      # Kind <tt>ltm/profile/tdr/filters</tt>. Access: read.
       class ProfileTdrFilter < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # app-service.
+        def app_service: () -> String?
+
+        # description.
+        def description: () -> String?
+
+        # message-type.
+        def message_type: () -> String?
+
+        # tdr-format.
+        def tdr_format: () -> String?
+
+        # traffic-direction.
+        def traffic_direction: () -> String?
       end
 
       # ltm/profile/tftp.
@@ -12426,6 +13558,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProfileUdpLinks
+
         def _edit: (::BigIP::Transaction tx) -> ProfileUdpEdit
 
         # allow-no-payload. Default: <tt>disabled</tt>.
@@ -12444,7 +13579,7 @@ module BigIP
         def datagram_load_balancing: () -> String?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Ltm::ProfileUdp)?
 
         # description.
         def description: () -> String?
@@ -12478,6 +13613,14 @@ module BigIP
 
         # proxy-mss.
         def proxy_mss: () -> String?
+
+        # send-buffer-size.
+        def send_buffer_size: () -> Integer?
+      end
+
+      # The state of each link of a <tt>ltm/profile/udp</tt>.
+      class ProfileUdpLinks < ::BigIP::Model::ObjectLinks
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileUdp]
       end
 
       # The changes to one <tt>ltm/profile/udp</tt> in a transaction. Assign a field to set it, and call its
@@ -12511,7 +13654,7 @@ module BigIP
         def clear_datagram_load_balancing: () -> self
 
         # defaults-from.
-        def defaults_from=: ((String | ::BigIP::Model::later) value) -> void
+        def defaults_from=: ((::BigIP::Model::Ltm::ProfileUdp | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>defaults-from</tt> its default.
         def clear_defaults_from: () -> self
 
@@ -12569,6 +13712,11 @@ module BigIP
         def proxy_mss=: ((String | ::BigIP::Model::later) value) -> void
         # Gives <tt>proxy-mss</tt> its default.
         def clear_proxy_mss: () -> self
+
+        # send-buffer-size.
+        def send_buffer_size=: ((Integer | ::BigIP::Model::later) value) -> void
+        # Gives <tt>send-buffer-size</tt> its default.
+        def clear_send_buffer_size: () -> self
       end
 
       # ltm/profile/wa-cache.
@@ -12585,6 +13733,9 @@ module BigIP
       class ProfileWebAcceleration < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ProfileWebAccelerationLinks
 
         def _edit: (::BigIP::Transaction tx) -> ProfileWebAccelerationEdit
 
@@ -12619,25 +13770,30 @@ module BigIP
         def cache_size: () -> Integer?
 
         # cache-uri-exclude.
-        def cache_uri_exclude: () -> String?
+        def cache_uri_exclude: () -> Array[String]?
 
         # cache-uri-include.
-        def cache_uri_include: () -> String?
+        def cache_uri_include: () -> Array[String]?
 
         # cache-uri-include-override.
-        def cache_uri_include_override: () -> String?
+        def cache_uri_include_override: () -> Array[String]?
 
         # cache-uri-pinned.
-        def cache_uri_pinned: () -> String?
+        def cache_uri_pinned: () -> Array[String]?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Ltm::ProfileWebAcceleration)?
 
         # metadata-cache-max-size. Default: <tt>25</tt>.
         def metadata_cache_max_size: () -> Integer?
 
         # tm-partition.
         def tm_partition: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/profile/web-acceleration</tt>.
+      class ProfileWebAccelerationLinks < ::BigIP::Model::ObjectLinks
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileWebAcceleration]
       end
 
       # The changes to one <tt>ltm/profile/web-acceleration</tt> in a transaction. Assign a field to set it, and call its
@@ -12696,27 +13852,27 @@ module BigIP
         def clear_cache_size: () -> self
 
         # cache-uri-exclude.
-        def cache_uri_exclude=: ((String | ::BigIP::Model::later) value) -> void
+        def cache_uri_exclude=: ((Array[String] | ::BigIP::Model::later) value) -> void
         # Gives <tt>cache-uri-exclude</tt> its default.
         def clear_cache_uri_exclude: () -> self
 
         # cache-uri-include.
-        def cache_uri_include=: ((String | ::BigIP::Model::later) value) -> void
+        def cache_uri_include=: ((Array[String] | ::BigIP::Model::later) value) -> void
         # Gives <tt>cache-uri-include</tt> its default.
         def clear_cache_uri_include: () -> self
 
         # cache-uri-include-override.
-        def cache_uri_include_override=: ((String | ::BigIP::Model::later) value) -> void
+        def cache_uri_include_override=: ((Array[String] | ::BigIP::Model::later) value) -> void
         # Gives <tt>cache-uri-include-override</tt> its default.
         def clear_cache_uri_include_override: () -> self
 
         # cache-uri-pinned.
-        def cache_uri_pinned=: ((String | ::BigIP::Model::later) value) -> void
+        def cache_uri_pinned=: ((Array[String] | ::BigIP::Model::later) value) -> void
         # Gives <tt>cache-uri-pinned</tt> its default.
         def clear_cache_uri_pinned: () -> self
 
         # defaults-from.
-        def defaults_from=: ((String | ::BigIP::Model::later) value) -> void
+        def defaults_from=: ((::BigIP::Model::Ltm::ProfileWebAcceleration | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>defaults-from</tt> its default.
         def clear_defaults_from: () -> self
 
@@ -12766,6 +13922,24 @@ module BigIP
 
         # tm-partition.
         def tm_partition: () -> String?
+
+        # compress-mode.
+        def compress_mode: () -> String?
+
+        # compression.
+        def compression: () -> String?
+
+        # no-delay.
+        def no_delay: () -> String?
+
+        # payload-processing-mode.
+        def payload_processing_mode: () -> String?
+
+        # payload-protocol-profile.
+        def payload_protocol_profile: () -> String?
+
+        # window-bits.
+        def window_bits: () -> Integer?
       end
 
       # ltm/profile/xml.
@@ -12788,13 +13962,13 @@ module BigIP
         def multiple_query_matches: () -> String?
 
         # namespace-mappings.
-        def namespace_mappings: () -> String?
+        def namespace_mappings: () -> Array[String]?
 
         # tm-partition.
         def tm_partition: () -> String?
 
         # xpath-queries.
-        def xpath_queries: () -> String?
+        def xpath_queries: () -> Array[String]?
       end
 
       # iRule.
@@ -13395,7 +14569,7 @@ module BigIP
         def last_hop_pool: () -> (::BigIP::Model::Ltm::Pool)?
 
         # Mask. Address mask for matching a network virtual destination.
-        def mask: () -> String?
+        def mask: () -> (:any | :any6 | String)?
 
         # Connection mirroring. Controls connection state mirroring to the standby member. Default: <tt>disabled</tt>.
         def mirror: () -> bool?
@@ -13686,7 +14860,7 @@ module BigIP
         def clear_last_hop_pool: () -> self
 
         # Mask. Address mask for matching a network virtual destination.
-        def mask=: ((String | ::BigIP::Model::later) value) -> void
+        def mask=: ((:any | :any6 | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>mask</tt> its default.
         def clear_mask: () -> self
 
@@ -13914,6 +15088,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> VirtualAddressLinks
+
         # address.
         def address: () -> String?
 
@@ -13960,10 +15137,15 @@ module BigIP
         def spanning: () -> String?
 
         # traffic-group.
-        def traffic_group: () -> String?
+        def traffic_group: () -> (::BigIP::Model::Cm::TrafficGroup)?
 
         # unit. Default: <tt>1</tt>.
         def unit: () -> Integer?
+      end
+
+      # The state of each link of a <tt>ltm/virtual-address</tt>.
+      class VirtualAddressLinks < ::BigIP::Model::ObjectLinks
+        def traffic_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::TrafficGroup]
       end
 
       # ltm/virtual/fw-active.

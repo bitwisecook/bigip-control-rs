@@ -11,10 +11,13 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Optional;
+import java.util.OptionalLong;
+
 /**
  * ltm/message-routing/generic/protocol.
  *
- * <p>Kind <code>ltm/message-routing/generic/protocol</code>. Access: refer.
+ * <p>Kind <code>ltm/message-routing/generic/protocol</code>. Access: read.
  */
 public final class MessageRoutingGenericProtocol extends TypedObject
         implements Named<MessageRoutingGenericProtocol> {
@@ -22,7 +25,7 @@ public final class MessageRoutingGenericProtocol extends TypedObject
     public static final String KIND = "ltm/message-routing/generic/protocol";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +36,71 @@ public final class MessageRoutingGenericProtocol extends TypedObject
      */
     public MessageRoutingGenericProtocol(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * cur-pending-req-sweeper-interval.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong curPendingReqSweeperInterval() {
+        return readInteger("cur-pending-req-sweeper-interval");
+    }
+
+    /**
+     * disable-parser.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> disableParser() {
+        return readText("disable-parser");
+    }
+
+    /**
+     * max-egress-buffer.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong maxEgressBuffer() {
+        return readInteger("max-egress-buffer");
+    }
+
+    /**
+     * max-message-size.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong maxMessageSize() {
+        return readInteger("max-message-size");
+    }
+
+    /**
+     * no-response.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> noResponse() {
+        return readText("no-response");
+    }
+
+    /**
+     * transaction-timeout.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong transactionTimeout() {
+        return readInteger("transaction-timeout");
     }
 }

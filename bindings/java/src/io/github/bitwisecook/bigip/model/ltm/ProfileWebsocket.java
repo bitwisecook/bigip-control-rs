@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
 import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/profile/websocket.
@@ -89,5 +90,71 @@ public final class ProfileWebsocket extends TypedObject implements Named<Profile
      */
     public Optional<String> tmPartition() {
         return readText("tm-partition");
+    }
+
+    /**
+     * compress-mode.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> compressMode() {
+        return readText("compress-mode");
+    }
+
+    /**
+     * compression.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> compression() {
+        return readText("compression");
+    }
+
+    /**
+     * no-delay.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> noDelay() {
+        return readText("no-delay");
+    }
+
+    /**
+     * payload-processing-mode.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> payloadProcessingMode() {
+        return readText("payload-processing-mode");
+    }
+
+    /**
+     * payload-protocol-profile.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> payloadProtocolProfile() {
+        return readText("payload-protocol-profile");
+    }
+
+    /**
+     * window-bits.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong windowBits() {
+        return readInteger("window-bits");
     }
 }

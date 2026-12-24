@@ -28,9 +28,12 @@ use std::{
 use bigip_adaptor::codec::text_entries;
 use bigip_call::secret::is_secret_field;
 use bigip_object::{
-    Form as Planned, Item, KindSchema,
+    Form as Planned, KindSchema,
     catalogue::{Catalogue, FieldEntry, KindEntry},
 };
+
+/// What each word of a [`Form::List`] is.
+pub use bigip_object::Item;
 
 pub mod format;
 mod names;

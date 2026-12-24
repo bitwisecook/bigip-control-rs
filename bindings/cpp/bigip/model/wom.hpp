@@ -257,13 +257,17 @@ class ProfileIsession : public ::bigip::model::Typed<ProfileIsession> {
     /** compression. Default: `enabled`. */
     ::std::optional<::std::string> compression() const { return text_("compression"); }
     /** compression-codecs. */
-    ::std::optional<::std::string> compression_codecs() const { return text_("compression-codecs"); }
+    ::std::optional<::std::vector<::std::string>> compression_codecs() const {
+        return list_<::std::string>("compression-codecs");
+    }
     /** data-encryption. Default: `disabled`. */
     ::std::optional<::std::string> data_encryption() const { return text_("data-encryption"); }
     /** deduplication. Default: `enabled`. */
     ::std::optional<::std::string> deduplication() const { return text_("deduplication"); }
     /** defaults-from. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
+    ::bigip::model::Link<::bigip::model::wom::ProfileIsession> defaults_from() const {
+        return link_<::bigip::model::wom::ProfileIsession>("defaults-from");
+    }
     /** deflate-compression-level. Default: `1`. */
     ::std::optional<::std::int64_t> deflate_compression_level() const { return integer_("deflate-compression-level"); }
     /** description. */

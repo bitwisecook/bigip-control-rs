@@ -168,4 +168,15 @@ public final class PasswordPolicy extends TypedObject implements Named<PasswordP
     public OptionalLong requiredUppercase() {
         return readInteger("required-uppercase");
     }
+
+    /**
+     * lockout-duration.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong lockoutDuration() {
+        return readInteger("lockout-duration");
+    }
 }

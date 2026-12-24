@@ -11,17 +11,19 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Optional;
+
 /**
  * security/bot-defense/template.
  *
- * <p>Kind <code>security/bot-defense/template</code>. Access: refer.
+ * <p>Kind <code>security/bot-defense/template</code>. Access: read.
  */
 public final class BotDefenseTemplate extends TypedObject implements Named<BotDefenseTemplate> {
     /** The kind. */
     public static final String KIND = "security/bot-defense/template";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -32,5 +34,38 @@ public final class BotDefenseTemplate extends TypedObject implements Named<BotDe
      */
     public BotDefenseTemplate(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * api-access-strict-mitigation.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> apiAccessStrictMitigation() {
+        return readText("api-access-strict-mitigation");
+    }
+
+    /**
+     * deviceid-mode.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> deviceidMode() {
+        return readText("deviceid-mode");
+    }
+
+    /**
+     * dos-attack-strict-mitigation.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> dosAttackStrictMitigation() {
+        return readText("dos-attack-strict-mitigation");
     }
 }

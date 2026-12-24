@@ -130,12 +130,24 @@ public final class ProfileAccess extends TypedObject implements Named<ProfileAcc
     /**
      * customization-group.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> customizationGroup() {
-        return readText("customization-group");
+    public Optional<PolicyCustomizationGroup> customizationGroup() {
+        return customizationGroupLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #customizationGroup}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<PolicyCustomizationGroup>> customizationGroupLink() {
+        return readLink("customization-group", PolicyCustomizationGroup.class);
     }
 
     /**
@@ -152,12 +164,23 @@ public final class ProfileAccess extends TypedObject implements Named<ProfileAcc
     /**
      * defaults-from.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultsFrom() {
-        return readText("defaults-from");
+    public Optional<ProfileAccess> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ProfileAccess>> defaultsFromLink() {
+        return readLink("defaults-from", ProfileAccess.class);
     }
 
     /**
@@ -185,23 +208,45 @@ public final class ProfileAccess extends TypedObject implements Named<ProfileAcc
     /**
      * eps-group.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> epsGroup() {
-        return readText("eps-group");
+    public Optional<PolicyCustomizationGroup> epsGroup() {
+        return epsGroupLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #epsGroup}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<PolicyCustomizationGroup>> epsGroupLink() {
+        return readLink("eps-group", PolicyCustomizationGroup.class);
     }
 
     /**
      * errormap-group.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> errormapGroup() {
-        return readText("errormap-group");
+    public Optional<PolicyCustomizationGroup> errormapGroup() {
+        return errormapGroupLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #errormapGroup}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<PolicyCustomizationGroup>> errormapGroupLink() {
+        return readLink("errormap-group", PolicyCustomizationGroup.class);
     }
 
     /**
@@ -218,23 +263,47 @@ public final class ProfileAccess extends TypedObject implements Named<ProfileAcc
     /**
      * framework-installation-group.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> frameworkInstallationGroup() {
-        return readText("framework-installation-group");
+    public Optional<PolicyCustomizationGroup> frameworkInstallationGroup() {
+        return frameworkInstallationGroupLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #frameworkInstallationGroup}, with the name of its target. It does not
+     * follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<PolicyCustomizationGroup>> frameworkInstallationGroupLink() {
+        return readLink("framework-installation-group", PolicyCustomizationGroup.class);
     }
 
     /**
      * general-ui-group.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> generalUiGroup() {
-        return readText("general-ui-group");
+    public Optional<PolicyCustomizationGroup> generalUiGroup() {
+        return generalUiGroupLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #generalUiGroup}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<PolicyCustomizationGroup>> generalUiGroupLink() {
+        return readLink("general-ui-group", PolicyCustomizationGroup.class);
     }
 
     /**

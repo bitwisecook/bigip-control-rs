@@ -6,8 +6,8 @@
 package io.github.bitwisecook.bigip.model.asm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>asm/policy/deception-response-page</code> in a transaction. A setter
@@ -21,11 +21,10 @@ public final class PolicyDeceptionResponsePageEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public PolicyDeceptionResponsePageEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public PolicyDeceptionResponsePageEdit(Draft tx, Named<PolicyDeceptionResponsePage> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -42,42 +41,63 @@ public final class PolicyDeceptionResponsePageEdit extends Edit {
     /**
      * Sets: Status code. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearStatusCode</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setStatusCode(String value) {
-        change("status-code", value, "clearStatusCode");
+    public PolicyDeceptionResponsePageEdit setStatusCode(String value) {
+        change("status-code", value);
+        return this;
     }
 
-    /** Clears <code>status-code</code>: the field takes its default. */
-    public void clearStatusCode() {
+    /**
+     * Clears <code>status-code</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyDeceptionResponsePageEdit clearStatusCode() {
         clearField("status-code");
+        return this;
     }
 
     /**
      * Sets: Response headers.
      *
-     * @param value the value. Null is refused: call <code>clearHeaders</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setHeaders(String value) {
-        change("headers", value, "clearHeaders");
+    public PolicyDeceptionResponsePageEdit setHeaders(String value) {
+        change("headers", value);
+        return this;
     }
 
-    /** Clears <code>headers</code>: the field takes its default. */
-    public void clearHeaders() {
+    /**
+     * Clears <code>headers</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyDeceptionResponsePageEdit clearHeaders() {
         clearField("headers");
+        return this;
     }
 
     /**
      * Sets: Response body.
      *
-     * @param value the value. Null is refused: call <code>clearBody</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setBody(String value) {
-        change("body", value, "clearBody");
+    public PolicyDeceptionResponsePageEdit setBody(String value) {
+        change("body", value);
+        return this;
     }
 
-    /** Clears <code>body</code>: the field takes its default. */
-    public void clearBody() {
+    /**
+     * Clears <code>body</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyDeceptionResponsePageEdit clearBody() {
         clearField("body");
+        return this;
     }
 }

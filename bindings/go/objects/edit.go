@@ -4,7 +4,9 @@
 package objects
 
 import (
+	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -122,6 +124,38 @@ func (edit edit) links(field string, targets []Target, kinds ...string) {
 		items[index] = native.Text(name)
 	}
 	edit.set(field, native.List(items...))
+}
+
+// setList sets a list. The function gives the value of an item, or false for an
+// item that the field does not take.
+func setList[T any](edit edit, field string, values []T, value func(T) (native.Value, bool)) {
+	items := make([]native.Value, len(values))
+	for index, item := range values {
+		found, ok := value(item)
+		if !ok {
+			edit.refuse(field, fmt.Sprintf("%v is not a word of the field", item))
+			return
+		}
+		items[index] = found
+	}
+	edit.set(field, native.List(items...))
+}
+
+func textValue[T ~string](item T) (native.Value, bool) { return native.Text(string(item)), true }
+
+func itemValue[T fmt.Stringer](item T) (native.Value, bool) {
+	text := item.String()
+	if integer, err := strconv.ParseInt(text, 10, 64); err == nil {
+		return native.Integer(integer), true
+	}
+	return native.Text(text), true
+}
+
+func knownValue[T interface {
+	~string
+	Known() bool
+}](item T) (native.Value, bool) {
+	return native.Text(string(item)), item.Known()
 }
 
 // linkTo sets a link to an object of one kind.

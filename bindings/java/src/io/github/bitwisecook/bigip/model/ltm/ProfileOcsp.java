@@ -11,17 +11,20 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Optional;
+import java.util.OptionalLong;
+
 /**
  * ltm/profile/ocsp.
  *
- * <p>Kind <code>ltm/profile/ocsp</code>. Access: refer.
+ * <p>Kind <code>ltm/profile/ocsp</code>. Access: read.
  */
 public final class ProfileOcsp extends TypedObject implements Named<ProfileOcsp> {
     /** The kind. */
     public static final String KIND = "ltm/profile/ocsp";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -32,5 +35,49 @@ public final class ProfileOcsp extends TypedObject implements Named<ProfileOcsp>
      */
     public ProfileOcsp(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
+
+    /**
+     * defaults-from.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
+
+    /**
+     * max-age.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong maxAge() {
+        return readInteger("max-age");
+    }
+
+    /**
+     * nonce.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> nonce() {
+        return readText("nonce");
     }
 }

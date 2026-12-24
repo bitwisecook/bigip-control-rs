@@ -102,6 +102,8 @@ for language in "$@"; do
             if [[ "$language" == cpp ]]; then
                 "${compiler[@]}" bindings/cpp/tests/model/links_test.cpp "$library" -lpthread -ldl -lm -o "$scratch/links-test"
                 "$scratch/links-test" fixtures/tls-path/backup.ucs >&2
+                "${compiler[@]}" bindings/cpp/tests/model/lists_test.cpp "$library" -lpthread -ldl -lm -o "$scratch/lists-test"
+                "$scratch/lists-test" fixtures/lists.scf >&2
                 "${compiler[@]}" bindings/cpp/examples/adaptor/certificate_path.cpp "$library" -lpthread -ldl -lm -o "$scratch/certificate-path"
                 "$scratch/certificate-path" fixtures/tls-path/backup.ucs /Shop/checkout | grep -Fxq 'the pair matches'
             fi
@@ -125,13 +127,15 @@ for language in "$@"; do
                 bindings/java/test/estate/EstateTest.java bindings/java/test/orchestrator/RolloutTest.java bindings/java/test/model/EndpointTest.java bindings/java/test/adaptor/ArchiveTest.java bindings/java/test/driver/TmshTest.java bindings/java/test/driver/RestTest.java bindings/java/test/driver/RestCatalogueFixture.java bindings/java/test/driver/RestCatalogueHttps.java bindings/java/test/driver/DeclaredTest.java bindings/java/test/secret/SecretsTest.java bindings/java/test/transport/DriverTest.java bindings/java/test/driver/TmshChangeTest.java bindings/java/test/errors/ErrorsTest.java \
                 bindings/java/examples/BigipLayers.java bindings/java/examples/BigipConnect.java bindings/java/examples/model/BigipEndpoint.java bindings/java/examples/adaptor/BigipArchive.java bindings/java/examples/adaptor/BigipCertificatePath.java bindings/java/examples/driver/BigipTmsh.java bindings/java/examples/driver/BigipRest.java bindings/java/examples/driver/BigipRestTarget.java bindings/java/examples/profile/BigipRuleTiming.java bindings/java/examples/profile/BigipSampleTiming.java bindings/java/examples/profile/BigipSampleConnections.java bindings/java/examples/driver/BigipDeclared.java bindings/java/examples/secret/BigipSecrets.java bindings/java/examples/secret/BigipWriteSecret.java bindings/java/examples/driver/BigipTmshChange.java bindings/java/examples/transport/BigipDriver.java bindings/java/examples/adaptor/BigipPoolMembers.java bindings/java/examples/adaptor/BigipMonitorTiming.java bindings/java/examples/adaptor/BigipVirtualConfiguration.java bindings/java/examples/driver/BigipInspectRest.java bindings/java/examples/orchestrator/BigipRollout.java bindings/java/examples/estate/BigipEstate.java bindings/java/examples/estate/BigipEstateReaders.java
             javac --release 21 -encoding UTF-8 -cp "$scratch/java" -d "$scratch/java" bindings/java/test/adaptor/AdaptorTest.java \
-                bindings/java/test/model/KindsTest.java bindings/java/test/model/LinksTest.java bindings/java/test/driver/ErrorMatrix.java
+                bindings/java/test/model/KindsTest.java bindings/java/test/model/LinksTest.java bindings/java/test/model/ListsTest.java bindings/java/test/driver/ErrorMatrix.java
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" \
                 AdaptorTest >&2
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" \
                 KindsTest >&2
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" \
                 LinksTest fixtures/tls-path/backup.ucs >&2
+            java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" \
+                ListsTest fixtures/lists.scf >&2
             java --enable-native-access=ALL-UNNAMED -Djava.library.path="$scratch/jni" -cp "$scratch/java" \
                 BigipCertificatePath fixtures/tls-path/backup.ucs /Shop/checkout | grep -Fxq 'the pair matches'
             python3 bindings/tests/test_abi_version.py bindings/java/src io/github/bitwisecook/bigip/NativeLibrary.java -- \
@@ -249,7 +253,7 @@ for language in "$@"; do
             for test in view drivers transaction secret wait run claim; do
                 ruby -w -Ibindings/ruby/lib "bindings/ruby/test/adaptor/${test}_test.rb" >&2
             done
-            for test in kinds certificate_path; do
+            for test in kinds certificate_path lists; do
                 ruby -w -Ibindings/ruby/lib "bindings/ruby/test/model/${test}_test.rb" >&2
             done
             ruby -w -Ibindings/ruby/lib bindings/ruby/examples/adaptor/certificate_path.rb \
@@ -290,6 +294,11 @@ for language in "$@"; do
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" \
                 -cp "$scratch/java:$scratch/kotlin:$scratch/kotlin-links:$kotlin_lib/kotlin-stdlib.jar:$coroutines" \
                 LinksTestKt fixtures/tls-path/backup.ucs >&2
+            kotlinc -jvm-target 21 -cp "$scratch/java:$scratch/kotlin:$coroutines" -d "$scratch/kotlin-lists" \
+                bindings/kotlin/test/model/ListsTest.kt >&2
+            java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" \
+                -cp "$scratch/java:$scratch/kotlin:$scratch/kotlin-lists:$kotlin_lib/kotlin-stdlib.jar:$coroutines" \
+                ListsTestKt fixtures/lists.scf >&2
             kotlinc -jvm-target 21 -cp "$scratch/java:$scratch/kotlin:$coroutines" -d "$scratch/kotlin-examples" \
                 bindings/kotlin/examples/adaptor/BigipCertificatePath.kt >&2
             java --enable-native-access=ALL-UNNAMED -Djava.library.path="$scratch/jni" \

@@ -8,7 +8,10 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.secret.SecretToken;
+
+import java.util.List;
 
 /**
  * The changes to one <code>ltm/profile/server-ssl</code> in a transaction. A setter sets a field,
@@ -190,6 +193,28 @@ public final class ProfileServerSslEdit extends Edit {
     }
 
     /**
+     * Sets: Frequency of server authentication.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setAuthenticate(ValueOrText<ProfileServerSsl.Authenticate> value) {
+        change("authenticate", value);
+        return this;
+    }
+
+    /**
+     * Sets: Frequency of server authentication.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public ProfileServerSslEdit setAuthenticate(String value) {
+        change("authenticate", value);
+        return this;
+    }
+
+    /**
      * Sets: Options.
      *
      * @param value the value
@@ -297,6 +322,29 @@ public final class ProfileServerSslEdit extends Edit {
     }
 
     /**
+     * Sets: Expired server certificate. Default: <code>drop</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setExpireCertResponseControl(
+            ValueOrText<ProfileServerSsl.ExpireCertResponseControl> value) {
+        change("expire-cert-response-control", value);
+        return this;
+    }
+
+    /**
+     * Sets: Expired server certificate. Default: <code>drop</code>.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public ProfileServerSslEdit setExpireCertResponseControl(String value) {
+        change("expire-cert-response-control", value);
+        return this;
+    }
+
+    /**
      * Sets: Server certificate. Default: <code>ignore</code>.
      *
      * @param value the value
@@ -314,6 +362,28 @@ public final class ProfileServerSslEdit extends Edit {
      */
     public ProfileServerSslEdit clearPeerCertMode() {
         clearField("peer-cert-mode");
+        return this;
+    }
+
+    /**
+     * Sets: Server certificate. Default: <code>ignore</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setPeerCertMode(ValueOrText<ProfileServerSsl.PeerCertMode> value) {
+        change("peer-cert-mode", value);
+        return this;
+    }
+
+    /**
+     * Sets: Server certificate. Default: <code>ignore</code>.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public ProfileServerSslEdit setPeerCertMode(String value) {
+        change("peer-cert-mode", value);
         return this;
     }
 
@@ -357,6 +427,71 @@ public final class ProfileServerSslEdit extends Edit {
      */
     public ProfileServerSslEdit clearUntrustedCertResponseControl() {
         clearField("untrusted-cert-response-control");
+        return this;
+    }
+
+    /**
+     * Sets: Untrusted server certificate. Default: <code>drop</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setUntrustedCertResponseControl(
+            ValueOrText<ProfileServerSsl.UntrustedCertResponseControl> value) {
+        change("untrusted-cert-response-control", value);
+        return this;
+    }
+
+    /**
+     * Sets: Untrusted server certificate. Default: <code>drop</code>.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public ProfileServerSslEdit setUntrustedCertResponseControl(String value) {
+        change("untrusted-cert-response-control", value);
+        return this;
+    }
+
+    /**
+     * Sets: Extensions of a delegated certificate.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setC3dCertExtensionIncludes(List<String> value) {
+        changeList("c3d-cert-extension-includes", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>c3d-cert-extension-includes</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearC3dCertExtensionIncludes() {
+        clearField("c3d-cert-extension-includes");
+        return this;
+    }
+
+    /**
+     * Sets: Custom extensions of a delegated certificate.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setC3dCertExtensionCustomOids(List<String> value) {
+        changeList("c3d-cert-extension-custom-oids", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>c3d-cert-extension-custom-oids</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearC3dCertExtensionCustomOids() {
+        clearField("c3d-cert-extension-custom-oids");
         return this;
     }
 

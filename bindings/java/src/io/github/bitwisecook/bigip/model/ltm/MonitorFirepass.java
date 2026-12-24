@@ -121,8 +121,8 @@ public final class MonitorFirepass extends TypedObject implements Named<MonitorF
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> maxLoadAverage() {
-        return readText("max-load-average");
+    public OptionalLong maxLoadAverage() {
+        return readInteger("max-load-average");
     }
 
     /**

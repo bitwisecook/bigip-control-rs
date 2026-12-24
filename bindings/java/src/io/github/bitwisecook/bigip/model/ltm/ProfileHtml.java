@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -66,8 +67,8 @@ public final class ProfileHtml extends TypedObject implements Named<ProfileHtml>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> contentSelection() {
-        return readText("content-selection");
+    public Optional<List<String>> contentSelection() {
+        return readList("content-selection", text -> text);
     }
 
     /**

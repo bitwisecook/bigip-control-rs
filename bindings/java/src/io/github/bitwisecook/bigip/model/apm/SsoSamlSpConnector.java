@@ -366,4 +366,26 @@ public final class SsoSamlSpConnector extends TypedObject implements Named<SsoSa
     public Optional<String> wantResponseSigned() {
         return readText("want-response-signed");
     }
+
+    /**
+     * single-logout-uri-path.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> singleLogoutUriPath() {
+        return readText("single-logout-uri-path");
+    }
+
+    /**
+     * sp-location.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> spLocation() {
+        return readText("sp-location");
+    }
 }

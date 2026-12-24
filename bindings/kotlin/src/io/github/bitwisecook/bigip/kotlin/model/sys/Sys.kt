@@ -14,8 +14,11 @@ import io.github.bitwisecook.bigip.kotlin.adaptor.Transaction
 import io.github.bitwisecook.bigip.kotlin.model.WRITE_ONLY
 import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.kotlin.model.writeOnly
+import io.github.bitwisecook.bigip.model.Link
 import io.github.bitwisecook.bigip.model.Links
 import io.github.bitwisecook.bigip.model.Named
+import io.github.bitwisecook.bigip.model.Network
+import io.github.bitwisecook.bigip.model.ValueOrText
 import io.github.bitwisecook.bigip.model.sys.AlertLcd
 import io.github.bitwisecook.bigip.model.sys.Aom
 import io.github.bitwisecook.bigip.model.sys.AppService
@@ -25,6 +28,7 @@ import io.github.bitwisecook.bigip.model.sys.ApplicationAplScript
 import io.github.bitwisecook.bigip.model.sys.ApplicationCustomStat
 import io.github.bitwisecook.bigip.model.sys.ApplicationService
 import io.github.bitwisecook.bigip.model.sys.ApplicationTemplate
+import io.github.bitwisecook.bigip.model.sys.ApplicationTemplateAction
 import io.github.bitwisecook.bigip.model.sys.AutoscaleGroup
 import io.github.bitwisecook.bigip.model.sys.ClassificationSignature
 import io.github.bitwisecook.bigip.model.sys.Clock
@@ -241,8 +245,12 @@ val ApplicationAplScript.signingAction: String?
     get() = signingAction().orElse(null)
 
 /** signing-key. */
-val ApplicationAplScript.signingKey: String?
+val ApplicationAplScript.signingKey: FileSslKey?
     get() = signingKey().orElse(null)
+
+/** The link of [signingKey], with the name of its target. It does not follow the link. */
+val ApplicationAplScript.signingKeyLink: Link<FileSslKey>?
+    get() = signingKeyLink().orElse(null)
 
 /** total-signing-status. Default: `init`. The device sets it. */
 val ApplicationAplScript.totalSigningStatus: String?
@@ -251,6 +259,10 @@ val ApplicationAplScript.totalSigningStatus: String?
 /** verification-status. Default: `none`. The device sets it. */
 val ApplicationAplScript.verificationStatus: String?
     get() = verificationStatus().orElse(null)
+
+/** api-anonymous. */
+val ApplicationAplScript.apiAnonymous: String?
+    get() = apiAnonymous().orElse(null)
 
 /** app-service. */
 val ApplicationCustomStat.appService: String?
@@ -345,7 +357,7 @@ val ApplicationTemplate.requiresBigipVersionMin: String?
     get() = requiresBigipVersionMin().orElse(null)
 
 /** requires-modules. */
-val ApplicationTemplate.requiresModules: String?
+val ApplicationTemplate.requiresModules: List<String>?
     get() = requiresModules().orElse(null)
 
 /** signing-action. Default: `none`. */
@@ -353,8 +365,12 @@ val ApplicationTemplate.signingAction: String?
     get() = signingAction().orElse(null)
 
 /** signing-key. */
-val ApplicationTemplate.signingKey: String?
+val ApplicationTemplate.signingKey: FileSslKey?
     get() = signingKey().orElse(null)
+
+/** The link of [signingKey], with the name of its target. It does not follow the link. */
+val ApplicationTemplate.signingKeyLink: Link<FileSslKey>?
+    get() = signingKeyLink().orElse(null)
 
 /** tmpl-checksum. */
 val ApplicationTemplate.tmplChecksum: String?
@@ -379,6 +395,18 @@ val ApplicationTemplate.actions: String?
 /** state. */
 val ApplicationTemplate.state: String?
     get() = state().orElse(null)
+
+/** html-help. */
+val ApplicationTemplateAction.htmlHelp: String?
+    get() = htmlHelp().orElse(null)
+
+/** implementation. */
+val ApplicationTemplateAction.implementation: String?
+    get() = implementation().orElse(null)
+
+/** presentation. */
+val ApplicationTemplateAction.presentation: String?
+    get() = presentation().orElse(null)
 
 /** autoscale-group-id. */
 val AutoscaleGroup.autoscaleGroupId: String?
@@ -501,8 +529,12 @@ val CryptoCaBundleManager.timeOut: Long?
     get() = timeOut().orNull()
 
 /** trusted-ca-bundle. */
-val CryptoCaBundleManager.trustedCaBundle: String?
+val CryptoCaBundleManager.trustedCaBundle: FileSslCert?
     get() = trustedCaBundle().orElse(null)
+
+/** The link of [trustedCaBundle], with the name of its target. It does not follow the link. */
+val CryptoCaBundleManager.trustedCaBundleLink: Link<FileSslCert>?
+    get() = trustedCaBundleLink().orElse(null)
 
 /** update-interval. Default: `0`. */
 val CryptoCaBundleManager.updateInterval: Long?
@@ -523,6 +555,10 @@ val CryptoCaBundleManager.excludeBundle: Links<FileSslCert>
 /** include-bundle. */
 val CryptoCaBundleManager.includeBundle: Links<FileSslCert>
     get() = includeBundle()
+
+/** include-url. */
+val CryptoCaBundleManager.includeUrl: List<String>?
+    get() = includeUrl().orElse(null)
 
 /** app-service. */
 val CryptoCert.appService: String?
@@ -591,6 +627,10 @@ val CryptoCert.subjectAlternativeName: String?
 /** cert-validators. */
 val CryptoCert.certValidators: String?
     get() = certValidators().orElse(null)
+
+/** fingerprint. */
+val CryptoCert.fingerprint: String?
+    get() = fingerprint().orElse(null)
 
 /** certificate. */
 val CryptoCertValidationResponseOcsp.certificate: String?
@@ -1112,6 +1152,10 @@ val DiagsIhealth.password: String?
 val DiagsIhealth.user: String?
     get() = user().orElse(null)
 
+/** no-ihealth. */
+val DiagsIhealth.noIhealth: String?
+    get() = noIhealth().orElse(null)
+
 /** error. Default: `none`. */
 val DiagsIhealthRequest.error: String?
     get() = error().orElse(null)
@@ -1371,6 +1415,18 @@ val EcmConfig.transportManagerMaxConnections: Long?
 /** user-name. */
 val EcmConfig.userName: String?
     get() = userName().orElse(null)
+
+/** nodes-dyn-disc. */
+val EcmConfig.nodesDynDisc: String?
+    get() = nodesDynDisc().orElse(null)
+
+/** nodes-dyn-disc-upd. */
+val EcmConfig.nodesDynDiscUpd: String?
+    get() = nodesDynDiscUpd().orElse(null)
+
+/** tenant-id. */
+val EcmConfig.tenantId: String?
+    get() = tenantId().orElse(null)
 
 /** device. */
 val Failover.device: String?
@@ -2844,6 +2900,30 @@ val GlobalSettings.quietBoot: String?
 val GlobalSettings.usernamePrompt: String?
     get() = usernamePrompt().orElse(null)
 
+/** gui-audit. */
+val GlobalSettings.guiAudit: String?
+    get() = guiAudit().orElse(null)
+
+/** gui-expired-cert-alert. */
+val GlobalSettings.guiExpiredCertAlert: String?
+    get() = guiExpiredCertAlert().orElse(null)
+
+/** ssh-max-session-limit. */
+val GlobalSettings.sshMaxSessionLimit: Long?
+    get() = sshMaxSessionLimit().orNull()
+
+/** ssh-max-session-limit-per-user. */
+val GlobalSettings.sshMaxSessionLimitPerUser: Long?
+    get() = sshMaxSessionLimitPerUser().orNull()
+
+/** ssh-root-session-limit. */
+val GlobalSettings.sshRootSessionLimit: String?
+    get() = sshRootSessionLimit().orElse(null)
+
+/** ssh-session-limit. */
+val GlobalSettings.sshSessionLimit: String?
+    get() = sshSessionLimit().orElse(null)
+
 /** active-bonus. Default: `10`. */
 val HaGroup.activeBonus: Long?
     get() = activeBonus().orNull()
@@ -2865,7 +2945,7 @@ val HaGroup.enabled: Boolean?
     get() = enabled().orElse(null)
 
 /** allow. */
-val Httpd.allow: String?
+val Httpd.allow: List<ValueOrText<Network>>?
     get() = allow().orElse(null)
 
 /** auth-name. */
@@ -3004,6 +3084,38 @@ val Httpd.sslVerifyClient: String?
 val Httpd.sslVerifyDepth: Long?
     get() = sslVerifyDepth().orNull()
 
+/** api-ratelimit. */
+val Httpd.apiRatelimit: Long?
+    get() = apiRatelimit().orNull()
+
+/** api-ratelimit-errcode. */
+val Httpd.apiRatelimitErrcode: Long?
+    get() = apiRatelimitErrcode().orNull()
+
+/** api-requestlimit. */
+val Httpd.apiRequestlimit: Long?
+    get() = apiRequestlimit().orNull()
+
+/** max-connections-per-client. */
+val Httpd.maxConnectionsPerClient: Long?
+    get() = maxConnectionsPerClient().orNull()
+
+/** max-workers. */
+val Httpd.maxWorkers: Long?
+    get() = maxWorkers().orNull()
+
+/** mpm-type. */
+val Httpd.mpmType: String?
+    get() = mpmType().orElse(null)
+
+/** request-timeout. */
+val Httpd.requestTimeout: Long?
+    get() = requestTimeout().orNull()
+
+/** ssl-ocsp-use-request-nonce. */
+val Httpd.sslOcspUseRequestNonce: String?
+    get() = sslOcspUseRequestNonce().orElse(null)
+
 /** context. */
 val IcallEvent.context: String?
     get() = context().orElse(null)
@@ -3133,7 +3245,7 @@ val IcallScript.description: String?
     get() = description().orElse(null)
 
 /** allow. */
-val IcontrolSoap.allow: String?
+val IcontrolSoap.allow: List<ValueOrText<Network>>?
     get() = allow().orElse(null)
 
 /** app-service. */
@@ -3521,7 +3633,7 @@ val ManagementDhcp.hostname: String?
     get() = hostname().orElse(null)
 
 /** request-options. */
-val ManagementDhcp.requestOptions: String?
+val ManagementDhcp.requestOptions: List<String>?
     get() = requestOptions().orElse(null)
 
 /** send-options. */
@@ -3595,6 +3707,10 @@ val ManagementOvsdb.tunnelLocalAddress: String?
 /** tunnel-maintenance-mode. Default: `active`. */
 val ManagementOvsdb.tunnelMaintenanceMode: String?
     get() = tunnelMaintenanceMode().orElse(null)
+
+/** bfd-disabled. */
+val ManagementOvsdb.bfdDisabled: Boolean?
+    get() = bfdDisabled().orElse(null)
 
 /** description. */
 val ManagementProxyConfig.description: String?
@@ -4005,7 +4121,7 @@ val SmtpServer.username: String?
     get() = username().orElse(null)
 
 /** agent-addresses. */
-val Snmp.agentAddresses: String?
+val Snmp.agentAddresses: List<String>?
     get() = agentAddresses().orElse(null)
 
 /** agent-trap. */
@@ -4013,7 +4129,7 @@ val Snmp.agentTrap: String?
     get() = agentTrap().orElse(null)
 
 /** allowed-addresses. */
-val Snmp.allowedAddresses: String?
+val Snmp.allowedAddresses: List<ValueOrText<Network>>?
     get() = allowedAddresses().orElse(null)
 
 /** auth-trap. */
@@ -4473,7 +4589,7 @@ val SoftwareVolume.version: String?
     get() = version().orElse(null)
 
 /** allow. */
-val Sshd.allow: String?
+val Sshd.allow: List<ValueOrText<Network>>?
     get() = allow().orElse(null)
 
 /** banner. */
