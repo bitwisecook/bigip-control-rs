@@ -573,6 +573,19 @@ impl<E: HttpExchange> Source for RestCodec<E> {
         )))
     }
 
+    fn waf_sync_groups(
+        &self,
+        call: &Call,
+    ) -> Result<Option<std::collections::BTreeSet<String>>, Problem> {
+        let reply = self.driver.get(call, "/mgmt/tm/cm/device-group")?;
+        let groups = reply["items"].as_array().into_iter().flatten();
+        crate::copy::waf_sync_groups(groups.map(|group| {
+            let text = |field: &str| group[field].as_str();
+            (text("fullPath").unwrap_or_default().into(), text("asmSync"))
+        }))
+        .map(Some)
+    }
+
     fn identity(&self, call: &Call) -> Result<DeviceIdentity, Problem> {
         let reply = self.driver.get(call, "/mgmt/tm/sys/version")?;
         let entries = reply["entries"]
