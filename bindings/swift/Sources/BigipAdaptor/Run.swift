@@ -12,7 +12,7 @@ public struct RunStatus: Sendable, Hashable {
     /// State, such as `admitted`, `committed`, `satisfied` or `in-doubt`.
     public let state: String
     public let attempts: UInt32
-    /// Why the run did not commit or is in doubt.
+    /// Why the run did not commit or is in doubt, or what a revert did not find.
     public let cause: BigipError?
 
     init(borrowing status: OpaquePointer) {

@@ -16,7 +16,7 @@ export interface RunStatus {
   readonly id: string;
   readonly state: RunState;
   readonly attempts: number;
-  /** Why the run did not commit or is in doubt, or null. */
+  /** Why the run did not commit or is in doubt, or what a revert did not find, or null. */
   readonly cause: AnyBigipError | null;
 }
 
