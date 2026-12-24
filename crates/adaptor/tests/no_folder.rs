@@ -6,12 +6,13 @@
 
 use std::sync::{Arc, Mutex};
 
+use bigip_adaptor::appliance::preview;
 use bigip_adaptor::codec::{rest, rest::RestCodec, tmsh, tmsh::TmshCodec};
 use bigip_adaptor::lock;
 use bigip_adaptor::port::{ChangeSet, Transactions, Unit};
 use bigip_call::{Call, Problem};
 use bigip_object::{FieldState, ObjectRef, Observation, Provenance, Value};
-use bigip_planner::{Change, Operation};
+use bigip_planner::{Change, Edit, FieldPath, Operation};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest, TmshCarrier, TmshReply, TmshRequest};
 
 /// A kind, a name and a field that changes.
@@ -65,6 +66,35 @@ fn each_driver_finds_the_fences_in_common() {
             }
         }
     }
+}
+
+/// Only the description of a user has evidence of a live write.
+#[test]
+fn a_change_that_can_lock_a_user_out_is_refused() {
+    let key = ObjectRef::new("auth/user", "labq_guest");
+    let provenance = Provenance {
+        source: "rest".into(),
+        revision: Some(1),
+        complete: true,
+    };
+    let mut user = Observation::present("east", key.clone(), provenance);
+    for field in ["description", "shell"] {
+        let state = FieldState::explicit(Value::from("none"));
+        user.fields.insert(field.into(), state);
+    }
+    let baselines = [(key.clone(), user)].into();
+    let codes = |field: &str| {
+        let edit = Edit::Set {
+            key: key.clone(),
+            path: FieldPath::new([field]),
+            value: "bash".into(),
+        };
+        let preview = preview(&baselines, &[edit], None);
+        let codes = preview.blockers.into_iter().map(|b| b.code);
+        codes.collect::<Vec<_>>()
+    };
+    assert_eq!(codes("description"), [""; 0]);
+    assert_eq!(codes("shell"), ["bigip.qualify.capability"]);
 }
 
 #[test]
