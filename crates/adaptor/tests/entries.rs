@@ -327,6 +327,37 @@ fn a_dns_member_without_a_monitor_has_none() {
     }
 }
 
+/// BIG-IP keeps `default` for `none` in a pool of addresses. A pool of another
+/// type has no monitor, and REST drops one without a message.
+#[test]
+fn a_dns_pool_takes_no_monitor_that_the_device_does_not_keep() {
+    for (pool, value, code) in [
+        ("a", "none", Some("bigip.preview.path")),
+        ("aaaa", "none", Some("bigip.preview.path")),
+        ("aaaa", "default", None),
+        ("aaaa", "/Common/tcp", None),
+        ("cname", "none", Some("bigip.preview.incomplete-baseline")),
+        ("mx", "none", Some("bigip.preview.incomplete-baseline")),
+        ("naptr", "none", Some("bigip.preview.incomplete-baseline")),
+        ("srv", "none", Some("bigip.preview.incomplete-baseline")),
+    ] {
+        let key = |name| owner(&format!("gtm/pool/{pool}"), name);
+        let text = format!("gtm pool {pool} P/old {{\n    ttl 30\n}}\n");
+        let set = Edit::Set {
+            key: key("/P/old"),
+            path: FieldPath::new(["monitor"]),
+            value: value.into(),
+        };
+        for edit in [set, add(key("/P/new"), &[("monitor", value.into())])] {
+            let edits = [edit];
+            let seen = baselines_of(&text, &edits);
+            let blockers = plan_with(&seen, &edits, Some(bigip_adaptor::schema())).blockers;
+            let found: Vec<_> = blockers.iter().map(|b| &*b.code).collect();
+            assert_eq!(found, Vec::from_iter(code), "{pool} {value}: {blockers:?}");
+        }
+    }
+}
+
 #[test]
 fn a_flag_with_two_keywords_is_read_from_each() {
     let pool = owner("gtm/pool/a", "/P/answers");
