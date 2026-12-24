@@ -268,14 +268,14 @@ A class that the package does not know gives `UnknownBigipError` with the class 
 {
   "name": "bigip-control",
   "type": "module",
-  "engines": { "node": ">=24" },
+  "engines": { "node": "^22.0.0 || ^24.0.0 || >=26.15.1" },
   "exports": {
     ".": { "types": "./dist/index.d.mts", "default": "./dist/index.mjs" },
     "./baseline": { "types": "./dist/baseline/index.d.mts", "default": "./dist/baseline/index.mjs" },
     "./workload": { "types": "./dist/workload/index.d.mts", "default": "./dist/workload/index.mjs" }
   },
   "files": ["dist", "native", "README.md", "LICENSE"],
-  "peerDependencies": { "@types/node": ">=24" },
+  "peerDependencies": { "@types/node": ">=22" },
   "peerDependenciesMeta": { "@types/node": { "optional": true } }
 }
 ```
@@ -301,7 +301,7 @@ The other subpaths of today stay. `private: true` stays until James asks for a p
 | Counters above 2⁵³ | Read, add, write as JSON and compare the digits |
 | Recovery in both boundaries | Abort after admission, and a lost commit reply. Then a new process makes the same draft and calls `findRun`. The fixture counts its writes and commits, and the resolver counts its calls: one commit, and no new call for a secret. The same ID with another owner, document or device is refused. A run that was refused gives its error again. |
 | Lifetime | An error in an `await using` block, and a Worker that ends during a wait |
-| Node.js | 24 and 26 |
+| Node.js | 22, 24 and 26 |
 
 The onboarding writes need the private capability overlay in [fixtures](../../fixtures/overlays/onboarding.toml), so a test of that write in Node.js needs a native module that is built with it. The tests of step 3 cover the draft of `onboard` and not its write. `crates/control/tests/onboarding.rs` covers the write.
 
@@ -327,7 +327,7 @@ Steps 2 and 3 add functions to `bindings/js/native` for calls that `bindings/c/b
 
 The steward decided these on 2026-12-24.
 
-1. **Node.js 24 is the minimum**, also for JavaScript. It is 18 today, which ended in April 2025. Version 22 ends in April 2027, and it cannot run `await using` without a compiler. James can still change this.
+1. **Each supported line of Node.js works, from the oldest LTS to Current.** James decided this on 2026-12-24. On that day the lines are 22, 24 and 26, and 26 is the newest until 27 comes in April 2027. Version 22 ends in April 2027, and it cannot run `await using` without a compiler, so the tests and the examples for it close in a `finally`. The binding refuses 26 before 26.15.1, because `JSON.parse` has CVE-2026-143945 there.
 2. **Breaking changes have no aliases.** `BindingError`, `device.declaredWorkload`, `invoke` in the main entry and the names with seconds go.
 3. **The estate coordinator** is a separate item after this chunk. C, Go and Python can run a stage over more than one device, and Node.js can only preview.
 4. **`requestId` is required** in both boundaries, and stays optional in the other languages.

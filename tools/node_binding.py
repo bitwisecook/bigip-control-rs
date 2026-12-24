@@ -14,7 +14,7 @@ BINDING = ROOT / "bindings/js"
 
 
 def build(library, output):
-    """Put the module in OUTPUT/PLATFORM-ARCH. It operates with each version of Node.js from 18."""
+    """Put the module in OUTPUT/PLATFORM-ARCH. It operates with each version of Node.js from 22."""
     prefix, platform = subprocess.check_output(
         ["node", "-p", "`${process.config.variables.node_prefix}\\n${process.platform}-${process.arch}`"],
         text=True).splitlines()
