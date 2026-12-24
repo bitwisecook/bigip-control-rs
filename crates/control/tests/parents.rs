@@ -103,6 +103,12 @@ fn warnings(device: &Device, names: &[&str]) -> Vec<String> {
     let preview = tx.preview();
     assert!(preview.is_ready(), "{:?}", preview.blockers);
     assert_eq!(preview.irreversible, []);
+    assert!(
+        preview
+            .warnings
+            .iter()
+            .all(|one| one.code == "bigip.preview.inherited")
+    );
     let texts = preview.warnings.iter().map(|one| one.message.clone());
     texts.collect()
 }
