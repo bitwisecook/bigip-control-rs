@@ -284,15 +284,19 @@ pub fn make(
     let call = &call.or_within(LIMIT);
     let permit = permit.into();
     let mut exports = false;
+    let mut forbidden = false;
     let made = make_with(call, artefact, transfer, access, permit, |plan| {
         let driver = TmshDriver::new(tmsh).with_classifier(crate::classify);
         if artefact.is_open_configuration() {
-            permits_export(call, &driver)?;
             let checked = export::check(|variable| export::tmsh_value(call, &driver, variable));
             if permit.unencrypted_export {
-                exports = checked.is_err();
+                forbidden = forbids_export(call, &driver)?;
+                exports = forbidden || checked.is_err();
             } else {
                 checked?;
+                if forbids_export(call, &driver)? {
+                    return Err(export_forbidden());
+                }
             }
         }
         let socket = plan
@@ -318,7 +322,12 @@ pub fn make(
         }));
         Ok(((), warnings))
     });
-    let (mut made, ()) = made?;
+    let (mut made, ()) = made.map_err(|mut problem| {
+        if forbidden && problem.delivery == Delivery::Answered {
+            problem.message.push_str("; the db variable security.configexport is false, with which BIG-IP can refuse a UCS or an SCF without a passphrase, and the SDK does not change it");
+        }
+        problem
+    })?;
     made.unencrypted_export = exports;
     if exports {
         made.warnings.push(export::USED.into());
@@ -469,22 +478,23 @@ fn is_known(line: &str) -> bool {
             && line.ends_with(": socket ignored"))
 }
 
-/// The db variable `security.configexport`. While it is `false`, the device
-/// refuses each command that would export an archive without a passphrase.
-fn permits_export<C: TmshCarrier>(call: &Call, driver: &TmshDriver<C>) -> Result<(), Problem> {
+/// Whether the device can refuse to save an archive without a passphrase: its
+/// db variable `security.configexport` is `false`.
+fn forbids_export<C: TmshCarrier>(call: &Call, driver: &TmshDriver<C>) -> Result<bool, Problem> {
     // A version without the variable does not have the rule.
-    let value = export::tmsh_value(call, driver, "security.configexport")?;
-    if value.as_deref() == Some("false") {
-        return Err(super::never(
-            Problem::new(
-                Class::Denied,
-                "bigip.artefact.passphrase",
-                "the device does not permit the export of a UCS or an SCF without a passphrase; give a passphrase",
-            )
-            .delivered(Delivery::NotSent),
-        ));
-    }
-    Ok(())
+    let value = export::tmsh_value(call, driver, export::EXPORT)?;
+    Ok(value.as_deref() == Some("false"))
+}
+
+fn export_forbidden() -> Problem {
+    super::never(
+        Problem::new(
+            Class::Denied,
+            "bigip.artefact.passphrase",
+            "the db variable security.configexport is false, so the device permits no export of a UCS or an SCF without a passphrase; use a UCS with a passphrase, or set permit_unencrypted_export to send the save, which the device can refuse",
+        )
+        .delivered(Delivery::NotSent),
+    )
 }
 
 /// Sends the command, and gives the lines of its error output.

@@ -702,6 +702,15 @@ fn a_device_that_forbids_the_export_saves_nothing() {
     );
     assert!(matches!(refused, Err(SshError::ExportForbidden)));
     assert_eq!(device.state().commands, [""; 0]);
+
+    // With the permission, the device decides.
+    let name = "a".parse().unwrap();
+    let get = || fetch_with(&connection, Collect::Scf, &name, None, None, true);
+    assert!(get().unwrap().unencrypted_export);
+    device.state().fault = Some(Fault::Save);
+    let refused = get().unwrap_err();
+    assert!(matches!(refused, SshError::ExportRefused(_)), "{refused}");
+    assert!(refused.to_string().contains("security.configexport"));
 }
 
 #[test]
