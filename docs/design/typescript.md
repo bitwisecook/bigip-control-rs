@@ -193,7 +193,7 @@ One rule decides each type. A set that the library makes is a **closed union**, 
 
 - Closed: the state of a run, `delivery`, `class`, `kind`, the advice for a retry, the classification of a change, and the state of an object. The native module and the types are in one package, so they cannot disagree. A `switch` can then be complete, and `satisfies never` proves it.
 - Open: the MCP phase, the availability of an object, and messages.
-- Between them: `Word<"yes" | "no">` for a field with keywords in the catalogue. The editor offers the words, and the compiler accepts others, because the catalogue lists words that a field *also* accepts and not all of its values.
+- Between them: `Word<"yes" | "no">` for a field with keywords in the catalogue. The editor offers the words, and the compiler accepts others, because the catalogue lists words that a field *also* accepts and not all of its values. An edit is limited to the words only where the catalogue has the full set of them.
 
 The edit of a change is also closed: `set`, `clear`, `add`, `delete` or `secret`. A pending value is a `set` with the classification `pending`.
 
